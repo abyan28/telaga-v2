@@ -47,6 +47,17 @@ return [
             'report' => false,
         ],
 
+        // Disk berkas privat (dokumen, bukti pembayaran, tanda tangan, PDF rapor). Di luar web root,
+        // tidak dilayani langsung; unduhan hanya lewat controller berotorisasi (BR-DOK-002).
+        'privat' => [
+            'driver' => 'local',
+            'root' => env('PRIVATE_STORAGE_ROOT', storage_path('app/private/berkas')),
+            'serve' => false,
+            'visibility' => 'private',
+            'throw' => true,
+            'report' => true,
+        ],
+
         's3' => [
             'driver' => 's3',
             'key' => env('AWS_ACCESS_KEY_ID'),

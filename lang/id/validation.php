@@ -1,0 +1,46 @@
+<?php
+
+return [
+    'accepted' => ':attribute harus disetujui.',
+    'confirmed' => 'Konfirmasi :attribute tidak cocok.',
+    'current_password' => 'Kata sandi saat ini salah.',
+    'date' => ':attribute bukan tanggal yang valid.',
+    'digits' => ':attribute harus terdiri dari :digits digit.',
+    'email' => ':attribute harus berupa alamat email yang valid.',
+    'exists' => ':attribute yang dipilih tidak valid.',
+    'in' => ':attribute yang dipilih tidak valid.',
+    'integer' => ':attribute harus berupa angka bulat.',
+    'max' => [
+        'numeric' => ':attribute tidak boleh lebih dari :max.',
+        'file' => ':attribute tidak boleh lebih dari :max kilobita.',
+        'string' => ':attribute tidak boleh lebih dari :max karakter.',
+    ],
+    'mimes' => ':attribute harus berupa berkas bertipe: :values.',
+    'min' => [
+        'numeric' => ':attribute minimal :min.',
+        'file' => ':attribute minimal :min kilobita.',
+        'string' => ':attribute minimal :min karakter.',
+    ],
+    'numeric' => ':attribute harus berupa angka.',
+    'regex' => 'Format :attribute tidak valid.',
+    'required' => ':attribute wajib diisi.',
+    'string' => ':attribute harus berupa teks.',
+    'unique' => ':attribute sudah digunakan.',
+    'password' => [
+        'min' => ':attribute minimal :min karakter.',
+        'letters' => ':attribute harus mengandung huruf.',
+        'mixed' => ':attribute harus mengandung huruf besar dan kecil.',
+        'numbers' => ':attribute harus mengandung angka.',
+        'symbols' => ':attribute harus mengandung simbol.',
+        'uncompromised' => ':attribute pernah bocor di internet. Pilih kata sandi lain.',
+    ],
+    'attributes' => [
+        'nama_lengkap' => 'Nama lengkap',
+        'email' => 'Email',
+        'password' => 'Kata sandi',
+        'password_confirmation' => 'Konfirmasi kata sandi',
+        'current_password' => 'Kata sandi saat ini',
+        'kode' => 'Kode',
+        'identitas' => 'Email, nomor HP, atau username',
+    ],
+];

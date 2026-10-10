@@ -2,9 +2,12 @@
 
 namespace App\Providers;
 
+use App\Models\Pengguna;
+use App\Support\Rbac\KatalogIzin;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -24,6 +27,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->configureIzin();
+    }
+
+    /**
+     * Setiap kode permission menjadi ability Gate; lingkup record dipersempit oleh Policy.
+     */
+    protected function configureIzin(): void
+    {
+        foreach (KatalogIzin::kode() as $kode) {
+            Gate::define($kode, fn (Pengguna $pengguna): bool => $pengguna->punyaIzin($kode));
+        }
     }
 
     /**

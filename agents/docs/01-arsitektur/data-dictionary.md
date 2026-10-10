@@ -263,3 +263,14 @@ Profil kesehatan, pengukuran pertumbuhan, dan portofolio (struktur dari dokument
 - Verifikasi teks butir capaian pada `butir_capaian` terhadap dokumen sumber saat seed (OD-12); daftar opsi dropdown pengukuran dikonfirmasi di OD-33.
 - Field-level entitas Tahap 3 dan seterusnya (bagian 4–6).
 - Kebijakan penghapusan, soft delete, retensi data dan versi berkas (OD-14).
+
+## 8. Catatan implementasi Tahap 1 (DEC-101)
+
+- `role_permission` memiliki kolom tambahan `lingkup` enum(semua, kelas, anak, sendiri, pendaftaran_sendiri), default `semua`; lingkup terluas dari semua role pengguna dipakai.
+- `kecocokan_orang` (id_kecocokan_orang, id_orang_baru, id_orang_kandidat, alasan, status menunggu/ditautkan/dibiarkan, peninjau, ditinjau_pada, catatan) mencatat kemungkinan kecocokan saat wali mendaftar (BR-ID-015); `orang` duplikat yang ditautkan hanya dinonaktifkan.
+- `penomoran.tahun` bertipe smallint unsigned NOT NULL, nilai 0 = tanpa reset tahunan; UNIQUE(kode, tahun).
+- `pengaturan_sistem`: kunci denda refund adalah `persen_ditahan` (bukan `refund_persen_ditahan`).
+- `undangan_pengguna.id_role` boleh NULL (undangan tanpa role awal); `token_reset_kata_sandi` memiliki `dibatalkan_pada`; `riwayat_pengiriman_email` memiliki `kunci_idempotensi` UNIQUE.
+- `jenis_dokumen` memiliki `kategori_berkas` (dokumen/gambar) dan `maks_ukuran_kb` opsional; `versi_dokumen` menyimpan `disk`, `kunci_penyimpanan`, `hash_sha256`.
+- `notifikasi`: kolom `judul`, `isi`, `tautan` ditambahkan di samping `jenis`, `payload`, `dibaca_pada`.
+- Tabel akses data dimigrasikan sejak Tahap 1: `tahun_ajaran`, `periode_pembelajaran`, `ruangan`, `kelas`, `jenis_penugasan`, `penugasan_akademik`, `riwayat_penempatan_siswa`, `hubungan_siswa_wali`.

@@ -2,18 +2,20 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
 {
-    use WithoutModelEvents;
-
     /**
-     * Seed the application's database.
+     * Data awal produksi-aman: role/izin dan pengaturan bawaan. Tanpa akun atau data anak fiktif.
      */
     public function run(): void
     {
-        // Data awal (peran, admin utama) ditambahkan pada Tahap 1.
+        $this->call([
+            RbacSeeder::class,
+            PengaturanSeeder::class,
+            JenisPenugasanSeeder::class,
+            JenisDokumenSeeder::class,
+        ]);
     }
 }

@@ -11,7 +11,7 @@ Daftar ini mencegah rekomendasi sementara dianggap keputusan final. Perbarui kol
 | OD-05 | Storage produksi | **Diputuskan: disk server non-publik, ikut backup (DEC-053)** | — | — | Uji kapasitas dan izin folder pada hosting terpilih |
 | OD-06 | Queue processing | Rekomendasi database queue | T | 1 | Pastikan worker permanen atau cron; uji backlog dan retry |
 | OD-07 | PDF driver | Terbuka | T | 6 | PoC LCPA dan keluaran surat |
-| OD-08 | Package RBAC | Kandidat Spatie; nama tabel mengikuti DEC-028 | T | 1 | Verifikasi kompatibilitas Laravel 13, pemetaan nama tabel/kolom, Policy, scope data |
+| OD-08 | Package RBAC | **Diputuskan (DEC-101)**: RBAC sendiri tanpa paket, nama tabel mengikuti DEC-028, kolom `lingkup` pada `role_permission` | S | 1 | Selesai di Task 1.12 |
 | OD-09 | MFA | **Diputuskan: tidak dibangun (DEC-041)** | — | — | Selesai; prosedur pemulihan Admin Utama ditulis (auth-rbac) |
 | OD-10 | Field-level data dictionary | Sebagian: Tahap 1–2 diusulkan dan atribut pribadi murid/orang tua sudah diputuskan (DEC-082); Tahap 3+ menyusul | T | 1–8 | Konfirmasi atribut ⚠, lalu lengkapi per tahap sebelum migrasi |
 | OD-11 | Pencocokan/deduplikasi orang | **Kebijakan diputuskan (DEC-027)**; atribut pencocokan rinci masih terbuka | T | 1 | Tetapkan atribut yang ditampilkan kepada staf peninjau (nama, tanggal lahir, telepon, dll.) |

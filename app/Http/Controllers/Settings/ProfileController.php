@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers\Settings;
 
+use App\Exceptions\OtpDitahan;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Services\Auth\OtpService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -26,17 +28,26 @@ class ProfileController extends Controller
     /**
      * Update the user's profile information.
      */
-    public function update(ProfileUpdateRequest $request): RedirectResponse
+    public function update(ProfileUpdateRequest $request, OtpService $otp): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $pengguna = $request->user();
+        $emailBaru = mb_strtolower($request->validated('email'));
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        if ($emailBaru !== $pengguna->email) {
+            // Email baru wajib diverifikasi ulang dengan OTP sebelum akun dapat dipakai lagi (BR-ID-009).
+            $pengguna->forceFill(['email' => $emailBaru, 'email_verified_at' => null])->save();
+            $request->session()->put('verifikasi.email', $emailBaru);
+
+            try {
+                $otp->terbitkan($pengguna, 'verifikasi_email');
+            } catch (OtpDitahan) {
+                // kode sebelumnya masih berlaku
+            }
+
+            return redirect()->route('verification.notice');
         }
 
-        $request->user()->save();
-
-        Inertia::flash('toast', ['type' => 'success', 'message' => __('Profile updated.')]);
+        Inertia::flash('toast', ['type' => 'success', 'message' => 'Profil diperbarui.']);
 
         return to_route('profile.edit');
     }

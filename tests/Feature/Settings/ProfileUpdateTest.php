@@ -4,6 +4,7 @@ namespace Tests\Feature\Settings;
 
 use App\Models\Pengguna;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ProfileUpdateTest extends TestCase
@@ -19,12 +20,13 @@ class ProfileUpdateTest extends TestCase
 
     public function test_email_can_be_updated_and_requires_new_verification()
     {
+        Queue::fake();
         $user = Pengguna::factory()->create();
 
         $this->actingAs($user)
             ->patch(route('profile.update'), ['email' => 'baru@example.com'])
             ->assertSessionHasNoErrors()
-            ->assertRedirect(route('profile.edit'));
+            ->assertRedirect(route('verification.notice'));
 
         $user->refresh();
 

@@ -31,6 +31,7 @@ Pelacak pengerjaan: [`../tasklist.md`](../tasklist.md) (task per tahap, progress
 - [`testing-strategy.md`](02-backend/testing-strategy.md)
 - [`deployment-runbook.md`](02-backend/deployment-runbook.md)
 - [`repository-and-review.md`](02-backend/repository-and-review.md)
+- [`kontrak-halaman-tahap1.md`](02-backend/kontrak-halaman-tahap1.md)
 - [`backup-and-recovery.md`](02-backend/backup-and-recovery.md)
 
 ## UI/UX

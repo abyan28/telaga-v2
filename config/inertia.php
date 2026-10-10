@@ -63,7 +63,8 @@ return [
 
     'testing' => [
 
-        'ensure_pages_exist' => true,
+        // Halaman auth baru (daftar, verifikasi-otp, lupa-sandi, ...) dibangun Gemini pada Task 1.19; false agar tes backend tidak bergantung pada berkas React.
+        'ensure_pages_exist' => false,
 
     ],
 

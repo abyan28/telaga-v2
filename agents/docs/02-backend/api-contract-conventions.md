@@ -1,6 +1,6 @@
 # Konvensi Kontrak Backend–Frontend (Inertia)
 
-Dokumen ini menetapkan konvensi bersama antara agen backend dan UI/UX agar tiap tugas tidak menegosiasikan ulang hal yang sama. Statusnya **usulan teknis awal**; sesuaikan dengan pola starter kit dan versi Inertia yang terpasang saat bootstrap, lalu catat perubahan di decision-log. Kontrak per fitur tetap dicantumkan di `task-template.md`.
+Dokumen ini menetapkan konvensi bersama antara agen backend dan UI/UX agar tiap tugas tidak menegosiasikan ulang hal yang sama. Statusnya **diterapkan pada kerangka (Task 1.1, Laravel 13 + Inertia 3)**; perubahan kontrak dicatat di decision-log/tasklist. Kontrak per fitur tetap dicantumkan di `task-template.md`.
 
 ## 1. Prinsip
 
@@ -40,8 +40,8 @@ Setiap halaman internal menerima, sebagai props bersama:
 ## 6. Tipe TypeScript
 
 - Lokasi: `resources/js/types/` dikelompokkan per domain (mis. `ppdb.ts`, `keuangan.ts`). Tipe bersama (`auth`, `meta`, `izin`) di `shared.ts`.
-- Pemilik: agen backend menerbitkan bentuk props di deskripsi tugas; agen UI/UX menulis file tipe dan memperbaruinya bersamaan dengan perubahan kontrak. Perubahan props yang merusak wajib dicatat di PR.
-- Hindari `any`. Nilai uang dikirim sebagai string desimal atau bilangan bulat satuan terkecil secara konsisten (⚠ pilih satu saat bootstrap) dan diformat di UI.
+- Pemilik: agen backend menerbitkan bentuk props dan menulis `shared.ts` (sudah ada); agen UI/UX menulis tipe per fitur dan memperbaruinya bersamaan dengan perubahan kontrak. Perubahan props yang merusak wajib dicatat di PR.
+- Hindari `any`. Nilai uang dikirim sebagai **string desimal dua digit** (mis. `"250000.00"`, tipe `Rupiah` di `shared.ts`), selaras `DECIMAL(15,2)`, dan hanya diformat di UI.
 
 ## 7. Data sensitif
 
@@ -50,3 +50,7 @@ Jangan mengirim ke browser: kolom hash, token, nomor identitas lengkap tanpa keb
 ## 8. Pengujian kontrak
 
 Fitur baru memuat test feature yang memeriksa bentuk props (field wajib ada, field sensitif tidak ada) dan test negatif otorisasi.
+
+## 9. Kompatibilitas starter kit (sementara)
+
+Props bersama masih menyertakan `auth.user` (objek akun) hanya agar halaman bawaan starter kit tetap berjalan. Gemini menggantinya ke `auth.pengguna` pada Task 1.18, lalu backend menghapus `auth.user`. Halaman baru **tidak boleh** memakai `auth.user`.
