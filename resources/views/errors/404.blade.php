@@ -2,4 +2,4 @@
 
 @section('code', '404')
 @section('title', 'Halaman tidak ditemukan')
-@section('message', 'Halaman yang Anda cari tidak ada atau sudah dipindahkan.')
+@section('message', 'Tautan yang Anda tuju mungkin salah ketik, sudah dipindahkan, atau telah diarsipkan. Mari kembali menjelajah lingkungan ceria RA Al Kautsar.')

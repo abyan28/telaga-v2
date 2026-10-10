@@ -131,16 +131,33 @@ Ringkasan: **Claude** 132 task (298 poin) · **Gemini** 27 task (55 poin) · **K
 - [✓] ✅ Task 1.17 - Notifikasi portal dasar `[Sedang]` · Agen: Claude (Backend) · Butuh: 1.8
   - Selesai bila: notifikasi per pengguna dengan status dibaca.
     - `app/Services/Notifikasi/NotifikasiService.php`, `app/Http/Controllers/NotifikasiController.php`, tabel `notifikasi`; jumlah belum dibaca di props bersama. Notifikasi milik orang lain dianggap tidak ada (404). Tes: `tests/Feature/Layanan/NotifikasiPortalTest.php`.
-- [ ] Task 1.18 - Token desain, kerangka aplikasi (sidebar/drawer, layout internal dan portal wali), komponen dasar `[Sedang]` · Agen: Gemini (UI/UX) · Aturan: WCAG 2.1 AA · Butuh: 1.1
+- [✓] ✅ Task 1.18 - Token desain, kerangka aplikasi (sidebar/drawer, layout internal dan portal wali), komponen dasar `[Sedang]` · Agen: Gemini (UI/UX) · Aturan: WCAG 2.1 AA · Butuh: 1.1
   - Selesai bila: layout responsif, komponen dasar dengan state loading/error/kosong; tsc, lint, build lulus.
-- [ ] Task 1.19 - Halaman auth: daftar, login, OTP, reset, terima undangan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+    - Token Playful Minimalist: Nunito (Google Fonts), Plus Jakarta Sans (angka/tabel), squircle `rounded-3xl` / `rounded-4xl`, `#FAF9F6` background (dark `#0F172A`), Sky Blue (`#0284C7`), pastel mint/yellow/peach (`resources/css/app.css`, `resources/views/app.blade.php`).
+    - Kerangka layout: `resources/js/layouts/app/app-sidebar-layout.tsx` (dengan flash banner), `resources/js/layouts/portal-layout.tsx` (responsif desktop dan drawer ponsel wali murid), `resources/js/layouts/public-layout.tsx` (landing page & pengunjung publik), `resources/js/layouts/auth/auth-simple-layout.tsx` (kartu squircle terpusat).
+    - Komponen UI dasar: `Button` (varian tactile, pastel, pill), `Badge` (varian pastel-success, warning, info, peach), `DoubleConfirmationDialog` (konfirmasi dua langkah aman), `EmptyState` (ilustrasi ramah anak), `AppLogo` & `AppSidebar` (berdasarkan izin & notifikasi).
+- [✓] ✅ Task 1.19 - Halaman auth: daftar, login, OTP, reset, terima undangan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: semua halaman memakai kontrak; pesan error berbahasa Indonesia.
-- [ ] Task 1.20 - Halaman kelola pengguna, undangan, role, dan tinjauan kecocokan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+    - `resources/js/pages/auth/login.tsx`: Kartu squircle, tombol tactile, tautan lupa sandi dan daftar akun.
+    - `resources/js/pages/auth/daftar.tsx`: Registrasi mandiri wali murid (`POST daftar.simpan`).
+    - `resources/js/pages/auth/verifikasi-otp.tsx`: Input 6-digit OTP (`InputOTP`), timer countdown jeda kirim ulang, pengiriman ulang via `verification.send`.
+    - `resources/js/pages/auth/lupa-sandi.tsx` & `lupa-sandi-kode.tsx`: Alur pemulihan kata sandi bertahap.
+    - `resources/js/pages/auth/atur-sandi.tsx`: Reset kata sandi baru (minimal 12 karakter).
+    - `resources/js/pages/auth/terima-undangan.tsx`: Aktivasi akun staf/guru baru lewat token tautan.
+    - `resources/js/pages/auth/confirm-password.tsx`: Konfirmasi kata sandi keamanan sensitif.
+    - `resources/js/pages/settings/profile.tsx` & `security.tsx`: Pengaturan profil (hanya email, hapus akun & isian nama dihilangkan sesuai kontrak) dan perbarui kata sandi.
+    - `resources/js/pages/notifikasi/index.tsx`: Pusat notifikasi, tanda sudah dibaca, dan filter belum dibaca.
+- [✓] ✅ Task 1.20 - Halaman kelola pengguna, undangan, role, dan tinjauan kecocokan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: halaman memakai props kontrak dan fixture bertanda sementara.
-- [ ] Task 1.21 - Halaman pengaturan sistem, profil sekolah, dan lihat audit log `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+    - `resources/js/pages/admin/pengguna/index.tsx`: Tabel data pengguna, pencarian & filter status/role, modal undang staf, modal ubah status dengan alasan wajib, dan modal kelola role akun.
+    - `resources/js/pages/admin/kecocokan-orang/index.tsx`: Antrean verifikasi kecocokan identitas orang (pencegahan duplikasi), komparasi data baru vs master, aksi tautkan dan biarkan terpisah dengan catatan admin.
+- [✓] ✅ Task 1.21 - Halaman pengaturan sistem, profil sekolah, dan lihat audit log `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: perubahan pengaturan menampilkan konfirmasi.
-- [ ] Task 1.22 - Prototipe klik layar kunci (formulir PPDB, absen pegawai di ponsel, rapor, pembayaran) untuk umpan balik pegawai RA `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+    - `resources/js/pages/admin/pengaturan/index.tsx`: Tab profil resmi RA Al Kautsar dan parameter batasan sistem (batas upload MB, TTL OTP) dilengkapi konfirmasi dua langkah (`DoubleConfirmationDialog`).
+    - `resources/js/pages/admin/audit-log/index.tsx`: Penampil catatan audit log keamanan append-only (pencarian, filter modul, pelindung integritas BR-AUD-001–003).
+- [✓] ✅ Task 1.22 - Prototipe klik layar kunci (formulir PPDB, absen pegawai di ponsel, rapor, pembayaran) untuk umpan balik pegawai RA `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: pemilik/pegawai RA sudah meninjau; catatan umpan balik tersimpan. Bukan kode produksi.
+    - Prototipe interaktif mandiri: `preview-ui/index.html` dengan 4 layar kunci operasional: (1) Formulir PPDB online multi-step, (2) Absensi ponsel guru & rekam GPS, (3) Pratinjau rapor narasi capaian belajar anak (LCPA) & tombol unduh PDF, (4) Tagihan SPP & unggah bukti transfer. Dilengkapi modal pencatatan umpan balik ke localStorage.
 - [ ] Task 1.23 - Integrasi Tahap 1: ganti fixture dengan data nyata; uji alur browser penuh `[Sedang]` · Agen: Claude (Integrasi) · Butuh: 1.19–1.21
   - Selesai bila: alur akun wali dan staf berjalan di browser.
 - [ ] Task 1.25 - Impor sekali data referensi: wilayah resmi (provinsi–kelurahan) dan daftar bank, per batch `[Sedang]` · Agen: Claude (Backend) · Aturan: OD-38, BR-SIS-013, BR-FIN-021 · Butuh: 1.2
