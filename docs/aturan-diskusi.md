@@ -64,7 +64,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 3. [x] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas. Tiga hal menunggu konfirmasi Kepala RA.
 4. [x] PPDB. Tanpa seleksi: berkas terverifikasi berarti diterima, kecuali kuota penuh (masuk daftar tunggu). Tiga hal menunggu konfirmasi Kepala RA.
 5. [x] Tagihan dan pembayaran. Hanya daftar ulang yang boleh dicicil, dan semua pembayaran transfer diverifikasi manual. Tunggakan lama diimpor sebagai saldo awal. Lima hal menunggu konfirmasi Kepala RA.
-6. [ ] Kas sekolah dan tabungan
+6. [x] Kas sekolah dan tabungan. Kas dicatat per akun dengan tutup buku bulanan. Tabungan terpisah dari kas, dan setorannya dicatat wali kelas lalu diposting Bendahara. Lima hal menunggu konfirmasi Kepala RA.
 7. [ ] Absensi murid dan pengumuman
 8. [ ] Rapor
 9. [ ] Absensi pegawai dan surat

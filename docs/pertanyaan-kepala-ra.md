@@ -134,3 +134,62 @@ Pertanyaan: apakah memang tidak ada denda jika SPP terlambat dibayar?
 Alasan ditanyakan: sistem saat ini dirancang tanpa denda. Jika ternyata ada denda, cara menghitungnya perlu ditambahkan.
 
 Jawaban:
+
+## Kas sekolah dan tabungan
+Terkait `docs/alur-dan-aturan.md` bagian 7.
+
+**12. Cara tabungan berjalan sekarang**
+
+Pertanyaan:
+- Apakah tabungan wajib untuk semua anak, atau sukarela?
+- Siapa yang menerima uang tabungan dari anak: wali kelas, guru lain, atau Bendahara?
+- Seberapa sering uang itu diserahkan ke Bendahara: setiap hari, setiap minggu, atau lainnya?
+- Uang tabungan disimpan di mana: tunai di sekolah, atau di rekening bank? Apakah terpisah dari uang sekolah?
+
+Alasan ditanyakan: sistem dirancang dengan dua langkah. Wali kelas mencatat setoran di kelas, lalu Bendahara memposting setelah uangnya diterima. Jika kenyataannya berbeda, alur ini perlu disesuaikan.
+
+Jawaban:
+
+**13. Penarikan tabungan**
+
+Pertanyaan:
+- Kapan tabungan boleh diambil: kapan saja, hanya di akhir tahun ajaran, atau menjelang Lebaran?
+- Siapa yang boleh mengambilnya: hanya orang tua, atau boleh orang lain yang dikenal sekolah?
+- Apakah tabungan boleh dipakai untuk membayar SPP atau tunggakan?
+
+Alasan ditanyakan:
+- Jika penarikan hanya pada waktu tertentu, sistem dapat menolak penarikan di luar waktu itu.
+- Jika tabungan boleh dipakai membayar tagihan, sistem perlu fitur "bayar dari tabungan". Satu kali pencatatan langsung menjadi penarikan tabungan sekaligus pembayaran tagihan, sehingga Bendahara tidak mencatat dua kali.
+
+Jawaban:
+
+**14. Persetujuan pengeluaran**
+
+Pertanyaan:
+- Apakah setiap uang keluar harus disetujui Kepala RA lebih dulu?
+- Jika ya, apakah ada batas nominal? Misalnya pengeluaran di bawah Rp500.000 cukup dicatat Bendahara, sedangkan yang di atas itu perlu persetujuan.
+
+Alasan ditanyakan: sistem saat ini dirancang tanpa persetujuan. Bendahara langsung mencatat, dan Kepala RA memantau lewat laporan. Jika perlu persetujuan, sistem perlu alur pengajuan dan persetujuan pengeluaran.
+
+Jawaban:
+
+**15. Rekening dan kas**
+
+Pertanyaan:
+- Sekolah punya berapa rekening bank, dan di bank apa saja?
+- Apakah dana BOP disimpan di rekening sendiri?
+- Apakah ada uang kas kecil yang dipegang orang selain Bendahara? Misalnya guru yang memegang uang untuk belanja kegiatan.
+
+Alasan ditanyakan: kas dicatat per akun (kas tunai dan setiap rekening). Jawaban ini menentukan akun yang dibuat saat sistem mulai dipakai.
+
+Jawaban:
+
+**16. Kategori uang masuk dan keluar**
+
+Pertanyaan:
+- Apa saja kategori uang masuk dan uang keluar yang dipakai di buku kas sekarang? Misalnya SPP, BOP, dan infak untuk uang masuk, serta honor, ATK, dan listrik untuk uang keluar.
+- Bolehkah satu halaman buku kas difoto sebagai contoh?
+
+Alasan ditanyakan: kategori ini dipakai untuk mengelompokkan laporan kas. Jika kategorinya sama dengan buku yang dipakai sekarang, Bendahara tidak perlu membiasakan diri dengan pengelompokan baru.
+
+Jawaban:

@@ -326,3 +326,88 @@ Versi pertama tidak memakai payment gateway atau virtual account. Semua pembayar
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 7–11 di `docs/pertanyaan-kepala-ra.md`: nominal biaya; jumlah bulan SPP; murid yang masuk atau keluar di tengah bulan; biaya lain; denda keterlambatan.
+
+## 7. Kas sekolah dan tabungan
+
+Bawaannya, Bendahara mengelola semua yang ada di bagian ini, dan Kepala RA dapat melihatnya. Wali kelas mencatat setoran tabungan di kelasnya. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Tanggal mulai
+- Saldo awal kas, tunggakan (lihat bagian 6), dan tabungan dihitung per satu tanggal mulai yang sama, yaitu tanggal 1 suatu bulan. Dengan begitu, laporan bulan pertama langsung utuh.
+- Transaksi sebelum tanggal mulai tetap di buku lama dan tidak diketik ulang.
+- Tanggal mulai untuk RA Al Kautsar tercantum di `docs/prd.md`.
+
+### Akun kas
+- Kas dicatat per akun, misalnya Kas tunai, Rekening Bank X, atau Rekening BOP. Daftar akun dibuat Bendahara.
+- Setiap akun punya saldo awal per tanggal mulai. Saldo awal diisi dari uang yang benar-benar ada pada tanggal itu: hasil hitung kotak kas atau saldo rekening. Akun yang dibuat setelah tanggal mulai diisi saldo awal per tanggal pembuatannya.
+- Saldo akun dihitung sistem dari saldo awal, ditambah uang masuk, dikurangi uang keluar. Saldo tidak diketik manual.
+
+### Kategori
+- Setiap uang masuk dan uang keluar diberi kategori. Daftar kategori diatur Bendahara.
+- Uang masuk dari pembayaran wali otomatis diberi kategori sesuai jenis tagihannya.
+
+### Pencatatan kas
+- Bendahara mencatat tanggal, akun, kategori, nominal, dan keterangan. Foto nota boleh dilampirkan, tetapi tidak wajib.
+- **Pindah dana** antar-akun, misalnya menyetor uang tunai ke bank, tidak dihitung sebagai uang masuk atau keluar. Pengurangan di akun asal dan penambahan di akun tujuan dicatat bersamaan.
+
+### Pembayaran wali di kas
+- Satu pembayaran Sah dicatat sebagai satu uang masuk. Uang masuk itu dapat ditelusuri ke tagihan-tagihan yang dibayarnya.
+- Pembayaran tunai masuk ke akun kas tunai. Transfer masuk ke rekening tujuan yang dipilih wali saat mengunggah bukti, atau yang dipilih Bendahara saat mencatat.
+- Tanggal uang masuk adalah tanggal bayar, yaitu tanggal transfer atau tanggal uang tunai diterima. Jika bulan tanggal bayar itu sudah ditutup, uang masuk dicatat dengan tanggal saat pembayaran menjadi Sah.
+- Pengembalian uang (lihat bagian 6) dicatat sebagai uang keluar dari akun yang dipilih Bendahara.
+
+### Tabungan murid
+- Tabungan adalah uang titipan, bukan pendapatan sekolah. Tabungan tidak masuk kas sekolah dan tidak ikut dalam laporan kas.
+- Setiap murid punya satu rekening tabungan, dibuat otomatis saat setoran pertama.
+- Saldo dihitung dari setoran yang Diposting dikurangi penarikan. Saldo tidak boleh kurang dari nol.
+- Saldo awal per tanggal mulai diimpor dari Excel, satu baris per murid.
+
+### Setoran tabungan
+Ada dua cara mencatat setoran.
+
+1. **Lewat wali kelas.**
+   1. Wali kelas mencatat setoran di halaman daftar murid kelasnya. Isinya tanggal dan nominal per anak. Satu catatan berisi setoran banyak anak sekaligus. Pada tahap ini saldo belum bertambah.
+   2. Wali kelas menyerahkan uangnya ke Bendahara.
+   3. Bendahara menghitung uangnya, lalu memposting catatan itu. Saldo baru bertambah setelah diposting.
+   4. Jika uang yang diterima berbeda dari catatan, Bendahara mengubah nominal anak yang bersangkutan dan wajib mengisi keterangan. Nominal yang dicatat wali kelas dan nominal yang diterima Bendahara sama-sama disimpan.
+2. **Langsung oleh Bendahara**, misalnya jika wali menyetor ke kantor. Setoran ini langsung Diposting.
+
+Aturan tambahan:
+- Hanya wali kelas yang dapat mencatat setoran di kelas, selama penugasannya berlaku. Guru pendamping tidak mencatat setoran. Jika wali kelas berhalangan, Bendahara mencatat langsung.
+- Wali kelas dapat mengubah atau membatalkan catatannya selama belum diposting.
+
+| Status catatan setoran | Arti |
+|---|---|
+| Dicatat | Dicatat wali kelas, uang belum diterima Bendahara. Saldo belum bertambah. |
+| Diposting | Uang sudah diterima Bendahara. Saldo bertambah. |
+| Dibatalkan | Wajib diisi alasannya |
+
+### Penarikan tabungan
+- Penarikan hanya dicatat Bendahara. Isinya tanggal, nominal, nama penerima uang, dan keterangan.
+- Penarikan tidak boleh melebihi saldo. Pemeriksaan ini tetap berlaku meskipun dua penarikan dicatat bersamaan.
+- Wali tidak dapat mengajukan penarikan dari aplikasi.
+
+### Murid yang tidak aktif lagi
+Laporan tabungan menandai murid yang sudah lulus, pindah, atau keluar, tetapi saldo tabungannya belum nol. Akun wali baru dapat dinonaktifkan otomatis setelah saldo itu nol (lihat bagian 3).
+
+### Koreksi
+- Catatan kas, setoran yang sudah Diposting, dan penarikan tidak dapat diubah atau dihapus.
+- Jika salah, catatan dibatalkan dengan alasan, lalu dicatat ulang.
+- Pembatalan dicatat di log.
+
+### Tutup buku bulanan
+- Bendahara menutup buku per bulan. Tutup buku berlaku untuk kas dan tabungan.
+- Setelah bulan ditutup, catatan baru tidak dapat diberi tanggal di bulan itu.
+- Pembatalan catatan dari bulan yang sudah ditutup tetap dapat dilakukan, tetapi dicatat dengan tanggal hari pembatalan. Dengan begitu, laporan bulan yang sudah ditutup tidak berubah.
+- Sebelum menutup buku, sistem menampilkan peringatan jika masih ada bukti pembayaran yang Menunggu verifikasi atau setoran tabungan yang belum diposting di bulan itu. Peringatan ini tidak memblokir.
+- Admin dapat membuka kembali bulan yang sudah ditutup. Pembukaan ini dicatat di log.
+
+### Yang dilihat wali
+Wali dapat melihat saldo tabungan setiap anak serta riwayat setoran yang sudah Diposting dan riwayat penarikan. Tidak ada email untuk setiap setoran atau penarikan.
+
+### Laporan
+- **Kas:** laporan per bulan untuk setiap akun dan untuk semua akun. Isinya saldo awal, uang masuk dan keluar per kategori, serta saldo akhir.
+- **Tabungan:** saldo per murid dan per kelas, serta rekap setoran dan penarikan per periode.
+- Semua laporan dapat diunduh sebagai Excel dan PDF.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 12–16 di `docs/pertanyaan-kepala-ra.md`: cara tabungan berjalan sekarang; penarikan tabungan; persetujuan pengeluaran; rekening dan kas; kategori uang masuk dan keluar.
