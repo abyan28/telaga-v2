@@ -563,3 +563,103 @@ Cara pencatatan bergantung pada jawaban Kepala RA (pertanyaan 20):
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 2 dan 18–23 di `docs/pertanyaan-kepala-ra.md`: jumlah dan jadwal rapor; skala tingkat ketercapaian; foto kegiatan; pengukuran tumbuh kembang; ekstrakurikuler; rapor dan tunggakan; halaman tambahan rapor.
+
+## 10. Absensi pegawai
+
+Bawaannya, Admin mengatur titik lokasi dan jam kerja, Admin dan Operator mengoreksi absensi, serta Admin dan Kepala RA melihat semua absensi dan rekapnya. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Pegawai yang absen
+- Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru wajib absen.
+- Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
+- Profil akun guru dan staf memuat NIP dan jabatan. Keduanya dipakai di rapor (bagian 9) dan surat (bagian 11).
+
+### Hari dan jam kerja
+- Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).
+- Setiap hari libur punya pilihan **pegawai tetap masuk**, misalnya untuk rapat saat libur semester. Pada hari itu pegawai tetap wajib absen.
+- Jam masuk dan jam pulang resmi diatur per hari di pengaturan, karena jam hari Jumat dapat berbeda.
+
+### Absen dari ponsel
+- Pegawai menekan **Masuk** dan **Pulang** dari ponsel, masing-masing sekali per hari kerja. Pulang hanya dapat ditekan setelah Masuk.
+- Jam diambil dari server, bukan dari ponsel.
+- Admin mengisi daftar titik lokasi, misalnya satu titik per gedung. Setiap titik berisi nama, koordinat, dan radius. Radius bawaan 50 meter dan dapat diubah.
+- Absen diterima jika pegawai berada dalam radius salah satu titik. Absen di luar area ditolak dan tidak disimpan.
+- Yang disimpan hanya jam, nama titik, dan jarak ke titik itu. Koordinat pegawai tidak disimpan.
+- Pengecekan lokasi hanya menghalangi kecurangan ringan, karena lokasi ponsel dapat dipalsukan. Metode absen ini akan dibahas ulang di tahap 5 (lihat `docs/aturan-diskusi.md`).
+
+### Status harian
+
+| Status | Arti |
+|---|---|
+| Hadir | Sudah absen Masuk |
+| Tidak hadir dengan keterangan | Ketidakhadiran yang dicatat beserta jenisnya, misalnya sakit atau izin |
+| Tanpa keterangan | Hari kerja yang sudah berakhir tanpa absen Masuk dan tanpa keterangan |
+
+Tanda pada status Hadir:
+- **Terlambat**: Masuk setelah jam masuk resmi.
+- **Pulang cepat**: Pulang sebelum jam pulang resmi.
+- **Tidak absen pulang**: hari kerja berakhir tanpa absen Pulang.
+
+Tanda ini hanya muncul di laporan.
+
+### Ketidakhadiran
+- Jenis ketidakhadiran menunggu konfirmasi Kepala RA (pertanyaan 28).
+- Cara mencatatnya menunggu konfirmasi Kepala RA (pertanyaan 29). Bawaan sistem: dicatat Admin atau Operator setelah pegawai mengabari, tanpa pengajuan dari aplikasi.
+
+### Koreksi
+- Lupa absen, lokasi gagal terbaca, atau absen yang ditolak padahal pegawai berada di sekolah dikoreksi oleh Admin atau Operator. Alasan wajib diisi.
+- Koreksi dicatat di log beserta nilai lama dan nilai baru.
+- Pemegang izin koreksi tidak dapat mengoreksi absensinya sendiri, termasuk mencatat ketidakhadirannya sendiri. Absensinya dikoreksi pemegang izin yang lain.
+
+### Yang dilihat pegawai
+Pegawai dapat melihat absensinya sendiri: jam masuk dan pulang, tanda, ketidakhadiran, dan rekap bulanannya.
+
+### Rekap
+- Rekap per pegawai per bulan berisi jumlah hari kerja, Hadir, Terlambat, Pulang cepat, Tidak absen pulang, setiap jenis ketidakhadiran, dan Tanpa keterangan.
+- Rekap dipakai sebagai dasar honor. Sistem tidak menghitung honor.
+- Rekap dapat diunduh sebagai Excel dan PDF.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 24–29 di `docs/pertanyaan-kepala-ra.md`: jam kerja pegawai; pegawai yang wajib absen; absensi dan honor; pegawai masuk saat murid libur; jenis ketidakhadiran pegawai; pengajuan izin dan sakit lewat aplikasi.
+
+## 11. Surat
+
+Bawaannya, Admin mengelola jenis surat, Operator membuat surat, dan Kepala RA dapat melihat semua surat. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Cakupan
+- Sistem hanya mengelola surat keluar. Surat masuk tidak dicatat.
+- Wali tidak dapat meminta surat lewat aplikasi dan tidak melihat surat di aplikasi. Wali meminta lewat WhatsApp atau datang ke sekolah, lalu Operator membuatkannya.
+
+### Jenis surat dan template
+- Admin membuat jenis surat. Isinya nama, kode untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan penanda tangan. Penanda tangan bawaan adalah Kepala RA.
+- Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
+- Kop surat diambil dari identitas sekolah di pengaturan.
+- Cara membuat template dibahas di tahap 5.
+
+### Pembuatan
+1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
+2. Sistem mengisi template dengan data tersebut. Isinya masih dapat diubah selama berstatus Draf.
+3. Operator menerbitkan surat. Nomor surat dibuat saat itu.
+
+| Status | Arti |
+|---|---|
+| Draf | Belum bernomor. Isinya dapat diubah. |
+| Terbit | Sudah bernomor. Isinya tidak dapat diubah. |
+| Dibatalkan | Wajib diisi alasannya |
+
+### Nomor surat
+- Nomor tidak boleh ganda, termasuk jika dua surat diterbitkan bersamaan.
+- Nomor surat yang dibatalkan tidak dipakai lagi.
+- Format nomor diatur di pengaturan. Usulan bawaan: `urut/kode/bulan romawi/tahun`, contoh `001/RA-AK/X/2026`.
+
+### Terbit dan pembatalan
+- Saat terbit, sistem menyimpan salinan isi surat beserta nama dan NIP penanda tangan. Perubahan template atau data sumber sesudahnya tidak mengubah surat yang sudah terbit.
+- Surat yang salah dibatalkan dengan alasan, lalu dibuat surat baru dengan nomor baru.
+- Penerbitan dan pembatalan dicatat di log.
+
+### Unduhan dan arsip
+- Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan tanpa gambar tanda tangan. NIP ditulis "-" jika kosong. Tanda tangan dibubuhkan langsung di cetakan.
+- Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
+- Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 30–31 di `docs/pertanyaan-kepala-ra.md`: jenis surat dan penanda tangan; nomor surat.

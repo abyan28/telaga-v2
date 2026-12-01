@@ -268,3 +268,96 @@ Pertanyaan: selain isi template LCPA, apakah rapor punya halaman tambahan, misal
 Alasan ditanyakan: halaman tambahan perlu disiapkan sejak awal di tata letak PDF rapor, beserta data yang dibutuhkannya.
 
 Jawaban:
+
+## Absensi pegawai
+Terkait `docs/alur-dan-aturan.md` bagian 10. Pertanyaan 29 juga terkait bagian 8.
+
+**24. Jam kerja pegawai**
+
+Pertanyaan:
+- Jam berapa pegawai masuk dan pulang?
+- Apakah jam hari Jumat berbeda? Jika ya, jam berapa?
+- Apakah ada hari lain yang jamnya berbeda?
+
+Alasan ditanyakan: pegawai yang absen Masuk setelah jam masuk ditandai Terlambat, dan yang absen Pulang sebelum jam pulang ditandai Pulang cepat. Kedua tanda ini masuk ke rekap yang dipakai untuk honor.
+
+Jawaban:
+
+**25. Pegawai yang wajib absen**
+
+Pertanyaan:
+- Semua guru wajib absen. Apakah Kepala RA juga wajib absen?
+- Apakah ada pegawai lain yang punya akun dan perlu absen?
+
+Alasan ditanyakan: hanya akun yang ditandai wajib absen yang masuk rekap absensi pegawai. Pegawai yang tidak punya akun, misalnya petugas kebersihan, tidak diabsen di sistem.
+
+Jawaban:
+
+**26. Absensi dan honor**
+
+Pertanyaan:
+- Bagaimana absensi memengaruhi honor? Misalnya honor dihitung per hari hadir, atau ada potongan untuk setiap hari tidak hadir.
+- Apakah terlambat atau pulang cepat memengaruhi honor? Jika ya, bagaimana?
+- Apakah hari sakit, izin, atau cuti tetap dibayar?
+- Setiap bulan, tanggal berapa rekap absensi dibutuhkan untuk menghitung honor?
+
+Alasan ditanyakan: sistem tidak menghitung honor, tetapi rekap absensi harus memuat angka yang dibutuhkan untuk menghitungnya. Jika rekap sudah dipakai untuk honor, koreksi absensi bulan itu sesudahnya mungkin perlu dibatasi.
+
+Jawaban:
+
+**27. Pegawai masuk saat murid libur**
+
+Pertanyaan:
+- Apakah pegawai tetap masuk pada sebagian hari libur murid? Misalnya saat libur semester untuk rapat atau persiapan.
+- Jika ya, pada libur apa saja?
+
+Alasan ditanyakan: setiap hari libur di sistem dapat diberi tanda "pegawai tetap masuk". Pada hari itu pegawai tetap wajib absen, dan hari itu dihitung sebagai hari kerja di rekap.
+
+Jawaban:
+
+**28. Jenis ketidakhadiran pegawai**
+
+Pertanyaan:
+- Jenis ketidakhadiran apa saja yang dipakai? Misalnya sakit, izin, cuti, atau dinas luar.
+- Apakah perlu bukti, misalnya surat dokter untuk sakit?
+- Apakah ada jatah cuti per tahun? Jika ya, berapa hari?
+
+Alasan ditanyakan: jenis ini menjadi pilihan saat ketidakhadiran dicatat, dan dihitung terpisah di rekap. Jika ada jatah cuti, sistem perlu menghitung sisa cuti setiap pegawai.
+
+Jawaban:
+
+**29. Pengajuan izin dan sakit lewat aplikasi**
+
+Pertanyaan:
+- Untuk pegawai: apakah izin dan sakit diajukan pegawai sendiri lewat aplikasi, lalu disetujui Kepala RA? Atau cukup dicatat petugas setelah pegawai mengabari?
+- Untuk murid: apakah wali boleh mengajukan izin dan sakit anaknya lewat aplikasi, lalu wali kelas menerimanya? Atau wali tetap mengabari guru lewat WhatsApp seperti sekarang?
+
+Alasan ditanyakan: pengajuan lewat aplikasi membutuhkan alur pengajuan dan persetujuan tersendiri. Saat ini sistem dirancang tanpa pengajuan: ketidakhadiran pegawai dicatat petugas, dan ketidakhadiran murid dicatat guru.
+
+Jawaban:
+
+## Surat
+Terkait `docs/alur-dan-aturan.md` bagian 11.
+
+**30. Jenis surat dan penanda tangan**
+
+Pertanyaan:
+- Surat apa saja yang biasa dibuat sekolah? Misalnya surat keterangan aktif, surat pindah, surat tugas guru, atau undangan untuk wali.
+- Kira-kira berapa surat dibuat setiap bulan?
+- Siapa yang menandatangani setiap jenis surat? Apakah selalu Kepala RA?
+- Bolehkah contoh setiap jenis surat difoto, atau dikirim berkas Word-nya?
+
+Alasan ditanyakan: setiap jenis surat dibuat sebagai template sebelum sistem dipakai. Contoh surat dipakai agar isi dan tata letaknya sama dengan surat yang dipakai sekarang.
+
+Jawaban:
+
+**31. Nomor surat**
+
+Pertanyaan:
+- Seperti apa format nomor surat sekarang? Mohon berikan contoh satu nomor. Usulan sistem: `001/RA-AK/X/2026`.
+- Apakah nomor urut mulai dari 001 lagi setiap tahun kalender (Januari) atau setiap tahun ajaran (Juli)?
+- Apakah nomor urut dipakai bersama untuk semua jenis surat, atau terpisah per jenis surat?
+
+Alasan ditanyakan: nomor surat yang sudah terbit tidak dapat diubah, jadi formatnya harus benar sebelum surat pertama terbit.
+
+Jawaban:
