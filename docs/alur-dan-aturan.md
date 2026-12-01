@@ -27,8 +27,49 @@ Tugas tiap peran ada di `docs/prd.md`. File ini berisi aturan yang mengikat cara
 ### Batas data
 Ditulis di kode dan tidak dapat diubah lewat pengaturan izin.
 
-- Guru hanya mengakses data murid di kelas yang ditugaskan kepadanya (lihat bagian 4).
+- Izin yang menyangkut murid ada dua macam. **Izin lingkup kelas** hanya berlaku untuk murid di kelas yang ditugaskan kepada pengguna (lihat bagian 4), misalnya mencatat absensi kelas sendiri. **Izin semua kelas** berlaku untuk semua murid, misalnya mengoreksi absensi.
+- Jika satu akun memegang keduanya untuk tindakan yang sama, misalnya Guru yang juga Operator, yang berlaku izin semua kelas.
+- Izin lingkup kelas berikut hanya berlaku untuk wali kelas, tidak untuk guru pendamping: mengajukan rapor, mencatat setoran tabungan, melihat saldo tabungan, dan mengirim pengumuman ke kelas.
 - Wali hanya mengakses data anak yang tertaut ke akunnya (lihat bagian 3). Calon wali hanya mengakses pendaftarannya sendiri (lihat bagian 5).
+- Absen pegawai dari ponsel tidak memakai izin. Yang menentukan adalah tanda wajib absen di profil (lihat bagian 10).
+
+### Izin bawaan per peran
+Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk peran yang dikunci. Admin selalu memegang semua izin, sehingga tidak ditulis di tabel. Izin Wali tetap dan diatur di bagian masing-masing.
+
+✓ = boleh. L = hanya lihat. Kosong = tidak punya izin.
+
+| Modul | Izin | Operator | Kepala RA | Bendahara | Guru |
+|---|---|---|---|---|---|
+| Sistem | Melihat log aktivitas | | L | | |
+| Akun wali | Mengelola akun wali dan tautan wali–anak | ✓ | | | |
+| Akademik | Tahun ajaran, kelas, penugasan guru, kenaikan kelas | ✓ | L | | |
+| Murid | Melihat semua murid | ✓ | ✓ | ✓ | |
+| | Melihat murid kelas sendiri | | | | ✓ |
+| | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
+| PPDB | Periode, pemeriksaan berkas, daftar tunggu, buka kembali keputusan, isi formulir atas nama wali, pengunduran diri, pembuatan NIS | ✓ | L | L | |
+| Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | | L | ✓ | |
+| | Mengubah nominal tagihan (keringanan) | | | ✓ | |
+| Pembayaran | Mencatat, memverifikasi, membatalkan, pengembalian uang, kuitansi | | L | ✓ | |
+| Kas | Akun kas, kategori, pencatatan, pembatalan, tutup buku | | L | ✓ | |
+| Tabungan | Memposting, setoran langsung, penarikan, pembatalan, impor saldo awal | | L | ✓ | |
+| | Mencatat setoran kelas sendiri | | | | ✓ |
+| | Melihat saldo tabungan murid kelas sendiri | | | | ✓ |
+| Laporan keuangan | Rekap tunggakan, laporan kas, laporan tabungan | | ✓ | ✓ | |
+| Absensi murid | Mencatat absensi kelas sendiri | | | | ✓ |
+| | Mengoreksi absensi semua kelas, mengelola hari libur | ✓ | | | |
+| | Melihat absensi semua kelas dan daftar Belum diisi | ✓ | ✓ | | |
+| Pengumuman | Mengirim ke semua sasaran | ✓ | ✓ | | |
+| | Mengirim ke kelas sendiri | | | | ✓ |
+| | Menarik pengumuman orang lain | | ✓ | | |
+| Rapor | Mengisi draf rapor kelas sendiri dan mengajukannya | | | | ✓ |
+| | Menyetujui, mengembalikan, dan membuka kembali rapor | | ✓ | | |
+| | Tanggal akhir hitung dan tanggal pembagian rapor | ✓ | | | |
+| | Melihat dan mengunduh rapor semua kelas | ✓ | ✓ | | |
+| Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |
+| | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
+| Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
+
+Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian rapor, titik lokasi dan jam kerja pegawai, serta jenis surat dan template.
 
 ## 2. Log aktivitas
 
@@ -56,7 +97,7 @@ Ditulis di kode dan tidak dapat diubah lewat pengaturan izin.
 - Login memakai email atau username, ditambah kata sandi. Semua peran login dari halaman yang sama.
 - Status akun: **Belum aktif** (tautan aktivasi belum dipakai), **Aktif**, **Nonaktif**. Akun yang belum aktif atau nonaktif tidak dapat login.
 - Akun tidak dihapus, hanya dinonaktifkan, agar data dan log tetap utuh.
-- Operator di bagian ini berarti peran bawaan yang memegang izin mengelola akun wali. Izin ini dapat dipindah ke peran lain (lihat subtopik tabel izin).
+- Operator di bagian ini berarti peran bawaan yang memegang izin mengelola akun wali. Izin ini dapat dipindah ke peran lain (lihat bagian 1).
 
 ### Pembuatan akun
 
@@ -106,7 +147,7 @@ Halaman pendaftaran PPDB dan "Lupa kata sandi" selalu menampilkan pesan yang sam
 
 ## 4. Tahun ajaran, kelas, dan murid
 
-Bawaannya, Admin dan Operator mengelola semua yang ada di bagian ini. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Tahun ajaran
 - Status tahun ajaran: **Disiapkan**, **Aktif**, **Selesai**. Hanya satu tahun ajaran yang boleh Aktif.
@@ -131,7 +172,7 @@ Bawaannya, Admin dan Operator mengelola semua yang ada di bagian ini. Izinnya da
 | Keluar | Berhenti tanpa pindah sekolah, misalnya karena tidak melanjutkan atau meninggal dunia. Dicatat tanggal dan keterangannya. |
 
 - Tidak ada status khusus untuk murid yang meninggal dunia. Murid tersebut berstatus Keluar, dan alasannya ditulis di keterangan.
-- Sejak tanggal pindah atau keluar, tagihan baru tidak dibuat lagi, tetapi tunggakan tetap ada (rincian di subtopik tagihan).
+- Sejak tanggal pindah atau keluar, tagihan baru tidak dibuat lagi, tetapi tunggakan tetap ada (lihat bagian 6).
 - Status yang salah dicatat (misalnya salah menandai Lulus) dapat dibatalkan oleh pemegang izin. Pembatalan dicatat di log.
 
 ### Penempatan murid
@@ -156,7 +197,7 @@ Pertanyaan 1–3 di `docs/pertanyaan-kepala-ra.md`: tingkat kelas; tahun ajaran,
 
 ## 5. PPDB
 
-Bawaannya, Operator menjalankan PPDB. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin). Verifikasi pembayaran, nominal biaya, dan batas waktu bayar diatur di subtopik tagihan dan pembayaran.
+Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal biaya, dan batas waktu bayar diatur di bagian 6.
 
 ### Periode PPDB
 - Satu periode untuk satu tahun ajaran tujuan. Tahun ajaran tujuan boleh masih berstatus Disiapkan.
@@ -217,7 +258,7 @@ Proses ini tidak boleh menghasilkan data ganda jika dijalankan ulang. Data penda
 - Daftar ulang yang belum lunas tidak membatalkan penerimaan, termasuk setelah anak mulai bersekolah. Sisanya menjadi tunggakan.
 
 ### Pengunduran diri
-Pengunduran diri dicatat petugas atas permintaan wali, beserta alasannya.
+Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Pengembalian uangnya dicatat Bendahara (lihat bagian 6).
 
 - Sebelum diterima: pendaftaran menjadi Dibatalkan. Biaya pendaftaran tidak dikembalikan.
 - Setelah diterima, selama murid masih Calon: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan = persen potongan × total daftar ulang. Pengembalian = jumlah yang sudah dibayar − potongan, jika hasilnya lebih dari nol. Jika jumlah yang sudah dibayar kurang dari potongan, termasuk belum membayar sama sekali, kekurangannya ditagih ke wali.
@@ -242,7 +283,7 @@ Pertanyaan 4–6 di `docs/pertanyaan-kepala-ra.md`: daftar tunggu yang tidak men
 
 ## 6. Tagihan dan pembayaran
 
-Bawaannya, Bendahara mengelola semua yang ada di bagian ini, dan Kepala RA dapat melihatnya. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Jenis tagihan
 - Jenis tagihan dibuat dari dalam sistem. Setiap jenis berisi nama, sifat (**bulanan** atau **sekali**), nominal bawaan, dan keterangan boleh dicicil atau tidak.
@@ -274,8 +315,7 @@ Bawaannya, Bendahara mengelola semua yang ada di bagian ini, dan Kepala RA dapat
 
 ### Keringanan
 - Tidak ada fitur diskon, beasiswa, atau potongan prorata.
-- Keringanan diputuskan Kepala RA atau Operator. Keringanan dicatat dengan mengubah nominal satu tagihan selama tagihan itu belum dibayar. Alasannya wajib diisi, dan nilai lama serta nilai baru dicatat di log.
-- Peran bawaan yang boleh mengubah nominal ditentukan di subtopik tabel izin.
+- Keringanan diputuskan Kepala RA atau Operator, lalu dicatat Bendahara dengan mengubah nominal satu tagihan selama tagihan itu belum dibayar. Alasannya wajib diisi, dan nilai lama serta nilai baru dicatat di log.
 
 ### Pencatatan pembayaran
 Ada dua cara mencatat pembayaran:
@@ -329,7 +369,7 @@ Pertanyaan 7–11 di `docs/pertanyaan-kepala-ra.md`: nominal biaya; jumlah bulan
 
 ## 7. Kas sekolah dan tabungan
 
-Bawaannya, Bendahara mengelola semua yang ada di bagian ini, dan Kepala RA dapat melihatnya. Wali kelas mencatat setoran tabungan di kelasnya. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Tanggal mulai
 - Saldo awal kas, tunggakan (lihat bagian 6), dan tabungan dihitung per satu tanggal mulai yang sama, yaitu tanggal 1 suatu bulan. Dengan begitu, laporan bulan pertama langsung utuh.
@@ -414,7 +454,7 @@ Pertanyaan 12–16 di `docs/pertanyaan-kepala-ra.md`: cara tabungan berjalan sek
 
 ## 8. Absensi murid dan pengumuman
 
-Bawaannya, wali kelas dan guru pendamping mencatat absensi kelasnya. Admin dan Operator mengelola hari libur dan mengoreksi absensi. Operator dan Kepala RA membuat pengumuman. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Hari sekolah dan hari libur
 - Hari sekolah per minggu diatur di pengaturan sistem. Bawaannya Senin sampai Jumat.
@@ -488,7 +528,7 @@ Pertanyaan 17 dan 29 di `docs/pertanyaan-kepala-ra.md`: keterlambatan murid; pen
 
 ## 9. Rapor
 
-Bawaannya, wali kelas dan guru pendamping menyusun rapor kelasnya, Kepala RA menyetujuinya, serta Admin dan Operator mengatur tanggal rapor per semester. Admin mengelola butir capaian. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Template
 - Rapor mengikuti template Laporan Capaian Pembelajaran Anak (LCPA) di `referensi/LAPORAN CAPAIAN PEMBELAJARAN ANAK.docx`.
@@ -566,7 +606,7 @@ Pertanyaan 2 dan 18–23 di `docs/pertanyaan-kepala-ra.md`: jumlah dan jadwal ra
 
 ## 10. Absensi pegawai
 
-Bawaannya, Admin mengatur titik lokasi dan jam kerja, Admin dan Operator mengoreksi absensi, serta Admin dan Kepala RA melihat semua absensi dan rekapnya. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pegawai yang absen
 - Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru wajib absen.
@@ -623,7 +663,7 @@ Pertanyaan 24–29 di `docs/pertanyaan-kepala-ra.md`: jam kerja pegawai; pegawai
 
 ## 11. Surat
 
-Bawaannya, Admin mengelola jenis surat, Operator membuat surat, dan Kepala RA dapat melihat semua surat. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Cakupan
 - Sistem hanya mengelola surat keluar. Surat masuk tidak dicatat.

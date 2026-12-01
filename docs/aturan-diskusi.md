@@ -68,7 +68,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 7. [x] Absensi murid dan pengumuman. Absensi harian Senin–Jumat dengan daftar hari libur, dan hari yang belum diisi tidak dianggap hadir. Pengumuman satu arah tanpa persetujuan, dan wali kelas boleh mengirim ke kelasnya. Satu hal menunggu konfirmasi Kepala RA.
 8. [x] Rapor. Mengikuti template LCPA. Disusun wali kelas dan guru pendamping, diajukan wali kelas, disetujui Kepala RA per kelas, lalu terbit sebagai salinan tetap. Revisi menjadi versi baru, dan wali melihat rapor mulai tanggal pembagian. Tujuh hal menunggu konfirmasi Kepala RA, termasuk apakah pengukuran tumbuh kembang perlu modul sendiri.
 9. [x] Absensi pegawai dan surat. Pegawai absen dari ponsel dengan cek lokasi di beberapa titik, dan rekapnya dipakai untuk honor. Surat keluar dibuat dari template dengan nomor otomatis, lalu diunduh sebagai PDF dan Word. Surat masuk tidak dicatat. Delapan hal menunggu konfirmasi Kepala RA, termasuk pengajuan izin pegawai dan murid lewat aplikasi.
-10. [ ] Tabel izin per peran
+10. [x] Tabel izin per peran. Izin murid dibagi menjadi lingkup kelas dan semua kelas, dan beberapa izin lingkup kelas khusus wali kelas. Keringanan dicatat Bendahara, wali kelas melihat saldo tabungan kelasnya, Operator melihat rapor semua kelas, dan Kepala RA melihat hampir semua modul.
 
 Hal yang perlu disetujui Kepala RA ditanyakan di subtopik masing-masing, tidak ditebak di depan. Pertanyaannya ditulis di `docs/pertanyaan-kepala-ra.md` dengan nomor lanjutan. Di `docs/alur-dan-aturan.md` cukup ditulis rujukan ke nomor pertanyaan tersebut.
 
