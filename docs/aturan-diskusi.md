@@ -59,7 +59,7 @@ Titik awal di `Al Kautsar`:
 Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 
 1. [x] Model hak akses (RBAC) dan log aktivitas. RBAC meniru `D:\TEP\sim transmigrasi` dengan tambahan batas data dan peran yang dikunci.
-2. [ ] Akun dan login
+2. [x] Akun dan login. Semua akun berbasis email: aktivasi dan lupa kata sandi lewat tautan email, login dengan email atau username.
 3. [ ] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas
 4. [ ] PPDB
 5. [ ] Tagihan dan pembayaran
@@ -79,6 +79,8 @@ Belum diputuskan, dibahas bersama Opus high.
 
 - Apakah kode TELAGA dibuat per modul (folder `Modules/`, paket `nwidart/laravel-modules`, seperti di `D:\TEP\sim transmigrasi`) atau memakai struktur bawaan Laravel (`app/`)?
 - Opus membandingkan kelebihan dan kekurangannya untuk skala TELAGA, memberi rekomendasi, dan mengecek kecocokan paket dengan versi Laravel yang dipilih.
+- Layanan pengirim email (batas kirim harian, risiko masuk spam).
+- Nilai keamanan akun: masa berlaku tautan aktivasi dan atur ulang kata sandi, panjang minimal kata sandi, batas percobaan login, lama sesi (termasuk "ingat saya" untuk wali di ponsel).
 
 ## Bahan Diskusi Tahap 6
 Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026). Usulan awal, difinalkan setelah tahap 3–5:
