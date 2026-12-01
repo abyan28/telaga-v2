@@ -1,0 +1,44 @@
+# PRD TELAGA
+
+TELAGA adalah sistem administrasi sekolah berbasis web. TELAGA adalah nama bawaan aplikasi. Nama dan kepanjangannya diisi di pengaturan sistem, sehingga dapat disesuaikan dengan sekolah pemakai.
+
+## Latar belakang
+- Sekolah pertama: RA Al Kautsar. Sekitar 200 orang (murid, guru, staf), lebih dari 5 kelas yang tersebar di 6 gedung.
+- Saat ini administrasi memakai kertas, Excel, dan grup WhatsApp.
+- Sistem yang pernah dibuat sebelumnya tidak dipakai karena banyak kesalahan.
+
+## Masalah
+1. Hampir semua administrasi dikerjakan manual atau dengan Excel yang rumit.
+2. Data keuangan dan data sekolah dicocokkan secara manual.
+3. Riwayat pembayaran hanya tercatat di satu buku, sehingga wali sulit melihatnya.
+4. Data murid diketik ulang ke EMIS. EMIS tidak menyediakan template impor.
+
+## Tujuan
+1. Wali dapat melihat sendiri riwayat bayar dan tunggakan anaknya dari ponsel.
+2. Bendahara tidak lagi menyalin catatan buku ke Excel.
+3. Rekap tunggakan dan laporan keuangan dibuat sistem, tanpa hitung manual.
+4. Data murid diisi sekali (oleh wali saat pendaftaran) dan dapat diunduh sebagai Excel untuk membantu pengisian EMIS.
+5. Administrasi yang kini tersebar di kertas, Excel, dan WhatsApp dikerjakan dalam satu sistem.
+
+## Pengguna
+
+| Peran | Tugas |
+|---|---|
+| Admin | Pengaturan sistem, akun dan peran, data murid dan wali, PPDB, surat. Dipegang pemilik projek dan staf yang ditunjuk. |
+| Kepala RA | Memantau, menyetujui, melihat laporan. |
+| Bendahara | Tagihan, pembayaran, kas, tabungan. |
+| Guru | Kelas yang diajarnya. Semua guru punya akun. |
+| Wali murid | Data anak sendiri, termasuk calon wali yang sedang mendaftar. |
+
+- Tidak ada staf TU khusus. Pekerjaan TU dirangkap guru dan kadang Kepala RA.
+- Satu orang dapat memegang beberapa peran karena staf terbatas.
+- Staf terbiasa mengisi sistem pemerintah (EMIS). Wali terbiasa memakai aplikasi.
+
+## Pengambil keputusan
+- Aturan sekolah, termasuk biaya, diputuskan Kepala RA (sekaligus pemilik yayasan).
+- Pemilik projek (pengembang) meneruskan konfirmasi aturan dari Kepala RA.
+
+## Batasan
+- Satu sekolah per instalasi. Nama aplikasi beserta kepanjangannya dan identitas sekolah (nama, NSM, logo, alamat) disimpan sebagai pengaturan agar dapat dipasang di sekolah lain. Banyak sekolah dalam satu instalasi ditunda.
+- Aplikasi berbasis web dan nyaman di ponsel. Aplikasi mobile dibahas setelah sistem web jadi.
+- Target uji coba: pertengahan Desember 2026 (target pribadi, boleh mundur). Uji coba oleh pemilik projek dan 1–2 orang.
