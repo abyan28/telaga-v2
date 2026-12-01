@@ -103,3 +103,53 @@ Setelah aktif kembali, riwayat anak sebelumnya tetap dapat dilihat.
 **Nonaktif manual.** Akun dinonaktifkan oleh Admin (guru dan staf) atau Operator (wali), misalnya karena guru berhenti. Akun ini hanya dapat diaktifkan kembali oleh pihak yang berwenang menonaktifkannya, tidak bisa lewat PPDB atau tautan email.
 
 Halaman pendaftaran PPDB dan "Lupa kata sandi" selalu menampilkan pesan yang sama ("Silakan cek email Anda"), agar tidak membocorkan apakah sebuah email sudah terdaftar. Yang berbeda hanya isi emailnya.
+
+## 4. Tahun ajaran, kelas, dan murid
+
+Bawaannya, Admin dan Operator mengelola semua yang ada di bagian ini. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Tahun ajaran
+- Status tahun ajaran: **Disiapkan**, **Aktif**, **Selesai**. Hanya satu tahun ajaran yang boleh Aktif.
+- Tombol "Buat tahun ajaran berikutnya" mengisi otomatis nama (misalnya 2027/2028), tanggal mulai dan selesai, serta pembagian semester. Semuanya dapat diubah sebelum disimpan. Struktur kelas tahun sebelumnya boleh disalin, tanpa murid dan guru.
+- Tahun ajaran dapat dibuat lebih awal dengan status Disiapkan, misalnya sebagai tujuan PPDB (lihat bagian 5).
+- Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini tidak memblokir.
+- Saat tahun ajaran baru diaktifkan, tahun lama menjadi Selesai.
+- Pada tahun ajaran yang Selesai, data akademik dikunci: kelas, penempatan murid, penugasan guru, absensi, dan rapor. Keuangan tetap berjalan karena tunggakan tahun lama masih dapat dibayar.
+
+### Kelas
+- Setiap kelas terikat pada satu tahun ajaran. Datanya berisi nama kelas dan tingkat.
+- Gedung tidak dicatat.
+
+### Status murid
+
+| Status | Keterangan |
+|---|---|
+| Calon | Sudah diterima lewat PPDB, belum mulai bersekolah. Menjadi Aktif saat tahun ajaran tujuan diaktifkan (lihat bagian 5). |
+| Aktif | Sedang bersekolah |
+| Lulus | Menyelesaikan tingkat akhir |
+| Pindah | Pindah ke sekolah lain. Dicatat tanggal, sekolah tujuan, dan alasannya. |
+| Keluar | Berhenti tanpa pindah sekolah, misalnya karena tidak melanjutkan atau meninggal dunia. Dicatat tanggal dan keterangannya. |
+
+- Tidak ada status khusus untuk murid yang meninggal dunia. Murid tersebut berstatus Keluar, dan alasannya ditulis di keterangan.
+- Sejak tanggal pindah atau keluar, tagihan baru tidak dibuat lagi, tetapi tunggakan tetap ada (rincian di subtopik tagihan).
+- Status yang salah dicatat (misalnya salah menandai Lulus) dapat dibatalkan oleh pemegang izin. Pembatalan dicatat di log.
+
+### Penempatan murid
+- Dalam satu tahun ajaran, seorang murid hanya berada di satu kelas pada satu waktu. Riwayat kelasnya disimpan.
+- Kenaikan kelas tidak terjadi otomatis. Di akhir tahun, Admin atau Operator memakai alat massal per kelas:
+  1. Memilih kelas tujuan di tahun ajaran berikutnya untuk semua murid di kelas itu sekaligus.
+  2. Mengubah tujuan murid tertentu, misalnya murid yang tinggal kelas.
+  3. Menandai murid di tingkat akhir sebagai Lulus.
+- Hasil alat ini baru berlaku saat tahun ajaran baru diaktifkan. Sebelum itu, murid tetap Aktif di kelas lamanya.
+- Pindah kelas di tengah tahun memakai tanggal: penempatan lama ditutup dan penempatan baru dibuka pada tanggal itu. Absensi dan rapor mengikuti tanggal tersebut.
+
+### Penugasan guru
+- Penugasan dibuat per kelas per tahun ajaran dan punya dua jenis: **Wali kelas** (satu orang) dan **Guru pendamping** (boleh lebih dari satu atau tidak ada).
+- Satu guru boleh memegang beberapa kelas.
+- Penugasan punya tanggal mulai dan tanggal selesai, sehingga pergantian guru di tengah tahun tetap tercatat.
+- Selama penugasan berlaku, wali kelas dan guru pendamping dapat mengakses data murid di kelasnya.
+- Setelah penugasan selesai, guru masih dapat melihat (hanya baca) data kelas itu dari masa penugasannya, misalnya rapor lama.
+- Tugas yang khusus untuk wali kelas ada di bagian 7 (tabungan), bagian 8 (pengumuman), dan bagian 9 (rapor).
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 1–3 di `docs/pertanyaan-kepala-ra.md`: tingkat kelas; tahun ajaran, semester, dan rapor; murid pindahan.

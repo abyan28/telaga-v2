@@ -31,6 +31,7 @@ Bertahap. Satu topik dibahas sampai sepakat, baru ditulis ke file.
 | `CLAUDE.md` | Instruksi singkat untuk AI: stack, perintah, konvensi, larangan, penunjuk ke dokumen lain |
 | `docs/prd.md` | Tujuan, peran pengguna, fitur, batasan ruang lingkup |
 | `docs/alur-dan-aturan.md` | Alur kerja, status, aturan bisnis, hak akses |
+| `docs/pertanyaan-kepala-ra.md` | Pertanyaan yang menunggu jawaban Kepala RA. Dihapus per pertanyaan setelah jawabannya menjadi aturan. |
 | `docs/database.md` | ERD, tabel, relasi |
 | `docs/arsitektur.md` | Struktur kode, keamanan, penyimpanan file, deployment |
 | `docs/ui-ux.md` | Daftar halaman, gaya visual, komponen |
@@ -60,7 +61,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 
 1. [x] Model hak akses (RBAC) dan log aktivitas. RBAC meniru `D:\TEP\sim transmigrasi` dengan tambahan batas data dan peran yang dikunci.
 2. [x] Akun dan login. Semua akun berbasis email: aktivasi dan lupa kata sandi lewat tautan email, login dengan email atau username.
-3. [ ] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas
+3. [x] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas. Tiga hal menunggu konfirmasi Kepala RA.
 4. [ ] PPDB
 5. [ ] Tagihan dan pembayaran
 6. [ ] Kas sekolah dan tabungan
@@ -68,6 +69,8 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 8. [ ] Rapor
 9. [ ] Absensi pegawai dan surat
 10. [ ] Tabel izin per peran
+
+Hal yang perlu disetujui Kepala RA ditanyakan di subtopik masing-masing, tidak ditebak di depan. Pertanyaannya ditulis di `docs/pertanyaan-kepala-ra.md` dengan nomor lanjutan. Di `docs/alur-dan-aturan.md` cukup ditulis rujukan ke nomor pertanyaan tersebut.
 
 ## Bahan Diskusi Tahap 4
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.
