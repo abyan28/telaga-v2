@@ -83,3 +83,54 @@ Pertanyaan:
 Alasan ditanyakan: daftar ulang yang belum lunas tidak membatalkan penerimaan, tetapi anak yang belum membayar sama sekali bisa jadi tidak datang. Jika ia sudah diberi NIS lalu batal, nomor NIS-nya kosong di tengah urutan.
 
 Jawaban:
+
+## Tagihan dan pembayaran
+Terkait `docs/alur-dan-aturan.md` bagian 6.
+
+**7. Nominal biaya**
+
+Pertanyaan:
+- Berapa SPP per bulan, biaya pendaftaran, dan daftar ulang?
+- Apakah nominalnya sama untuk semua tingkat?
+
+Alasan ditanyakan: nominal ini menjadi nilai bawaan di sistem. Dokumen lama menulis SPP Rp250.000, tetapi angka itu belum pernah dikonfirmasi.
+
+Jawaban:
+
+**8. Jumlah bulan SPP**
+
+Pertanyaan:
+- Apakah SPP ditagih 12 bulan, dari Juli sampai Juni?
+- Apakah ada bulan libur yang tidak ditagih?
+
+Alasan ditanyakan: sistem membuat tagihan SPP otomatis setiap bulan. Bulan yang tidak ditagih harus dikecualikan.
+
+Jawaban:
+
+**9. Murid yang masuk atau keluar di tengah bulan**
+
+Pertanyaan:
+- Jika anak mulai bersekolah di tengah bulan, apakah SPP bulan itu ditagih penuh?
+- Jika anak pindah atau keluar di tengah bulan, apakah SPP bulan itu tetap ditagih penuh?
+
+Alasan ditanyakan: sistem tidak menghitung potongan prorata. Jawaban ini menentukan apakah tagihan bulan itu dibuat penuh atau tidak dibuat sama sekali.
+
+Jawaban:
+
+**10. Biaya lain**
+
+Pertanyaan:
+- Selain SPP, biaya pendaftaran, dan daftar ulang, biaya apa saja yang ada sekarang? Misalnya seragam, buku, kegiatan, atau wisuda.
+- Berapa nominal masing-masing, dan kapan ditagih?
+
+Alasan ditanyakan: biaya ini dibuat sebagai jenis tagihan sebelum sistem dipakai. Sementara ini aturannya biaya lain harus dibayar penuh.
+
+Jawaban:
+
+**11. Denda keterlambatan**
+
+Pertanyaan: apakah memang tidak ada denda jika SPP terlambat dibayar?
+
+Alasan ditanyakan: sistem saat ini dirancang tanpa denda. Jika ternyata ada denda, cara menghitungnya perlu ditambahkan.
+
+Jawaban:

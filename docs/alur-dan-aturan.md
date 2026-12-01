@@ -239,3 +239,90 @@ Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dit
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 4–6 di `docs/pertanyaan-kepala-ra.md`: daftar tunggu yang tidak mendapat tempat; anak yang keluar setelah mulai bersekolah; calon murid yang belum membayar daftar ulang.
+
+## 6. Tagihan dan pembayaran
+
+Bawaannya, Bendahara mengelola semua yang ada di bagian ini, dan Kepala RA dapat melihatnya. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Jenis tagihan
+- Jenis tagihan dibuat dari dalam sistem. Setiap jenis berisi nama, sifat (**bulanan** atau **sekali**), nominal bawaan, dan keterangan boleh dicicil atau tidak.
+- Jenis bawaan: Biaya pendaftaran, Daftar ulang, SPP (bulanan). Biaya lain ditambahkan sebagai jenis baru.
+- Hanya Daftar ulang yang boleh dicicil. SPP, biaya pendaftaran, dan biaya lain harus dibayar penuh per tagihan.
+- Tidak ada denda keterlambatan.
+
+### Pembuatan tagihan
+- **SPP** dibuat otomatis setiap bulan untuk murid berstatus Aktif, pada tanggal yang diatur di pengaturan (1–28, bawaannya tanggal 1). Ada juga tombol untuk membuatnya manual sebagai cadangan. Satu murid hanya mendapat satu tagihan SPP per bulan, meskipun prosesnya dijalankan ulang.
+- **Biaya pendaftaran dan daftar ulang** dibuat otomatis oleh alur PPDB (lihat bagian 5). Jatuh temponya diisi di periode PPDB.
+- **Biaya lain** dibuat Bendahara secara massal (per kelas atau per tingkat) atau untuk satu murid.
+- Murid yang pindah atau keluar tidak mendapat tagihan baru sejak tanggal pindah atau keluar. Tagihan yang sudah ada tetap harus dibayar.
+
+### Jatuh tempo dan tunggakan
+- Jatuh tempo SPP adalah hari terakhir bulan tagihan. Jatuh tempo jenis lain diisi saat tagihan dibuat.
+- **Tunggakan** adalah tagihan yang sudah lewat jatuh tempo dan belum lunas.
+
+### Status tagihan
+
+| Status | Arti |
+|---|---|
+| Belum dibayar | Belum ada pembayaran yang Sah |
+| Sebagian | Sudah dicicil, belum lunas (khusus jenis yang boleh dicicil) |
+| Lunas | Total pembayaran yang Sah sama dengan nominal tagihan |
+| Dibatalkan | Tagihan salah dibuat. Wajib diisi alasannya. |
+
+- Status Belum dibayar, Sebagian, dan Lunas dihitung sistem dari total pembayaran yang Sah, tidak diubah manual.
+- Tagihan tidak pernah dihapus. Tagihan hanya dapat dibatalkan jika belum ada pembayaran yang Sah.
+
+### Keringanan
+- Tidak ada fitur diskon, beasiswa, atau potongan prorata.
+- Keringanan diputuskan Kepala RA atau Operator. Keringanan dicatat dengan mengubah nominal satu tagihan selama tagihan itu belum dibayar. Alasannya wajib diisi, dan nilai lama serta nilai baru dicatat di log.
+- Peran bawaan yang boleh mengubah nominal ditentukan di subtopik tabel izin.
+
+### Pencatatan pembayaran
+Ada dua cara mencatat pembayaran:
+
+1. **Wali mengunggah bukti transfer.** Wali memilih tagihan, lalu mengisi jumlah, tanggal transfer, bank asal, dan foto bukti. Halaman ini menampilkan rekening tujuan sekolah dari pengaturan. Status pembayaran menjadi Menunggu verifikasi. Bendahara mencocokkannya dengan mutasi rekening, lalu menandainya Sah atau Ditolak.
+2. **Bendahara mencatat langsung**, untuk pembayaran tunai di sekolah atau transfer yang sudah terlihat di mutasi rekening. Pembayaran ini langsung Sah.
+
+### Status pembayaran
+
+| Status | Arti |
+|---|---|
+| Menunggu verifikasi | Bukti dari wali belum diperiksa |
+| Sah | Uang sudah diterima sekolah. Hanya pembayaran Sah yang mengurangi tagihan. |
+| Ditolak | Bukti tidak cocok dengan mutasi rekening. Wajib diisi alasannya. |
+| Dibatalkan | Pembayaran Sah yang ternyata salah catat. Wajib diisi alasannya. |
+
+### Pembagian ke tagihan
+- Satu pembayaran boleh mencakup beberapa tagihan, termasuk tagihan beberapa anak dari wali yang sama.
+- Sistem membagi jumlah bayar mulai dari tagihan yang paling lama. Bendahara boleh mengubah pembagian itu sebelum menandai pembayaran Sah.
+- Jumlah bayar tidak boleh melebihi total sisa tagihan yang dipilih. Tidak ada saldo titipan.
+- Untuk jenis yang tidak boleh dicicil, bagian yang masuk ke satu tagihan harus sama dengan sisa tagihan itu.
+- Satu tagihan hanya boleh punya satu bukti yang Menunggu verifikasi.
+
+### Koreksi dan pengembalian
+- Pembayaran yang sudah Sah tidak dapat diubah atau dihapus. Jika salah, Bendahara membatalkannya dengan alasan, lalu mencatat ulang. Status tagihan dihitung ulang otomatis.
+- Pengembalian uang, misalnya untuk Calon yang mundur (lihat bagian 5), dicatat sebagai transaksi pengembalian yang tertaut ke pembayaran asalnya.
+- Pembatalan dan pengembalian dicatat di log.
+
+### Kuitansi
+Setiap pembayaran Sah mendapat nomor kuitansi. Kuitansi dapat dicetak atau diunduh sebagai PDF oleh Bendahara dan wali.
+
+### Hubungan dengan kas sekolah
+Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah. Pembatalan dan pengembalian otomatis dicatat sebagai koreksinya. Rinciannya ada di bagian 7.
+
+### Yang dilihat wali
+Wali dapat melihat semua tagihan anaknya beserta statusnya, total tunggakan, riwayat pembayaran (termasuk yang Menunggu verifikasi, serta yang Ditolak beserta alasannya), dan kuitansi.
+
+### Email ke wali
+Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau Ditolak. Email Sah dan Ditolak memuat rincian pembayaran dan sisa tunggakan. Pengingat tunggakan otomatis tidak dibuat. Kegagalan kirim email tidak membatalkan transaksi.
+
+### Saldo awal saat sistem mulai dipakai
+- Tagihan hanya dibuat oleh sistem sejak tanggal mulai (lihat bagian 7). Riwayat bayar sebelum itu tetap di buku.
+- Tunggakan lama diimpor Bendahara dari Excel, satu baris per murid per tagihan. Contoh: SPP Oktober 2026 belum dibayar, atau Daftar ulang dengan sisa Rp300.000.
+- Tagihan hasil impor ditandai sebagai **saldo awal** dan diperlakukan seperti tagihan biasa.
+
+### Tanpa payment gateway
+Versi pertama tidak memakai payment gateway atau virtual account. Semua pembayaran non-tunai diverifikasi manual.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 7–11 di `docs/pertanyaan-kepala-ra.md`: nominal biaya; jumlah bulan SPP; murid yang masuk atau keluar di tengah bulan; biaya lain; denda keterlambatan.

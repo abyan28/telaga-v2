@@ -63,7 +63,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 2. [x] Akun dan login. Semua akun berbasis email: aktivasi dan lupa kata sandi lewat tautan email, login dengan email atau username.
 3. [x] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas. Tiga hal menunggu konfirmasi Kepala RA.
 4. [x] PPDB. Tanpa seleksi: berkas terverifikasi berarti diterima, kecuali kuota penuh (masuk daftar tunggu). Tiga hal menunggu konfirmasi Kepala RA.
-5. [ ] Tagihan dan pembayaran
+5. [x] Tagihan dan pembayaran. Hanya daftar ulang yang boleh dicicil, dan semua pembayaran transfer diverifikasi manual. Tunggakan lama diimpor sebagai saldo awal. Lima hal menunggu konfirmasi Kepala RA.
 6. [ ] Kas sekolah dan tabungan
 7. [ ] Absensi murid dan pengumuman
 8. [ ] Rapor
