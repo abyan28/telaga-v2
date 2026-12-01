@@ -193,3 +193,16 @@ Pertanyaan:
 Alasan ditanyakan: kategori ini dipakai untuk mengelompokkan laporan kas. Jika kategorinya sama dengan buku yang dipakai sekarang, Bendahara tidak perlu membiasakan diri dengan pengelompokan baru.
 
 Jawaban:
+
+## Absensi murid dan pengumuman
+Terkait `docs/alur-dan-aturan.md` bagian 8.
+
+**17. Keterlambatan murid**
+
+Pertanyaan:
+- Apakah anak yang datang terlambat dicatat?
+- Jika ya, apakah jumlah keterlambatan dicantumkan di rapor?
+
+Alasan ditanyakan: status absensi saat ini Hadir, Sakit, Izin, dan Alpa. Jika keterlambatan dicatat, status Hadir perlu diberi tanda terlambat dan rekapnya ikut dihitung.
+
+Jawaban:

@@ -411,3 +411,77 @@ Wali dapat melihat saldo tabungan setiap anak serta riwayat setoran yang sudah D
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 12–16 di `docs/pertanyaan-kepala-ra.md`: cara tabungan berjalan sekarang; penarikan tabungan; persetujuan pengeluaran; rekening dan kas; kategori uang masuk dan keluar.
+
+## 8. Absensi murid dan pengumuman
+
+Bawaannya, wali kelas dan guru pendamping mencatat absensi kelasnya. Admin dan Operator mengelola hari libur dan mengoreksi absensi. Operator dan Kepala RA membuat pengumuman. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Hari sekolah dan hari libur
+- Hari sekolah per minggu diatur di pengaturan sistem. Bawaannya Senin sampai Jumat.
+- Admin dan Operator mengisi daftar hari libur. Isinya tanggal atau rentang tanggal, beserta keterangan, misalnya libur semester, libur Ramadan, atau libur Idulfitri. Hari libur berlaku untuk semua kelas.
+- **Hari efektif** adalah hari sekolah yang bukan hari libur. Absensi hanya dapat diisi pada hari efektif.
+- Jika tanggal yang sudah berisi absensi dijadikan hari libur, sistem meminta konfirmasi, lalu menghapus absensi pada tanggal itu.
+
+### Pencatatan absensi
+- Satu catatan untuk satu murid pada satu tanggal. Statusnya **Hadir**, **Sakit**, **Izin**, atau **Alpa**. Keterangan boleh diisi, misalnya "demam".
+- Halaman absensi menampilkan semua murid di kelas itu, dengan pilihan status di setiap baris. Guru dapat memanggil dan menandai murid satu per satu.
+- Untuk tanggal yang belum diisi, semua murid sudah terpilih Hadir saat halaman dibuka. Guru cukup mengubah murid yang tidak masuk. Absensi baru tersimpan setelah guru menekan Simpan.
+- Daftar murid berisi murid Aktif yang ditempatkan di kelas itu pada tanggal tersebut (lihat bagian 4).
+- Wali kelas dan guru pendamping mencatat absensi selama penugasannya berlaku. Admin dan Operator dapat mengoreksinya.
+- Tanggal absensi tidak boleh di masa depan. Guru boleh mengisi atau mengoreksi tanggal lampau dalam masa penugasannya, misalnya saat memindahkan buku absen kertas seminggu sekali.
+- Absensi dikunci saat tahun ajaran Selesai (lihat bagian 4). Absensi tidak dikunci setelah rapor terbit (lihat bagian 9).
+
+### Absensi yang belum diisi
+- Hari efektif yang absensinya belum disimpan ditandai **Belum diisi**. Hari itu tidak pernah dianggap Hadir.
+- Wali kelas, Operator, dan Kepala RA dapat melihat daftar kelas dan tanggal yang absensinya belum diisi.
+
+### Rekap absensi
+- Rekap per kelas per bulan dan per murid per semester berisi jumlah Hadir, Sakit, Izin, Alpa, dan Belum diisi.
+- Rapor mencantumkan jumlah Sakit, Izin, dan Alpa (rentang hitungnya di bagian 9).
+- Rekap dapat diunduh sebagai Excel dan PDF.
+
+### Absensi yang dilihat wali
+Wali dapat melihat rekap absensi anaknya per bulan, serta tanggal anaknya tidak hadir beserta statusnya. Tidak ada email untuk setiap ketidakhadiran.
+
+### Izin dari wali
+Apakah wali dapat mengajukan izin atau sakit dari aplikasi menunggu konfirmasi Kepala RA (pertanyaan 29). Bawaan sistem: tidak ada pengajuan dari aplikasi. Wali mengabari guru, misalnya lewat WhatsApp, lalu guru mencatatnya.
+
+### Pengumuman
+Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat membalas atau berkomentar.
+
+**Sasaran**
+
+| Sasaran | Penerima |
+|---|---|
+| Semua wali | Wali dari murid Aktif dan Calon |
+| Per tingkat | Wali dari murid Aktif di kelas pada tingkat yang dipilih |
+| Per kelas | Wali dari murid Aktif di kelas yang dipilih. Boleh lebih dari satu kelas. |
+| Pendaftar PPDB | Akun yang punya pendaftaran pada periode yang dipilih, kecuali yang berstatus Draf, Ditolak, atau Dibatalkan |
+
+- Wali yang punya beberapa anak dalam sasaran yang sama hanya menerima pengumuman satu kali.
+- Tidak ada pengumuman untuk satu anak, dan tidak ada pengumuman untuk guru dan staf.
+
+**Pembuat**
+- Operator dan Kepala RA dapat mengirim ke semua sasaran.
+- Wali kelas dapat mengirim hanya ke kelasnya sendiri, selama penugasannya berlaku.
+- Pengumuman tidak perlu disetujui Kepala RA sebelum terbit. Kepala RA dapat melihat semua pengumuman dan menariknya.
+- Pembuat dapat mengubah dan menarik pengumumannya sendiri.
+
+**Status**
+
+| Status | Arti |
+|---|---|
+| Draf | Belum terbit, hanya terlihat oleh pembuat |
+| Terbit | Tampil di beranda wali penerima |
+| Ditarik | Tidak lagi tampil di beranda wali, tetapi tetap tersimpan |
+
+**Penerbitan**
+- Pengumuman terbit saat tombol Terbitkan ditekan. Tidak ada penjadwalan.
+- Daftar penerima ditentukan dan disimpan saat pengumuman terbit. Wali yang bergabung sesudahnya tidak menerima pengumuman itu.
+- Pembuat dapat memilih untuk mengirim pengumuman juga lewat email. Email dikirim lewat antrean, dan kegagalan kirim email tidak membatalkan pengumuman.
+- Lampiran boleh berupa gambar atau PDF, dengan jumlah terbatas. Batas ukuran dibahas di tahap 5.
+- Pengumuman yang sudah terbit boleh diubah. Wali melihat tanda **Diperbarui**, dan email tidak dikirim ulang.
+- Sistem mencatat saat wali membuka pengumuman. Pembuat dapat melihat jumlah penerima yang sudah membaca dan daftar yang belum, agar dapat ditindaklanjuti di luar sistem.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 17 dan 29 di `docs/pertanyaan-kepala-ra.md`: keterlambatan murid; pengajuan izin dan sakit lewat aplikasi.

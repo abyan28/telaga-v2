@@ -65,7 +65,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 4. [x] PPDB. Tanpa seleksi: berkas terverifikasi berarti diterima, kecuali kuota penuh (masuk daftar tunggu). Tiga hal menunggu konfirmasi Kepala RA.
 5. [x] Tagihan dan pembayaran. Hanya daftar ulang yang boleh dicicil, dan semua pembayaran transfer diverifikasi manual. Tunggakan lama diimpor sebagai saldo awal. Lima hal menunggu konfirmasi Kepala RA.
 6. [x] Kas sekolah dan tabungan. Kas dicatat per akun dengan tutup buku bulanan. Tabungan terpisah dari kas, dan setorannya dicatat wali kelas lalu diposting Bendahara. Lima hal menunggu konfirmasi Kepala RA.
-7. [ ] Absensi murid dan pengumuman
+7. [x] Absensi murid dan pengumuman. Absensi harian Senin–Jumat dengan daftar hari libur, dan hari yang belum diisi tidak dianggap hadir. Pengumuman satu arah tanpa persetujuan, dan wali kelas boleh mengirim ke kelasnya. Satu hal menunggu konfirmasi Kepala RA.
 8. [ ] Rapor
 9. [ ] Absensi pegawai dan surat
 10. [ ] Tabel izin per peran
