@@ -24,7 +24,8 @@ TELAGA adalah sistem administrasi sekolah berbasis web. TELAGA adalah nama bawaa
 
 | Peran | Tugas |
 |---|---|
-| Admin | Pengaturan sistem, akun dan peran, data murid dan wali, PPDB, surat. Dipegang pemilik projek dan staf yang ditunjuk. |
+| Admin | Pengaturan sistem, akun, peran dan izin. Dipegang pemilik projek. |
+| Operator | Data murid dan wali, PPDB, surat. Dipegang staf yang ditunjuk. |
 | Kepala RA | Memantau, menyetujui, melihat laporan. |
 | Bendahara | Tagihan, pembayaran, kas, tabungan. |
 | Guru | Kelas yang diajarnya. Semua guru punya akun. |

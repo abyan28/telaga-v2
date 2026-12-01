@@ -58,7 +58,7 @@ Titik awal di `Al Kautsar`:
 ## Bahan Diskusi Tahap 3
 Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 
-1. [ ] Model hak akses (RBAC) dan log aktivitas
+1. [x] Model hak akses (RBAC) dan log aktivitas. RBAC meniru `D:\TEP\sim transmigrasi` dengan tambahan batas data dan peran yang dikunci.
 2. [ ] Akun dan login
 3. [ ] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas
 4. [ ] PPDB
