@@ -206,3 +206,65 @@ Pertanyaan:
 Alasan ditanyakan: status absensi saat ini Hadir, Sakit, Izin, dan Alpa. Jika keterlambatan dicatat, status Hadir perlu diberi tanda terlambat dan rekapnya ikut dihitung.
 
 Jawaban:
+
+## Rapor
+Terkait `docs/alur-dan-aturan.md` bagian 9. Jumlah dan jadwal pembagian rapor ada di pertanyaan 2.
+
+**18. Tingkat ketercapaian**
+
+Pertanyaan:
+- Di template rapor, kolom "Tingkat Ketercapaian" masih kosong. Apa yang biasa ditulis di kolom itu? Misalnya BB (Belum Berkembang), MB (Mulai Berkembang), BSH (Berkembang Sesuai Harapan), BSB (Berkembang Sangat Baik), tanda centang, atau yang lain?
+- Apakah template dan butir capaiannya sama untuk Kelompok A dan Kelompok B?
+
+Alasan ditanyakan: pilihan di kolom itu menjadi daftar isian guru di sistem. Jika butir capaian berbeda per kelompok, sistem perlu menyimpan butir per kelompok.
+
+Jawaban:
+
+**19. Foto kegiatan**
+
+Pertanyaan:
+- Berapa foto yang dipasang di setiap bagian "Pose Kegiatan"? Di template ada 3 foto per bagian.
+- Apakah fotonya harus foto anak itu sendiri, atau boleh foto bersama teman sekelas yang dipakai untuk beberapa anak?
+- Apakah ada bagian yang boleh tanpa foto?
+
+Alasan ditanyakan: template punya 4 bagian foto. Dengan sekitar 200 anak, jumlahnya bisa ribuan foto per semester. Jawaban ini menentukan cara guru mengunggah foto dan kebutuhan ruang penyimpanan.
+
+Jawaban:
+
+**20. Pengukuran tumbuh kembang**
+
+Pertanyaan:
+- Siapa yang mengukur tinggi badan, berat badan, dan lingkar kepala anak: guru, atau petugas puskesmas/posyandu?
+- Seberapa sering pengukuran dilakukan? Apakah hanya sekali per semester untuk mengisi rapor, atau rutin, misalnya setiap bulan?
+- Keterangan seperti "normal" ditentukan berdasarkan apa? Misalnya tabel dari puskesmas, atau penilaian guru.
+
+Alasan ditanyakan: jika pengukuran hanya untuk rapor, guru cukup mengisinya di formulir rapor. Jika rutin, sistem perlu fitur pencatatan pengukuran tersendiri beserta riwayatnya.
+
+Jawaban:
+
+**21. Ekstrakurikuler**
+
+Pertanyaan:
+- Ekstrakurikuler apa saja yang ada sekarang?
+- Apakah semua anak ikut, atau dipilih per anak?
+- Siapa yang menulis capaian ekstrakurikuler di rapor: wali kelas atau guru pembina ekstrakurikuler?
+
+Alasan ditanyakan: jika capaian ditulis guru pembina yang bukan wali kelas, guru itu perlu diberi akses ke rapor anak yang ikut ekstrakurikulernya.
+
+Jawaban:
+
+**22. Rapor dan tunggakan**
+
+Pertanyaan: apakah rapor ditahan jika anak masih punya tunggakan, misalnya SPP yang belum lunas?
+
+Alasan ditanyakan: sistem saat ini dirancang agar rapor tetap dapat dilihat wali meskipun ada tunggakan. Jika rapor ditahan, sistem perlu menyembunyikan rapor dari akun wali sampai tunggakan lunas, beserta pengecualiannya.
+
+Jawaban:
+
+**23. Halaman tambahan rapor**
+
+Pertanyaan: selain isi template LCPA, apakah rapor punya halaman tambahan, misalnya sampul, halaman identitas anak, atau foto anak?
+
+Alasan ditanyakan: halaman tambahan perlu disiapkan sejak awal di tata letak PDF rapor, beserta data yang dibutuhkannya.
+
+Jawaban:

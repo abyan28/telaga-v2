@@ -485,3 +485,81 @@ Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat me
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 17 dan 29 di `docs/pertanyaan-kepala-ra.md`: keterlambatan murid; pengajuan izin dan sakit lewat aplikasi.
+
+## 9. Rapor
+
+Bawaannya, wali kelas dan guru pendamping menyusun rapor kelasnya, Kepala RA menyetujuinya, serta Admin dan Operator mengatur tanggal rapor per semester. Admin mengelola butir capaian. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin).
+
+### Template
+- Rapor mengikuti template Laporan Capaian Pembelajaran Anak (LCPA) di `referensi/LAPORAN CAPAIAN PEMBELAJARAN ANAK.docx`.
+- Satu rapor untuk satu murid pada satu semester. Jumlah rapor per tahun menunggu konfirmasi Kepala RA (pertanyaan 2).
+
+| Bagian | Isi | Sumber |
+|---|---|---|
+| Kepala rapor | Nama murid, tahun pelajaran, semester, kelompok/kelas, fase | Otomatis dari data murid, tahun ajaran, dan kelas |
+| A. Nilai Agama dan Budi Pekerti | Butir capaian dengan tingkat ketercapaian, deskripsi capaian, foto kegiatan | Diisi guru |
+| B. Jati Diri | Sama seperti bagian A | Diisi guru |
+| C. Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni | Sama seperti bagian A | Diisi guru |
+| Panca Cinta | Deskripsi untuk setiap aspek (Cinta Allah SWT dan RasulNya, Cinta Ilmu, Cinta Lingkungan, Cinta diri dan sesama, Cinta Tanah air), foto kegiatan | Diisi guru |
+| Refleksi Guru | Teks | Kalimat bawaan dari pengaturan, dapat diubah per murid |
+| Refleksi Orang Tua | Garis kosong | Ditulis tangan di cetakan |
+| Presensi dan DDTK | Jumlah Sakit, Izin, Tanpa Keterangan; tinggi badan, berat badan, lingkar kepala beserta keterangannya | Kehadiran dari absensi, pengukuran diisi guru |
+| Ekstrakurikuler | Nama kegiatan dan capaian perkembangan | Diisi guru |
+| Pengesahan | Orang tua/wali, wali kelas (nama dan NIP), Kepala RA (nama dan NIP) | Otomatis, tanda tangan basah di cetakan |
+
+### Butir capaian
+- Butir capaian setiap bagian disimpan sebagai data, bukan ditulis di kode, dan diatur Admin per tahun ajaran. Saat tahun ajaran berikutnya dibuat, butir tahun sebelumnya disalin.
+- Perubahan butir tidak mengubah rapor yang sudah terbit.
+- Skala tingkat ketercapaian menunggu konfirmasi Kepala RA (pertanyaan 18).
+
+### Penyusunan
+- Wali kelas dan guru pendamping dapat mengisi draf rapor murid di kelasnya selama penugasannya berlaku. Hanya wali kelas yang dapat mengajukan rapor ke Kepala RA.
+- Refleksi Orang Tua dan tanda tangan orang tua tidak diisi dari aplikasi. Keduanya ditulis tangan di cetakan.
+- Jumlah dan aturan foto kegiatan menunggu konfirmasi Kepala RA (pertanyaan 19). Batas ukuran foto dibahas di tahap 5.
+- Daftar ekstrakurikuler menunggu konfirmasi Kepala RA (pertanyaan 21).
+
+### Pengukuran tumbuh kembang
+Cara pencatatan bergantung pada jawaban Kepala RA (pertanyaan 20):
+- Jika pengukuran hanya dilakukan sekali per semester untuk mengisi rapor, guru mengisi tinggi badan, berat badan, dan lingkar kepala langsung di formulir rapor. Keterangannya dipilih dari daftar yang dapat diatur, misalnya Normal. Tidak ada modul pengukuran terpisah.
+- Jika pengukuran dilakukan lebih sering, cara pencatatannya dibahas ulang.
+
+### Kehadiran di rapor
+- Setiap semester punya **tanggal akhir hitung**. Bawaannya tanggal akhir semester, dan dapat diubah, misalnya jika rapor dibagikan sebelum semester selesai.
+- Jumlah Sakit, Izin, dan Alpa dihitung dari tanggal awal semester sampai tanggal akhir hitung, mencakup semua kelas yang ditempati murid pada semester itu. Alpa ditulis "Tanpa Keterangan" di rapor.
+- Rapor tidak dapat diajukan selama masih ada hari Belum diisi (lihat bagian 8) dalam rentang tersebut untuk murid itu.
+
+### Status rapor
+
+| Status | Arti |
+|---|---|
+| Draf | Sedang disusun guru |
+| Diajukan | Menunggu persetujuan Kepala RA. Tidak dapat diubah guru. |
+| Dikembalikan | Dikembalikan Kepala RA dengan catatan. Dapat diubah dan diajukan ulang. |
+| Terbit | Disetujui Kepala RA. Isinya tidak dapat diubah. |
+
+### Persetujuan dan penerbitan
+- Kepala RA dapat menyetujui banyak rapor dalam satu kelas sekaligus, dan dapat mengembalikan rapor tertentu dengan catatan wajib.
+- Rapor yang disetujui langsung Terbit. Saat terbit, sistem menyimpan salinan seluruh isi rapor, termasuk kepala rapor, butir capaian, deskripsi, kehadiran, pengukuran, foto, serta nama dan NIP penanda tangan. Perubahan data sumber sesudahnya tidak mengubah rapor yang sudah terbit.
+- Absensi tidak dikunci setelah rapor terbit. Koreksi absensi sesudahnya tidak mengubah angka di rapor yang sudah terbit.
+
+### Revisi
+- Kepala RA dapat membuka kembali rapor yang sudah Terbit dengan alasan wajib. Hasilnya versi baru berstatus Draf yang melewati alur yang sama.
+- Versi lama tetap disimpan. Selama revisi berjalan, wali tetap melihat versi Terbit sebelumnya. Setelah versi baru terbit, wali melihat versi terbaru.
+- Pembukaan kembali dicatat di log.
+- Rapor di tahun ajaran yang Selesai tidak dapat direvisi (lihat bagian 4).
+
+### Yang dilihat wali
+- Setiap semester punya **tanggal pembagian rapor**. Wali dapat melihat dan mengunduh PDF rapor anaknya mulai tanggal itu, dan hanya versi yang Terbit.
+- Apakah rapor ditahan jika ada tunggakan menunggu konfirmasi Kepala RA (pertanyaan 22). Bawaan sistem: tidak ditahan.
+
+### Cetak
+- Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak.
+- PDF memuat nama dan NIP wali kelas dan Kepala RA tanpa gambar tanda tangan. NIP ditulis "-" jika kosong. Tanda tangan dibubuhkan langsung di cetakan.
+- PDF mengikuti urutan bagian, tabel, dan area foto pada template, tetapi tidak harus sama persis. Tampilannya dibahas di tahap 5.
+
+### Murid pindah kelas, pindah sekolah, atau keluar
+- Murid yang pindah kelas di tengah semester mendapat rapor dari wali kelas tempat ia berada pada tanggal akhir hitung.
+- Murid yang pindah sekolah atau keluar sebelum tanggal akhir hitung tidak dibuatkan rapor semester itu.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 2 dan 18–23 di `docs/pertanyaan-kepala-ra.md`: jumlah dan jadwal rapor; skala tingkat ketercapaian; foto kegiatan; pengukuran tumbuh kembang; ekstrakurikuler; rapor dan tunggakan; halaman tambahan rapor.
