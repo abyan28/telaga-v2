@@ -1,13 +1,13 @@
 # Tasklist Pengembangan TELAGA v2
 
-**Progress: 13,4%** (48 dari 357 poin selesai)
-**Terakhir diperbarui:** 2026-10-10 (Task 1.1-1.17 selesai; Task 1.18 dst. dikerjakan Gemini, 1.23 dst. menunggu)
+**Progress: 0%** (0 dari 357 poin selesai)
+**Terakhir diperbarui:** 2026-12-01 (projek dimulai ulang, DEC-102)
 
 ## Titik lanjut
 
-- **Task berikutnya:** Backend Task 1.1-1.17 selesai. Menunggu Gemini: Task 1.18-1.22, 1.29, 1.30 (kontrak di `docs/02-backend/kontrak-halaman-tahap1.md`). Untuk Claude berikutnya: Task 1.25 (impor wilayah/bank), 1.26 (login tiga identitas), 1.27 (kode aktivasi), 1.28 (validasi terpusat), lalu 1.23 dan 1.24 setelah UI selesai. Task 0.1 dan 0.9 menunggu vendor hosting (OD-01).
-- **Task setengah jalan (`[~]`):** Task 0.1 (bagian lokal selesai, bagian hosting kosong) dan Task 0.9 (semua kriteria lulus kecuali catatan 0.1 yang lengkap).
-- **Catatan serah-terima:** aplikasi ada di akar `D:/Laravel/Telaga` (DEC-100). Database lokal MariaDB XAMPP (`telaga_v2`, `telaga_v2_test`, user `telaga_dev`; kata sandi hanya di `.env` lokal). Repository git cabang `main`; Tahap 0 dan Task 1.1-1.17 sudah di-commit. Terjemahan Indonesia (`lang/id`) belum ada, dikerjakan bersama pesan error Tahap 1. Agen yang berhenti karena limit wajib memperbarui bagian ini (task `[~]`, kondisi file, langkah berikutnya) sebelum melapor.
+- **Task berikutnya:** diskusi ulang analisis dan desain sistem (DEC-102). Daftar task di bawah adalah rencana lama dan belum tentu berlaku; jangan mulai Task 0.1 sebelum rancangan baru disetujui pemilik.
+- **Task setengah jalan (`[~]`):** tidak ada.
+- **Catatan serah-terima:** semua kode dihapus dari `main`. Kode lama ada di branch `arsip/v2-awal`.
 
 ## Cara memakai (ringkasan aturan di `AGENTS.md`)
 
@@ -36,128 +36,71 @@ Ringkasan: **Claude** 132 task (298 poin) · **Gemini** 27 task (55 poin) · **K
 
 ## Tahap 0 — Pemeriksaan hosting minimal dan bootstrap
 
-- [~] Task 0.1 - Catat hasil pemeriksaan kompatibilitas hosting minimal (PHP 8.3, versi MySQL/MariaDB, cron/scheduler, queue, SSH, storage privat) `[Mudah]` · Agen: Claude (Integrasi) · Aturan: BR-OPS-003, BR-OPS-005, OD-01, OD-02
+- [ ] Task 0.1 - Catat hasil pemeriksaan kompatibilitas hosting minimal (PHP 8.3, versi MySQL/MariaDB, cron/scheduler, queue, SSH, storage privat) `[Mudah]` · Agen: Claude (Integrasi) · Aturan: BR-OPS-003, BR-OPS-005, OD-01, OD-02
   - Selesai bila: hasil tercatat di dokumen; keputusan tipe PK dan fitur database dikonfirmasi.
-    - Sebagian: `docs/05-perencanaan/hasil-pemeriksaan-lingkungan.md` memuat hasil lokal dan tabel hosting yang masih kosong. Selesaikan saat vendor hosting dipilih (OD-01).
-- [✓] ✅ Task 0.2 - Siapkan repository bersih dan strategi branch/review `[Mudah]` · Agen: Claude (Backend)
+- [ ] Task 0.2 - Siapkan repository bersih dan strategi branch/review `[Mudah]` · Agen: Claude (Backend)
   - Selesai bila: repo, aturan branch, dan pedoman review tertulis.
-    - Membuat `agents/docs/02-backend/repository-and-review.md`; `git init -b main` di `D:/Laravel/Telaga`; `.gitignore` menambah `/referensi`. Belum ada commit.
-- [✓] ✅ Task 0.3 - Pasang starter kit Laravel 13 React (Inertia, TypeScript, Tailwind, shadcn/ui) `[Sedang]` · Agen: Claude (Backend) · Butuh: 0.1, 0.2
+- [ ] Task 0.3 - Pasang starter kit Laravel 13 React (Inertia, TypeScript, Tailwind, shadcn/ui) `[Sedang]` · Agen: Claude (Backend) · Butuh: 0.1, 0.2
   - Selesai bila: aplikasi baru berjalan lokal dan build berhasil.
-    - Memasang `laravel/react-starter-kit` (branch utama: Laravel 13.35, Inertia 3, React 19, Tailwind 4, Vite 8) di akar repo; `composer.json` dikunci `config.platform.php=8.3.0` lalu `composer update -W` agar kompatibel PHP 8.3. Bukti: `npm run build` berhasil, `/up` dan `/login` 200.
-- [✓] ✅ Task 0.4 - Siapkan MySQL lokal, `.env.example` tanpa secret, dan koneksi database `[Mudah]` · Agen: Claude (Backend) · Butuh: 0.3
+- [ ] Task 0.4 - Siapkan MySQL lokal, `.env.example` tanpa secret, dan koneksi database `[Mudah]` · Agen: Claude (Backend) · Butuh: 0.3
   - Selesai bila: koneksi tervalidasi; tidak ada secret di repo.
-    - `.env.example` (MySQL, tanpa secret, locale id), `.env` lokal (gitignored), `phpunit.xml` memakai `telaga_v2_test` di MariaDB. Database dan user dibuat di MariaDB 10.4.32 XAMPP. Perbaikan tabel Aria sistem XAMPP yang rusak (cadangan: `D:/Laravel/xampp-data-backup-20261010`).
-- [✓] ✅ Task 0.5 - Tetapkan formatter, lint, static analysis, test runner, lockfile, dan pipeline build `[Sedang]` · Agen: Claude (Backend) · Butuh: 0.3
+- [ ] Task 0.5 - Tetapkan formatter, lint, static analysis, test runner, lockfile, dan pipeline build `[Sedang]` · Agen: Claude (Backend) · Butuh: 0.3
   - Selesai bila: perintah format/lint/tes/build berjalan dan terdokumentasi.
-    - Mengubah `composer.json` (phpstan `--memory-limit=1G`, platform 8.3), `vite.config.ts` (fmt mengabaikan `agents/`, `audit/`, `referensi/`), `tsconfig.json` (kecualikan kode wayfinder yang dihasilkan), `.github/workflows/tests.yml` (layanan MariaDB; belum dijalankan di GitHub). Perintah di `README.md`. `composer ci:check` lulus: pint, phpstan, vite-plus check, tsc, 39 tes.
-- [✓] ✅ Task 0.6 - Rekonsiliasi nama tabel/PK/autentikasi bawaan starter kit dengan DEC-028; buat satu migrasi contoh `[Sedang]` · Agen: Claude (Backend) · Aturan: DEC-028, OD-08 · Butuh: 0.3, 0.4
+- [ ] Task 0.6 - Rekonsiliasi nama tabel/PK/autentikasi bawaan starter kit dengan DEC-028; buat satu migrasi contoh `[Sedang]` · Agen: Claude (Backend) · Aturan: DEC-028, OD-08 · Butuh: 0.3, 0.4
   - Selesai bila: model `pengguna` dengan PK `id_pengguna` dan login bawaan berfungsi; keputusan dicatat.
-    - Membuat `app/Models/Pengguna.php`, `database/factories/PenggunaFactory.php`, `database/migrations/0001_01_01_000000_create_pengguna_table.php` (menggantikan `users`); mengubah `config/auth.php`, `config/fortify.php`, `FortifyServiceProvider`, `AppServiceProvider` (kata sandi min 12), `routes/settings.php`, controller/request/concern pengaturan, seeder.
-    - Menghapus registrasi publik, 2FA, passkey, hapus akun (DEC-041, DEC-071) beserta halaman/komponen React, migrasi, dan tes terkait; mengedit halaman `login`, `welcome`, `confirm-password`, `profile`, `security` seperlunya.
-    - Tes: login, reset sandi, verifikasi email, ganti sandi (min 12), rute terlarang tidak ada, `pengguna`/`id_pengguna`. Keputusan: DEC-100. Catatan: OD-08 (paket RBAC) tidak terpengaruh; kolom `id_orang`/`username`/`no_hp` menyusul Tahap 1.
-- [✓] ✅ Task 0.7 - Health check, penanganan error, dan zona waktu Asia/Jakarta `[Mudah]` · Agen: Claude (Backend) · Aturan: BR-OPS-001 · Butuh: 0.3
+- [ ] Task 0.7 - Health check, penanganan error, dan zona waktu Asia/Jakarta `[Mudah]` · Agen: Claude (Backend) · Aturan: BR-OPS-001 · Butuh: 0.3
   - Selesai bila: endpoint health check, halaman error tanpa stack trace, zona waktu satu tempat.
-    - `/up` (bawaan Laravel) diuji; `config/app.php` timezone `Asia/Jakarta`; `resources/views/errors/{layout,403,404,419,429,500,503}.blade.php` berbahasa Indonesia; `tests/Feature/OperationalTest.php` (4 tes).
-- [✓] ✅ Task 0.8 - Tulis dokumentasi menjalankan proyek di lokal `[Mudah]` · Agen: Claude (Integrasi) · Butuh: 0.3–0.7
+- [ ] Task 0.8 - Tulis dokumentasi menjalankan proyek di lokal `[Mudah]` · Agen: Claude (Integrasi) · Butuh: 0.3–0.7
   - Selesai bila: orang baru dapat menjalankan proyek dari dokumentasi.
-    - Membuat `README.md` (prasyarat, langkah lokal, perintah harian). Langkah dijalankan berurutan oleh agen; belum diuji oleh orang lain.
-- [~] Task 0.9 - Gerbang Tahap 0 `[Mudah]` · Agen: Claude (QA) · Butuh: 0.1–0.8
+- [ ] Task 0.9 - Gerbang Tahap 0 `[Mudah]` · Agen: Claude (QA) · Butuh: 0.1–0.8
   - Selesai bila: aplikasi berjalan, build dan tes kosong lulus, koneksi MySQL valid, catatan 0.1 tersimpan, DEC-028 diterapkan.
-    - Terverifikasi 2026-10-10: `composer ci:check` lulus (39 tes), `/up` 200, koneksi MariaDB valid, DEC-028 diterapkan pada `pengguna`. Tersisa hanya kelengkapan catatan 0.1 (hosting).
 
 ## Tahap 1 — Fondasi keamanan, identitas, dan layanan dasar
 
-- [✓] ✅ Task 1.1 - Tulis konvensi kontrak: props bersama, tipe TypeScript, format error `[Sedang]` · Agen: Claude (Backend); Gemini meninjau · Butuh: 0.9
+- [ ] Task 1.1 - Tulis konvensi kontrak: props bersama, tipe TypeScript, format error `[Sedang]` · Agen: Claude (Backend); Gemini meninjau · Butuh: 0.9
   - Selesai bila: `api-contract-conventions.md` diterapkan pada kerangka; berkas tipe bersama ada.
-    - Menerapkan kontrak pada kerangka: `app/Http/Middleware/HandleInertiaRequests.php` (props bersama `auth.pengguna`, `auth.izin`, `flash`, `notifikasi`, `profil_sekolah`, `tahun_ajaran_aktif`), `resources/js/types/shared.ts` (tipe bersama, `Rupiah` = string desimal), memperbarui `agents/docs/02-backend/api-contract-conventions.md` dan menerbitkan `agents/docs/02-backend/kontrak-halaman-tahap1.md`.
-    - Tes: `tests/Feature/KontrakPropsBersamaTest.php`. Peninjauan Gemini atas kontrak belum dilakukan.
-- [✓] ✅ Task 1.2 - Migrasi dan model `orang`, `pengguna`, `profil_wali`, `siswa`, `pegawai` `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-001, BR-ID-002 · Butuh: 0.9
+- [ ] Task 1.2 - Migrasi dan model `orang`, `pengguna`, `profil_wali`, `siswa`, `pegawai` `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-001, BR-ID-002 · Butuh: 0.9
   - Selesai bila: tabel dan relasi sesuai data dictionary; akun wajib terkait satu orang.
-    - Migrasi `database/migrations/2026_10_10_000100_create_identitas_tables.php` (orang, pengguna+id_orang/username/no_hp, profil_wali, siswa, pegawai); model `Orang`, `ProfilWali`, `Siswa`, `Pegawai`; `OrangFactory`.
-    - Akun wajib terkait satu orang (FK NOT NULL + UNIQUE `id_orang`, RESTRICT). Field tambahan murid (`profil_murid`, alamat berjenjang) menyusul di task PPDB/kesiswaan.
-- [✓] ✅ Task 1.3 - Migrasi `pengaturan_sistem`, riwayat pengaturan, `profil_sekolah`, `penomoran` dan seed kunci awal `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-FIN-007, BR-FIN-008, BR-OPS-001 · Butuh: 1.2
+- [ ] Task 1.3 - Migrasi `pengaturan_sistem`, riwayat pengaturan, `profil_sekolah`, `penomoran` dan seed kunci awal `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-FIN-007, BR-FIN-008, BR-OPS-001 · Butuh: 1.2
   - Selesai bila: perubahan pengaturan tercatat; penomoran aman dari nomor ganda.
-    - Migrasi `2026_10_10_000300_create_layanan_dasar_tables.php` (pengaturan_sistem, riwayat_pengaturan_sistem, profil_sekolah, penomoran, audit_log); `app/Services/Pengaturan/PengaturanService.php`, `app/Services/Penomoran/NomorGenerator.php`, `database/seeders/PengaturanSeeder.php` (kunci awal; `persen_ditahan` dipakai sesuai BR-FIN-008).
-    - `penomoran.tahun` memakai 0 untuk tanpa reset tahunan (UNIQUE tidak bisa memuat NULL ganda). Tes: `tests/Feature/Layanan/LayananDasarTest.php`. Penguncian `FOR UPDATE` dipakai; uji konkurensi paralel sungguhan belum ada.
-- [✓] ✅ Task 1.4 - Migrasi dan layanan `audit_log` append-only `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUD-001–003 · Butuh: 1.2
+- [ ] Task 1.4 - Migrasi dan layanan `audit_log` append-only `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUD-001–003 · Butuh: 1.2
   - Selesai bila: peristiwa BR-AUD-002 tercatat tanpa rahasia; tidak ada endpoint ubah/hapus.
-    - `app/Models/AuditLog.php` (update/delete ditolak), `app/Services/Audit/AuditLogger.php` (penyaring rahasia). Tidak ada rute ubah/hapus audit. Tes di `LayananDasarTest`.
-    - Peristiwa BR-AUD-002 dicatat oleh layanan masing-masing (role, akun, pengaturan, dokumen, OTP, login); peristiwa PPDB/pembayaran/tabungan/rapor ditambahkan saat modulnya dibuat.
-- [✓] ✅ Task 1.5 - Registrasi mandiri wali (orang baru, respons tidak membocorkan email) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-007, BR-ID-015, BR-AUTH-011 · Butuh: 1.2
+- [ ] Task 1.5 - Registrasi mandiri wali (orang baru, respons tidak membocorkan email) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-007, BR-ID-015, BR-AUTH-011 · Butuh: 1.2
   - Selesai bila: hanya wali yang dapat mendaftar sendiri; kemungkinan kecocokan ditandai.
-    - `app/Services/Auth/AkunService.php::daftarWali`, `app/Http/Controllers/Auth/DaftarController.php`, tabel `kecocokan_orang`. Respons identik untuk email baru dan email terdaftar; role hanya Wali Murid dan tidak dapat diisi dari input.
-    - Tes: `tests/Feature/Auth/DaftarDanVerifikasiTest.php`.
-- [✓] ✅ Task 1.6 - OTP: tabel `kode_verifikasi`, generator aman, TTL, percobaan, jeda kirim ulang, rate limit `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-AUTH-002–010 · Butuh: 1.2, 1.15
+- [ ] Task 1.6 - OTP: tabel `kode_verifikasi`, generator aman, TTL, percobaan, jeda kirim ulang, rate limit `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-AUTH-002–010 · Butuh: 1.2, 1.15
   - Selesai bila: kode kedaluwarsa/salah/dipakai ulang ditolak; tidak ada OTP di log.
-    - `app/Services/Auth/OtpService.php`, `app/Enums/HasilOtp.php`, `app/Exceptions/OtpDitahan.php`, tabel `kode_verifikasi`. Hash bcrypt, TTL 10 menit, 5 percobaan, jeda 60 detik, 5 permintaan per jam; kode hanya ada di email (job terenkripsi).
-    - Tes: `tests/Feature/Auth/OtpServiceTest.php` (kedaluwarsa, salah, pakai ulang, lintas tujuan/pengguna, tidak masuk audit).
-- [✓] ✅ Task 1.7 - Verifikasi email dengan OTP dan status akun `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-009 · Butuh: 1.5, 1.6
+- [ ] Task 1.7 - Verifikasi email dengan OTP dan status akun `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-009 · Butuh: 1.5, 1.6
   - Selesai bila: akun belum terverifikasi tidak dapat login.
-    - `app/Http/Controllers/Auth/VerifikasiEmailController.php`; login akun belum terverifikasi dialihkan ke verifikasi OTP; mengganti email di profil memicu verifikasi ulang. Tes di `DaftarDanVerifikasiTest` dan `LoginTest`.
-- [✓] ✅ Task 1.8 - Login, logout, regenerasi sesi, throttle login, pencabutan sesi akun nonaktif `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUTH-013, BR-AUTH-014 · Butuh: 1.7
+- [ ] Task 1.8 - Login, logout, regenerasi sesi, throttle login, pencabutan sesi akun nonaktif `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUTH-013, BR-AUTH-014 · Butuh: 1.7
   - Selesai bila: akun ditangguhkan/dinonaktifkan kehilangan sesi.
-    - `app/Http/Controllers/Auth/LoginController.php`, `app/Http/Middleware/PastikanAkunAktif.php`, `routes/auth.php`; rute bawaan Fortify dimatikan (`FortifyServiceProvider`). Throttle 5 gagal per identitas+IP per 5 menit; sesi diregenerasi; penangguhan menghapus sesi database dan memutus sesi lain pada permintaan berikutnya.
-    - Tes: `tests/Feature/Auth/LoginTest.php`. Login via no. HP/username menyusul di Task 1.26.
-- [✓] ✅ Task 1.9 - Reset kata sandi (OTP lalu token sekali pakai) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUTH-009 · Butuh: 1.6, 1.8
+- [ ] Task 1.9 - Reset kata sandi (OTP lalu token sekali pakai) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUTH-009 · Butuh: 1.6, 1.8
   - Selesai bila: token sekali pakai dan kedaluwarsa; sesi lain dicabut setelah reset.
-    - `app/Http/Controllers/Auth/LupaSandiController.php`, tabel `token_reset_kata_sandi` (hash SHA-256; token plain hanya di sesi). Sekali pakai (klaim atomik), TTL 30 menit, semua sesi akun dicabut setelah reset. Tes: `tests/Feature/Auth/PemulihanKataSandiTest.php`.
-- [✓] ✅ Task 1.10 - Undangan akun staf (tautan sekali pakai, TTL 48 jam) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUTH-016 · Butuh: 1.8, 1.12
+- [ ] Task 1.10 - Undangan akun staf (tautan sekali pakai, TTL 48 jam) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-AUTH-016 · Butuh: 1.8, 1.12
   - Selesai bila: undangan baru membatalkan yang lama; kata sandi minimum 12 karakter.
-    - `app/Services/Auth/UndanganService.php`, `app/Mail/UndanganAkunMail.php`, `app/Http/Controllers/Auth/TerimaUndanganController.php`, tabel `undangan_pengguna`. TTL 48 jam, undangan baru membatalkan yang lama, kata sandi min 12; Admin Sekolah tidak dapat mengundang Admin Utama. Tes: `tests/Feature/Admin/AkunDanRoleTest.php`.
-- [✓] ✅ Task 1.11 - Antrean tinjauan kecocokan `orang` dan penautan manual `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-015 · Butuh: 1.5, 1.12
+- [ ] Task 1.11 - Antrean tinjauan kecocokan `orang` dan penautan manual `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-015 · Butuh: 1.5, 1.12
   - Selesai bila: tidak ada penggabungan otomatis; tindakan diaudit.
-    - `app/Services/Auth/KecocokanService.php`, `app/Http/Controllers/Admin/KecocokanOrangController.php`, `routes/admin.php`. Tautkan hanya manual; orang duplikat dinonaktifkan, tidak dihapus; semua diaudit. Tes di `AkunDanRoleTest`.
-- [✓] ✅ Task 1.12 - Role, permission, katalog `modul.objek.tindakan`, dan seed role default `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-ID-004–006, DEC-075 · Butuh: 1.2
+- [ ] Task 1.12 - Role, permission, katalog `modul.objek.tindakan`, dan seed role default `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-ID-004–006, DEC-075 · Butuh: 1.2
   - Selesai bila: role default sesuai `permission-matrix.md`.
-    - `app/Support/Rbac/KatalogIzin.php` (84 kode), `app/Support/Rbac/RoleBawaan.php` (6 role, izin dan lingkup default sesuai permission-matrix.md), migrasi `2026_10_10_000200_create_rbac_tables.php`, `database/seeders/RbacSeeder.php` (idempoten), Gate per kode izin di `AppServiceProvider`. RBAC dibuat sendiri tanpa paket (DEC-101, menutup OD-08).
-    - Tes: `tests/Feature/Rbac/RoleDanIzinTest.php`.
-- [✓] ✅ Task 1.13 - Policy dan scope data dasar (guru-kelas, wali-anak, pendaftaran sendiri) `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-ID-005, BR-ID-011, BR-ID-014 · Butuh: 1.12
+- [ ] Task 1.13 - Policy dan scope data dasar (guru-kelas, wali-anak, pendaftaran sendiri) `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-ID-005, BR-ID-011, BR-ID-014 · Butuh: 1.12
   - Selesai bila: manipulasi ID dan akses lintas kelas/wali ditolak.
-    - `app/Support/Rbac/LingkupData.php`, `app/Policies/SiswaPolicy.php`; migrasi `2026_10_10_000600_create_akses_data_tables.php` memajukan tabel tahun_ajaran, periode_pembelajaran, ruangan, kelas, jenis_penugasan, penugasan_akademik, riwayat_penempatan_siswa, hubungan_siswa_wali (definisi mengikuti data dictionary; aturan bisnis lengkapnya tetap di Tahap 2).
-    - Tes: `tests/Feature/Rbac/LingkupDataTest.php` (lintas kelas, penugasan berakhir/belum mulai, pindah kelas, hubungan belum terverifikasi, ID anak lain, akun ditangguhkan). Policy pendaftaran-sendiri dibuat bersama modul PPDB; belum ada rute siswa untuk uji manipulasi ID di tingkat HTTP.
-- [✓] ✅ Task 1.14 - Perlindungan role (tidak naik role sendiri; Admin Utama minimal dua dilindungi) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-012, BR-ID-013 · Butuh: 1.12
+- [ ] Task 1.14 - Perlindungan role (tidak naik role sendiri; Admin Utama minimal dua dilindungi) `[Sedang]` · Agen: Claude (Backend) · Aturan: BR-ID-012, BR-ID-013 · Butuh: 1.12
   - Selesai bila: pengguna tidak dapat mengubah role sendiri; perubahan role diaudit.
-    - `app/Services/Auth/RoleService.php`, guard di `AkunService::ubahStatus`, `app/Http/Controllers/Admin/PenggunaController.php`. Tidak bisa mengubah role/status sendiri; hanya Admin Utama mengelola Admin Utama; minimal 2 Admin Utama aktif; penolakan juga diaudit. Tes di `AkunDanRoleTest`.
-    - Perintah server `php artisan telaga:buat-admin-utama` (kata sandi lewat prompt tersembunyi) untuk bootstrap/pemulihan.
-- [✓] ✅ Task 1.15 - Email (Mailjet development), queue database, job idempoten dengan retry berbatas `[Sedang]` · Agen: Claude (Backend) · Butuh: 0.9
+- [ ] Task 1.15 - Email (Mailjet development), queue database, job idempoten dengan retry berbatas `[Sedang]` · Agen: Claude (Backend) · Butuh: 0.9
   - Selesai bila: email OTP terkirim lewat queue di lingkungan dev; kegagalan tercatat tanpa rahasia.
-    - `app/Jobs/KirimEmailJob.php` (terenkripsi, idempoten, 3 percobaan + backoff, kegagalan hanya nama kelas galat), `app/Services/Email/PengirimEmail.php` (kunci idempotensi), `app/Mail/OtpMail.php`, tabel `riwayat_pengiriman_email`. Mailer `log` ditolak di produksi. Konfigurasi Mailjet (SMTP) berupa komentar di `.env.example`.
-    - Tes: `tests/Feature/Layanan/EmailAntreanTest.php`. Pengiriman nyata lewat Mailjet belum diuji (butuh kunci API pemilik).
-- [✓] ✅ Task 1.16 - Penyimpanan berkas privat: dokumen, versi, verifikasi per versi, unduhan terotorisasi `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-DOK-001–003, BR-DOK-007, BR-DOK-008 · Butuh: 1.13
+- [ ] Task 1.16 - Penyimpanan berkas privat: dokumen, versi, verifikasi per versi, unduhan terotorisasi `[Sulit]` · Agen: Claude (Backend) · Aturan: BR-DOK-001–003, BR-DOK-007, BR-DOK-008 · Butuh: 1.13
   - Selesai bila: berkas privat tidak dapat diunduh anonim; allowlist dan batas ukuran ditegakkan.
-    - `app/Services/Dokumen/DokumenService.php`, `app/Policies/DokumenPolicy.php`, `app/Http/Controllers/DokumenController.php`, disk `privat` di `config/filesystems.php`, `database/seeders/JenisDokumenSeeder.php`, migrasi dokumen. Allowlist berdasarkan isi berkas (finfo), batas 5 MB/2 MB, nama objek buatan sistem, versi tidak menimpa, verifikasi per versi, berkas yatim dibersihkan.
-    - Tes: `tests/Feature/Dokumen/DokumenPrivatTest.php`. Junction konteks (dokumen_siswa dst.) menyusul bersama modulnya; sampai itu lingkup kelas/anak untuk dokumen belum memberi akses.
-- [✓] ✅ Task 1.17 - Notifikasi portal dasar `[Sedang]` · Agen: Claude (Backend) · Butuh: 1.8
+- [ ] Task 1.17 - Notifikasi portal dasar `[Sedang]` · Agen: Claude (Backend) · Butuh: 1.8
   - Selesai bila: notifikasi per pengguna dengan status dibaca.
-    - `app/Services/Notifikasi/NotifikasiService.php`, `app/Http/Controllers/NotifikasiController.php`, tabel `notifikasi`; jumlah belum dibaca di props bersama. Notifikasi milik orang lain dianggap tidak ada (404). Tes: `tests/Feature/Layanan/NotifikasiPortalTest.php`.
-- [✓] ✅ Task 1.18 - Token desain, kerangka aplikasi (sidebar/drawer, layout internal dan portal wali), komponen dasar `[Sedang]` · Agen: Gemini (UI/UX) · Aturan: WCAG 2.1 AA · Butuh: 1.1
+- [ ] Task 1.18 - Token desain, kerangka aplikasi (sidebar/drawer, layout internal dan portal wali), komponen dasar `[Sedang]` · Agen: Gemini (UI/UX) · Aturan: WCAG 2.1 AA · Butuh: 1.1
   - Selesai bila: layout responsif, komponen dasar dengan state loading/error/kosong; tsc, lint, build lulus.
-    - Token Playful Minimalist: Nunito (Google Fonts), Plus Jakarta Sans (angka/tabel), squircle `rounded-3xl` / `rounded-4xl`, `#FAF9F6` background (dark `#0F172A`), Sky Blue (`#0284C7`), pastel mint/yellow/peach (`resources/css/app.css`, `resources/views/app.blade.php`).
-    - Kerangka layout: `resources/js/layouts/app/app-sidebar-layout.tsx` (dengan flash banner), `resources/js/layouts/portal-layout.tsx` (responsif desktop dan drawer ponsel wali murid), `resources/js/layouts/public-layout.tsx` (landing page & pengunjung publik), `resources/js/layouts/auth/auth-simple-layout.tsx` (kartu squircle terpusat).
-    - Komponen UI dasar: `Button` (varian tactile, pastel, pill), `Badge` (varian pastel-success, warning, info, peach), `DoubleConfirmationDialog` (konfirmasi dua langkah aman), `EmptyState` (ilustrasi ramah anak), `AppLogo` & `AppSidebar` (berdasarkan izin & notifikasi).
-- [✓] ✅ Task 1.19 - Halaman auth: daftar, login, OTP, reset, terima undangan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+- [ ] Task 1.19 - Halaman auth: daftar, login, OTP, reset, terima undangan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: semua halaman memakai kontrak; pesan error berbahasa Indonesia.
-    - `resources/js/pages/auth/login.tsx`: Kartu squircle, tombol tactile, tautan lupa sandi dan daftar akun.
-    - `resources/js/pages/auth/daftar.tsx`: Registrasi mandiri wali murid (`POST daftar.simpan`).
-    - `resources/js/pages/auth/verifikasi-otp.tsx`: Input 6-digit OTP (`InputOTP`), timer countdown jeda kirim ulang, pengiriman ulang via `verification.send`.
-    - `resources/js/pages/auth/lupa-sandi.tsx` & `lupa-sandi-kode.tsx`: Alur pemulihan kata sandi bertahap.
-    - `resources/js/pages/auth/atur-sandi.tsx`: Reset kata sandi baru (minimal 12 karakter).
-    - `resources/js/pages/auth/terima-undangan.tsx`: Aktivasi akun staf/guru baru lewat token tautan.
-    - `resources/js/pages/auth/confirm-password.tsx`: Konfirmasi kata sandi keamanan sensitif.
-    - `resources/js/pages/settings/profile.tsx` & `security.tsx`: Pengaturan profil (hanya email, hapus akun & isian nama dihilangkan sesuai kontrak) dan perbarui kata sandi.
-    - `resources/js/pages/notifikasi/index.tsx`: Pusat notifikasi, tanda sudah dibaca, dan filter belum dibaca.
-- [✓] ✅ Task 1.20 - Halaman kelola pengguna, undangan, role, dan tinjauan kecocokan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+- [ ] Task 1.20 - Halaman kelola pengguna, undangan, role, dan tinjauan kecocokan `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: halaman memakai props kontrak dan fixture bertanda sementara.
-    - `resources/js/pages/admin/pengguna/index.tsx`: Tabel data pengguna, pencarian & filter status/role, modal undang staf, modal ubah status dengan alasan wajib, dan modal kelola role akun.
-    - `resources/js/pages/admin/kecocokan-orang/index.tsx`: Antrean verifikasi kecocokan identitas orang (pencegahan duplikasi), komparasi data baru vs master, aksi tautkan dan biarkan terpisah dengan catatan admin.
-- [✓] ✅ Task 1.21 - Halaman pengaturan sistem, profil sekolah, dan lihat audit log `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+- [ ] Task 1.21 - Halaman pengaturan sistem, profil sekolah, dan lihat audit log `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: perubahan pengaturan menampilkan konfirmasi.
-    - `resources/js/pages/admin/pengaturan/index.tsx`: Tab profil resmi RA Al Kautsar dan parameter batasan sistem (batas upload MB, TTL OTP) dilengkapi konfirmasi dua langkah (`DoubleConfirmationDialog`).
-    - `resources/js/pages/admin/audit-log/index.tsx`: Penampil catatan audit log keamanan append-only (pencarian, filter modul, pelindung integritas BR-AUD-001–003).
-- [✓] ✅ Task 1.22 - Prototipe klik layar kunci (formulir PPDB, absen pegawai di ponsel, rapor, pembayaran) untuk umpan balik pegawai RA `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
+- [ ] Task 1.22 - Prototipe klik layar kunci (formulir PPDB, absen pegawai di ponsel, rapor, pembayaran) untuk umpan balik pegawai RA `[Sedang]` · Agen: Gemini (UI/UX) · Butuh: 1.18
   - Selesai bila: pemilik/pegawai RA sudah meninjau; catatan umpan balik tersimpan. Bukan kode produksi.
-    - Prototipe interaktif mandiri: `preview-ui/index.html` dengan 4 layar kunci operasional: (1) Formulir PPDB online multi-step, (2) Absensi ponsel guru & rekam GPS, (3) Pratinjau rapor narasi capaian belajar anak (LCPA) & tombol unduh PDF, (4) Tagihan SPP & unggah bukti transfer. Dilengkapi modal pencatatan umpan balik ke localStorage.
 - [ ] Task 1.23 - Integrasi Tahap 1: ganti fixture dengan data nyata; uji alur browser penuh `[Sedang]` · Agen: Claude (Integrasi) · Butuh: 1.19–1.21
   - Selesai bila: alur akun wali dan staf berjalan di browser.
 - [ ] Task 1.25 - Impor sekali data referensi: wilayah resmi (provinsi–kelurahan) dan daftar bank, per batch `[Sedang]` · Agen: Claude (Backend) · Aturan: OD-38, BR-SIS-013, BR-FIN-021 · Butuh: 1.2
