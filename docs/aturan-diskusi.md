@@ -55,26 +55,19 @@ Titik awal di `Al Kautsar`:
 - PPDB dan NIS: `app/Http/Controllers/Admin/RegistrationController.php` (method `generateNis`), `app/Http/Controllers/Wali/RegistrationController.php`
 - Pembayaran: `app/Services/PaymentVerificationService.php`, `app/Console/Commands/GenerateSppBills.php`, model `PaymentTransaction`, `MonthlySppBill`, `ReRegistrationPayment`
 
-## Bahan Diskusi Tahap 2
-Dari diskusi Tahap 1. Pemilik projek menilai semua pekerjaan berikut berat dan ingin semuanya ditangani sistem. Tahap 2 menentukan urutannya: mana yang masuk versi pertama, mana yang menyusul.
-
-- Mencatat pembayaran SPP dan biaya lain, lalu mencocokkannya dengan transfer
-- Rekap tunggakan dan laporan keuangan
-- Kas sekolah (uang masuk/keluar di luar SPP)
-- Tabungan siswa
-- Pendaftaran murid baru (PPDB)
-- Data murid dan wali (biodata, pindah kelas)
-- Absensi murid
-- Absensi pegawai
-- Rapor
-- Surat-menyurat
-- Pengumuman ke wali (sekarang lewat WhatsApp)
-- Ekspor data murid ke Excel untuk EMIS
-
-Pembanding: `referensi/dokumen-lama/agents/docs/00-fondasi/feature-catalog.md`.
-
 ## Bahan Diskusi Tahap 3
-- Pemilik projek bertanya apakah RBAC bisa meniru `D:\TEP\sim transmigrasi`: peran dibuat dan diatur dari dalam sistem. Opus membaca implementasinya, membandingkan, dan memberi rekomendasi.
+Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
+
+1. [ ] Model hak akses (RBAC) dan log aktivitas
+2. [ ] Akun dan login
+3. [ ] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas
+4. [ ] PPDB
+5. [ ] Tagihan dan pembayaran
+6. [ ] Kas sekolah dan tabungan
+7. [ ] Absensi murid dan pengumuman
+8. [ ] Rapor
+9. [ ] Absensi pegawai dan surat
+10. [ ] Tabel izin per peran
 
 ## Bahan Diskusi Tahap 4
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.
@@ -88,7 +81,21 @@ Belum diputuskan, dibahas bersama Opus high.
 - Opus membandingkan kelebihan dan kekurangannya untuk skala TELAGA, memberi rekomendasi, dan mengecek kecocokan paket dengan versi Laravel yang dipilih.
 
 ## Bahan Diskusi Tahap 6
-Belum diputuskan, dibahas bersama Opus high. Ide diambil dari projek `D:\TEP\sim transmigrasi`.
+Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026). Usulan awal, difinalkan setelah tahap 3–5:
+
+1. Dasar sistem
+2. Data murid dan wali, termasuk impor dari Excel
+3. Tagihan, pembayaran, dan halaman riwayat bayar untuk wali
+4. Rekap tunggakan, laporan keuangan, ekspor EMIS
+5. Kas sekolah dan tabungan
+6. PPDB
+7. Absensi murid dan pengumuman
+8. Rapor
+9. Absensi pegawai dan surat-menyurat
+
+Alasan: keuangan dan data murid paling dekat dengan tujuan di PRD, dan keuangan bergantung pada data murid. PPDB biasanya dibuka Oktober. Jadwal pembagian rapor perlu dicek ke Kepala RA karena bisa menggeser urutan.
+
+Cara kerja saat coding, belum diputuskan, dibahas bersama Opus high. Ide diambil dari projek `D:\TEP\sim transmigrasi`.
 
 - Saat coding, satu file ringkas per fitur, misalnya `docs/spec/<fitur>.md`.
 - Tiga file terpisah (kebutuhan, rancangan, tugas) hanya untuk fitur rumit.
