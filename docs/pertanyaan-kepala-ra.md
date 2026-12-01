@@ -48,3 +48,38 @@ Alasan ditanyakan: ada dua kemungkinan alur di sistem.
 - Jika tidak, Operator yang mengetik data anak ke sistem.
 
 Jawaban:
+
+## PPDB
+Terkait `docs/alur-dan-aturan.md` bagian 5.
+
+**4. Daftar tunggu yang tidak mendapat tempat**
+
+Pertanyaan:
+- Jika sampai PPDB ditutup anak di daftar tunggu tidak mendapat tempat, apakah pendaftarannya dianggap ditolak?
+- Apakah biaya pendaftarannya juga tidak dikembalikan?
+
+Alasan ditanyakan: biaya pendaftaran sudah ditetapkan tidak dikembalikan jika ditolak atau mundur. Namun anak di daftar tunggu sudah memenuhi syarat, dan tidak diterima hanya karena kuota penuh.
+
+Jawaban:
+
+**5. Anak yang keluar setelah mulai bersekolah**
+
+Pertanyaan:
+- Jika anak sudah mulai bersekolah lalu keluar, apakah berlaku aturan yang sama dengan calon murid yang mundur, yaitu potongan 30% dari total daftar ulang dan sisanya dikembalikan?
+- Atau daftar ulang tidak dikembalikan sama sekali?
+- Jika daftar ulangnya belum lunas saat anak keluar, apakah sisanya tetap ditagih?
+
+Alasan ditanyakan: aturan potongan sejauh ini hanya untuk calon murid yang mundur sebelum mulai bersekolah. Jawaban ini menentukan sampai kapan sistem menghitung pengembalian daftar ulang.
+
+Jawaban:
+
+**6. Calon murid yang belum membayar daftar ulang sama sekali**
+
+Pertanyaan:
+- Apakah calon murid yang belum membayar daftar ulang sama sekali tetap dibuatkan NIS?
+- Apakah ia tetap menjadi murid Aktif saat tahun ajaran baru dimulai?
+- Atau harus membayar sebagian dulu? Jika ya, minimal berapa persen dari total daftar ulang?
+
+Alasan ditanyakan: daftar ulang yang belum lunas tidak membatalkan penerimaan, tetapi anak yang belum membayar sama sekali bisa jadi tidak datang. Jika ia sudah diberi NIS lalu batal, nomor NIS-nya kosong di tengah urutan.
+
+Jawaban:

@@ -62,7 +62,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 1. [x] Model hak akses (RBAC) dan log aktivitas. RBAC meniru `D:\TEP\sim transmigrasi` dengan tambahan batas data dan peran yang dikunci.
 2. [x] Akun dan login. Semua akun berbasis email: aktivasi dan lupa kata sandi lewat tautan email, login dengan email atau username.
 3. [x] Tahun ajaran, kelas, dan perpindahan murid (naik kelas, pindah, lulus, keluar), termasuk penugasan guru ke kelas. Tiga hal menunggu konfirmasi Kepala RA.
-4. [ ] PPDB
+4. [x] PPDB. Tanpa seleksi: berkas terverifikasi berarti diterima, kecuali kuota penuh (masuk daftar tunggu). Tiga hal menunggu konfirmasi Kepala RA.
 5. [ ] Tagihan dan pembayaran
 6. [ ] Kas sekolah dan tabungan
 7. [ ] Absensi murid dan pengumuman

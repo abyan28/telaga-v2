@@ -153,3 +153,89 @@ Bawaannya, Admin dan Operator mengelola semua yang ada di bagian ini. Izinnya da
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 1–3 di `docs/pertanyaan-kepala-ra.md`: tingkat kelas; tahun ajaran, semester, dan rapor; murid pindahan.
+
+## 5. PPDB
+
+Bawaannya, Operator menjalankan PPDB. Izinnya dapat dipindah ke peran lain (lihat subtopik tabel izin). Verifikasi pembayaran, nominal biaya, dan batas waktu bayar diatur di subtopik tagihan dan pembayaran.
+
+### Periode PPDB
+- Satu periode untuk satu tahun ajaran tujuan. Tahun ajaran tujuan boleh masih berstatus Disiapkan.
+- Status periode: **Draf**, **Dibuka**, **Ditutup**. Formulir baru hanya dapat dikirim saat periode Dibuka.
+- Periode memuat tanggal buka dan tutup, kuota, dan daftar dokumen wajib. Dokumen wajib bawaan: Kartu Keluarga, akta kelahiran, dan foto anak.
+- Periode lama tetap tersimpan.
+- PPDB biasanya dibuka bulan Oktober untuk tahun ajaran berikutnya.
+
+### Pendaftaran
+- Calon wali membuat akun dengan email, lalu mengaktifkannya lewat tautan (lihat bagian 3).
+- Satu pendaftaran untuk satu anak. Satu akun boleh mendaftarkan beberapa anak, masing-masing dengan status dan tagihan sendiri.
+- Formulir boleh disimpan sebagai draf sebelum dikirim.
+- Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
+- Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan. Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027. Formulir tidak dapat dikirim jika usia di luar batas.
+- NIK anak yang sama dalam satu periode ditandai sebagai kemungkinan ganda. Ini peringatan untuk Operator, bukan penolakan otomatis.
+- Operator dapat mengisi formulir atas nama orang tua yang datang langsung ke sekolah. Akun tetap dibuat dari email orang tua.
+
+### Status pendaftaran
+
+| Status | Arti |
+|---|---|
+| Draf | Belum dikirim |
+| Dikirim | Menunggu pembayaran biaya pendaftaran dan pemeriksaan berkas |
+| Perlu perbaikan | Dikembalikan ke wali dengan catatan |
+| Daftar tunggu | Lolos pemeriksaan, tetapi kuota penuh |
+| Diterima | |
+| Ditolak | Wajib diisi alasannya |
+| Dibatalkan | Ditarik wali atau dibatalkan sekolah. Wajib diisi alasannya. |
+
+Setiap perubahan status dicatat di riwayat pendaftaran beserta pelaku dan waktunya.
+
+### Pemeriksaan dan penerimaan
+Tidak ada seleksi. Anak yang berkasnya lengkap dan terverifikasi selalu diterima selama kuota masih ada.
+
+1. Setelah formulir dikirim, wali membayar biaya pendaftaran. Berkas baru dapat diperiksa setelah biaya pendaftaran lunas dan pembayarannya terverifikasi.
+2. Operator memeriksa setiap dokumen dan menandainya diterima atau ditolak dengan catatan. Jika ada dokumen yang ditolak atau data yang perlu dibetulkan, status menjadi Perlu perbaikan. Setelah wali memperbaiki dan mengirim ulang, status kembali Dikirim.
+3. Saat semua dokumen wajib diterima, sistem otomatis mengubah status menjadi Diterima, atau Daftar tunggu jika kuota penuh.
+
+- Ditolak hanya dipakai untuk pendaftaran yang tidak dapat diterima, misalnya data tidak benar dan tidak diperbaiki.
+- Biaya pendaftaran tidak dikembalikan jika pendaftaran ditolak atau dibatalkan.
+- Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran daftar ulang. Pembukaan dicatat di log.
+
+### Kuota dan daftar tunggu
+- Kuota dihitung dari pendaftaran berstatus Diterima pada periode itu.
+- Jika kuota penuh, halaman PPDB dan halaman Operator menampilkan peringatan, dan pendaftaran yang lolos pemeriksaan masuk Daftar tunggu.
+- Jika ada tempat kosong, misalnya karena ada yang mundur atau kuota dinaikkan, Operator memilih anak dari daftar tunggu untuk diterima. Daftar diurutkan menurut waktu lolos pemeriksaan.
+
+### Saat diterima
+Sistem otomatis menjalankan langkah berikut dalam satu proses:
+- menyalin data anak ke data murid dengan status Calon;
+- menautkan akun pendaftar ke anak, sehingga akun itu mendapat peran Wali (lihat bagian 3);
+- membuat tagihan daftar ulang.
+
+Proses ini tidak boleh menghasilkan data ganda jika dijalankan ulang. Data pendaftaran tetap disimpan. Pendaftar yang ditolak atau dibatalkan tidak masuk data murid.
+
+### Daftar ulang
+- Daftar ulang boleh dicicil.
+- Daftar ulang yang belum lunas tidak membatalkan penerimaan, termasuk setelah anak mulai bersekolah. Sisanya menjadi tunggakan.
+
+### Pengunduran diri
+Pengunduran diri dicatat petugas atas permintaan wali, beserta alasannya.
+
+- Sebelum diterima: pendaftaran menjadi Dibatalkan. Biaya pendaftaran tidak dikembalikan.
+- Setelah diterima, selama murid masih Calon: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan = persen potongan × total daftar ulang. Pengembalian = jumlah yang sudah dibayar − potongan, jika hasilnya lebih dari nol. Jika jumlah yang sudah dibayar kurang dari potongan, termasuk belum membayar sama sekali, kekurangannya ditagih ke wali.
+- Persen potongan bawaan 30% dan dapat diubah di pengaturan sistem. Persen yang dipakai disimpan bersama pembatalan, sehingga perubahan pengaturan tidak mengubah pembatalan lama.
+
+### NIS dan menjadi murid aktif
+- Operator membuat NIS secara massal setelah periode Ditutup. Syaratnya, NSM sekolah sudah diisi di pengaturan.
+- Format NIS: NSM + 2 digit terakhir tahun awal tahun ajaran tujuan + 3 digit nomor urut. Calon diurutkan menurut abjad nama.
+- Sebelum NIS dibuat, sistem menampilkan calon yang belum membayar daftar ulang sama sekali, agar anak yang tidak jadi masuk dapat dibatalkan lebih dulu. Apakah calon tersebut tetap mendapat NIS menunggu konfirmasi Kepala RA (pertanyaan 6 di `docs/pertanyaan-kepala-ra.md`).
+- Anak yang diterima belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah.
+- Calon menjadi Aktif saat tahun ajaran tujuan diaktifkan. Syarat pembayaran daftar ulang untuk menjadi Aktif menunggu konfirmasi Kepala RA (pertanyaan 6 di `docs/pertanyaan-kepala-ra.md`). Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
+
+### Calon wali
+- Akun yang belum punya anak diterima hanya dapat membuat dan melihat pendaftarannya sendiri.
+- Ayah dan ibu yang ingin akun terpisah ditautkan ke anak oleh Operator (lihat bagian 3).
+
+### Email ke wali
+Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, diterima, atau ditolak. Kegagalan kirim email tidak membatalkan perubahan status.
+
+### Menunggu konfirmasi Kepala RA
+Pertanyaan 4–6 di `docs/pertanyaan-kepala-ra.md`: daftar tunggu yang tidak mendapat tempat; anak yang keluar setelah mulai bersekolah; calon murid yang belum membayar daftar ulang.
