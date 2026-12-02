@@ -75,6 +75,7 @@ Setiap aturan diperiksa aplikasi lebih dulu, agar pengguna mendapat pesan yang j
 | Aplikasi | Aturan waktu dan status | Bulan yang sudah ditutup, data Terbit yang tidak dapat diubah |
 
 - Isian yang wajib pada keadaan tertentu tidak dibuat `CHECK`, karena syaratnya bergantung pada status dan alur yang dapat berubah.
+- Data impor lama yang belum lengkap tidak boleh mengunci perubahan data. Aturan format yang belum dipenuhi data lama, misalnya NIK dan Nomor KK 16 angka, hanya diperiksa jika nilainya diisi atau diubah. Isian lain pada data itu tetap dapat diubah.
 
 ### Indeks
 - MySQL dan MariaDB membuat indeks otomatis untuk setiap kolom rujukan yang belum punya indeks. Indeks yang ditulis di setiap tabel adalah indeks untuk pencarian dan laporan yang sering dipakai.
@@ -264,6 +265,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 
 - Nilai yang merujuk data lain, misalnya `akun_penanda_tangan_id`, diperiksa aplikasi, bukan database. Data yang sedang dirujuk pengaturan tidak dapat dinonaktifkan sebelum pengaturannya diganti.
 - Perubahan pengaturan dicatat di log aktivitas beserta nilai lama dan nilai baru.
+- Nilai pengaturan dibaca dari cache, karena sebagian dipakai di setiap halaman. Cache dihapus setiap kali pengaturan disimpan, sehingga perubahan langsung terlihat. Hal ini dites.
 
 ## Tahun ajaran, kelas, murid, dan wali
 Terkait `docs/alur-dan-aturan.md` bagian 3 (wali dan anak) dan bagian 4. Kolom biodata murid mengikuti `referensi/Formulir PPDB.pdf`, ditambah kolom yang dibutuhkan EMIS.

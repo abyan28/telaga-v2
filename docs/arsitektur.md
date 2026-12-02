@@ -73,6 +73,7 @@ database/migrations/     satu folder, bawaan Laravel
 
 - Aturan bisnis ditulis di `Actions/`, tidak di komponen Livewire. Satu aturan dapat dipanggil dari beberapa tempat (misalnya pembayaran dari halaman Bendahara, impor saldo awal, atau bayar dari tabungan) dan dapat dites tanpa membuka halaman.
 - Komponen Livewire serta resource dan halaman Filament hanya mengurus tampilan, memeriksa izin dan batas data, lalu memanggil action. Izin di Filament diperiksa lewat Policy Laravel yang membaca kode izin TELAGA.
+- Aturan isian untuk data yang diisi dari lebih dari satu halaman ditulis sekali di `Actions/<Modul>/` dan dipakai semua halaman itu, lalu dites sekali. Contoh: formulir PPDB yang diisi wali di portal dan diisi Operator atas nama wali di panel staf, atau biodata murid. Aturan yang ditulis dua kali lama-lama berbeda.
 
 ### Konvensi kode
 - Nama domain berbahasa Indonesia, mengikuti nama tabel: model, action, enum, nama route, dan kode izin. Istilah teknis Laravel tetap berbahasa Inggris, misalnya `store`, `Policy`, `mount`, dan `render`.
@@ -195,6 +196,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 - Perlindungan CSRF dan escape isian di tampilan memakai bawaan Laravel dan Blade.
 - `APP_DEBUG=false` di hosting.
 - Header keamanan: halaman tidak boleh dimuat di dalam frame situs lain (`X-Frame-Options`), jenis berkas tidak ditebak browser (`X-Content-Type-Options`), dan `Referrer-Policy` dibatasi.
+- Content-Security-Policy (CSP) tidak dipasang. Livewire, Alpine, dan Filament memakai skrip dan gaya inline, sehingga CSP ketat merusak halaman. Perlindungan dari skrip sisipan bersandar pada escape Blade dan penolakan SVG saat unggah (bagian 5).
 - `composer audit` dijalankan di CI, ditambah Dependabot.
 - NIK dan Nomor KK tidak dienkripsi per kolom, karena pengecekan NIK ganda dan pencarian menjadi rumit. Perlindungannya lewat izin, batas data, HTTPS, dan cadangan yang dienkripsi.
 

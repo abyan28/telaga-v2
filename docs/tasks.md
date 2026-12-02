@@ -53,6 +53,12 @@ Daftar tes: aturan bisnis, izin (boleh dan ditolak), batas data.
 - Pesan commit: awalan berbahasa Inggris, isi berbahasa Indonesia. Contoh: `feat: 3.3 pembayaran`, `fix: sisa tagihan setelah pembatalan`, `docs: ...`, `test: ...`, `chore: ...`.
 - Task yang bermasalah dibatalkan dengan `git revert` pada commit-nya.
 
+### Perbaikan bug
+Untuk bug yang ditemukan setelah task-nya selesai.
+1. Tulis dulu tes yang gagal karena bug itu, lalu perbaiki sampai tes itu lulus bersama semua tes lain, Pint, dan Larastan.
+2. Jika bug berasal dari aturan dokumen yang keliru atau kurang, dokumennya ikut diperbaiki setelah ditanyakan ke pemilik projek.
+3. Satu commit `fix: ...` untuk satu bug, lalu push. Progress tidak berubah.
+
 ### Claude Code
 - Satu sesi untuk satu task. Setelah task selesai, jalankan `/clear`, lalu ketik "lanjut task".
 - Paket langganan Claude Pro, sehingga kuota terbatas. Setiap task diberi label model dan effort:
@@ -139,6 +145,7 @@ Berlaku untuk setiap gerbang tahap:
   - Hasil: `composer ci:check` bersih, 55 tes lulus. Dicek di browser terang dan gelap. Belum dicoba dengan komponen Livewire sungguhan.
 - [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]` · Model: Sonnet medium
   - Selesai bila: proyek dapat dijalankan dari awal hanya dengan mengikuti petunjuk.
+  - Akun contoh untuk setiap peran belum dibuat di sini, karena tabel peran baru ada di Task 1.1.
 - [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]` · Model: Sonnet medium
   - Selesai bila: aplikasi kosong berjalan, CI hijau, dan pemilik projek melihat kerangka tampilan.
 
@@ -146,6 +153,7 @@ Berlaku untuk setiap gerbang tahap:
 
 - [ ] Task 1.1 - Akun, peran, izin, batas data, dan Policy `[Sulit]` · Rujukan: alur 1, db · Model: Opus high
   - Selesai bila: izin bawaan per peran terpasang, peran terkunci tidak dapat diubah, dan setiap izin dites untuk peran yang boleh dan yang ditolak.
+  - Termasuk: seeder data contoh membuat satu akun untuk setiap peran bawaan, agar hak akses antarperan dapat dicoba langsung. Penugasan wali kelas dan guru pendamping, serta wali dengan dua anak, ditambahkan ke data contoh saat tabelnya dibuat di tahap 2.
 - [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2 · Model: Sonnet high
   - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
 - [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
