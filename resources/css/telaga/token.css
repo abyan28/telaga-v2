@@ -19,8 +19,12 @@
     --c-aksen: #b45309;
     --c-aksen-teks: #b45309;
     --c-bahaya: #b42318;
+    --c-di-atas-bahaya: #ffffff;
+    --c-bahaya-muda: #fdeceb;
     --c-peringatan-teks: #8a5a00;
+    --c-peringatan-muda: #fff3d6;
     --c-sukses-teks: #0e6b3a;
+    --c-sukses-muda: #e0f3e8;
 }
 
 .dark {
@@ -37,8 +41,12 @@
     --c-aksen: #f0a45a;
     --c-aksen-teks: #f0a45a;
     --c-bahaya: #ff8a7a;
+    --c-di-atas-bahaya: #2a0a06;
+    --c-bahaya-muda: #3a1a17;
     --c-peringatan-teks: #f2c14e;
+    --c-peringatan-muda: #3a2f10;
     --c-sukses-teks: #6fd3a0;
+    --c-sukses-muda: #12342a;
 }
 
 /* Warna sekolah, diambil dari logo RA Al Kautsar. Hanya untuk landing page. */

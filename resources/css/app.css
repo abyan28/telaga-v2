@@ -24,8 +24,12 @@
     --color-aksen: var(--c-aksen);
     --color-aksen-teks: var(--c-aksen-teks);
     --color-bahaya: var(--c-bahaya);
+    --color-di-atas-bahaya: var(--c-di-atas-bahaya);
+    --color-bahaya-muda: var(--c-bahaya-muda);
     --color-peringatan-teks: var(--c-peringatan-teks);
+    --color-peringatan-muda: var(--c-peringatan-muda);
     --color-sukses-teks: var(--c-sukses-teks);
+    --color-sukses-muda: var(--c-sukses-muda);
 
     /* Tiga ukuran sudut (ui-ux bagian 2): label, tombol dan isian, kartu. */
     --radius-label: 8px;
@@ -112,7 +116,24 @@
     }
 }
 
-/* Setelan "kurangi gerakan": semua animasi dimatikan (ui-ux bagian 5). */
+/* Galeri polaroid: dua deret foto bergeser setengah lebar lalu mengulang tanpa terputus. */
+@keyframes geser {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.galeri-jalur {
+    animation: geser 60s linear infinite;
+}
+
+.galeri:hover .galeri-jalur,
+.galeri:focus-within .galeri-jalur,
+.galeri[data-jeda='true'] .galeri-jalur {
+    animation-play-state: paused;
+}
+
+/* Setelan "kurangi gerakan": semua animasi dimatikan (ui-ux bagian 5). */: semua animasi dimatikan (ui-ux bagian 5). */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
@@ -121,5 +142,26 @@
         animation-iteration-count: 1 !important;
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
+    }
+}
+
+/* "Kurangi gerakan": galeri menjadi deretan biasa yang dapat digeser dengan jari. */
+@media (prefers-reduced-motion: reduce) {
+    .galeri-jalur {
+        animation: none !important;
+    }
+
+    .galeri-jendela {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+
+    .galeri-jalur > li {
+        scroll-snap-align: center;
+    }
+
+    .galeri-salinan,
+    .galeri-tombol {
+        display: none;
     }
 }

@@ -1,12 +1,12 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 5%** (8 dari 163 poin selesai)
+**Progress: 6%** (10 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.5.
+- **Task berikutnya:** Task 0.6.
 - **Task setengah jalan (`[~]`):** tidak ada.
-- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
+- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `Akun::canAccessPanel` baru memeriksa status aktif, peran staf ditambahkan di Task 1.1 (sebelum itu akun wali juga dapat membuka `/staf`). Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
 ## Cara kerja per task
 
@@ -131,8 +131,12 @@ Berlaku untuk setiap gerbang tahap:
   - Menambah: `resources/css/telaga/token.css`, `resources/css/filament/staf/theme.css`, `app/Providers/Filament/StafPanelProvider.php`, `app/Filament/Pages/Beranda/Beranda.php`, `resources/views/components/` (layout dasar, publik, portal, sakelar mode gelap, navigasi bawah, logo), `resources/views/portal/`, `resources/views/beranda/`, `routes/modul/beranda.php`, `tests/Feature/Beranda/KerangkaTampilanTest.php`.
   - Mengubah: `resources/css/app.css`, `vite.config.js` (huruf Bunny diganti paket npm lokal), `bootstrap/app.php`, `app/Models/Sistem/Akun.php` (`FilamentUser`), `composer.json` (publikasi aset Filament), `.gitignore`. Menghapus `welcome.blade.php`.
   - Hasil: `composer ci:check` bersih, 29 tes lulus. Dicek di browser terang dan gelap. Belum dicek di ponsel sungguhan.
-- [ ] Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10 · Model: Sonnet high
+- [✓] ✅ Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10 · Model: Sonnet high
   - Selesai bila: semua komponen di ui 10 tersedia, termasuk keadaan memuat, kosong, dan galat.
+  - Spec: `docs/spec/0.5-komponen-buatan-sendiri.md`. Contoh semua komponen ada di `/komponen` (hanya selain di produksi).
+  - Menambah: komponen Blade di `resources/views/components/` (tombol, isian, pilihan, nominal, unggah berkas, label status, kartu, kartu lengkung, daftar baris, dialog, toast, lonceng notifikasi, pemilih anak, tanya jawab, keadaan kosong, galat, dan memuat, serta empat komponen landing), `resources/views/beranda/komponen.blade.php`, `tests/Feature/Beranda/KomponenTest.php`.
+  - Mengubah: `resources/css/telaga/token.css` dan `resources/css/app.css` (warna status, galeri), layout dasar (toast), `routes/modul/beranda.php`.
+  - Hasil: `composer ci:check` bersih, 55 tes lulus. Dicek di browser terang dan gelap. Belum dicoba dengan komponen Livewire sungguhan.
 - [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]` · Model: Sonnet medium
   - Selesai bila: proyek dapat dijalankan dari awal hanya dengan mengikuti petunjuk.
 - [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]` · Model: Sonnet medium

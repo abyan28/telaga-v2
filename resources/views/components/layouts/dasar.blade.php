@@ -22,6 +22,8 @@
 <body data-tema="{{ $tema }}" {{ $attributes->class('antialiased') }}>
     {{ $slot }}
 
+    <x-toast />
+
     @livewireScripts
 </body>
 </html>
