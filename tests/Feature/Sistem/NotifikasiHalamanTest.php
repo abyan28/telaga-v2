@@ -7,6 +7,7 @@ use App\Livewire\Sistem\DaftarNotifikasi;
 use App\Livewire\Sistem\LoncengNotifikasi;
 use App\Models\Sistem\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -129,9 +130,13 @@ class NotifikasiHalamanTest extends TestCase
     {
         $siti = Akun::factory()->berperan(PeranBawaan::Wali)->create();
 
+        // Setiap notifikasi diberi jarak satu detik, karena urutan daftar memakai waktu dibuat (presisi detik).
         foreach (range(1, 25) as $i) {
+            Carbon::setTestNow(now()->startOfDay()->addSeconds($i));
             $this->kirimKe($siti, "Kabar nomor {$i}");
         }
+
+        Carbon::setTestNow();
 
         $this->actingAs($siti);
 
