@@ -156,7 +156,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Tombol "Buat tahun ajaran berikutnya" mengisi otomatis nama (misalnya 2027/2028) serta usulan tanggal tahun ajaran dan semester dari tahun sebelumnya. Semuanya dapat diubah sebelum disimpan. Struktur kelas tahun sebelumnya boleh disalin, tanpa murid dan guru.
 - Hari di luar tanggal semester bukan hari efektif absensi murid (lihat bagian 8).
 - Tahun ajaran dapat dibuat lebih awal dengan status Disiapkan, misalnya sebagai tujuan PPDB (lihat bagian 5).
-- Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini tidak memblokir.
+- Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini juga menampilkan Calon yang akan dibatalkan karena belum membayar uang pangkal (lihat bagian 5). Peringatan ini tidak memblokir.
 - Saat tahun ajaran baru diaktifkan, tahun lama menjadi Selesai.
 - Pada tahun ajaran yang Selesai, data akademik dikunci: kelas, penempatan murid, penugasan guru, absensi, dan rapor. Keuangan tetap berjalan karena tunggakan tahun lama masih dapat dibayar.
 
@@ -174,7 +174,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 | Status | Keterangan |
 |---|---|
-| Calon | Sudah diterima lewat PPDB, belum mulai bersekolah. Menjadi Aktif saat tahun ajaran tujuan diaktifkan (lihat bagian 5). Murid pindahan tidak melewati status ini. |
+| Calon | Sudah diterima lewat PPDB atau sebagai murid pindahan, belum mulai bersekolah. Menjadi Aktif setelah syarat pembayaran uang pangkal terpenuhi atau diberi pengecualian (lihat bagian 5). |
 | Aktif | Sedang bersekolah |
 | Lulus | Menyelesaikan tingkat akhir |
 | Pindah | Pindah ke sekolah lain. Dicatat tanggal, sekolah tujuan, dan alasannya. |
@@ -230,7 +230,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 | Draf | Belum dikirim |
 | Dikirim | Menunggu pembayaran biaya pendaftaran dan pemeriksaan berkas |
 | Perlu perbaikan | Dikembalikan ke wali dengan catatan |
-| Daftar tunggu | Lolos pemeriksaan, tetapi kuota penuh |
+| Daftar tunggu | Dikirim saat kuota penuh. Belum ditagih biaya pendaftaran dan belum diperiksa. |
 | Diterima | |
 | Ditolak | Wajib diisi alasannya |
 | Dibatalkan | Ditarik wali atau dibatalkan sekolah. Wajib diisi alasannya. |
@@ -240,44 +240,53 @@ Setiap perubahan status dicatat di riwayat pendaftaran beserta pelaku dan waktun
 ### Pemeriksaan dan penerimaan
 Tidak ada seleksi. Anak yang berkasnya lengkap dan terverifikasi selalu diterima selama kuota masih ada.
 
-1. Setelah formulir dikirim, wali membayar biaya pendaftaran. Berkas baru dapat diperiksa setelah biaya pendaftaran lunas dan pembayarannya terverifikasi.
+1. Saat formulir dikirim dan kuota belum penuh, tagihan biaya pendaftaran dibuat dan wali membayarnya. Berkas baru dapat diperiksa setelah biaya pendaftaran lunas dan pembayarannya terverifikasi.
 2. Operator memeriksa setiap dokumen dan menandainya diterima atau ditolak dengan catatan. Jika ada dokumen yang ditolak atau data yang perlu dibetulkan, status menjadi Perlu perbaikan. Setelah wali memperbaiki dan mengirim ulang, status kembali Dikirim.
-3. Saat semua dokumen wajib diterima, sistem otomatis mengubah status menjadi Diterima, atau Daftar tunggu jika kuota penuh.
+3. Saat semua dokumen wajib diterima, sistem otomatis mengubah status menjadi Diterima. Kursinya sudah tertahan sejak tagihan biaya pendaftaran dibuat (lihat Kuota dan daftar tunggu).
 
-- Ditolak hanya dipakai untuk pendaftaran yang tidak dapat diterima, misalnya data tidak benar dan tidak diperbaiki.
+- Ditolak hanya dipakai untuk pendaftaran yang tidak dapat diterima, misalnya data tidak benar dan tidak diperbaiki, atau tidak mendapat tempat dari daftar tunggu.
 - Biaya pendaftaran tidak dikembalikan jika pendaftaran ditolak atau dibatalkan.
-- Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran daftar ulang. Pembukaan dicatat di log.
+- Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran uang pangkal. Pembukaan dicatat di log.
 
 ### Kuota dan daftar tunggu
-- Kuota dihitung dari pendaftaran berstatus Diterima pada periode itu, termasuk murid pindahan yang masuk ke tahun ajaran yang sama (lihat Murid pindahan di bawah).
-- Jika kuota penuh, halaman PPDB dan halaman Operator menampilkan peringatan, dan pendaftaran yang lolos pemeriksaan masuk Daftar tunggu.
-- Jika ada tempat kosong, misalnya karena ada yang mundur atau kuota dinaikkan, Operator memilih anak dari daftar tunggu untuk diterima. Daftar diurutkan menurut waktu lolos pemeriksaan.
+- **Kursi terisi** = pendaftaran Diterima + pendaftaran yang sudah ditagih biaya pendaftaran dan belum diputuskan (Dikirim atau Perlu perbaikan). Murid pindahan yang masuk ke tahun ajaran yang sama ikut dihitung (lihat Murid pindahan di bawah). Dengan cara ini, anak yang sudah membayar biaya pendaftaran pasti mendapat tempat.
+- Kuota penuh jika kursi terisi sama dengan kuota. Halaman PPDB menampilkan peringatan sebelum wali mengirim formulir.
+- Formulir yang dikirim saat kuota penuh langsung berstatus Daftar tunggu, tanpa tagihan biaya pendaftaran dan tanpa pemeriksaan berkas.
+- Jika ada kursi kosong, misalnya karena ada yang mundur, dibatalkan, ditolak, atau kuota dinaikkan, Operator memilih anak dari daftar tunggu. Daftar diurutkan menurut waktu kirim. Status anak yang dipilih menjadi Dikirim, dan tagihan biaya pendaftaran dibuat.
+- Saat periode Ditutup, pendaftaran yang masih berstatus Daftar tunggu otomatis menjadi Ditolak dengan alasan "kuota penuh". Tidak ada uang yang perlu dikembalikan.
+- Batas waktu bayar biaya pendaftaran diatur di pengaturan, bawaannya 7 hari sejak tagihan dibuat. Pendaftaran yang lewat batas ditampilkan ke Operator, yang boleh membatalkannya agar kursinya terbuka.
 
 ### Saat diterima
 Sistem otomatis menjalankan langkah berikut dalam satu proses:
 - menyalin data anak ke data murid dengan status Calon;
 - menautkan akun pendaftar ke anak, sehingga akun itu mendapat peran Wali (lihat bagian 3);
-- membuat tagihan daftar ulang.
+- membuat tagihan uang pangkal.
 
 Proses ini tidak boleh menghasilkan data ganda jika dijalankan ulang. Data pendaftaran tetap disimpan. Pendaftar yang ditolak atau dibatalkan tidak masuk data murid.
 
-### Daftar ulang
-- Daftar ulang boleh dicicil.
-- Daftar ulang yang belum lunas tidak membatalkan penerimaan, termasuk setelah anak mulai bersekolah. Sisanya menjadi tunggakan.
+### Uang pangkal
+- Uang pangkal adalah biaya sekali bayar untuk anak yang diterima lewat PPDB atau sebagai murid pindahan. Istilah "daftar ulang" hanya dipakai untuk biaya kenaikan dari Kelompok A ke Kelompok B (lihat bagian 6).
+- Uang pangkal boleh dicicil. Jatuh temponya diisi di periode PPDB, bawaannya 31 Januari sebelum tahun ajaran tujuan.
+- Uang pangkal yang belum lunas saat jatuh tempo menjadi tunggakan dan muncul di rekap tunggakan. Tidak ada tindakan otomatis, dan penerimaan tidak batal, termasuk setelah anak mulai bersekolah. Syarat menjadi Aktif diatur di NIS dan menjadi murid aktif di bawah.
+- Murid yang keluar setelah menjadi Aktif tidak mendapat pengembalian uang pangkal, dan sisa yang belum lunas tetap ditagih.
 
 ### Pengunduran diri
 Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Pengembalian uangnya dicatat Bendahara (lihat bagian 6).
 
 - Sebelum diterima: pendaftaran menjadi Dibatalkan. Biaya pendaftaran tidak dikembalikan.
-- Setelah diterima, selama murid masih Calon: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan = persen potongan × total daftar ulang. Pengembalian = jumlah yang sudah dibayar − potongan, jika hasilnya lebih dari nol. Jika jumlah yang sudah dibayar kurang dari potongan, termasuk belum membayar sama sekali, kekurangannya ditagih ke wali.
+- Setelah diterima, selama murid masih Calon: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan = persen potongan × total uang pangkal. Pengembalian = jumlah yang sudah dibayar − potongan, jika hasilnya lebih dari nol. Jika jumlah yang sudah dibayar kurang dari potongan, termasuk belum membayar sama sekali, kekurangannya ditagih ke wali.
 - Persen potongan bawaan 30% dan dapat diubah di pengaturan sistem. Persen yang dipakai disimpan bersama pembatalan, sehingga perubahan pengaturan tidak mengubah pembatalan lama.
 
 ### NIS dan menjadi murid aktif
-- Operator membuat NIS secara massal setelah periode Ditutup. Syaratnya, NSM sekolah sudah diisi di pengaturan.
+- **Syarat pembayaran:** uang pangkal yang terbayar Sah minimal sebesar persen di pengaturan, bawaannya 30% dari total uang pangkal. Murid pindahan punya syarat sendiri (lihat Murid pindahan di bawah). Operator boleh memberi pengecualian untuk anak tertentu dengan alasan, dan pengecualian itu dicatat di log.
+- Dalam praktiknya, sekolah memberi pengecualian kepada setiap Calon yang sudah membayar uang pangkal, berapa pun nominalnya. Calon yang belum membayar sama sekali tidak mendapat NIS dan tidak menjadi Aktif. Daftar Calon yang belum memenuhi syarat dipisah menjadi "sudah membayar sebagian" dan "belum membayar", dan pengecualian untuk kelompok pertama dapat diberikan sekaligus.
+- Operator membuat NIS secara massal setelah periode Ditutup, hanya untuk Calon yang memenuhi syarat pembayaran atau diberi pengecualian. Syarat lainnya, NSM sekolah sudah diisi di pengaturan.
 - Format NIS: NSM + 2 digit terakhir tahun awal tahun ajaran tujuan + 3 digit nomor urut. Calon diurutkan menurut abjad nama.
-- Sebelum NIS dibuat, sistem menampilkan calon yang belum membayar daftar ulang sama sekali, agar anak yang tidak jadi masuk dapat dibatalkan lebih dulu. Apakah calon tersebut tetap mendapat NIS menunggu konfirmasi Kepala RA (pertanyaan 6 di `docs/pertanyaan-kepala-ra.md`).
-- Anak yang diterima belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah.
-- Calon menjadi Aktif saat tahun ajaran tujuan diaktifkan. Syarat pembayaran daftar ulang untuk menjadi Aktif menunggu konfirmasi Kepala RA (pertanyaan 6 di `docs/pertanyaan-kepala-ra.md`). Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
+- Anak yang diterima atau memenuhi syarat belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah.
+- Saat tahun ajaran tujuan diaktifkan, Calon yang memenuhi syarat atau diberi pengecualian menjadi Aktif. Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
+- Calon yang sampai tahun ajaran tujuan diaktifkan belum membayar uang pangkal sama sekali dan tidak diberi pengecualian otomatis dibatalkan saat aktivasi itu: pendaftaran menjadi Dibatalkan, murid menjadi Keluar, dan tagihan uang pangkalnya dibatalkan. Daftarnya ditampilkan di peringatan sebelum aktivasi (lihat bagian 4). Apakah potongan pengunduran diri tetap ditagih menunggu konfirmasi Kepala RA (pertanyaan 32 di `docs/pertanyaan-kepala-ra.md`).
+- Calon yang sudah membayar sebagian tetapi belum memenuhi syarat dan belum diberi pengecualian tetap berstatus Calon dan tidak ditagih SPP. Sistem menampilkan daftarnya agar Operator memutuskan: mencatat pengunduran diri, atau memberi pengecualian.
+- Calon yang memenuhi syarat setelah tahun ajaran tujuan diaktifkan dijadikan Aktif oleh Operator, lalu langsung mendapat NIS lanjutan. SPP-nya ditagih mulai bulan pertama semester saat ia menjadi Aktif (lihat bagian 6).
 
 ### Murid pindahan
 Murid pindahan masuk di tengah tahun ajaran, di luar periode PPDB. Pendaftarannya tidak dibuka untuk umum.
@@ -288,21 +297,22 @@ Murid pindahan masuk di tengah tahun ajaran, di luar periode PPDB. Pendaftaranny
 
 Perbedaannya dengan PPDB biasa:
 - Pindahan ke Kelompok A dapat diterima kapan saja. Pindahan ke Kelompok B hanya dapat dibuat sampai tanggal batas di pengaturan, bawaannya 7 September.
-- Pindahan memakai kuota periode PPDB yang tahun ajaran tujuannya sama. Pindahan hanya dapat Diterima jika kuota itu belum penuh. Jika sudah penuh, pendaftaran tidak dapat diterima, dan tidak ada daftar tunggu untuk pindahan.
+- Pindahan memakai kuota periode PPDB yang tahun ajaran tujuannya sama. Pendaftaran pindahan hanya dapat dibuat jika kuota itu belum penuh, dan tidak ada daftar tunggu untuk pindahan.
 - Jika tahun ajaran itu belum punya periode PPDB di sistem, misalnya pada tahun pertama sistem dipakai, Operator membuat periode berstatus Ditutup untuk mengisi kuotanya.
-- Saat diterima, anak langsung berstatus Aktif dan langsung mendapat NIS dengan nomor lanjutan. Setelah itu Operator menempatkannya di kelas.
-- Semua biayanya sama dengan pendaftar baru.
-- SPP ditagih mulai bulan pertama semester saat anak masuk (lihat bagian 6).
+- Semua biayanya sama dengan pendaftar baru. Jatuh tempo uang pangkal diisi Operator saat membuat pendaftaran pindahan, karena jatuh tempo di periode PPDB bisa sudah lewat.
+- Saat diterima, anak berstatus Calon. Karena tahun ajaran sudah berjalan, syarat menjadi Aktif adalah uang pangkal lunas. Operator tetap boleh memberi pengecualian dengan alasan, dan pengecualian itu dicatat di log.
+- Setelah syarat terpenuhi atau diberi pengecualian, Operator menjadikan anak Aktif. Anak langsung mendapat NIS dengan nomor lanjutan, lalu Operator menempatkannya di kelas.
+- SPP ditagih mulai bulan pertama semester saat anak menjadi Aktif (lihat bagian 6).
 
 ### Calon wali
 - Akun yang belum punya anak diterima hanya dapat membuat dan melihat pendaftarannya sendiri.
 - Ayah dan ibu yang ingin akun terpisah ditautkan ke anak oleh Operator (lihat bagian 3).
 
 ### Email ke wali
-Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, diterima, atau ditolak. Kegagalan kirim email tidak membatalkan perubahan status.
+Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, atau ditolak. Kegagalan kirim email tidak membatalkan perubahan status.
 
 ### Menunggu konfirmasi Kepala RA
-Pertanyaan 4–6 di `docs/pertanyaan-kepala-ra.md`: daftar tunggu yang tidak mendapat tempat; anak yang keluar setelah mulai bersekolah; calon murid yang belum membayar daftar ulang.
+Pertanyaan 32 di `docs/pertanyaan-kepala-ra.md`: potongan untuk Calon yang dibatalkan karena belum membayar uang pangkal.
 
 ## 6. Tagihan dan pembayaran
 
@@ -310,17 +320,33 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Jenis tagihan
 - Jenis tagihan dibuat dari dalam sistem. Setiap jenis berisi nama, sifat (**bulanan** atau **sekali**), nominal bawaan, dan keterangan boleh dicicil atau tidak.
-- Jenis bawaan: Biaya pendaftaran, Daftar ulang, SPP (bulanan). Biaya lain ditambahkan sebagai jenis baru.
-- Hanya Daftar ulang yang boleh dicicil. SPP, biaya pendaftaran, dan biaya lain harus dibayar penuh per tagihan.
+- Jenis bawaan:
+
+| Jenis | Nominal bawaan | Sifat | Boleh dicicil |
+|---|---|---|---|
+| Biaya pendaftaran | Rp100.000 | sekali | tidak |
+| Uang pangkal | Rp2.800.000 | sekali | ya |
+| Daftar ulang | Rp800.000 | sekali | tidak |
+| SPP | Rp150.000 | bulanan | tidak |
+| Biaya kegiatan | diisi per kegiatan | sekali | tidak |
+
+- Nominal sama untuk semua tingkat. Nominal bawaan dapat diubah di jenis tagihan.
+- Biaya lain ditambahkan sebagai jenis baru, dan harus dibayar penuh per tagihan.
 - Tidak ada denda keterlambatan.
 
 ### Pembuatan tagihan
 - **SPP** dibuat otomatis setiap bulan untuk murid berstatus Aktif, pada tanggal yang diatur di pengaturan (1–28, bawaannya tanggal 1). Ada juga tombol untuk membuatnya manual sebagai cadangan. Satu murid hanya mendapat satu tagihan SPP per bulan, meskipun prosesnya dijalankan ulang.
 - SPP ditagih 12 bulan, Juli sampai Juni, tanpa bulan libur.
-- Murid pindahan ditagih SPP mulai bulan pertama semester saat ia masuk. Contoh: masuk 15 Oktober, SPP ditagih mulai Juli. Masuk Februari, SPP ditagih mulai Januari. Tagihan bulan-bulan yang terlewat dibuat sekaligus saat ia diterima.
+- Murid yang menjadi Aktif setelah tahun ajaran dimulai, yaitu murid pindahan atau Calon yang terlambat memenuhi syarat pembayaran (lihat bagian 5), ditagih SPP mulai bulan pertama semester saat ia menjadi Aktif. Contoh: Aktif 15 Oktober, SPP ditagih mulai Juli. Aktif Februari, SPP ditagih mulai Januari. Tagihan bulan-bulan yang terlewat dibuat sekaligus saat ia menjadi Aktif.
 - SPP bulan saat murid pindah atau keluar tetap ditagih penuh.
-- **Biaya pendaftaran dan daftar ulang** dibuat otomatis oleh alur PPDB (lihat bagian 5). Jatuh temponya diisi di periode PPDB.
-- **Biaya lain** dibuat Bendahara secara massal (per kelas atau per tingkat) atau untuk satu murid.
+- **Biaya pendaftaran dan uang pangkal** dibuat otomatis oleh alur PPDB (lihat bagian 5). Jatuh tempo biaya pendaftaran mengikuti batas waktu bayar di pengaturan. Jatuh tempo uang pangkal diisi di periode PPDB.
+- **Daftar ulang** ditagih menjelang tahun ajaran baru kepada murid Aktif yang akan berada di Kelompok B pada tahun berikutnya:
+  - Murid Kelompok A ditagih secara massal oleh Bendahara, tanpa menunggu alat kenaikan kelas, karena murid Kelompok A selalu naik ke Kelompok B (lihat bagian 4).
+  - Murid Kelompok B yang tinggal kelas juga ditagih. Tagihannya dibuat Bendahara setelah murid itu ditetapkan tinggal kelas di alat kenaikan kelas.
+  - Periode bayarnya singkat, sekitar setengah bulan, sehingga dibayar penuh sekali. Jatuh tempo diisi Bendahara dan harus sebelum tahun ajaran baru dimulai.
+  - Anak yang langsung masuk Kelompok B lewat PPDB atau sebagai murid pindahan tidak ditagih Daftar ulang, karena sudah membayar uang pangkal.
+- **Biaya kegiatan** dibuat Bendahara untuk setiap kegiatan, berisi nama kegiatan, nominal, dan jatuh tempo, secara massal (per kelas atau per tingkat) atau untuk satu murid.
+- **Biaya lain** dibuat Bendahara dengan cara yang sama.
 - Murid yang pindah atau keluar tidak mendapat tagihan baru sejak tanggal pindah atau keluar. Tagihan yang sudah ada tetap harus dibayar.
 
 ### Jatuh tempo dan tunggakan
@@ -384,14 +410,11 @@ Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau D
 
 ### Saldo awal saat sistem mulai dipakai
 - Tagihan hanya dibuat oleh sistem sejak tanggal mulai (lihat bagian 7). Riwayat bayar sebelum itu tetap di buku.
-- Tunggakan lama diimpor Bendahara dari Excel, satu baris per murid per tagihan. Contoh: SPP Oktober 2026 belum dibayar, atau Daftar ulang dengan sisa Rp300.000.
+- Tunggakan lama diimpor Bendahara dari Excel, satu baris per murid per tagihan. Contoh: SPP Oktober 2026 belum dibayar, atau Uang pangkal dengan sisa Rp300.000.
 - Tagihan hasil impor ditandai sebagai **saldo awal** dan diperlakukan seperti tagihan biasa.
 
 ### Tanpa payment gateway
 Versi pertama tidak memakai payment gateway atau virtual account. Semua pembayaran non-tunai diverifikasi manual.
-
-### Menunggu konfirmasi Kepala RA
-Pertanyaan 7, 10, dan 11 di `docs/pertanyaan-kepala-ra.md`: nominal biaya; biaya lain; denda keterlambatan.
 
 ## 7. Kas sekolah dan tabungan
 

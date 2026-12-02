@@ -7,66 +7,11 @@ Setelah dijawab, jawabannya ditulis sebagai aturan di `docs/alur-dan-aturan.md`,
 ## PPDB
 Terkait `docs/alur-dan-aturan.md` bagian 5.
 
-**4. Daftar tunggu yang tidak mendapat tempat**
+**32. Calon yang dibatalkan karena belum membayar uang pangkal**
 
-Pertanyaan:
-- Jika sampai PPDB ditutup anak di daftar tunggu tidak mendapat tempat, apakah pendaftarannya dianggap ditolak?
-- Apakah biaya pendaftarannya juga tidak dikembalikan?
+Pertanyaan: jika sampai Juli wali belum membayar uang pangkal sama sekali, penerimaan anak dibatalkan. Apakah wali tetap ditagih potongan 30% dari uang pangkal (Rp840.000), seperti anak yang mengundurkan diri?
 
-Alasan ditanyakan: biaya pendaftaran sudah ditetapkan tidak dikembalikan jika ditolak atau mundur. Namun anak di daftar tunggu sudah memenuhi syarat, dan tidak diterima hanya karena kuota penuh.
-
-Jawaban:
-
-**5. Anak yang keluar setelah mulai bersekolah**
-
-Pertanyaan:
-- Jika anak sudah mulai bersekolah lalu keluar, apakah berlaku aturan yang sama dengan calon murid yang mundur, yaitu potongan 30% dari total daftar ulang dan sisanya dikembalikan?
-- Atau daftar ulang tidak dikembalikan sama sekali?
-- Jika daftar ulangnya belum lunas saat anak keluar, apakah sisanya tetap ditagih?
-
-Alasan ditanyakan: aturan potongan sejauh ini hanya untuk calon murid yang mundur sebelum mulai bersekolah. Jawaban ini menentukan sampai kapan sistem menghitung pengembalian daftar ulang.
-
-Jawaban:
-
-**6. Calon murid yang belum membayar daftar ulang sama sekali**
-
-Pertanyaan:
-- Apakah calon murid yang belum membayar daftar ulang sama sekali tetap dibuatkan NIS?
-- Apakah ia tetap menjadi murid Aktif saat tahun ajaran baru dimulai?
-- Atau harus membayar sebagian dulu? Jika ya, minimal berapa persen dari total daftar ulang?
-
-Alasan ditanyakan: daftar ulang yang belum lunas tidak membatalkan penerimaan, tetapi anak yang belum membayar sama sekali bisa jadi tidak datang. Jika ia sudah diberi NIS lalu batal, nomor NIS-nya kosong di tengah urutan.
-
-Jawaban:
-
-## Tagihan dan pembayaran
-Terkait `docs/alur-dan-aturan.md` bagian 6.
-
-**7. Nominal biaya**
-
-Pertanyaan:
-- Berapa SPP per bulan, biaya pendaftaran, dan daftar ulang?
-- Apakah nominalnya sama untuk semua tingkat?
-
-Alasan ditanyakan: nominal ini menjadi nilai bawaan di sistem. Dokumen lama menulis SPP Rp250.000, tetapi angka itu belum pernah dikonfirmasi.
-
-Jawaban:
-
-**10. Biaya lain**
-
-Pertanyaan:
-- Selain SPP, biaya pendaftaran, dan daftar ulang, biaya apa saja yang ada sekarang? Misalnya seragam, buku, kegiatan, atau wisuda.
-- Berapa nominal masing-masing, dan kapan ditagih?
-
-Alasan ditanyakan: biaya ini dibuat sebagai jenis tagihan sebelum sistem dipakai. Sementara ini aturannya biaya lain harus dibayar penuh.
-
-Jawaban:
-
-**11. Denda keterlambatan**
-
-Pertanyaan: apakah memang tidak ada denda jika SPP terlambat dibayar?
-
-Alasan ditanyakan: sistem saat ini dirancang tanpa denda. Jika ternyata ada denda, cara menghitungnya perlu ditambahkan.
+Alasan ditanyakan: aturan pengunduran diri menagih potongan 30% meskipun wali belum membayar apa pun. Pembatalan karena tidak membayar bisa diperlakukan sama, atau dibebaskan dari potongan.
 
 Jawaban:
 
