@@ -119,7 +119,8 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan
 
 ### Lupa kata sandi dan ganti email
 - Dari halaman login, pengguna meminta tautan atur ulang kata sandi ke emailnya sendiri. Tautan hanya dapat dipakai sekali dan masa berlakunya singkat.
-- Setelah kata sandi diganti, semua sesi lain akun tersebut dikeluarkan.
+- Setelah kata sandi diganti, semua sesi lain akun tersebut dikeluarkan. Pengguna juga dapat keluar dari semua perangkat lewat profil.
+- Masa berlaku tautan, aturan kata sandi, batas percobaan login, dan lama sesi ada di bagian 4 `docs/arsitektur.md`.
 - Pengguna dapat mengganti email di profil. Email baru berlaku setelah dikonfirmasi lewat tautan yang dikirim ke email baru.
 - Jika pengguna tidak dapat lagi membuka emailnya, Operator (untuk wali) atau Admin (untuk guru dan staf) mengganti email akun lalu mengirim tautan aktivasi ke email baru.
 

@@ -145,7 +145,7 @@ Tautan aktivasi, aktivasi ulang, dan konfirmasi ganti email. Lupa kata sandi mem
 | `jenis` | VARCHAR(20) | ya | `aktivasi`, `aktivasi_ulang`, `ganti_email` |
 | `token_hash` | CHAR(64) | ya | Unik. Hash dari token. Token aslinya hanya ada di tautan. |
 | `email_tujuan` | VARCHAR(255) | tidak | Khusus `ganti_email`: email baru yang menunggu konfirmasi |
-| `kedaluwarsa_pada` | DATETIME | ya | Masa berlakunya dibahas di tahap 5 |
+| `kedaluwarsa_pada` | DATETIME | ya | Masa berlakunya ada di bagian 4 `docs/arsitektur.md` |
 | `dipakai_pada` | DATETIME | tidak | Tautan yang sudah dipakai tidak dapat dipakai lagi |
 | `created_at`, `updated_at` | | | |
 
@@ -207,7 +207,7 @@ Hanya ditambah, tidak pernah diubah atau dihapus, sehingga hanya punya `created_
 
 - Indeks: (`subjek_tipe`, `subjek_id`), (`akun_id`, `created_at`), `created_at`, dan `kode_kelompok`.
 - Kata sandi, token, dan isi kolom `password` serta `remember_token` tidak pernah disimpan di `nilai_lama`, `nilai_baru`, atau `data_tambahan`.
-- Aplikasi tidak menyediakan cara mengubah atau menghapus log. Apakah akun database aplikasi juga dicabut hak `UPDATE` dan `DELETE`-nya pada tabel ini dibahas di tahap 5.
+- Aplikasi tidak menyediakan cara mengubah atau menghapus log. Hak database pada tabel ini tidak dicabut (lihat bagian 4 `docs/arsitektur.md`).
 
 ### pengaturan
 Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditulis di kode dan di tabel di bawah. Menambah pengaturan baru tidak perlu mengubah struktur tabel.

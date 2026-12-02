@@ -124,4 +124,59 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 
 - Setiap tugas aman dijalankan ulang tanpa menghasilkan data ganda.
 - Pembuatan tagihan SPP dan penonaktifan akun wali dicatat di log aktivitas. Penghapusan tautan dan notifikasi lama tidak dicatat.
+
+## 4. Keamanan akun dan data
+
+### Masa berlaku tautan
+
+| Tautan | Masa berlaku | Alasan |
+|---|---|---|
+| Aktivasi akun baru, termasuk aktivasi massal dan "salin tautan" | 7 hari | Wali sering tidak langsung membuka email, dan email massal dapat tertunda 1–2 hari karena kuota harian |
+| Aktivasi ulang | 24 jam | Diminta sendiri oleh wali |
+| Konfirmasi ganti email | 24 jam | Diminta sendiri oleh pengguna |
+| Atur ulang kata sandi | 60 menit | Paling berbahaya jika bocor |
+
+### Kata sandi
+- Minimal 8 karakter, tanpa syarat wajib huruf besar, angka, atau simbol. Syarat rumit mendorong pola yang mudah ditebak dan kata sandi yang ditulis di kertas.
+- Kata sandi yang pernah bocor ditolak, memakai aturan `Password::uncompromised()` Laravel. Yang dikirim ke layanan Have I Been Pwned hanya 5 karakter awal hash-nya, bukan kata sandinya.
+- Kata sandi tidak boleh sama dengan email atau username.
+- Isian kata sandi punya tombol untuk melihat yang diketik.
+- Tidak ada kewajiban mengganti kata sandi berkala.
+- Hash memakai bcrypt bawaan Laravel.
+
+### Batas percobaan
+
+| Tindakan | Batas | Jika terlampaui |
+|---|---|---|
+| Login gagal untuk satu akun dari satu alamat IP | 10 kali per menit | Tunggu 1 menit |
+| Login gagal untuk satu akun dari alamat IP mana pun | 20 kali dalam 15 menit | Tunggu 15 menit |
+| Formulir publik yang mengirim email, per alamat email | 5 kali per jam | Tunggu sampai jam berikutnya |
+| Formulir publik yang mengirim email, per alamat IP | 20 kali per jam | Tunggu sampai jam berikutnya |
+
+- Akun tidak pernah dikunci permanen karena salah kata sandi. Penguncian permanen dapat dipakai orang lain untuk sengaja mengunci akun wali.
+- Batas login tidak dihitung per IP saja, karena banyak wali dapat memakai jaringan yang sama, misalnya wifi sekolah.
+- Formulir publik yang mengirim email adalah pendaftaran akun PPDB, lupa kata sandi, dan permintaan aktivasi ulang. Ketiganya juga dilindungi Cloudflare Turnstile, agar bot tidak menghabiskan kuota email.
+- Pesan formulir publik tetap sama seperti aturan di bagian 3 `docs/alur-dan-aturan.md`, termasuk saat batas terlampaui.
+
+### Sesi
+- Sesi disimpan di database (tabel bawaan `sessions`) dan berakhir setelah 2 jam tidak dipakai.
+- "Ingat saya" berlaku 90 hari untuk akun yang hanya berperan Wali, dan 14 hari untuk akun yang punya peran lain. Akun staf punya akses lebih luas, misalnya keuangan dan data semua murid.
+- Profil punya tombol "Keluar dari semua perangkat", misalnya saat ponsel hilang.
+
+### Verifikasi dua langkah
+Belum dipakai, agar tidak menyulitkan Admin dan Operator. Dapat ditambahkan nanti untuk Admin.
+
+### Log aktivitas
+Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut. Shared hosting (cPanel) mengatur hak per database, bukan per tabel, dan biasanya tidak mengizinkan `GRANT` atau trigger. Log dilindungi dengan cara berikut:
+- aplikasi tidak menyediakan cara mengubah atau menghapus log;
+- kata sandi database hanya ada di `.env`;
+- cadangan harian, sehingga perubahan log dapat dibandingkan dengan cadangan lama.
+
+### Keamanan dasar
+- HTTPS wajib di semua halaman, dengan HSTS. Cookie diberi tanda `Secure` dan `HttpOnly`.
+- Perlindungan CSRF dan escape isian di tampilan memakai bawaan Laravel dan Blade.
+- `APP_DEBUG=false` di hosting.
+- Header keamanan: halaman tidak boleh dimuat di dalam frame situs lain (`X-Frame-Options`), jenis berkas tidak ditebak browser (`X-Content-Type-Options`), dan `Referrer-Policy` dibatasi.
+- `composer audit` dijalankan di CI, ditambah Dependabot.
+- NIK dan Nomor KK tidak dienkripsi per kolom, karena pengecekan NIK ganda dan pencarian menjadi rumit. Perlindungannya lewat izin, batas data, HTTPS, dan cadangan yang dienkripsi.
 - Cadangan database dibahas di bagian pemasangan dan cadangan.
