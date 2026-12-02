@@ -46,10 +46,10 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Murid | Melihat semua murid | ✓ | ✓ | ✓ | |
 | | Melihat murid kelas sendiri | | | | ✓ |
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
-| PPDB | Periode, pemeriksaan berkas, daftar tunggu, buka kembali keputusan, isi formulir atas nama wali, pengunduran diri, pembuatan NIS | ✓ | L | L | |
+| PPDB | Periode, pemeriksaan berkas, daftar tunggu, buka kembali keputusan, isi formulir atas nama wali, pendaftaran pindahan dan peralihan, pengunduran diri, pembuatan NIS | ✓ | L | L | |
 | Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | | L | ✓ | |
 | | Mengubah nominal tagihan (keringanan) | | | ✓ | |
-| Pembayaran | Mencatat, memverifikasi, membatalkan, pengembalian uang, kuitansi | | L | ✓ | |
+| Pembayaran | Mencatat (termasuk pembayaran sebelum tanggal mulai), memverifikasi, membatalkan, pengembalian uang, kuitansi | | L | ✓ | |
 | Kas | Akun kas, kategori, pencatatan, pembatalan, tutup buku | | L | ✓ | |
 | Tabungan | Memposting, setoran langsung, bayar tagihan dari tabungan, penarikan tunai, pembagian akhir tahun, pembatalan, impor saldo awal | | L | ✓ | |
 | | Mencatat setoran kelas sendiri | | | | ✓ |
@@ -256,7 +256,7 @@ Tidak ada seleksi. Anak yang berkasnya lengkap dan terverifikasi selalu diterima
 - Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran uang pangkal. Pembukaan dicatat di log.
 
 ### Kuota dan daftar tunggu
-- **Kursi terisi** = pendaftaran Diterima + pendaftaran yang sudah ditagih biaya pendaftaran dan belum diputuskan (Dikirim atau Perlu perbaikan). Murid pindahan yang masuk ke tahun ajaran yang sama ikut dihitung (lihat Murid pindahan di bawah). Dengan cara ini, anak yang sudah membayar biaya pendaftaran pasti mendapat tempat.
+- **Kursi terisi** = pendaftaran Diterima + pendaftaran yang sudah ditagih biaya pendaftaran dan belum diputuskan (Dikirim atau Perlu perbaikan). Murid pindahan yang masuk ke tahun ajaran yang sama ikut dihitung (lihat Murid pindahan di bawah), begitu juga pendaftaran peralihan sejak dibuat (lihat Pendaftaran peralihan di bawah). Dengan cara ini, anak yang sudah membayar biaya pendaftaran pasti mendapat tempat.
 - Kuota penuh jika kursi terisi sama dengan kuota. Halaman PPDB menampilkan peringatan sebelum wali mengirim formulir.
 - Formulir yang dikirim saat kuota penuh langsung berstatus Daftar tunggu, tanpa tagihan biaya pendaftaran dan tanpa pemeriksaan berkas.
 - Jika ada kursi kosong, misalnya karena ada yang mundur, dibatalkan, ditolak, atau kuota dinaikkan, Operator memilih anak dari daftar tunggu. Daftar diurutkan menurut waktu kirim. Status anak yang dipilih menjadi Dikirim, dan tagihan biaya pendaftaran dibuat.
@@ -315,6 +315,22 @@ Perbedaannya dengan PPDB biasa:
 - Saat diterima, anak berstatus Calon. Karena tahun ajaran sudah berjalan, syarat menjadi Aktif adalah uang pangkal lunas. Operator tetap boleh memberi pengecualian dengan alasan, dan pengecualian itu dicatat di log.
 - Setelah syarat terpenuhi atau diberi pengecualian, Operator menjadikan anak Aktif. Anak langsung mendapat NIS dengan nomor lanjutan, lalu Operator menempatkannya di kelas.
 - SPP ditagih mulai bulan pertama semester saat anak menjadi Aktif (lihat bagian 6).
+
+### Pendaftaran peralihan
+Pendaftaran peralihan dipakai untuk anak yang sudah mendaftar di luar sistem sebelum tanggal mulai (lihat bagian 7). Contohnya pendaftar PPDB 2027/2028 RA Al Kautsar yang mendaftar dengan formulir kertas. Sekolah meminta walinya mengisi data ke sistem.
+
+1. Operator membuat periode PPDB untuk tahun ajaran tujuannya, jika belum ada. Statusnya Dibuka jika pendaftaran masih diterima, atau Ditutup jika sudah tutup.
+2. Untuk setiap pendaftar, Operator membuat pendaftaran peralihan, sekaligus akun wali dari email orang tua, lalu sistem mengirim tautan aktivasi (lihat bagian 3). Jika email itu sudah punya akun, pendaftaran ditautkan ke akun tersebut.
+3. Tagihan biaya pendaftaran dibuat saat pendaftaran peralihan dibuat. Jika biayanya sudah dibayar di luar sistem, Bendahara mencatatnya sebagai pembayaran sebelum tanggal mulai (lihat bagian 6).
+4. Formulir dilengkapi wali setelah akunnya aktif, atau diisi Operator. Selanjutnya alurnya sama dengan PPDB biasa: pemeriksaan berkas, lalu otomatis Diterima jika semua dokumen wajib terverifikasi.
+5. Saat diterima, tagihan uang pangkal dibuat dengan nominal penuh. Cicilan yang sudah dibayar di luar sistem dicatat Bendahara sebagai pembayaran sebelum tanggal mulai.
+
+Perbedaannya dengan PPDB biasa:
+- Pendaftaran peralihan hanya dapat dibuat Operator, saat periode Dibuka maupun Ditutup.
+- Pendaftaran peralihan memegang kursi sejak dibuat, termasuk selama masih Draf, sehingga tidak dapat didahului pendaftar online.
+- Pendaftaran peralihan hanya dapat dibuat jika kuota belum penuh. Jika pendaftar di luar sistem lebih banyak dari kuota, Operator menaikkan kuota. Tidak ada daftar tunggu untuk pendaftaran peralihan.
+- Pendaftaran peralihan yang belum dikirim wali ditampilkan terpisah ke Operator, agar sekolah dapat mengingatkan walinya.
+- Syarat usia, dokumen wajib, uang pangkal, syarat menjadi Aktif, NIS, dan pengunduran diri sama dengan PPDB biasa.
 
 ### Calon wali
 - Akun yang belum punya anak diterima hanya dapat membuat dan melihat pendaftarannya sendiri.
@@ -382,11 +398,17 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Keringanan diputuskan Kepala RA atau Operator, lalu dicatat Bendahara dengan mengubah nominal satu tagihan selama tagihan itu belum dibayar. Alasannya wajib diisi, dan nilai lama serta nilai baru dicatat di log.
 
 ### Pencatatan pembayaran
-Ada tiga cara mencatat pembayaran:
+Ada empat cara mencatat pembayaran:
 
 1. **Wali mengunggah bukti transfer.** Wali memilih tagihan, lalu mengisi jumlah, tanggal transfer, bank asal, rekening tujuan, dan foto bukti. Pilihan rekening tujuan diambil dari akun kas berjenis bank yang ditandai tampil ke wali (lihat bagian 7). Status pembayaran menjadi Menunggu verifikasi. Bendahara mencocokkannya dengan mutasi rekening, lalu menandainya Sah atau Ditolak.
 2. **Bendahara mencatat langsung**, untuk pembayaran tunai di sekolah atau transfer yang sudah terlihat di mutasi rekening. Pembayaran ini langsung Sah.
 3. **Bendahara membayar dari tabungan murid**, tanpa menunggu permintaan wali. Pembayaran ini langsung Sah. Aturannya ada di bagian 7.
+4. **Bendahara mencatat pembayaran sebelum tanggal mulai**, hanya untuk tagihan pendaftaran peralihan (lihat bagian 5). Isinya biaya pendaftaran dan cicilan uang pangkal yang sudah dibayar di luar sistem, dengan jumlah dan tanggal bayar dari buku lama. Tanggal bayar harus sebelum tanggal mulai (lihat bagian 7).
+   - Langsung Sah.
+   - Tidak dicatat di kas, karena uangnya sudah termasuk di saldo awal akun kas.
+   - Tidak diberi nomor kuitansi, karena wali sudah menerima kuitansi kertas.
+   - Tidak dikirimi email atau notifikasi.
+   - Jika salah catat, pembayaran dibatalkan seperti biasa, tanpa koreksi di kas.
 
 ### Status pembayaran
 
@@ -410,21 +432,22 @@ Ada tiga cara mencatat pembayaran:
 - Pembatalan dan pengembalian dicatat di log.
 
 ### Kuitansi
-Setiap pembayaran Sah mendapat nomor kuitansi dengan format `KW-<tahun>-<nomor urut lima digit>`, misalnya `KW-2027-00001`. Tahun diambil dari saat pembayaran menjadi Sah, dan nomor urut mulai dari 00001 lagi setiap 1 Januari. Kuitansi dapat dicetak atau diunduh sebagai PDF oleh Bendahara dan wali.
+Setiap pembayaran Sah, kecuali pembayaran sebelum tanggal mulai, mendapat nomor kuitansi dengan format `KW-<tahun>-<nomor urut lima digit>`, misalnya `KW-2027-00001`. Tahun diambil dari saat pembayaran menjadi Sah, dan nomor urut mulai dari 00001 lagi setiap 1 Januari. Kuitansi dapat dicetak atau diunduh sebagai PDF oleh Bendahara dan wali.
 
 ### Hubungan dengan kas sekolah
-Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah. Pembatalan dan pengembalian otomatis dicatat sebagai koreksinya. Rinciannya ada di bagian 7.
+Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah, kecuali pembayaran sebelum tanggal mulai. Pembatalan dan pengembalian otomatis dicatat sebagai koreksinya. Rinciannya ada di bagian 7.
 
 ### Yang dilihat wali
 Wali dapat melihat semua tagihan anaknya beserta statusnya, total tunggakan, riwayat pembayaran (termasuk yang Menunggu verifikasi, serta yang Ditolak beserta alasannya), dan kuitansi.
 
 ### Email ke wali
-Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau Ditolak. Email Sah dan Ditolak memuat rincian pembayaran dan sisa tunggakan. Pengingat tunggakan otomatis tidak dibuat. Kegagalan kirim email tidak membatalkan transaksi. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
+Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau Ditolak. Email Sah dan Ditolak memuat rincian pembayaran dan sisa tunggakan. Pengingat tunggakan otomatis tidak dibuat. Kegagalan kirim email tidak membatalkan transaksi. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12). Pembayaran sebelum tanggal mulai tidak dikirimi email dan notifikasi.
 
 ### Saldo awal saat sistem mulai dipakai
 - Tagihan hanya dibuat oleh sistem sejak tanggal mulai (lihat bagian 7). Riwayat bayar sebelum itu tetap di buku.
 - Tunggakan lama diimpor Bendahara dari Excel, satu baris per murid per tagihan. Contoh: SPP Oktober 2026 belum dibayar, atau Uang pangkal dengan sisa Rp300.000.
 - Tagihan hasil impor ditandai sebagai **saldo awal** dan diperlakukan seperti tagihan biasa.
+- Biaya pendaftaran dan uang pangkal anak yang mendaftar di luar sistem tidak diimpor sebagai tunggakan. Tagihannya dibuat lewat pendaftaran peralihan (lihat bagian 5) dengan nominal penuh, dan yang sudah dibayar dicatat sebagai pembayaran sebelum tanggal mulai. Dengan begitu, syarat menjadi Aktif dan potongan pengunduran diri tetap dihitung dari total uang pangkal.
 
 ### Tanpa payment gateway
 Versi pertama tidak memakai payment gateway atau virtual account. Semua pembayaran non-tunai diverifikasi manual.
@@ -466,6 +489,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Pembayaran tunai masuk ke akun tunai bawaan di pengaturan. Transfer masuk ke rekening tujuan yang dipilih wali saat mengunggah bukti, atau yang dipilih Bendahara saat mencatat.
 - Tanggal uang masuk adalah tanggal bayar, yaitu tanggal transfer atau tanggal uang tunai diterima. Jika bulan tanggal bayar itu sudah ditutup, uang masuk dicatat dengan tanggal saat pembayaran menjadi Sah.
 - Pembayaran dari tabungan dicatat di kas seperti dijelaskan di Tabungan di akun kas.
+- Pembayaran sebelum tanggal mulai (lihat bagian 6) tidak dicatat di kas, karena uangnya sudah termasuk di saldo awal akun kas.
 - Pengembalian uang (lihat bagian 6) dicatat sebagai uang keluar dari akun yang dipilih Bendahara.
 
 ### Tabungan murid

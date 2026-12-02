@@ -555,7 +555,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | `periode_ppdb_id` | BIGINT UNSIGNED | ya | Rujukan ke `periode_ppdb` |
 | `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` pendaftar (calon wali) |
 | `diisi_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang membuat pendaftaran. Sama dengan `akun_id`, atau akun Operator yang mengisi atas nama wali. |
-| `jenis` | VARCHAR(10) | ya | `ppdb` atau `pindahan` |
+| `jenis` | VARCHAR(10) | ya | `ppdb`, `pindahan`, atau `peralihan` |
 | `tingkat_id` | BIGINT UNSIGNED | ya | Rujukan ke `tingkat` tujuan. Diusulkan sistem dari usia, dapat diubah Operator. |
 | `status` | VARCHAR(20) | ya | `draf` (bawaan), `dikirim`, `perlu_perbaikan`, `daftar_tunggu`, `diterima`, `ditolak`, `dibatalkan` |
 | `nama_lengkap` | VARCHAR(100) | ya | |
@@ -574,7 +574,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 
 - Indeks: (`periode_ppdb_id`, `status`), (`periode_ppdb_id`, `nik`), `akun_id`, dan `murid_id`.
 - NIK yang sama dalam satu periode hanya menjadi peringatan, sehingga tidak dibuat unik di tabel ini (bagian 5).
-- **Kursi terisi** dihitung dari pendaftaran berstatus `dikirim`, `perlu_perbaikan`, atau `diterima` pada periode itu, termasuk jenis `pindahan`. Pendaftaran dengan status tersebut selalu sudah ditagih biaya pendaftaran.
+- **Kursi terisi** dihitung dari pendaftaran berstatus `dikirim`, `perlu_perbaikan`, atau `diterima` pada periode itu, termasuk jenis `pindahan`, ditambah pendaftaran jenis `peralihan` berstatus `draf`. Pendaftaran yang dihitung selalu sudah ditagih biaya pendaftaran. Tagihan biaya pendaftaran `peralihan` dibuat saat pendaftarannya dibuat (bagian 5).
 - Alasan penolakan dan pembatalan, beserta pelaku dan waktunya, disimpan di `riwayat_pendaftaran`. Karena itu tabel ini tidak memakai kolom pembatalan bersama (`alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada`).
 - Saat diterima, isi `data_formulir` beserta kolom inti disalin ke `murid` (bagian 5). Pendaftaran tetap disimpan apa adanya sebagai catatan.
 - Formulir pendaftaran adik dapat diisi awal dari data murid kakaknya yang tertaut ke akun yang sama.
@@ -690,14 +690,14 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
-| `nomor_kuitansi` | VARCHAR(20) | tidak | Unik. Dibuat saat pembayaran menjadi `sah`, misalnya `KW-2027-00001` |
-| `cara` | VARCHAR(20) | ya | `unggah_wali`, `dicatat_bendahara`, atau `dari_tabungan` |
+| `nomor_kuitansi` | VARCHAR(20) | tidak | Unik. Dibuat saat pembayaran menjadi `sah`, misalnya `KW-2027-00001`. Kosong untuk `saldo_awal`. |
+| `cara` | VARCHAR(20) | ya | `unggah_wali`, `dicatat_bendahara`, `dari_tabungan`, atau `saldo_awal` (pembayaran sebelum tanggal mulai) |
 | `metode` | VARCHAR(10) | ya | `tunai`, `transfer`, atau `tabungan` |
 | `jumlah` | BIGINT | ya | `CHECK` lebih dari 0 |
 | `tanggal_bayar` | DATE | ya | Tanggal transfer atau tanggal uang tunai diterima |
 | `bank_asal` | VARCHAR(50) | tidak | Untuk transfer |
 | `bukti` | VARCHAR(255) | tidak | Lokasi berkas bukti transfer |
-| `akun_kas_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun_kas` tempat uang masuk |
+| `akun_kas_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun_kas` tempat uang masuk. Wajib, kecuali untuk `saldo_awal`. |
 | `akun_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` wali yang mengunggah bukti |
 | `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang membuat catatan ini |
 | `status` | VARCHAR(20) | ya | `menunggu_verifikasi`, `sah`, `ditolak`, `dibatalkan` |
@@ -711,6 +711,8 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 - Indeks: (`status`, `created_at`), `tanggal_bayar`, dan `akun_id`.
 - Satu tagihan hanya boleh punya satu pembayaran `menunggu_verifikasi`. Aturan ini dijaga aplikasi.
 - Untuk `dari_tabungan`, catatan penggunaan tabungan merujuk pembayaran ini (modul tabungan).
+- `CHECK`: `akun_kas_id` kosong jika dan hanya jika `cara` bernilai `saldo_awal`.
+- Pembayaran `saldo_awal` langsung `sah` dan tidak punya baris `transaksi_kas`, karena uangnya sudah termasuk di saldo awal akun kas. Aturan berikut dijaga aplikasi: hanya untuk tagihan pendaftaran jenis `peralihan`, dan `tanggal_bayar` sebelum `tanggal_saldo_awal` akun kas yang paling awal (tanggal mulai).
 
 ### pembayaran_tagihan
 Pembagian satu pembayaran ke tagihan-tagihannya.
@@ -829,7 +831,7 @@ Buku besar kas. Satu baris untuk setiap uang masuk, uang keluar, titipan tabunga
 - Indeks: (`akun_kas_id`, `tanggal`), (`akun_kas_tujuan_id`, `tanggal`), `tanggal`, `pembayaran_id`, `pengembalian_id`, `setoran_tabungan_id`, dan `mutasi_tabungan_id`.
 - **Saldo akun** = `saldo_awal` + `masuk` + `titipan_masuk` + `pindah` yang masuk ke akun ini − `keluar` − `titipan_keluar` − `pindah` yang keluar dari akun ini. Baris pembalik dihitung dengan tanda kebalikan dari baris asalnya.
 - Pindah dana dicatat sebagai satu baris `pindah`, sehingga pengurangan di akun asal dan penambahan di akun tujuan selalu terjadi bersamaan.
-- Satu pembayaran wali yang Sah dicatat sebagai satu baris `masuk` untuk setiap jenis tagihan yang dibayarnya, dengan kategori yang tertaut ke jenis itu. Pembayaran SPP dan Biaya kegiatan sekaligus menjadi dua baris dengan `pembayaran_id` yang sama.
+- Satu pembayaran wali yang Sah, kecuali `saldo_awal`, dicatat sebagai satu baris `masuk` untuk setiap jenis tagihan yang dibayarnya, dengan kategori yang tertaut ke jenis itu. Pembayaran SPP dan Biaya kegiatan sekaligus menjadi dua baris dengan `pembayaran_id` yang sama.
 - Baris yang dibuat otomatis dari pembayaran, pengembalian, atau tabungan hanya dapat dibatalkan lewat catatan asalnya. Baris pembaliknya juga dibuat otomatis.
 - Baris asal yang sudah punya baris pembalik ditampilkan sebagai Dibatalkan. Jika baris asal dan pembaliknya jatuh di bulan yang sama, laporan bulan itu dapat menyembunyikan keduanya.
 
