@@ -46,7 +46,8 @@
             <ul class="max-h-80 divide-y divide-garis overflow-y-auto">
                 @foreach ($daftar as $item)
                     <li>
-                        <a href="{{ $item['url'] ?? '#' }}" class="transisi-warna flex gap-3 px-4 py-3 hover:bg-permukaan-2">
+                        {{-- Dengan `id`, notifikasi dibuka lewat aksi Livewire `buka` (ditandai dibaca, lalu ke halaman tujuan). Tanpa `id`, hanya tautan biasa. --}}
+                        <a href="{{ $item['url'] ?? '#' }}" @isset($item['id']) wire:click.prevent="buka('{{ $item['id'] }}')" @endisset class="transisi-warna flex gap-3 px-4 py-3 hover:bg-permukaan-2">
                             <span @class(['mt-1.5 size-2.5 shrink-0 rounded-full', 'bg-aksen' => ! ($item['dibaca'] ?? false), 'bg-transparent' => ($item['dibaca'] ?? false)]) aria-hidden="true"></span>
                             <span class="min-w-0">
                                 <span class="block text-sm font-semibold text-tinta">

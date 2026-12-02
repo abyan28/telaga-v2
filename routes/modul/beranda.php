@@ -17,4 +17,5 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     Route::view('/absensi', 'portal.segera', ['judul' => 'Absensi', 'task' => '6.4'])->name('absensi');
     Route::view('/rapor', 'portal.segera', ['judul' => 'Rapor', 'task' => '7.7'])->name('rapor');
     Route::view('/akun', 'portal.segera', ['judul' => 'Akun', 'task' => '2.7'])->name('akun');
+    Route::view('/notifikasi', 'portal.notifikasi')->name('notifikasi');
 });

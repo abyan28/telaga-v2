@@ -19,7 +19,7 @@ Struktur data mengikuti aturan di `docs/alur-dan-aturan.md`. Dokumen ini dibagi 
 
 ### Tabel bawaan Laravel
 - Tabel teknis bawaan Laravel tetap memakai nama dan kolom aslinya: `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`, dan `notifications`. Kolom `user_id` di `sessions` juga tetap.
-- `notifications` menyimpan notifikasi di sistem (lihat bagian 12 di `docs/alur-dan-aturan.md`). Penerimanya selalu akun, lewat kolom `notifiable_type` dan `notifiable_id`. Kolom `data` berisi judul, pesan, dan alamat halaman tujuan, dengan susunan mengikuti notifikasi database Filament agar dapat tampil di lonceng panel staf. Portal wali membaca kolom yang sama. Kolom `read_at` menandai waktu dibaca.
+- `notifications` menyimpan notifikasi di sistem (lihat bagian 12 di `docs/alur-dan-aturan.md`). Penerimanya selalu akun, lewat kolom `notifiable_type` dan `notifiable_id`. Kolom `data` berisi judul, pesan, dan alamat halaman tujuan, dengan susunan mengikuti notifikasi database Filament. Lonceng di panel staf dan portal wali sama-sama memakai komponen buatan sendiri (tanpa tombol hapus massal bawaan Filament) yang membaca kolom yang sama. Kolom `read_at` menandai waktu dibaca.
 - Tabel `users` diganti menjadi `akun`, karena dirujuk banyak tabel lain. Kolom autentikasi bawaan di dalamnya tetap memakai nama aslinya: `password` dan `remember_token`.
 - Setiap tabel punya `created_at` dan `updated_at` bawaan Laravel. Pengecualian:
   - Tabel yang isinya hanya ditambah dan tidak pernah diubah, misalnya log aktivitas, cukup punya `created_at`.

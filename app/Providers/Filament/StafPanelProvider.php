@@ -3,6 +3,7 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Pages\Sistem\Notifikasi;
 use App\Filament\Pages\Sistem\Profil;
 use App\Http\Middleware\PastikanAkunAktif;
 use App\Models\Sistem\Akun;
@@ -26,6 +27,7 @@ use Illuminate\Foundation\Vite;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -88,6 +90,7 @@ class StafPanelProvider extends PanelProvider
             ->pages([
                 Beranda::class,
                 Profil::class,
+                Notifikasi::class,
             ])
             // Panel tidak memakai halaman login dan profil bawaan Filament. Login memakai
             // halaman bersama /login, dan menu akun berisi Profil TELAGA serta Portal wali.
@@ -104,6 +107,8 @@ class StafPanelProvider extends PanelProvider
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js']))
+            // Lonceng notifikasi buatan sendiri di bilah atas (alur 12), sebelum menu akun.
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => Blade::render('<livewire:sistem.lonceng-notifikasi :url-semua="$url" />', ['url' => Notifikasi::getUrl()]))
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
             ->middleware([

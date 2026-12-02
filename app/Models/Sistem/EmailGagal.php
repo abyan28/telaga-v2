@@ -2,14 +2,12 @@
 
 namespace App\Models\Sistem;
 
+use App\Support\PekerjaanEmail;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Notifications\AnonymousNotifiable;
-use Illuminate\Notifications\SendQueuedNotifications;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
-use Throwable;
 
 /**
  * Email yang tetap gagal setelah dicoba ulang (arsi 3, Daftar email gagal). Memetakan tabel bawaan
@@ -27,11 +25,8 @@ use Throwable;
 #[Table('failed_jobs', timestamps: false)]
 class EmailGagal extends Model
 {
-    /** Teks yang tampil jika isi pekerjaan tidak dapat dibaca. */
-    public const TIDAK_TERBACA = '(tidak terbaca)';
-
-    /** @var SendQueuedNotifications|false|null Isi pekerjaan yang sudah dibaca, false jika gagal dibaca. */
-    private SendQueuedNotifications|false|null $isi = null;
+    /** Isi pekerjaan yang sudah dibaca, agar payload tidak dibaca berulang kali. */
+    private ?PekerjaanEmail $isi = null;
 
     /**
      * Pengubah tipe kolom.
@@ -57,30 +52,11 @@ class EmailGagal extends Model
     }
 
     /**
-     * Penerima email: nama dan alamat untuk akun, alamat saja untuk penerima tanpa akun (misalnya email baru
-     * pada ganti email).
+     * Penerima email: nama dan alamat untuk akun, alamat saja untuk penerima tanpa akun.
      */
     public function penerima(): string
     {
-        $isi = $this->isi();
-
-        if ($isi === false) {
-            return self::TIDAK_TERBACA;
-        }
-
-        $daftar = [];
-
-        foreach ($isi->notifiables as $penerima) {
-            if ($penerima instanceof AnonymousNotifiable) {
-                $daftar[] = (string) ($penerima->routes['mail'] ?? self::TIDAK_TERBACA);
-            } elseif ($penerima instanceof Akun) {
-                $daftar[] = "{$penerima->nama} <{$penerima->email}>";
-            } else {
-                $daftar[] = self::TIDAK_TERBACA;
-            }
-        }
-
-        return $daftar === [] ? self::TIDAK_TERBACA : implode(', ', $daftar);
+        return $this->isi()->penerima();
     }
 
     /**
@@ -88,15 +64,7 @@ class EmailGagal extends Model
      */
     public function jenis(): string
     {
-        $isi = $this->isi();
-
-        if ($isi === false) {
-            return self::TIDAK_TERBACA;
-        }
-
-        $kelas = $isi->notification::class;
-
-        return method_exists($kelas, 'labelJenis') ? $kelas::labelJenis() : class_basename($kelas);
+        return $this->isi()->jenis();
     }
 
     /**
@@ -111,22 +79,10 @@ class EmailGagal extends Model
     }
 
     /**
-     * Membaca isi pekerjaan sekali. Isi yang rusak, atau yang akunnya sudah tidak ada, menghasilkan false
-     * agar halaman daftar tidak galat.
+     * Membaca isi pekerjaan sekali.
      */
-    private function isi(): SendQueuedNotifications|false
+    private function isi(): PekerjaanEmail
     {
-        if ($this->isi !== null) {
-            return $this->isi;
-        }
-
-        try {
-            $perintah = json_decode($this->payload, true)['data']['command'] ?? null;
-            $objek = is_string($perintah) ? unserialize($perintah) : null;
-        } catch (Throwable) {
-            $objek = null;
-        }
-
-        return $this->isi = $objek instanceof SendQueuedNotifications ? $objek : false;
+        return $this->isi ??= PekerjaanEmail::dariPayload($this->payload);
     }
 }

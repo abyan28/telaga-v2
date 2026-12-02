@@ -23,6 +23,7 @@
 
             <div class="flex items-center gap-1">
                 {{ $aksi ?? '' }}
+                <livewire:sistem.lonceng-notifikasi :url-semua="route('portal.notifikasi')" />
                 @if (auth()->user()?->punyaPeranStaf())
                     <a href="{{ url('/staf') }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol px-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">Panel staf</a>
                 @endif

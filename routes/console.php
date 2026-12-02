@@ -18,3 +18,4 @@ Schedule::command('queue:work --queue=penting,massal --stop-when-empty --max-tim
     ->runInBackground();
 
 Schedule::command('telaga:hapus-tautan-kedaluwarsa')->daily();
+Schedule::command('telaga:hapus-notifikasi-lama')->daily();
