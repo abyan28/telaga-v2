@@ -29,7 +29,7 @@ Ditulis di kode dan tidak dapat diubah lewat pengaturan izin.
 
 - Izin yang menyangkut murid ada dua macam. **Izin lingkup kelas** hanya berlaku untuk murid di kelas yang ditugaskan kepada pengguna (lihat bagian 4), misalnya mencatat absensi kelas sendiri. **Izin semua kelas** berlaku untuk semua murid, misalnya mengoreksi absensi.
 - Jika satu akun memegang keduanya untuk tindakan yang sama, misalnya Guru yang juga Operator, yang berlaku izin semua kelas.
-- Izin lingkup kelas berikut hanya berlaku untuk wali kelas, tidak untuk guru pendamping: mengajukan rapor, mencatat setoran tabungan, melihat saldo tabungan, dan mengirim pengumuman ke kelas.
+- Izin lingkup kelas berikut hanya berlaku untuk wali kelas, tidak untuk guru pendamping: mengajukan rapor, mencatat setoran tabungan, melihat saldo tabungan, memproses pengajuan izin dan sakit dari wali, dan mengirim pengumuman ke kelas.
 - Wali hanya mengakses data anak yang tertaut ke akunnya (lihat bagian 3). Calon wali hanya mengakses pendaftarannya sendiri (lihat bagian 5).
 - Absen pegawai dari ponsel tidak memakai izin. Yang menentukan adalah tanda wajib absen di profil (lihat bagian 10).
 
@@ -56,7 +56,8 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Melihat saldo tabungan murid kelas sendiri | | | | ✓ |
 | Laporan keuangan | Rekap tunggakan, laporan kas, laporan tabungan | | ✓ | ✓ | |
 | Absensi murid | Mencatat absensi kelas sendiri | | | | ✓ |
-| | Mengoreksi absensi semua kelas, mengelola hari libur | ✓ | | | |
+| | Memproses pengajuan izin dan sakit dari wali, kelas sendiri | | | | ✓ |
+| | Mengoreksi absensi semua kelas, memproses pengajuan izin dan sakit semua kelas, mengelola hari libur | ✓ | | | |
 | | Melihat absensi semua kelas dan daftar Belum diisi | ✓ | ✓ | | |
 | Pengumuman | Mengirim ke semua sasaran | ✓ | ✓ | | |
 | | Mengirim ke kelas sendiri | | | | ✓ |
@@ -549,6 +550,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pencatatan absensi
 - Satu catatan untuk satu murid pada satu tanggal. Statusnya **Hadir**, **Sakit**, **Izin**, atau **Alpa**. Keterangan boleh diisi, misalnya "demam".
+- Keterlambatan murid tidak dicatat dan tidak dicantumkan di rapor.
 - Halaman absensi menampilkan semua murid di kelas itu, dengan pilihan status di setiap baris. Guru dapat memanggil dan menandai murid satu per satu.
 - Untuk tanggal yang belum diisi, semua murid sudah terpilih Hadir saat halaman dibuka. Guru cukup mengubah murid yang tidak masuk. Absensi baru tersimpan setelah guru menekan Simpan.
 - Daftar murid berisi murid Aktif yang ditempatkan di kelas itu pada tanggal tersebut (lihat bagian 4).
@@ -568,8 +570,30 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Absensi yang dilihat wali
 Wali dapat melihat rekap absensi anaknya per bulan, serta tanggal anaknya tidak hadir beserta statusnya. Tidak ada email untuk setiap ketidakhadiran.
 
-### Izin dari wali
-Apakah wali dapat mengajukan izin atau sakit dari aplikasi menunggu konfirmasi Kepala RA (pertanyaan 29). Bawaan sistem: tidak ada pengajuan dari aplikasi. Wali mengabari guru, misalnya lewat WhatsApp, lalu guru mencatatnya.
+### Pengajuan izin dan sakit dari wali
+Wali dapat mengajukan izin atau sakit untuk anaknya lewat aplikasi. Guru tetap boleh mencatat ketidakhadiran yang dikabarkan wali di luar aplikasi, misalnya lewat WhatsApp.
+
+- Isi pengajuan: anak, jenis (Sakit atau Izin), rentang tanggal, dan keterangan. Foto lampiran, misalnya surat dokter, boleh dilampirkan tetapi tidak wajib.
+- Tanggal awal paling lama 7 hari sebelum hari pengajuan. Tanggal akhir boleh kapan saja selama masih dalam semester berjalan.
+- Satu anak tidak boleh punya dua pengajuan Diajukan atau Diterima yang tanggalnya bertumpuk.
+- Pengajuan diproses oleh wali kelas dari kelas anak saat pengajuan dikirim, selama penugasannya berlaku. Operator dapat memproses pengajuan semua kelas, misalnya saat wali kelas berhalangan. Guru pendamping tidak memproses pengajuan.
+- Pengajuan yang belum diproses ditampilkan di halaman absensi kelas. Pengajuan tetap dapat diproses meskipun tanggalnya sudah lewat.
+
+| Status pengajuan | Arti |
+|---|---|
+| Diajukan | Menunggu diproses |
+| Diterima | Absensi sudah diisi otomatis |
+| Ditolak | Wajib diisi alasannya |
+| Dibatalkan | Dibatalkan wali sebelum diproses |
+
+**Saat diterima**
+- Sistem mengisi status Sakit atau Izin untuk anak itu pada setiap hari efektif dalam rentang tanggalnya. Keterangan pengajuan ikut disalin. Hari yang bukan hari efektif dilewati.
+- Status yang sudah ada pada tanggal itu ditimpa. Sebelum menerima, pemroses melihat status lama setiap tanggal.
+- Jika absensi kelas pada tanggal itu belum disimpan, hari itu tetap Belum diisi untuk kelas tersebut sampai guru menyimpan absensi kelas. Saat guru membuka halaman absensi, anak itu sudah terpilih Sakit atau Izin dengan tanda "dari pengajuan wali".
+- Pengajuan yang sudah Diterima tidak dibatalkan. Jika ternyata salah, guru atau Operator mengoreksi absensinya langsung.
+
+**Yang dilihat wali**
+Wali melihat status setiap pengajuannya, termasuk alasan penolakan. Tidak ada email saat pengajuan diproses.
 
 ### Pengumuman
 Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat membalas atau berkomentar.
@@ -607,9 +631,6 @@ Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat me
 - Lampiran boleh berupa gambar atau PDF, dengan jumlah terbatas. Batas ukuran dibahas di tahap 5.
 - Pengumuman yang sudah terbit boleh diubah. Wali melihat tanda **Diperbarui**, dan email tidak dikirim ulang.
 - Sistem mencatat saat wali membuka pengumuman. Pembuat dapat melihat jumlah penerima yang sudah membaca dan daftar yang belum, agar dapat ditindaklanjuti di luar sistem.
-
-### Menunggu konfirmasi Kepala RA
-Pertanyaan 17 dan 29 di `docs/pertanyaan-kepala-ra.md`: keterlambatan murid; pengajuan izin dan sakit lewat aplikasi.
 
 ## 9. Rapor
 

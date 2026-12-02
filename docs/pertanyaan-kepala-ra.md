@@ -15,21 +15,6 @@ Alasan ditanyakan: aturan pengunduran diri menagih potongan 30% meskipun wali be
 
 Jawaban:
 
-## Absensi murid dan pengumuman
-Terkait `docs/alur-dan-aturan.md` bagian 8.
-
-**17. Keterlambatan murid**
-
-Pertanyaan:
-- Apakah anak yang datang terlambat dicatat?
-[tidak]
-- Jika ya, apakah jumlah keterlambatan dicantumkan di rapor?
-[tidak]
-
-Alasan ditanyakan: status absensi saat ini Hadir, Sakit, Izin, dan Alpa. Jika keterlambatan dicatat, status Hadir perlu diberi tanda terlambat dan rekapnya ikut dihitung.
-
-Jawaban:
-
 ## Rapor
 Terkait `docs/alur-dan-aturan.md` bagian 9.
 
@@ -105,7 +90,7 @@ Jawaban:
 Jawaban lanjutan (2 Desember 2026): Contoh rapor beserta lampirannya sudah ditaruh di `referensi/`.
 
 ## Absensi pegawai
-Terkait `docs/alur-dan-aturan.md` bagian 10. Pertanyaan 29 juga terkait bagian 8.
+Terkait `docs/alur-dan-aturan.md` bagian 10.
 
 **24. Jam kerja pegawai**
 
@@ -185,6 +170,8 @@ Pertanyaan:
 Alasan ditanyakan: pengajuan lewat aplikasi membutuhkan alur pengajuan dan persetujuan tersendiri. Saat ini sistem dirancang tanpa pengajuan: ketidakhadiran pegawai dicatat petugas, dan ketidakhadiran murid dicatat guru.
 
 Jawaban:
+
+Catatan (2 Desember 2026): bagian murid sudah ditulis sebagai aturan di `docs/alur-dan-aturan.md` bagian 8. Yang tersisa hanya bagian pegawai.
 
 ## Surat
 Terkait `docs/alur-dan-aturan.md` bagian 11.
