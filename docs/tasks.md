@@ -1,12 +1,12 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 1%** (2 dari 163 poin selesai)
+**Progress: 2%** (4 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.2.
+- **Task berikutnya:** Task 0.3.
 - **Task setengah jalan (`[~]`):** tidak ada.
-- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel bawaan skeleton Laravel (`users`, dll.) belum diganti, itu Task 0.2. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
+- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
 ## Cara kerja per task
 
@@ -114,8 +114,12 @@ Berlaku untuk setiap gerbang tahap:
   - Menambah: skeleton Laravel (`app/`, `config/`, `routes/`, `resources/`, `tests/`, dst.), `composer.json`, `package.json`, `vite.config.js`. Boost menulis `.mcp.json`, `.agents/`, `.claude/skills`, `boost.json`, semuanya di-ignore git.
   - Di luar repo: `C:\xampp\phpMyAdmin\config.inc.php` ditambah server "MariaDB TELAGA (3307)".
   - Hasil: `php artisan test` 2 lulus, Pint bersih, `npm run build` berhasil, `php artisan serve` menjawab HTTP 200. Panel Filament belum dibuat (Task 0.4). Larastan dipasang di Task 0.3.
-- [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi · Model: Sonnet high
+- [✓] ✅ Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi · Model: Sonnet high
   - Selesai bila: login bawaan berjalan dengan tabel `akun`, dan susunan folder sesuai arsi 2.
+  - Spec: `docs/spec/0.2-konvensi-dasar.md`. Laravel 13 tidak membawa halaman login, jadi login dites lewat guard `web` (`Auth::attempt`). Halaman login dibuat di 0.4 (panel Filament) dan 1.3.
+  - Mengubah: `database/migrations/..._create_akun_table.php` (ganti `create_users_table`), `config/auth.php` (provider dan broker `akun`), `config/app.php` (zona waktu, bahasa), `.env.example`, `routes/web.php`, `database/seeders/DatabaseSeeder.php`.
+  - Menambah: `app/Models/Sistem/Akun.php`, `database/factories/Sistem/AkunFactory.php`, `lang/id/*`, folder 9 modul (`.gitkeep`), `routes/modul/`, `tests/Feature/Sistem/AkunTest.php`, `tests/Feature/KonvensiDasarTest.php`. Menghapus `User` dan `UserFactory`.
+  - Hasil: `php artisan test` 17 lulus, Pint bersih.
 - [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4 · Model: Sonnet high
   - Selesai bila: setiap push ke `main` menjalankan semuanya, dan hasilnya hijau.
 - [ ] Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5 · Model: Sonnet high

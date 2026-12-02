@@ -7,17 +7,28 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Run the migrations.
+     * Membuat tabel akun (pengganti users) beserta tabel teknis bawaan Laravel
+     * yang berhubungan dengan login: password_reset_tokens dan sessions.
      */
     public function up(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('akun', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
+            $table->string('nama', 100);
             $table->string('email')->unique();
-            $table->timestamp('email_verified_at')->nullable();
-            $table->string('password');
+            $table->string('username', 50)->nullable()->unique();
+            $table->string('no_hp', 20)->nullable();
+            $table->string('password')->nullable();
             $table->rememberToken();
+            $table->string('status', 20)->default('belum_aktif');
+            $table->string('nonaktif_karena', 20)->nullable();
+            $table->foreignId('dinonaktifkan_oleh_id')->nullable()->constrained('akun')->restrictOnDelete();
+            $table->dateTime('dinonaktifkan_pada')->nullable();
+            $table->date('tanggal_calon_nonaktif')->nullable();
+            $table->string('nip', 30)->nullable();
+            $table->string('jabatan', 100)->nullable();
+            $table->boolean('wajib_absen')->default(false);
+            $table->dateTime('terakhir_login_pada')->nullable();
             $table->timestamps();
         });
 
@@ -38,11 +49,11 @@ return new class extends Migration
     }
 
     /**
-     * Reverse the migrations.
+     * Menghapus tabel yang dibuat di atas.
      */
     public function down(): void
     {
-        Schema::dropIfExists('users');
+        Schema::dropIfExists('akun');
         Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
     }
