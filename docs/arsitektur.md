@@ -309,7 +309,7 @@ Berlaku untuk impor data murid lama, tunggakan lama, dan saldo awal tabungan.
 5. Semua baris dari satu impor diberi `kode_kelompok` yang sama di log aktivitas.
 
 ### Ekspor Excel
-- Ekspor EMIS berupa satu lembar dengan urutan kolom mengikuti layar isian EMIS. Daftar kolomnya dicocokkan dengan layar EMIS (lihat catatan tahap 4 di `docs/aturan-diskusi.md`).
+- Ekspor EMIS berupa satu lembar dengan urutan kolom mengikuti layar isian EMIS. Daftar kolomnya dicocokkan dengan layar EMIS sebelum tahap 2 (lihat Persiapan di luar kode di `docs/tasks.md`).
 - Laporan dan rekap menyimpan angka sebagai angka, bukan teks. Rupiah diberi format ribuan dan tanggal memakai format tanggal.
 - Baris judul kolom dibekukan. Di atas tabel tertulis judul laporan, saringan yang dipakai, dan waktu unduh.
 

@@ -4,7 +4,7 @@
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.1, setelah perancangan tahap 6 selesai.
+- **Task berikutnya:** Task 0.1. Perancangan sudah selesai.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** belum ada.
 
@@ -108,7 +108,7 @@ Berlaku untuk setiap gerbang tahap:
 ## Tahap 0 — Persiapan lokal
 
 - [ ] Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1 · Model: Sonnet high
-  - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer, dan Laravel Boost terpasang sebagai paket pengembangan.
+  - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer, dan Laravel Boost terpasang sebagai paket pengembangan tanpa menimpa isi `CLAUDE.md` yang sudah ada.
 - [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi · Model: Sonnet high
   - Selesai bila: login bawaan berjalan dengan tabel `akun`, dan susunan folder sesuai arsi 2.
 - [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4 · Model: Sonnet high
@@ -311,7 +311,7 @@ Dikerjakan pemilik projek dan sekolah. Tidak diberi bobot dan tidak ikut dihitun
 |---|---|---|
 | [ ] Pengajuan domain `.sch.id` (pertanyaan 35) | Tahap 10 | Desember 2026 |
 | [ ] Jawaban Kepala RA untuk pertanyaan 32–34 | Tahap 4 dan 9 | Sebelum tahap itu dikerjakan |
-| [ ] Kolom EMIS dicocokkan dengan layar isian EMIS | Tahap 5 | Sebelum tahap 5 |
+| [ ] Kolom dan pilihan biodata murid dicocokkan dengan layar isian siswa di EMIS (db, tabel `murid`) | Tahap 2, 4, dan 5 | Sebelum tahap 2 |
 | [ ] Jenis tagihan beserta nominal (pertanyaan 33) | Tahap 10 | Sebelum tahap 10 |
 | [ ] Data murid dan wali di template Excel, daftar akun staf, identitas sekolah | Tahap 10 | Sebelum tahap 10 |
 | [ ] Saldo awal per 1 Januari 2027: kas tunai, saldo rekening, tunggakan per murid, saldo tabungan per murid | Tahap 10 | Awal Januari 2027 |

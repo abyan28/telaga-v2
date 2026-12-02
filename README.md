@@ -1,15 +1,15 @@
 # TELAGA v2
 
-Sistem manajemen sekolah PAUD untuk RA Al Kautsar.
+Sistem administrasi sekolah berbasis web untuk RA Al Kautsar.
 
 ## Status
 
-Projek dimulai ulang dari awal (DEC-102). Belum ada kode aplikasi. Tahap saat ini: mendiskusikan ulang analisis dan desain sistem.
+Perancangan selesai pada 2 Desember 2026. Pengerjaan kode mengikuti tahap dan task di `docs/tasks.md`.
 
-- Dokumen rancangan lama di `referensi/dokumen-lama/` adalah **referensi sementara** dan belum mengikat. Dokumen tersebut dihapus setelah dokumen analisis dan desain sistem yang baru selesai.
-- Dokumen sumber sekolah ada di `referensi/`. Seluruh folder `referensi/` hanya lokal, tidak masuk git.
+- Rancangan sistem ada di folder `docs/`. Petunjuk untuk Claude Code ada di `CLAUDE.md`.
 - Kode versi sebelumnya ada di branch `arsip/v2-awal`.
-- Workflow di `.github/` belum akan lulus sampai ada kode baru.
+- Workflow di `.github/` diganti di Task 0.3. Sampai saat itu, CI masih gagal.
+- Petunjuk menjalankan proyek di lokal ditulis di Task 0.6.
 
 ## Aturan penting
 
