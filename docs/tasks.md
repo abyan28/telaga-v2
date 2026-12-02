@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 13%** (22 dari 163 poin selesai)
+**Progress: 15%** (24 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 1.5 (Sonnet high). Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, dan nomor berurutan diambil lewat `AmbilNomorUrut`.
+- **Task berikutnya:** Task 1.6 (Sonnet high). Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, dan nomor berurutan diambil lewat `AmbilNomorUrut`.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -183,8 +183,13 @@ Berlaku untuk setiap gerbang tahap:
   - Mengubah: `AppServiceProvider` (pembaca dibagikan ke semua tampilan sebagai `$pengaturan`), `StafPanelProvider` (nama dan logo merek dari pengaturan), layout dasar, publik, portal, beranda staf, komponen `x-logo`, `DatabaseSeeder`.
   - Belum ada isiannya di halaman Pengaturan: pengaturan PPDB, SPP, kas, rapor, jam kerja, nomor surat, dan situs web (kuncinya sudah ada). Pilihan `kode_wilayah_sekolah` menunggu tabel `wilayah` (Task 2.1). Akun penanda tangan dan akun kas menunggu data yang dirujuk.
   - Hasil: `composer ci:check` bersih, 298 tes lulus.
-- [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high
+- [✓] ✅ Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high
   - Selesai bila: email terkirim lewat antrean, batas harian berlaku, dan Admin dapat mengirim ulang email gagal.
+  - Spec: `docs/spec/1.5-email-antrean-dan-tugas-terjadwal.md`. Email baru memakai trait `EmailPenting` atau `EmailMassal` (di `app/Notifications/Sistem/Concerns/`), memanggil `sebagaiEmailPenting()` atau `sebagaiEmailMassal()` di konstruktor, dan mendefinisikan `labelJenis()` untuk daftar email gagal. Contohnya ada di `tests/Support/`.
+  - Menambah: trait `EmailPenting` dan `EmailMassal`, `App\Support\JatahEmailMassal` (jatah harian di cache, kelebihan ditunda ke pukul 00.05 hari berikutnya yang masih punya jatah), pengaturan `batas_email_massal_harian` (bawaan 170), model `EmailGagal` (tabel `failed_jobs`, hanya email), `EmailGagalPolicy`, `KirimUlangEmailGagal` (`queue:retry` di dalam transaksi, dicatat di log), `EmailGagalResource` (halaman Email gagal), mailer `mailjet` dan `hosting` dengan `failover` di `config/mail.php`, contoh `.env`, penjadwal `queue:work` setiap menit di `routes/console.php`, tes `EmailAntreanTest` dan `EmailGagalTest`.
+  - Mengubah: keempat notifikasi akun (antrean penting, tiga percobaan, jeda 1 menit, 10 menit, 1 jam, nama aplikasi dari pengaturan), `AksiLog`, `KunciPengaturan`, `docs/database.md` (kunci pengaturan baru), `composer dev` (antrean `penting,massal,default`).
+  - Diserahkan ke Task 1.6: notifikasi di sistem untuk Admin saat email tetap gagal (tabel notifikasi baru dibuat di sana). Bisa memakai event `Illuminate\Queue\Events\JobFailed` untuk pekerjaan `SendQueuedNotifications`. Task 10.3: memasang cron `* * * * * php artisan schedule:run` di hosting dan mengisi kunci Mailjet di `.env` server.
+  - Hasil: `composer ci:check` bersih, 339 tes lulus. Belum dicek: pengiriman nyata lewat Mailjet dan email hosting, dan tampilan halaman Email gagal di browser.
 - [ ] Task 1.6 - Notifikasi di sistem `[Sedang]` · Rujukan: alur 12 · Model: Sonnet high
   - Selesai bila: lonceng, daftar notifikasi, tanda dibaca, dan penghapusan setelah 12 bulan berjalan.
 - [ ] Task 1.7 - Tahun ajaran, tingkat, kelas, penugasan guru `[Sedang]` · Rujukan: alur 4 · Model: Sonnet high

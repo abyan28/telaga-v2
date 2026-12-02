@@ -4,6 +4,8 @@ namespace App\Notifications\Sistem;
 
 use App\Enums\Sistem\JenisToken;
 use App\Models\Sistem\Akun;
+use App\Notifications\Sistem\Concerns\EmailPenting;
+use App\Support\Pengaturan;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -15,6 +17,7 @@ use Illuminate\Notifications\Notification;
  */
 class TautanAktivasi extends Notification implements ShouldQueue
 {
+    use EmailPenting;
     use Queueable;
 
     /**
@@ -22,8 +25,15 @@ class TautanAktivasi extends Notification implements ShouldQueue
      */
     public function __construct(public string $url, public JenisToken $jenis)
     {
-        $this->onQueue('penting');
-        $this->afterCommit();
+        $this->sebagaiEmailPenting();
+    }
+
+    /**
+     * Nama jenis email yang tampil di daftar email gagal.
+     */
+    public static function labelJenis(): string
+    {
+        return 'Tautan aktivasi akun';
     }
 
     /**
@@ -45,7 +55,7 @@ class TautanAktivasi extends Notification implements ShouldQueue
         $berlaku = $ulang ? '24 jam' : '7 hari';
 
         return (new MailMessage)
-            ->subject($ulang ? 'Aktifkan kembali akun '.config('app.name') : 'Aktifkan akun '.config('app.name'))
+            ->subject($ulang ? 'Aktifkan kembali akun '.app(Pengaturan::class)->namaAplikasi() : 'Aktifkan akun '.app(Pengaturan::class)->namaAplikasi())
             ->greeting("Assalamu'alaikum, {$notifiable->nama}")
             ->line($ulang
                 ? 'Akun Anda sempat dinonaktifkan karena tidak ada lagi anak yang bersekolah. Tekan tombol di bawah untuk mengaktifkannya kembali.'
@@ -53,6 +63,6 @@ class TautanAktivasi extends Notification implements ShouldQueue
             ->action($ulang ? 'Aktifkan kembali' : 'Aktifkan akun', $this->url)
             ->line("Tautan ini berlaku {$berlaku} dan hanya dapat dipakai sekali.")
             ->line('Jika Anda tidak merasa terdaftar di sekolah kami, abaikan email ini.')
-            ->salutation('Salam, '.config('app.name'));
+            ->salutation('Salam, '.app(Pengaturan::class)->namaAplikasi());
     }
 }

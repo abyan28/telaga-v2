@@ -21,6 +21,7 @@ enum KunciPengaturan: string
     case HariSekolah = 'hari_sekolah';
     case BatasUsiaKelompokB = 'batas_usia_kelompok_b';
     case BatasBayarBiayaPendaftaran = 'batas_bayar_biaya_pendaftaran';
+    case BatasEmailMassalHarian = 'batas_email_massal_harian';
     case PersenPotonganPengunduranDiri = 'persen_potongan_pengunduran_diri';
     case PersenSyaratAktif = 'persen_syarat_aktif';
     case BatasPindahanKelompokB = 'batas_pindahan_kelompok_b';
@@ -71,6 +72,7 @@ enum KunciPengaturan: string
             self::HariSekolah => 'Hari sekolah',
             self::BatasUsiaKelompokB => 'Batas usia Kelompok B (bulan)',
             self::BatasBayarBiayaPendaftaran => 'Batas bayar biaya pendaftaran (hari)',
+            self::BatasEmailMassalHarian => 'Batas email massal per hari',
             self::PersenPotonganPengunduranDiri => 'Potongan pengunduran diri (%)',
             self::PersenSyaratAktif => 'Syarat uang pangkal untuk menjadi murid aktif (%)',
             self::BatasPindahanKelompokB => 'Batas pindahan ke Kelompok B',
@@ -112,6 +114,7 @@ enum KunciPengaturan: string
             self::HariSekolah => ['senin', 'selasa', 'rabu', 'kamis', 'jumat'],
             self::BatasUsiaKelompokB => 62,
             self::BatasBayarBiayaPendaftaran => 7,
+            self::BatasEmailMassalHarian => 170,
             self::PersenPotonganPengunduranDiri, self::PersenSyaratAktif => 30,
             self::BatasPindahanKelompokB => ['hari' => 7, 'bulan' => 9],
             self::TanggalBuatSpp => 1,
@@ -145,6 +148,7 @@ enum KunciPengaturan: string
             self::HariSekolah => ['' => ['array', 'min:1'], '*' => ['distinct', 'in:'.implode(',', self::HARI)]],
             self::BatasUsiaKelompokB => ['' => ['integer', 'between:1,120']],
             self::BatasBayarBiayaPendaftaran => ['' => ['integer', 'between:1,90']],
+            self::BatasEmailMassalHarian => ['' => ['integer', 'between:1,200']],
             self::PersenPotonganPengunduranDiri, self::PersenSyaratAktif => ['' => ['integer', 'between:0,100']],
             self::BatasPindahanKelompokB => ['' => ['array'], 'hari' => ['required', 'integer', 'between:1,31'], 'bulan' => ['required', 'integer', 'between:1,12']],
             self::TanggalBuatSpp => ['' => ['integer', 'between:1,28']],

@@ -79,11 +79,36 @@ return [
             'transport' => 'array',
         ],
 
+        // Pengirim utama: Mailjet (SMTP). Pengaturannya di .env (arsi 3, Layanan pengirim).
+        'mailjet' => [
+            'transport' => 'smtp',
+            'scheme' => env('MAILJET_SCHEME'),
+            'host' => env('MAILJET_HOST', 'in-v3.mailjet.com'),
+            'port' => env('MAILJET_PORT', 587),
+            'username' => env('MAILJET_USERNAME'),
+            'password' => env('MAILJET_PASSWORD'),
+            'timeout' => 20,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
+        // Cadangan: email hosting. Hanya dipakai jika Mailjet gagal.
+        'hosting' => [
+            'transport' => 'smtp',
+            'scheme' => env('MAIL_HOSTING_SCHEME'),
+            'host' => env('MAIL_HOSTING_HOST'),
+            'port' => env('MAIL_HOSTING_PORT', 465),
+            'username' => env('MAIL_HOSTING_USERNAME'),
+            'password' => env('MAIL_HOSTING_PASSWORD'),
+            'timeout' => 20,
+            'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
+        ],
+
+        // Produksi memakai MAIL_MAILER=failover: Mailjet lebih dulu, email hosting sebagai cadangan.
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
-                'smtp',
-                'log',
+                'mailjet',
+                'hosting',
             ],
             'retry_after' => 60,
         ],

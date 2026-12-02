@@ -234,6 +234,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `hari_sekolah` | Daftar hari | Senin–Jumat | 8 |
 | `batas_usia_kelompok_b` | Jumlah bulan | 62 (5 tahun 2 bulan) | 4 |
 | `batas_bayar_biaya_pendaftaran` | Jumlah hari | 7 | 5 |
+| `batas_email_massal_harian` | Jumlah email, 1–200 | 170 | `docs/arsitektur.md` bagian 3 (Antrean) |
 | `persen_potongan_pengunduran_diri` | Persen | 30 | 5 |
 | `persen_syarat_aktif` | Persen | 30 | 5 |
 | `batas_pindahan_kelompok_b` | Tanggal dan bulan | 7 September | 5 |

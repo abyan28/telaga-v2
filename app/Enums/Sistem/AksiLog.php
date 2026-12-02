@@ -26,6 +26,7 @@ enum AksiLog: string
     case EmailGanti = 'akun.email_ganti';
     case UsernameGanti = 'akun.username_ganti';
     case KeluarSemuaPerangkat = 'akun.keluar_semua_perangkat';
+    case EmailGagalKirimUlang = 'email_gagal.kirim_ulang';
 
     /**
      * Nama yang tampil di halaman log.
@@ -50,6 +51,7 @@ enum AksiLog: string
             self::EmailGanti => 'Ganti email',
             self::UsernameGanti => 'Ganti username',
             self::KeluarSemuaPerangkat => 'Keluar dari semua perangkat',
+            self::EmailGagalKirimUlang => 'Kirim ulang email gagal',
         };
     }
 

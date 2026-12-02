@@ -3,6 +3,8 @@
 namespace App\Notifications\Sistem;
 
 use App\Models\Sistem\Akun;
+use App\Notifications\Sistem\Concerns\EmailPenting;
+use App\Support\Pengaturan;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -14,6 +16,7 @@ use Illuminate\Notifications\Notification;
  */
 class AkunDinonaktifkan extends Notification implements ShouldQueue
 {
+    use EmailPenting;
     use Queueable;
 
     /**
@@ -21,8 +24,15 @@ class AkunDinonaktifkan extends Notification implements ShouldQueue
      */
     public function __construct()
     {
-        $this->onQueue('penting');
-        $this->afterCommit();
+        $this->sebagaiEmailPenting();
+    }
+
+    /**
+     * Nama jenis email yang tampil di daftar email gagal.
+     */
+    public static function labelJenis(): string
+    {
+        return 'Pemberitahuan akun nonaktif';
     }
 
     /**
@@ -41,11 +51,11 @@ class AkunDinonaktifkan extends Notification implements ShouldQueue
     public function toMail(Akun $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject('Akun '.config('app.name').' Anda sedang nonaktif')
+            ->subject('Akun '.app(Pengaturan::class)->namaAplikasi().' Anda sedang nonaktif')
             ->greeting("Assalamu'alaikum, {$notifiable->nama}")
             ->line('Kami menerima permintaan atur ulang kata sandi untuk akun Anda. Akun ini sedang dinonaktifkan oleh sekolah, sehingga kata sandinya tidak dapat diatur ulang.')
             ->line('Jika Anda masih memerlukan akun ini, silakan hubungi sekolah untuk mengaktifkannya kembali.')
             ->line('Jika Anda tidak memintanya, abaikan email ini.')
-            ->salutation('Salam, '.config('app.name'));
+            ->salutation('Salam, '.app(Pengaturan::class)->namaAplikasi());
     }
 }
