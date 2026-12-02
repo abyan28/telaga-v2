@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Enums\Sistem;
+
+/**
+ * Semua kunci pengaturan sistem beserta nama, nilai bawaan, dan aturan isiannya
+ * (docs/database.md, tabel pengaturan). Daftar ini ditulis di kode, sehingga menambah
+ * pengaturan baru tidak mengubah struktur tabel. Nilai yang kosong berarti memakai bawaan.
+ */
+enum KunciPengaturan: string
+{
+    case NamaAplikasi = 'nama_aplikasi';
+    case KepanjanganAplikasi = 'kepanjangan_aplikasi';
+    case NamaSekolah = 'nama_sekolah';
+    case Nsm = 'nsm';
+    case Npsn = 'npsn';
+    case Logo = 'logo';
+    case Alamat = 'alamat';
+    case Kota = 'kota';
+    case KodeWilayahSekolah = 'kode_wilayah_sekolah';
+    case HariSekolah = 'hari_sekolah';
+    case BatasUsiaKelompokB = 'batas_usia_kelompok_b';
+    case BatasBayarBiayaPendaftaran = 'batas_bayar_biaya_pendaftaran';
+    case PersenPotonganPengunduranDiri = 'persen_potongan_pengunduran_diri';
+    case PersenSyaratAktif = 'persen_syarat_aktif';
+    case BatasPindahanKelompokB = 'batas_pindahan_kelompok_b';
+    case TanggalBuatSpp = 'tanggal_buat_spp';
+    case AkunKasTunaiBawaanId = 'akun_kas_tunai_bawaan_id';
+    case AkunKasTabunganBawaanId = 'akun_kas_tabungan_bawaan_id';
+    case BulanPembagianTabungan = 'bulan_pembagian_tabungan';
+    case RefleksiGuruBawaan = 'refleksi_guru_bawaan';
+    case FaseRapor = 'fase_rapor';
+    case JamKerja = 'jam_kerja';
+    case AkunPenandaTanganId = 'akun_penanda_tangan_id';
+    case FormatNomorSurat = 'format_nomor_surat';
+    case SitusJudul = 'situs_judul';
+    case SitusKataBerganti = 'situs_kata_berganti';
+    case SitusPengantar = 'situs_pengantar';
+    case SitusFotoPembuka = 'situs_foto_pembuka';
+    case SitusKaryaAnak = 'situs_karya_anak';
+    case SitusFakta = 'situs_fakta';
+    case SitusVisi = 'situs_visi';
+    case SitusMisi = 'situs_misi';
+    case SitusProfil = 'situs_profil';
+    case SitusTanyaJawabPpdb = 'situs_tanya_jawab_ppdb';
+    case SitusPpdbBerikutnya = 'situs_ppdb_berikutnya';
+    case KontakTelepon = 'kontak_telepon';
+    case KontakWhatsapp = 'kontak_whatsapp';
+    case KontakEmail = 'kontak_email';
+    case KontakJamLayanan = 'kontak_jam_layanan';
+    case TitikPeta = 'titik_peta';
+
+    /** Hari dalam seminggu, dipakai hari sekolah dan jam kerja. */
+    public const HARI = ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu', 'minggu'];
+
+    /**
+     * Nama pengaturan yang tampil di halaman Pengaturan.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::NamaAplikasi => 'Nama aplikasi',
+            self::KepanjanganAplikasi => 'Kepanjangan nama aplikasi',
+            self::NamaSekolah => 'Nama sekolah',
+            self::Nsm => 'NSM',
+            self::Npsn => 'NPSN',
+            self::Logo => 'Logo sekolah',
+            self::Alamat => 'Alamat sekolah',
+            self::Kota => 'Kota',
+            self::KodeWilayahSekolah => 'Wilayah sekolah',
+            self::HariSekolah => 'Hari sekolah',
+            self::BatasUsiaKelompokB => 'Batas usia Kelompok B (bulan)',
+            self::BatasBayarBiayaPendaftaran => 'Batas bayar biaya pendaftaran (hari)',
+            self::PersenPotonganPengunduranDiri => 'Potongan pengunduran diri (%)',
+            self::PersenSyaratAktif => 'Syarat uang pangkal untuk menjadi murid aktif (%)',
+            self::BatasPindahanKelompokB => 'Batas pindahan ke Kelompok B',
+            self::TanggalBuatSpp => 'Tanggal pembuatan SPP bulanan',
+            self::AkunKasTunaiBawaanId => 'Akun kas tunai bawaan',
+            self::AkunKasTabunganBawaanId => 'Akun kas tabungan bawaan',
+            self::BulanPembagianTabungan => 'Bulan pembagian tabungan',
+            self::RefleksiGuruBawaan => 'Refleksi guru bawaan',
+            self::FaseRapor => 'Fase di kepala rapor',
+            self::JamKerja => 'Jam kerja',
+            self::AkunPenandaTanganId => 'Penanda tangan',
+            self::FormatNomorSurat => 'Format nomor surat',
+            self::SitusJudul => 'Judul landing page',
+            self::SitusKataBerganti => 'Kata yang berganti di judul',
+            self::SitusPengantar => 'Pengantar landing page',
+            self::SitusFotoPembuka => 'Foto pembuka',
+            self::SitusKaryaAnak => 'Karya anak',
+            self::SitusFakta => 'Fakta sekolah',
+            self::SitusVisi => 'Visi',
+            self::SitusMisi => 'Misi',
+            self::SitusProfil => 'Profil sekolah',
+            self::SitusTanyaJawabPpdb => 'Tanya jawab PPDB',
+            self::SitusPpdbBerikutnya => 'Perkiraan PPDB berikutnya',
+            self::KontakTelepon => 'Telepon',
+            self::KontakWhatsapp => 'WhatsApp',
+            self::KontakEmail => 'Email sekolah',
+            self::KontakJamLayanan => 'Jam layanan',
+            self::TitikPeta => 'Titik peta',
+        };
+    }
+
+    /**
+     * Nilai yang dipakai jika pengaturan belum diisi atau dikosongkan.
+     */
+    public function bawaan(): mixed
+    {
+        return match ($this) {
+            self::NamaAplikasi => 'TELAGA',
+            self::HariSekolah => ['senin', 'selasa', 'rabu', 'kamis', 'jumat'],
+            self::BatasUsiaKelompokB => 62,
+            self::BatasBayarBiayaPendaftaran => 7,
+            self::PersenPotonganPengunduranDiri, self::PersenSyaratAktif => 30,
+            self::BatasPindahanKelompokB => ['hari' => 7, 'bulan' => 9],
+            self::TanggalBuatSpp => 1,
+            self::BulanPembagianTabungan => 5,
+            self::FaseRapor => 'Fondasi',
+            self::JamKerja => array_fill_keys(['senin', 'selasa', 'rabu', 'kamis', 'jumat'], ['masuk' => '07:00', 'pulang' => '12:00']),
+            self::FormatNomorSurat => '{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}',
+            self::SitusJudul => 'Tempat anak {kata} dengan gembira',
+            self::SitusKataBerganti => ['belajar', 'bermain', 'mengaji', 'bertumbuh'],
+            default => null,
+        };
+    }
+
+    /**
+     * Aturan isian nilai yang disimpan. Kunci '' berlaku untuk nilainya sendiri,
+     * kunci lain untuk bagian di dalamnya (misalnya 'hari', atau '*.masuk' untuk daftar).
+     *
+     * @return array<string, list<mixed>>
+     */
+    public function aturan(): array
+    {
+        return match ($this) {
+            self::NamaAplikasi => ['' => ['nullable', 'string', 'max:50']],
+            self::KepanjanganAplikasi, self::NamaSekolah, self::KontakEmail, self::SitusJudul => ['' => ['nullable', 'string', 'max:150', ...($this === self::KontakEmail ? ['email'] : [])]],
+            self::Nsm => ['' => ['nullable', 'string', 'regex:/^[0-9]{1,20}$/']],
+            self::Npsn => ['' => ['nullable', 'string', 'regex:/^[0-9]{8}$/']],
+            self::Logo, self::SitusFotoPembuka => ['' => ['nullable', 'string', 'max:255']],
+            self::Alamat => ['' => ['nullable', 'string', 'max:500']],
+            self::Kota, self::KontakJamLayanan, self::SitusPpdbBerikutnya => ['' => ['nullable', 'string', 'max:100']],
+            self::KodeWilayahSekolah => ['' => ['nullable', 'string', 'max:20']],
+            self::HariSekolah => ['' => ['array', 'min:1'], '*' => ['distinct', 'in:'.implode(',', self::HARI)]],
+            self::BatasUsiaKelompokB => ['' => ['integer', 'between:1,120']],
+            self::BatasBayarBiayaPendaftaran => ['' => ['integer', 'between:1,90']],
+            self::PersenPotonganPengunduranDiri, self::PersenSyaratAktif => ['' => ['integer', 'between:0,100']],
+            self::BatasPindahanKelompokB => ['' => ['array'], 'hari' => ['required', 'integer', 'between:1,31'], 'bulan' => ['required', 'integer', 'between:1,12']],
+            self::TanggalBuatSpp => ['' => ['integer', 'between:1,28']],
+            self::AkunKasTunaiBawaanId, self::AkunKasTabunganBawaanId, self::AkunPenandaTanganId => ['' => ['nullable', 'integer', 'min:1']],
+            self::BulanPembagianTabungan => ['' => ['integer', 'between:1,12']],
+            self::RefleksiGuruBawaan, self::SitusPengantar => ['' => ['nullable', 'string', 'max:2000']],
+            self::FaseRapor => ['' => ['nullable', 'string', 'max:50']],
+            self::JamKerja => ['' => ['array'], '*.masuk' => ['required', 'date_format:H:i'], '*.pulang' => ['required', 'date_format:H:i']],
+            self::FormatNomorSurat => ['' => ['nullable', 'string', 'max:100', 'regex:/\{urut\}/']],
+            self::SitusKataBerganti => ['' => ['array', 'min:1'], '*' => ['string', 'max:30']],
+            self::SitusKaryaAnak => ['' => ['array', 'max:4'], '*' => ['string', 'max:255']],
+            self::SitusFakta => ['' => ['array', 'max:3'], '*.nilai' => ['required', 'string', 'max:20'], '*.keterangan' => ['required', 'string', 'max:100']],
+            self::SitusVisi => ['' => ['nullable', 'string', 'max:2000']],
+            self::SitusMisi => ['' => ['array'], '*' => ['string', 'max:500']],
+            self::SitusProfil => ['' => ['nullable', 'string', 'max:5000']],
+            self::SitusTanyaJawabPpdb => ['' => ['array'], '*.pertanyaan' => ['required', 'string', 'max:300'], '*.jawaban' => ['required', 'string', 'max:2000']],
+            self::KontakTelepon, self::KontakWhatsapp => ['' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{6,30}$/']],
+            self::TitikPeta => ['' => ['array'], 'lintang' => ['required', 'numeric', 'between:-90,90'], 'bujur' => ['required', 'numeric', 'between:-180,180']],
+        };
+    }
+}

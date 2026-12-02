@@ -9,7 +9,7 @@
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
             <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2 font-semibold text-tinta">
                 <x-logo />
-                <span>{{ config('app.name') }}</span>
+                <span>{{ $pengaturan->namaAplikasi() }}</span>
             </a>
 
             <div class="flex items-center gap-1">
@@ -27,7 +27,7 @@
 
     <footer class="border-t border-garis">
         <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-redup">
-            {{ config('app.name') }}
+            {{ $pengaturan->namaAplikasi() }}@if ($pengaturan->namaSekolah() !== '') · {{ $pengaturan->namaSekolah() }}@endif
         </div>
     </footer>
 </x-layouts.dasar>

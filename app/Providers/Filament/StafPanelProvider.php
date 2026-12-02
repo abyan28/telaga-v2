@@ -6,6 +6,7 @@ use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Pages\Sistem\Profil;
 use App\Http\Middleware\PastikanAkunAktif;
 use App\Models\Sistem\Akun;
+use App\Support\Pengaturan;
 use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
@@ -43,7 +44,9 @@ class StafPanelProvider extends PanelProvider
             ->default()
             ->id('staf')
             ->path('staf')
-            ->brandName(config('app.name'))
+            ->brandName(fn (): string => app(Pengaturan::class)->namaAplikasi())
+            ->brandLogo(fn (): ?string => app(Pengaturan::class)->urlLogo())
+            ->brandLogoHeight('2rem')
             ->darkMode()
             ->maxContentWidth(Width::Full)
             ->sidebarCollapsibleOnDesktop()

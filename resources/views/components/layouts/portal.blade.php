@@ -18,7 +18,7 @@
         <div class="mx-auto flex h-14 max-w-2xl items-center justify-between gap-3 px-4">
             <a href="{{ route('portal.beranda') }}" class="flex min-h-11 items-center gap-2 font-semibold text-tinta">
                 <x-logo />
-                <span>{{ config('app.name') }}</span>
+                <span>{{ $pengaturan->namaAplikasi() }}</span>
             </a>
 
             <div class="flex items-center gap-1">

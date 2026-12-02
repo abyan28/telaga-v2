@@ -1,0 +1,230 @@
+<?php
+
+namespace App\Filament\Pages\Sistem;
+
+use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Sistem\KunciPengaturan;
+use App\Filament\Support\ValidasiPeramban;
+use App\Models\Sistem\Akun;
+use App\Support\Pengaturan as PembacaPengaturan;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Section;
+use Filament\Schemas\Schema;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use UnitEnum;
+
+/**
+ * Halaman Pengaturan di panel staf (spec 1.4): identitas sekolah dan kontak. Hanya pemegang
+ * izin pengaturan.ubah (bawaannya Admin). Isian pengaturan lain ditambahkan oleh task yang memakainya.
+ *
+ * @property-read Schema $form
+ */
+class Pengaturan extends Page
+{
+    protected static ?string $title = 'Pengaturan';
+
+    protected static ?string $slug = 'pengaturan';
+
+    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Sistem';
+
+    /** Pengaturan yang diisi lewat halaman ini, dan isinya berupa teks biasa. */
+    private const KUNCI_TEKS = [
+        KunciPengaturan::NamaAplikasi,
+        KunciPengaturan::KepanjanganAplikasi,
+        KunciPengaturan::NamaSekolah,
+        KunciPengaturan::Nsm,
+        KunciPengaturan::Npsn,
+        KunciPengaturan::Alamat,
+        KunciPengaturan::Kota,
+        KunciPengaturan::KontakTelepon,
+        KunciPengaturan::KontakWhatsapp,
+        KunciPengaturan::KontakEmail,
+        KunciPengaturan::KontakJamLayanan,
+    ];
+
+    /** @var array<string, mixed> */
+    public ?array $data = [];
+
+    /**
+     * Hanya pemegang izin pengaturan.ubah yang boleh membuka halaman ini.
+     */
+    public static function canAccess(): bool
+    {
+        $akun = Auth::user();
+
+        return $akun instanceof Akun && $akun->can('pengaturan.ubah');
+    }
+
+    /**
+     * Mengisi form dengan nilai yang tersimpan. Pengaturan yang belum diisi dibiarkan kosong,
+     * sedangkan nilai bawaannya tampil sebagai petunjuk di isian.
+     */
+    public function mount(): void
+    {
+        $pembaca = app(PembacaPengaturan::class);
+        $isi = [];
+
+        foreach ([...self::KUNCI_TEKS, KunciPengaturan::Logo] as $kunci) {
+            $isi[$kunci->value] = $pembaca->tersimpan($kunci);
+        }
+
+        $isi[KunciPengaturan::NamaAplikasi->value] = $pembaca->ambil(KunciPengaturan::NamaAplikasi);
+
+        $this->form->fill($isi);
+    }
+
+    /**
+     * Isian halaman. Peramban memeriksa wajib, panjang, dan pola, server memeriksa ulang di SimpanPengaturan.
+     */
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data')
+            ->components([
+                Section::make('Identitas aplikasi dan sekolah')
+                    ->description('Tampil di bilah atas, judul halaman, kaki halaman, dan surat.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make(KunciPengaturan::NamaAplikasi->value)
+                            ->label('Nama aplikasi')
+                            ->required()
+                            ->maxLength(50)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::KepanjanganAplikasi->value)
+                            ->label('Kepanjangan nama aplikasi')
+                            ->maxLength(150)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::NamaSekolah->value)
+                            ->label('Nama sekolah')
+                            ->maxLength(150)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::Kota->value)
+                            ->label('Kota')
+                            ->helperText('Tempat di pengesahan rapor dan surat.')
+                            ->maxLength(100)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::Nsm->value)
+                            ->label('NSM')
+                            ->maxLength(20)
+                            ->inputMode('numeric')
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
+                                'pattern' => '[0-9]{1,20}',
+                                'title' => 'NSM hanya berisi angka, paling banyak 20 digit.',
+                            ])),
+                        TextInput::make(KunciPengaturan::Npsn->value)
+                            ->label('NPSN')
+                            ->maxLength(8)
+                            ->inputMode('numeric')
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
+                                'pattern' => '[0-9]{8}',
+                                'title' => 'NPSN berisi tepat 8 angka.',
+                            ])),
+                        Textarea::make(KunciPengaturan::Alamat->value)
+                            ->label('Alamat sekolah')
+                            ->helperText('Tampil di kop surat.')
+                            ->rows(3)
+                            ->maxLength(500)
+                            ->columnSpanFull()
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        FileUpload::make(KunciPengaturan::Logo->value)
+                            ->label('Logo sekolah')
+                            ->helperText('PNG atau JPG, paling besar 1 MB.')
+                            ->image()
+                            ->acceptedFileTypes(['image/png', 'image/jpeg'])
+                            ->maxSize(1024)
+                            ->disk('public')
+                            ->directory('logo')
+                            ->visibility('public')
+                            ->columnSpanFull(),
+                    ]),
+
+                Section::make('Kontak sekolah')
+                    ->description('Tampil di kaki landing page.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make(KunciPengaturan::KontakTelepon->value)
+                            ->label('Telepon')
+                            ->tel()
+                            ->maxLength(30)
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
+                                'pattern' => '[0-9+\-\s()]{6,30}',
+                                'title' => 'Nomor telepon berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.',
+                            ])),
+                        TextInput::make(KunciPengaturan::KontakWhatsapp->value)
+                            ->label('WhatsApp')
+                            ->tel()
+                            ->maxLength(30)
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
+                                'pattern' => '[0-9+\-\s()]{6,30}',
+                                'title' => 'Nomor WhatsApp berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.',
+                            ])),
+                        TextInput::make(KunciPengaturan::KontakEmail->value)
+                            ->label('Email sekolah')
+                            ->email()
+                            ->maxLength(150)
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
+                        TextInput::make(KunciPengaturan::KontakJamLayanan->value)
+                            ->label('Jam layanan')
+                            ->placeholder('Senin–Jumat, 07.00–12.00')
+                            ->maxLength(100)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                    ]),
+            ]);
+    }
+
+    /**
+     * Susunan halaman: satu form dengan tombol Simpan di bawahnya.
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            Form::make([EmbeddedSchema::make('form')])
+                ->id('form')
+                ->livewireSubmitHandler('simpan')
+                ->footer([
+                    Actions::make([
+                        Action::make('simpan')
+                            ->label('Simpan')
+                            ->submit('simpan')
+                            ->keyBindings(['mod+s']),
+                    ]),
+                ]),
+        ]);
+    }
+
+    /**
+     * Menyimpan isian lewat SimpanPengaturan, yang memeriksa izin dan isian, mencatat log,
+     * dan menghapus cache.
+     */
+    public function simpan(): void
+    {
+        /** @var Akun $akun */
+        $akun = Auth::user();
+
+        // Isian form diperiksa lebih dulu (galatnya tampil di isian), baru SimpanPengaturan memeriksa ulang di server.
+        $isi = $this->form->getState();
+
+        try {
+            app(SimpanPengaturan::class)->handle($akun, $isi);
+        } catch (ValidationException $e) {
+            Notification::make()->danger()->title($e->validator->errors()->first())->send();
+
+            return;
+        }
+
+        Notification::make()->success()->title('Pengaturan disimpan.')->send();
+    }
+}

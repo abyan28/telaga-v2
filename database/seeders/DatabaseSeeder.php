@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             PeranBawaanSeeder::class,
             AkunContohSeeder::class,
+            PengaturanContohSeeder::class,
         ]);
     }
 }

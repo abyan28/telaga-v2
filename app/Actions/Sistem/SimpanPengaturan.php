@@ -1,0 +1,175 @@
+<?php
+
+namespace App\Actions\Sistem;
+
+use App\Enums\Sistem\AksiLog;
+use App\Enums\Sistem\KunciPengaturan;
+use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pengaturan as BarisPengaturan;
+use App\Support\Pengaturan;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Menyimpan pengaturan sistem (docs/database.md, tabel pengaturan). Hanya pemegang izin
+ * pengaturan.ubah (bawaannya Admin). Perubahan dicatat di log, dan cache dihapus agar langsung terlihat.
+ */
+class SimpanPengaturan
+{
+    public function __construct(private CatatLog $catat, private Pengaturan $pengaturan) {}
+
+    /**
+     * Menyimpan beberapa pengaturan sekaligus.
+     *
+     * @param  array<string, mixed>  $nilai  kunci pengaturan => nilai baru. Nilai kosong (null, teks kosong,
+     *                                       daftar kosong) mengembalikan pengaturan itu ke nilai bawaan.
+     *
+     * @throws ValidationException jika ada kunci yang tidak dikenal atau isian yang tidak sah
+     */
+    public function handle(Akun $pelaku, array $nilai): void
+    {
+        Gate::forUser($pelaku)->authorize('pengaturan.ubah');
+
+        $bersih = $this->periksa($nilai);
+        $kodeKelompok = (string) Str::uuid();
+        $logoLama = null;
+
+        DB::transaction(function () use ($pelaku, $bersih, $kodeKelompok, &$logoLama) {
+            foreach ($bersih as $kunci => $baru) {
+                $kunciEnum = KunciPengaturan::from($kunci);
+                $baris = BarisPengaturan::query()->where('kunci', $kunci)->lockForUpdate()->first();
+                $lama = $baris?->nilai;
+
+                if ($lama === $baru) {
+                    continue;
+                }
+
+                $tersimpan = BarisPengaturan::query()->updateOrCreate(['kunci' => $kunci], ['nilai' => $baru]);
+
+                if ($kunciEnum === KunciPengaturan::Logo && is_string($lama) && $lama !== '') {
+                    $logoLama = $lama;
+                }
+
+                $this->catat->handle(
+                    AksiLog::Ubah,
+                    'mengubah pengaturan '.mb_strtolower($kunciEnum->label()),
+                    $tersimpan,
+                    nilaiLama: [$kunci => $lama],
+                    nilaiBaru: [$kunci => $baru],
+                    pelaku: $pelaku,
+                    kodeKelompok: $kodeKelompok,
+                );
+            }
+        });
+
+        $this->pengaturan->lupakan();
+
+        // Logo lama dihapus dari disk hanya setelah perubahan tersimpan (arsi 5).
+        if ($logoLama !== null) {
+            Storage::disk('public')->delete($logoLama);
+        }
+    }
+
+    /**
+     * Memeriksa kunci dan isian. Nilai kosong menjadi null (kembali ke bawaan). Teks dirapikan spasinya.
+     *
+     * @param  array<string, mixed>  $nilai
+     * @return array<string, mixed>
+     */
+    private function periksa(array $nilai): array
+    {
+        $aturan = [];
+        $nama = [];
+        $bersih = [];
+
+        foreach ($nilai as $kunci => $isi) {
+            $kunciEnum = KunciPengaturan::tryFrom((string) $kunci);
+
+            if ($kunciEnum === null) {
+                throw ValidationException::withMessages(['pengaturan' => "Pengaturan \"{$kunci}\" tidak dikenal."]);
+            }
+
+            $isi = $this->rapikan($isi);
+            $bersih[$kunciEnum->value] = $isi;
+
+            if ($isi === null) {
+                continue;
+            }
+
+            $nama[$kunciEnum->value] = mb_strtolower($kunciEnum->label());
+
+            foreach ($kunciEnum->aturan() as $bagian => $daftar) {
+                $aturan[$bagian === '' ? $kunciEnum->value : "{$kunciEnum->value}.{$bagian}"] = $daftar;
+            }
+        }
+
+        Validator::make($bersih, $aturan, [], $nama)->validate();
+
+        // Isian dari formulir berupa teks. Angka disimpan sebagai angka agar sama dengan nilai bawaannya.
+        foreach ($bersih as $kunci => $isi) {
+            if ($isi !== null) {
+                $bersih[$kunci] = $this->sesuaikanTipe($isi, KunciPengaturan::from($kunci)->aturan(), '');
+            }
+        }
+
+        return $bersih;
+    }
+
+    /**
+     * Mengubah teks angka menjadi angka, mengikuti aturan integer atau numeric pada jalurnya.
+     *
+     * @param  array<string, list<mixed>>  $aturan
+     */
+    private function sesuaikanTipe(mixed $isi, array $aturan, string $jalur): mixed
+    {
+        if (is_array($isi)) {
+            foreach ($isi as $kunci => $bagian) {
+                $isi[$kunci] = $this->sesuaikanTipe($bagian, $aturan, $jalur === '' ? (string) $kunci : "{$jalur}.{$kunci}");
+            }
+
+            return $isi;
+        }
+
+        if (is_string($isi) && is_numeric($isi)) {
+            foreach ($aturan as $pola => $daftar) {
+                if (preg_match('/^'.str_replace('\*', '[^.]+', preg_quote($pola, '/')).'$/', $jalur) !== 1) {
+                    continue;
+                }
+
+                if (in_array('integer', $daftar, true)) {
+                    return (int) $isi;
+                }
+
+                if (in_array('numeric', $daftar, true)) {
+                    return $isi + 0;
+                }
+            }
+        }
+
+        return $isi;
+    }
+
+    /**
+     * Teks dirapikan spasinya. Teks atau daftar yang kosong menjadi null.
+     */
+    private function rapikan(mixed $isi): mixed
+    {
+        if (is_string($isi)) {
+            $isi = trim($isi);
+
+            return $isi === '' ? null : $isi;
+        }
+
+        if (is_array($isi)) {
+            $isi = array_map(fn ($bagian) => $this->rapikan($bagian), $isi);
+
+            return array_filter($isi, fn ($bagian) => $bagian !== null) === [] ? null : $isi;
+        }
+
+        return $isi;
+    }
+}

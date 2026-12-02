@@ -5,9 +5,11 @@ namespace App\Providers;
 use App\Enums\Sistem\Izin;
 use App\Http\Responses\KeluarFilament;
 use App\Models\Sistem\Akun;
+use App\Support\Pengaturan;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Keluar dari panel staf kembali ke halaman login bersama /login.
         $this->app->bind(LogoutResponse::class, KeluarFilament::class);
+
+        // Satu pembaca pengaturan per permintaan, agar cache tidak dibaca berulang kali.
+        $this->app->singleton(Pengaturan::class);
     }
 
     /**
@@ -27,6 +32,9 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->daftarkanIzin();
+
+        // Identitas sekolah (nama aplikasi, nama sekolah, logo) tersedia di semua tampilan sebagai $pengaturan.
+        View::share('pengaturan', $this->app->make(Pengaturan::class));
 
         // `composer dev` di lokal: pekerja antrean membaca antrean penting lebih dulu (arsi 3).
         // Antrean massal ditambahkan di Task 1.5.

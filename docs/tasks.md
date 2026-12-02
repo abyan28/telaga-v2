@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 12%** (20 dari 163 poin selesai)
+**Progress: 13%** (22 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 1.4 (Sonnet high). Task 1.2 selesai: tindakan baru dicatat lewat `CatatLog`.
+- **Task berikutnya:** Task 1.5 (Sonnet high). Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, dan nomor berurutan diambil lewat `AmbilNomorUrut`.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -176,8 +176,13 @@ Berlaku untuk setiap gerbang tahap:
   - Mengubah: `Akun`, `AkunFactory`, `StafPanelProvider` (tanpa login Filament, menu Profil dan Portal wali), `bootstrap/app.php`, `AppServiceProvider`, `routes/console.php`, `routes/modul/beranda.php`, layout publik dan portal, `config/services.php`, `.env.example`, `phpunit.xml`, `README.md`, `KerangkaTampilanTest`, alur 3.
   - Tambahan setelah selesai: username wajib dan dibuat otomatis dari email (`UsernameAkun`, migrasi `wajibkan_username_akun`), cek username langsung di aktivasi dan Profil, serta validasi isian di peramban berbahasa Indonesia (`resources/js/validasi.js`, `x-isian` dengan `x-isian.nik` dan `x-isian.no-hp`, `ValidasiPeramban` untuk Filament). Aturannya ada di bagian 4 `docs/ui-ux.md`.
   - Hasil: `composer ci:check` bersih, 211 tes lulus. Belum dicek di ponsel.
-- [ ] Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan · Model: Sonnet high
+- [✓] ✅ Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan · Model: Sonnet high
   - Selesai bila: identitas sekolah tampil dari pengaturan, dan nomor urut tidak ganda saat diminta bersamaan.
+  - Spec: `docs/spec/1.4-pengaturan-dan-nomor-urut.md`. Task yang membutuhkan pengaturan membaca lewat `App\Support\Pengaturan` (`ambil(KunciPengaturan::...)`), dan menambah isiannya ke halaman Pengaturan. Task yang membutuhkan nomor berurutan memanggil `App\Actions\Sistem\AmbilNomorUrut` di dalam transaksi action-nya.
+  - Menambah: migrasi `create_pengaturan_dan_nomor_urut_tables`, `KunciPengaturan` (40 kunci beserta bawaan dan aturan isian), model `Pengaturan` dan `NomorUrut`, `app/Support/Pengaturan.php` (pembaca dengan cache), `SimpanPengaturan` (izin, validasi, log per kunci, hapus cache, hapus logo lama setelah transaksi), `AmbilNomorUrut` (baris dikunci), halaman `app/Filament/Pages/Sistem/Pengaturan.php` (identitas dan kontak sekolah, logo PNG atau JPG paling besar 1 MB di disk publik), `PengaturanContohSeeder`, tes `PengaturanTest`, `NomorUrutTest`, `NomorUrutBersamaanTest` (dua koneksi database).
+  - Mengubah: `AppServiceProvider` (pembaca dibagikan ke semua tampilan sebagai `$pengaturan`), `StafPanelProvider` (nama dan logo merek dari pengaturan), layout dasar, publik, portal, beranda staf, komponen `x-logo`, `DatabaseSeeder`.
+  - Belum ada isiannya di halaman Pengaturan: pengaturan PPDB, SPP, kas, rapor, jam kerja, nomor surat, dan situs web (kuncinya sudah ada). Pilihan `kode_wilayah_sekolah` menunggu tabel `wilayah` (Task 2.1). Akun penanda tangan dan akun kas menunggu data yang dirujuk.
+  - Hasil: `composer ci:check` bersih, 298 tes lulus.
 - [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high
   - Selesai bila: email terkirim lewat antrean, batas harian berlaku, dan Admin dapat mengirim ulang email gagal.
 - [ ] Task 1.6 - Notifikasi di sistem `[Sedang]` · Rujukan: alur 12 · Model: Sonnet high
