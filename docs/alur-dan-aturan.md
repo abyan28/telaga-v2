@@ -724,7 +724,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Cetak
 - Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak. Lampiran ikut dalam PDF yang sama, setelah halaman pengesahan.
 - Tempat di pengesahan diambil dari pengaturan, misalnya Karawang. Tanggalnya adalah tanggal pembagian rapor.
-- PDF memuat nama wali kelas dan Kepala RA tanpa NIP dan tanpa gambar tanda tangan. Tanda tangan dibubuhkan langsung di cetakan.
+- PDF memuat nama wali kelas dan Kepala RA tanpa NIP dan tanpa gambar tanda tangan. Akun Kepala RA diambil dari pengaturan penanda tangan (lihat bagian 11). Tanda tangan dibubuhkan langsung di cetakan.
 - PDF mengikuti urutan bagian, tabel, dan area foto pada template, tetapi tidak harus sama persis. Tampilannya dibahas di tahap 5.
 
 ### Murid pindah kelas, pindah sekolah, atau keluar
@@ -816,10 +816,12 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Wali tidak dapat meminta surat lewat aplikasi dan tidak melihat surat di aplikasi. Wali meminta lewat WhatsApp atau datang ke sekolah, lalu Operator membuatkannya.
 
 ### Jenis surat dan template
-- Admin membuat jenis surat. Isinya nama, kode untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan penanda tangan. Penanda tangan bawaan adalah Kepala RA.
+- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, dan sumber data (murid, pegawai, atau tanpa data).
+- Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
+- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dan NIP-nya diambil dari profil akun itu. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan.
-- Cara membuat template dibahas di tahap 5.
+- Cara membuat template dibahas di tahap 5. Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
 
 ### Pembuatan
 1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
@@ -835,7 +837,12 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Nomor surat
 - Nomor tidak boleh ganda, termasuk jika dua surat diterbitkan bersamaan.
 - Nomor surat yang dibatalkan tidak dipakai lagi.
-- Format nomor diatur di pengaturan. Usulan bawaan: `urut/kode/bulan romawi/tahun`, contoh `001/RA-AK/X/2026`.
+- Format nomor: `<nomor urut>/RA.10.15.027/<kode jenis>/<bulan Romawi>/<tahun>`. Contoh: `001/RA.10.15.027/SKA/X/2026`.
+  - Nomor urut tiga digit dengan nol di depan, dipakai bersama untuk semua jenis surat.
+  - Nomor urut mulai dari 001 lagi setiap tanggal 1 Juli.
+  - Kode jenis diambil dari jenis surat.
+  - Bulan dan tahun diambil dari tanggal surat terbit. Tahun ditulis tahun kalender, sehingga surat bulan Januari memakai tahun baru meskipun nomor urutnya melanjutkan dari Juli.
+- Format nomor disimpan di pengaturan. Bagian tetap `RA.10.15.027` dan susunan bagiannya dapat diubah Admin. Perubahan format tidak mengubah nomor surat yang sudah terbit.
 
 ### Terbit dan pembatalan
 - Saat terbit, sistem menyimpan salinan isi surat beserta nama dan NIP penanda tangan. Perubahan template atau data sumber sesudahnya tidak mengubah surat yang sudah terbit.
@@ -846,6 +853,3 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan tanpa gambar tanda tangan. NIP ditulis "-" jika kosong. Tanda tangan dibubuhkan langsung di cetakan.
 - Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
 - Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
-
-### Menunggu konfirmasi Kepala RA
-Pertanyaan 30–31 di `docs/pertanyaan-kepala-ra.md`: jenis surat dan penanda tangan; nomor surat.
