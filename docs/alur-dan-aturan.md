@@ -70,9 +70,10 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Melihat pengukuran semua kelas | ✓ | ✓ | | |
 | Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
+| | Memproses pengajuan ketidakhadiran pegawai | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
 
-Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi dan jam kerja pegawai, serta jenis surat dan template.
+Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
 
 ## 2. Log aktivitas
 
@@ -735,14 +736,14 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pegawai yang absen
-- Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru wajib absen.
+- Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru dan Kepala RA wajib absen.
 - Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
 - Profil akun guru dan staf memuat NIP dan jabatan. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
 
 ### Hari dan jam kerja
 - Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).
-- Setiap hari libur punya pilihan **pegawai tetap masuk**, misalnya untuk rapat saat libur semester. Pada hari itu pegawai tetap wajib absen.
-- Jam masuk dan jam pulang resmi diatur per hari di pengaturan, karena jam hari Jumat dapat berbeda.
+- Setiap hari libur punya pilihan **pegawai tetap masuk**. Pegawai biasanya tetap masuk saat libur semester untuk menyiapkan semester berikutnya. Pada hari itu pegawai tetap wajib absen.
+- Jam masuk dan jam pulang resmi diatur per hari di pengaturan. Bawaannya 07.00–12.00 untuk semua hari kerja, termasuk Jumat.
 
 ### Absen dari ponsel
 - Pegawai menekan **Masuk** dan **Pulang** dari ponsel, masing-masing sekali per hari kerja. Pulang hanya dapat ditekan setelah Masuk.
@@ -767,25 +768,44 @@ Tanda pada status Hadir:
 
 Tanda ini hanya muncul di laporan.
 
-### Ketidakhadiran
-- Jenis ketidakhadiran menunggu konfirmasi Kepala RA (pertanyaan 28).
-- Cara mencatatnya menunggu konfirmasi Kepala RA (pertanyaan 29). Bawaan sistem: dicatat Admin atau Operator setelah pegawai mengabari, tanpa pengajuan dari aplikasi.
+### Jenis ketidakhadiran
+- Jenis ketidakhadiran disimpan sebagai data dan diatur Admin. Bawaannya Sakit, Izin, Cuti melahirkan, dan Cuti kematian. Jenis lain, misalnya Dinas luar, dapat ditambahkan.
+- Tidak ada jatah cuti tahunan. Lama cuti diputuskan Kepala RA, dan sistem tidak membatasinya. Cuti melahirkan biasanya sekitar 40 hari.
+- Bukti tidak diperlukan, kecuali Sakit lebih dari 3 hari kerja dalam satu pengajuan, yang wajib dilampiri surat dokter.
+
+### Pengajuan ketidakhadiran
+Pegawai mengajukan ketidakhadirannya sendiri lewat aplikasi, lalu Kepala RA memprosesnya.
+
+- Isi pengajuan: jenis, rentang tanggal, dan keterangan. Lampiran boleh diunggah, dan wajib untuk Sakit lebih dari 3 hari kerja.
+- Tanggal awal paling lama 7 hari sebelum hari pengajuan. Tanggal akhir boleh kapan saja, misalnya untuk cuti melahirkan yang sudah direncanakan.
+- Satu pegawai tidak boleh punya dua pengajuan Diajukan atau Diterima yang tanggalnya bertumpuk.
+- Surat dokter boleh diunggah menyusul selama pengajuan masih Diajukan. Pengajuan Sakit lebih dari 3 hari kerja baru dapat diterima setelah surat dokternya ada.
+- Pengajuan dari akun yang memegang izin memproses pengajuan, yaitu Kepala RA, langsung Diterima tanpa persetujuan. Pengajuan itu tetap dicatat di log dan muncul di rekap.
+
+| Status pengajuan | Arti |
+|---|---|
+| Diajukan | Menunggu diproses Kepala RA |
+| Diterima | Ketidakhadiran sudah dicatat otomatis |
+| Ditolak | Wajib diisi alasannya |
+| Dibatalkan | Dibatalkan pegawai sebelum diproses |
+
+- Saat diterima, sistem mencatat ketidakhadiran dengan jenis itu pada setiap hari kerja dalam rentang tanggalnya. Absen Masuk atau Pulang yang sudah ada pada tanggal itu ditimpa. Sebelum menerima, Kepala RA melihat status lama setiap tanggal.
+- Pengajuan yang sudah Diterima tidak dibatalkan. Jika ternyata salah, Admin atau Operator mengoreksi absensinya (lihat Koreksi).
+- Ketidakhadiran yang lebih lama dari batas 7 hari ke belakang, atau milik pegawai yang tidak dapat mengajukan sendiri, dicatat Admin atau Operator.
+- Tidak ada email saat pengajuan diproses. Pegawai melihat statusnya di aplikasi.
 
 ### Koreksi
 - Lupa absen, lokasi gagal terbaca, atau absen yang ditolak padahal pegawai berada di sekolah dikoreksi oleh Admin atau Operator. Alasan wajib diisi.
 - Koreksi dicatat di log beserta nilai lama dan nilai baru.
-- Pemegang izin koreksi tidak dapat mengoreksi absensinya sendiri, termasuk mencatat ketidakhadirannya sendiri. Absensinya dikoreksi pemegang izin yang lain.
+- Pemegang izin koreksi tidak dapat mengoreksi absensinya sendiri, termasuk mencatat ketidakhadirannya sendiri. Absensinya dikoreksi pemegang izin yang lain. Pengajuan ketidakhadiran diatur terpisah (lihat Pengajuan ketidakhadiran).
 
 ### Yang dilihat pegawai
-Pegawai dapat melihat absensinya sendiri: jam masuk dan pulang, tanda, ketidakhadiran, dan rekap bulanannya.
+Pegawai dapat melihat absensinya sendiri: jam masuk dan pulang, tanda, ketidakhadiran, status pengajuannya, dan rekap bulanannya.
 
 ### Rekap
 - Rekap per pegawai per bulan berisi jumlah hari kerja, Hadir, Terlambat, Pulang cepat, Tidak absen pulang, setiap jenis ketidakhadiran, dan Tanpa keterangan.
-- Rekap dipakai sebagai dasar honor. Sistem tidak menghitung honor.
+- Rekap dipakai untuk memantau kehadiran. Absensi, Terlambat, dan Pulang cepat tidak memengaruhi honor. Hari Sakit, Izin, dan cuti tetap dibayar, kecuali Cuti melahirkan. Jumlah hari Cuti melahirkan terlihat di rekap. Sistem tidak menghitung honor.
 - Rekap dapat diunduh sebagai Excel dan PDF.
-
-### Menunggu konfirmasi Kepala RA
-Pertanyaan 24–29 di `docs/pertanyaan-kepala-ra.md`: jam kerja pegawai; pegawai yang wajib absen; absensi dan honor; pegawai masuk saat murid libur; jenis ketidakhadiran pegawai; pengajuan izin dan sakit lewat aplikasi.
 
 ## 11. Surat
 
