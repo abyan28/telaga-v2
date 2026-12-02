@@ -110,10 +110,10 @@ Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026)
 
 1. [x] Tanggal mulai dan urutan tahap (bagian 1). Semua modul siap Januari 2027, dengan keuangan mulai 1 Januari 2027. Sepuluh tahap: persiapan, dasar sistem, data murid, keuangan, PPDB, laporan, absensi murid dan pengumuman, rapor, absensi pegawai dan surat, lalu situs web. Urutan tahap sekaligus urutan prioritas jika waktu tidak cukup. Kas dan tabungan digabung ke tahap keuangan karena saldo awalnya per tanggal yang sama. PPDB naik ke tahap 4, karena pendaftar PPDB 2027/2028 yang memakai formulir kertas mengisi data ke sistem lewat pendaftaran peralihan. Aturan baru ini ditulis di bagian 5 dan 6 `docs/alur-dan-aturan.md`.
 2. [x] Isi dan kriteria selesai setiap tahap. `docs/tasks.md` memakai format progres seperti `tasklist.md` lama: 11 tahap, 82 task, 163 poin, Titik lanjut, dan gerbang di akhir setiap tahap. Hosting baru dibeli setelah tahap 0–9 siap di komputer pengembang, sehingga ada tahap 10 untuk pemasangan. Tanggal mulai tetap 1 Januari 2027, dan transaksi sampai sistem dipakai diketik susulan (bagian 7 `docs/alur-dan-aturan.md`). Setiap fungsi di kode diberi penjelasan (bagian 2 `docs/arsitektur.md`).
-3. [ ] Cara kerja saat coding: spec per fitur, tabel keputusan, bagian *Outcome*, alur git, dan cara memakai Claude Code.
+3. [x] Cara kerja saat coding (bagian Cara kerja per task di `docs/tasks.md`). Satu spec per task di `docs/spec/`, yang merujuk dokumen tanpa menyalinnya, sehingga model tiga file dari sim transmigrasi tidak dipakai. Spec task Sulit atau yang punya pertanyaan disetujui pemilik projek sebelum coding. Bekerja langsung di `main`, satu commit per task, dan Claude boleh commit serta push tanpa bertanya. Satu sesi Claude Code per task. Sonnet menjadi model utama karena paket Claude Pro, dan Opus dipakai untuk spec task Sulit. Laravel Boost dipasang.
 4. [ ] Penutup perancangan: membuat `CLAUDE.md`, memeriksa silang semua dokumen, lalu menghapus dokumen lama.
 
-Bahan untuk subtopik 3, ide dari projek `D:\TEP\sim transmigrasi`:
+Bahan subtopik 3 yang sudah dibahas, ide dari projek `D:\TEP\sim transmigrasi`:
 
 - Saat coding, satu file ringkas per fitur, misalnya `docs/spec/<fitur>.md`.
 - Tiga file terpisah (kebutuhan, rancangan, tugas) hanya untuk fitur rumit.

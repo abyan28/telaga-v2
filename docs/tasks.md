@@ -8,7 +8,57 @@
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** belum ada.
 
-## Cara memakai
+## Cara kerja per task
+
+### Urutan
+1. Baca Titik lanjut di file ini, lalu hanya bagian dokumen yang dirujuk task itu.
+2. Tulis spec task di `docs/spec/<nomor>-<nama>.md`, misalnya `docs/spec/3.3-pembayaran.md`, berisi Cakupan, Rancangan, dan Tes. Task Mudah dan task Gerbang tidak memakai spec. Hasilnya dicatat di file ini.
+3. Spec task Sulit, atau spec yang punya pertanyaan, ditunjukkan ke pemilik projek dan disetujui sebelum coding. Spec task lain langsung dikerjakan.
+4. Jika ada aturan yang kurang jelas atau bertentangan, berhenti dan tanyakan ke pemilik projek, jangan menebak. Jawabannya dicatat di tabel Keputusan spec. Jika jawabannya berupa aturan bisnis, aturan itu juga ditulis ke `docs/alur-dan-aturan.md`. Jika perlu jawaban Kepala RA, pertanyaannya ditambahkan ke `docs/pertanyaan-kepala-ra.md`, lalu bagian lain dikerjakan selama menunggu.
+5. Tulis kode beserta tesnya. Jalankan tes, Pint, dan Larastan sampai bersih.
+6. Isi Outcome di spec, perbarui file ini, lalu commit dan push.
+7. Laporkan ke pemilik projek: apa yang dibuat, hasil tes, yang belum dicek, dan apa yang sebaiknya dicoba.
+
+### Isi spec
+Spec merujuk `docs/alur-dan-aturan.md` dan `docs/database.md`, tidak menyalinnya. Spec hanya berisi hal yang belum tertulis di sana.
+
+```markdown
+# 3.3 Pembayaran
+Status: Rancangan | Disetujui | Selesai
+Rujukan: alur 6; db pembayaran, pembayaran_tagihan
+
+## Cakupan
+Yang dikerjakan, dan yang sengaja tidak termasuk.
+
+## Rancangan
+File yang dibuat (model, action, halaman, route), isi halaman dan tombol,
+serta keputusan teknis yang tidak ada di dokumen.
+
+## Tes
+Daftar tes: aturan bisnis, izin (boleh dan ditolak), batas data.
+
+## Keputusan
+| # | Pertanyaan | Jawaban | Tanggal |
+|---|---|---|---|
+
+## Outcome
+- Hasil: yang benar-benar dibuat
+- Hasil tes: perintah dan jumlah yang lulus
+- Belum dicek: misalnya tampilan di iPhone
+```
+
+### Git
+- Bekerja langsung di `main`, tanpa branch dan pull request. Pemeriksaan oleh pemilik projek dilakukan di gerbang tahap.
+- Satu commit untuk satu task, dibuat setelah tes lulus, lalu langsung di-push agar CI ikut memeriksa. Claude boleh commit dan push tanpa bertanya lebih dulu.
+- Pesan commit: awalan berbahasa Inggris, isi berbahasa Indonesia. Contoh: `feat: 3.3 pembayaran`, `fix: sisa tagihan setelah pembatalan`, `docs: ...`, `test: ...`, `chore: ...`.
+- Task yang bermasalah dibatalkan dengan `git revert` pada commit-nya.
+
+### Claude Code
+- Satu sesi untuk satu task. Setelah task selesai, jalankan `/clear`, lalu ketik "lanjut task".
+- Paket langganan Claude Pro, sehingga kuota terbatas. Sonnet menjadi model utama. Opus dipakai untuk menulis spec task Sulit dan untuk masalah yang tidak terpecahkan dengan Sonnet. Model diganti dengan `/model`.
+- Laravel Boost dipasang sebagai paket pengembangan (Task 0.1), agar Claude membaca dokumentasi Laravel, Livewire, dan Filament sesuai versi yang terpasang.
+
+### Tanda dan pembaruan
 - `[ ]` belum dikerjakan · `[~]` terhenti di tengah, kondisinya dicatat · `[✓] ✅` selesai.
 - Bobot: `[Mudah]` = 1, `[Sedang]` = 2, `[Sulit]` = 3. Progress = bobot task selesai ÷ bobot semua task × 100%. Task yang dibatalkan atau digabung tidak dihitung.
 - Task baru dicentang jika tes yang relevan sudah dijalankan dan lulus. Jika tes tidak dapat dijalankan, hal itu dicatat apa adanya.
@@ -49,7 +99,7 @@ Berlaku untuk setiap gerbang tahap:
 ## Tahap 0 — Persiapan lokal
 
 - [ ] Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1
-  - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dan dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer.
+  - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer, dan Laravel Boost terpasang sebagai paket pengembangan.
 - [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi
   - Selesai bila: login bawaan berjalan dengan tabel `akun`, dan susunan folder sesuai arsi 2.
 - [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4
