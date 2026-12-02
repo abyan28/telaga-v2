@@ -763,10 +763,12 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Absen dari ponsel
 - Pegawai menekan **Masuk** dan **Pulang** dari ponsel, masing-masing sekali per hari kerja. Pulang hanya dapat ditekan setelah Masuk.
 - Jam diambil dari server, bukan dari ponsel.
-- Admin mengisi daftar titik lokasi, misalnya satu titik per gedung. Setiap titik berisi nama, koordinat, dan radius. Radius bawaan 50 meter dan dapat diubah.
+- Admin mengisi daftar titik lokasi, misalnya satu titik per gedung. Setiap titik berisi nama, koordinat, dan radius. Radius bawaan 20 meter dan dapat diubah per titik.
+- Lokasi dibaca saat tombol ditekan, bukan lokasi lama yang tersimpan di ponsel.
+- Jika ponsel melaporkan lokasi yang kurang akurat, absen tidak diproses dan pegawai diminta mencoba lagi, misalnya di luar ruangan. Batas akurasinya ada di bagian 7 `docs/arsitektur.md`.
 - Absen diterima jika pegawai berada dalam radius salah satu titik. Absen di luar area ditolak dan tidak disimpan.
-- Yang disimpan hanya jam, nama titik, dan jarak ke titik itu. Koordinat pegawai tidak disimpan.
-- Pengecekan lokasi hanya menghalangi kecurangan ringan, karena lokasi ponsel dapat dipalsukan. Metode absen ini akan dibahas ulang di tahap 5 (lihat `docs/aturan-diskusi.md`).
+- Yang disimpan hanya jam, nama titik, jarak ke titik itu, dan akurasi lokasi. Koordinat pegawai tidak disimpan.
+- Pengecekan lokasi hanya menghalangi kecurangan ringan. Lokasi ponsel dapat dipalsukan dan akun dapat dipakai orang lain. Metode ini dipilih karena rekap absensi tidak memengaruhi honor (lihat Rekap). Jika kelak perlu pencegahan yang lebih kuat, foto selfie saat absen dapat ditambahkan.
 
 ### Status harian
 
@@ -831,7 +833,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Wali tidak dapat meminta surat lewat aplikasi dan tidak melihat surat di aplikasi. Wali meminta lewat WhatsApp atau datang ke sekolah, lalu Operator membuatkannya.
 
 ### Jenis surat dan template
-- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas (A4 atau F4).
+- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas bawaan (A4 atau F4).
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
 - Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dan NIP-nya diambil dari profil akun itu. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
@@ -840,7 +842,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pembuatan
 1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
-2. Sistem mengisi template dengan data tersebut. Isinya masih dapat diubah selama berstatus Draf.
+2. Sistem mengisi template dengan data tersebut. Isi dan ukuran kertasnya (A4 atau F4) masih dapat diubah selama berstatus Draf.
 3. Operator menerbitkan surat. Nomor surat dibuat saat itu.
 
 | Status | Arti |

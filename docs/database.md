@@ -1298,7 +1298,7 @@ erDiagram
 | `nama` | VARCHAR(100) | ya | Unik. Misalnya "Gedung 1". |
 | `lintang` | DECIMAL(10,7) | ya | Garis lintang |
 | `bujur` | DECIMAL(10,7) | ya | Garis bujur |
-| `radius` | SMALLINT UNSIGNED | ya | Dalam meter. Bawaan 50. |
+| `radius` | SMALLINT UNSIGNED | ya | Dalam meter. Bawaan 20. |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
 
@@ -1324,9 +1324,11 @@ Satu baris untuk satu pegawai pada satu tanggal. Hari kerja tanpa baris berstatu
 | `jam_masuk` | TIME | tidak | Jam server saat absen Masuk |
 | `titik_masuk_id` | BIGINT UNSIGNED | tidak | Rujukan ke `titik_absen` |
 | `jarak_masuk` | SMALLINT UNSIGNED | tidak | Jarak ke titik, dalam meter |
+| `akurasi_masuk` | SMALLINT UNSIGNED | tidak | Akurasi lokasi yang dilaporkan ponsel, dalam meter |
 | `jam_pulang` | TIME | tidak | |
 | `titik_pulang_id` | BIGINT UNSIGNED | tidak | Rujukan ke `titik_absen` |
 | `jarak_pulang` | SMALLINT UNSIGNED | tidak | |
+| `akurasi_pulang` | SMALLINT UNSIGNED | tidak | |
 | `jam_masuk_resmi` | TIME | tidak | Salinan jam masuk resmi hari itu dari pengaturan `jam_kerja`, disimpan saat baris dibuat |
 | `jam_pulang_resmi` | TIME | tidak | Salinan jam pulang resmi hari itu |
 | `jenis_ketidakhadiran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `jenis_ketidakhadiran`. Diisi jika pegawai tidak hadir dengan keterangan. |
@@ -1383,7 +1385,7 @@ erDiagram
 | `kode` | VARCHAR(10) | ya | Unik. Kode jenis di nomor surat, misalnya `SKA`. |
 | `sumber_data` | VARCHAR(10) | ya | `murid`, `pegawai`, atau `tanpa` |
 | `template` | MEDIUMTEXT | ya | HTML dari editor beserta tanda isian otomatis, tanpa kop dan blok tanda tangan (lihat bagian 6 `docs/arsitektur.md`) |
-| `ukuran_kertas` | VARCHAR(5) | ya | `a4` (bawaan) atau `f4` |
+| `ukuran_kertas` | VARCHAR(5) | ya | Ukuran bawaan untuk surat baru: `a4` (bawaan) atau `f4` |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
 
@@ -1398,6 +1400,7 @@ erDiagram
 | `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Wajib untuk jenis bersumber data `murid`. |
 | `pegawai_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` pegawai. Wajib untuk jenis bersumber data `pegawai`. |
 | `isi` | MEDIUMTEXT | ya | Isi surat hasil template. Dapat diubah selama `draf`. |
+| `ukuran_kertas` | VARCHAR(5) | ya | `a4` atau `f4`. Diisi dari jenis surat, dan dapat diubah selama `draf`. |
 | `status` | VARCHAR(10) | ya | `draf` (bawaan), `terbit`, atau `dibatalkan` |
 | `nomor` | VARCHAR(60) | tidak | Unik. Dibuat saat terbit dari pengaturan `format_nomor_surat` dan penghitung `nomor_urut` per tahun ajaran. |
 | `tanggal_surat` | DATE | tidak | Tanggal terbit. Dasar bulan dan tahun pada nomor. |

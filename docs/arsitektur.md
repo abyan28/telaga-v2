@@ -260,7 +260,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 - Isian otomatis disisipkan lewat tombol "Sisipkan isian" dan tampil sebagai label di editor, sehingga tidak dapat salah ketik. Daftar isian ditulis di kode.
 - Template disimpan sebagai HTML. Kop surat dan blok tanda tangan tidak ditulis di template, tetapi dibuat sistem dari pengaturan, agar semua surat seragam.
 - Satu isi surat menghasilkan PDF dan Word. Word memakai format yang lebih sederhana dan dimaksudkan untuk diedit di luar sistem.
-- Ukuran kertas (A4 atau F4) dipilih per jenis surat.
+- Ukuran kertas (A4 atau F4) dipilih Operator per surat. Jenis surat hanya menentukan pilihan bawaannya.
 
 ### PDF rapor
 - Kertas A4 tegak. Margin mengikuti template rapor: atas 2 cm, kanan 2 cm, bawah 2,7 cm, kiri 2,54 cm. Huruf Arimo.
@@ -275,7 +275,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 
 | PDF | Kertas |
 |---|---|
-| Surat | A4 atau F4, menurut jenis surat |
+| Surat | A4 atau F4, dipilih per surat |
 | Kuitansi | A5 mendatar. Sekolah tidak punya bentuk kuitansi sendiri, sehingga dipakai bentuk standar: kop sekolah, nomor kuitansi, tanggal, nama murid, rincian tagihan yang dibayar, jumlah dalam angka dan huruf, cara bayar, dan nama Bendahara. |
 | Laporan dan rekap | A4, mendatar untuk tabel yang lebar |
 
@@ -292,4 +292,14 @@ Berlaku untuk impor data murid lama, tunggakan lama, dan saldo awal tabungan.
 - Ekspor EMIS berupa satu lembar dengan urutan kolom mengikuti layar isian EMIS. Daftar kolomnya dicocokkan dengan layar EMIS (lihat catatan tahap 4 di `docs/aturan-diskusi.md`).
 - Laporan dan rekap menyimpan angka sebagai angka, bukan teks. Rupiah diberi format ribuan dan tanggal memakai format tanggal.
 - Baris judul kolom dibekukan. Di atas tabel tertulis judul laporan, saringan yang dipakai, dan waktu unduh.
+
+## 7. Absensi pegawai
+Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah cek lokasi GPS dari browser ponsel, tanpa foto selfie, perangkat terdaftar, QR, atau cek wifi. Alasannya, rekap tidak memengaruhi honor, dan metode lain menambah kerepotan harian bagi pegawai atau Admin.
+
+- Lokasi dibaca dengan Geolocation API browser, dengan `enableHighAccuracy: true`, `maximumAge: 0`, dan batas waktu 20 detik. Geolocation hanya berjalan di HTTPS.
+- Batas akurasi 50 meter. Jika ponsel melaporkan akurasi lebih buruk dari itu, absen tidak dikirim, dan pegawai melihat pesan "Lokasi belum akurat, coba lagi di luar ruangan".
+- Jarak ke setiap titik dihitung di server dengan rumus haversine. Absen diterima jika jaraknya ke salah satu titik tidak lebih dari radius titik itu.
+- Jam absen diambil dari server.
+- Radius bawaan 20 meter. GPS di dalam gedung sering meleset lebih dari itu, sehingga pegawai yang ada di sekolah dapat ditolak. Jika sering terjadi, Admin memperbesar radius titik yang bermasalah.
+- Aplikasi web tidak dapat mendeteksi lokasi palsu.
 - Cadangan database dibahas di bagian pemasangan dan cadangan.
