@@ -92,14 +92,18 @@ Catatan untuk subtopik di atas:
 - Formulir asli RA ada di `referensi/Formulir PPDB.pdf` dan menjadi acuan utama. Sistem lama hanya pembanding.
 
 ## Bahan Diskusi Tahap 5
-Belum diputuskan, dibahas bersama Opus high.
+Dipecah menjadi subtopik. Subtopik 9 ditulis ke `docs/ui-ux.md`, sisanya ke `docs/arsitektur.md`.
 
-- Apakah kode TELAGA dibuat per modul (folder `Modules/`, paket `nwidart/laravel-modules`, seperti di `D:\TEP\sim transmigrasi`) atau memakai struktur bawaan Laravel (`app/`)?
-- Opus membandingkan kelebihan dan kekurangannya untuk skala TELAGA, memberi rekomendasi, dan mengecek kecocokan paket dengan versi Laravel yang dipilih.
-- Layanan pengirim email (batas kirim harian, risiko masuk spam).
-- Metode absensi pegawai dibahas ulang. Cek lokasi dari ponsel mudah dikelabui dengan lokasi palsu. Karena rekap absensi tidak memengaruhi honor, cek lokasi mungkin sudah cukup.
-- Cara membuat template surat (diketik di editor di sistem atau diunggah sebagai berkas Word), bergantung pada alat pembuat PDF dan Word.
-- Nilai keamanan akun: masa berlaku tautan aktivasi dan atur ulang kata sandi, panjang minimal kata sandi, batas percobaan login, lama sesi (termasuk "ingat saya" untuk wali di ponsel).
+1. [x] Hosting dan stack dasar (bagian 1). Laravel 13, PHP 8.4 (minimal rilis 8.4.28, karena celah keamanan kritis 2026), Livewire 4, dan Tailwind CSS 4, di shared hosting yang dibayar sekolah. Paket hosting belum dipilih, dan syarat minimumnya sudah ditulis.
+2. [ ] Struktur kode: per modul (folder `Modules/`, paket `nwidart/laravel-modules`, seperti di `D:\TEP\sim transmigrasi`) atau struktur bawaan Laravel (`app/`). Opus membandingkan kelebihan dan kekurangannya untuk skala TELAGA, memberi rekomendasi, dan mengecek kecocokan paket dengan Laravel 13. Termasuk konvensi kode dan tes.
+3. [ ] Email, antrean, dan tugas terjadwal: layanan pengirim email (batas kirim harian, risiko masuk spam) dan cara menjalankan antrean di shared hosting.
+4. [ ] Keamanan akun dan data: masa berlaku tautan aktivasi dan atur ulang kata sandi, panjang minimal kata sandi, batas percobaan login, lama sesi (termasuk "ingat saya" untuk wali di ponsel), serta pencabutan hak `UPDATE` dan `DELETE` akun database pada tabel log.
+5. [ ] Penyimpanan berkas: lokasi, batas ukuran lampiran, ukuran dan mutu foto yang dikecilkan, akses berkas privat, dan perkiraan ukuran disk.
+6. [ ] PDF, Word, dan Excel: alat yang dipakai (shared hosting tidak dapat menjalankan Chromium atau LibreOffice), cara membuat template surat (diketik di editor di sistem atau diunggah sebagai berkas Word), tampilan PDF rapor, serta impor dan ekspor Excel.
+7. [ ] Metode absensi pegawai dibahas ulang. Cek lokasi dari ponsel mudah dikelabui dengan lokasi palsu. Karena rekap absensi tidak memengaruhi honor, cek lokasi mungkin sudah cukup.
+8. [ ] Data wilayah: sumber dan versi.
+9. [ ] Tampilan dashboard dan landing page: gaya visual, menu per peran, daftar halaman, komponen, dan tampilan ponsel. Landing page belum ada di PRD, jadi isinya dibahas lalu PRD diperbarui. Opus memakai skill `antislop` dan membuat contoh halaman yang dapat dilihat pemilik projek sebelum disetujui.
+10. [ ] Pemasangan dan cadangan: cara deploy, cadangan database dan berkas, pembaruan, serta perkiraan biaya hosting untuk diajukan ke sekolah. Versi PHP lengkap (misalnya 8.4.28) yang tersedia di penyedia hosting Indonesia dicek langsung ke penyedianya.
 
 ## Bahan Diskusi Tahap 6
 Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026). Usulan awal, difinalkan setelah tahap 3–5:
