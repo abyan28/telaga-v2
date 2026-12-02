@@ -73,10 +73,15 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 Hal yang perlu disetujui Kepala RA ditanyakan di subtopik masing-masing, tidak ditebak di depan. Pertanyaannya ditulis di `docs/pertanyaan-kepala-ra.md` dengan nomor lanjutan. Di `docs/alur-dan-aturan.md` cukup ditulis rujukan ke nomor pertanyaan tersebut.
 
 ## Bahan Diskusi Tahap 4
+Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/database.md`.
+
+1. [x] Konvensi umum. Nama tabel dan kolom berbahasa Indonesia dalam bentuk tunggal, tabel bawaan Laravel tetap kecuali `users` menjadi `akun`, ID berupa angka berurutan, uang berupa bilangan bulat rupiah, dan tanpa soft delete. Database MySQL atau MariaDB.
+2. [x] Akun, peran, izin, log aktivitas, dan pengaturan (bagian 1–3). Peran, izin, dan log dibuat sendiri tanpa paket Spatie. Izin per peran disimpan sebagai kode izin tanpa tabel izin. Pengaturan disimpan sebagai kunci dan nilai.
+
+Catatan untuk subtopik di atas:
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.
 - Jika logika formulir lama kurang tepat, Opus mengusulkan perbaikan dan mendiskusikannya dengan pemilik projek.
-- Pemilik projek akan menaruh foto formulir asli RA di `referensi/`. Foto itu menjadi acuan utama, sistem lama hanya pembanding.
-- Tabel standar antropometri untuk keterangan pengukuran tumbuh kembang (lihat `docs/alur-dan-aturan.md` bagian 9), termasuk acuan untuk anak berumur di atas 60 bulan. Sumbernya dicek ke peraturan Kemenkes yang berlaku.
+- Formulir asli RA ada di `referensi/Formulir PPDB.pdf` dan menjadi acuan utama. Sistem lama hanya pembanding.
 
 ## Bahan Diskusi Tahap 5
 Belum diputuskan, dibahas bersama Opus high.
