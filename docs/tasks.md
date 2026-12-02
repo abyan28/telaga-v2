@@ -11,7 +11,7 @@
 ## Cara kerja per task
 
 ### Urutan
-1. Baca Titik lanjut di file ini, lalu hanya bagian dokumen yang dirujuk task itu.
+1. Baca Titik lanjut di file ini, lalu cocokkan model dengan label task (lihat Claude Code di bawah). Jika cocok, baca hanya bagian dokumen yang dirujuk task itu.
 2. Tulis spec task di `docs/spec/<nomor>-<nama>.md`, misalnya `docs/spec/3.3-pembayaran.md`, berisi Cakupan, Rancangan, dan Tes. Task Mudah dan task Gerbang tidak memakai spec. Hasilnya dicatat di file ini.
 3. Spec task Sulit, atau spec yang punya pertanyaan, ditunjukkan ke pemilik projek dan disetujui sebelum coding. Spec task lain langsung dikerjakan.
 4. Jika ada aturan yang kurang jelas atau bertentangan, berhenti dan tanyakan ke pemilik projek, jangan menebak. Jawabannya dicatat di tabel Keputusan spec. Jika jawabannya berupa aturan bisnis, aturan itu juga ditulis ke `docs/alur-dan-aturan.md`. Jika perlu jawaban Kepala RA, pertanyaannya ditambahkan ke `docs/pertanyaan-kepala-ra.md`, lalu bagian lain dikerjakan selama menunggu.
@@ -55,7 +55,16 @@ Daftar tes: aturan bisnis, izin (boleh dan ditolak), batas data.
 
 ### Claude Code
 - Satu sesi untuk satu task. Setelah task selesai, jalankan `/clear`, lalu ketik "lanjut task".
-- Paket langganan Claude Pro, sehingga kuota terbatas. Sonnet menjadi model utama. Opus dipakai untuk menulis spec task Sulit dan untuk masalah yang tidak terpecahkan dengan Sonnet. Model diganti dengan `/model`.
+- Paket langganan Claude Pro, sehingga kuota terbatas. Setiap task diberi label model dan effort:
+
+  | Label | Dipakai untuk |
+  |---|---|
+  | Opus high | Task Sulit yang menyangkut uang, izin, atau keutuhan data: 1.1, 1.3, 2.6, 3.3, 3.5, 3.7, 4.3, 4.5, 7.4, 7.6 |
+  | Sonnet high | Task Sedang dan task Sulit lainnya, yang berisi aturan bisnis dan tes |
+  | Sonnet medium | Task Mudah dan sebagian besar gerbang tahap |
+
+- Model dan effort diganti dengan `/model`. Jika Sonnet tidak dapat memecahkan masalah setelah dua kali mencoba, Claude menyarankan pindah ke Opus high untuk masalah itu saja.
+- **Pemeriksaan di awal task:** sebelum mengerjakan task, Claude mencocokkan model yang sedang dipakai dengan label task. Jika modelnya tidak sesuai, Claude berhenti tanpa mengubah apa pun dan meminta pemilik projek mengganti model dan effort lebih dulu. Claude tidak selalu dapat melihat effort yang sedang dipakai, sehingga Claude menyebutkan effort yang dibutuhkan agar pemilik projek memastikannya.
 - Laravel Boost dipasang sebagai paket pengembangan (Task 0.1), agar Claude membaca dokumentasi Laravel, Livewire, dan Filament sesuai versi yang terpasang.
 
 ### Tanda dan pembaruan
@@ -98,199 +107,199 @@ Berlaku untuk setiap gerbang tahap:
 
 ## Tahap 0 — Persiapan lokal
 
-- [ ] Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1
+- [ ] Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1 · Model: Sonnet high
   - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer, dan Laravel Boost terpasang sebagai paket pengembangan.
-- [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi
+- [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi · Model: Sonnet high
   - Selesai bila: login bawaan berjalan dengan tabel `akun`, dan susunan folder sesuai arsi 2.
-- [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4
+- [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4 · Model: Sonnet high
   - Selesai bila: setiap push ke `main` menjalankan semuanya, dan hasilnya hijau.
-- [ ] Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5
+- [ ] Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5 · Model: Sonnet high
   - Selesai bila: ketiga kerangka terbuka di ponsel dan laptop dalam mode terang dan gelap.
-- [ ] Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10
+- [ ] Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10 · Model: Sonnet high
   - Selesai bila: semua komponen di ui 10 tersedia, termasuk keadaan memuat, kosong, dan galat.
-- [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]`
+- [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]` · Model: Sonnet medium
   - Selesai bila: proyek dapat dijalankan dari awal hanya dengan mengikuti petunjuk.
-- [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]`
+- [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]` · Model: Sonnet medium
   - Selesai bila: aplikasi kosong berjalan, CI hijau, dan pemilik projek melihat kerangka tampilan.
 
 ## Tahap 1 — Dasar sistem
 
-- [ ] Task 1.1 - Akun, peran, izin, batas data, dan Policy `[Sulit]` · Rujukan: alur 1, db
+- [ ] Task 1.1 - Akun, peran, izin, batas data, dan Policy `[Sulit]` · Rujukan: alur 1, db · Model: Opus high
   - Selesai bila: izin bawaan per peran terpasang, peran terkunci tidak dapat diubah, dan setiap izin dites untuk peran yang boleh dan yang ditolak.
-- [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2
+- [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2 · Model: Sonnet high
   - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
-- [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4
+- [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
   - Selesai bila: semua alur di alur 3 berjalan, dan masa berlaku tautan serta batas percobaan sesuai arsi 4.
-- [ ] Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan
+- [ ] Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan · Model: Sonnet high
   - Selesai bila: identitas sekolah tampil dari pengaturan, dan nomor urut tidak ganda saat diminta bersamaan.
-- [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3
+- [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high
   - Selesai bila: email terkirim lewat antrean, batas harian berlaku, dan Admin dapat mengirim ulang email gagal.
-- [ ] Task 1.6 - Notifikasi di sistem `[Sedang]` · Rujukan: alur 12
+- [ ] Task 1.6 - Notifikasi di sistem `[Sedang]` · Rujukan: alur 12 · Model: Sonnet high
   - Selesai bila: lonceng, daftar notifikasi, tanda dibaca, dan penghapusan setelah 12 bulan berjalan.
-- [ ] Task 1.7 - Tahun ajaran, tingkat, kelas, penugasan guru `[Sedang]` · Rujukan: alur 4
+- [ ] Task 1.7 - Tahun ajaran, tingkat, kelas, penugasan guru `[Sedang]` · Rujukan: alur 4 · Model: Sonnet high
   - Selesai bila: status tahun ajaran dan penugasan guru mengikuti alur 4.
-- [ ] Task 1.8 - Akun staf, halaman peran dan izin, menu per peran, kerangka beranda `[Sedang]` · Rujukan: alur 1, ui 6–7
+- [ ] Task 1.8 - Akun staf, halaman peran dan izin, menu per peran, kerangka beranda `[Sedang]` · Rujukan: alur 1, ui 6–7 · Model: Sonnet high
   - Selesai bila: menu yang tampil sesuai izin, dan halaman tanpa izin ditolak walaupun URL diketik langsung.
-- [ ] Task 1.9 - Gerbang tahap 1 `[Mudah]`
+- [ ] Task 1.9 - Gerbang tahap 1 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: Admin membuat akun staf, staf mengaktifkannya lewat email lalu login dengan username, lupa kata sandi berjalan, peran tanpa izin ditolak, serta tahun ajaran, kelas, dan penugasan guru dibuat dan tercatat di log.
 
 ## Tahap 2 — Data murid dan wali
 
-- [ ] Task 2.1 - Data wilayah dan pilihan alamat bertingkat `[Sedang]` · Rujukan: arsi 8
+- [ ] Task 2.1 - Data wilayah dan pilihan alamat bertingkat `[Sedang]` · Rujukan: arsi 8 · Model: Sonnet high
   - Selesai bila: data Kepmendagri 2025 termuat, kotak cari desa berjalan, dan kode pos terisi otomatis.
-- [ ] Task 2.2 - Data murid: biodata, kolom EMIS, status, penempatan kelas `[Sulit]` · Rujukan: alur 4, db
+- [ ] Task 2.2 - Data murid: biodata, kolom EMIS, status, penempatan kelas `[Sulit]` · Rujukan: alur 4, db · Model: Sonnet high
   - Selesai bila: perubahan status dan penempatan mengikuti alur 4, dan NIK ganda ditolak.
-- [ ] Task 2.3 - Penyimpanan berkas privat dan pengecilan gambar `[Sedang]` · Rujukan: arsi 5
+- [ ] Task 2.3 - Penyimpanan berkas privat dan pengecilan gambar `[Sedang]` · Rujukan: arsi 5 · Model: Sonnet high
   - Selesai bila: berkas privat hanya terbuka untuk yang berhak, gambar dikecilkan, dan data GPS di foto dihapus.
-- [ ] Task 2.4 - Wali–anak, akun wali, aktivasi massal, penonaktifan otomatis `[Sedang]` · Rujukan: alur 3
+- [ ] Task 2.4 - Wali–anak, akun wali, aktivasi massal, penonaktifan otomatis `[Sedang]` · Rujukan: alur 3 · Model: Sonnet high
   - Selesai bila: wali hanya melihat anaknya sendiri, dan aktivasi massal memakai antrean massal.
-- [ ] Task 2.5 - Impor Excel data murid `[Sulit]` · Rujukan: arsi 6, arsi 8
+- [ ] Task 2.5 - Impor Excel data murid `[Sulit]` · Rujukan: arsi 6, arsi 8 · Model: Sonnet high
   - Selesai bila: template dapat diunduh, kesalahan tampil per baris, dan penyimpanan berhasil semua atau tidak sama sekali.
-- [ ] Task 2.6 - Kenaikan kelas dan aktivasi tahun ajaran `[Sulit]` · Rujukan: alur 4
+- [ ] Task 2.6 - Kenaikan kelas dan aktivasi tahun ajaran `[Sulit]` · Rujukan: alur 4 · Model: Opus high
   - Selesai bila: peringatan sebelum aktivasi tampil, dan murid berpindah sesuai alur 4.
-- [ ] Task 2.7 - Kerangka portal wali: pilih anak, profil, ganti kata sandi `[Sedang]` · Rujukan: ui 6, 8
+- [ ] Task 2.7 - Kerangka portal wali: pilih anak, profil, ganti kata sandi `[Sedang]` · Rujukan: ui 6, 8 · Model: Sonnet high
   - Selesai bila: wali dengan beberapa anak dapat berpindah anak, dan menu Akun berjalan.
-- [ ] Task 2.8 - Gerbang tahap 2 `[Mudah]`
+- [ ] Task 2.8 - Gerbang tahap 2 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: Excel berformat sekolah diimpor dan baris yang salah tampil di pratinjau, aktivasi akun wali dikirim massal, wali hanya melihat anaknya, dan guru hanya melihat kelasnya.
 
 ## Tahap 3 — Keuangan
 
-- [ ] Task 3.1 - Jenis tagihan, tagihan satuan, penagihan massal, keringanan `[Sedang]` · Rujukan: alur 6
+- [ ] Task 3.1 - Jenis tagihan, tagihan satuan, penagihan massal, keringanan `[Sedang]` · Rujukan: alur 6 · Model: Sonnet high
   - Selesai bila: aturan cicilan per jenis berlaku, dan keringanan tercatat di log.
-- [ ] Task 3.2 - SPP otomatis bulanan `[Sedang]` · Rujukan: alur 6, arsi 3
+- [ ] Task 3.2 - SPP otomatis bulanan `[Sedang]` · Rujukan: alur 6, arsi 3 · Model: Sonnet high
   - Selesai bila: SPP terbit pada tanggal di pengaturan, tetap dibuat jika server sempat mati, dan tidak ganda saat dijalankan ulang.
-- [ ] Task 3.3 - Pembayaran dengan empat cara, pembagian ke tagihan, verifikasi, pembatalan, pengembalian `[Sulit]` · Rujukan: alur 6
+- [ ] Task 3.3 - Pembayaran dengan empat cara, pembagian ke tagihan, verifikasi, pembatalan, pengembalian `[Sulit]` · Rujukan: alur 6 · Model: Opus high
   - Selesai bila: status tagihan dihitung ulang setiap ada transaksi, dan semua aturan pembayaran di alur 6 dites.
-- [ ] Task 3.4 - Kuitansi PDF `[Sedang]` · Rujukan: alur 6, arsi 6
+- [ ] Task 3.4 - Kuitansi PDF `[Sedang]` · Rujukan: alur 6, arsi 6 · Model: Sonnet high
   - Selesai bila: kuitansi A5 mendatar dapat diunduh Bendahara dan wali, dengan nomor yang tidak ganda.
-- [ ] Task 3.5 - Akun kas, kategori, pencatatan, pindah dana, uang masuk dari pembayaran `[Sulit]` · Rujukan: alur 7
+- [ ] Task 3.5 - Akun kas, kategori, pencatatan, pindah dana, uang masuk dari pembayaran `[Sulit]` · Rujukan: alur 7 · Model: Opus high
   - Selesai bila: saldo akun selalu sama dengan saldo awal ditambah semua baris buku besar, dan pembatalan memakai baris pembalik.
-- [ ] Task 3.6 - Tutup buku bulanan `[Sedang]` · Rujukan: alur 7
+- [ ] Task 3.6 - Tutup buku bulanan `[Sedang]` · Rujukan: alur 7 · Model: Sonnet high
   - Selesai bila: bulan yang ditutup tidak dapat diubah, dan pemeriksaan sebelum tutup buku berjalan.
-- [ ] Task 3.7 - Tabungan: setoran kelas, posting, setoran langsung, bayar tagihan, penarikan, pembagian akhir tahun `[Sulit]` · Rujukan: alur 7
+- [ ] Task 3.7 - Tabungan: setoran kelas, posting, setoran langsung, bayar tagihan, penarikan, pembagian akhir tahun `[Sulit]` · Rujukan: alur 7 · Model: Opus high
   - Selesai bila: saldo tabungan tidak pernah kurang dari nol, termasuk saat dua penggunaan dicatat bersamaan.
-- [ ] Task 3.8 - Impor saldo awal: tunggakan, saldo tabungan, saldo awal akun kas `[Sedang]` · Rujukan: alur 6–7, arsi 6
+- [ ] Task 3.8 - Impor saldo awal: tunggakan, saldo tabungan, saldo awal akun kas `[Sedang]` · Rujukan: alur 6–7, arsi 6 · Model: Sonnet high
   - Selesai bila: tagihan saldo awal dan saldo tabungan terimpor, tanpa baris kas tambahan.
-- [ ] Task 3.9 - Portal wali: tagihan, unggah bukti, riwayat, kuitansi, tabungan `[Sedang]` · Rujukan: alur 6–7, ui 8
+- [ ] Task 3.9 - Portal wali: tagihan, unggah bukti, riwayat, kuitansi, tabungan `[Sedang]` · Rujukan: alur 6–7, ui 8 · Model: Sonnet high
   - Selesai bila: wali dapat mengunggah bukti dari ponsel, lalu menerima email dan notifikasi saat pembayaran Sah atau Ditolak.
-- [ ] Task 3.10 - Beranda Bendahara `[Mudah]` · Rujukan: ui 7
+- [ ] Task 3.10 - Beranda Bendahara `[Mudah]` · Rujukan: ui 7 · Model: Sonnet medium
   - Selesai bila: pekerjaan yang menunggu Bendahara tampil di beranda.
-- [ ] Task 3.11 - Gerbang tahap 3 `[Sedang]`
+- [ ] Task 3.11 - Gerbang tahap 3 `[Sedang]` · Model: Sonnet high
   - Skenario uji: saldo awal diimpor, SPP terbit, wali mengunggah bukti, Bendahara mengesahkannya, kas bertambah dan kuitansi dapat diunduh, setoran kelas diposting, tagihan dibayar dari tabungan, bulan ditutup, dan saldo setiap akun cocok dengan hitungan manual. Kepala RA ikut menjalankan skenario ini.
 
 ## Tahap 4 — PPDB
 
-- [ ] Task 4.1 - Periode PPDB, dokumen wajib, kuota `[Sedang]` · Rujukan: alur 5
+- [ ] Task 4.1 - Periode PPDB, dokumen wajib, kuota `[Sedang]` · Rujukan: alur 5 · Model: Sonnet high
   - Selesai bila: status periode dan kursi terisi dihitung sesuai alur 5.
-- [ ] Task 4.2 - Akun calon wali dan formulir PPDB publik dengan Turnstile `[Sulit]` · Rujukan: alur 3, 5, arsi 4
+- [ ] Task 4.2 - Akun calon wali dan formulir PPDB publik dengan Turnstile `[Sulit]` · Rujukan: alur 3, 5, arsi 4 · Model: Sonnet high
   - Selesai bila: formulir dapat disimpan sebagai draf, syarat usia diperiksa, dan dokumen terunggah sebagai berkas privat.
-- [ ] Task 4.3 - Pemeriksaan berkas, status, riwayat, daftar tunggu, penerimaan otomatis `[Sulit]` · Rujukan: alur 5
+- [ ] Task 4.3 - Pemeriksaan berkas, status, riwayat, daftar tunggu, penerimaan otomatis `[Sulit]` · Rujukan: alur 5 · Model: Opus high
   - Selesai bila: anak yang diterima tersalin ke data murid berstatus Calon tanpa data ganda, dan tagihan uang pangkal dibuat.
-- [ ] Task 4.4 - Pendaftaran pindahan dan peralihan, pembayaran sebelum tanggal mulai `[Sedang]` · Rujukan: alur 5–6
+- [ ] Task 4.4 - Pendaftaran pindahan dan peralihan, pembayaran sebelum tanggal mulai `[Sedang]` · Rujukan: alur 5–6 · Model: Sonnet high
   - Selesai bila: pendaftaran peralihan memegang kursi sejak dibuat, dan pembayaran sebelum tanggal mulai tidak membuat baris kas.
-- [ ] Task 4.5 - Uang pangkal, pengunduran diri, NIS massal, Calon menjadi Aktif `[Sulit]` · Rujukan: alur 5
+- [ ] Task 4.5 - Uang pangkal, pengunduran diri, NIS massal, Calon menjadi Aktif `[Sulit]` · Rujukan: alur 5 · Model: Opus high
   - Selesai bila: potongan pengunduran diri dan format NIS sesuai alur 5.
-- [ ] Task 4.6 - Menu Pendaftaran untuk calon wali di portal `[Sedang]` · Rujukan: ui 6, 8
+- [ ] Task 4.6 - Menu Pendaftaran untuk calon wali di portal `[Sedang]` · Rujukan: ui 6, 8 · Model: Sonnet high
   - Selesai bila: calon wali melihat status, catatan perbaikan, berkas, dan tagihan biaya pendaftaran.
-- [ ] Task 4.7 - Gerbang tahap 4 `[Mudah]`
+- [ ] Task 4.7 - Gerbang tahap 4 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: pendaftaran online berjalan sampai Diterima, pendaftaran peralihan dibuat beserta pembayaran sebelum tanggal mulai, kuota penuh membuat pendaftar baru masuk daftar tunggu, dan pengunduran diri menghitung potongan dengan benar.
 
 ## Tahap 5 — Laporan dan EMIS
 
-- [ ] Task 5.1 - Rekap tunggakan `[Sedang]` · Rujukan: alur 6–7
+- [ ] Task 5.1 - Rekap tunggakan `[Sedang]` · Rujukan: alur 6–7 · Model: Sonnet high
   - Selesai bila: angka rekap sama dengan jumlah sisa tagihan per murid dan per kelas.
-- [ ] Task 5.2 - Laporan keuangan `[Sedang]` · Rujukan: alur 7
+- [ ] Task 5.2 - Laporan keuangan `[Sedang]` · Rujukan: alur 7 · Model: Sonnet high
   - Selesai bila: laporan bulanan per akun dan semua akun sesuai isi yang tertulis di alur 7.
-- [ ] Task 5.3 - Ekspor Excel laporan `[Mudah]` · Rujukan: arsi 6
+- [ ] Task 5.3 - Ekspor Excel laporan `[Mudah]` · Rujukan: arsi 6 · Model: Sonnet medium
   - Selesai bila: angka tersimpan sebagai angka, dan judul serta saringan tertulis di atas tabel.
-- [ ] Task 5.4 - Ekspor EMIS `[Sedang]` · Rujukan: arsi 6, arsi 8
+- [ ] Task 5.4 - Ekspor EMIS `[Sedang]` · Rujukan: arsi 6, arsi 8 · Model: Sonnet high
   - Selesai bila: urutan kolom sama dengan layar isian EMIS yang sudah dicocokkan.
-- [ ] Task 5.5 - Gerbang tahap 5 `[Mudah]`
+- [ ] Task 5.5 - Gerbang tahap 5 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: laporan bulan contoh cocok dengan hitungan manual dari data contoh, dan ekspor EMIS dibandingkan dengan layar EMIS.
 
 ## Tahap 6 — Absensi murid dan pengumuman
 
-- [ ] Task 6.1 - Hari sekolah dan hari libur `[Mudah]` · Rujukan: alur 8
+- [ ] Task 6.1 - Hari sekolah dan hari libur `[Mudah]` · Rujukan: alur 8 · Model: Sonnet medium
   - Selesai bila: hari libur tidak dihitung sebagai hari sekolah.
-- [ ] Task 6.2 - Absensi kelas harian dan rekap `[Sedang]` · Rujukan: alur 8
+- [ ] Task 6.2 - Absensi kelas harian dan rekap `[Sedang]` · Rujukan: alur 8 · Model: Sonnet high
   - Selesai bila: absensi diisi dari ponsel, dan hari yang belum diisi berstatus Belum diisi.
-- [ ] Task 6.3 - Pengajuan izin dan sakit dari wali `[Sedang]` · Rujukan: alur 8
+- [ ] Task 6.3 - Pengajuan izin dan sakit dari wali `[Sedang]` · Rujukan: alur 8 · Model: Sonnet high
   - Selesai bila: pengajuan yang diterima wali kelas mengisi absensi sesuai alur 8.
-- [ ] Task 6.4 - Absensi di portal wali `[Mudah]` · Rujukan: alur 8, ui 8
+- [ ] Task 6.4 - Absensi di portal wali `[Mudah]` · Rujukan: alur 8, ui 8 · Model: Sonnet medium
   - Selesai bila: wali melihat rekap per bulan dan dapat mengajukan izin atau sakit.
-- [ ] Task 6.5 - Pengumuman `[Sedang]` · Rujukan: alur 8
+- [ ] Task 6.5 - Pengumuman `[Sedang]` · Rujukan: alur 8 · Model: Sonnet high
   - Selesai bila: penerima, lampiran, tanda dibaca, dan email sesuai alur 8.
-- [ ] Task 6.6 - Beranda Operator dan Guru `[Mudah]` · Rujukan: ui 7
+- [ ] Task 6.6 - Beranda Operator dan Guru `[Mudah]` · Rujukan: ui 7 · Model: Sonnet medium
   - Selesai bila: pekerjaan yang menunggu kedua peran tampil di beranda.
-- [ ] Task 6.7 - Gerbang tahap 6 `[Mudah]`
+- [ ] Task 6.7 - Gerbang tahap 6 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: guru mengisi absensi dari ponsel, wali mengajukan sakit lalu wali kelas memprosesnya, dan pengumuman kelas hanya sampai ke wali kelas itu.
 
 ## Tahap 7 — Rapor
 
-- [ ] Task 7.1 - Contoh PDF rapor dari data contoh, dicocokkan dengan template sebelum coding fitur `[Sedang]` · Rujukan: arsi 6
+- [ ] Task 7.1 - Contoh PDF rapor dari data contoh, dicocokkan dengan template sebelum coding fitur `[Sedang]` · Rujukan: arsi 6 · Model: Sonnet high
   - Selesai bila: pemilik projek dan Kepala RA menyetujui tata letak contoh PDF.
-- [ ] Task 7.2 - Template, butir capaian, daftar isian `[Sulit]` · Rujukan: alur 9
+- [ ] Task 7.2 - Template, butir capaian, daftar isian `[Sulit]` · Rujukan: alur 9 · Model: Sonnet high
   - Selesai bila: isi rapor mengikuti template 2026/2027 beserta lampiran 8 Dimensi.
-- [ ] Task 7.3 - Pengisian rapor dan foto lampiran `[Sulit]` · Rujukan: alur 9, arsi 5
+- [ ] Task 7.3 - Pengisian rapor dan foto lampiran `[Sulit]` · Rujukan: alur 9, arsi 5 · Model: Sonnet high
   - Selesai bila: wali kelas dan guru pendamping dapat mengisi rapor dari laptop dan ponsel.
-- [ ] Task 7.4 - Pengajuan, persetujuan per kelas, terbit, revisi `[Sulit]` · Rujukan: alur 9
+- [ ] Task 7.4 - Pengajuan, persetujuan per kelas, terbit, revisi `[Sulit]` · Rujukan: alur 9 · Model: Opus high
   - Selesai bila: rapor terbit menjadi salinan tetap, dan revisi menjadi versi baru.
-- [ ] Task 7.5 - PDF rapor per murid, dan per kelas lewat antrean `[Sedang]` · Rujukan: arsi 6
+- [ ] Task 7.5 - PDF rapor per murid, dan per kelas lewat antrean `[Sedang]` · Rujukan: arsi 6 · Model: Sonnet high
   - Selesai bila: PDF satu kelas siap diunduh lalu terhapus setelah 24 jam.
-- [ ] Task 7.6 - Pengukuran tumbuh kembang dan standar antropometri `[Sulit]` · Rujukan: alur 9, db
+- [ ] Task 7.6 - Pengukuran tumbuh kembang dan standar antropometri `[Sulit]` · Rujukan: alur 9, db · Model: Opus high
   - Selesai bila: keterangan dihitung dari Permenkes 2/2020 dan WHO 2007, dan dites dengan contoh dari tabel standar.
-- [ ] Task 7.7 - Rapor di portal wali dan email pada tanggal pembagian `[Sedang]` · Rujukan: alur 9, arsi 3
+- [ ] Task 7.7 - Rapor di portal wali dan email pada tanggal pembagian `[Sedang]` · Rujukan: alur 9, arsi 3 · Model: Sonnet high
   - Selesai bila: wali baru melihat rapor mulai tanggal pembagian.
-- [ ] Task 7.8 - Gerbang tahap 7 `[Mudah]`
+- [ ] Task 7.8 - Gerbang tahap 7 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: satu kelas berjalan dari isi, ajukan, kembalikan, setujui, sampai terbit, dan wali melihat rapor mulai tanggal pembagian.
 
 ## Tahap 8 — Absensi pegawai dan surat
 
-- [ ] Task 8.1 - Titik lokasi, jam kerja, absen dari ponsel dengan GPS `[Sedang]` · Rujukan: alur 10, arsi 7
+- [ ] Task 8.1 - Titik lokasi, jam kerja, absen dari ponsel dengan GPS `[Sedang]` · Rujukan: alur 10, arsi 7 · Model: Sonnet high
   - Selesai bila: jarak dihitung di server, dan lokasi yang kurang akurat ditolak dengan pesan yang tertulis di arsi 7.
-- [ ] Task 8.2 - Status harian, koreksi, rekap `[Sedang]` · Rujukan: alur 10
+- [ ] Task 8.2 - Status harian, koreksi, rekap `[Sedang]` · Rujukan: alur 10 · Model: Sonnet high
   - Selesai bila: status harian dan rekap sesuai alur 10.
-- [ ] Task 8.3 - Pengajuan ketidakhadiran pegawai `[Sedang]` · Rujukan: alur 10
+- [ ] Task 8.3 - Pengajuan ketidakhadiran pegawai `[Sedang]` · Rujukan: alur 10 · Model: Sonnet high
   - Selesai bila: pengajuan diproses Kepala RA dan mengubah status harian pegawai.
-- [ ] Task 8.4 - Template surat dengan editor TipTap dan isian otomatis `[Sulit]` · Rujukan: alur 11, arsi 6
+- [ ] Task 8.4 - Template surat dengan editor TipTap dan isian otomatis `[Sulit]` · Rujukan: alur 11, arsi 6 · Model: Sonnet high
   - Selesai bila: isian disisipkan lewat tombol, dan kop serta tanda tangan dibuat dari pengaturan.
-- [ ] Task 8.5 - Surat keluar: nomor otomatis, terbit, batal, PDF dan Word `[Sulit]` · Rujukan: alur 11, arsi 6
+- [ ] Task 8.5 - Surat keluar: nomor otomatis, terbit, batal, PDF dan Word `[Sulit]` · Rujukan: alur 11, arsi 6 · Model: Sonnet high
   - Selesai bila: nomor surat tidak ganda, dan PDF A4 atau F4 serta Word dapat diunduh.
-- [ ] Task 8.6 - Beranda Kepala RA `[Mudah]` · Rujukan: ui 7
+- [ ] Task 8.6 - Beranda Kepala RA `[Mudah]` · Rujukan: ui 7 · Model: Sonnet medium
   - Selesai bila: pekerjaan yang menunggu Kepala RA dan total tunggakan tampil di beranda.
-- [ ] Task 8.7 - Gerbang tahap 8 `[Mudah]`
+- [ ] Task 8.7 - Gerbang tahap 8 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: absen dicoba di lokal dengan lokasi tiruan, pengajuan ketidakhadiran diproses, dan surat terbit lalu diunduh sebagai PDF dan Word. Uji GPS sungguhan di sekolah ada di Task 10.5.
 
 ## Tahap 9 — Situs web
 
-- [ ] Task 9.1 - Isi landing page yang diatur Operator `[Sedang]` · Rujukan: alur 13
+- [ ] Task 9.1 - Isi landing page yang diatur Operator `[Sedang]` · Rujukan: alur 13 · Model: Sonnet high
   - Selesai bila: setiap bagian dapat diisi, dan bagian yang kosong tidak tampil.
-- [ ] Task 9.2 - Landing page dengan momen khas `[Sulit]` · Rujukan: ui 9
+- [ ] Task 9.2 - Landing page dengan momen khas `[Sulit]` · Rujukan: ui 9 · Model: Sonnet high
   - Selesai bila: semua bagian di ui 9 tampil rapi di ponsel dan laptop, dan animasi mengikuti ui 5.
-- [ ] Task 9.3 - Berita, galeri, karya anak `[Sedang]` · Rujukan: alur 13
+- [ ] Task 9.3 - Berita, galeri, karya anak `[Sedang]` · Rujukan: alur 13 · Model: Sonnet high
   - Selesai bila: berita terbit tampil berurutan, dan galeri bergeser terus.
-- [ ] Task 9.4 - Gerbang tahap 9 `[Mudah]`
+- [ ] Task 9.4 - Gerbang tahap 9 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: Operator mengisi semua bagian landing page, halaman cepat terbuka di ponsel, dan bagian yang kosong tidak tampil.
 
 ## Tahap 10 — Pemasangan dan mulai dipakai
 
-- [ ] Task 10.1 - Workflow deploy GitHub Actions ke situs uji dan produksi `[Sedang]` · Rujukan: arsi 9
+- [ ] Task 10.1 - Workflow deploy GitHub Actions ke situs uji dan produksi `[Sedang]` · Rujukan: arsi 9 · Model: Sonnet high
   - Selesai bila: push ke `main` terpasang otomatis ke situs uji, dan tombol deploy produksi berjalan.
-- [ ] Task 10.2 - Skrip cadangan dan pemantauannya `[Sedang]` · Rujukan: arsi 9
+- [ ] Task 10.2 - Skrip cadangan dan pemantauannya `[Sedang]` · Rujukan: arsi 9 · Model: Sonnet high
   - Selesai bila: cadangan database dan berkas terkirim terenkripsi ke Google Drive, dan Admin diberi tahu jika cadangan terlambat.
-- [ ] Task 10.3 - Pemasangan pertama di hosting `[Sedang]` · Rujukan: arsi 9
+- [ ] Task 10.3 - Pemasangan pertama di hosting `[Sedang]` · Rujukan: arsi 9 · Model: Sonnet high
   - Selesai bila: semua langkah pemasangan pertama di arsi 9 selesai, dan situs terbuka lewat HTTPS.
-- [ ] Task 10.4 - Uji pemulihan cadangan `[Mudah]` · Rujukan: arsi 9
+- [ ] Task 10.4 - Uji pemulihan cadangan `[Mudah]` · Rujukan: arsi 9 · Model: Sonnet medium
   - Selesai bila: cadangan dipulihkan ke situs uji, dan hasilnya dicatat.
-- [ ] Task 10.5 - Uji absen pegawai di setiap gedung sekolah `[Mudah]` · Rujukan: arsi 7
+- [ ] Task 10.5 - Uji absen pegawai di setiap gedung sekolah `[Mudah]` · Rujukan: arsi 7 · Model: Sonnet medium
   - Selesai bila: absen berhasil di setiap titik dengan ponsel pegawai, dan radius disesuaikan jika perlu.
-- [ ] Task 10.6 - Uji coba oleh Kepala RA dan 1–2 orang di situs uji `[Sedang]`
+- [ ] Task 10.6 - Uji coba oleh Kepala RA dan 1–2 orang di situs uji `[Sedang]` · Model: Sonnet high
   - Selesai bila: skenario uji tahap 3 dan 4 dijalankan di hosting, dan masalah yang ditemukan sudah diperbaiki.
-- [ ] Task 10.7 - Impor data asli: akun staf, murid dan wali, saldo awal per 1 Januari 2027, lalu aktivasi akun wali `[Sedang]` · Rujukan: alur 3, 6–7
+- [ ] Task 10.7 - Impor data asli: akun staf, murid dan wali, saldo awal per 1 Januari 2027, lalu aktivasi akun wali `[Sedang]` · Rujukan: alur 3, 6–7 · Model: Sonnet high
   - Selesai bila: data asli terimpor tanpa kesalahan, dan email aktivasi terkirim bertahap sesuai kuota harian.
-- [ ] Task 10.8 - Pengetikan susulan transaksi sejak 1 Januari 2027 dan pendaftaran peralihan PPDB `[Sedang]` · Rujukan: alur 5, 7
+- [ ] Task 10.8 - Pengetikan susulan transaksi sejak 1 Januari 2027 dan pendaftaran peralihan PPDB `[Sedang]` · Rujukan: alur 5, 7 · Model: Sonnet high
   - Selesai bila: saldo setiap akun kas di sistem sama dengan kas tunai dan saldo rekening hari itu.
-- [ ] Task 10.9 - Gerbang tahap 10 `[Mudah]`
+- [ ] Task 10.9 - Gerbang tahap 10 `[Mudah]` · Model: Sonnet medium
   - Selesai bila: sekolah berhenti memakai buku, dan sistem dipakai sehari-hari.
 
 ---
