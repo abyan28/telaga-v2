@@ -642,7 +642,7 @@ Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat me
 - Pengumuman terbit saat tombol Terbitkan ditekan. Tidak ada penjadwalan.
 - Daftar penerima ditentukan dan disimpan saat pengumuman terbit. Wali yang bergabung sesudahnya tidak menerima pengumuman itu.
 - Pembuat dapat memilih untuk mengirim pengumuman juga lewat email. Email dikirim lewat antrean, dan kegagalan kirim email tidak membatalkan pengumuman.
-- Lampiran boleh berupa gambar atau PDF, dengan jumlah terbatas. Batas ukuran dibahas di tahap 5.
+- Lampiran boleh berupa gambar atau PDF, dengan jumlah dan ukuran terbatas (lihat bagian 5 `docs/arsitektur.md`).
 - Pengumuman yang sudah terbit boleh diubah. Wali melihat tanda **Diperbarui**, dan email tidak dikirim ulang.
 - Sistem mencatat saat wali membuka pengumuman. Pembuat dapat melihat jumlah penerima yang sudah membaca dan daftar yang belum, agar dapat ditindaklanjuti di luar sistem.
 
@@ -689,7 +689,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Foto lampiran
 - Setiap dimensi di lampiran punya satu foto untuk setiap anak.
 - Guru mengunggah foto ke galeri kegiatan kelas per semester, lalu memilih foto dari galeri untuk setiap anak dan dimensi. Satu foto, misalnya foto bersama satu kelas, boleh dipakai untuk banyak anak dan hanya disimpan sekali.
-- Foto dikecilkan otomatis saat diunggah agar hemat ruang, tetapi tetap jelas dilihat walaupun tidak setajam aslinya. Ukuran dan mutu hasilnya ditetapkan di tahap 5.
+- Foto dikecilkan otomatis saat diunggah agar hemat ruang, tetapi tetap jelas dilihat walaupun tidak setajam aslinya. Ukuran dan mutu hasilnya ada di bagian 5 `docs/arsitektur.md`.
 - Dimensi tanpa foto tetap dicetak dengan area foto kosong.
 - Foto yang dipakai rapor yang sudah Terbit tidak dapat dihapus dari galeri.
 

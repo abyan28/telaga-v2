@@ -25,8 +25,10 @@ Syarat minimum paket hosting:
 | SSL gratis (HTTPS) | Ada login dan data pribadi |
 | Server di Indonesia | Halaman lebih cepat terbuka untuk wali |
 | Cadangan otomatis dari penyedia | Pengaman tambahan di luar cadangan sendiri |
+| `upload_max_filesize` dan `post_max_size` minimal 12 MB, `memory_limit` minimal 256 MB | Unggahan foto ponsel dan pengolahannya (bagian 5) |
+| Disk minimal 10 GB | Perkiraan di bagian 5 |
 
-Ukuran disk dan kebutuhan email ditetapkan di bagian berikutnya. Setelah itu dibuat perkiraan biaya untuk diajukan ke sekolah.
+Perkiraan biaya hosting dibuat di bagian pemasangan dan cadangan, untuk diajukan ke sekolah.
 
 ## 2. Struktur kode
 
@@ -179,4 +181,61 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 - Header keamanan: halaman tidak boleh dimuat di dalam frame situs lain (`X-Frame-Options`), jenis berkas tidak ditebak browser (`X-Content-Type-Options`), dan `Referrer-Policy` dibatasi.
 - `composer audit` dijalankan di CI, ditambah Dependabot.
 - NIK dan Nomor KK tidak dienkripsi per kolom, karena pengecekan NIK ganda dan pencarian menjadi rumit. Perlindungannya lewat izin, batas data, HTTPS, dan cadangan yang dienkripsi.
+
+## 5. Penyimpanan berkas
+
+### Lokasi
+- Berkas disimpan di disk hosting, di folder privat di luar `public/`. Setiap unduhan melewati aplikasi, yang memeriksa izin dan batas data lebih dulu. Misalnya, wali hanya dapat membuka berkas anaknya sendiri.
+- Pengecualian: logo sekolah disimpan di folder publik, karena tampil di landing page.
+- Kode memakai `Storage` Laravel, sehingga pindah ke penyimpanan awan (misalnya Cloudflare R2) cukup dengan mengubah pengaturan.
+- Nama berkas di disk dibuat acak. Nama asli dari pengguna hanya disimpan di database untuk ditampilkan.
+- PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan.
+
+### Format dan batas ukuran unggah
+
+| Berkas | Format | Batas per berkas |
+|---|---|---|
+| Foto kegiatan untuk lampiran rapor | JPG, PNG, WebP | 10 MB |
+| Dokumen PPDB, bukti transfer, lampiran pengajuan izin murid dan pegawai, nota kas, pindaian surat | JPG, PNG, WebP, PDF | 5 MB |
+| Foto anak (dokumen PPDB) | JPG, PNG, WebP | 5 MB |
+| Lampiran pengumuman | JPG, PNG, WebP, PDF | 5 MB, paling banyak 5 berkas per pengumuman |
+| Logo sekolah | PNG, JPG | 1 MB |
+| Excel impor data murid | `.xlsx` | 5 MB |
+
+- Jenis berkas diperiksa dari isinya, bukan dari nama atau ekstensinya.
+- SVG dan jenis lain tidak diterima, karena SVG dapat berisi skrip.
+- Foto HEIC dari iPhone diubah otomatis oleh iPhone menjadi JPG saat diunggah lewat browser.
+
+### Pengecilan foto
+Semua gambar dikecilkan di server saat diunggah. Berkas aslinya tidak disimpan.
+
+| Berkas | Sisi terpanjang | Mutu JPG | Perkiraan hasil |
+|---|---|---|---|
+| Foto kegiatan | 1280 px | 80% | 150–250 KB |
+| Dokumen PPDB selain foto anak, bukti transfer, lampiran pengajuan, nota, pindaian surat, gambar lampiran pengumuman | 2000 px | 85% | 300–500 KB |
+| Foto anak | 800 px | 85% | 80–120 KB |
+
+- Gambar yang lebih kecil dari ukuran di atas tidak diperbesar.
+- Gambar diputar dulu sesuai posisi saat dipotret.
+- Data tambahan di dalam foto, termasuk lokasi GPS dan info kamera, dihapus.
+- PDF disimpan apa adanya.
+- Pengolahan memakai Intervention Image dengan driver GD.
+
+### Berkas sementara dan penghapusan
+- Unggahan sementara Livewire yang tidak jadi disimpan dihapus otomatis setelah 24 jam.
+- Excel impor dihapus setelah impornya selesai, atau paling lambat 24 jam.
+- Berkas yang diganti, atau yang datanya dihapus, ikut dihapus dari disk (lihat `docs/database.md`).
+- Berkas lain disimpan tanpa batas waktu, termasuk bukti transfer, karena merupakan catatan keuangan.
+
+### Perkiraan ukuran disk
+
+| Berkas per tahun | Perkiraan |
+|---|---|
+| Bukti transfer, sekitar 150 per bulan | 550 MB |
+| Foto kegiatan, 6 kelas × 2 semester × sekitar 60 foto | 150 MB |
+| Dokumen PPDB, sekitar 60 pendaftar | 100 MB |
+| Lampiran pengajuan, nota, lampiran pengumuman, pindaian surat | 200 MB |
+| Total | sekitar 1 GB |
+
+Ditambah aplikasi sekitar 200 MB dan database di bawah 500 MB untuk beberapa tahun. Disk hosting 10 GB cukup untuk lebih dari 5 tahun, dengan cadangan disimpan di luar hosting.
 - Cadangan database dibahas di bagian pemasangan dan cadangan.

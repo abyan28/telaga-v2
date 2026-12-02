@@ -42,7 +42,7 @@ Struktur data mengikuti aturan di `docs/alur-dan-aturan.md`. Dokumen ini dibagi 
 - **Ya/tidak** memakai `BOOLEAN`, dengan nama berupa kata sifat atau keadaan, misalnya `aktif` dan `wajib_absen`.
 - **Status** disimpan sebagai teks pendek (`VARCHAR`) berisi nilai snake_case, misalnya `belum_dibayar`. Daftar nilainya ditulis di kode dan di dokumen ini per tabel. Tipe `ENUM` MySQL tidak dipakai, karena menambah nilai baru berarti mengubah struktur tabel.
 - **Salinan saat terbit**, misalnya isi rapor dan surat yang sudah terbit, disimpan di kolom `JSON`.
-- **Berkas** seperti foto dan lampiran disimpan di penyimpanan berkas. Tabel hanya menyimpan lokasi berkas dan data pendukungnya. Tempat penyimpanannya dibahas di tahap 5.
+- **Berkas** seperti foto dan lampiran disimpan di penyimpanan berkas. Tabel hanya menyimpan lokasi berkas dan data pendukungnya. Tempat penyimpanan, batas ukuran, dan pengecilan foto ada di bagian 5 `docs/arsitektur.md`.
 
 ### Menghapus data
 Soft delete Laravel tidak dipakai, sehingga tidak ada kolom `deleted_at`. Data diperlakukan menurut jenisnya:
