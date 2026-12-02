@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 2%** (4 dari 163 poin selesai)
+**Progress: 4%** (6 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.3.
+- **Task berikutnya:** Task 0.4.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -120,8 +120,11 @@ Berlaku untuk setiap gerbang tahap:
   - Mengubah: `database/migrations/..._create_akun_table.php` (ganti `create_users_table`), `config/auth.php` (provider dan broker `akun`), `config/app.php` (zona waktu, bahasa), `.env.example`, `routes/web.php`, `database/seeders/DatabaseSeeder.php`.
   - Menambah: `app/Models/Sistem/Akun.php`, `database/factories/Sistem/AkunFactory.php`, `lang/id/*`, folder 9 modul (`.gitkeep`), `routes/modul/`, `tests/Feature/Sistem/AkunTest.php`, `tests/Feature/KonvensiDasarTest.php`. Menghapus `User` dan `UserFactory`.
   - Hasil: `php artisan test` 17 lulus, Pint bersih.
-- [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4 · Model: Sonnet high
+- [✓] ✅ Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4 · Model: Sonnet high
   - Selesai bila: setiap push ke `main` menjalankan semuanya, dan hasilnya hijau.
+  - Spec: `docs/spec/0.3-ci-github.md`. Perintah lokal dan CI sama: `composer ci:check` (Pint, Larastan level 6, `composer audit`, tes). Script lain: `composer lint`, `format`, `analyse`.
+  - Mengubah: `.github/workflows/tests.yml`, `.github/dependabot.yml`, `composer.json` (script dan `larastan/larastan` dev). Menambah: `phpstan.neon.dist`. Menghapus: `tests/Unit/ExampleTest.php`.
+  - Hasil: run GitHub Actions hijau.
 - [ ] Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5 · Model: Sonnet high
   - Selesai bila: ketiga kerangka terbuka di ponsel dan laptop dalam mode terang dan gelap.
 - [ ] Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10 · Model: Sonnet high
