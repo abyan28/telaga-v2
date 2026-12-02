@@ -1382,7 +1382,8 @@ erDiagram
 | `nama` | VARCHAR(100) | ya | Unik. Misalnya "Surat Keterangan Aktif". |
 | `kode` | VARCHAR(10) | ya | Unik. Kode jenis di nomor surat, misalnya `SKA`. |
 | `sumber_data` | VARCHAR(10) | ya | `murid`, `pegawai`, atau `tanpa` |
-| `template` | MEDIUMTEXT | ya | Isi template beserta tanda isian otomatis. Bentuknya dibahas di tahap 5. |
+| `template` | MEDIUMTEXT | ya | HTML dari editor beserta tanda isian otomatis, tanpa kop dan blok tanda tangan (lihat bagian 6 `docs/arsitektur.md`) |
+| `ukuran_kertas` | VARCHAR(5) | ya | `a4` (bawaan) atau `f4` |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
 
@@ -1401,7 +1402,7 @@ erDiagram
 | `nomor` | VARCHAR(60) | tidak | Unik. Dibuat saat terbit dari pengaturan `format_nomor_surat` dan penghitung `nomor_urut` per tahun ajaran. |
 | `tanggal_surat` | DATE | tidak | Tanggal terbit. Dasar bulan dan tahun pada nomor. |
 | `penanda_tangan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` dari pengaturan `akun_penanda_tangan_id` saat terbit |
-| `isi_terbit` | JSON | tidak | Salinan saat terbit: isi surat, kop, serta nama, jabatan, dan NIP penanda tangan |
+| `isi_terbit` | JSON | tidak | Salinan saat terbit: isi surat, kop, ukuran kertas, serta nama, jabatan, dan NIP penanda tangan |
 | `pindaian` | VARCHAR(255) | tidak | Lokasi berkas pindaian surat yang sudah ditandatangani. Tidak wajib. |
 | `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
 | `diterbitkan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |

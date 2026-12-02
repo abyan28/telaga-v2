@@ -122,6 +122,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 | Menonaktifkan akun wali otomatis (syarat di bagian 3 `docs/alur-dan-aturan.md`) | Setiap hari pukul 01.00 |
 | Menghapus tautan aktivasi dan atur ulang kata sandi yang kedaluwarsa | Setiap hari |
 | Menghapus notifikasi yang lebih dari 12 bulan | Setiap hari |
+| Menghapus PDF rapor satu kelas dan Excel impor yang lebih dari 24 jam | Setiap jam |
 | Email dan notifikasi rapor pada tanggal pembagian | Setiap hari pukul 06.00 |
 
 - Setiap tugas aman dijalankan ulang tanpa menghasilkan data ganda.
@@ -189,7 +190,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 - Pengecualian: logo sekolah disimpan di folder publik, karena tampil di landing page.
 - Kode memakai `Storage` Laravel, sehingga pindah ke penyimpanan awan (misalnya Cloudflare R2) cukup dengan mengubah pengaturan.
 - Nama berkas di disk dibuat acak. Nama asli dari pengguna hanya disimpan di database untuk ditampilkan.
-- PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan.
+- PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas disimpan sementara 24 jam (bagian 6).
 
 ### Format dan batas ukuran unggah
 
@@ -238,4 +239,57 @@ Semua gambar dikecilkan di server saat diunggah. Berkas aslinya tidak disimpan.
 | Total | sekitar 1 GB |
 
 Ditambah aplikasi sekitar 200 MB dan database di bawah 500 MB untuk beberapa tahun. Disk hosting 10 GB cukup untuk lebih dari 5 tahun, dengan cadangan disimpan di luar hosting.
+
+## 6. PDF, Word, dan Excel
+
+### Alat
+Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua alat berupa paket PHP murni.
+
+| Kebutuhan | Alat | Keterangan |
+|---|---|---|
+| PDF | `barryvdh/laravel-dompdf` 3.1.2 ke atas | Versi pertama yang mendukung Laravel 13. Halaman disusun dengan HTML dan CSS sederhana. |
+| Word | PhpWord 1.4 ke atas | Mengubah HTML menjadi `.docx` |
+| Excel | PhpSpreadsheet, tanpa paket pembungkus | Data TELAGA kecil, sekitar 200 baris |
+
+- Huruf disertakan di aplikasi: Arimo sebagai pengganti Arial dan Tinos sebagai pengganti Times New Roman. Ukurannya sama persis dengan aslinya, sehingga tata letak tidak bergeser, dan lisensinya boleh disertakan.
+- Template di `referensi/` tidak memuat tulisan Arab. Jika kelak dibutuhkan, alat PDF diganti ke mPDF, karena dompdf tidak dapat menyusun huruf Arab dengan benar.
+
+### Template surat
+- Template diketik Admin di editor di dalam sistem, bukan diunggah sebagai berkas Word. Berkas Word tidak dapat diubah menjadi PDF yang rapi tanpa LibreOffice, dan isi surat Draf harus dapat diubah di sistem.
+- Editor memakai TipTap, dengan tombol tebal, miring, garis bawah, perataan, daftar, dan tabel. Tampilannya diatur di `docs/ui-ux.md`.
+- Isian otomatis disisipkan lewat tombol "Sisipkan isian" dan tampil sebagai label di editor, sehingga tidak dapat salah ketik. Daftar isian ditulis di kode.
+- Template disimpan sebagai HTML. Kop surat dan blok tanda tangan tidak ditulis di template, tetapi dibuat sistem dari pengaturan, agar semua surat seragam.
+- Satu isi surat menghasilkan PDF dan Word. Word memakai format yang lebih sederhana dan dimaksudkan untuk diedit di luar sistem.
+- Ukuran kertas (A4 atau F4) dipilih per jenis surat.
+
+### PDF rapor
+- Kertas A4 tegak. Margin mengikuti template rapor: atas 2 cm, kanan 2 cm, bawah 2,7 cm, kiri 2,54 cm. Huruf Arimo.
+- Lampiran Dokumentasi 8 Dimensi memakai kertas dan huruf yang sama dengan rapor, karena berada di PDF yang sama. Template aslinya memakai kertas Letter dan huruf Century Gothic.
+- Kaki halaman memuat nama murid dan "Halaman x dari y", agar cetakan satu kelas mudah disusun.
+- Foto lampiran ditaruh di kotak berukuran tetap, diperkecil tanpa dipotong, dan dirata tengah.
+- PDF satu murid dibuat langsung saat diunduh.
+- PDF satu kelas dibuat di antrean, karena dapat melewati batas waktu halaman di shared hosting. Guru menekan tombol buat, lalu tombol unduh muncul setelah PDF siap. Berkasnya disimpan sementara 24 jam, lalu dihapus.
+- Sebelum coding fitur rapor, dibuat contoh PDF dari data contoh untuk dicocokkan dengan template.
+
+### PDF lain
+
+| PDF | Kertas |
+|---|---|
+| Surat | A4 atau F4, menurut jenis surat |
+| Kuitansi | A5 mendatar. Sekolah tidak punya bentuk kuitansi sendiri, sehingga dipakai bentuk standar: kop sekolah, nomor kuitansi, tanggal, nama murid, rincian tagihan yang dibayar, jumlah dalam angka dan huruf, cara bayar, dan nama Bendahara. |
+| Laporan dan rekap | A4, mendatar untuk tabel yang lebar |
+
+### Impor Excel
+Berlaku untuk impor data murid lama, tunggakan lama, dan saldo awal tabungan.
+
+1. Pengguna mengunduh template dari sistem. Template berisi baris judul, satu baris contoh, lembar petunjuk, dan pilihan dropdown untuk kolom berpilihan, misalnya jenis kelamin, kelas, dan jenis tagihan.
+2. Pengguna mengunggah berkas yang sudah diisi.
+3. Sistem menampilkan pratinjau semua baris beserta kesalahan per baris, misalnya "Baris 12: NIK harus 16 angka".
+4. Tombol simpan baru aktif jika tidak ada kesalahan. Semua baris disimpan dalam satu transaksi, sehingga tidak ada impor setengah jadi.
+5. Semua baris dari satu impor diberi `kode_kelompok` yang sama di log aktivitas.
+
+### Ekspor Excel
+- Ekspor EMIS berupa satu lembar dengan urutan kolom mengikuti layar isian EMIS. Daftar kolomnya dicocokkan dengan layar EMIS (lihat catatan tahap 4 di `docs/aturan-diskusi.md`).
+- Laporan dan rekap menyimpan angka sebagai angka, bukan teks. Rupiah diberi format ribuan dan tanggal memakai format tanggal.
+- Baris judul kolom dibekukan. Di atas tabel tertulis judul laporan, saringan yang dipakai, dan waktu unduh.
 - Cadangan database dibahas di bagian pemasangan dan cadangan.

@@ -740,7 +740,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak. Lampiran ikut dalam PDF yang sama, setelah halaman pengesahan.
 - Tempat di pengesahan diambil dari pengaturan, misalnya Karawang. Tanggalnya adalah tanggal pembagian rapor.
 - PDF memuat nama wali kelas dan Kepala RA tanpa NIP dan tanpa gambar tanda tangan. Akun Kepala RA diambil dari pengaturan penanda tangan (lihat bagian 11). Tanda tangan dibubuhkan langsung di cetakan.
-- PDF mengikuti urutan bagian, tabel, dan area foto pada template, tetapi tidak harus sama persis. Tampilannya dibahas di tahap 5.
+- PDF mengikuti urutan bagian, tabel, dan area foto pada template, tetapi tidak harus sama persis. Tampilannya ada di bagian 6 `docs/arsitektur.md`.
 
 ### Murid pindah kelas, pindah sekolah, atau keluar
 - Murid yang pindah kelas di tengah semester mendapat rapor dari wali kelas tempat ia berada pada tanggal akhir hitung.
@@ -831,12 +831,12 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Wali tidak dapat meminta surat lewat aplikasi dan tidak melihat surat di aplikasi. Wali meminta lewat WhatsApp atau datang ke sekolah, lalu Operator membuatkannya.
 
 ### Jenis surat dan template
-- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, dan sumber data (murid, pegawai, atau tanpa data).
+- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas (A4 atau F4).
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
 - Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dan NIP-nya diambil dari profil akun itu. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan.
-- Cara membuat template dibahas di tahap 5. Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
+- Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
 
 ### Pembuatan
 1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
