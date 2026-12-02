@@ -1035,3 +1035,242 @@ Daftar penerima yang ditetapkan saat pengumuman terbit.
 - Kunci utama: (`pengumuman_id`, `akun_id`). Dengan begitu, wali yang punya beberapa anak dalam sasaran yang sama hanya tercatat satu kali.
 - Indeks: (`akun_id`, `pengumuman_id`) untuk beranda wali.
 - Tidak punya `created_at` dan `updated_at`, karena waktu masuknya sama dengan `pengumuman.terbit_pada`.
+
+## Rapor dan pengukuran tumbuh kembang
+Terkait `docs/alur-dan-aturan.md` bagian 9.
+
+```mermaid
+erDiagram
+    tahun_ajaran ||--o{ bagian_capaian : memuat
+    bagian_capaian ||--o{ butir_capaian : berisi
+    tahun_ajaran ||--o{ daftar_rapor : memuat
+    kelas ||--o{ kokurikuler_kelas : mengisi
+    semester ||--o{ kokurikuler_kelas : untuk
+    kelas ||--o{ foto_kegiatan : menyimpan
+    murid ||--o{ rapor : menerima
+    semester ||--o{ rapor : untuk
+    kelas ||--o{ rapor : disusun_di
+    rapor ||--o{ rapor_capaian : berisi
+    butir_capaian ||--o{ rapor_capaian : dinilai
+    rapor ||--o{ rapor_panca_cinta : berisi
+    daftar_rapor ||--o{ rapor_panca_cinta : aspek_dan_predikat
+    rapor ||--o{ rapor_lampiran : berisi
+    daftar_rapor ||--o{ rapor_lampiran : dimensi
+    foto_kegiatan |o--o{ rapor_lampiran : dipakai
+    murid ||--o{ pengukuran : diukur
+    kelas ||--o{ pengukuran : tercatat_di
+    standar_antropometri }o..o{ pengukuran : acuan
+```
+
+### bagian_capaian
+Bagian A, B, dan C rapor untuk satu tahun ajaran.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `tahun_ajaran` |
+| `kode` | CHAR(1) | ya | `A`, `B`, atau `C` |
+| `nama` | VARCHAR(150) | ya | Misalnya "Nilai Agama dan Budi Pekerti" |
+| `kalimat_capaian_umum` | TEXT | ya | |
+| `urutan` | TINYINT UNSIGNED | ya | |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`tahun_ajaran_id`, `kode`).
+
+### butir_capaian
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `bagian_capaian_id` | BIGINT UNSIGNED | ya | Rujukan ke `bagian_capaian` |
+| `teks` | TEXT | ya | |
+| `urutan` | SMALLINT UNSIGNED | ya | |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`bagian_capaian_id`, `urutan`).
+- Butir yang sudah dinilai di rapor mana pun tidak dihapus, tetapi dinonaktifkan. Butir nonaktif tidak muncul di rapor baru.
+
+### daftar_rapor
+Daftar isian rapor lain untuk satu tahun ajaran: aspek Panca Cinta, predikat Panca Cinta, dan dimensi profil lulusan.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `tahun_ajaran` |
+| `jenis` | VARCHAR(20) | ya | `aspek_panca_cinta`, `predikat_panca_cinta`, atau `dimensi_profil` |
+| `nama` | VARCHAR(100) | ya | |
+| `urutan` | TINYINT UNSIGNED | ya | |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`tahun_ajaran_id`, `jenis`, `nama`).
+- Saat tahun ajaran baru dibuat, `bagian_capaian`, `butir_capaian`, dan `daftar_rapor` yang aktif dari tahun sebelumnya disalin.
+- Tingkat ketercapaian BB, MB, BSH, dan BSB tetap, sehingga ditulis di kode dan tidak disimpan di tabel ini.
+
+### kokurikuler_kelas
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
+| `semester_id` | BIGINT UNSIGNED | ya | Rujukan ke `semester` |
+| `uraian` | TEXT | ya | Uraian kegiatan kokurikuler |
+| `diubah_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`kelas_id`, `semester_id`).
+
+### foto_kegiatan
+Galeri foto kegiatan satu kelas pada satu semester.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
+| `semester_id` | BIGINT UNSIGNED | ya | Rujukan ke `semester` |
+| `berkas` | VARCHAR(255) | ya | Lokasi berkas hasil pengecilan |
+| `ukuran` | INT UNSIGNED | ya | Dalam byte |
+| `keterangan` | VARCHAR(150) | tidak | |
+| `diunggah_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`kelas_id`, `semester_id`).
+- Foto yang dipakai `rapor_lampiran` dari rapor yang pernah Terbit tidak dapat dihapus. Foto yang hanya dipakai draf dapat dihapus, dan pilihannya di draf menjadi kosong.
+
+### rapor
+Satu versi rapor satu murid pada satu semester.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `semester_id` | BIGINT UNSIGNED | ya | Rujukan ke `semester` |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` tempat murid berada pada tanggal akhir hitung |
+| `versi` | TINYINT UNSIGNED | ya | Bawaan 1. Bertambah setiap revisi. |
+| `status` | VARCHAR(15) | ya | `draf` (bawaan), `diajukan`, `dikembalikan`, atau `terbit` |
+| `capaian_kokurikuler` | TEXT | tidak | Capaian anak dalam kegiatan kokurikuler |
+| `refleksi_guru` | TEXT | tidak | Diisi awal dari pengaturan `refleksi_guru_bawaan` |
+| `diajukan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` wali kelas |
+| `diajukan_pada` | DATETIME | tidak | |
+| `catatan_pengembalian` | TEXT | tidak | Catatan terakhir dari Kepala RA. Wajib saat dikembalikan. |
+| `disetujui_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` Kepala RA |
+| `terbit_pada` | DATETIME | tidak | |
+| `alasan_revisi` | VARCHAR(255) | tidak | Wajib untuk versi 2 dan seterusnya |
+| `dibuka_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` Kepala RA yang membuka revisi |
+| `isi_terbit` | JSON | tidak | Salinan seluruh isi rapor saat terbit: kepala rapor, butir capaian beserta tingkatnya, kokurikuler, Panca Cinta, refleksi guru, kehadiran, pengukuran, lampiran beserta lokasi fotonya, serta nama wali kelas dan Kepala RA |
+| `email_dikirim_pada` | DATETIME | tidak | Waktu email pemberitahuan rapor dimasukkan ke antrean |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `semester_id`, `versi`).
+- Indeks: (`kelas_id`, `semester_id`, `status`).
+- Satu murid hanya boleh punya satu versi yang belum Terbit pada satu semester. Aturan ini dijaga aplikasi.
+- Wali melihat versi Terbit dengan `versi` terbesar, mulai `semester.tanggal_pembagian_rapor`.
+- PDF rapor yang sudah Terbit dibuat hanya dari `isi_terbit`. Fase pada kepala rapor diambil dari pengaturan `fase_rapor` saat rapor terbit, sehingga perubahan pengaturan tidak mengubah rapor yang sudah terbit.
+- Revisi membuat baris baru dengan `versi` berikutnya, lalu menyalin `rapor_capaian`, `rapor_panca_cinta`, dan `rapor_lampiran` dari versi sebelumnya.
+- Pengajuan, pengembalian, persetujuan, dan pembukaan revisi dicatat di log aktivitas.
+
+### rapor_capaian
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `rapor_id` | BIGINT UNSIGNED | ya | Rujukan ke `rapor` |
+| `butir_capaian_id` | BIGINT UNSIGNED | ya | Rujukan ke `butir_capaian` |
+| `tingkat` | VARCHAR(3) | ya | `bb`, `mb`, `bsh`, atau `bsb` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`rapor_id`, `butir_capaian_id`).
+
+### rapor_panca_cinta
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `rapor_id` | BIGINT UNSIGNED | ya | Rujukan ke `rapor` |
+| `aspek_id` | BIGINT UNSIGNED | ya | Rujukan ke `daftar_rapor` berjenis `aspek_panca_cinta` |
+| `predikat_id` | BIGINT UNSIGNED | tidak | Rujukan ke `daftar_rapor` berjenis `predikat_panca_cinta` |
+| `deskripsi` | TEXT | tidak | |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`rapor_id`, `aspek_id`).
+
+### rapor_lampiran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `rapor_id` | BIGINT UNSIGNED | ya | Rujukan ke `rapor` |
+| `dimensi_id` | BIGINT UNSIGNED | ya | Rujukan ke `daftar_rapor` berjenis `dimensi_profil` |
+| `capaian` | TEXT | tidak | |
+| `foto_kegiatan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `foto_kegiatan`. Menjadi kosong jika fotonya dihapus (`ON DELETE SET NULL`). |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`rapor_id`, `dimensi_id`).
+- Indeks: `foto_kegiatan_id`.
+
+### pengukuran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` saat diukur |
+| `bulan` | DATE | ya | Tanggal 1 bulan pengukuran |
+| `tanggal_ukur` | DATE | ya | Harus di dalam `bulan` |
+| `umur_bulan` | SMALLINT UNSIGNED | ya | Umur anak dalam bulan penuh pada tanggal ukur |
+| `tinggi_badan` | DECIMAL(4,1) | ya | Dalam cm |
+| `berat_badan` | DECIMAL(4,1) | ya | Dalam kg |
+| `lingkar_kepala` | DECIMAL(4,1) | ya | Dalam cm |
+| `keterangan_tb_sistem` | VARCHAR(30) | tidak | Hasil hitung tinggi badan menurut umur. Kosong jika umur di luar jangkauan tabel. |
+| `keterangan_tb` | VARCHAR(30) | ya | Keterangan yang dipakai rapor. Diisi awal dari hasil hitung, dapat diubah guru. |
+| `keterangan_bb_sistem` | VARCHAR(30) | tidak | Hasil hitung berat badan menurut umur |
+| `keterangan_bb` | VARCHAR(30) | ya | |
+| `keterangan_lk_sistem` | VARCHAR(30) | tidak | Hasil hitung lingkar kepala menurut umur |
+| `keterangan_lk` | VARCHAR(30) | ya | |
+| `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `bulan`).
+- Indeks: (`kelas_id`, `bulan`).
+- Saat ukuran atau tanggal ukur diubah, hasil hitung sistem dihitung ulang. Keterangan yang sudah diubah guru tetap dipertahankan, dan guru melihat tanda jika berbeda dari hasil hitung baru.
+
+### standar_antropometri
+Tabel acuan untuk menghitung keterangan pengukuran. Diisi sekali dari data resmi, tidak diubah dari aplikasi.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `indeks` | VARCHAR(5) | ya | `tb_u` (tinggi badan menurut umur), `bb_u` (berat badan menurut umur), atau `lk_u` (lingkar kepala menurut umur) |
+| `jenis_kelamin` | CHAR(1) | ya | `L` atau `P` |
+| `umur_bulan` | SMALLINT UNSIGNED | ya | |
+| `min_3sd` | DECIMAL(5,2) | ya | Nilai pada −3 SD |
+| `min_2sd` | DECIMAL(5,2) | ya | |
+| `min_1sd` | DECIMAL(5,2) | ya | |
+| `median` | DECIMAL(5,2) | ya | |
+| `plus_1sd` | DECIMAL(5,2) | ya | |
+| `plus_2sd` | DECIMAL(5,2) | ya | |
+| `plus_3sd` | DECIMAL(5,2) | ya | |
+| `sumber` | VARCHAR(50) | ya | Misalnya "PMK 2/2020" atau "WHO 2007" |
+
+- Kunci utama: (`indeks`, `jenis_kelamin`, `umur_bulan`).
+- Tidak punya `id`, `created_at`, dan `updated_at`, sama seperti `wilayah`.
+- Sumber dan jangkauan umur:
+
+| Indeks | Umur 0–60 bulan | Umur 61 bulan ke atas |
+|---|---|---|
+| `tb_u` | Permenkes Nomor 2 Tahun 2020, Tabel 3 dan Tabel 10 (umur 24–60 bulan) | Height-for-age, WHO Growth Reference 2007 |
+| `bb_u` | Permenkes Nomor 2 Tahun 2020, Tabel 1 dan Tabel 8 | Weight-for-age, WHO Growth Reference 2007 (tersedia sampai 120 bulan) |
+| `lk_u` | Head circumference-for-age, WHO Child Growth Standards 2006 | Tidak ada standar, sehingga keterangan diisi guru |
+
+- Untuk umur 5–18 tahun, Permenkes 2/2020 hanya memakai IMT menurut umur, tanpa tabel tinggi badan atau berat badan menurut umur. Rapor meminta keterangan tinggi badan menurut umur dan berat badan menurut umur secara terpisah, sehingga untuk umur di atas 60 bulan dipakai tabel WHO Growth Reference 2007. Rujukan ini sama dengan yang dinyatakan Permenkes sebagai dasarnya untuk umur 5–18 tahun.
+- Lingkar kepala tidak diatur di Permenkes 2/2020.
+- Batas kategori, dengan Z = posisi ukuran anak terhadap baris tabel umurnya:
+
+| Indeks | Kategori | Sumber |
+|---|---|---|
+| `tb_u` | Z < −3: Sangat pendek. −3 ≤ Z < −2: Pendek. −2 ≤ Z ≤ +3: Normal. Z > +3: Tinggi. | Permenkes 2/2020, Pasal 4 ayat (3) dan Lampiran Bab II huruf B. Dipakai juga untuk umur di atas 60 bulan. |
+| `bb_u` | Z < −3: Berat badan sangat kurang. −3 ≤ Z < −2: Berat badan kurang. −2 ≤ Z ≤ +1: Berat badan normal. Z > +1: Risiko berat badan lebih. | Permenkes 2/2020, Pasal 4 ayat (2) dan Lampiran Bab II huruf B. Dipakai juga untuk umur di atas 60 bulan. |
+| `lk_u` | Z < −2: Mikrosefali. −2 ≤ Z ≤ +2: Normal. Z > +2: Makrosefali. | Bukan dari Permenkes. Batas ±2 SD lazim dipakai bersama standar WHO. |
+
+- Batas kategori `tb_u` dan `bb_u` sudah dicocokkan dengan teks Permenkes 2/2020 di peraturan.go.id. Angka tabel per umur diketik dari dokumen sumbernya saat data diisi, lalu diperiksa ulang.
+- Umur dihitung dalam bulan penuh, sesuai Lampiran Permenkes: 2 bulan 29 hari dihitung 2 bulan.

@@ -82,6 +82,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/database.md`.
 5. [x] Tagihan dan pembayaran (bagian 6). Tagihan massal dikelompokkan sebagai penagihan. Total terbayar dan status tagihan disimpan dan dihitung ulang setiap ada transaksi. Potongan pengunduran diri mengubah nominal uang pangkal. Nomor kuitansi `KW-2027-00001`. Selisih nominal biaya dengan formulir PPDB menjadi pertanyaan 33 untuk Kepala RA.
 6. [x] Kas dan tabungan (bagian 7). Kas dan tabungan masing-masing punya satu buku besar yang hanya ditambah. Pembatalan memakai baris pembalik. Saldo tabungan disimpan per murid dan dijaga tidak kurang dari nol.
 7. [x] Absensi murid, pengajuan izin, dan pengumuman (bagian 8). Absensi kelas yang sudah disimpan ditandai per kelas per tanggal, sehingga hari tanpa tanda itu berstatus Belum diisi. Penerima pengumuman disimpan per akun wali beserta waktu dibaca.
+8. [x] Rapor dan pengukuran tumbuh kembang (bagian 9). Setiap versi rapor menjadi satu baris, dan isi rapor yang terbit disalin ke JSON. Wali dikirimi email pada tanggal pembagian rapor. Standar antropometri memakai Permenkes 2/2020 sampai 60 bulan dan WHO 2007 di atasnya.
 
 Catatan untuk subtopik di atas:
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.

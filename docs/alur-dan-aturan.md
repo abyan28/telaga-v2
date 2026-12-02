@@ -657,7 +657,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 | Bagian | Isi | Sumber |
 |---|---|---|
-| Kepala rapor | Logo, judul "Laporan Capaian Pembelajaran Anak", nama sekolah, tahun pelajaran. Lalu nama murid, tahun pelajaran, semester (Ganjil atau Genap), kelompok/kelas, dan fase. | Otomatis dari pengaturan, data murid, tahun ajaran, dan kelas |
+| Kepala rapor | Logo, judul "Laporan Capaian Pembelajaran Anak", nama sekolah, tahun pelajaran. Lalu nama murid, tahun pelajaran, semester (Ganjil atau Genap), kelompok/kelas, dan fase. | Otomatis dari pengaturan, data murid, tahun ajaran, dan kelas. Fase diatur di pengaturan, bawaannya Fondasi. |
 | A. Nilai Agama dan Budi Pekerti | Kalimat capaian umum, lalu butir capaian dengan tingkat ketercapaian | Butir dari data butir capaian, tingkat diisi guru |
 | B. Jati Diri | Sama seperti bagian A | Sama seperti bagian A |
 | C. Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni | Sama seperti bagian A | Sama seperti bagian A |
@@ -696,7 +696,10 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Guru mengukur tinggi badan, berat badan, dan lingkar kepala setiap anak setiap bulan. Pengukuran dicatat di halaman pengukuran kelas, terpisah dari rapor, dan riwayatnya disimpan.
 - Wali kelas dan guru pendamping mencatat pengukuran kelasnya selama penugasannya berlaku. Isinya tanggal ukur, tinggi badan (cm), berat badan (kg), dan lingkar kepala (cm). Satu anak punya paling banyak satu catatan per bulan, dan catatan yang salah diubah langsung.
 - Keterangan setiap ukuran, misalnya Normal, dihitung otomatis dari standar antropometri anak Kemenkes yang berbasis standar WHO. Hitungannya menurut jenis kelamin dan umur anak dalam bulan pada tanggal ukur. Guru boleh mengubah keterangan itu, dan hasil hitungan sistem tetap disimpan.
-- Tabel acuan, termasuk untuk anak berumur di atas 60 bulan, ditetapkan di tahap 4. Jika umur anak di luar jangkauan tabel, keterangan diisi guru.
+- Keterangan mengikuti baris di rapor: tinggi badan menurut umur, berat badan menurut umur, dan lingkar kepala.
+- Tabel acuan untuk umur sampai 60 bulan adalah Standar Antropometri Anak dari Permenkes Nomor 2 Tahun 2020. Untuk umur di atas 60 bulan, Permenkes hanya memakai IMT menurut umur, yang tidak sesuai dengan baris rapor. Karena itu, tinggi badan dan berat badan memakai rujukan WHO 2007, yaitu rujukan yang menjadi dasar Permenkes untuk umur 5–18 tahun, dengan kategori yang sama seperti balita.
+- Lingkar kepala tidak diatur di Permenkes. Sampai 60 bulan, keterangannya dihitung dari standar WHO 2006. Di atas 60 bulan, keterangannya diisi guru. Rinciannya ada di `docs/database.md`.
+- Jika umur anak di luar jangkauan tabel, keterangan diisi guru.
 - Rapor memakai pengukuran terakhir dalam semester itu sampai tanggal akhir hitung. Formatnya seperti "105 Cm/Normal".
 - Rapor tidak dapat diajukan jika anak belum punya pengukuran dalam semester itu.
 - Wali dapat melihat riwayat pengukuran anaknya.
@@ -730,6 +733,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Yang dilihat wali
 - Setiap semester punya **tanggal pembagian rapor**. Wali dapat melihat dan mengunduh PDF rapor anaknya mulai tanggal itu, dan hanya versi yang Terbit.
 - Rapor tidak ditahan meskipun anak masih punya tunggakan.
+- Pada tanggal pembagian rapor, sistem otomatis mengirim email lewat antrean ke wali dari murid yang rapornya sudah Terbit. Rapor yang terbit setelah tanggal itu, termasuk hasil revisi, langsung dikirimi email saat terbit. Kegagalan kirim email tidak membatalkan penerbitan.
 
 ### Cetak
 - Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak. Lampiran ikut dalam PDF yang sama, setelah halaman pengesahan.
