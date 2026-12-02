@@ -425,7 +425,7 @@ Aturan:
 ### Pemasangan pertama
 1. Buat database produksi dan database uji, lalu isi `shared/.env` masing-masing. `APP_KEY` dibuat sekali dan tidak diganti, karena dipakai untuk sesi dan tautan bertanda tangan.
 2. Jalankan deploy pertama.
-3. Isi peran dan izin bawaan, lalu impor data wilayah (bagian 8).
+3. Isi peran dan izin bawaan dengan `php artisan db:seed --class=PeranBawaanSeeder --force`, lalu impor data wilayah (bagian 8).
 4. Buat akun Admin pertama dengan `php artisan telaga:buat-admin`.
 5. Atur folder web, cron `schedule:run` setiap menit untuk produksi dan uji, serta cron cadangan.
 6. Tambahkan catatan DNS SPF, DKIM, dan DMARC untuk Mailjet (bagian 3), lalu pasang kunci Cloudflare Turnstile (bagian 4).

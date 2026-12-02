@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Beranda;
 
+use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
 use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -94,7 +95,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_akun_aktif_membuka_beranda_panel_staf(): void
     {
-        $this->actingAs(Akun::factory()->create());
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create());
 
         $this->get('/staf')
             ->assertOk()
@@ -104,16 +105,16 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_akun_belum_aktif_dan_nonaktif_ditolak_dari_panel_staf(): void
     {
-        $this->actingAs(Akun::factory()->belumAktif()->create());
+        $this->actingAs(Akun::factory()->belumAktif()->berperan(PeranBawaan::Operator)->create());
         $this->get('/staf')->assertForbidden();
 
-        $this->actingAs(Akun::factory()->nonaktif()->create());
+        $this->actingAs(Akun::factory()->nonaktif()->berperan(PeranBawaan::Operator)->create());
         $this->get('/staf')->assertForbidden();
     }
 
     public function test_login_panel_staf_berjalan_dengan_tabel_akun(): void
     {
-        $akun = Akun::factory()->create(['email' => 'budi@example.com']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Operator)->create(['email' => 'budi@example.com']);
 
         Livewire::test(Login::class)
             ->fillForm(['email' => 'budi@example.com', 'password' => 'password'])

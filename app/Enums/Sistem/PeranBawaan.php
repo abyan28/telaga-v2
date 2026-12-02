@@ -1,0 +1,136 @@
+<?php
+
+namespace App\Enums\Sistem;
+
+/**
+ * Enam peran bawaan (alur 1). Nilai enum sama dengan kolom `peran.kode`,
+ * yang dipakai sistem untuk menemukan Admin dan Wali walaupun namanya diubah.
+ */
+enum PeranBawaan: string
+{
+    case Admin = 'admin';
+    case Operator = 'operator';
+    case KepalaRa = 'kepala_ra';
+    case Bendahara = 'bendahara';
+    case Guru = 'guru';
+    case Wali = 'wali';
+
+    /**
+     * Nama awal peran yang tampil di aplikasi.
+     */
+    public function nama(): string
+    {
+        return match ($this) {
+            self::Admin => 'Admin',
+            self::Operator => 'Operator',
+            self::KepalaRa => 'Kepala RA',
+            self::Bendahara => 'Bendahara',
+            self::Guru => 'Guru',
+            self::Wali => 'Wali',
+        };
+    }
+
+    /**
+     * Admin dan Wali dikunci: tidak dapat dihapus, diubah namanya, atau diatur izinnya.
+     */
+    public function dikunci(): bool
+    {
+        return $this === self::Admin || $this === self::Wali;
+    }
+
+    /**
+     * Isi awal izin peran ini, sesuai tabel Izin bawaan per peran di alur 1.
+     * Admin selalu memegang semua izin dan Wali tidak memakai izin staf,
+     * sehingga keduanya kosong di sini.
+     *
+     * @return list<Izin>
+     */
+    public function izinBawaan(): array
+    {
+        return match ($this) {
+            self::Admin, self::Wali => [],
+            self::Operator => [
+                Izin::AkunWaliKelola,
+                Izin::AkademikLihat,
+                Izin::AkademikKelola,
+                Izin::MuridLihat,
+                Izin::MuridUbah,
+                Izin::MuridImpor,
+                Izin::MuridEkspor,
+                Izin::PpdbLihat,
+                Izin::PpdbPeriode,
+                Izin::PpdbTerima,
+                Izin::PpdbDaftarkan,
+                Izin::PpdbPengunduranDiri,
+                Izin::PpdbNis,
+                Izin::AbsensiLihat,
+                Izin::AbsensiKoreksi,
+                Izin::AbsensiProsesIzin,
+                Izin::AbsensiHariLibur,
+                Izin::PengumumanKirim,
+                Izin::RaporJadwal,
+                Izin::RaporLihat,
+                Izin::PengukuranLihat,
+                Izin::AbsensiPegawaiKoreksi,
+                Izin::SuratLihat,
+                Izin::SuratKelola,
+                Izin::SitusKelola,
+            ],
+            self::KepalaRa => [
+                Izin::LogAktivitasLihat,
+                Izin::AkademikLihat,
+                Izin::MuridLihat,
+                Izin::PpdbLihat,
+                Izin::TagihanLihat,
+                Izin::PembayaranLihat,
+                Izin::KasLihat,
+                Izin::TabunganLihat,
+                Izin::LaporanKeuanganLihat,
+                Izin::AbsensiLihat,
+                Izin::PengumumanKirim,
+                Izin::PengumumanTarik,
+                Izin::RaporSetujui,
+                Izin::RaporLihat,
+                Izin::PengukuranLihat,
+                Izin::AbsensiPegawaiLihat,
+                Izin::AbsensiPegawaiProsesPengajuan,
+                Izin::SuratLihat,
+            ],
+            self::Bendahara => [
+                Izin::MuridLihat,
+                Izin::PpdbLihat,
+                Izin::TagihanLihat,
+                Izin::TagihanKelola,
+                Izin::TagihanKeringanan,
+                Izin::TagihanImporSaldoAwal,
+                Izin::PembayaranLihat,
+                Izin::PembayaranCatat,
+                Izin::PembayaranVerifikasi,
+                Izin::PembayaranBatal,
+                Izin::PembayaranPengembalian,
+                Izin::KasLihat,
+                Izin::KasAtur,
+                Izin::KasCatat,
+                Izin::KasBatal,
+                Izin::KasTutupBuku,
+                Izin::TabunganLihat,
+                Izin::TabunganPosting,
+                Izin::TabunganTransaksi,
+                Izin::TabunganPembagian,
+                Izin::TabunganBatal,
+                Izin::TabunganImporSaldoAwal,
+                Izin::LaporanKeuanganLihat,
+            ],
+            self::Guru => [
+                Izin::MuridLihatKelas,
+                Izin::TabunganLihatKelas,
+                Izin::TabunganSetorKelas,
+                Izin::AbsensiCatatKelas,
+                Izin::AbsensiProsesIzinKelas,
+                Izin::PengumumanKirimKelas,
+                Izin::RaporIsiKelas,
+                Izin::PengukuranCatatKelas,
+            ],
+        };
+    }
+}

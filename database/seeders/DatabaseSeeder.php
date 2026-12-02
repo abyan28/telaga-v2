@@ -12,8 +12,7 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Mengisi database dengan data contoh fiktif. Menolak berjalan di produksi.
-     * Seeder per modul (akun per peran, murid, wali, tagihan) dipanggil dari sini
-     * saat tabelnya dibuat di tahap berikutnya.
+     * Seeder per modul (murid, wali, tagihan) ditambahkan di sini saat tabelnya dibuat.
      */
     public function run(): void
     {
@@ -21,6 +20,9 @@ class DatabaseSeeder extends Seeder
             throw new RuntimeException('Seeder data contoh tidak boleh dijalankan di produksi.');
         }
 
-        // Belum ada data contoh: tabel peran baru dibuat di Task 1.1.
+        $this->call([
+            PeranBawaanSeeder::class,
+            AkunContohSeeder::class,
+        ]);
     }
 }

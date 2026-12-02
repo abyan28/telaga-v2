@@ -2,8 +2,11 @@
 
 namespace Tests\Feature;
 
+use App\Models\Sistem\Akun;
+use Database\Seeders\AkunContohSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
 use RuntimeException;
 use Tests\TestCase;
 
@@ -12,13 +15,30 @@ class SeederTest extends TestCase
     use RefreshDatabase;
 
     /**
-     * Seeder dapat dijalankan di lingkungan pengembangan.
+     * Seeder dapat dijalankan di lingkungan pengembangan, juga berulang kali.
      */
     public function test_seeder_berjalan_di_lokal(): void
     {
         $this->seed(DatabaseSeeder::class);
+        $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('akun', 0);
+        $this->assertDatabaseCount('akun', count(AkunContohSeeder::USERNAME));
+    }
+
+    /**
+     * Data contoh berisi satu akun aktif untuk setiap peran bawaan.
+     */
+    public function test_data_contoh_berisi_satu_akun_untuk_setiap_peran(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        foreach (AkunContohSeeder::USERNAME as $username => $kode) {
+            $akun = Akun::query()->where('username', $username)->firstOrFail();
+
+            $this->assertSame(Akun::STATUS_AKTIF, $akun->status);
+            $this->assertSame([$kode->value], $akun->peran->pluck('kode.value')->all());
+            $this->assertTrue(Hash::check('password', $akun->password));
+        }
     }
 
     /**

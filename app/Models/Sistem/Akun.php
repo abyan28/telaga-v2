@@ -2,6 +2,8 @@
 
 namespace App\Models\Sistem;
 
+use App\Enums\Sistem\Izin;
+use App\Enums\Sistem\LingkupData;
 use Database\Factories\Sistem\AkunFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -12,6 +14,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
@@ -35,6 +38,13 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public const STATUS_AKTIF = 'aktif';
 
     public const STATUS_NONAKTIF = 'nonaktif';
+
+    /**
+     * Kode izin akun yang sudah dibaca, lihat kumpulanIzin().
+     *
+     * @var array<string, true>|null
+     */
+    private ?array $kumpulanIzin = null;
 
     /**
      * Pengubah tipe kolom: kata sandi otomatis di-hash, tanggal menjadi Carbon.
@@ -74,12 +84,106 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     }
 
     /**
-     * Menentukan siapa yang boleh membuka panel staf: akun yang aktif.
-     * Pemeriksaan peran staf ditambahkan di Task 1.1, setelah peran dan izin ada,
-     * agar akun wali tidak ikut masuk ke panel staf.
+     * Panel staf hanya untuk akun aktif yang memegang peran selain Wali.
+     * Akun wali dan calon wali memakai portal.
      */
     public function canAccessPanel(Panel $panel): bool
     {
-        return $this->status === self::STATUS_AKTIF;
+        return $this->status === self::STATUS_AKTIF && $this->punyaPeranStaf();
+    }
+
+    /**
+     * Peran yang dipegang akun ini.
+     *
+     * @return BelongsToMany<Peran, $this>
+     */
+    public function peran(): BelongsToMany
+    {
+        return $this->belongsToMany(Peran::class, 'akun_peran', 'akun_id', 'peran_id');
+    }
+
+    /**
+     * Memeriksa izin akun. Admin selalu boleh, selain itu gabungan izin semua perannya.
+     * Pemeriksaan ini tidak melihat status akun, karena akun yang tidak aktif
+     * sudah ditolak saat login dan setiap permintaan.
+     */
+    public function punyaIzin(Izin $izin): bool
+    {
+        return $this->adalahAdmin() || isset($this->kumpulanIzin()[$izin->value]);
+    }
+
+    /**
+     * Menentukan jangkauan data untuk satu tindakan yang punya izin lingkup kelas.
+     * Jika akun memegang izin semua kelas untuk tindakan yang sama, itu yang berlaku.
+     * Hasil null berarti akun tidak boleh melakukan tindakan itu sama sekali.
+     */
+    public function lingkupIzin(Izin $izin): ?LingkupData
+    {
+        $izinSemua = $izin->lingkupKelas() ? $izin->izinSemuaKelas() : $izin;
+
+        if ($izinSemua !== null && $this->punyaIzin($izinSemua)) {
+            return LingkupData::Semua;
+        }
+
+        if ($izin->lingkupKelas() && $this->punyaIzin($izin)) {
+            return LingkupData::Kelas;
+        }
+
+        return null;
+    }
+
+    /**
+     * Akun memegang peran Admin bawaan.
+     */
+    public function adalahAdmin(): bool
+    {
+        return $this->peran->contains(fn (Peran $peran) => $peran->adalahAdmin());
+    }
+
+    /**
+     * Akun memegang peran Wali bawaan.
+     */
+    public function adalahWali(): bool
+    {
+        return $this->peran->contains(fn (Peran $peran) => $peran->adalahWali());
+    }
+
+    /**
+     * Akun memegang setidaknya satu peran selain Wali, sehingga boleh membuka panel staf.
+     */
+    public function punyaPeranStaf(): bool
+    {
+        return $this->peran->contains(fn (Peran $peran) => ! $peran->adalahWali());
+    }
+
+    /**
+     * Melupakan peran dan izin yang sudah dibaca, setelah peran akun diubah.
+     */
+    public function lupakanIzin(): void
+    {
+        $this->unsetRelation('peran');
+        $this->kumpulanIzin = null;
+    }
+
+    /**
+     * Kode izin dari semua peran akun, dibaca sekali per objek akun
+     * agar pemeriksaan izin berulang dalam satu permintaan tidak menambah query.
+     *
+     * @return array<string, true>
+     */
+    private function kumpulanIzin(): array
+    {
+        if ($this->kumpulanIzin === null) {
+            $this->loadMissing('peran.barisIzin');
+            $this->kumpulanIzin = [];
+
+            foreach ($this->peran as $peran) {
+                foreach ($peran->daftarIzin() as $izin) {
+                    $this->kumpulanIzin[$izin->value] = true;
+                }
+            }
+        }
+
+        return $this->kumpulanIzin;
     }
 }

@@ -2,7 +2,9 @@
 
 namespace Database\Factories\Sistem;
 
+use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Peran;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 
@@ -50,5 +52,19 @@ class AkunFactory extends Factory
         return $this->state(fn () => [
             'status' => Akun::STATUS_NONAKTIF,
         ]);
+    }
+
+    /**
+     * Akun yang memegang peran bawaan tertentu. Peran bawaan harus sudah terpasang
+     * (PeranBawaanSeeder), seperti di setiap tes berdatabase.
+     */
+    public function berperan(PeranBawaan ...$daftarKode): static
+    {
+        return $this->afterCreating(function (Akun $akun) use ($daftarKode) {
+            $akun->peran()->syncWithoutDetaching(
+                array_map(fn (PeranBawaan $kode) => Peran::bawaan($kode)->id, $daftarKode),
+            );
+            $akun->lupakanIzin();
+        });
     }
 }

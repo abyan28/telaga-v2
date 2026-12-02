@@ -1,12 +1,12 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 7%** (12 dari 163 poin selesai)
+**Progress: 9%** (15 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 1.1 (Opus high). Login `/staf/login` masih sementara (login Filament); halaman login bersama `/login` dibuat di Task 1.3.
+- **Task berikutnya:** Task 1.3 (Opus high), dikerjakan sebelum 1.2 atas permintaan pemilik projek. Login `/staf/login` masih sementara (login Filament); halaman login bersama `/login` dibuat di Task 1.3.
 - **Task setengah jalan (`[~]`):** tidak ada.
-- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `Akun::canAccessPanel` baru memeriksa status aktif, peran staf ditambahkan di Task 1.1 (sebelum itu akun wali juga dapat membuka `/staf`). Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
+- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
 ## Cara kerja per task
 
@@ -154,11 +154,16 @@ Berlaku untuk setiap gerbang tahap:
 
 ## Tahap 1 — Dasar sistem
 
-- [ ] Task 1.1 - Akun, peran, izin, batas data, dan Policy `[Sulit]` · Rujukan: alur 1, db · Model: Opus high
+- [✓] ✅ Task 1.1 - Akun, peran, izin, batas data, dan Policy `[Sulit]` · Rujukan: alur 1, db · Model: Opus high
   - Selesai bila: izin bawaan per peran terpasang, peran terkunci tidak dapat diubah, dan setiap izin dites untuk peran yang boleh dan yang ditolak.
   - Termasuk: seeder data contoh membuat satu akun untuk setiap peran bawaan, agar hak akses antarperan dapat dicoba langsung. Penugasan wali kelas dan guru pendamping, serta wali dengan dua anak, ditambahkan ke data contoh saat tabelnya dibuat di tahap 2.
+  - Spec: `docs/spec/1.1-akun-peran-izin.md`. Mengatur peran, izin, dan peran akun khusus Admin (alur 1 diperbarui). Daftar kelas yang ditugaskan untuk izin lingkup kelas dibuat di 1.7.
+  - Menambah: migrasi `create_peran_tables`, `app/Enums/Sistem/` (`Izin`, `PeranBawaan`, `LingkupData`), `app/Models/Sistem/` (`Peran`, `PeranIzin`), `app/Actions/Sistem/` (`PasangPeranBawaan`, `SimpanPeran`, `HapusPeran`, `AturPeranAkun`, `AturanIsianAkun`), `app/Policies/Sistem/PeranPolicy.php`, `app/Console/Commands/BuatAdmin.php`, `database/seeders/` (`PeranBawaanSeeder`, `AkunContohSeeder`), tes di `tests/Feature/Sistem/` (`IzinPeranTest`, `PeranBawaanTest`, `LingkupIzinTest`, `PeranTest`, `PeranAkunTest`, `AksesPanelTest`, `BuatAdminTest`).
+  - Mengubah: `Akun` (peran, izin, `canAccessPanel`), `AkunFactory` (`berperan()`), `AppServiceProvider` (Gate per izin), `DatabaseSeeder`, `tests/TestCase.php` (peran bawaan di setiap tes, pemalsu layanan luar), `README.md`, alur 1, arsi 9.
+  - Hasil: `composer ci:check` bersih, 116 tes lulus.
 - [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2 · Model: Sonnet high
   - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
+  - Dikerjakan setelah 1.1 dan 1.3. Tindakan dari kedua task itu yang harus disambungkan ke log: perubahan peran dan izin (`SimpanPeran`, `HapusPeran`), pemberian peran (`AturPeranAkun`), dan pembuatan Admin (`telaga:buat-admin`).
 - [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
   - Selesai bila: semua alur di alur 3 berjalan, dan masa berlaku tautan serta batas percobaan sesuai arsi 4.
   - Termasuk: satu halaman login bersama di `/login` untuk staf dan wali (ui 1), dengan tombol Masuk di landing mengarah ke sana. Login Filament sementara di `/staf/login` dan `/portal/login` dihapus atau dialihkan ke `/login`.

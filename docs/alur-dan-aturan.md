@@ -17,7 +17,7 @@ Tugas tiap peran ada di `docs/prd.md`. File ini berisi aturan yang mengikat cara
 
 ### Aturan peran dan izin
 - Peran baru dibuat dari dalam sistem.
-- Hanya Admin yang dapat membuat peran, mengatur izin peran, dan memberikan peran ke akun. Pengecualian: peran Wali diberikan otomatis oleh sistem (lihat bagian 3).
+- Hanya Admin yang dapat membuat peran, mengatur izin peran, dan memberikan peran ke akun. Pengecualian: peran Wali diberikan otomatis oleh sistem (lihat bagian 3). Ketiga tindakan ini tidak menjadi izin yang dapat diberikan ke peran lain, karena pemegangnya dapat memberi dirinya sendiri semua izin.
 - Satu akun boleh memegang beberapa peran. Aksesnya adalah gabungan izin dari semua perannya.
 - Daftar izin ditulis di kode dan dikelompokkan per modul. Izin dinamai menurut tindakan nyata dalam alur kerja, bukan tambah/lihat/ubah/hapus per tabel. Contoh: `pembayaran.catat`, `pembayaran.verifikasi`, `ppdb.terima`.
 - Izin tiap peran diatur dengan centang, dikelompokkan per modul.
@@ -74,7 +74,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
 | Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
-Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
+Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
 
 ## 2. Log aktivitas
 
@@ -120,6 +120,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan
 
 ### Lupa kata sandi dan ganti email
 - Dari halaman login, pengguna meminta tautan atur ulang kata sandi ke emailnya sendiri. Tautan hanya dapat dipakai sekali dan masa berlakunya singkat.
+- Isi email lupa kata sandi mengikuti status akun: Aktif mendapat tautan atur ulang kata sandi, Belum aktif mendapat tautan aktivasi baru, nonaktif otomatis mendapat tautan aktivasi ulang, dan nonaktif manual mendapat pemberitahuan tanpa tautan agar menghubungi sekolah. Email yang tidak terdaftar tidak dikirimi apa pun. Pesan di layar selalu sama (lihat Penonaktifan).
 - Setelah kata sandi diganti, semua sesi lain akun tersebut dikeluarkan. Pengguna juga dapat keluar dari semua perangkat lewat profil.
 - Masa berlaku tautan, aturan kata sandi, batas percobaan login, dan lama sesi ada di bagian 4 `docs/arsitektur.md`.
 - Pengguna dapat mengganti email di profil. Email baru berlaku setelah dikonfirmasi lewat tautan yang dikirim ke email baru.
