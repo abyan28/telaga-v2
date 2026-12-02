@@ -244,3 +244,224 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 
 - Nilai yang merujuk data lain, misalnya `akun_penanda_tangan_id`, diperiksa aplikasi, bukan database. Data yang sedang dirujuk pengaturan tidak dapat dinonaktifkan sebelum pengaturannya diganti.
 - Perubahan pengaturan dicatat di log aktivitas beserta nilai lama dan nilai baru.
+
+## Tahun ajaran, kelas, murid, dan wali
+Terkait `docs/alur-dan-aturan.md` bagian 3 (wali dan anak) dan bagian 4. Kolom biodata murid mengikuti `referensi/Formulir PPDB.pdf`, ditambah kolom yang dibutuhkan EMIS.
+
+```mermaid
+erDiagram
+    tahun_ajaran ||--|{ semester : dibagi
+    tahun_ajaran ||--o{ kelas : punya
+    tingkat ||--o{ kelas : menggolongkan
+    kelas ||--o{ penempatan_kelas : berisi
+    murid ||--o{ penempatan_kelas : ditempatkan
+    kelas ||--o{ penugasan_guru : diajar
+    akun ||--o{ penugasan_guru : bertugas
+    murid ||--o{ rencana_kenaikan : direncanakan
+    tahun_ajaran ||--o{ rencana_kenaikan : tujuan
+    kelas |o--o{ rencana_kenaikan : kelas_tujuan
+    akun ||--o{ wali_murid : mewalikan
+    murid ||--o{ wali_murid : diwalikan
+    wilayah |o--o{ murid : alamat
+```
+
+### tahun_ajaran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(9) | ya | Unik, misalnya `2027/2028` |
+| `tanggal_mulai` | DATE | ya | |
+| `tanggal_selesai` | DATE | ya | |
+| `status` | VARCHAR(10) | ya | `disiapkan` (bawaan), `aktif`, `selesai` |
+| `created_at`, `updated_at` | | | |
+
+- Hanya satu tahun ajaran yang boleh `aktif`. Aturan ini dijaga aplikasi saat aktivasi, di dalam satu transaksi.
+
+### semester
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `tahun_ajaran` |
+| `jenis` | VARCHAR(5) | ya | `ganjil` atau `genap` |
+| `tanggal_mulai` | DATE | ya | |
+| `tanggal_selesai` | DATE | ya | |
+| `tanggal_akhir_hitung` | DATE | tidak | Batas hitung kehadiran di rapor. Kosong berarti sama dengan `tanggal_selesai` (bagian 9). |
+| `tanggal_pembagian_rapor` | DATE | tidak | Wali dapat melihat rapor mulai tanggal ini (bagian 9) |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`tahun_ajaran_id`, `jenis`).
+
+### tingkat
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kode` | VARCHAR(5) | ya | Unik: `A` dan `B` |
+| `nama` | VARCHAR(50) | ya | Kelompok A, Kelompok B |
+| `urutan` | TINYINT UNSIGNED | ya | Unik. Tingkat dengan urutan terbesar adalah tingkat akhir. |
+| `created_at`, `updated_at` | | | |
+
+### kelas
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `tahun_ajaran` |
+| `tingkat_id` | BIGINT UNSIGNED | ya | Rujukan ke `tingkat` |
+| `nama` | VARCHAR(50) | ya | Nama bebas |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`tahun_ajaran_id`, `nama`).
+- Kelas yang belum pernah berisi murid atau penugasan boleh dihapus.
+
+### murid
+Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`, karena data murid lama hasil impor Excel bisa tidak lengkap. Kelengkapan isian untuk pendaftar baru dijaga formulir PPDB.
+
+**Identitas**
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nis` | VARCHAR(20) | tidak | Unik. Dibuat saat menjadi Aktif (bagian 5). |
+| `nisn` | VARCHAR(10) | tidak | Unik |
+| `nik` | CHAR(16) | tidak | Unik, sehingga satu anak hanya punya satu data murid. Boleh kosong untuk data impor lama. Anak yang pernah keluar lalu diterima lagi memakai baris murid yang sama (bagian 5). |
+| `no_kk` | CHAR(16) | tidak | Nomor Kartu Keluarga |
+| `nama_lengkap` | VARCHAR(100) | ya | Diindeks |
+| `nama_panggilan` | VARCHAR(50) | tidak | |
+| `jenis_kelamin` | CHAR(1) | ya | `L` atau `P` |
+| `agama` | VARCHAR(20) | tidak | |
+| `tempat_lahir` | VARCHAR(100) | tidak | |
+| `tanggal_lahir` | DATE | tidak | |
+| `anak_ke` | TINYINT UNSIGNED | tidak | |
+| `jumlah_saudara` | TINYINT UNSIGNED | tidak | |
+| `kewarganegaraan` | VARCHAR(50) | tidak | |
+| `bahasa_sehari_hari` | VARCHAR(100) | tidak | |
+| `riwayat_penyakit` | VARCHAR(255) | tidak | Kelainan jasmani atau penyakit yang pernah dialami |
+| `foto` | VARCHAR(255) | tidak | Lokasi berkas foto anak |
+
+**Alamat anak**
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `alamat_jalan` | VARCHAR(255) | tidak | Nama jalan, blok, dan nomor rumah |
+| `alamat_rt` | VARCHAR(3) | tidak | |
+| `alamat_rw` | VARCHAR(3) | tidak | |
+| `kode_wilayah` | VARCHAR(13) | tidak | Rujukan ke `wilayah` tingkat desa/kelurahan. Kecamatan, kabupaten/kota, dan provinsi dibaca dari kodenya. |
+| `kode_pos` | CHAR(5) | tidak | |
+
+**Orang tua**: kolom berikut ada untuk ayah (awalan `ayah_`) dan ibu (awalan `ibu_`).
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `ayah_status` | VARCHAR(20) | tidak | `hidup`, `meninggal`, atau `tidak_diketahui` |
+| `ayah_nama` | VARCHAR(100) | tidak | |
+| `ayah_nik` | CHAR(16) | tidak | |
+| `ayah_tempat_lahir` | VARCHAR(100) | tidak | |
+| `ayah_tanggal_lahir` | DATE | tidak | |
+| `ayah_agama` | VARCHAR(20) | tidak | |
+| `ayah_pendidikan` | VARCHAR(20) | tidak | Kode dari daftar pilihan |
+| `ayah_pekerjaan` | VARCHAR(30) | tidak | Kode dari daftar pilihan |
+| `ayah_pekerjaan_lainnya` | VARCHAR(100) | tidak | Diisi jika pekerjaan "Lainnya" |
+| `ayah_penghasilan` | VARCHAR(20) | tidak | Kode dari daftar pilihan |
+| `ayah_alamat` | VARCHAR(255) | tidak | Kosong berarti sama dengan alamat anak |
+| `ayah_no_hp` | VARCHAR(20) | tidak | |
+
+**Keterangan lain**
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `sudah_mengaji` | BOOLEAN | tidak | |
+| `tempat_mengaji` | VARCHAR(100) | tidak | |
+| `metode_mengaji` | VARCHAR(100) | tidak | |
+| `jilid_mengaji` | VARCHAR(20) | tidak | |
+| `riwayat_belajar` | VARCHAR(10) | tidak | `paud`, `les`, atau `belum` |
+| `tempat_belajar` | VARCHAR(100) | tidak | Nama PAUD atau tempat les |
+| `ukuran_baju` | VARCHAR(10) | tidak | `S`, `M`, `L`, `XL`, `XXL`, `jumbo` |
+
+**Status**
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `status` | VARCHAR(10) | ya | `calon` (bawaan), `aktif`, `lulus`, `pindah`, `keluar` |
+| `tanggal_aktif` | DATE | tidak | Tanggal menjadi Aktif. Dipakai untuk menentukan bulan awal tagihan SPP (bagian 6). |
+| `tanggal_keluar` | DATE | tidak | Tanggal status Lulus, Pindah, atau Keluar berlaku. Tagihan baru tidak dibuat sejak tanggal ini. |
+| `sekolah_tujuan` | VARCHAR(150) | tidak | Khusus Pindah |
+| `keterangan_keluar` | TEXT | tidak | Alasan pindah atau keluar |
+| `created_at`, `updated_at` | | | |
+
+- Daftar pilihan agama, pendidikan, pekerjaan, penghasilan, dan kewarganegaraan ditulis di kode dan disamakan dengan pilihan di EMIS, agar ekspor dapat langsung disalin. Daftar kolom dan pilihannya dicocokkan dulu dengan layar isian siswa di EMIS.
+- Formulir pendaftaran adik dapat diisi otomatis dari data orang tua kakaknya yang tertaut ke akun yang sama.
+
+### wilayah
+Data wilayah administrasi resmi (kode Kemendagri) untuk pilihan alamat bertingkat. Diisi dari data resmi saat pemasangan, tidak diubah dari dalam aplikasi.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `kode` | VARCHAR(13) | ya | Kunci utama, misalnya `32.15.07.2005`. Pengecualian dari konvensi `id`, karena kode resmi sudah unik dan dipakai langsung sebagai rujukan. |
+| `kode_induk` | VARCHAR(13) | tidak | Kode wilayah satu tingkat di atasnya. Kosong untuk provinsi. |
+| `nama` | VARCHAR(100) | ya | |
+| `tingkat` | VARCHAR(10) | ya | `provinsi`, `kabupaten`, `kecamatan`, `desa` |
+
+- Indeks: `kode_induk`.
+- Tanpa `created_at` dan `updated_at`, karena isinya data acuan dari luar.
+- Sumber dan versi data wilayah dipilih di tahap 5.
+
+### penempatan_kelas
+Riwayat kelas setiap murid.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
+| `tanggal_mulai` | DATE | ya | |
+| `tanggal_selesai` | DATE | tidak | Hari terakhir murid di kelas itu. Kosong berarti masih berlaku. |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`murid_id`, `tanggal_mulai`) dan `kelas_id`.
+- Pada satu tanggal, seorang murid hanya punya satu penempatan. Aturan ini dijaga aplikasi.
+- Pindah kelas di tengah tahun menutup penempatan lama sehari sebelum tanggal pindah, lalu membuka penempatan baru mulai tanggal pindah.
+
+### rencana_kenaikan
+Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran tujuan diaktifkan.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `tahun_ajaran` tujuan |
+| `hasil` | VARCHAR(15) | ya | `naik`, `tinggal_kelas`, atau `lulus` |
+| `kelas_tujuan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `kelas` di tahun ajaran tujuan. Wajib kecuali `lulus`. |
+| `diterapkan_pada` | DATETIME | tidak | Diisi saat tahun ajaran tujuan diaktifkan |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `tahun_ajaran_id`).
+- Saat diterapkan, `naik` dan `tinggal_kelas` membuat penempatan baru mulai tanggal awal tahun ajaran tujuan, dan `lulus` mengubah status murid menjadi Lulus.
+- Hasil `tinggal_kelas` di Kelompok B juga dipakai Bendahara untuk menagih Daftar ulang (bagian 6).
+
+### penugasan_guru
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` guru |
+| `jenis` | VARCHAR(20) | ya | `wali_kelas` atau `guru_pendamping` |
+| `tanggal_mulai` | DATE | ya | |
+| `tanggal_selesai` | DATE | tidak | Kosong berarti masih berlaku |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: `akun_id` dan (`kelas_id`, `jenis`).
+- Pada satu tanggal, satu kelas hanya punya satu wali kelas. Aturan ini dijaga aplikasi.
+
+### wali_murid
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+
+- Kunci utama: (`akun_id`, `murid_id`).
+- Memasang dan melepas tautan dicatat di log aktivitas (bagian 3).

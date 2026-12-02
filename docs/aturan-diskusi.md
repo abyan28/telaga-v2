@@ -77,6 +77,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/database.md`.
 
 1. [x] Konvensi umum. Nama tabel dan kolom berbahasa Indonesia dalam bentuk tunggal, tabel bawaan Laravel tetap kecuali `users` menjadi `akun`, ID berupa angka berurutan, uang berupa bilangan bulat rupiah, dan tanpa soft delete. Database MySQL atau MariaDB.
 2. [x] Akun, peran, izin, log aktivitas, dan pengaturan (bagian 1–3). Peran, izin, dan log dibuat sendiri tanpa paket Spatie. Izin per peran disimpan sebagai kode izin tanpa tabel izin. Pengaturan disimpan sebagai kunci dan nilai.
+3. [x] Tahun ajaran, kelas, penugasan guru, murid, dan wali (bagian 4). Biodata orang tua disimpan per murid. Alamat memakai pilihan wilayah resmi. Kolom EMIS (NIK anak, NISN, Nomor KK, NIK orang tua) ditambahkan, tetapi daftar kolom dan pilihannya masih harus dicocokkan dengan layar isian siswa di EMIS.
 
 Catatan untuk subtopik di atas:
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.
