@@ -1,12 +1,12 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 0%** (0 dari 163 poin selesai)
+**Progress: 1%** (2 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.1. Perancangan sudah selesai.
+- **Task berikutnya:** Task 0.2.
 - **Task setengah jalan (`[~]`):** tidak ada.
-- **Catatan serah-terima:** belum ada.
+- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel bawaan skeleton Laravel (`users`, dll.) belum diganti, itu Task 0.2. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
 ## Cara kerja per task
 
@@ -107,8 +107,13 @@ Berlaku untuk setiap gerbang tahap:
 
 ## Tahap 0 — Persiapan lokal
 
-- [ ] Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1 · Model: Sonnet high
+- [✓] ✅ Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1 · Model: Sonnet high
   - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer, dan Laravel Boost terpasang sebagai paket pengembangan tanpa menimpa isi `CLAUDE.md` yang sudah ada.
+  - Terpasang: Laravel 13.45.0, Livewire 4.4.10, Filament 5.12.4, Boost 2.11.1, Tailwind 4 dengan Vite 8. `composer.json`: `require.php` `^8.4`, `config.platform.php` `8.4.28` (hosting belum dipilih; 8.4.28 memenuhi syarat 8.4 dan 8.5).
+  - Mengubah: `.env.example`, `.gitignore` (`/.codex`), `phpunit.xml` (tes memakai MariaDB `telaga_test`).
+  - Menambah: skeleton Laravel (`app/`, `config/`, `routes/`, `resources/`, `tests/`, dst.), `composer.json`, `package.json`, `vite.config.js`. Boost menulis `.mcp.json`, `.agents/`, `.claude/skills`, `boost.json`, semuanya di-ignore git.
+  - Di luar repo: `C:\xampp\phpMyAdmin\config.inc.php` ditambah server "MariaDB TELAGA (3307)".
+  - Hasil: `php artisan test` 2 lulus, Pint bersih, `npm run build` berhasil, `php artisan serve` menjawab HTTP 200. Panel Filament belum dibuat (Task 0.4). Larastan dipasang di Task 0.3.
 - [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi · Model: Sonnet high
   - Selesai bila: login bawaan berjalan dengan tabel `akun`, dan susunan folder sesuai arsi 2.
 - [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4 · Model: Sonnet high
