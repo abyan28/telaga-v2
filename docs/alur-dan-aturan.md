@@ -382,7 +382,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Pencatatan pembayaran
 Ada tiga cara mencatat pembayaran:
 
-1. **Wali mengunggah bukti transfer.** Wali memilih tagihan, lalu mengisi jumlah, tanggal transfer, bank asal, dan foto bukti. Halaman ini menampilkan rekening tujuan sekolah dari pengaturan. Status pembayaran menjadi Menunggu verifikasi. Bendahara mencocokkannya dengan mutasi rekening, lalu menandainya Sah atau Ditolak.
+1. **Wali mengunggah bukti transfer.** Wali memilih tagihan, lalu mengisi jumlah, tanggal transfer, bank asal, rekening tujuan, dan foto bukti. Pilihan rekening tujuan diambil dari akun kas berjenis bank yang ditandai tampil ke wali (lihat bagian 7). Status pembayaran menjadi Menunggu verifikasi. Bendahara mencocokkannya dengan mutasi rekening, lalu menandainya Sah atau Ditolak.
 2. **Bendahara mencatat langsung**, untuk pembayaran tunai di sekolah atau transfer yang sudah terlihat di mutasi rekening. Pembayaran ini langsung Sah.
 3. **Bendahara membayar dari tabungan murid**, tanpa menunggu permintaan wali. Pembayaran ini langsung Sah. Aturannya ada di bagian 7.
 
@@ -404,11 +404,11 @@ Ada tiga cara mencatat pembayaran:
 
 ### Koreksi dan pengembalian
 - Pembayaran yang sudah Sah tidak dapat diubah atau dihapus. Jika salah, Bendahara membatalkannya dengan alasan, lalu mencatat ulang. Status tagihan dihitung ulang otomatis.
-- Pengembalian uang, misalnya untuk Calon yang mundur (lihat bagian 5), dicatat sebagai transaksi pengembalian yang tertaut ke pembayaran asalnya.
+- Pengembalian uang, misalnya untuk Calon yang mundur (lihat bagian 5), dicatat sebagai transaksi pengembalian yang tertaut ke tagihan asalnya. Pengembalian mengurangi jumlah terbayar tagihan itu.
 - Pembatalan dan pengembalian dicatat di log.
 
 ### Kuitansi
-Setiap pembayaran Sah mendapat nomor kuitansi. Kuitansi dapat dicetak atau diunduh sebagai PDF oleh Bendahara dan wali.
+Setiap pembayaran Sah mendapat nomor kuitansi dengan format `KW-<tahun>-<nomor urut lima digit>`, misalnya `KW-2027-00001`. Tahun diambil dari saat pembayaran menjadi Sah, dan nomor urut mulai dari 00001 lagi setiap 1 Januari. Kuitansi dapat dicetak atau diunduh sebagai PDF oleh Bendahara dan wali.
 
 ### Hubungan dengan kas sekolah
 Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah. Pembatalan dan pengembalian otomatis dicatat sebagai koreksinya. Rinciannya ada di bagian 7.

@@ -14,3 +14,25 @@ Pertanyaan: jika sampai Juli wali belum membayar uang pangkal sama sekali, pener
 Alasan ditanyakan: aturan pengunduran diri menagih potongan 30% meskipun wali belum membayar apa pun. Pembatalan karena tidak membayar bisa diperlakukan sama, atau dibebaskan dari potongan.
 
 Jawaban:
+
+**33. Rincian biaya pendidikan di formulir PPDB 2027/2028**
+
+Pertanyaan: halaman 3 formulir PPDB 2027/2028 (`referensi/Formulir PPDB.pdf`) mencantumkan rincian biaya yang berbeda dengan yang tercatat di sistem.
+
+| Biaya | Formulir 2027/2028 | Sistem sekarang |
+|---|---|---|
+| Formulir pendaftaran | Rp100.000 | Rp100.000 |
+| Uang pangkal | Rp1.300.000 | Rp2.800.000 |
+| Baju seragam 4 stel | Rp850.000 | tidak ada |
+| Mutu pendidikan | Rp840.000 | tidak ada |
+| SPP bulan Juli 2027 | Rp160.000 | Rp150.000 per bulan |
+
+- Mana yang benar untuk tahun ajaran 2027/2028?
+- Apakah baju seragam dan mutu pendidikan ditagih sebagai biaya tersendiri, atau termasuk dalam uang pangkal?
+- Apakah baju seragam dan mutu pendidikan boleh dicicil seperti uang pangkal?
+- Apakah SPP Juli dibayar di muka saat pendaftaran?
+- Formulir menyebut syarat "membayar minimal 30% dari seluruh biaya pendidikan". Apakah 30% itu dihitung dari uang pangkal saja, atau dari semua biaya di atas? Potongan pengunduran diri 30% juga dihitung dari yang mana?
+
+Alasan ditanyakan: nominal ini menjadi nominal bawaan jenis tagihan, dan dasar hitung 30% menentukan syarat menjadi murid Aktif serta potongan pengunduran diri (`docs/alur-dan-aturan.md` bagian 5 dan 6).
+
+Jawaban:

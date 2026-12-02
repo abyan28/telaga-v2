@@ -589,3 +589,136 @@ Hanya ditambah, sehingga hanya punya `created_at`.
 | `created_at` | | | |
 
 - Indeks: `pendaftaran_id`.
+
+## Tagihan dan pembayaran
+Terkait `docs/alur-dan-aturan.md` bagian 6. Tabel `akun_kas` ada di modul kas.
+
+```mermaid
+erDiagram
+    jenis_tagihan ||--o{ penagihan : jenis
+    jenis_tagihan ||--o{ tagihan : jenis
+    penagihan |o--o{ tagihan : membuat
+    murid ||--o{ tagihan : ditagih
+    pendaftaran |o--o{ tagihan : asal
+    pembayaran ||--|{ pembayaran_tagihan : dibagi
+    tagihan ||--o{ pembayaran_tagihan : dibayar
+    akun_kas ||--o{ pembayaran : menerima
+    tagihan ||--o{ pengembalian : dikembalikan
+    akun_kas ||--o{ pengembalian : mengeluarkan
+```
+
+### jenis_tagihan
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kode` | VARCHAR(30) | tidak | Unik. Diisi untuk jenis bawaan yang dipakai alur otomatis: `biaya_pendaftaran`, `uang_pangkal`, `daftar_ulang`, `spp`, `biaya_kegiatan`. Jenis buatan Bendahara tidak punya kode. |
+| `nama` | VARCHAR(100) | ya | Unik |
+| `sifat` | VARCHAR(10) | ya | `bulanan` atau `sekali` |
+| `nominal_bawaan` | BIGINT | tidak | Kosong untuk Biaya kegiatan, karena nominalnya diisi per kegiatan |
+| `boleh_dicicil` | BOOLEAN | ya | |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+### penagihan
+Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang satu tahun, atau satu kegiatan untuk satu kelas. Dipakai untuk melihat semua tagihan dari satu kegiatan dan untuk membayarnya dari tabungan sekaligus (bagian 7).
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `jenis_tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_tagihan` |
+| `nama` | VARCHAR(150) | ya | Misalnya "SPP Agustus 2027" atau "Outbound semester Ganjil" |
+| `nominal` | BIGINT | ya | |
+| `jatuh_tempo` | DATE | ya | |
+| `sasaran` | JSON | ya | Kelas, tingkat, atau daftar murid yang dipilih |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun`. Kosong jika dibuat otomatis oleh sistem, misalnya SPP bulanan. |
+| `created_at`, `updated_at` | | | |
+
+### tagihan
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `jenis_tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_tagihan` |
+| `penagihan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `penagihan`. Kosong untuk tagihan satuan, misalnya biaya PPDB atau SPP susulan murid pindahan. |
+| `pendaftaran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pendaftaran`, untuk biaya pendaftaran dan uang pangkal |
+| `nama` | VARCHAR(150) | ya | Nama yang tampil ke wali, misalnya "SPP Juli 2027" |
+| `bulan` | DATE | tidak | Khusus jenis bulanan: tanggal 1 bulan tagihan |
+| `nominal` | BIGINT | ya | |
+| `terbayar` | BIGINT | ya | Bawaan 0 |
+| `jatuh_tempo` | DATE | ya | |
+| `status` | VARCHAR(15) | ya | `belum_dibayar` (bawaan), `sebagian`, `lunas`, `dibatalkan` |
+| `saldo_awal` | BOOLEAN | ya | `true` untuk tunggakan lama hasil impor |
+| `keterangan` | VARCHAR(255) | tidak | Misalnya "potongan pengunduran diri 30%" |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun`. Kosong jika dibuat otomatis. |
+| `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `jenis_tagihan_id`, `bulan`), sehingga satu murid hanya punya satu SPP per bulan. Untuk jenis sekali, `bulan` kosong dan tidak terkena batasan ini.
+- Indeks: (`murid_id`, `status`), (`status`, `jatuh_tempo`), `penagihan_id`, dan `pendaftaran_id`.
+- `CHECK`: `0 <= terbayar <= nominal`.
+- `terbayar` = jumlah bagian pembayaran berstatus `sah` − jumlah pengembalian berstatus `sah`. Nilai ini dan `status` dihitung ulang di dalam transaksi yang sama setiap kali pembayaran, pembatalan, atau pengembalian dicatat. Keduanya tidak diubah manual.
+- Tunggakan adalah tagihan dengan `status` `belum_dibayar` atau `sebagian` yang `jatuh_tempo`-nya sudah lewat.
+- Keringanan dan potongan pengunduran diri mengubah `nominal`. Nilai lama dan nilai baru tercatat di log aktivitas.
+
+### pembayaran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nomor_kuitansi` | VARCHAR(20) | tidak | Unik. Dibuat saat pembayaran menjadi `sah`, misalnya `KW-2027-00001` |
+| `cara` | VARCHAR(20) | ya | `unggah_wali`, `dicatat_bendahara`, atau `dari_tabungan` |
+| `metode` | VARCHAR(10) | ya | `tunai`, `transfer`, atau `tabungan` |
+| `jumlah` | BIGINT | ya | `CHECK` lebih dari 0 |
+| `tanggal_bayar` | DATE | ya | Tanggal transfer atau tanggal uang tunai diterima |
+| `bank_asal` | VARCHAR(50) | tidak | Untuk transfer |
+| `bukti` | VARCHAR(255) | tidak | Lokasi berkas bukti transfer |
+| `akun_kas_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun_kas` tempat uang masuk |
+| `akun_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` wali yang mengunggah bukti |
+| `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang membuat catatan ini |
+| `status` | VARCHAR(20) | ya | `menunggu_verifikasi`, `sah`, `ditolak`, `dibatalkan` |
+| `diverifikasi_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` yang menandai `sah` atau `ditolak` |
+| `sah_pada` | DATETIME | tidak | Dipakai untuk tahun nomor kuitansi dan tanggal uang masuk jika bulan tanggal bayar sudah ditutup (bagian 7) |
+| `alasan_tolak` | VARCHAR(255) | tidak | Wajib jika `ditolak` |
+| `keterangan` | VARCHAR(255) | tidak | |
+| `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`status`, `created_at`), `tanggal_bayar`, dan `akun_id`.
+- Satu tagihan hanya boleh punya satu pembayaran `menunggu_verifikasi`. Aturan ini dijaga aplikasi.
+- Untuk `dari_tabungan`, catatan penggunaan tabungan merujuk pembayaran ini (modul tabungan).
+
+### pembayaran_tagihan
+Pembagian satu pembayaran ke tagihan-tagihannya.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `pembayaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `pembayaran` |
+| `tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `tagihan` |
+| `jumlah` | BIGINT | ya | `CHECK` lebih dari 0 |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`pembayaran_id`, `tagihan_id`).
+- Indeks: `tagihan_id`.
+- Jumlah semua baris sama dengan `pembayaran.jumlah`. Aturan ini dan aturan jenis yang tidak boleh dicicil dijaga aplikasi (bagian 6).
+
+### pengembalian
+Uang yang dikembalikan ke wali, misalnya kelebihan bayar uang pangkal Calon yang mundur.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `tagihan` asal uang |
+| `jumlah` | BIGINT | ya | `CHECK` lebih dari 0 |
+| `tanggal` | DATE | ya | |
+| `akun_kas_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun_kas` sumber uang keluar |
+| `penerima` | VARCHAR(100) | ya | |
+| `alasan` | VARCHAR(255) | ya | |
+| `status` | VARCHAR(10) | ya | `sah` atau `dibatalkan` |
+| `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
+| `created_at`, `updated_at` | | | |
+
+- Pengembalian tidak boleh melebihi `terbayar` tagihan asalnya.
