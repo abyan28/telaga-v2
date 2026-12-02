@@ -56,5 +56,5 @@ Fitur di luar daftar ini belum direncanakan. Usulan fitur baru dibahas dulu sebe
 ## Batasan
 - Satu sekolah per instalasi. Nama aplikasi beserta kepanjangannya dan identitas sekolah (nama, NSM, logo, alamat) disimpan sebagai pengaturan agar dapat dipasang di sekolah lain. Banyak sekolah dalam satu instalasi ditunda.
 - Aplikasi berbasis web dan nyaman di ponsel. Aplikasi mobile dibahas setelah sistem web jadi.
-- Target uji coba: pertengahan Desember 2026 (target pribadi, boleh mundur). Uji coba oleh pemilik projek dan 1–2 orang.
-- Tanggal mulai pemakaian sungguhan di RA Al Kautsar: 1 Januari 2027. Saldo awal kas, tunggakan, dan tabungan dihitung per tanggal ini.
+- Uji coba oleh pemilik projek dan 1–2 orang, di komputer pengembang selama pengembangan, lalu di hosting sebelum sistem dipakai. Hosting dibeli setelah sistem siap di komputer pengembang. Urutan dan targetnya ada di `docs/tasks.md`.
+- Tanggal mulai di RA Al Kautsar: 1 Januari 2027. Saldo awal kas, tunggakan, dan tabungan dihitung per tanggal ini. Sistem mulai dipakai pada Januari 2027, walaupun tidak tepat tanggal 1.

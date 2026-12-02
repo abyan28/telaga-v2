@@ -461,6 +461,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 ### Tanggal mulai
 - Saldo awal kas, tunggakan (lihat bagian 6), dan tabungan dihitung per satu tanggal mulai yang sama, yaitu tanggal 1 suatu bulan. Dengan begitu, laporan bulan pertama langsung utuh.
 - Transaksi sebelum tanggal mulai tetap di buku lama dan tidak diketik ulang.
+- Jika sistem baru dipakai setelah tanggal mulai, transaksi sejak tanggal mulai sampai hari sistem dipakai dicatat di buku dulu, lalu diketik susulan dengan tanggal aslinya sebelum bulan itu ditutup. Pembayaran wali pada masa ini dicatat Bendahara langsung (lihat bagian 6), dan tagihan SPP bulan itu dibuat sistem seperti biasa.
 - Tanggal mulai untuk RA Al Kautsar tercantum di `docs/prd.md`.
 
 ### Akun kas

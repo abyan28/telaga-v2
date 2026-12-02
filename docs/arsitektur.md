@@ -76,7 +76,15 @@ database/migrations/     satu folder, bawaan Laravel
 
 ### Konvensi kode
 - Nama domain berbahasa Indonesia, mengikuti nama tabel: model, action, enum, nama route, dan kode izin. Istilah teknis Laravel tetap berbahasa Inggris, misalnya `store`, `Policy`, `mount`, dan `render`.
-- Komentar berbahasa Indonesia, hanya untuk hal yang tidak terlihat dari kodenya.
+- Setiap fungsi dan method yang ditulis sendiri diberi penjelasan singkat berbahasa Indonesia di atasnya (docblock): apa yang dilakukan, dan alasannya jika tidak terlihat dari kode. Permintaan pemilik projek, agar kode mudah dipahami. Penjelasan ikut diubah setiap kali fungsinya berubah. Contoh:
+  ```php
+  /**
+   * Mencatat pembayaran yang dibawa wali langsung ke sekolah.
+   * Pembayaran langsung Sah dan dicatat sebagai uang masuk di kas.
+   */
+  public function handle(Tagihan $tagihan, int $jumlah): Pembayaran
+  ```
+- Komentar di dalam isi fungsi hanya untuk hal yang tidak terlihat dari kodenya.
 - Format kode diperiksa Pint dan analisis statis memakai Larastan. Keduanya dijalankan di CI GitHub bersama tes.
 
 ### Tes
@@ -438,7 +446,7 @@ Target:
 - Sistem pulih paling lama 1 hari kerja.
 
 Uji pemulihan:
-- Dilakukan sebelum 1 Januari 2027, lalu setiap 6 bulan.
+- Dilakukan sebelum sistem mulai dipakai, lalu setiap 6 bulan.
 - Cadangan terbaru dari luar hosting dipulihkan ke situs uji. Lalu dicek login, saldo kas dan tabungan, tagihan, serta beberapa berkas contoh.
 - Email situs uji tetap ditulis ke log. Setelah selesai, database dan berkas uji dikembalikan ke data contoh.
 - Hasilnya dicatat: tanggal, lama pemulihan, dan masalah yang ditemukan.

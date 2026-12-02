@@ -1,37 +1,264 @@
 # Tugas Pengerjaan TELAGA
 
-## 1. Urutan tahap
+**Progress: 0%** (0 dari 163 poin selesai)
+**Terakhir diperbarui:** 2026-12-02
 
-### Target
-Semua modul siap dipakai pada Januari 2027. Keuangan mulai dipakai pada tanggal mulai di `docs/prd.md`, dan modul lain paling lambat 31 Januari 2027. Kode dikerjakan Claude Code, dengan pemilik projek mencoba dan menyetujui setiap tahap.
+## Titik lanjut
+- **Task berikutnya:** Task 0.1, setelah perancangan tahap 6 selesai.
+- **Task setengah jalan (`[~]`):** tidak ada.
+- **Catatan serah-terima:** belum ada.
 
-### Tenggat dari kalender sekolah
+## Cara memakai
+- `[ ]` belum dikerjakan · `[~]` terhenti di tengah, kondisinya dicatat · `[✓] ✅` selesai.
+- Bobot: `[Mudah]` = 1, `[Sedang]` = 2, `[Sulit]` = 3. Progress = bobot task selesai ÷ bobot semua task × 100%. Task yang dibatalkan atau digabung tidak dihitung.
+- Task baru dicentang jika tes yang relevan sudah dijalankan dan lulus. Jika tes tidak dapat dijalankan, hal itu dicatat apa adanya.
+- File ini diperbarui setiap satu task selesai, sebelum melapor ke pemilik projek: centang task, catat file yang dibuat atau diubah di bawahnya, hitung ulang Progress, dan isi Titik lanjut. Contoh:
+  ```markdown
+  - [✓] ✅ Task 1.2 - Log aktivitas `[Sedang]` (Selesai)
+    - Membuat `app/Models/Sistem/LogAktivitas.php`
+  ```
+- Jika sesi akan berhenti, task yang sedang dikerjakan diselesaikan atau dikembalikan ke keadaan stabil, lalu Titik lanjut diperbarui.
+- Rujukan ditulis singkat: `alur 6` berarti bagian 6 `docs/alur-dan-aturan.md`, `arsi` berarti `docs/arsitektur.md`, `ui` berarti `docs/ui-ux.md`, dan `db` berarti `docs/database.md`.
+
+## Target dan urutan
+- Semua tahap dikerjakan dan diuji di komputer pengembang. Hosting dan domain baru dipakai di tahap 10, setelah tahap 0–9 siap.
+- Target: tahap 0–9 siap pertengahan Januari 2027, lalu sistem dipakai pada Januari 2027.
+- Tanggal mulai keuangan tetap 1 Januari 2027 (lihat `docs/prd.md`). Transaksi sejak tanggal itu sampai sistem dipakai diketik susulan (alur 7).
+- Urutan tahap sekaligus urutan prioritas. Jika sampai akhir Januari 2027 belum semua tahap siap, pemilik projek memutuskan apakah hosting dibeli dengan tahap yang sudah siap.
+- Kode dikerjakan Claude Code. Pemilik projek menjalankan skenario uji di setiap gerbang tahap.
+
+Tenggat dari kalender sekolah:
 
 | Kebutuhan | Tenggat |
 |---|---|
-| Tagihan, pembayaran, kas, dan tabungan mulai dipakai bersamaan, karena saldo awal ketiganya dihitung per tanggal mulai yang sama (bagian 7 `docs/alur-dan-aturan.md`) | Tanggal mulai |
-| Pendaftar PPDB 2027/2028 yang mendaftar dengan formulir kertas mengisi data lewat pendaftaran peralihan (bagian 5 `docs/alur-dan-aturan.md`), sebelum uang pangkal jatuh tempo | Januari 2027 |
-| Laporan keuangan bulan pertama | Awal bulan kedua setelah tanggal mulai |
-| Rapor semester 2 dibagikan akhir Juni 2027, dan guru mengisinya selama Mei–Juni | 1 Mei 2027 |
+| Tagihan, pembayaran, kas, dan tabungan dipakai bersamaan, karena saldo awalnya per tanggal yang sama | Januari 2027 |
+| Pendaftar PPDB 2027/2028 berformulir kertas mengisi data lewat pendaftaran peralihan (alur 5) | Januari–Februari 2027 |
+| Rapor semester 2 dibagikan akhir Juni 2027, dan diisi guru selama Mei–Juni | 1 Mei 2027 |
 | PPDB 2028/2029 dibuka, bersama info PPDB di landing page | Oktober 2027 |
 
-### Tahap
+## Kriteria selesai umum
+Berlaku untuk setiap gerbang tahap:
+1. Semua aturan di bagian rujukan tahap itu sudah dikerjakan. Aturan yang belum dikerjakan dicatat dan disetujui pemilik projek.
+2. Tes wajib (arsi 2) lulus di CI, serta Pint dan Larastan bersih.
+3. Pemilik projek menjalankan skenario uji tahap itu di lokal dengan data contoh.
+4. Setiap halaman terbuka tanpa error di ponsel dan laptop, dalam mode terang dan gelap.
+5. Dokumen diperbarui jika ada aturan yang berubah saat coding.
 
-| # | Tahap | Target selesai |
+---
+
+## Tahap 0 — Persiapan lokal
+
+- [ ] Task 0.1 - Pasang Laravel 13, Livewire 4, Filament 5, dan Tailwind 4 dengan MariaDB lokal `[Sedang]` · Rujukan: arsi 1
+  - Selesai bila: aplikasi berjalan di lokal, build Vite berhasil, versi PHP dikunci di `config.platform.php`, dan dukungan Filament 5 untuk Laravel 13 dipastikan dari Composer.
+- [ ] Task 0.2 - Konvensi dasar: tabel `akun` pengganti `users`, zona waktu Asia/Jakarta, bahasa Indonesia, susunan folder per modul `[Sedang]` · Rujukan: arsi 2, db Konvensi
+  - Selesai bila: login bawaan berjalan dengan tabel `akun`, dan susunan folder sesuai arsi 2.
+- [ ] Task 0.3 - CI GitHub: tes dengan MariaDB, Pint, Larastan, `composer audit`, Dependabot `[Sedang]` · Rujukan: arsi 2, 4
+  - Selesai bila: setiap push ke `main` menjalankan semuanya, dan hasilnya hijau.
+- [ ] Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5
+  - Selesai bila: ketiga kerangka terbuka di ponsel dan laptop dalam mode terang dan gelap.
+- [ ] Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10
+  - Selesai bila: semua komponen di ui 10 tersedia, termasuk keadaan memuat, kosong, dan galat.
+- [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]`
+  - Selesai bila: proyek dapat dijalankan dari awal hanya dengan mengikuti petunjuk.
+- [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]`
+  - Selesai bila: aplikasi kosong berjalan, CI hijau, dan pemilik projek melihat kerangka tampilan.
+
+## Tahap 1 — Dasar sistem
+
+- [ ] Task 1.1 - Akun, peran, izin, batas data, dan Policy `[Sulit]` · Rujukan: alur 1, db
+  - Selesai bila: izin bawaan per peran terpasang, peran terkunci tidak dapat diubah, dan setiap izin dites untuk peran yang boleh dan yang ditolak.
+- [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2
+  - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
+- [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4
+  - Selesai bila: semua alur di alur 3 berjalan, dan masa berlaku tautan serta batas percobaan sesuai arsi 4.
+- [ ] Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan
+  - Selesai bila: identitas sekolah tampil dari pengaturan, dan nomor urut tidak ganda saat diminta bersamaan.
+- [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3
+  - Selesai bila: email terkirim lewat antrean, batas harian berlaku, dan Admin dapat mengirim ulang email gagal.
+- [ ] Task 1.6 - Notifikasi di sistem `[Sedang]` · Rujukan: alur 12
+  - Selesai bila: lonceng, daftar notifikasi, tanda dibaca, dan penghapusan setelah 12 bulan berjalan.
+- [ ] Task 1.7 - Tahun ajaran, tingkat, kelas, penugasan guru `[Sedang]` · Rujukan: alur 4
+  - Selesai bila: status tahun ajaran dan penugasan guru mengikuti alur 4.
+- [ ] Task 1.8 - Akun staf, halaman peran dan izin, menu per peran, kerangka beranda `[Sedang]` · Rujukan: alur 1, ui 6–7
+  - Selesai bila: menu yang tampil sesuai izin, dan halaman tanpa izin ditolak walaupun URL diketik langsung.
+- [ ] Task 1.9 - Gerbang tahap 1 `[Mudah]`
+  - Skenario uji: Admin membuat akun staf, staf mengaktifkannya lewat email lalu login dengan username, lupa kata sandi berjalan, peran tanpa izin ditolak, serta tahun ajaran, kelas, dan penugasan guru dibuat dan tercatat di log.
+
+## Tahap 2 — Data murid dan wali
+
+- [ ] Task 2.1 - Data wilayah dan pilihan alamat bertingkat `[Sedang]` · Rujukan: arsi 8
+  - Selesai bila: data Kepmendagri 2025 termuat, kotak cari desa berjalan, dan kode pos terisi otomatis.
+- [ ] Task 2.2 - Data murid: biodata, kolom EMIS, status, penempatan kelas `[Sulit]` · Rujukan: alur 4, db
+  - Selesai bila: perubahan status dan penempatan mengikuti alur 4, dan NIK ganda ditolak.
+- [ ] Task 2.3 - Penyimpanan berkas privat dan pengecilan gambar `[Sedang]` · Rujukan: arsi 5
+  - Selesai bila: berkas privat hanya terbuka untuk yang berhak, gambar dikecilkan, dan data GPS di foto dihapus.
+- [ ] Task 2.4 - Wali–anak, akun wali, aktivasi massal, penonaktifan otomatis `[Sedang]` · Rujukan: alur 3
+  - Selesai bila: wali hanya melihat anaknya sendiri, dan aktivasi massal memakai antrean massal.
+- [ ] Task 2.5 - Impor Excel data murid `[Sulit]` · Rujukan: arsi 6, arsi 8
+  - Selesai bila: template dapat diunduh, kesalahan tampil per baris, dan penyimpanan berhasil semua atau tidak sama sekali.
+- [ ] Task 2.6 - Kenaikan kelas dan aktivasi tahun ajaran `[Sulit]` · Rujukan: alur 4
+  - Selesai bila: peringatan sebelum aktivasi tampil, dan murid berpindah sesuai alur 4.
+- [ ] Task 2.7 - Kerangka portal wali: pilih anak, profil, ganti kata sandi `[Sedang]` · Rujukan: ui 6, 8
+  - Selesai bila: wali dengan beberapa anak dapat berpindah anak, dan menu Akun berjalan.
+- [ ] Task 2.8 - Gerbang tahap 2 `[Mudah]`
+  - Skenario uji: Excel berformat sekolah diimpor dan baris yang salah tampil di pratinjau, aktivasi akun wali dikirim massal, wali hanya melihat anaknya, dan guru hanya melihat kelasnya.
+
+## Tahap 3 — Keuangan
+
+- [ ] Task 3.1 - Jenis tagihan, tagihan satuan, penagihan massal, keringanan `[Sedang]` · Rujukan: alur 6
+  - Selesai bila: aturan cicilan per jenis berlaku, dan keringanan tercatat di log.
+- [ ] Task 3.2 - SPP otomatis bulanan `[Sedang]` · Rujukan: alur 6, arsi 3
+  - Selesai bila: SPP terbit pada tanggal di pengaturan, tetap dibuat jika server sempat mati, dan tidak ganda saat dijalankan ulang.
+- [ ] Task 3.3 - Pembayaran dengan empat cara, pembagian ke tagihan, verifikasi, pembatalan, pengembalian `[Sulit]` · Rujukan: alur 6
+  - Selesai bila: status tagihan dihitung ulang setiap ada transaksi, dan semua aturan pembayaran di alur 6 dites.
+- [ ] Task 3.4 - Kuitansi PDF `[Sedang]` · Rujukan: alur 6, arsi 6
+  - Selesai bila: kuitansi A5 mendatar dapat diunduh Bendahara dan wali, dengan nomor yang tidak ganda.
+- [ ] Task 3.5 - Akun kas, kategori, pencatatan, pindah dana, uang masuk dari pembayaran `[Sulit]` · Rujukan: alur 7
+  - Selesai bila: saldo akun selalu sama dengan saldo awal ditambah semua baris buku besar, dan pembatalan memakai baris pembalik.
+- [ ] Task 3.6 - Tutup buku bulanan `[Sedang]` · Rujukan: alur 7
+  - Selesai bila: bulan yang ditutup tidak dapat diubah, dan pemeriksaan sebelum tutup buku berjalan.
+- [ ] Task 3.7 - Tabungan: setoran kelas, posting, setoran langsung, bayar tagihan, penarikan, pembagian akhir tahun `[Sulit]` · Rujukan: alur 7
+  - Selesai bila: saldo tabungan tidak pernah kurang dari nol, termasuk saat dua penggunaan dicatat bersamaan.
+- [ ] Task 3.8 - Impor saldo awal: tunggakan, saldo tabungan, saldo awal akun kas `[Sedang]` · Rujukan: alur 6–7, arsi 6
+  - Selesai bila: tagihan saldo awal dan saldo tabungan terimpor, tanpa baris kas tambahan.
+- [ ] Task 3.9 - Portal wali: tagihan, unggah bukti, riwayat, kuitansi, tabungan `[Sedang]` · Rujukan: alur 6–7, ui 8
+  - Selesai bila: wali dapat mengunggah bukti dari ponsel, lalu menerima email dan notifikasi saat pembayaran Sah atau Ditolak.
+- [ ] Task 3.10 - Beranda Bendahara `[Mudah]` · Rujukan: ui 7
+  - Selesai bila: pekerjaan yang menunggu Bendahara tampil di beranda.
+- [ ] Task 3.11 - Gerbang tahap 3 `[Sedang]`
+  - Skenario uji: saldo awal diimpor, SPP terbit, wali mengunggah bukti, Bendahara mengesahkannya, kas bertambah dan kuitansi dapat diunduh, setoran kelas diposting, tagihan dibayar dari tabungan, bulan ditutup, dan saldo setiap akun cocok dengan hitungan manual. Kepala RA ikut menjalankan skenario ini.
+
+## Tahap 4 — PPDB
+
+- [ ] Task 4.1 - Periode PPDB, dokumen wajib, kuota `[Sedang]` · Rujukan: alur 5
+  - Selesai bila: status periode dan kursi terisi dihitung sesuai alur 5.
+- [ ] Task 4.2 - Akun calon wali dan formulir PPDB publik dengan Turnstile `[Sulit]` · Rujukan: alur 3, 5, arsi 4
+  - Selesai bila: formulir dapat disimpan sebagai draf, syarat usia diperiksa, dan dokumen terunggah sebagai berkas privat.
+- [ ] Task 4.3 - Pemeriksaan berkas, status, riwayat, daftar tunggu, penerimaan otomatis `[Sulit]` · Rujukan: alur 5
+  - Selesai bila: anak yang diterima tersalin ke data murid berstatus Calon tanpa data ganda, dan tagihan uang pangkal dibuat.
+- [ ] Task 4.4 - Pendaftaran pindahan dan peralihan, pembayaran sebelum tanggal mulai `[Sedang]` · Rujukan: alur 5–6
+  - Selesai bila: pendaftaran peralihan memegang kursi sejak dibuat, dan pembayaran sebelum tanggal mulai tidak membuat baris kas.
+- [ ] Task 4.5 - Uang pangkal, pengunduran diri, NIS massal, Calon menjadi Aktif `[Sulit]` · Rujukan: alur 5
+  - Selesai bila: potongan pengunduran diri dan format NIS sesuai alur 5.
+- [ ] Task 4.6 - Menu Pendaftaran untuk calon wali di portal `[Sedang]` · Rujukan: ui 6, 8
+  - Selesai bila: calon wali melihat status, catatan perbaikan, berkas, dan tagihan biaya pendaftaran.
+- [ ] Task 4.7 - Gerbang tahap 4 `[Mudah]`
+  - Skenario uji: pendaftaran online berjalan sampai Diterima, pendaftaran peralihan dibuat beserta pembayaran sebelum tanggal mulai, kuota penuh membuat pendaftar baru masuk daftar tunggu, dan pengunduran diri menghitung potongan dengan benar.
+
+## Tahap 5 — Laporan dan EMIS
+
+- [ ] Task 5.1 - Rekap tunggakan `[Sedang]` · Rujukan: alur 6–7
+  - Selesai bila: angka rekap sama dengan jumlah sisa tagihan per murid dan per kelas.
+- [ ] Task 5.2 - Laporan keuangan `[Sedang]` · Rujukan: alur 7
+  - Selesai bila: laporan bulanan per akun dan semua akun sesuai isi yang tertulis di alur 7.
+- [ ] Task 5.3 - Ekspor Excel laporan `[Mudah]` · Rujukan: arsi 6
+  - Selesai bila: angka tersimpan sebagai angka, dan judul serta saringan tertulis di atas tabel.
+- [ ] Task 5.4 - Ekspor EMIS `[Sedang]` · Rujukan: arsi 6, arsi 8
+  - Selesai bila: urutan kolom sama dengan layar isian EMIS yang sudah dicocokkan.
+- [ ] Task 5.5 - Gerbang tahap 5 `[Mudah]`
+  - Skenario uji: laporan bulan contoh cocok dengan hitungan manual dari data contoh, dan ekspor EMIS dibandingkan dengan layar EMIS.
+
+## Tahap 6 — Absensi murid dan pengumuman
+
+- [ ] Task 6.1 - Hari sekolah dan hari libur `[Mudah]` · Rujukan: alur 8
+  - Selesai bila: hari libur tidak dihitung sebagai hari sekolah.
+- [ ] Task 6.2 - Absensi kelas harian dan rekap `[Sedang]` · Rujukan: alur 8
+  - Selesai bila: absensi diisi dari ponsel, dan hari yang belum diisi berstatus Belum diisi.
+- [ ] Task 6.3 - Pengajuan izin dan sakit dari wali `[Sedang]` · Rujukan: alur 8
+  - Selesai bila: pengajuan yang diterima wali kelas mengisi absensi sesuai alur 8.
+- [ ] Task 6.4 - Absensi di portal wali `[Mudah]` · Rujukan: alur 8, ui 8
+  - Selesai bila: wali melihat rekap per bulan dan dapat mengajukan izin atau sakit.
+- [ ] Task 6.5 - Pengumuman `[Sedang]` · Rujukan: alur 8
+  - Selesai bila: penerima, lampiran, tanda dibaca, dan email sesuai alur 8.
+- [ ] Task 6.6 - Beranda Operator dan Guru `[Mudah]` · Rujukan: ui 7
+  - Selesai bila: pekerjaan yang menunggu kedua peran tampil di beranda.
+- [ ] Task 6.7 - Gerbang tahap 6 `[Mudah]`
+  - Skenario uji: guru mengisi absensi dari ponsel, wali mengajukan sakit lalu wali kelas memprosesnya, dan pengumuman kelas hanya sampai ke wali kelas itu.
+
+## Tahap 7 — Rapor
+
+- [ ] Task 7.1 - Contoh PDF rapor dari data contoh, dicocokkan dengan template sebelum coding fitur `[Sedang]` · Rujukan: arsi 6
+  - Selesai bila: pemilik projek dan Kepala RA menyetujui tata letak contoh PDF.
+- [ ] Task 7.2 - Template, butir capaian, daftar isian `[Sulit]` · Rujukan: alur 9
+  - Selesai bila: isi rapor mengikuti template 2026/2027 beserta lampiran 8 Dimensi.
+- [ ] Task 7.3 - Pengisian rapor dan foto lampiran `[Sulit]` · Rujukan: alur 9, arsi 5
+  - Selesai bila: wali kelas dan guru pendamping dapat mengisi rapor dari laptop dan ponsel.
+- [ ] Task 7.4 - Pengajuan, persetujuan per kelas, terbit, revisi `[Sulit]` · Rujukan: alur 9
+  - Selesai bila: rapor terbit menjadi salinan tetap, dan revisi menjadi versi baru.
+- [ ] Task 7.5 - PDF rapor per murid, dan per kelas lewat antrean `[Sedang]` · Rujukan: arsi 6
+  - Selesai bila: PDF satu kelas siap diunduh lalu terhapus setelah 24 jam.
+- [ ] Task 7.6 - Pengukuran tumbuh kembang dan standar antropometri `[Sulit]` · Rujukan: alur 9, db
+  - Selesai bila: keterangan dihitung dari Permenkes 2/2020 dan WHO 2007, dan dites dengan contoh dari tabel standar.
+- [ ] Task 7.7 - Rapor di portal wali dan email pada tanggal pembagian `[Sedang]` · Rujukan: alur 9, arsi 3
+  - Selesai bila: wali baru melihat rapor mulai tanggal pembagian.
+- [ ] Task 7.8 - Gerbang tahap 7 `[Mudah]`
+  - Skenario uji: satu kelas berjalan dari isi, ajukan, kembalikan, setujui, sampai terbit, dan wali melihat rapor mulai tanggal pembagian.
+
+## Tahap 8 — Absensi pegawai dan surat
+
+- [ ] Task 8.1 - Titik lokasi, jam kerja, absen dari ponsel dengan GPS `[Sedang]` · Rujukan: alur 10, arsi 7
+  - Selesai bila: jarak dihitung di server, dan lokasi yang kurang akurat ditolak dengan pesan yang tertulis di arsi 7.
+- [ ] Task 8.2 - Status harian, koreksi, rekap `[Sedang]` · Rujukan: alur 10
+  - Selesai bila: status harian dan rekap sesuai alur 10.
+- [ ] Task 8.3 - Pengajuan ketidakhadiran pegawai `[Sedang]` · Rujukan: alur 10
+  - Selesai bila: pengajuan diproses Kepala RA dan mengubah status harian pegawai.
+- [ ] Task 8.4 - Template surat dengan editor TipTap dan isian otomatis `[Sulit]` · Rujukan: alur 11, arsi 6
+  - Selesai bila: isian disisipkan lewat tombol, dan kop serta tanda tangan dibuat dari pengaturan.
+- [ ] Task 8.5 - Surat keluar: nomor otomatis, terbit, batal, PDF dan Word `[Sulit]` · Rujukan: alur 11, arsi 6
+  - Selesai bila: nomor surat tidak ganda, dan PDF A4 atau F4 serta Word dapat diunduh.
+- [ ] Task 8.6 - Beranda Kepala RA `[Mudah]` · Rujukan: ui 7
+  - Selesai bila: pekerjaan yang menunggu Kepala RA dan total tunggakan tampil di beranda.
+- [ ] Task 8.7 - Gerbang tahap 8 `[Mudah]`
+  - Skenario uji: absen dicoba di lokal dengan lokasi tiruan, pengajuan ketidakhadiran diproses, dan surat terbit lalu diunduh sebagai PDF dan Word. Uji GPS sungguhan di sekolah ada di Task 10.5.
+
+## Tahap 9 — Situs web
+
+- [ ] Task 9.1 - Isi landing page yang diatur Operator `[Sedang]` · Rujukan: alur 13
+  - Selesai bila: setiap bagian dapat diisi, dan bagian yang kosong tidak tampil.
+- [ ] Task 9.2 - Landing page dengan momen khas `[Sulit]` · Rujukan: ui 9
+  - Selesai bila: semua bagian di ui 9 tampil rapi di ponsel dan laptop, dan animasi mengikuti ui 5.
+- [ ] Task 9.3 - Berita, galeri, karya anak `[Sedang]` · Rujukan: alur 13
+  - Selesai bila: berita terbit tampil berurutan, dan galeri bergeser terus.
+- [ ] Task 9.4 - Gerbang tahap 9 `[Mudah]`
+  - Skenario uji: Operator mengisi semua bagian landing page, halaman cepat terbuka di ponsel, dan bagian yang kosong tidak tampil.
+
+## Tahap 10 — Pemasangan dan mulai dipakai
+
+- [ ] Task 10.1 - Workflow deploy GitHub Actions ke situs uji dan produksi `[Sedang]` · Rujukan: arsi 9
+  - Selesai bila: push ke `main` terpasang otomatis ke situs uji, dan tombol deploy produksi berjalan.
+- [ ] Task 10.2 - Skrip cadangan dan pemantauannya `[Sedang]` · Rujukan: arsi 9
+  - Selesai bila: cadangan database dan berkas terkirim terenkripsi ke Google Drive, dan Admin diberi tahu jika cadangan terlambat.
+- [ ] Task 10.3 - Pemasangan pertama di hosting `[Sedang]` · Rujukan: arsi 9
+  - Selesai bila: semua langkah pemasangan pertama di arsi 9 selesai, dan situs terbuka lewat HTTPS.
+- [ ] Task 10.4 - Uji pemulihan cadangan `[Mudah]` · Rujukan: arsi 9
+  - Selesai bila: cadangan dipulihkan ke situs uji, dan hasilnya dicatat.
+- [ ] Task 10.5 - Uji absen pegawai di setiap gedung sekolah `[Mudah]` · Rujukan: arsi 7
+  - Selesai bila: absen berhasil di setiap titik dengan ponsel pegawai, dan radius disesuaikan jika perlu.
+- [ ] Task 10.6 - Uji coba oleh Kepala RA dan 1–2 orang di situs uji `[Sedang]`
+  - Selesai bila: skenario uji tahap 3 dan 4 dijalankan di hosting, dan masalah yang ditemukan sudah diperbaiki.
+- [ ] Task 10.7 - Impor data asli: akun staf, murid dan wali, saldo awal per 1 Januari 2027, lalu aktivasi akun wali `[Sedang]` · Rujukan: alur 3, 6–7
+  - Selesai bila: data asli terimpor tanpa kesalahan, dan email aktivasi terkirim bertahap sesuai kuota harian.
+- [ ] Task 10.8 - Pengetikan susulan transaksi sejak 1 Januari 2027 dan pendaftaran peralihan PPDB `[Sedang]` · Rujukan: alur 5, 7
+  - Selesai bila: saldo setiap akun kas di sistem sama dengan kas tunai dan saldo rekening hari itu.
+- [ ] Task 10.9 - Gerbang tahap 10 `[Mudah]`
+  - Selesai bila: sekolah berhenti memakai buku, dan sistem dipakai sehari-hari.
+
+---
+
+## Persiapan di luar kode
+Dikerjakan pemilik projek dan sekolah. Tidak diberi bobot dan tidak ikut dihitung di Progress.
+
+| Persiapan | Untuk | Tenggat |
 |---|---|---|
-| 0 | Persiapan: proyek Laravel baru, CI, deploy ke situs uji | Desember 2026 |
-| 1 | Dasar sistem: login, akun, peran dan izin, log aktivitas, pengaturan, notifikasi, tahun ajaran, kelas, penugasan guru | Desember 2026 |
-| 2 | Data murid dan wali, impor Excel, aktivasi akun wali, data wilayah | Desember 2026 |
-| 3 | Keuangan: tagihan, pembayaran, kas, tabungan, impor saldo awal, dan riwayat bayar di portal wali | Sebelum tanggal mulai |
-| 4 | PPDB, termasuk pendaftaran peralihan | Januari 2027 |
-| 5 | Rekap tunggakan, laporan keuangan, ekspor EMIS | Januari 2027 |
-| 6 | Absensi murid dan pengumuman | Januari 2027 |
-| 7 | Rapor dan pengukuran tumbuh kembang | Januari 2027 |
-| 8 | Absensi pegawai dan surat | Januari 2027 |
-| 9 | Situs web | Januari 2027 |
+| [ ] Pengajuan domain `.sch.id` (pertanyaan 35) | Tahap 10 | Desember 2026 |
+| [ ] Jawaban Kepala RA untuk pertanyaan 32–34 | Tahap 4 dan 9 | Sebelum tahap itu dikerjakan |
+| [ ] Kolom EMIS dicocokkan dengan layar isian EMIS | Tahap 5 | Sebelum tahap 5 |
+| [ ] Jenis tagihan beserta nominal (pertanyaan 33) | Tahap 10 | Sebelum tahap 10 |
+| [ ] Data murid dan wali di template Excel, daftar akun staf, identitas sekolah | Tahap 10 | Sebelum tahap 10 |
+| [ ] Saldo awal per 1 Januari 2027: kas tunai, saldo rekening, tunggakan per murid, saldo tabungan per murid | Tahap 10 | Awal Januari 2027 |
+| [ ] Paket hosting dipilih dari jawaban penyedia (arsi 9), lalu dibeli | Tahap 10 | Saat tahap 0–9 siap |
+| [ ] Akun Mailjet beserta DNS, Cloudflare Turnstile, Google Drive cadangan, UptimeRobot | Tahap 10 | Saat hosting dibeli |
+| [ ] Koordinat titik absen di setiap gedung | Tahap 10 | Saat hosting dibeli |
+| [ ] Data pendaftar PPDB berformulir kertas dan uang yang sudah dibayar | Tahap 10 | Saat sistem mulai dipakai |
 
-- Urutan tahap sekaligus urutan prioritas. Jika waktu tidak cukup, tahap paling bawah yang digeser, dan tenggat dari kalender sekolah tetap dijaga.
-- Setiap tahap langsung dipakai setelah selesai. Modul tidak menunggu semua tahap selesai.
-- Tahap 1–3 diuji coba di situs uji sebelum tanggal mulai, sesuai target uji coba di `docs/prd.md`.
-- PPDB dikerjakan setelah keuangan, karena memakai tagihan dan pembayaran. Halaman formulir PPDB untuk umum ikut dibuat di tahap 4. Landing page lengkap dibuat di tahap 9.
-- Jika tahap 3 belum siap sebelum tanggal mulai, tanggal mulai digeser ke tanggal 1 bulan berikutnya, dan sekolah tetap memakai buku sampai saat itu. Pergeseran ini tidak mengubah rancangan, karena tanggal mulai hanya menentukan per tanggal berapa saldo awal diimpor. Tanggal baru ditulis di `docs/prd.md`.
+Data asli tidak dimasukkan ke komputer pengembang. Pengujian di lokal memakai data contoh, dan data asli langsung diimpor di hosting.
