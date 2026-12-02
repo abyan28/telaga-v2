@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -11,6 +12,8 @@ use Illuminate\Support\Facades\Validator;
  */
 class GantiKataSandi
 {
+    public function __construct(private CatatLog $catat) {}
+
     /**
      * Memeriksa kata sandi lama, mengganti kata sandi, lalu mengeluarkan akun dari
      * perangkat lain (alur 3). Sesi $sesiSaatIni tetap masuk.
@@ -33,5 +36,8 @@ class GantiKataSandi
 
         $akun->password = $data['kata_sandi'];
         $akun->keluarkanDariSesiLain($sesiSaatIni);
+
+        // Isi kata sandi tidak dicatat, hanya kejadiannya.
+        $this->catat->handle(AksiLog::KataSandiGanti, 'mengganti kata sandinya', $akun, pelaku: $akun);
     }
 }

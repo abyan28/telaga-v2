@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Models\Sistem\Akun;
 use Illuminate\Auth\Events\PasswordReset;
 use Illuminate\Support\Facades\Password;
@@ -14,6 +15,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AturUlangKataSandi
 {
+    public function __construct(private CatatLog $catat) {}
+
     /** Pesan untuk tautan yang salah, sudah dipakai, atau kedaluwarsa. */
     public const TAUTAN_TIDAK_BERLAKU = 'Tautan atur ulang kata sandi ini tidak berlaku lagi. Minta tautan baru dari halaman "Lupa kata sandi".';
 
@@ -49,6 +52,11 @@ class AturUlangKataSandi
             throw ValidationException::withMessages(['token' => self::TAUTAN_TIDAK_BERLAKU]);
         }
 
-        return $akun->refresh();
+        $akun->refresh();
+
+        // Isi kata sandi tidak dicatat, hanya kejadiannya.
+        $this->catat->handle(AksiLog::KataSandiAturUlang, 'mengatur ulang kata sandi lewat tautan email', $akun, pelaku: $akun);
+
+        return $akun;
     }
 }

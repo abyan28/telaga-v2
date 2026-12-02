@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\JenisToken;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\TokenAkun;
@@ -13,6 +14,8 @@ use Illuminate\Validation\ValidationException;
  */
 class KonfirmasiGantiEmail
 {
+    public function __construct(private CatatLog $catat) {}
+
     /** Pesan untuk tautan yang salah, sudah dipakai, atau kedaluwarsa. */
     public const TAUTAN_TIDAK_BERLAKU = 'Tautan konfirmasi ini tidak berlaku lagi. Minta penggantian email lagi dari halaman profil.';
 
@@ -46,9 +49,19 @@ class KonfirmasiGantiEmail
 
             DB::table('password_reset_tokens')->where('email', $akun->email)->delete();
 
+            $emailLama = $akun->email;
             $akun->email = $emailBaru;
             $akun->save();
             $tautan->tandaiDipakai();
+
+            $this->catat->handle(
+                AksiLog::EmailGanti,
+                'mengganti email setelah konfirmasi',
+                $akun,
+                nilaiLama: ['email' => $emailLama],
+                nilaiBaru: ['email' => $emailBaru],
+                pelaku: $akun,
+            );
 
             return $akun;
         });

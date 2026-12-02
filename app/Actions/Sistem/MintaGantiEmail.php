@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\JenisToken;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\TokenAkun;
@@ -17,6 +18,8 @@ use Illuminate\Validation\Rule;
  */
 class MintaGantiEmail
 {
+    public function __construct(private CatatLog $catat) {}
+
     /**
      * Memeriksa kata sandi saat ini dan email baru, lalu mengirim tautan konfirmasi
      * (24 jam) ke email baru. Permintaan sebelumnya yang belum dikonfirmasi ikut batal.
@@ -43,5 +46,13 @@ class MintaGantiEmail
 
         Notification::route('mail', $data['email_baru'])
             ->notify(new TautanGantiEmail(route('konfirmasi-email', ['token' => $token]), $akun->nama));
+
+        $this->catat->handle(
+            AksiLog::EmailMinta,
+            'meminta penggantian email',
+            $akun,
+            dataTambahan: ['email_lama' => $akun->email, 'email_baru' => $data['email_baru']],
+            pelaku: $akun,
+        );
     }
 }

@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\Validator;
 
@@ -10,6 +11,8 @@ use Illuminate\Support\Facades\Validator;
  */
 class GantiUsername
 {
+    public function __construct(private CatatLog $catat) {}
+
     /**
      * Menyimpan username baru setelah diperiksa aturan dan ketersediaannya.
      */
@@ -21,7 +24,19 @@ class GantiUsername
             AturanIsianAkun::pesanUsername(),
         )->validate();
 
+        $usernameLama = $akun->username;
         $akun->username = $data['username'];
         $akun->save();
+
+        if ($usernameLama !== $akun->username) {
+            $this->catat->handle(
+                AksiLog::UsernameGanti,
+                'mengganti username',
+                $akun,
+                nilaiLama: ['username' => $usernameLama],
+                nilaiBaru: ['username' => $akun->username],
+                pelaku: $akun,
+            );
+        }
     }
 }

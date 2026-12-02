@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
@@ -14,6 +15,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AturPeranAkun
 {
+    public function __construct(private CatatLog $catat) {}
+
     /**
      * Menyimpan peran akun. Peran Wali tidak ikut diatur di sini karena diberikan
      * sistem saat akun ditautkan ke anak (alur 3), jadi Wali yang sudah ada
@@ -35,7 +38,7 @@ class AturPeranAkun
             throw ValidationException::withMessages(['peran' => 'Peran Wali diberikan otomatis saat akun ditautkan ke anak.']);
         }
 
-        DB::transaction(function () use ($akun, $daftarPeran) {
+        DB::transaction(function () use ($pelaku, $akun, $daftarPeran) {
             $admin = Peran::bawaan(PeranBawaan::Admin);
 
             // Baris peran Admin dikunci agar dua Admin yang saling melepas
@@ -56,8 +59,23 @@ class AturPeranAkun
                 $idBaru[] = Peran::bawaan(PeranBawaan::Wali)->id;
             }
 
+            $namaLama = $akun->peran()->orderBy('peran.nama')->pluck('peran.nama')->all();
+
             $akun->peran()->sync($idBaru);
             $akun->lupakanIzin();
+
+            $namaBaru = $akun->peran()->orderBy('peran.nama')->pluck('peran.nama')->all();
+
+            if ($namaLama !== $namaBaru) {
+                $this->catat->handle(
+                    AksiLog::PeranAtur,
+                    "mengatur peran akun {$akun->nama}",
+                    $akun,
+                    nilaiLama: ['peran' => $namaLama],
+                    nilaiBaru: ['peran' => $namaBaru],
+                    pelaku: $pelaku,
+                );
+            }
         });
     }
 

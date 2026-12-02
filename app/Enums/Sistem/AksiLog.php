@@ -1,0 +1,63 @@
+<?php
+
+namespace App\Enums\Sistem;
+
+/**
+ * Kode aksi log aktivitas yang dikenal beserta labelnya (alur 2). Kolom `aksi` tetap teks bebas
+ * karena task lain menambah kode baru, misalnya `pembayaran.verifikasi`. Kode yang belum
+ * ada di sini ditampilkan apa adanya.
+ */
+enum AksiLog: string
+{
+    case Login = 'login';
+    case Logout = 'logout';
+    case LoginGagal = 'login_gagal';
+    case Tambah = 'tambah';
+    case Ubah = 'ubah';
+    case Hapus = 'hapus';
+    case Ekspor = 'ekspor';
+    case PeranAtur = 'akun.peran_atur';
+    case AdminDibuat = 'akun.admin_dibuat';
+    case TautanAktivasiKirim = 'akun.tautan_aktivasi_kirim';
+    case Aktivasi = 'akun.aktivasi';
+    case KataSandiAturUlang = 'akun.kata_sandi_atur_ulang';
+    case KataSandiGanti = 'akun.kata_sandi_ganti';
+    case EmailMinta = 'akun.email_minta';
+    case EmailGanti = 'akun.email_ganti';
+    case UsernameGanti = 'akun.username_ganti';
+    case KeluarSemuaPerangkat = 'akun.keluar_semua_perangkat';
+
+    /**
+     * Nama yang tampil di halaman log.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::Login => 'Masuk',
+            self::Logout => 'Keluar',
+            self::LoginGagal => 'Gagal masuk',
+            self::Tambah => 'Tambah data',
+            self::Ubah => 'Ubah data',
+            self::Hapus => 'Hapus data',
+            self::Ekspor => 'Ekspor data',
+            self::PeranAtur => 'Atur peran akun',
+            self::AdminDibuat => 'Buat akun Admin',
+            self::TautanAktivasiKirim => 'Kirim tautan aktivasi',
+            self::Aktivasi => 'Aktivasi akun',
+            self::KataSandiAturUlang => 'Atur ulang kata sandi',
+            self::KataSandiGanti => 'Ganti kata sandi',
+            self::EmailMinta => 'Minta ganti email',
+            self::EmailGanti => 'Ganti email',
+            self::UsernameGanti => 'Ganti username',
+            self::KeluarSemuaPerangkat => 'Keluar dari semua perangkat',
+        };
+    }
+
+    /**
+     * Label untuk kode apa pun: dari enum jika dikenal, kalau tidak kodenya sendiri.
+     */
+    public static function labelDari(string $kode): string
+    {
+        return self::tryFrom($kode)?->label() ?? $kode;
+    }
+}

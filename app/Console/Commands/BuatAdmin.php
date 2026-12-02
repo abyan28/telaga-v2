@@ -3,6 +3,8 @@
 namespace App\Console\Commands;
 
 use App\Actions\Sistem\AturanIsianAkun;
+use App\Actions\Sistem\CatatLog;
+use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
@@ -27,7 +29,7 @@ class BuatAdmin extends Command
     /**
      * Menanyakan nama, email, dan kata sandi, lalu membuat akun aktif berperan Admin.
      */
-    public function handle(): int
+    public function handle(CatatLog $catat): int
     {
         if (! Peran::query()->where('kode', PeranBawaan::Admin->value)->exists()) {
             $this->error('Peran bawaan belum diisi. Jalankan dulu: php artisan db:seed --class=PeranBawaanSeeder --force');
@@ -55,9 +57,17 @@ class BuatAdmin extends Command
             return self::FAILURE;
         }
 
-        DB::transaction(function () use ($data) {
+        DB::transaction(function () use ($data, $catat) {
             $akun = Akun::create([...$data, 'status' => Akun::STATUS_AKTIF]);
             $akun->peran()->attach(Peran::bawaan(PeranBawaan::Admin));
+
+            // Perintah ini dijalankan di server tanpa akun yang masuk, jadi tanpa pelaku.
+            $catat->handle(
+                AksiLog::AdminDibuat,
+                "membuat akun Admin {$akun->email} lewat perintah telaga:buat-admin",
+                $akun,
+                nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'peran' => [Peran::bawaan(PeranBawaan::Admin)->nama]],
+            );
         });
 
         $this->info("Akun Admin {$data['email']} dibuat dan sudah aktif.");

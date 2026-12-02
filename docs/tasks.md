@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 11%** (18 dari 163 poin selesai)
+**Progress: 12%** (20 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 1.2 (Sonnet high). Catatan di Task 1.2 berisi daftar tindakan dari 1.1 dan 1.3 yang harus disambungkan ke log.
+- **Task berikutnya:** Task 1.4 (Sonnet high). Task 1.2 selesai: tindakan baru dicatat lewat `CatatLog`.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -161,11 +161,13 @@ Berlaku untuk setiap gerbang tahap:
   - Menambah: migrasi `create_peran_tables`, `app/Enums/Sistem/` (`Izin`, `PeranBawaan`, `LingkupData`), `app/Models/Sistem/` (`Peran`, `PeranIzin`), `app/Actions/Sistem/` (`PasangPeranBawaan`, `SimpanPeran`, `HapusPeran`, `AturPeranAkun`, `AturanIsianAkun`), `app/Policies/Sistem/PeranPolicy.php`, `app/Console/Commands/BuatAdmin.php`, `database/seeders/` (`PeranBawaanSeeder`, `AkunContohSeeder`), tes di `tests/Feature/Sistem/` (`IzinPeranTest`, `PeranBawaanTest`, `LingkupIzinTest`, `PeranTest`, `PeranAkunTest`, `AksesPanelTest`, `BuatAdminTest`).
   - Mengubah: `Akun` (peran, izin, `canAccessPanel`), `AkunFactory` (`berperan()`), `AppServiceProvider` (Gate per izin), `DatabaseSeeder`, `tests/TestCase.php` (peran bawaan di setiap tes, pemalsu layanan luar), `README.md`, alur 1, arsi 9.
   - Hasil: `composer ci:check` bersih, 116 tes lulus.
-- [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2 · Model: Sonnet high
+- [✓] ✅ Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2 · Model: Sonnet high
   - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
-  - Dikerjakan setelah 1.1 dan 1.3. Tindakan dari kedua task itu yang harus disambungkan ke log:
-    - 1.1: perubahan peran dan izin (`SimpanPeran`, `HapusPeran`), pemberian peran (`AturPeranAkun`), pembuatan Admin (`telaga:buat-admin`).
-    - 1.3: login, logout, dan login gagal (event bawaan `Login`, `Logout`, `Failed`; identitas yang diketik masuk `data_tambahan`, kata sandi tidak), pengiriman tautan aktivasi dan aktivasi ulang, aktivasi akun (`AktifkanAkun`), atur ulang dan ganti kata sandi, permintaan dan konfirmasi ganti email (email lama dan baru), ganti username, keluar dari semua perangkat.
+  - Dikerjakan setelah 1.1 dan 1.3. Tindakan dari kedua task itu sudah disambungkan ke log (daftar lengkap di spec).
+  - Spec: `docs/spec/1.2-log-aktivitas.md`. Task berikutnya yang menulis log memanggil `App\Actions\Sistem\CatatLog` di dalam transaksi action-nya dan menambah kode aksi baru ke `AksiLog` jika perlu labelnya.
+  - Menambah: migrasi `create_log_aktivitas_table`, `app/Enums/Sistem/AksiLog.php`, `app/Models/Sistem/LogAktivitas.php` (tidak dapat diubah atau dihapus), `app/Actions/Sistem/CatatLog.php`, `app/Listeners/Sistem/CatatLogMasuk.php` (login, logout, login gagal), `app/Policies/Sistem/LogAktivitasPolicy.php`, `app/Filament/Resources/Sistem/LogAktivitas/` (halaman Log aktivitas, hanya baca), tes di `tests/Feature/Sistem/` (`CatatLogTest`, `LogTindakanTest`, `LogAktivitasHalamanTest`).
+  - Mengubah: `SimpanPeran`, `HapusPeran`, `AturPeranAkun`, `KirimTautanAktivasi`, `KirimTautanAktivasiUlang`, `AktifkanAkun`, `AturUlangKataSandi`, `GantiKataSandi`, `MintaGantiEmail`, `KonfirmasiGantiEmail`, `GantiUsername`, `KeluarDariPerangkatLain`, `BuatAdmin` (semuanya kini mencatat log).
+  - Hasil: `composer ci:check` bersih, 254 tes lulus.
 - [✓] ✅ Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
   - Selesai bila: semua alur di alur 3 berjalan, dan masa berlaku tautan serta batas percobaan sesuai arsi 4.
   - Termasuk: satu halaman login bersama di `/login` untuk staf dan wali (ui 1), dengan tombol Masuk di landing mengarah ke sana. Login Filament sementara di `/staf/login` dan `/portal/login` dihapus atau dialihkan ke `/login`.

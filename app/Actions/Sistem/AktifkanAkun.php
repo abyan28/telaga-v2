@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\JenisToken;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\TokenAkun;
@@ -15,6 +16,8 @@ use Illuminate\Validation\ValidationException;
  */
 class AktifkanAkun
 {
+    public function __construct(private CatatLog $catat) {}
+
     /** Pesan untuk tautan yang salah, sudah dipakai, atau kedaluwarsa. */
     public const TAUTAN_TIDAK_BERLAKU = 'Tautan ini tidak berlaku lagi. Minta tautan baru ke sekolah, atau pakai "Lupa kata sandi" di halaman login.';
 
@@ -62,6 +65,9 @@ class AktifkanAkun
                 throw ValidationException::withMessages(['token' => self::TAUTAN_TIDAK_BERLAKU]);
             }
 
+            $statusLama = $akun->status;
+            $usernameLama = $akun->username;
+
             if (filled($data['kata_sandi'] ?? null)) {
                 $akun->password = $data['kata_sandi'];
             }
@@ -77,6 +83,21 @@ class AktifkanAkun
             ])->save();
 
             $tautan->tandaiDipakai();
+
+            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan(
+                ['status' => $statusLama, 'username' => $usernameLama],
+                ['status' => $akun->status, 'username' => $akun->username],
+            );
+
+            $this->catat->handle(
+                AksiLog::Aktivasi,
+                $tautan->jenis === JenisToken::AktivasiUlang ? 'mengaktifkan kembali akunnya lewat tautan' : 'mengaktifkan akunnya lewat tautan',
+                $akun,
+                nilaiLama: $nilaiLama,
+                nilaiBaru: $nilaiBaru,
+                dataTambahan: ['jenis' => $tautan->jenis->value],
+                pelaku: $akun,
+            );
 
             return $akun;
         });
