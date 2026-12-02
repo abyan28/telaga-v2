@@ -1,0 +1,238 @@
+# Tampilan TELAGA
+
+Dokumen ini berisi pembagian tampilan, gaya visual, menu, daftar halaman, komponen, dan animasi. Aturan bisnis dan izin ada di `docs/alur-dan-aturan.md`. Contoh tampilan yang disetujui ada di kanvas desain "Contoh Tampilan TELAGA" (https://claude.ai/artifact/EXNjC1zYvmdDzGt1ff8GHF): arah tampilan, beranda wali, beranda Bendahara, dan landing page versi 2.
+
+## 1. Pembagian tampilan
+
+| Bagian | Pengguna | Dibangun dengan | Perangkat utama |
+|---|---|---|---|
+| Panel staf | Admin, Operator, Kepala RA, Bendahara, Guru | Filament 5 | Laptop. Halaman yang sering dibuka guru dari ponsel (absensi kelas, absen pegawai, setoran tabungan) wajib nyaman di layar 360 px. |
+| Portal wali | Wali dan calon wali | Blade dan Livewire buatan sendiri | Ponsel |
+| Halaman publik | Pengunjung umum | Blade buatan sendiri, Livewire hanya untuk formulir | Ponsel dan laptop |
+
+- Halaman publik terdiri dari landing page, halaman berita, login, aktivasi akun, lupa kata sandi, dan formulir PPDB.
+- Filament dipilih untuk panel staf karena sebagian besar halamannya berupa tabel, filter, dan formulir. Filament menyediakan semuanya, beserta mode gelap, tampilan ponsel, dan lonceng notifikasi. Alur khusus, misalnya verifikasi pembayaran, pengisian rapor, dan absen pegawai, dibuat sebagai halaman khusus di dalam panel.
+- Portal wali dan halaman publik dibuat sendiri, karena di sinilah identitas sekolah paling terasa dan halamannya harus ringan di ponsel.
+- **Jalan keluar:** jika portal wali dan halaman publik buatan sendiri ternyata kurang bagus, semuanya dipindah ke Filament (keputusan pemilik projek, 2 Desember 2026).
+- Semua bagian memakai satu halaman login. Setelah login, akun yang punya peran staf masuk ke panel staf, dan akun yang hanya wali masuk ke portal wali. Akun yang memegang keduanya, misalnya guru yang juga wali murid, dapat berpindah lewat menu akun.
+
+## 2. Gaya visual
+
+### Rasa
+Hangat dan ramah, tetapi tetap alat kerja. Panel staf tenang dan rapi. Portal wali sedikit lebih hidup. Landing page paling ekspresif.
+
+### Warna TELAGA (panel staf dan portal wali)
+
+| Nama | Terang | Gelap | Dipakai untuk |
+|---|---|---|---|
+| Latar | `#FAF7F1` | `#121816` | Latar halaman, kertas hangat |
+| Permukaan | `#FFFFFF` | `#1A2220` | Kartu, tabel, dialog |
+| Permukaan 2 | `#F3EEE4` | `#222C29` | Latar sekunder, pesan info |
+| Garis | `#E4DDCF` | `#2F3B38` | Garis tepi dan pemisah |
+| Tinta | `#1E2B28` | `#EAF0EE` | Teks utama |
+| Tinta redup | `#56605C` | `#A7B3AF` | Teks keterangan |
+| Hijau telaga | `#0E6B63` | `#5CC2B5` | Warna utama: tombol utama, menu aktif, tautan |
+| Telaga muda | `#DDEFEA` | `#173A35` | Latar pilihan aktif |
+| Jingga | `#B45309` | `#F0A45A` | Aksen, hanya untuk satu hal terpenting di tiap layar |
+
+- Warna status selalu disertai teks, tidak pernah warna saja: Belum dibayar (merah), Menunggu verifikasi (kuning), Lunas (hijau), Dibatalkan (abu-abu).
+- Filament diberi warna utama hijau telaga dan latar kertas hangat lewat tema sendiri.
+
+### Warna sekolah (landing page)
+Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercetak di gambar pratinjau logo.
+
+| Nama | Terang | Gelap | Dipakai untuk |
+|---|---|---|---|
+| Hijau kubah | `#0A4D37` | `#1E7A58` (latar), `#8FD3B1` (teks) | Warna utama, bagian Profil dan Kontak |
+| Emas bintang | `#A47A0A` | `#D9AE3F` | Hiasan dan bingkai. Untuk teks kecil dipakai `#7A5A05` agar kontrasnya cukup. |
+| Krem | `#F6ECCF` | `#16261F` | Latar bagian |
+| Latar | `#FBF6E9` | `#0F1B16` | Latar halaman |
+
+### Huruf
+- Plus Jakarta Sans untuk semua bagian, disimpan di server sendiri (tidak memuat dari Google Fonts).
+- Alasan: dirancang studio huruf Indonesia, berlisensi terbuka, bentuknya bulat terbuka sehingga ramah tanpa kesan kekanak-kanakan, dan angkanya rapi untuk nominal rupiah.
+- Nominal uang memakai angka sama lebar (`tabular-nums`) agar sejajar di tabel.
+
+### Ikon
+- Heroicons versi garis, untuk semua bagian. Filament sudah memakainya, sehingga panel staf dan portal wali terlihat satu keluarga tanpa pustaka ikon kedua.
+- Ikon hanya dipakai jika membantu mengenali menu atau tindakan. Tidak ada emoji di tampilan.
+
+### Ciri lengkung
+- Bentuk pintu lengkung dari logo menjadi ciri yang diulang, dipakai hemat: kartu terpenting di beranda wali, bingkai foto di landing page, dan gambar tampilan kosong.
+- Sudut biasa memakai tiga ukuran: 8 px (label), 10–12 px (tombol, isian), 16–20 px (kartu).
+
+## 3. Mode gelap
+- Ada tombol mode gelap di panel staf, portal wali, dan landing page.
+- Bawaannya mengikuti setelan perangkat. Pilihan pengguna disimpan di peramban.
+- Setiap warna punya pasangan gelap (tabel di bagian 2), dan kedua tema harus lolos kontras yang sama.
+
+## 4. Aksesibilitas dan keadaan halaman
+- Kontras teks minimal 4,5:1 (WCAG AA), dicek dengan alat pengecek kontras saat coding.
+- Area sentuh tombol dan tautan minimal 44 × 44 px.
+- Semua tindakan dapat dilakukan dengan papan ketik, dengan tanda fokus yang terlihat.
+- Setiap isian punya label. Pesan galat ditulis di bawah isiannya dan menjelaskan cara memperbaikinya.
+- Setiap daftar punya tampilan kosong, tampilan saat memuat, dan tampilan galat.
+- Tombol yang sedang diproses berganti tulisan, misalnya "Menyimpan...", dan tidak dapat ditekan dua kali.
+
+## 5. Animasi
+
+### Umum
+Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
+
+| Tempat | Animasi | Durasi |
+|---|---|---|
+| Tombol, tautan, baris tabel | Warna berubah halus | 150 ms |
+| Dialog, panel, menu lonceng | Pudar dan sedikit bergeser | 200 ms |
+| Pesan berhasil atau gagal | Masuk dari pojok, hilang sendiri setelah beberapa detik | 200 ms |
+| Tanya jawab yang dibuka | Membuka dan menutup halus | 300 ms |
+| Isian yang salah | Bergetar singkat sekali | 300 ms |
+
+- Tidak dipakai: elemen melayang, parallax, preloader, kursor khusus, dan animasi yang berulang tanpa henti di panel staf dan portal wali.
+- Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan.
+
+### Landing page
+Delapan momen khas, ditambah dua permintaan pemilik projek:
+
+1. **Pintu lengkung:** foto pembuka di bingkai lengkung terbuka dari tengah, sekali saat halaman dibuka, kurang dari 1 detik.
+2. **Karya anak:** gambar asli murid yang dipindai ditaruh di sekitar judul dan foto pembuka, bergoyang pelan.
+3. **Kata berganti di judul:** "Tempat anak *belajar / bermain / mengaji / bertumbuh* dengan gembira". Daftar katanya diisi Operator.
+4. **Langit gradasi:** gradasi krem, emas, dan hijau lembut di belakang pembuka, dibuat dari warna sekolah dan disimpan sebagai gambar atau CSS statis.
+5. **Galeri polaroid yang bergeser terus:** foto disusun miring seperti polaroid dan bergeser pelan tanpa henti. Syaratnya:
+   - berhenti saat disentuh, saat kursor di atasnya, atau saat salah satu foto mendapat fokus papan ketik;
+   - ada tombol Jeda yang terlihat, karena konten yang bergerak lebih dari 5 detik wajib dapat dihentikan (WCAG 2.2.2);
+   - salinan foto untuk efek berulang disembunyikan dari pembaca layar;
+   - jika "kurangi gerakan" aktif, galeri menjadi deretan biasa yang dapat digeser dengan jari.
+6. **Muncul dan menghilang mengikuti gulir:** setiap blok bagian (judul, kartu berita, blok PPDB, foto galeri) memudar masuk saat digulir ke bawah, lalu memudar keluar saat digulir kembali ke atas. Animasinya per blok, tidak per kalimat. Memakai fitur bawaan peramban (CSS scroll-driven animation), sehingga peramban yang belum mendukung tetap menampilkan isinya tanpa animasi.
+7. **Pola motif lengkung dan bintang** dari logo sebagai pembatas bagian.
+8. **Fakta nyata** (tahun berdiri, jumlah guru, jumlah ruang kelas) diisi Operator. Angka naik dari nol satu kali. Bagian ini tidak tampil jika kosong.
+
+Tambahan: tanya jawab PPDB yang membuka dan menutup, dan sakelar mode gelap bergaya matahari dan bulan.
+
+Batas beban: JavaScript tambahan di luar Livewire dan Alpine paling banyak 10 KB. Tidak memakai GSAP, Lenis, WebGL, video latar, atau pustaka animasi React.
+
+## 6. Menu
+
+### Panel staf
+Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (bagian 1 `docs/alur-dan-aturan.md`).
+
+| Kelompok | Menu |
+|---|---|
+| (tanpa kelompok) | Beranda, Absen saya |
+| Kesiswaan | Murid, Akun wali, Tahun ajaran dan kelas, PPDB |
+| Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan keuangan |
+| Absensi | Absensi murid, Pengajuan izin murid, Hari libur, Absensi pegawai, Pengajuan ketidakhadiran |
+| Rapor | Rapor, Pengukuran tumbuh kembang, Foto kegiatan |
+| Komunikasi | Pengumuman, Surat |
+| Situs web | Isi halaman, Berita, Galeri |
+| Sistem | Akun staf, Peran dan izin, Pengaturan, Log aktivitas, Email gagal |
+
+Menu yang tampil dengan izin bawaan:
+
+| Peran | Kelompok yang tampil |
+|---|---|
+| Operator | Kesiswaan, Absensi murid (semua kelas) dan hari libur, Absensi pegawai (koreksi), Rapor (lihat), Komunikasi, Situs web |
+| Kepala RA | Laporan keuangan dan menu keuangan lain untuk dilihat, Absensi, Rapor (persetujuan), Pengumuman, Surat (lihat), Log aktivitas |
+| Bendahara | Murid (lihat), Keuangan |
+| Guru | Murid kelas sendiri, Absensi murid kelas sendiri, Pengajuan izin murid (wali kelas), Setoran tabungan (wali kelas), Rapor dan pengukuran kelas sendiri, Pengumuman kelas (wali kelas) |
+| Admin | Semua menu |
+
+- "Absen saya" tampil untuk akun yang bertanda wajib absen (bagian 10 `docs/alur-dan-aturan.md`).
+- Lonceng notifikasi ada di bilah atas.
+
+### Portal wali
+Navigasi bawah dengan lima menu: Beranda, Tagihan, Absensi, Rapor, Akun.
+
+- Pengumuman dan tabungan dibuka dari Beranda.
+- Pengajuan izin dan sakit ada di menu Absensi.
+- Lonceng notifikasi dan tombol mode gelap ada di bilah atas.
+- Wali yang punya beberapa anak memilih anak di bagian atas Beranda.
+- Calon wali yang anaknya belum menjadi murid melihat menu Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor.
+
+## 7. Beranda per peran
+Beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
+
+| Peran | Isi beranda |
+|---|---|
+| Wali | Tagihan belum dibayar dengan tombol unggah bukti (atau keadaan "Semua tagihan lunas"), kehadiran bulan ini, saldo tabungan, rapor terbit, pengumuman belum dibaca |
+| Bendahara | Bukti transfer yang menunggu verifikasi beserta panel periksa, setoran tabungan belum diposting, keadaan tutup buku bulan lalu |
+| Operator | Pendaftaran PPDB yang menunggu pemeriksaan, kelas yang absensinya belum diisi hari ini, pengajuan izin murid yang menunggu, surat draf |
+| Kepala RA | Rapor yang menunggu persetujuan, pengajuan ketidakhadiran pegawai yang menunggu, kehadiran pegawai hari ini, total tunggakan |
+| Guru | Absensi kelas hari ini, tombol absen pegawai, pengajuan izin dari wali dan setoran tabungan (wali kelas), keadaan draf rapor |
+| Admin | Email gagal, akun staf yang belum aktif |
+
+## 8. Daftar halaman
+
+### Halaman publik
+| Halaman | Isi |
+|---|---|
+| Landing page | Bagian 9 |
+| Daftar berita dan isi berita | Berita yang terbit, terbaru di atas |
+| Login, aktivasi akun, lupa kata sandi | Bagian 3 `docs/alur-dan-aturan.md` |
+| Formulir PPDB | Bagian 5 `docs/alur-dan-aturan.md` |
+
+### Portal wali
+| Halaman | Isi |
+|---|---|
+| Beranda | Bagian 7 |
+| Tagihan | Daftar tagihan, unggah bukti transfer, riwayat bayar, kuitansi |
+| Absensi | Rekap per bulan, pengajuan izin dan sakit |
+| Rapor | Rapor terbit dan unduhan PDF, pengukuran tumbuh kembang |
+| Tabungan | Saldo dan mutasi |
+| Pengumuman | Daftar dan isi pengumuman |
+| Notifikasi | Daftar notifikasi |
+| Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat |
+| Pendaftaran | Untuk calon wali: status pendaftaran, berkas, dan tagihan biaya pendaftaran |
+
+### Panel staf
+Satu halaman daftar per menu di bagian 6, ditambah halaman khusus berikut:
+
+| Halaman khusus | Isi |
+|---|---|
+| Verifikasi pembayaran | Foto bukti transfer di samping rincian, tombol Sahkan dan Tolak dengan alasan |
+| Absensi kelas | Daftar murid satu kelas pada satu tanggal, diisi dari ponsel |
+| Absen saya | Tombol absen masuk dan pulang dengan cek lokasi |
+| Pengisian rapor | Butir capaian per murid, foto lampiran, pengajuan ke Kepala RA |
+| Persetujuan rapor | Per kelas, dengan tombol Setujui dan Kembalikan |
+| Posting setoran tabungan | Setoran per kelas yang belum diposting |
+| Tutup buku | Pemeriksaan sebelum bulan ditutup |
+| Impor Excel | Unggah, pratinjau kesalahan, simpan |
+| Isi halaman situs | Formulir isi landing page per bagian |
+
+## 9. Landing page
+Isinya diatur Operator lewat menu Situs web. Aturannya ada di bagian 13 `docs/alur-dan-aturan.md`.
+
+Urutan bagian:
+1. Bilah atas: logo, nama sekolah, menu ke bagian halaman, sakelar mode gelap, tombol Masuk.
+2. Pembuka: judul dengan kata berganti, kalimat pengantar, tombol "Lihat info pendaftaran" dan "Datang ke sekolah", foto pembuka berbingkai lengkung, karya anak, lalu fakta sekolah.
+3. Pola motif pembatas.
+4. Profil: visi dan misi.
+5. PPDB: status pendaftaran, tombol formulir, dan tanya jawab.
+6. Berita: satu berita utama dan tiga judul berikutnya.
+7. Galeri kegiatan: polaroid yang bergeser terus.
+8. Pola motif pembatas.
+9. Kontak: alamat, telepon, WhatsApp, email, jam layanan, tombol Google Maps, dan peta satu lokasi.
+10. Kaki halaman: nama sekolah dan yayasan, NPSN.
+
+- Bagian yang belum ada isinya tidak ditampilkan.
+- Tidak ada testimoni, logo mitra, atau angka yang tidak dapat dibuktikan.
+
+## 10. Komponen buatan sendiri
+Dipakai di portal wali dan halaman publik, ditulis sebagai komponen Blade dengan Tailwind dan Alpine. Panel staf memakai komponen Filament.
+
+| Komponen | Catatan |
+|---|---|
+| Tombol | Utama, kedua, teks, bahaya. Keadaan memuat. |
+| Isian teks, pilihan, tanggal, nominal | Label, petunjuk, pesan galat |
+| Unggah berkas | Pratinjau foto, batas ukuran (bagian 5 `docs/arsitektur.md`) |
+| Label status | Teks dan warna, tidak warna saja |
+| Kartu dan daftar baris | |
+| Kartu lengkung | Hanya untuk satu hal terpenting di layar |
+| Dialog | Fokus terkunci di dalam, tutup dengan Esc |
+| Pesan sementara (toast) | |
+| Lonceng notifikasi | Jumlah belum dibaca, daftar, tandai semua dibaca |
+| Navigasi bawah | Portal wali |
+| Pemilih anak | Portal wali |
+| Tampilan kosong dan galat | |
+| Sakelar mode gelap | |
+| Tanya jawab (accordion) | |
+| Galeri polaroid, kata berganti, fakta sekolah, pola motif | Khusus landing page |

@@ -6,6 +6,7 @@
 - Laravel 13 dengan PHP 8.4. PHP 8.5 juga boleh jika hosting menyediakannya. PHP 8.3 tidak dipakai, karena pembaruan keamanannya berakhir 31 Desember 2027, setahun setelah sistem mulai dipakai. PHP 8.4 mendapat pembaruan keamanan sampai 31 Desember 2028, dan PHP 8.5 sampai 31 Desember 2029.
 - Versi PHP di `composer.json` (`config.platform.php`) dikunci ke versi PHP hosting, agar paket yang terpasang di komputer pengembang pasti berjalan di hosting.
 - Livewire 4 (mulai 4.2, versi pertama yang mendukung Laravel 13), Alpine bawaan Livewire, dan Tailwind CSS 4.
+- Panel staf memakai Filament 5, versi Filament untuk Livewire 4. Portal wali dan halaman publik memakai Blade dan Livewire buatan sendiri. Alasan dan jalan keluarnya ada di bagian 1 `docs/ui-ux.md`. Dukungan Filament 5 untuk Laravel 13 dipastikan dari batasan versi di Composer saat pemasangan.
 - Database mengikuti `docs/database.md`.
 - CSS dan JS dibangun dengan Vite di komputer pengembang atau di CI, lalu hasilnya ikut diunggah. Server tidak memerlukan Node.js.
 
@@ -50,13 +51,15 @@ Paket `nwidart/laravel-modules` tidak dipakai, dengan alasan berikut.
 | `Pengumuman` | Pengumuman ke wali |
 | `Rapor` | Rapor dan pengukuran tumbuh kembang |
 | `Surat` | Template dan surat keluar |
-| `Beranda` | Landing page dan dashboard setiap peran |
+| `Beranda` | Landing page, berita, galeri, dan beranda setiap peran |
 
 ### Susunan folder
 ```
 app/
   Models/<Modul>/        satu model per tabel, misalnya Models/Keuangan/Tagihan.php
-  Livewire/<Modul>/      halaman dan komponen tampilan
+  Filament/Resources/<Modul>/   halaman daftar dan formulir panel staf
+  Filament/Pages/<Modul>/       halaman khusus panel staf, misalnya verifikasi pembayaran
+  Livewire/<Modul>/      halaman portal wali dan halaman publik
   Actions/<Modul>/       aturan bisnis, misalnya CatatPembayaran, TutupBukuKas, TerbitkanRapor
   Enums/<Modul>/         daftar status, misalnya StatusTagihan
 resources/views/livewire/<modul>/
@@ -66,7 +69,7 @@ database/migrations/     satu folder, bawaan Laravel
 ```
 
 - Aturan bisnis ditulis di `Actions/`, tidak di komponen Livewire. Satu aturan dapat dipanggil dari beberapa tempat (misalnya pembayaran dari halaman Bendahara, impor saldo awal, atau bayar dari tabungan) dan dapat dites tanpa membuka halaman.
-- Komponen Livewire hanya mengurus tampilan, memeriksa izin dan batas data, lalu memanggil action.
+- Komponen Livewire serta resource dan halaman Filament hanya mengurus tampilan, memeriksa izin dan batas data, lalu memanggil action. Izin di Filament diperiksa lewat Policy Laravel yang membaca kode izin TELAGA.
 
 ### Konvensi kode
 - Nama domain berbahasa Indonesia, mengikuti nama tabel: model, action, enum, nama route, dan kode izin. Istilah teknis Laravel tetap berbahasa Inggris, misalnya `store`, `Policy`, `mount`, dan `render`.
@@ -187,7 +190,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 
 ### Lokasi
 - Berkas disimpan di disk hosting, di folder privat di luar `public/`. Setiap unduhan melewati aplikasi, yang memeriksa izin dan batas data lebih dulu. Misalnya, wali hanya dapat membuka berkas anaknya sendiri.
-- Pengecualian: logo sekolah disimpan di folder publik, karena tampil di landing page.
+- Pengecualian: logo sekolah dan berkas situs web (foto pembuka, karya anak, foto berita, dan foto galeri) disimpan di folder publik, karena tampil di landing page untuk siapa saja.
 - Kode memakai `Storage` Laravel, sehingga pindah ke penyimpanan awan (misalnya Cloudflare R2) cukup dengan mengubah pengaturan.
 - Nama berkas di disk dibuat acak. Nama asli dari pengguna hanya disimpan di database untuk ditampilkan.
 - PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas disimpan sementara 24 jam (bagian 6).
@@ -201,6 +204,8 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 | Foto anak (dokumen PPDB) | JPG, PNG, WebP | 5 MB |
 | Lampiran pengumuman | JPG, PNG, WebP, PDF | 5 MB, paling banyak 5 berkas per pengumuman |
 | Logo sekolah | PNG, JPG | 1 MB |
+| Foto pembuka, foto berita, foto galeri | JPG, PNG, WebP | 10 MB |
+| Karya anak (pindaian gambar murid) | PNG, JPG | 5 MB |
 | Excel impor data murid | `.xlsx` | 5 MB |
 
 - Jenis berkas diperiksa dari isinya, bukan dari nama atau ekstensinya.
@@ -215,6 +220,8 @@ Semua gambar dikecilkan di server saat diunggah. Berkas aslinya tidak disimpan.
 | Foto kegiatan | 1280 px | 80% | 150–250 KB |
 | Dokumen PPDB selain foto anak, bukti transfer, lampiran pengajuan, nota, pindaian surat, gambar lampiran pengumuman | 2000 px | 85% | 300–500 KB |
 | Foto anak | 800 px | 85% | 80–120 KB |
+| Foto pembuka, foto berita, foto galeri | 1600 px | 80% | 200–350 KB |
+| Karya anak | 800 px | PNG tetap PNG agar latar transparan terjaga | 100–300 KB |
 
 - Gambar yang lebih kecil dari ukuran di atas tidak diperbesar.
 - Gambar diputar dulu sesuai posisi saat dipotret.
@@ -236,6 +243,7 @@ Semua gambar dikecilkan di server saat diunggah. Berkas aslinya tidak disimpan.
 | Foto kegiatan, 6 kelas × 2 semester × sekitar 60 foto | 150 MB |
 | Dokumen PPDB, sekitar 60 pendaftar | 100 MB |
 | Lampiran pengajuan, nota, lampiran pengumuman, pindaian surat | 200 MB |
+| Foto berita dan galeri, sekitar 100 | 30 MB |
 | Total | sekitar 1 GB |
 
 Ditambah aplikasi sekitar 200 MB dan database di bawah 500 MB untuk beberapa tahun. Disk hosting 10 GB cukup untuk lebih dari 5 tahun, dengan cadangan disimpan di luar hosting.

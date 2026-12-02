@@ -19,7 +19,7 @@ Struktur data mengikuti aturan di `docs/alur-dan-aturan.md`. Dokumen ini dibagi 
 
 ### Tabel bawaan Laravel
 - Tabel teknis bawaan Laravel tetap memakai nama dan kolom aslinya: `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`, dan `notifications`. Kolom `user_id` di `sessions` juga tetap.
-- `notifications` menyimpan notifikasi di sistem (lihat bagian 12 di `docs/alur-dan-aturan.md`). Penerimanya selalu akun, lewat kolom `notifiable_type` dan `notifiable_id`. Kolom `data` berisi judul, pesan, dan alamat halaman tujuan. Kolom `read_at` menandai waktu dibaca.
+- `notifications` menyimpan notifikasi di sistem (lihat bagian 12 di `docs/alur-dan-aturan.md`). Penerimanya selalu akun, lewat kolom `notifiable_type` dan `notifiable_id`. Kolom `data` berisi judul, pesan, dan alamat halaman tujuan, dengan susunan mengikuti notifikasi database Filament agar dapat tampil di lonceng panel staf. Portal wali membaca kolom yang sama. Kolom `read_at` menandai waktu dibaca.
 - Tabel `users` diganti menjadi `akun`, karena dirujuk banyak tabel lain. Kolom autentikasi bawaan di dalamnya tetap memakai nama aslinya: `password` dan `remember_token`.
 - Setiap tabel punya `created_at` dan `updated_at` bawaan Laravel. Pengecualian:
   - Tabel yang isinya hanya ditambah dan tidak pernah diubah, misalnya log aktivitas, cukup punya `created_at`.
@@ -244,6 +244,23 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `jam_kerja` | Jam masuk dan pulang per hari | 07.00–12.00 setiap hari kerja | 10 |
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
+| `npsn` | Teks | kosong | 13 (kaki landing page) |
+| `situs_judul` | Teks, dengan penanda `{kata}` untuk kata yang berganti | Tempat anak `{kata}` dengan gembira | 13 |
+| `situs_kata_berganti` | Daftar kata | belajar, bermain, mengaji, bertumbuh | 13 |
+| `situs_pengantar` | Teks | kosong | 13 |
+| `situs_foto_pembuka` | Lokasi berkas | kosong | 13 |
+| `situs_karya_anak` | Daftar lokasi berkas, paling banyak 4 | kosong | 13 |
+| `situs_fakta` | Daftar nilai dan keterangan, paling banyak 3. Contoh: "2002", "mendidik anak usia dini sejak" | kosong | 13 |
+| `situs_visi` | Teks | kosong | 13 |
+| `situs_misi` | Daftar teks | kosong | 13 |
+| `situs_profil` | Teks | kosong | 13 |
+| `situs_tanya_jawab_ppdb` | Daftar pertanyaan dan jawaban | kosong | 13 |
+| `situs_ppdb_berikutnya` | Teks, perkiraan waktu PPDB dibuka | kosong | 13 |
+| `kontak_telepon` | Teks | kosong | 13 |
+| `kontak_whatsapp` | Teks | kosong | 13 |
+| `kontak_email` | Teks | kosong | 13 |
+| `kontak_jam_layanan` | Teks | kosong | 13 |
+| `titik_peta` | Lintang dan bujur | kosong | 13 |
 
 - Nilai yang merujuk data lain, misalnya `akun_penanda_tangan_id`, diperiksa aplikasi, bukan database. Data yang sedang dirujuk pengaturan tidak dapat dinonaktifkan sebelum pengaturannya diganti.
 - Perubahan pengaturan dicatat di log aktivitas beserta nilai lama dan nilai baru.
@@ -1422,6 +1439,41 @@ erDiagram
 - Draf boleh dihapus. Surat yang pernah terbit hanya dapat dibatalkan.
 - PDF dan Word dibuat dari `isi_terbit`.
 
+## Situs web
+Terkait `docs/alur-dan-aturan.md` bagian 13. Isi landing page selain berita dan galeri disimpan di `pengaturan`. Kedua tabel di bawah hanya merujuk akun pelaku, sehingga tidak punya ERD.
+
+### berita
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `judul` | VARCHAR(150) | ya | |
+| `slug` | VARCHAR(170) | ya | Unik. Bagian alamat halaman berita, dibuat dari judul. Tidak berubah saat judul diubah setelah terbit. |
+| `foto_sampul` | VARCHAR(255) | tidak | Lokasi berkas |
+| `isi` | TEXT | ya | HTML dari editor teks yang sama dengan template surat. Dibersihkan saat disimpan. |
+| `status` | VARCHAR(10) | ya | `draf` (bawaan) atau `terbit` |
+| `terbit_pada` | DATETIME | tidak | Diisi saat pertama kali terbit |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`status`, `terbit_pada`).
+- Berita boleh dihapus permanen, juga yang sudah terbit. Foto sampulnya ikut dihapus dari penyimpanan.
+
+### foto_galeri
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `berkas` | VARCHAR(255) | ya | Lokasi berkas hasil pengecilan |
+| `ukuran` | INT UNSIGNED | ya | Dalam byte |
+| `nama_kegiatan` | VARCHAR(150) | ya | |
+| `tanggal_kegiatan` | DATE | ya | |
+| `diunggah_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: `tanggal_kegiatan`.
+- Foto boleh dihapus permanen. Berkasnya ikut dihapus dari penyimpanan.
+
 ## Peta antarmodul
 Gambar ini hanya memuat tabel yang menghubungkan modul. Rincian setiap modul ada di bagiannya masing-masing.
 
@@ -1474,6 +1526,7 @@ erDiagram
 | Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `pengukuran`, `standar_antropometri` |
 | Absensi pegawai | `titik_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
 | Surat | `jenis_surat`, `surat` |
+| Situs web | `berita`, `foto_galeri` |
 
-- Jumlahnya 62 tabel, ditambah tabel teknis bawaan Laravel.
-- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `hari_libur`, `tutup_buku`, dan `standar_antropometri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.
+- Jumlahnya 64 tabel, ditambah tabel teknis bawaan Laravel.
+- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `hari_libur`, `tutup_buku`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.

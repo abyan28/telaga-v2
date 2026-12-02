@@ -36,3 +36,17 @@ Pertanyaan: halaman 3 formulir PPDB 2027/2028 (`referensi/Formulir PPDB.pdf`) me
 Alasan ditanyakan: nominal ini menjadi nominal bawaan jenis tagihan, dan dasar hitung 30% menentukan syarat menjadi murid Aktif serta potongan pengunduran diri (`docs/alur-dan-aturan.md` bagian 5 dan 6).
 
 Jawaban:
+
+## Situs web
+Terkait `docs/alur-dan-aturan.md` bagian 13.
+
+**34. Izin wali untuk foto dan karya anak di situs web**
+
+Pertanyaan: situs web sekolah akan menampilkan foto kegiatan dan gambar karya murid, yang dapat dilihat siapa saja di internet. Bagaimana sekolah meminta izin wali?
+- Apakah cukup dengan pernyataan di formulir PPDB, misalnya "Saya mengizinkan foto dan karya anak saya ditampilkan di situs web sekolah"?
+- Untuk murid yang sudah ada, apakah izinnya diminta lewat surat atau pengumuman?
+- Jika ada wali yang tidak mengizinkan, apakah foto kelas yang menampakkan anaknya tetap boleh dipakai jika wajahnya tidak terlihat jelas?
+
+Alasan ditanyakan: foto anak di halaman publik dapat disimpan dan disebarkan orang lain. Jawaban ini menentukan apakah formulir PPDB perlu kolom izin baru.
+
+Jawaban:

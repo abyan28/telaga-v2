@@ -72,6 +72,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
 | | Memproses pengajuan ketidakhadiran pegawai | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
+| Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
 Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
 
@@ -610,7 +611,7 @@ Wali dapat mengajukan izin atau sakit untuk anaknya lewat aplikasi. Guru tetap b
 Wali melihat status setiap pengajuannya, termasuk alasan penolakan. Tidak ada email saat pengajuan diproses, tetapi wali menerima notifikasi di sistem (lihat bagian 12).
 
 ### Pengumuman
-Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat membalas atau berkomentar.
+Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat membalas atau berkomentar. Berita untuk pengunjung umum terpisah dari pengumuman (lihat bagian 13).
 
 **Sasaran**
 
@@ -902,3 +903,40 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Admin | Email yang tetap gagal setelah dicoba ulang (lihat `docs/arsitektur.md` bagian 3) | Tidak |
 
 - Setoran tabungan yang Dicatat wali kelas tidak dibuatkan notifikasi untuk Bendahara, karena dicatat hampir setiap hari. Jumlah setoran yang belum diposting tampil di dashboard Bendahara.
+
+## 13. Situs web
+
+Izin bawaan untuk bagian ini ada di bagian 1. Susunan dan tampilan landing page ada di bagian 9 `docs/ui-ux.md`.
+
+### Isi landing page
+- Landing page terdiri dari bagian yang tetap. Operator mengisi kolom setiap bagian, tetapi tidak dapat menambah bagian atau mengubah urutannya.
+- Bagian yang belum ada isinya tidak ditampilkan.
+- Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
+- Perubahan isi landing page langsung tampil, tanpa persetujuan Kepala RA.
+
+### Info PPDB
+- Saat ada periode Dibuka (bagian 5), landing page menampilkan tahun ajaran tujuan, tanggal tutup, syarat usia, dokumen wajib periode itu, nominal biaya pendaftaran, dan tombol formulir. Semuanya diambil dari data PPDB, bukan diketik ulang.
+- Jika kuota sudah penuh, ditampilkan bahwa formulir yang dikirim masuk daftar tunggu.
+- Saat tidak ada periode Dibuka, ditampilkan bahwa pendaftaran belum dibuka, beserta perkiraan waktu buka jika Operator mengisinya.
+- Tanya jawab PPDB diisi Operator.
+
+### Berita
+- Berita ditujukan untuk pengunjung umum. Pengumuman (bagian 8) ditujukan untuk wali yang login.
+- Berita berisi judul, foto sampul, dan isi.
+- Status berita **Draf** atau **Terbit**. Berita Terbit tampil di landing page dan halaman berita, terbaru di atas.
+- Berita boleh diubah setelah terbit dan boleh dihapus. Perubahan dan penghapusan dicatat di log aktivitas.
+- Berita tidak dikirim lewat email dan tidak dibuatkan notifikasi.
+
+### Galeri
+- Operator mengunggah foto kegiatan beserta nama kegiatan dan tanggalnya.
+- Foto kegiatan untuk lampiran rapor (bagian 9) tidak otomatis masuk galeri. Foto rapor hanya dilihat wali murid yang bersangkutan, sedangkan galeri dapat dilihat siapa saja.
+- Foto galeri boleh dihapus.
+
+### Karya anak
+- Operator mengunggah paling banyak 4 gambar karya murid yang sudah dipindai. Gambar ini menjadi hiasan di bagian pembuka.
+- Nama anak pembuat karya tidak ditampilkan.
+
+### Foto dan karya anak di halaman publik
+- Semua isi situs web dapat dilihat siapa saja tanpa login.
+- Foto yang menampakkan wajah anak, dan karya anak, hanya boleh diunggah jika walinya mengizinkan. Cara meminta izin wali menunggu konfirmasi Kepala RA (pertanyaan 34).
+- Saat Operator mengunggah foto galeri, foto berita, foto pembuka, atau karya anak, sistem menampilkan pengingat tentang izin wali.
