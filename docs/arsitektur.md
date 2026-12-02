@@ -247,6 +247,13 @@ Semua gambar dikecilkan di server saat diunggah. Berkas aslinya tidak disimpan.
 - Berkas yang diganti, atau yang datanya dihapus, ikut dihapus dari disk (lihat `docs/database.md`).
 - Berkas lain disimpan tanpa batas waktu, termasuk bukti transfer, karena merupakan catatan keuangan.
 
+### Keselarasan berkas dan database
+Berkas di disk dan baris di database tidak boleh berselisih, misalnya berkas tersimpan tetapi barisnya tidak ada (berkas yatim).
+- Berkas ditulis ke disk lebih dulu, lalu barisnya disimpan. Jika penyimpanan baris gagal, berkas yang baru ditulis langsung dihapus dari disk.
+- Jika penyimpanan berada di dalam transaksi database dan transaksi itu dibatalkan (rollback), berkas yang baru ditulis ikut dihapus (`DB::afterRollBack`).
+- Berkas lama yang diganti dihapus dari disk hanya setelah transaksi berhasil (`DB::afterCommit`), agar tidak ada baris yang merujuk berkas yang sudah hilang.
+- Semua unggahan lewat satu action bersama di `app/Actions/Sistem/`, sehingga aturan ini tidak diulang di setiap modul (dikerjakan di Task 2.3). Tesnya mencakup penyimpanan yang gagal dan rollback.
+
 ### Perkiraan ukuran disk
 
 | Berkas per tahun | Perkiraan |
