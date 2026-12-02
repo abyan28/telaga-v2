@@ -1274,3 +1274,140 @@ Tabel acuan untuk menghitung keterangan pengukuran. Diisi sekali dari data resmi
 
 - Batas kategori `tb_u` dan `bb_u` sudah dicocokkan dengan teks Permenkes 2/2020 di peraturan.go.id. Angka tabel per umur diketik dari dokumen sumbernya saat data diisi, lalu diperiksa ulang.
 - Umur dihitung dalam bulan penuh, sesuai Lampiran Permenkes: 2 bulan 29 hari dihitung 2 bulan.
+
+## Absensi pegawai
+Terkait `docs/alur-dan-aturan.md` bagian 10. Pegawai adalah `akun` dengan `wajib_absen` bernilai `true`.
+
+```mermaid
+erDiagram
+    akun ||--o{ absensi_pegawai : absen
+    titik_absen |o--o{ absensi_pegawai : lokasi
+    jenis_ketidakhadiran |o--o{ absensi_pegawai : jenis
+    akun ||--o{ pengajuan_ketidakhadiran : mengajukan
+    jenis_ketidakhadiran ||--o{ pengajuan_ketidakhadiran : jenis
+    pengajuan_ketidakhadiran |o--o{ absensi_pegawai : mengisi
+```
+
+### titik_absen
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(100) | ya | Unik. Misalnya "Gedung 1". |
+| `lintang` | DECIMAL(10,7) | ya | Garis lintang |
+| `bujur` | DECIMAL(10,7) | ya | Garis bujur |
+| `radius` | SMALLINT UNSIGNED | ya | Dalam meter. Bawaan 50. |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+### jenis_ketidakhadiran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(50) | ya | Unik. Bawaan: Sakit, Izin, Cuti melahirkan, Cuti kematian. |
+| `batas_hari_tanpa_bukti` | TINYINT UNSIGNED | tidak | Pengajuan yang lebih panjang dari jumlah hari kerja ini wajib dilampiri bukti. Bawaan 3 untuk Sakit, dan kosong untuk jenis lain, yang berarti bukti tidak wajib. |
+| `urutan` | TINYINT UNSIGNED | ya | Urutan kolom di rekap |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+### absensi_pegawai
+Satu baris untuk satu pegawai pada satu tanggal. Hari kerja tanpa baris berstatus Tanpa keterangan setelah hari itu berakhir.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` pegawai |
+| `tanggal` | DATE | ya | |
+| `jam_masuk` | TIME | tidak | Jam server saat absen Masuk |
+| `titik_masuk_id` | BIGINT UNSIGNED | tidak | Rujukan ke `titik_absen` |
+| `jarak_masuk` | SMALLINT UNSIGNED | tidak | Jarak ke titik, dalam meter |
+| `jam_pulang` | TIME | tidak | |
+| `titik_pulang_id` | BIGINT UNSIGNED | tidak | Rujukan ke `titik_absen` |
+| `jarak_pulang` | SMALLINT UNSIGNED | tidak | |
+| `jam_masuk_resmi` | TIME | tidak | Salinan jam masuk resmi hari itu dari pengaturan `jam_kerja`, disimpan saat baris dibuat |
+| `jam_pulang_resmi` | TIME | tidak | Salinan jam pulang resmi hari itu |
+| `jenis_ketidakhadiran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `jenis_ketidakhadiran`. Diisi jika pegawai tidak hadir dengan keterangan. |
+| `pengajuan_ketidakhadiran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pengajuan_ketidakhadiran` jika diisi dari pengajuan |
+| `keterangan` | VARCHAR(255) | tidak | |
+| `dikoreksi_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` yang terakhir mengoreksi |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`akun_id`, `tanggal`).
+- Indeks: `tanggal` dan `pengajuan_ketidakhadiran_id`.
+- Satu baris berisi absen Masuk dan Pulang, atau ketidakhadiran, tidak keduanya. Saat ketidakhadiran dicatat, kolom Masuk dan Pulang dikosongkan, dan nilai lamanya dicatat di log aktivitas.
+- Terlambat, Pulang cepat, dan Tidak absen pulang dihitung saat laporan dibuat dari jam absen dan jam resmi yang tersimpan di baris ini. Dengan begitu, perubahan pengaturan jam kerja tidak mengubah rekap bulan lalu.
+- Koordinat pegawai tidak disimpan.
+- Koreksi dicatat di log aktivitas beserta alasan, nilai lama, dan nilai baru.
+
+### pengajuan_ketidakhadiran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` pegawai yang mengajukan |
+| `jenis_ketidakhadiran_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_ketidakhadiran` |
+| `tanggal_mulai` | DATE | ya | Paling lama 7 hari sebelum hari pengajuan |
+| `tanggal_selesai` | DATE | ya | |
+| `keterangan` | VARCHAR(255) | ya | |
+| `lampiran` | VARCHAR(255) | tidak | Lokasi berkas bukti. Boleh diunggah menyusul selama `diajukan`. |
+| `status` | VARCHAR(10) | ya | `diajukan` (bawaan), `diterima`, `ditolak`, atau `dibatalkan` |
+| `diproses_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun`. Untuk pengajuan yang langsung diterima, diisi akun pengaju itu sendiri. |
+| `diproses_pada` | DATETIME | tidak | |
+| `alasan_tolak` | VARCHAR(255) | tidak | Wajib jika `ditolak` |
+| `dibatalkan_pada` | DATETIME | tidak | Diisi saat pegawai membatalkan. Tidak perlu alasan. |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`status`, `created_at`) dan (`akun_id`, `tanggal_mulai`).
+- Pemeriksaan tanggal bertumpuk dan kewajiban bukti dijaga aplikasi.
+
+## Surat
+Terkait `docs/alur-dan-aturan.md` bagian 11.
+
+```mermaid
+erDiagram
+    jenis_surat ||--o{ surat : jenis
+    murid |o--o{ surat : tentang
+    akun |o--o{ surat : tentang_pegawai
+    akun |o--o{ surat : ditandatangani
+```
+
+### jenis_surat
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(100) | ya | Unik. Misalnya "Surat Keterangan Aktif". |
+| `kode` | VARCHAR(10) | ya | Unik. Kode jenis di nomor surat, misalnya `SKA`. |
+| `sumber_data` | VARCHAR(10) | ya | `murid`, `pegawai`, atau `tanpa` |
+| `template` | MEDIUMTEXT | ya | Isi template beserta tanda isian otomatis. Bentuknya dibahas di tahap 5. |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Perubahan template tidak mengubah surat yang sudah terbit.
+
+### surat
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `jenis_surat_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_surat` |
+| `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Wajib untuk jenis bersumber data `murid`. |
+| `pegawai_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` pegawai. Wajib untuk jenis bersumber data `pegawai`. |
+| `isi` | MEDIUMTEXT | ya | Isi surat hasil template. Dapat diubah selama `draf`. |
+| `status` | VARCHAR(10) | ya | `draf` (bawaan), `terbit`, atau `dibatalkan` |
+| `nomor` | VARCHAR(60) | tidak | Unik. Dibuat saat terbit dari pengaturan `format_nomor_surat` dan penghitung `nomor_urut` per tahun ajaran. |
+| `tanggal_surat` | DATE | tidak | Tanggal terbit. Dasar bulan dan tahun pada nomor. |
+| `penanda_tangan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` dari pengaturan `akun_penanda_tangan_id` saat terbit |
+| `isi_terbit` | JSON | tidak | Salinan saat terbit: isi surat, kop, serta nama, jabatan, dan NIP penanda tangan |
+| `pindaian` | VARCHAR(255) | tidak | Lokasi berkas pindaian surat yang sudah ditandatangani. Tidak wajib. |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `diterbitkan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `terbit_pada` | DATETIME | tidak | |
+| `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`status`, `tanggal_surat`), `jenis_surat_id`, `murid_id`, dan `pegawai_id`.
+- Nomor urut diambil dari `nomor_urut` dengan kunci tahun ajaran, misalnya `surat:2026/2027`, sehingga dimulai dari 1 lagi setiap 1 Juli dan dipakai bersama semua jenis surat. Nomor surat yang dibatalkan tidak dipakai lagi.
+- Draf boleh dihapus. Surat yang pernah terbit hanya dapat dibatalkan.
+- PDF dan Word dibuat dari `isi_terbit`.
