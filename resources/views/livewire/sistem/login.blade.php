@@ -1,0 +1,44 @@
+<div class="mx-auto w-full max-w-md">
+    <x-kartu>
+        <h1 class="text-2xl font-bold text-tinta">Masuk</h1>
+        <p class="mt-1 text-sm text-redup">Untuk guru, staf, dan wali murid.</p>
+
+        @if (session('pesan'))
+            <p class="mt-4 rounded-kontrol bg-permukaan-2 px-4 py-3 text-sm text-tinta" role="status">{{ session('pesan') }}</p>
+        @endif
+
+        @if ($aktivasiUlangTerkirim)
+            <div class="mt-6 space-y-2" role="status">
+                <p class="font-semibold text-tinta">Silakan cek email Anda.</p>
+                <p class="text-sm text-redup">Tautan untuk mengaktifkan kembali akun berlaku 24 jam. Periksa juga folder spam.</p>
+            </div>
+        @elseif ($tawarkanAktivasiUlang)
+            <form wire:submit="mintaAktivasiUlang" class="mt-6 space-y-4">
+                <p class="text-sm text-tinta">
+                    Akun Anda sedang nonaktif karena tidak ada lagi anak yang bersekolah di sini.
+                    Kami dapat mengirim tautan ke email Anda untuk mengaktifkannya kembali.
+                </p>
+
+                <x-turnstile />
+
+                <x-tombol type="submit" target="mintaAktivasiUlang" class="w-full">Kirim tautan aktivasi ulang</x-tombol>
+            </form>
+        @else
+            <form wire:submit="masuk" class="mt-6 space-y-4">
+                <x-isian nama="identitas" label="Email atau username" wire:model="identitas" autocomplete="username" autocapitalize="none" spellcheck="false" wajib autofocus />
+                <x-isian nama="kata_sandi" label="Kata sandi" jenis="password" wire:model="kata_sandi" autocomplete="current-password" wajib />
+
+                <div class="flex items-center justify-between gap-3">
+                    <label class="flex min-h-11 items-center gap-2 text-sm text-tinta">
+                        <input type="checkbox" wire:model="ingat" class="size-5 rounded border-garis text-utama focus:ring-utama-teks">
+                        Ingat saya
+                    </label>
+
+                    <a href="{{ route('lupa-kata-sandi') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-utama-teks hover:underline">Lupa kata sandi?</a>
+                </div>
+
+                <x-tombol type="submit" target="masuk" teks-memuat="Memeriksa..." class="w-full">Masuk</x-tombol>
+            </form>
+        @endif
+    </x-kartu>
+</div>

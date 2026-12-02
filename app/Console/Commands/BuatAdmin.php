@@ -44,7 +44,7 @@ class BuatAdmin extends Command
         $validator = Validator::make($data, [
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:akun,email'],
-            'password' => AturanIsianAkun::kataSandi($data['email'], null),
+            'password' => ['required', ...AturanIsianAkun::kataSandi($data['email'], null)],
         ], [], ['nama' => 'nama', 'email' => 'email', 'password' => 'kata sandi']);
 
         if ($validator->fails()) {

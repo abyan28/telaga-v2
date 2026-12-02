@@ -15,14 +15,14 @@ class AturanIsianAkun
 {
     /**
      * Aturan kata sandi (arsi 4): minimal 8 karakter, belum pernah bocor,
-     * dan tidak sama dengan email atau username pemiliknya.
+     * dan tidak sama dengan email atau username pemiliknya. Pemanggil menambahkan
+     * 'required' atau 'nullable' sesuai keadaannya.
      *
      * @return list<mixed>
      */
     public static function kataSandi(?string $email, ?string $username): array
     {
         return [
-            'required',
             'string',
             'max:255',
             Password::min(8)->uncompromised(),

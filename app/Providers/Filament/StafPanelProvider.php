@@ -3,6 +3,10 @@
 namespace App\Providers\Filament;
 
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Pages\Sistem\Profil;
+use App\Http\Middleware\PastikanAkunAktif;
+use App\Models\Sistem\Akun;
+use Filament\Actions\Action;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -11,11 +15,13 @@ use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
+use Filament\Support\Icons\Heroicon;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
 use Illuminate\Cookie\Middleware\EncryptCookies;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -25,7 +31,7 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 class StafPanelProvider extends PanelProvider
 {
     /**
-     * Mengatur panel: alamat, login, warna TELAGA, huruf, dan tema.
+     * Mengatur panel: alamat, menu akun, warna TELAGA, huruf, dan tema.
      * Menu dan halaman setiap modul ditambahkan di task modulnya masing-masing.
      */
     public function panel(Panel $panel): Panel
@@ -34,7 +40,6 @@ class StafPanelProvider extends PanelProvider
             ->default()
             ->id('staf')
             ->path('staf')
-            ->login()
             ->brandName(config('app.name'))
             ->darkMode()
             ->maxContentWidth(Width::Full)
@@ -76,6 +81,20 @@ class StafPanelProvider extends PanelProvider
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
             ->pages([
                 Beranda::class,
+                Profil::class,
+            ])
+            // Panel tidak memakai halaman login dan profil bawaan Filament. Login memakai
+            // halaman bersama /login, dan menu akun berisi Profil TELAGA serta Portal wali.
+            ->userMenuItems([
+                Action::make('profil')
+                    ->label('Profil')
+                    ->icon(Heroicon::OutlinedUserCircle)
+                    ->url(fn () => Profil::getUrl()),
+                Action::make('portalWali')
+                    ->label('Portal wali')
+                    ->icon(Heroicon::OutlinedHome)
+                    ->url(fn () => route('portal.beranda'))
+                    ->visible(fn () => Auth::user() instanceof Akun && Auth::user()->adalahWali()),
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
@@ -84,6 +103,9 @@ class StafPanelProvider extends PanelProvider
                 AddQueuedCookiesToResponse::class,
                 StartSession::class,
                 AuthenticateSession::class,
+                // Sebelum pemeriksaan akses Filament, agar akun yang dinonaktifkan saat
+                // sedang masuk dikeluarkan ke /login, bukan mendapat halaman 403.
+                PastikanAkunAktif::class,
                 ShareErrorsFromSession::class,
                 PreventRequestForgery::class,
                 SubstituteBindings::class,

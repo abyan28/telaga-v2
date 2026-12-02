@@ -55,6 +55,30 @@ class AkunFactory extends Factory
     }
 
     /**
+     * Akun wali yang dinonaktifkan sistem karena semua anaknya sudah tidak bersekolah.
+     */
+    public function nonaktifOtomatis(): static
+    {
+        return $this->state(fn () => [
+            'status' => Akun::STATUS_NONAKTIF,
+            'nonaktif_karena' => Akun::NONAKTIF_OTOMATIS,
+            'dinonaktifkan_pada' => now()->subMonth(),
+        ]);
+    }
+
+    /**
+     * Akun yang dinonaktifkan Admin atau Operator.
+     */
+    public function nonaktifManual(): static
+    {
+        return $this->state(fn () => [
+            'status' => Akun::STATUS_NONAKTIF,
+            'nonaktif_karena' => Akun::NONAKTIF_MANUAL,
+            'dinonaktifkan_pada' => now()->subMonth(),
+        ]);
+    }
+
+    /**
      * Akun yang memegang peran bawaan tertentu. Peran bawaan harus sudah terpasang
      * (PeranBawaanSeeder), seperti di setiap tes berdatabase.
      */

@@ -1,0 +1,139 @@
+<?php
+
+namespace Tests\Feature\Sistem;
+
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Sistem\Profil;
+use App\Models\Sistem\Akun;
+use App\Notifications\Sistem\TautanGantiEmail;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Notification;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * Halaman Profil di panel staf (spec 1.3, Keputusan 2 dan 3).
+ */
+class ProfilTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private Akun $akun;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        $this->palsukanLayananLuar();
+        $this->akun = Akun::factory()->berperan(PeranBawaan::Guru)->create([
+            'nama' => 'Bu Siti',
+            'email' => 'siti@contoh.test',
+            'remember_token' => 'token-lama',
+        ]);
+        $this->actingAs($this->akun);
+    }
+
+    /**
+     * Menambah sesi perangkat lain milik akun ini dan milik orang lain.
+     */
+    private function sesiPerangkatLain(): void
+    {
+        DB::table('sessions')->insert([
+            ['id' => 'sesi-ponsel', 'user_id' => $this->akun->id, 'payload' => '', 'last_activity' => now()->getTimestamp()],
+            ['id' => 'sesi-orang-lain', 'user_id' => null, 'payload' => '', 'last_activity' => now()->getTimestamp()],
+        ]);
+    }
+
+    public function test_halaman_profil_terbuka_dan_ada_di_menu_akun(): void
+    {
+        $this->get('/staf/profil')->assertOk()->assertSee('Bu Siti')->assertSee('siti@contoh.test')->assertSee('Guru');
+        $this->get('/staf')->assertSee(url('/staf/profil'));
+    }
+
+    public function test_wali_tidak_dapat_membuka_profil_panel(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create())->get('/staf/profil')->assertForbidden();
+    }
+
+    public function test_menu_portal_wali_hanya_untuk_akun_yang_juga_wali(): void
+    {
+        $this->get('/staf')->assertDontSee('Portal wali');
+
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create())
+            ->get('/staf')
+            ->assertSee('Portal wali');
+    }
+
+    public function test_ganti_username(): void
+    {
+        Livewire::test(Profil::class)
+            ->callAction('gantiUsername', data: ['username' => 'Bu.Siti'])
+            ->assertHasNoActionErrors()
+            ->assertNotified('Username disimpan.');
+
+        $this->assertSame('bu.siti', $this->akun->fresh()->username);
+    }
+
+    public function test_ganti_kata_sandi_butuh_kata_sandi_lama_dan_mengeluarkan_sesi_lain(): void
+    {
+        $this->sesiPerangkatLain();
+
+        Livewire::test(Profil::class)
+            ->callAction('gantiKataSandi', data: [
+                'kata_sandi_lama' => 'salah',
+                'kata_sandi' => 'sandi-baru-2027',
+                'kata_sandi_confirmation' => 'sandi-baru-2027',
+            ])
+            ->assertNotified('Kata sandi lama salah.');
+
+        $this->assertTrue(Hash::check('password', $this->akun->fresh()->password));
+        $this->assertDatabaseHas('sessions', ['id' => 'sesi-ponsel']);
+
+        Livewire::test(Profil::class)
+            ->callAction('gantiKataSandi', data: [
+                'kata_sandi_lama' => 'password',
+                'kata_sandi' => 'sandi-baru-2027',
+                'kata_sandi_confirmation' => 'sandi-baru-2027',
+            ])
+            ->assertNotified('Kata sandi diganti.');
+
+        $this->assertTrue(Hash::check('sandi-baru-2027', $this->akun->fresh()->password));
+        $this->assertDatabaseMissing('sessions', ['id' => 'sesi-ponsel']);
+        $this->assertDatabaseHas('sessions', ['id' => 'sesi-orang-lain']);
+        $this->assertNotSame('token-lama', $this->akun->fresh()->remember_token);
+        $this->assertAuthenticatedAs($this->akun);
+    }
+
+    public function test_keluar_dari_semua_perangkat_butuh_kata_sandi(): void
+    {
+        $this->sesiPerangkatLain();
+
+        Livewire::test(Profil::class)
+            ->callAction('keluarSemuaPerangkat', data: ['kata_sandi' => 'salah'])
+            ->assertNotified('Kata sandi salah.');
+        $this->assertDatabaseHas('sessions', ['id' => 'sesi-ponsel']);
+
+        Livewire::test(Profil::class)
+            ->callAction('keluarSemuaPerangkat', data: ['kata_sandi' => 'password'])
+            ->assertNotified('Perangkat lain sudah dikeluarkan.');
+
+        $this->assertDatabaseMissing('sessions', ['id' => 'sesi-ponsel']);
+        $this->assertDatabaseHas('sessions', ['id' => 'sesi-orang-lain']);
+        $this->assertNotSame('token-lama', $this->akun->fresh()->remember_token);
+        $this->assertAuthenticatedAs($this->akun);
+    }
+
+    public function test_ganti_email_mengirim_tautan_ke_email_baru(): void
+    {
+        Notification::fake();
+
+        Livewire::test(Profil::class)
+            ->callAction('gantiEmail', data: ['email_baru' => 'siti.baru@contoh.test', 'kata_sandi' => 'password'])
+            ->assertNotified('Silakan cek email baru Anda untuk konfirmasi.');
+
+        Notification::assertSentOnDemand(TautanGantiEmail::class, fn ($n, $saluran, $penerima) => $penerima->routes['mail'] === 'siti.baru@contoh.test');
+        $this->assertSame('siti@contoh.test', $this->akun->fresh()->email);
+    }
+}

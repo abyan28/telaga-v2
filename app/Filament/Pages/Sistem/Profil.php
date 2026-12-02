@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Filament\Pages\Sistem;
+
+use App\Actions\Sistem\GantiKataSandi;
+use App\Actions\Sistem\GantiUsername;
+use App\Actions\Sistem\KeluarDariPerangkatLain;
+use App\Actions\Sistem\MintaGantiEmail;
+use App\Http\SesiAkun;
+use App\Models\Sistem\Akun;
+use Closure;
+use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Pages\Page;
+use Filament\Support\Icons\Heroicon;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+
+/**
+ * Profil akun di panel staf (spec 1.3, Keputusan 2). Nama, email, dan nomor HP diubah
+ * Admin di halaman akun staf. Pengguna mengubah username, kata sandi, dan email
+ * (lewat konfirmasi), serta dapat keluar dari semua perangkat.
+ */
+class Profil extends Page
+{
+    protected static ?string $title = 'Profil';
+
+    protected static ?string $slug = 'profil';
+
+    protected static bool $shouldRegisterNavigation = false;
+
+    protected string $view = 'filament.pages.sistem.profil';
+
+    /**
+     * Akun yang sedang masuk.
+     */
+    public function akun(): Akun
+    {
+        /** @var Akun $akun */
+        $akun = Auth::user();
+
+        return $akun;
+    }
+
+    /**
+     * Tombol di kepala halaman. Setiap tombol membuka dialog isian.
+     *
+     * @return list<Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('gantiUsername')
+                ->label('Ganti username')
+                ->icon(Heroicon::OutlinedAtSymbol)
+                ->color('gray')
+                ->fillForm(fn () => ['username' => $this->akun()->username])
+                ->schema([
+                    TextInput::make('username')
+                        ->label('Username')
+                        ->helperText('Boleh dikosongkan. 3–50 karakter: huruf, angka, titik, garis bawah, atau tanda minus.')
+                        ->maxLength(50),
+                ])
+                ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Username disimpan.', function () use ($data) {
+                    app(GantiUsername::class)->handle($this->akun(), $data['username'] ?? null);
+                })),
+
+            Action::make('gantiKataSandi')
+                ->label('Ganti kata sandi')
+                ->icon(Heroicon::OutlinedKey)
+                ->color('gray')
+                ->modalDescription('Perangkat lain yang masih masuk ke akun ini akan dikeluarkan.')
+                ->schema([
+                    TextInput::make('kata_sandi_lama')->label('Kata sandi lama')->password()->revealable()->required(),
+                    TextInput::make('kata_sandi')->label('Kata sandi baru')->password()->revealable()->required()->helperText('Minimal 8 karakter.'),
+                    TextInput::make('kata_sandi_confirmation')->label('Ulangi kata sandi baru')->password()->revealable()->required(),
+                ])
+                ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Kata sandi diganti.', function () use ($data) {
+                    app(GantiKataSandi::class)->handle($this->akun(), $data, session()->getId());
+                    SesiAkun::pertahankanPerangkatIni($this->akun()->refresh());
+                })),
+
+            Action::make('gantiEmail')
+                ->label('Ganti email')
+                ->icon(Heroicon::OutlinedEnvelope)
+                ->color('gray')
+                ->modalDescription('Email baru berlaku setelah Anda menekan tautan konfirmasi yang kami kirim ke email baru. Sampai saat itu, email lama tetap dipakai.')
+                ->schema([
+                    TextInput::make('email_baru')->label('Email baru')->email()->required()->maxLength(255),
+                    TextInput::make('kata_sandi')->label('Kata sandi saat ini')->password()->revealable()->required(),
+                ])
+                ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Silakan cek email baru Anda untuk konfirmasi.', function () use ($data) {
+                    app(MintaGantiEmail::class)->handle($this->akun(), $data);
+                })),
+
+            Action::make('keluarSemuaPerangkat')
+                ->label('Keluar dari semua perangkat')
+                ->icon(Heroicon::OutlinedArrowRightStartOnRectangle)
+                ->color('danger')
+                ->modalDescription('Semua perangkat lain yang masih masuk ke akun ini akan dikeluarkan, misalnya ponsel yang hilang. Perangkat ini tetap masuk.')
+                ->schema([
+                    TextInput::make('kata_sandi')->label('Kata sandi saat ini')->password()->revealable()->required(),
+                ])
+                ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Perangkat lain sudah dikeluarkan.', function () use ($data) {
+                    app(KeluarDariPerangkatLain::class)->handle($this->akun(), (string) $data['kata_sandi'], session()->getId());
+                    SesiAkun::pertahankanPerangkatIni($this->akun()->refresh());
+                })),
+        ];
+    }
+
+    /**
+     * Menjalankan action dan menampilkan hasilnya. Pesan galat dari action ditampilkan
+     * sebagai pemberitahuan, dan dialog tetap terbuka agar isian dapat diperbaiki.
+     */
+    private function jalankan(Action $action, string $pesanBerhasil, Closure $kerja): void
+    {
+        try {
+            $kerja();
+        } catch (ValidationException $galat) {
+            Notification::make()->danger()->title(collect($galat->errors())->flatten()->first())->send();
+            $action->halt();
+        }
+
+        Notification::make()->success()->title($pesanBerhasil)->send();
+    }
+}

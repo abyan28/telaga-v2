@@ -23,7 +23,16 @@
 
             <div class="flex items-center gap-1">
                 {{ $aksi ?? '' }}
+                @if (auth()->user()?->punyaPeranStaf())
+                    <a href="{{ url('/staf') }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol px-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">Panel staf</a>
+                @endif
                 <x-sakelar-mode-gelap />
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" aria-label="Keluar" title="Keluar" class="transisi-warna inline-flex size-11 items-center justify-center rounded-kontrol text-redup hover:bg-permukaan-2 hover:text-tinta">
+                        <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" />
+                    </button>
+                </form>
             </div>
         </div>
     </header>

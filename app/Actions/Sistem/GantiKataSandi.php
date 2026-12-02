@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Actions\Sistem;
+
+use App\Models\Sistem\Akun;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+
+/**
+ * Mengganti kata sandi dari halaman profil (panel staf dan portal wali).
+ */
+class GantiKataSandi
+{
+    /**
+     * Memeriksa kata sandi lama, mengganti kata sandi, lalu mengeluarkan akun dari
+     * perangkat lain (alur 3). Sesi $sesiSaatIni tetap masuk.
+     *
+     * @param  array{kata_sandi_lama?: string|null, kata_sandi?: string|null, kata_sandi_confirmation?: string|null}  $isian
+     */
+    public function handle(Akun $akun, array $isian, ?string $sesiSaatIni): void
+    {
+        $data = Validator::make($isian, [
+            'kata_sandi_lama' => ['required', 'string', function (string $attribute, mixed $nilai, \Closure $gagal) use ($akun) {
+                if (! Hash::check((string) $nilai, (string) $akun->password)) {
+                    $gagal('Kata sandi lama salah.');
+                }
+            }],
+            'kata_sandi' => ['required', ...AturanIsianAkun::kataSandi($akun->email, $akun->username), 'confirmed', 'different:kata_sandi_lama'],
+        ], ['kata_sandi.different' => 'Kata sandi baru harus berbeda dari kata sandi lama.'], [
+            'kata_sandi_lama' => 'kata sandi lama',
+            'kata_sandi' => 'kata sandi baru',
+        ])->validate();
+
+        $akun->password = $data['kata_sandi'];
+        $akun->keluarkanDariSesiLain($sesiSaatIni);
+    }
+}

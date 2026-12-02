@@ -14,7 +14,7 @@
 
             <div class="flex items-center gap-1">
                 <x-sakelar-mode-gelap />
-                <a href="{{ route('filament.staf.auth.login') }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol bg-utama px-4 text-sm font-semibold text-di-atas-utama hover:opacity-90">
+                <a href="{{ route('login') }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol bg-utama px-4 text-sm font-semibold text-di-atas-utama hover:opacity-90">
                     Masuk
                 </a>
             </div>

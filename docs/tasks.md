@@ -1,12 +1,12 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 9%** (15 dari 163 poin selesai)
+**Progress: 11%** (18 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 1.3 (Opus high), dikerjakan sebelum 1.2 atas permintaan pemilik projek. Login `/staf/login` masih sementara (login Filament); halaman login bersama `/login` dibuat di Task 1.3.
+- **Task berikutnya:** Task 1.2 (Sonnet high). Catatan di Task 1.2 berisi daftar tindakan dari 1.1 dan 1.3 yang harus disambungkan ke log.
 - **Task setengah jalan (`[~]`):** tidak ada.
-- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
+- **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
 ## Cara kerja per task
 
@@ -163,10 +163,16 @@ Berlaku untuk setiap gerbang tahap:
   - Hasil: `composer ci:check` bersih, 116 tes lulus.
 - [ ] Task 1.2 - Log aktivitas `[Sedang]` · Rujukan: alur 2 · Model: Sonnet high
   - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
-  - Dikerjakan setelah 1.1 dan 1.3. Tindakan dari kedua task itu yang harus disambungkan ke log: perubahan peran dan izin (`SimpanPeran`, `HapusPeran`), pemberian peran (`AturPeranAkun`), dan pembuatan Admin (`telaga:buat-admin`).
-- [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
+  - Dikerjakan setelah 1.1 dan 1.3. Tindakan dari kedua task itu yang harus disambungkan ke log:
+    - 1.1: perubahan peran dan izin (`SimpanPeran`, `HapusPeran`), pemberian peran (`AturPeranAkun`), pembuatan Admin (`telaga:buat-admin`).
+    - 1.3: login, logout, dan login gagal (event bawaan `Login`, `Logout`, `Failed`; identitas yang diketik masuk `data_tambahan`, kata sandi tidak), pengiriman tautan aktivasi dan aktivasi ulang, aktivasi akun (`AktifkanAkun`), atur ulang dan ganti kata sandi, permintaan dan konfirmasi ganti email (email lama dan baru), ganti username, keluar dari semua perangkat.
+- [✓] ✅ Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
   - Selesai bila: semua alur di alur 3 berjalan, dan masa berlaku tautan serta batas percobaan sesuai arsi 4.
   - Termasuk: satu halaman login bersama di `/login` untuk staf dan wali (ui 1), dengan tombol Masuk di landing mengarah ke sana. Login Filament sementara di `/staf/login` dan `/portal/login` dihapus atau dialihkan ke `/login`.
+  - Spec: `docs/spec/1.3-login-dan-akun.md`. Isi email lupa kata sandi per status akun diputuskan pemilik projek (alur 3 diperbarui). Dikerjakan sebelum 1.2; pencatatan log dititipkan ke 1.2. Halaman Akun portal (2.7) dan tombol kirim ulang atau salin tautan (1.8, 2.4) memakai action dari task ini.
+  - Menambah: migrasi `create_token_akun_table`, `JenisToken`, `TokenAkun`, `app/Actions/Sistem/` (`MasukAkun`, `BatasFormulirEmail`, `BuatTautanAktivasi`, `KirimTautanAktivasi`, `KirimTautanAktivasiUlang`, `AktifkanAkun`, `MintaAturUlangKataSandi`, `AturUlangKataSandi`, `GantiKataSandi`, `GantiUsername`, `MintaGantiEmail`, `KonfirmasiGantiEmail`, `KeluarDariPerangkatLain`), `app/Notifications/Sistem/` (4 email), `app/Livewire/Sistem/` (5 halaman) dan view-nya, `app/Filament/Pages/Sistem/Profil.php`, `app/Rules/Turnstile.php`, `x-turnstile`, `app/Http/` (`SesiAkun`, `Middleware/PastikanAkunAktif`, `Controllers/Sistem/KeluarController`, `Responses/KeluarFilament`), `app/Console/Commands/HapusTautanKedaluwarsa.php`, `routes/modul/sistem.php`, tes di `tests/Feature/Sistem/` (`LoginTest`, `BatasPercobaanTest`, `AktivasiTest`, `LupaKataSandiTest`, `GantiEmailTest`, `ProfilTest`, `SesiTest`).
+  - Mengubah: `Akun`, `AkunFactory`, `StafPanelProvider` (tanpa login Filament, menu Profil dan Portal wali), `bootstrap/app.php`, `AppServiceProvider`, `routes/console.php`, `routes/modul/beranda.php`, layout publik dan portal, `config/services.php`, `.env.example`, `phpunit.xml`, `README.md`, `KerangkaTampilanTest`, alur 3.
+  - Hasil: `composer ci:check` bersih, 177 tes lulus. Belum dicek di browser.
 - [ ] Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan · Model: Sonnet high
   - Selesai bila: identitas sekolah tampil dari pengaturan, dan nomor urut tidak ganda saat diminta bersamaan.
 - [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high

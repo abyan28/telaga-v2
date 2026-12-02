@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Enums\Sistem\Izin;
+use App\Http\Responses\KeluarFilament;
 use App\Models\Sistem\Akun;
+use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
+use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
@@ -14,7 +17,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // Keluar dari panel staf kembali ke halaman login bersama /login.
+        $this->app->bind(LogoutResponse::class, KeluarFilament::class);
     }
 
     /**
@@ -23,6 +27,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->daftarkanIzin();
+
+        // `composer dev` di lokal: pekerja antrean membaca antrean penting lebih dulu (arsi 3).
+        // Antrean massal ditambahkan di Task 1.5.
+        DevCommands::artisan('queue:listen --queue=penting,default --tries=1 --timeout=0', 'queue');
     }
 
     /**

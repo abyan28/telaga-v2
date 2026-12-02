@@ -4,6 +4,7 @@ namespace App\Models\Sistem;
 
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Notifications\Sistem\TautanAturUlangKataSandi;
 use Database\Factories\Sistem\AkunFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -17,6 +18,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 /**
  * Semua pengguna sistem: Admin, guru dan staf, wali, dan calon wali.
@@ -38,6 +41,17 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public const STATUS_AKTIF = 'aktif';
 
     public const STATUS_NONAKTIF = 'nonaktif';
+
+    /** Nonaktif karena syarat otomatis wali terpenuhi: dapat diaktifkan kembali lewat email. */
+    public const NONAKTIF_OTOMATIS = 'otomatis';
+
+    /** Nonaktif karena dinonaktifkan Admin atau Operator: hanya mereka yang dapat mengaktifkan. */
+    public const NONAKTIF_MANUAL = 'manual';
+
+    /** Lama "ingat saya" dalam menit (arsi 4): 90 hari untuk wali, 14 hari untuk staf. */
+    public const INGAT_SAYA_WALI = 90 * 24 * 60;
+
+    public const INGAT_SAYA_STAF = 14 * 24 * 60;
 
     /**
      * Kode izin akun yang sudah dibaca, lihat kumpulanIzin().
@@ -73,6 +87,59 @@ class Akun extends Authenticatable implements FilamentUser, HasName
         return Attribute::make(
             set: fn (?string $nilai) => $nilai === null ? null : mb_strtolower(trim($nilai)),
         );
+    }
+
+    /**
+     * Username disimpan dalam huruf kecil. String kosong dianggap tidak punya username.
+     *
+     * @return Attribute<string|null, string|null>
+     */
+    protected function username(): Attribute
+    {
+        return Attribute::make(
+            set: fn (?string $nilai) => blank($nilai) ? null : mb_strtolower(trim($nilai)),
+        );
+    }
+
+    /**
+     * Akun nonaktif yang dapat diaktifkan kembali sendiri oleh walinya lewat email.
+     */
+    public function nonaktifOtomatis(): bool
+    {
+        return $this->status === self::STATUS_NONAKTIF && $this->nonaktif_karena === self::NONAKTIF_OTOMATIS;
+    }
+
+    /**
+     * Lama "ingat saya" dalam menit. Akun yang punya peran staf mendapat waktu lebih pendek,
+     * karena aksesnya lebih luas (arsi 4). Calon wali tanpa peran diperlakukan seperti wali.
+     */
+    public function lamaIngatSaya(): int
+    {
+        return $this->punyaPeranStaf() ? self::INGAT_SAYA_STAF : self::INGAT_SAYA_WALI;
+    }
+
+    /**
+     * Mengeluarkan akun dari semua perangkat lain: sesi di database dihapus dan
+     * remember_token diganti, sehingga cookie "ingat saya" di perangkat lain tidak berlaku.
+     * Sesi $kecualiSesiId (perangkat yang sedang dipakai) dipertahankan.
+     */
+    public function keluarkanDariSesiLain(?string $kecualiSesiId = null): void
+    {
+        DB::table('sessions')
+            ->where('user_id', $this->id)
+            ->when($kecualiSesiId, fn ($query) => $query->where('id', '!=', $kecualiSesiId))
+            ->delete();
+
+        $this->setRememberToken(Str::random(60));
+        $this->save();
+    }
+
+    /**
+     * Tautan atur ulang kata sandi memakai email dan halaman TELAGA, lewat antrean penting.
+     */
+    public function sendPasswordResetNotification(#[\SensitiveParameter] $token): void
+    {
+        $this->notify(new TautanAturUlangKataSandi($token));
     }
 
     /**

@@ -1,0 +1,26 @@
+<div class="mx-auto w-full max-w-md">
+    <x-kartu>
+        <h1 class="text-2xl font-bold text-tinta">Lupa kata sandi</h1>
+
+        @if ($terkirim)
+            <div class="mt-4 space-y-2" role="status">
+                <p class="font-semibold text-tinta">Silakan cek email Anda.</p>
+                <p class="text-sm text-redup">Jika email itu terdaftar, kami sudah mengirim petunjuk berikutnya. Periksa juga folder spam.</p>
+            </div>
+
+            <x-tombol jenis="kedua" :href="route('login')" class="mt-6 w-full">Kembali ke halaman masuk</x-tombol>
+        @else
+            <p class="mt-1 text-sm text-redup">Tulis email akun Anda. Kami kirimkan tautan untuk membuat kata sandi baru.</p>
+
+            <form wire:submit="kirim" class="mt-6 space-y-4">
+                <x-isian nama="email" label="Email" jenis="email" wire:model="email" autocomplete="email" wajib autofocus />
+
+                <x-turnstile />
+
+                <x-tombol type="submit" target="kirim" teks-memuat="Mengirim..." class="w-full">Kirim tautan</x-tombol>
+            </form>
+
+            <a href="{{ route('login') }}" class="mt-4 inline-flex min-h-11 items-center text-sm font-semibold text-utama-teks hover:underline">Kembali ke halaman masuk</a>
+        @endif
+    </x-kartu>
+</div>

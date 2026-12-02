@@ -1,0 +1,18 @@
+<div class="mx-auto w-full max-w-md">
+    <x-kartu>
+        <h1 class="text-2xl font-bold text-tinta">Buat kata sandi baru</h1>
+        <p class="mt-1 text-sm text-redup">Untuk akun {{ $email }}. Setelah disimpan, perangkat lain yang masih masuk ke akun ini akan dikeluarkan.</p>
+
+        @error('token')
+            <p class="mt-4 rounded-kontrol bg-bahaya-muda px-4 py-3 text-sm text-tinta" role="alert">{{ $message }}</p>
+            <x-tombol jenis="kedua" :href="route('lupa-kata-sandi')" class="mt-4 w-full">Minta tautan baru</x-tombol>
+        @else
+            <form wire:submit="simpan" class="mt-6 space-y-4">
+                <x-isian nama="kata_sandi" label="Kata sandi baru" jenis="password" wire:model="kata_sandi" autocomplete="new-password" petunjuk="Minimal 8 karakter." wajib autofocus />
+                <x-isian nama="kata_sandi_confirmation" label="Ulangi kata sandi baru" jenis="password" wire:model="kata_sandi_confirmation" autocomplete="new-password" wajib />
+
+                <x-tombol type="submit" target="simpan" teks-memuat="Menyimpan..." class="w-full">Simpan dan masuk</x-tombol>
+            </form>
+        @enderror
+    </x-kartu>
+</div>

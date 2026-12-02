@@ -4,9 +4,7 @@ namespace Tests\Feature\Beranda;
 
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
-use Filament\Auth\Pages\Login;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Livewire\Livewire;
 use Tests\TestCase;
 
 /**
@@ -32,7 +30,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_halaman_tidak_memuat_huruf_dari_layanan_luar(): void
     {
-        foreach (['/', '/staf/login'] as $alamat) {
+        foreach (['/', '/login'] as $alamat) {
             $isi = $this->get($alamat)->assertOk()->getContent();
 
             $this->assertStringNotContainsString('fonts.googleapis.com', $isi, $alamat);
@@ -51,7 +49,7 @@ class KerangkaTampilanTest extends TestCase
     public function test_tamu_yang_membuka_portal_dikirim_ke_halaman_login(): void
     {
         foreach (['portal', 'portal/tagihan', 'portal/absensi', 'portal/rapor', 'portal/akun'] as $alamat) {
-            $this->get($alamat)->assertRedirect(route('filament.staf.auth.login'));
+            $this->get($alamat)->assertRedirect(route('login'));
         }
     }
 
@@ -85,12 +83,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_tamu_yang_membuka_panel_staf_dikirim_ke_login(): void
     {
-        $this->get('/staf')->assertRedirect(route('filament.staf.auth.login'));
-    }
-
-    public function test_halaman_login_panel_staf_terbuka(): void
-    {
-        $this->get('/staf/login')->assertOk();
+        $this->get('/staf')->assertRedirect(route('login'));
     }
 
     public function test_akun_aktif_membuka_beranda_panel_staf(): void
@@ -103,36 +96,12 @@ class KerangkaTampilanTest extends TestCase
             ->assertSee('Selamat datang di');
     }
 
-    public function test_akun_belum_aktif_dan_nonaktif_ditolak_dari_panel_staf(): void
+    public function test_akun_belum_aktif_dan_nonaktif_dikeluarkan_dari_panel_staf(): void
     {
         $this->actingAs(Akun::factory()->belumAktif()->berperan(PeranBawaan::Operator)->create());
-        $this->get('/staf')->assertForbidden();
+        $this->get('/staf')->assertRedirect(route('login'));
 
         $this->actingAs(Akun::factory()->nonaktif()->berperan(PeranBawaan::Operator)->create());
-        $this->get('/staf')->assertForbidden();
-    }
-
-    public function test_login_panel_staf_berjalan_dengan_tabel_akun(): void
-    {
-        $akun = Akun::factory()->berperan(PeranBawaan::Operator)->create(['email' => 'budi@example.com']);
-
-        Livewire::test(Login::class)
-            ->fillForm(['email' => 'budi@example.com', 'password' => 'password'])
-            ->call('authenticate')
-            ->assertHasNoFormErrors();
-
-        $this->assertAuthenticatedAs($akun);
-    }
-
-    public function test_login_panel_staf_gagal_dengan_kata_sandi_salah(): void
-    {
-        Akun::factory()->create(['email' => 'budi@example.com']);
-
-        Livewire::test(Login::class)
-            ->fillForm(['email' => 'budi@example.com', 'password' => 'salah'])
-            ->call('authenticate')
-            ->assertHasFormErrors(['email']);
-
-        $this->assertGuest();
+        $this->get('/staf')->assertRedirect(route('login'));
     }
 }

@@ -1,5 +1,9 @@
 <?php
 
+use App\Http\Middleware\PastikanAkunAktif;
+use App\Http\SesiAkun;
+use App\Models\Sistem\Akun;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -12,9 +16,19 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        // Tamu yang membuka halaman portal dikirim ke halaman login panel staf.
-        // Diganti halaman login bersama untuk semua bagian di Task 1.3.
-        $middleware->redirectGuestsTo(fn () => route('filament.staf.auth.login'));
+        // Satu halaman login untuk semua bagian (ui 1). Akun yang sudah masuk dan membuka
+        // halaman tamu (misalnya /login) diarahkan ke panel staf atau portal sesuai perannya.
+        $middleware->redirectGuestsTo(fn () => route('login'));
+        $middleware->redirectUsersTo(fn (Request $request) => $request->user() instanceof Akun
+            ? SesiAkun::halamanAwal($request->user())
+            : route('portal.beranda'));
+
+        $middleware->alias(['akun.aktif' => PastikanAkunAktif::class]);
+
+        // Laravel mengurutkan middleware login lebih dulu. Pemeriksaan akun aktif harus
+        // mendahuluinya, agar akun yang dinonaktifkan dikeluarkan ke /login, bukan
+        // mendapat halaman 403 dari pemeriksaan akses panel Filament.
+        $middleware->prependToPriorityList(AuthenticatesRequests::class, PastikanAkunAktif::class);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(
