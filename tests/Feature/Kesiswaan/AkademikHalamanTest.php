@@ -119,7 +119,7 @@ class AkademikHalamanTest extends TestCase
 
         Livewire::test(ManageTahunAjaran::class)
             ->callAction('create', $this->isianTahun(2027, ['genap_mulai' => '2027-12-18']))
-            ->assertNotified('Tidak dapat disimpan');
+            ->assertNotified('Tidak dapat diproses');
 
         $this->assertDatabaseCount('tahun_ajaran', 0);
     }
@@ -236,7 +236,7 @@ class AkademikHalamanTest extends TestCase
 
         Livewire::test(ManageKelas::class)
             ->callAction('create', ['tahun_ajaran_id' => $tahun->id, 'tingkat_id' => $tingkat->id, 'nama' => 'A1'])
-            ->assertNotified('Tidak dapat disimpan');
+            ->assertNotified('Tidak dapat diproses');
 
         $this->assertSame(1, Kelas::query()->count());
     }
@@ -277,7 +277,7 @@ class AkademikHalamanTest extends TestCase
 
         Livewire::test(ManagePenugasanGuru::class)
             ->callAction('create', $isian($this->buatGuru()))
-            ->assertNotified('Tidak dapat disimpan');
+            ->assertNotified('Tidak dapat diproses');
 
         $this->assertSame(1, PenugasanGuru::query()->count());
     }

@@ -28,6 +28,9 @@ enum AksiLog: string
     case KeluarSemuaPerangkat = 'akun.keluar_semua_perangkat';
     case EmailGagalKirimUlang = 'email_gagal.kirim_ulang';
     case TahunAjaranAktifkan = 'tahun_ajaran.aktifkan';
+    case AkunNonaktifkan = 'akun.nonaktifkan';
+    case AkunAktifkanKembali = 'akun.aktifkan_kembali';
+    case TautanAktivasiSalin = 'akun.tautan_aktivasi_salin';
 
     /**
      * Nama yang tampil di halaman log.
@@ -54,6 +57,9 @@ enum AksiLog: string
             self::KeluarSemuaPerangkat => 'Keluar dari semua perangkat',
             self::EmailGagalKirimUlang => 'Kirim ulang email gagal',
             self::TahunAjaranAktifkan => 'Aktifkan tahun ajaran',
+            self::AkunNonaktifkan => 'Nonaktifkan akun',
+            self::AkunAktifkanKembali => 'Aktifkan kembali akun',
+            self::TautanAktivasiSalin => 'Salin tautan aktivasi',
         };
     }
 

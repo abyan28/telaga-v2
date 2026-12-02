@@ -41,7 +41,7 @@ class JalankanAksi
         } catch (ValidationException $e) {
             Notification::make()
                 ->danger()
-                ->title('Tidak dapat disimpan')
+                ->title('Tidak dapat diproses')
                 ->body(implode("\n", $e->validator->errors()->all()))
                 ->persistent()
                 ->send();

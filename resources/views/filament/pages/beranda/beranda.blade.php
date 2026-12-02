@@ -1,9 +1,35 @@
 <x-filament-panels::page>
-    <x-filament::section>
-        <x-slot name="heading">Selamat datang di {{ $pengaturan->namaAplikasi() }}</x-slot>
+    @forelse ($bagianBeranda as $bagian)
+        <x-filament::section :heading="$bagian->judul">
+            <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                @foreach ($bagian->butir as $butir)
+                    @if ($butir->url)
+                        <a href="{{ $butir->url }}" class="block rounded-xl border border-gray-200 p-4 transition hover:border-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 dark:border-white/10 dark:hover:border-primary-400">
+                    @else
+                        <div class="rounded-xl border border-gray-200 p-4 dark:border-white/10">
+                    @endif
+                        <p class="text-sm font-medium text-gray-950 dark:text-white">{{ $butir->label }}</p>
+                        @if ($butir->jumlah !== null)
+                            <p class="mt-1 text-3xl font-semibold text-primary-600 dark:text-primary-400">{{ number_format($butir->jumlah, 0, ',', '.') }}</p>
+                        @endif
+                        @if ($butir->keterangan)
+                            <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $butir->keterangan }}</p>
+                        @endif
+                    @if ($butir->url)
+                        </a>
+                    @else
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        </x-filament::section>
+    @empty
+        <x-filament::section>
+            <x-slot name="heading">Selamat datang di {{ $pengaturan->namaAplikasi() }}</x-slot>
 
-        <p class="text-sm text-gray-500 dark:text-gray-400">
-            Beranda yang menampilkan pekerjaan setiap peran dibuat di task berikutnya.
-        </p>
-    </x-filament::section>
+            <p class="text-sm text-gray-500 dark:text-gray-400">
+                Buka halaman yang Anda perlukan dari menu di samping.
+            </p>
+        </x-filament::section>
+    @endforelse
 </x-filament-panels::page>

@@ -46,6 +46,18 @@ class Peran extends Model
     }
 
     /**
+     * Ada akun aktif lain (selain $akun) yang memegang peran ini. Dipakai untuk menjaga agar
+     * minimal satu akun aktif tetap memegang peran Admin (alur 1).
+     */
+    public function adaAkunAktifSelain(Akun $akun): bool
+    {
+        return $this->akun()
+            ->where('akun.status', Akun::STATUS_AKTIF)
+            ->whereKeyNot($akun->id)
+            ->exists();
+    }
+
+    /**
      * Baris izin peran ini di tabel peran_izin.
      *
      * @return HasMany<PeranIzin, $this>

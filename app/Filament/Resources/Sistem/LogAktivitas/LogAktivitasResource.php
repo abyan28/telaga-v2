@@ -32,6 +32,8 @@ class LogAktivitasResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 
+    protected static ?int $navigationSort = 4;
+
     protected static ?string $modelLabel = 'log aktivitas';
 
     protected static ?string $pluralModelLabel = 'Log aktivitas';

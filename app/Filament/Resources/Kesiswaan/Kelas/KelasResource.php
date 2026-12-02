@@ -8,6 +8,7 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Tingkat;
@@ -72,7 +73,8 @@ class KelasResource extends Resource
             TextInput::make('nama')
                 ->label('Nama kelas')
                 ->required()
-                ->maxLength(50),
+                ->maxLength(50)
+                ->extraInputAttributes(ValidasiPeramban::atribut()),
         ];
     }
 

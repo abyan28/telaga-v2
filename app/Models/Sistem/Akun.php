@@ -5,6 +5,7 @@ namespace App\Models\Sistem;
 use App\Actions\Sistem\UsernameAkun;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Enums\Sistem\PeranBawaan;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
 use Database\Factories\Sistem\AkunFactory;
 use Filament\Models\Contracts\FilamentUser;
@@ -14,6 +15,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Attributes\UseFactory;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -235,6 +237,20 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public function punyaPeranStaf(): bool
     {
         return $this->peran->contains(fn (Peran $peran) => ! $peran->adalahWali());
+    }
+
+    /**
+     * Akun guru dan staf: memegang minimal satu peran selain Wali. Sama artinya dengan punyaPeranStaf(),
+     * tetapi untuk daftar. Peran buatan Admin (tanpa kode) juga dihitung peran staf.
+     *
+     * @param  Builder<Akun>  $query
+     * @return Builder<Akun>
+     */
+    public function scopeStaf(Builder $query): Builder
+    {
+        return $query->whereHas('peran', fn (Builder $peran) => $peran->where(
+            fn (Builder $kode) => $kode->whereNull('peran.kode')->orWhere('peran.kode', '!=', PeranBawaan::Wali->value),
+        ));
     }
 
     /**

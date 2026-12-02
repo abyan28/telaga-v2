@@ -11,6 +11,7 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\TahunAjaran;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -70,7 +71,11 @@ class TahunAjaranResource extends Resource
                 ->required()
                 ->maxLength(9)
                 ->regex('/^\d{4}\/\d{4}$/')
-                ->validationMessages(['regex' => 'Nama tahun ajaran berbentuk 2027/2028.']),
+                ->validationMessages(['regex' => 'Nama tahun ajaran berbentuk 2027/2028.'])
+                ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
+                    'pattern' => '[0-9]{4}/[0-9]{4}',
+                    'title' => 'Nama tahun ajaran berbentuk 2027/2028.',
+                ])),
             Section::make('Tahun ajaran')->columns(2)->schema([
                 $tanggal('tanggal_mulai', 'Tanggal mulai'),
                 $tanggal('tanggal_selesai', 'Tanggal selesai'),

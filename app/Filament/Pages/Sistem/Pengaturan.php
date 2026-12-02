@@ -40,6 +40,8 @@ class Pengaturan extends Page
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 
+    protected static ?int $navigationSort = 3;
+
     /** Pengaturan yang diisi lewat halaman ini, dan isinya berupa teks biasa. */
     private const KUNCI_TEKS = [
         KunciPengaturan::NamaAplikasi,

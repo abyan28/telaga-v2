@@ -19,8 +19,9 @@ class KirimTautanAktivasi
 
     /**
      * Membuat tautan baru (tautan lama batal), lalu mengirimnya lewat antrean penting.
+     * `$pelaku` adalah yang meminta pengiriman, diambil dari akun yang sedang masuk jika kosong.
      */
-    public function handle(Akun $akun): void
+    public function handle(Akun $akun, ?Akun $pelaku = null): void
     {
         $akun->notify(new TautanAktivasi($this->buatTautan->handle($akun), JenisToken::Aktivasi));
 
@@ -29,6 +30,7 @@ class KirimTautanAktivasi
             "mengirim tautan aktivasi ke akun {$akun->nama}",
             $akun,
             dataTambahan: ['jenis' => JenisToken::Aktivasi->value],
+            pelaku: $pelaku,
         );
     }
 }

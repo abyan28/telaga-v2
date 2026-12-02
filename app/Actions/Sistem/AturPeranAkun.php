@@ -49,7 +49,7 @@ class AturPeranAkun
 
             $adminAktif = $akun->status === Akun::STATUS_AKTIF && $akun->adalahAdmin();
 
-            if (! $tetapAdmin && $adminAktif && ! $this->adaAdminAktifLain($akun, $admin)) {
+            if (! $tetapAdmin && $adminAktif && ! $admin->adaAkunAktifSelain($akun)) {
                 throw ValidationException::withMessages(['peran' => 'Akun ini satu-satunya Admin aktif. Berikan peran Admin ke akun lain dulu.']);
             }
 
@@ -77,16 +77,5 @@ class AturPeranAkun
                 );
             }
         });
-    }
-
-    /**
-     * Memeriksa apakah ada akun aktif lain yang memegang peran Admin.
-     */
-    private function adaAdminAktifLain(Akun $akun, Peran $admin): bool
-    {
-        return $admin->akun()
-            ->where('akun.status', Akun::STATUS_AKTIF)
-            ->whereKeyNot($akun->id)
-            ->exists();
     }
 }

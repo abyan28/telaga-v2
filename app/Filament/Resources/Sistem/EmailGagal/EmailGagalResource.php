@@ -30,6 +30,8 @@ class EmailGagalResource extends Resource
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 
+    protected static ?int $navigationSort = 5;
+
     protected static ?string $modelLabel = 'email gagal';
 
     protected static ?string $pluralModelLabel = 'Email gagal';
