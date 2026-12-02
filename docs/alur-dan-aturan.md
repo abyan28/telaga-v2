@@ -151,21 +151,30 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Tahun ajaran
 - Status tahun ajaran: **Disiapkan**, **Aktif**, **Selesai**. Hanya satu tahun ajaran yang boleh Aktif.
-- Tombol "Buat tahun ajaran berikutnya" mengisi otomatis nama (misalnya 2027/2028), tanggal mulai dan selesai, serta pembagian semester. Semuanya dapat diubah sebelum disimpan. Struktur kelas tahun sebelumnya boleh disalin, tanpa murid dan guru.
+- Satu tahun ajaran dibagi dua semester, Ganjil dan Genap. Setiap semester punya tanggal mulai dan tanggal selesai.
+- Tanggalnya berubah setiap tahun, sehingga diisi Admin. Di RA Al Kautsar, tahun ajaran biasanya berjalan dari pekan ke-2 Juli sampai pekan ke-3 Juni. Semester Ganjil berakhir pekan ke-3 Desember, dan semester Genap mulai pekan ke-2 Januari.
+- Tombol "Buat tahun ajaran berikutnya" mengisi otomatis nama (misalnya 2027/2028) serta usulan tanggal tahun ajaran dan semester dari tahun sebelumnya. Semuanya dapat diubah sebelum disimpan. Struktur kelas tahun sebelumnya boleh disalin, tanpa murid dan guru.
+- Hari di luar tanggal semester bukan hari efektif absensi murid (lihat bagian 8).
 - Tahun ajaran dapat dibuat lebih awal dengan status Disiapkan, misalnya sebagai tujuan PPDB (lihat bagian 5).
 - Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini tidak memblokir.
 - Saat tahun ajaran baru diaktifkan, tahun lama menjadi Selesai.
 - Pada tahun ajaran yang Selesai, data akademik dikunci: kelas, penempatan murid, penugasan guru, absensi, dan rapor. Keuangan tetap berjalan karena tunggakan tahun lama masih dapat dibayar.
 
+### Tingkat
+- Tingkat bawaan: **Kelompok A** dan **Kelompok B**. Kelompok B adalah tingkat akhir. Tidak ada Kelompok Bermain.
+- Usia anak dihitung per 1 Juli tahun awal tahun ajaran, sama dengan aturan usia PPDB (lihat bagian 5).
+- Anak yang usianya di bawah batas usia Kelompok B diusulkan masuk Kelompok A. Selebihnya diusulkan masuk Kelompok B. Batas usia diatur di pengaturan, bawaannya 5 tahun 2 bulan.
+- Usulan tingkat dapat diubah Operator, misalnya untuk anak yang tinggal kelas.
+
 ### Kelas
-- Setiap kelas terikat pada satu tahun ajaran. Datanya berisi nama kelas dan tingkat.
+- Setiap kelas terikat pada satu tahun ajaran. Datanya berisi nama kelas dan tingkat. Nama kelas bebas.
 - Gedung tidak dicatat.
 
 ### Status murid
 
 | Status | Keterangan |
 |---|---|
-| Calon | Sudah diterima lewat PPDB, belum mulai bersekolah. Menjadi Aktif saat tahun ajaran tujuan diaktifkan (lihat bagian 5). |
+| Calon | Sudah diterima lewat PPDB, belum mulai bersekolah. Menjadi Aktif saat tahun ajaran tujuan diaktifkan (lihat bagian 5). Murid pindahan tidak melewati status ini. |
 | Aktif | Sedang bersekolah |
 | Lulus | Menyelesaikan tingkat akhir |
 | Pindah | Pindah ke sekolah lain. Dicatat tanggal, sekolah tujuan, dan alasannya. |
@@ -179,8 +188,9 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Dalam satu tahun ajaran, seorang murid hanya berada di satu kelas pada satu waktu. Riwayat kelasnya disimpan.
 - Kenaikan kelas tidak terjadi otomatis. Di akhir tahun, Admin atau Operator memakai alat massal per kelas:
   1. Memilih kelas tujuan di tahun ajaran berikutnya untuk semua murid di kelas itu sekaligus.
-  2. Mengubah tujuan murid tertentu, misalnya murid yang tinggal kelas.
+  2. Mengubah tujuan murid tertentu.
   3. Menandai murid di tingkat akhir sebagai Lulus.
+- Murid Kelompok A selalu naik ke Kelompok B. Murid Kelompok B lulus, atau tinggal kelas dan tetap di Kelompok B.
 - Hasil alat ini baru berlaku saat tahun ajaran baru diaktifkan. Sebelum itu, murid tetap Aktif di kelas lamanya.
 - Pindah kelas di tengah tahun memakai tanggal: penempatan lama ditutup dan penempatan baru dibuka pada tanggal itu. Absensi dan rapor mengikuti tanggal tersebut.
 
@@ -191,9 +201,6 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Selama penugasan berlaku, wali kelas dan guru pendamping dapat mengakses data murid di kelasnya.
 - Setelah penugasan selesai, guru masih dapat melihat (hanya baca) data kelas itu dari masa penugasannya, misalnya rapor lama.
 - Tugas yang khusus untuk wali kelas ada di bagian 7 (tabungan), bagian 8 (pengumuman), dan bagian 9 (rapor).
-
-### Menunggu konfirmasi Kepala RA
-Pertanyaan 1–3 di `docs/pertanyaan-kepala-ra.md`: tingkat kelas; tahun ajaran, semester, dan rapor; murid pindahan.
 
 ## 5. PPDB
 
@@ -212,6 +219,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Formulir boleh disimpan sebagai draf sebelum dikirim.
 - Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
 - Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan. Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027. Formulir tidak dapat dikirim jika usia di luar batas.
+- Tingkat tujuan (Kelompok A atau B) diusulkan sistem dari usia anak (lihat bagian 4), dan dapat diubah Operator. Anak boleh langsung masuk Kelompok B.
 - NIK anak yang sama dalam satu periode ditandai sebagai kemungkinan ganda. Ini peringatan untuk Operator, bukan penolakan otomatis.
 - Operator dapat mengisi formulir atas nama orang tua yang datang langsung ke sekolah. Akun tetap dibuat dari email orang tua.
 
@@ -241,7 +249,7 @@ Tidak ada seleksi. Anak yang berkasnya lengkap dan terverifikasi selalu diterima
 - Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran daftar ulang. Pembukaan dicatat di log.
 
 ### Kuota dan daftar tunggu
-- Kuota dihitung dari pendaftaran berstatus Diterima pada periode itu.
+- Kuota dihitung dari pendaftaran berstatus Diterima pada periode itu, termasuk murid pindahan yang masuk ke tahun ajaran yang sama (lihat Murid pindahan di bawah).
 - Jika kuota penuh, halaman PPDB dan halaman Operator menampilkan peringatan, dan pendaftaran yang lolos pemeriksaan masuk Daftar tunggu.
 - Jika ada tempat kosong, misalnya karena ada yang mundur atau kuota dinaikkan, Operator memilih anak dari daftar tunggu untuk diterima. Daftar diurutkan menurut waktu lolos pemeriksaan.
 
@@ -271,6 +279,21 @@ Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Penge
 - Anak yang diterima belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah.
 - Calon menjadi Aktif saat tahun ajaran tujuan diaktifkan. Syarat pembayaran daftar ulang untuk menjadi Aktif menunggu konfirmasi Kepala RA (pertanyaan 6 di `docs/pertanyaan-kepala-ra.md`). Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
 
+### Murid pindahan
+Murid pindahan masuk di tengah tahun ajaran, di luar periode PPDB. Pendaftarannya tidak dibuka untuk umum.
+
+1. Operator membuat pendaftaran pindahan untuk tahun ajaran yang sedang Aktif, sekaligus membuat akun wali dari email orang tua. Sistem mengirim tautan aktivasi (lihat bagian 3).
+2. Formulir boleh diisi Operator sampai selesai, atau dilengkapi wali sendiri setelah akunnya aktif. Formulirnya sama dengan pendaftaran PPDB.
+3. Selanjutnya alurnya sama dengan PPDB: biaya pendaftaran, pemeriksaan berkas, lalu otomatis Diterima jika semua dokumen wajib terverifikasi.
+
+Perbedaannya dengan PPDB biasa:
+- Pindahan ke Kelompok A dapat diterima kapan saja. Pindahan ke Kelompok B hanya dapat dibuat sampai tanggal batas di pengaturan, bawaannya 7 September.
+- Pindahan memakai kuota periode PPDB yang tahun ajaran tujuannya sama. Pindahan hanya dapat Diterima jika kuota itu belum penuh. Jika sudah penuh, pendaftaran tidak dapat diterima, dan tidak ada daftar tunggu untuk pindahan.
+- Jika tahun ajaran itu belum punya periode PPDB di sistem, misalnya pada tahun pertama sistem dipakai, Operator membuat periode berstatus Ditutup untuk mengisi kuotanya.
+- Saat diterima, anak langsung berstatus Aktif dan langsung mendapat NIS dengan nomor lanjutan. Setelah itu Operator menempatkannya di kelas.
+- Semua biayanya sama dengan pendaftar baru.
+- SPP ditagih mulai bulan pertama semester saat anak masuk (lihat bagian 6).
+
 ### Calon wali
 - Akun yang belum punya anak diterima hanya dapat membuat dan melihat pendaftarannya sendiri.
 - Ayah dan ibu yang ingin akun terpisah ditautkan ke anak oleh Operator (lihat bagian 3).
@@ -293,6 +316,9 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pembuatan tagihan
 - **SPP** dibuat otomatis setiap bulan untuk murid berstatus Aktif, pada tanggal yang diatur di pengaturan (1–28, bawaannya tanggal 1). Ada juga tombol untuk membuatnya manual sebagai cadangan. Satu murid hanya mendapat satu tagihan SPP per bulan, meskipun prosesnya dijalankan ulang.
+- SPP ditagih 12 bulan, Juli sampai Juni, tanpa bulan libur.
+- Murid pindahan ditagih SPP mulai bulan pertama semester saat ia masuk. Contoh: masuk 15 Oktober, SPP ditagih mulai Juli. Masuk Februari, SPP ditagih mulai Januari. Tagihan bulan-bulan yang terlewat dibuat sekaligus saat ia diterima.
+- SPP bulan saat murid pindah atau keluar tetap ditagih penuh.
 - **Biaya pendaftaran dan daftar ulang** dibuat otomatis oleh alur PPDB (lihat bagian 5). Jatuh temponya diisi di periode PPDB.
 - **Biaya lain** dibuat Bendahara secara massal (per kelas atau per tingkat) atau untuk satu murid.
 - Murid yang pindah atau keluar tidak mendapat tagihan baru sejak tanggal pindah atau keluar. Tagihan yang sudah ada tetap harus dibayar.
@@ -365,7 +391,7 @@ Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau D
 Versi pertama tidak memakai payment gateway atau virtual account. Semua pembayaran non-tunai diverifikasi manual.
 
 ### Menunggu konfirmasi Kepala RA
-Pertanyaan 7–11 di `docs/pertanyaan-kepala-ra.md`: nominal biaya; jumlah bulan SPP; murid yang masuk atau keluar di tengah bulan; biaya lain; denda keterlambatan.
+Pertanyaan 7, 10, dan 11 di `docs/pertanyaan-kepala-ra.md`: nominal biaya; biaya lain; denda keterlambatan.
 
 ## 7. Kas sekolah dan tabungan
 
@@ -459,7 +485,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Hari sekolah dan hari libur
 - Hari sekolah per minggu diatur di pengaturan sistem. Bawaannya Senin sampai Jumat.
 - Admin dan Operator mengisi daftar hari libur. Isinya tanggal atau rentang tanggal, beserta keterangan, misalnya libur semester, libur Ramadan, atau libur Idulfitri. Hari libur berlaku untuk semua kelas.
-- **Hari efektif** adalah hari sekolah yang bukan hari libur. Absensi hanya dapat diisi pada hari efektif.
+- **Hari efektif** adalah hari sekolah di dalam tanggal semester (lihat bagian 4) yang bukan hari libur. Absensi hanya dapat diisi pada hari efektif.
 - Jika tanggal yang sudah berisi absensi dijadikan hari libur, sistem meminta konfirmasi, lalu menghapus absensi pada tanggal itu.
 
 ### Pencatatan absensi
@@ -532,7 +558,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Template
 - Rapor mengikuti template Laporan Capaian Pembelajaran Anak (LCPA) di `referensi/LAPORAN CAPAIAN PEMBELAJARAN ANAK.docx`.
-- Satu rapor untuk satu murid pada satu semester. Jumlah rapor per tahun menunggu konfirmasi Kepala RA (pertanyaan 2).
+- Satu rapor untuk satu murid pada satu semester. Rapor dibagikan setiap semester, biasanya pada bulan Desember dan Juni.
 
 | Bagian | Isi | Sumber |
 |---|---|---|
@@ -602,7 +628,7 @@ Cara pencatatan bergantung pada jawaban Kepala RA (pertanyaan 20):
 - Murid yang pindah sekolah atau keluar sebelum tanggal akhir hitung tidak dibuatkan rapor semester itu.
 
 ### Menunggu konfirmasi Kepala RA
-Pertanyaan 2 dan 18–23 di `docs/pertanyaan-kepala-ra.md`: jumlah dan jadwal rapor; skala tingkat ketercapaian; foto kegiatan; pengukuran tumbuh kembang; ekstrakurikuler; rapor dan tunggakan; halaman tambahan rapor.
+Pertanyaan 18–23 di `docs/pertanyaan-kepala-ra.md`: skala tingkat ketercapaian; foto kegiatan; pengukuran tumbuh kembang; ekstrakurikuler; rapor dan tunggakan; halaman tambahan rapor.
 
 ## 10. Absensi pegawai
 

@@ -100,7 +100,7 @@ Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026)
 8. Rapor
 9. Absensi pegawai dan surat-menyurat
 
-Alasan: keuangan dan data murid paling dekat dengan tujuan di PRD, dan keuangan bergantung pada data murid. PPDB biasanya dibuka Oktober. Jadwal pembagian rapor perlu dicek ke Kepala RA karena bisa menggeser urutan.
+Alasan: keuangan dan data murid paling dekat dengan tujuan di PRD, dan keuangan bergantung pada data murid. PPDB biasanya dibuka Oktober. Rapor dibagikan Desember dan Juni, sehingga fitur rapor harus siap sebelum Juni 2027.
 
 Cara kerja saat coding, belum diputuskan, dibahas bersama Opus high. Ide diambil dari projek `D:\TEP\sim transmigrasi`.
 
