@@ -1,0 +1,69 @@
+/*
+ * Token warna TELAGA (docs/ui-ux.md bagian 2 dan 3).
+ * Dipakai bersama oleh portal wali, halaman publik, dan panel staf.
+ * Mode gelap memakai kelas `dark` di <html> (sama dengan Filament).
+ * Warna sekolah (landing page) dipasang lewat atribut data-tema="sekolah".
+ */
+
+:root {
+    --c-latar: #faf7f1;
+    --c-permukaan: #ffffff;
+    --c-permukaan-2: #f3eee4;
+    --c-garis: #e4ddcf;
+    --c-tinta: #1e2b28;
+    --c-redup: #56605c;
+    --c-utama: #0e6b63;
+    --c-utama-teks: #0e6b63;
+    --c-di-atas-utama: #ffffff;
+    --c-utama-muda: #ddefea;
+    --c-aksen: #b45309;
+    --c-aksen-teks: #b45309;
+    --c-bahaya: #b42318;
+    --c-peringatan-teks: #8a5a00;
+    --c-sukses-teks: #0e6b3a;
+}
+
+.dark {
+    --c-latar: #121816;
+    --c-permukaan: #1a2220;
+    --c-permukaan-2: #222c29;
+    --c-garis: #2f3b38;
+    --c-tinta: #eaf0ee;
+    --c-redup: #a7b3af;
+    --c-utama: #5cc2b5;
+    --c-utama-teks: #5cc2b5;
+    --c-di-atas-utama: #0b1f1c;
+    --c-utama-muda: #173a35;
+    --c-aksen: #f0a45a;
+    --c-aksen-teks: #f0a45a;
+    --c-bahaya: #ff8a7a;
+    --c-peringatan-teks: #f2c14e;
+    --c-sukses-teks: #6fd3a0;
+}
+
+/* Warna sekolah, diambil dari logo RA Al Kautsar. Hanya untuk landing page. */
+[data-tema='sekolah'] {
+    --c-latar: #fbf6e9;
+    --c-permukaan: #ffffff;
+    --c-permukaan-2: #f6eccf;
+    --c-garis: #e3d7b3;
+    --c-utama: #0a4d37;
+    --c-utama-teks: #0a4d37;
+    --c-di-atas-utama: #ffffff;
+    --c-utama-muda: #e3efe6;
+    --c-aksen: #a47a0a;
+    --c-aksen-teks: #7a5a05;
+}
+
+.dark [data-tema='sekolah'] {
+    --c-latar: #0f1b16;
+    --c-permukaan: #16261f;
+    --c-permukaan-2: #1d3228;
+    --c-garis: #2a4034;
+    --c-utama: #1e7a58;
+    --c-utama-teks: #8fd3b1;
+    --c-di-atas-utama: #ffffff;
+    --c-utama-muda: #1d3a2d;
+    --c-aksen: #d9ae3f;
+    --c-aksen-teks: #d9ae3f;
+}

@@ -1,0 +1,97 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Filament\Pages\Beranda\Beranda;
+use Filament\FontProviders\LocalFontProvider;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\AuthenticateSession;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\Support\Enums\Width;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+/**
+ * Panel staf (Admin, Operator, Kepala RA, Bendahara, Guru) di alamat /staf.
+ * Tampilannya mengikuti docs/ui-ux.md bagian 1 sampai 3.
+ */
+class StafPanelProvider extends PanelProvider
+{
+    /**
+     * Mengatur panel: alamat, login, warna TELAGA, huruf, dan tema.
+     * Menu dan halaman setiap modul ditambahkan di task modulnya masing-masing.
+     */
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('staf')
+            ->path('staf')
+            ->login()
+            ->brandName(config('app.name'))
+            ->darkMode()
+            ->maxContentWidth(Width::Full)
+            ->sidebarCollapsibleOnDesktop()
+            ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
+            ->viteTheme('resources/css/filament/staf/theme.css')
+            ->colors([
+                // Hijau telaga: 600 = warna utama mode terang, 400 = mode gelap, 100 = Telaga muda.
+                'primary' => [
+                    50 => '#eef8f6',
+                    100 => '#ddefea',
+                    200 => '#badfd8',
+                    300 => '#8fcbc1',
+                    400 => '#5cc2b5',
+                    500 => '#2f9488',
+                    600 => '#0e6b63',
+                    700 => '#0b5953',
+                    800 => '#094842',
+                    900 => '#073834',
+                    950 => '#04201e',
+                ],
+                // Abu-abu hangat: 50 = latar kertas, 200 = garis, 500 = teks redup (terang),
+                // 400 = teks redup (gelap), 800 = garis gelap, 900 = permukaan gelap, 950 = latar gelap.
+                'gray' => [
+                    50 => '#faf7f1',
+                    100 => '#f3eee4',
+                    200 => '#e4ddcf',
+                    300 => '#cfc8b9',
+                    400 => '#a7b3af',
+                    500 => '#56605c',
+                    600 => '#46514d',
+                    700 => '#3a4743',
+                    800 => '#2f3b38',
+                    900 => '#1a2220',
+                    950 => '#121816',
+                ],
+            ])
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')
+            ->pages([
+                Beranda::class,
+            ])
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
+            ->widgets([])
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                PreventRequestForgery::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+}

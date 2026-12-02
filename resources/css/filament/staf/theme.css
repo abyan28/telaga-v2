@@ -1,0 +1,29 @@
+@import '../../../../vendor/filament/filament/resources/css/theme.css';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+
+@source '../../../../app/Filament/**/*';
+@source '../../../../resources/views/filament/**/*';
+
+/*
+ * Warna utama (hijau telaga) dan abu-abu hangat (kertas) diatur di StafPanelProvider.
+ * Berkas ini hanya menambah hal yang tidak dapat diatur dari PHP.
+ */
+
+/* Angka sama lebar agar nominal rupiah sejajar di tabel (ui-ux bagian 2). */
+.fi-ta-text,
+.fi-ta-text-item,
+.fi-wi-stats-overview-stat-value {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Setelan "kurangi gerakan": semua animasi dimatikan (ui-ux bagian 5). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+}

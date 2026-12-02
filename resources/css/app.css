@@ -1,9 +1,125 @@
 @import 'tailwindcss';
+@import '@fontsource-variable/plus-jakarta-sans/wght.css';
+@import './telaga/token.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
 
+/* Mode gelap mengikuti kelas `dark` di <html>, sama dengan Filament. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+    --font-sans: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
+
+    --color-latar: var(--c-latar);
+    --color-permukaan: var(--c-permukaan);
+    --color-permukaan-2: var(--c-permukaan-2);
+    --color-garis: var(--c-garis);
+    --color-tinta: var(--c-tinta);
+    --color-redup: var(--c-redup);
+    --color-utama: var(--c-utama);
+    --color-utama-teks: var(--c-utama-teks);
+    --color-di-atas-utama: var(--c-di-atas-utama);
+    --color-utama-muda: var(--c-utama-muda);
+    --color-aksen: var(--c-aksen);
+    --color-aksen-teks: var(--c-aksen-teks);
+    --color-bahaya: var(--c-bahaya);
+    --color-peringatan-teks: var(--c-peringatan-teks);
+    --color-sukses-teks: var(--c-sukses-teks);
+
+    /* Tiga ukuran sudut (ui-ux bagian 2): label, tombol dan isian, kartu. */
+    --radius-label: 8px;
+    --radius-kontrol: 12px;
+    --radius-kartu: 20px;
+}
+
 @theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+    /* Lama animasi (ui-ux bagian 5). */
+    --animate-getar: getar 300ms ease-in-out 1;
+    --animate-masuk: masuk 200ms ease-out 1;
+
+    @keyframes getar {
+        0%,
+        100% {
+            transform: translateX(0);
+        }
+        20%,
+        60% {
+            transform: translateX(-4px);
+        }
+        40%,
+        80% {
+            transform: translateX(4px);
+        }
+    }
+
+    @keyframes masuk {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+@layer base {
+    html {
+        font-family: var(--font-sans);
+        background-color: var(--c-latar);
+        color: var(--c-tinta);
+        -webkit-text-size-adjust: 100%;
+        /* Mencegah halaman melompat saat bilah gulir muncul. */
+        scrollbar-gutter: stable;
+    }
+
+    body {
+        background-color: var(--c-latar);
+        color: var(--c-tinta);
+        min-height: 100dvh;
+    }
+
+    /* Tanda fokus yang terlihat untuk papan ketik (ui-ux bagian 4). */
+    :focus-visible {
+        outline: 3px solid var(--c-utama-teks);
+        outline-offset: 2px;
+    }
+
+    [x-cloak] {
+        display: none !important;
+    }
+}
+
+@layer components {
+    /* Angka sama lebar agar nominal rupiah sejajar di tabel. */
+    .angka {
+        font-variant-numeric: tabular-nums;
+    }
+
+    /* Bentuk pintu lengkung dari logo, dipakai hemat (ui-ux bagian 2). */
+    .lengkung {
+        border-top-left-radius: 9999px;
+        border-top-right-radius: 9999px;
+        border-bottom-left-radius: var(--radius-kartu);
+        border-bottom-right-radius: var(--radius-kartu);
+    }
+
+    /* Warna berubah halus pada tombol, tautan, dan baris (150 ms). */
+    .transisi-warna {
+        transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms;
+    }
+}
+
+/* Setelan "kurangi gerakan": semua animasi dimatikan (ui-ux bagian 5). */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

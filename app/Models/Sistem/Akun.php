@@ -3,6 +3,9 @@
 namespace App\Models\Sistem;
 
 use Database\Factories\Sistem\AkunFactory;
+use Filament\Models\Contracts\FilamentUser;
+use Filament\Models\Contracts\HasName;
+use Filament\Panel;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -22,7 +25,7 @@ use Illuminate\Notifications\Notifiable;
     'nama', 'email', 'username', 'no_hp', 'password', 'status', 'nip', 'jabatan', 'wajib_absen',
 ])]
 #[Hidden(['password', 'remember_token'])]
-class Akun extends Authenticatable
+class Akun extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<AkunFactory> */
     use HasFactory, Notifiable;
@@ -60,5 +63,23 @@ class Akun extends Authenticatable
         return Attribute::make(
             set: fn (?string $nilai) => $nilai === null ? null : mb_strtolower(trim($nilai)),
         );
+    }
+
+    /**
+     * Nama yang tampil di menu pengguna Filament (kolom `nama`, bukan `name`).
+     */
+    public function getFilamentName(): string
+    {
+        return $this->nama;
+    }
+
+    /**
+     * Menentukan siapa yang boleh membuka panel staf: akun yang aktif.
+     * Pemeriksaan peran staf ditambahkan di Task 1.1, setelah peran dan izin ada,
+     * agar akun wali tidak ikut masuk ke panel staf.
+     */
+    public function canAccessPanel(Panel $panel): bool
+    {
+        return $this->status === self::STATUS_AKTIF;
     }
 }

@@ -12,7 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        //
+        // Tamu yang membuka halaman portal dikirim ke halaman login panel staf.
+        // Diganti halaman login bersama untuk semua bagian di Task 1.3.
+        $middleware->redirectGuestsTo(fn () => route('filament.staf.auth.login'));
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

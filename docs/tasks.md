@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 4%** (6 dari 163 poin selesai)
+**Progress: 5%** (8 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.4.
+- **Task berikutnya:** Task 0.5.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -125,8 +125,12 @@ Berlaku untuk setiap gerbang tahap:
   - Spec: `docs/spec/0.3-ci-github.md`. Perintah lokal dan CI sama: `composer ci:check` (Pint, Larastan level 6, `composer audit`, tes). Script lain: `composer lint`, `format`, `analyse`.
   - Mengubah: `.github/workflows/tests.yml`, `.github/dependabot.yml`, `composer.json` (script dan `larastan/larastan` dev). Menambah: `phpstan.neon.dist`. Menghapus: `tests/Unit/ExampleTest.php`.
   - Hasil: run GitHub Actions hijau.
-- [ ] Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5 · Model: Sonnet high
+- [✓] ✅ Task 0.4 - Gaya visual dan kerangka tampilan: warna, huruf, mode gelap, tema Filament, kerangka panel staf, portal wali, dan halaman publik `[Sedang]` · Rujukan: ui 1–5 · Model: Sonnet high
   - Selesai bila: ketiga kerangka terbuka di ponsel dan laptop dalam mode terang dan gelap.
+  - Spec: `docs/spec/0.4-gaya-visual-dan-kerangka.md`. Panel staf di `/staf`, portal wali di `/portal`, landing sementara di `/`.
+  - Menambah: `resources/css/telaga/token.css`, `resources/css/filament/staf/theme.css`, `app/Providers/Filament/StafPanelProvider.php`, `app/Filament/Pages/Beranda/Beranda.php`, `resources/views/components/` (layout dasar, publik, portal, sakelar mode gelap, navigasi bawah, logo), `resources/views/portal/`, `resources/views/beranda/`, `routes/modul/beranda.php`, `tests/Feature/Beranda/KerangkaTampilanTest.php`.
+  - Mengubah: `resources/css/app.css`, `vite.config.js` (huruf Bunny diganti paket npm lokal), `bootstrap/app.php`, `app/Models/Sistem/Akun.php` (`FilamentUser`), `composer.json` (publikasi aset Filament), `.gitignore`. Menghapus `welcome.blade.php`.
+  - Hasil: `composer ci:check` bersih, 29 tes lulus. Dicek di browser terang dan gelap. Belum dicek di ponsel sungguhan.
 - [ ] Task 0.5 - Komponen buatan sendiri untuk portal wali dan halaman publik `[Sedang]` · Rujukan: ui 4, 10 · Model: Sonnet high
   - Selesai bila: semua komponen di ui 10 tersedia, termasuk keadaan memuat, kosong, dan galat.
 - [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]` · Model: Sonnet medium
