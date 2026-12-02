@@ -40,7 +40,7 @@ Semua fitur di bawah masuk versi pertama. Tidak ada yang ditunda.
 
 | Kelompok | Fitur |
 |---|---|
-| Dasar sistem | Login, akun dan peran, pengaturan sekolah, tahun ajaran, kelas |
+| Dasar sistem | Login, akun dan peran, pengaturan sekolah, tahun ajaran, kelas, notifikasi di sistem |
 | Kesiswaan | PPDB; data murid dan wali (biodata, pindah kelas, impor data murid lama dari Excel); absensi murid; rapor |
 | Keuangan | Tagihan SPP dan biaya lain; pencatatan pembayaran dan pencocokan dengan transfer; riwayat bayar dan tunggakan yang dapat dilihat wali; rekap tunggakan dan laporan keuangan; kas sekolah (uang masuk/keluar di luar SPP); tabungan siswa |
 | Kepegawaian | Absensi pegawai |

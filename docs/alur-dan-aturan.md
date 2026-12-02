@@ -319,7 +319,7 @@ Perbedaannya dengan PPDB biasa:
 - Ayah dan ibu yang ingin akun terpisah ditautkan ke anak oleh Operator (lihat bagian 3).
 
 ### Email ke wali
-Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan. Email pembatalan dikirim untuk semua pembatalan, termasuk yang dilakukan sekolah dan pengunduran diri, dan memuat alasan serta potongan dan pengembalian uang jika ada. Kegagalan kirim email tidak membatalkan perubahan status.
+Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan. Email pembatalan dikirim untuk semua pembatalan, termasuk yang dilakukan sekolah dan pengunduran diri, dan memuat alasan serta potongan dan pengembalian uang jika ada. Kegagalan kirim email tidak membatalkan perubahan status. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 32 di `docs/pertanyaan-kepala-ra.md`: potongan untuk Calon yang dibatalkan karena belum membayar uang pangkal.
@@ -417,7 +417,7 @@ Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah. Pembata
 Wali dapat melihat semua tagihan anaknya beserta statusnya, total tunggakan, riwayat pembayaran (termasuk yang Menunggu verifikasi, serta yang Ditolak beserta alasannya), dan kuitansi.
 
 ### Email ke wali
-Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau Ditolak. Email Sah dan Ditolak memuat rincian pembayaran dan sisa tunggakan. Pengingat tunggakan otomatis tidak dibuat. Kegagalan kirim email tidak membatalkan transaksi.
+Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau Ditolak. Email Sah dan Ditolak memuat rincian pembayaran dan sisa tunggakan. Pengingat tunggakan otomatis tidak dibuat. Kegagalan kirim email tidak membatalkan transaksi. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
 
 ### Saldo awal saat sistem mulai dipakai
 - Tagihan hanya dibuat oleh sistem sejak tanggal mulai (lihat bagian 7). Riwayat bayar sebelum itu tetap di buku.
@@ -606,7 +606,7 @@ Wali dapat mengajukan izin atau sakit untuk anaknya lewat aplikasi. Guru tetap b
 - Pengajuan yang sudah Diterima tidak dibatalkan. Jika ternyata salah, guru atau Operator mengoreksi absensinya langsung.
 
 **Yang dilihat wali**
-Wali melihat status setiap pengajuannya, termasuk alasan penolakan. Tidak ada email saat pengajuan diproses.
+Wali melihat status setiap pengajuannya, termasuk alasan penolakan. Tidak ada email saat pengajuan diproses, tetapi wali menerima notifikasi di sistem (lihat bagian 12).
 
 ### Pengumuman
 Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat membalas atau berkomentar.
@@ -733,7 +733,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Yang dilihat wali
 - Setiap semester punya **tanggal pembagian rapor**. Wali dapat melihat dan mengunduh PDF rapor anaknya mulai tanggal itu, dan hanya versi yang Terbit.
 - Rapor tidak ditahan meskipun anak masih punya tunggakan.
-- Pada tanggal pembagian rapor, sistem otomatis mengirim email lewat antrean ke wali dari murid yang rapornya sudah Terbit. Rapor yang terbit setelah tanggal itu, termasuk hasil revisi, langsung dikirimi email saat terbit. Kegagalan kirim email tidak membatalkan penerbitan.
+- Pada tanggal pembagian rapor, sistem otomatis mengirim email lewat antrean ke wali dari murid yang rapornya sudah Terbit. Rapor yang terbit setelah tanggal itu, termasuk hasil revisi, langsung dikirimi email saat terbit. Kegagalan kirim email tidak membatalkan penerbitan. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
 
 ### Cetak
 - Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak. Lampiran ikut dalam PDF yang sama, setelah halaman pengesahan.
@@ -806,7 +806,7 @@ Pegawai mengajukan ketidakhadirannya sendiri lewat aplikasi, lalu Kepala RA memp
 - Saat diterima, sistem mencatat ketidakhadiran dengan jenis itu pada setiap hari kerja dalam rentang tanggalnya. Absen Masuk atau Pulang yang sudah ada pada tanggal itu ditimpa. Sebelum menerima, Kepala RA melihat status lama setiap tanggal.
 - Pengajuan yang sudah Diterima tidak dibatalkan. Jika ternyata salah, Admin atau Operator mengoreksi absensinya (lihat Koreksi).
 - Ketidakhadiran yang lebih lama dari batas 7 hari ke belakang, atau milik pegawai yang tidak dapat mengajukan sendiri, dicatat Admin atau Operator.
-- Tidak ada email saat pengajuan diproses. Pegawai melihat statusnya di aplikasi.
+- Tidak ada email saat pengajuan diproses. Pegawai menerima notifikasi di sistem (lihat bagian 12) dan melihat statusnya di aplikasi.
 
 ### Koreksi
 - Lupa absen, lokasi gagal terbaca, atau absen yang ditolak padahal pegawai berada di sekolah dikoreksi oleh Admin atau Operator. Alasan wajib diisi.
@@ -867,3 +867,35 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan tanpa gambar tanda tangan. NIP ditulis "-" jika kosong. Tanda tangan dibubuhkan langsung di cetakan.
 - Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
 - Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
+
+## 12. Notifikasi
+
+### Aturan umum
+- Setiap pengguna punya notifikasi di sistem: ikon lonceng dengan jumlah yang belum dibaca, dan halaman daftar notifikasi.
+- Membuka notifikasi membawa pengguna ke halaman terkait dan menandainya sudah dibaca. Ada tombol untuk menandai semua sudah dibaca.
+- Notifikasi di sistem selalu dibuat untuk kejadian di tabel bawah. Untuk kejadian yang juga dikirimi email, email menjadi salinannya. Wali yang tidak menerima email, misalnya karena email gagal atau masuk spam, tetap melihat kabarnya saat login.
+- Tautan aktivasi, aktivasi ulang, atur ulang kata sandi, dan konfirmasi ganti email hanya dikirim lewat email, karena penerimanya belum atau tidak dapat login (lihat bagian 3).
+- Pengumuman tidak dibuatkan notifikasi, karena sudah tampil di beranda wali dengan tanda belum dibaca (lihat bagian 8).
+- Notifikasi staf dikirim ke pemegang izin dan batas data yang sesuai pada saat kejadian. Akun yang memegang izin itu hanya karena peran Admin tidak ikut menerima, agar Admin tidak menerima semua notifikasi.
+- Halaman tujuan tetap diperiksa izinnya saat dibuka. Jika pekerjaan sudah diproses orang lain, halaman menampilkan status terbarunya.
+- Notifikasi yang lebih dari 12 bulan dihapus otomatis. Data asalnya, misalnya pembayaran atau rapor, tetap tersimpan.
+
+### Kejadian
+
+| Penerima | Kejadian | Email |
+|---|---|---|
+| Wali | Pendaftaran PPDB perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan (bagian 5) | Ya |
+| Wali | Tagihan baru (bagian 6) | Ya |
+| Wali | Pembayaran Sah atau Ditolak, termasuk pembayaran dari tabungan (bagian 6 dan 7) | Ya |
+| Wali | Rapor terbit, pada tanggal pembagian atau saat terbit sesudahnya (bagian 9) | Ya |
+| Wali | Pengajuan izin atau sakit anaknya Diterima atau Ditolak (bagian 8) | Tidak |
+| Pegawai | Pengajuan ketidakhadirannya Diterima atau Ditolak (bagian 10) | Tidak |
+| Bendahara | Bukti transfer baru Menunggu verifikasi (bagian 6) | Tidak |
+| Wali kelas | Pengajuan izin atau sakit baru dari wali murid kelasnya (bagian 8) | Tidak |
+| Wali kelas | Rapor dikembalikan Kepala RA (bagian 9) | Tidak |
+| Kepala RA | Rapor diajukan (bagian 9) | Tidak |
+| Kepala RA | Pengajuan ketidakhadiran pegawai baru (bagian 10) | Tidak |
+| Operator | Pendaftaran PPDB dikirim atau dikirim ulang setelah perbaikan, dan NIK anak yang sudah dipakai murid lain (bagian 5) | Tidak |
+| Admin | Email yang tetap gagal setelah dicoba ulang (lihat `docs/arsitektur.md` bagian 3) | Tidak |
+
+- Setoran tabungan yang Dicatat wali kelas tidak dibuatkan notifikasi untuk Bendahara, karena dicatat hampir setiap hari. Jumlah setoran yang belum diposting tampil di dashboard Bendahara.

@@ -79,3 +79,49 @@ database/migrations/     satu folder, bawaan Laravel
   - setiap izin, yaitu peran yang boleh dan peran yang ditolak;
   - batas data, misalnya wali tidak dapat membuka data anak lain.
 - Tampilan tidak dites satu per satu. Cukup dipastikan setiap halaman terbuka tanpa error untuk peran yang berhak.
+
+## 3. Email, notifikasi, antrean, dan tugas terjadwal
+
+### Perkiraan jumlah email
+Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, misalnya saat tagihan SPP terbit bersamaan dengan pengumuman. Pemakaian terbesar: aktivasi akun saat sistem mulai dipakai (~200 sekali), tagihan SPP (~180 per bulan), pembayaran Sah atau Ditolak, pengumuman yang dikirim lewat email, dan rapor terbit.
+
+### Layanan pengirim
+- Pengirim utama Mailjet paket gratis: 200 email per hari, maksimal 6.000 per bulan. Brevo pernah dicoba dan gagal.
+- Cadangan otomatis memakai email hosting, lewat mailer `failover` Laravel. Email hosting tidak dijadikan pengirim utama, karena IP-nya dipakai bersama banyak situs sehingga mudah masuk spam.
+- Alamat pengirim memakai domain sekolah, misalnya `noreply@<domain-sekolah>`. Domain diberi catatan SPF, DKIM, dan DMARC.
+- Penyedia diatur di `.env`. Pindah penyedia atau naik ke paket berbayar tidak mengubah kode.
+- Isi email (nama murid, nominal tagihan) melewati server penyedia di luar negeri. Hal ini diberitahukan ke Kepala RA.
+- Saat mendaftar Mailjet, dicek apakah paket gratis menambahkan logo Mailjet di email.
+
+### Antrean
+- Antrean disimpan di database (tabel bawaan `jobs`).
+- Shared hosting tidak dapat menjalankan proses terus-menerus. Satu cron di hosting, `* * * * * php artisan schedule:run`, menjalankan antrean setiap menit sampai kosong. Prosesnya dibatasi kurang dari satu menit dan tidak boleh tumpang tindih. Email terkirim paling lambat sekitar satu menit setelah kejadian.
+- Email dibagi ke dua antrean:
+  - **Penting:** tautan aktivasi, aktivasi ulang, atur ulang kata sandi, dan konfirmasi ganti email. Selalu dikirim saat itu juga.
+  - **Massal:** semua email lain. Dibatasi 170 per hari agar kuota harian menyisakan ruang untuk email penting. Sisanya dikirim keesokan harinya. Batas ini disimpan di pengaturan.
+- Email tagihan baru digabung per wali. Wali dengan dua anak menerima satu email berisi kedua tagihan.
+- Email yang gagal dicoba ulang tiga kali dengan jeda 1 menit, 10 menit, lalu 1 jam. Setelah itu email dianggap gagal dan masuk tabel bawaan `failed_jobs`.
+
+### Daftar email gagal
+- Admin punya halaman daftar email gagal, berisi waktu, penerima, jenis email, dan alasan gagal.
+- Admin dapat mengirim ulang email dari daftar ini setelah penyebabnya diperbaiki, misalnya alamat email wali dibetulkan.
+- Admin menerima notifikasi di sistem untuk setiap email yang gagal.
+
+### Notifikasi di sistem
+- Aturan dan daftar kejadiannya ada di bagian 12 `docs/alur-dan-aturan.md`.
+- Memakai fitur notifikasi Laravel. Satu kelas notifikasi mengirim ke dua saluran: `database` (selalu) dan `mail` (jika kejadian itu punya email). Notifikasi di sistem disimpan langsung, tidak menunggu antrean.
+
+### Tugas terjadwal
+
+| Tugas | Jadwal |
+|---|---|
+| Menjalankan antrean | Setiap menit |
+| Membuat tagihan SPP bulanan | Setiap hari pukul 00.30. Tagihan dibuat jika tanggal SPP bulan itu sudah tiba dan tagihannya belum ada, sehingga tetap dibuat walaupun server sempat mati. |
+| Menonaktifkan akun wali otomatis (syarat di bagian 3 `docs/alur-dan-aturan.md`) | Setiap hari pukul 01.00 |
+| Menghapus tautan aktivasi dan atur ulang kata sandi yang kedaluwarsa | Setiap hari |
+| Menghapus notifikasi yang lebih dari 12 bulan | Setiap hari |
+| Email dan notifikasi rapor pada tanggal pembagian | Setiap hari pukul 06.00 |
+
+- Setiap tugas aman dijalankan ulang tanpa menghasilkan data ganda.
+- Pembuatan tagihan SPP dan penonaktifan akun wali dicatat di log aktivitas. Penghapusan tautan dan notifikasi lama tidak dicatat.
+- Cadangan database dibahas di bagian pemasangan dan cadangan.

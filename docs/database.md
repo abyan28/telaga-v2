@@ -18,7 +18,8 @@ Struktur data mengikuti aturan di `docs/alur-dan-aturan.md`. Dokumen ini dibagi 
 - Laravel menebak nama tabel dari bahasa Inggris, sehingga setiap model menyebut nama tabelnya sendiri.
 
 ### Tabel bawaan Laravel
-- Tabel teknis bawaan Laravel tetap memakai nama dan kolom aslinya: `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, dan `password_reset_tokens`. Kolom `user_id` di `sessions` juga tetap.
+- Tabel teknis bawaan Laravel tetap memakai nama dan kolom aslinya: `sessions`, `cache`, `cache_locks`, `jobs`, `job_batches`, `failed_jobs`, `password_reset_tokens`, dan `notifications`. Kolom `user_id` di `sessions` juga tetap.
+- `notifications` menyimpan notifikasi di sistem (lihat bagian 12 di `docs/alur-dan-aturan.md`). Penerimanya selalu akun, lewat kolom `notifiable_type` dan `notifiable_id`. Kolom `data` berisi judul, pesan, dan alamat halaman tujuan. Kolom `read_at` menandai waktu dibaca.
 - Tabel `users` diganti menjadi `akun`, karena dirujuk banyak tabel lain. Kolom autentikasi bawaan di dalamnya tetap memakai nama aslinya: `password` dan `remember_token`.
 - Setiap tabel punya `created_at` dan `updated_at` bawaan Laravel. Pengecualian:
   - Tabel yang isinya hanya ditambah dan tidak pernah diubah, misalnya log aktivitas, cukup punya `created_at`.
@@ -30,6 +31,7 @@ Struktur data mengikuti aturan di `docs/alur-dan-aturan.md`. Dokumen ini dibagi 
 - Setiap tabel punya kolom `id` berupa angka berurutan (`BIGINT UNSIGNED` auto-increment). Pengecualian:
   - Tabel penghubung murni memakai kunci gabungan dari kolom rujukannya: `akun_peran`, `peran_izin`, `wali_murid`, `periode_dokumen`, dan `penerima_pengumuman`.
   - Tabel data acuan dari luar memakai kunci dari datanya: `wilayah` dan `standar_antropometri`.
+  - Tabel bawaan `notifications` memakai UUID, mengikuti Laravel.
 - Tabel penghubung yang punya isian sendiri dan dapat diubah, misalnya `pembayaran_tagihan` dan `rapor_capaian`, tetap memakai `id`, ditambah kunci unik pada kolom rujukannya. Model Laravel paling mudah menyimpan baris yang punya satu kolom `id`.
 - ID boleh tampil di alamat halaman. Setiap akses tetap diperiksa izin dan batas datanya di server (lihat bagian 1 di `docs/alur-dan-aturan.md`).
 
