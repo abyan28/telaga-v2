@@ -50,3 +50,18 @@ Pertanyaan: situs web sekolah akan menampilkan foto kegiatan dan gambar karya mu
 Alasan ditanyakan: foto anak di halaman publik dapat disimpan dan disebarkan orang lain. Jawaban ini menentukan apakah formulir PPDB perlu kolom izin baru.
 
 Jawaban:
+
+## Hosting dan domain
+Terkait `docs/arsitektur.md` bagian 9. Jawabannya ditulis di bagian itu.
+
+**35. Biaya hosting, nama domain, dan penyimpan kata sandi**
+
+Pertanyaan:
+- Apakah sekolah menyetujui biaya hosting dan domain sekitar Rp0,5–1,1 juta per tahun? Angka pastinya menyusul setelah paket dipilih.
+- Nama domain yang diinginkan, misalnya `raalkautsar.sch.id`? Pendaftarannya memerlukan surat permohonan berkop RA yang ditandatangani Kepala RA, KTP penanggung jawab, dan izin operasional RA.
+- Email sekolah mana yang dipakai untuk akun hosting, domain, dan Google Drive cadangan? Jika belum ada, dibuatkan akun Gmail khusus sekolah.
+- Apakah Kepala RA bersedia menyimpan amplop tertutup berisi kata sandi hosting, domain, dan cadangan, agar sekolah tetap dapat mengakses sistem jika pengembang berhalangan?
+
+Alasan ditanyakan: sekolah belum punya domain, dan pendaftaran `.sch.id` perlu beberapa hari kerja. Akun atas nama sekolah mencegah sistem bergantung pada satu orang.
+
+Jawaban:

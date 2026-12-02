@@ -20,16 +20,19 @@ Syarat minimum paket hosting:
 | PHP 8.4 atau 8.5 dapat dipilih, minimal rilis 8.4.28 atau 8.5.13, dan rutin diperbarui penyedia | Rilis sebelumnya terkena celah keamanan kritis tahun 2026 (CVE-2026-109618, CVE-2026-109619, CVE-2026-115560). Di shared hosting, pembaruan PHP menjadi tugas penyedia. |
 | Ekstensi PHP `bcmath`, `ctype`, `curl`, `dom`, `fileinfo`, `gd`, `intl`, `mbstring`, `openssl`, `pdo_mysql`, `tokenizer`, `xml`, `zip` | Kebutuhan Laravel 13, pengolah gambar, dan pembaca Excel |
 | Versi MySQL atau MariaDB sesuai `docs/database.md` | Fitur database yang dipakai |
-| Akses SSH dan Composer | Memasang paket dan menjalankan migrasi |
+| Akses SSH dengan kunci SSH, dapat dibuka dari alamat IP mana saja | Deploy dari GitHub Actions, yang alamat IP-nya selalu berganti (bagian 9) |
 | Cron setiap menit | Antrean email dan tugas terjadwal |
-| Folder web dapat diarahkan ke `public/` | Kode dan berkas privat tidak dapat dibuka dari browser |
+| `mysqldump` dan program di folder home (rclone) dapat dijalankan dari cron | Cadangan (bagian 9) |
+| Folder web dapat diarahkan ke `current/public/`, dan symlink diizinkan | Kode dan berkas privat tidak dapat dibuka dari browser, dan rilis diganti dengan memindah tautan (bagian 9) |
+| Subdomain dan minimal 2 database | Situs uji (bagian 9) |
+| Inode minimal 250.000 | Satu rilis berisi sekitar 30–40 ribu berkas, dan 5 rilis disimpan sekaligus (bagian 9) |
 | SSL gratis (HTTPS) | Ada login dan data pribadi |
 | Server di Indonesia | Halaman lebih cepat terbuka untuk wali |
 | Cadangan otomatis dari penyedia | Pengaman tambahan di luar cadangan sendiri |
 | `upload_max_filesize` dan `post_max_size` minimal 12 MB, `memory_limit` minimal 256 MB | Unggahan foto ponsel dan pengolahannya (bagian 5) |
 | Disk minimal 10 GB | Perkiraan di bagian 5 |
 
-Perkiraan biaya hosting dibuat di bagian pemasangan dan cadangan, untuk diajukan ke sekolah.
+Perkiraan biaya dan daftar pertanyaan untuk penyedia hosting ada di bagian 9.
 
 ## 2. Struktur kode
 
@@ -127,6 +130,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 | Menghapus notifikasi yang lebih dari 12 bulan | Setiap hari |
 | Menghapus PDF rapor satu kelas dan Excel impor yang lebih dari 24 jam | Setiap jam |
 | Email dan notifikasi rapor pada tanggal pembagian | Setiap hari pukul 06.00 |
+| Memeriksa waktu cadangan terakhir yang berhasil (bagian 9) | Setiap hari pukul 08.00 |
 
 - Setiap tugas aman dijalankan ulang tanpa menghasilkan data ganda.
 - Pembuatan tagihan SPP dan penonaktifan akun wali dicatat di log aktivitas. Penghapusan tautan dan notifikasi lama tidak dicatat.
@@ -337,4 +341,140 @@ Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah
 ### Impor dan ekspor
 - Template impor data murid memakai nama desa/kelurahan, kecamatan, dan kabupaten/kota, bukan kode. Sistem mencocokkan nama itu ke kode. Jika tidak cocok atau cocok dengan lebih dari satu wilayah, wilayah dikosongkan dan baris itu diberi peringatan di pratinjau. Peringatan ini tidak menghalangi penyimpanan, tidak seperti kesalahan (bagian 6).
 - Ekspor EMIS menulis nama provinsi, kabupaten/kota, kecamatan, dan desa/kelurahan, bukan kode.
-- Cadangan database dibahas di bagian pemasangan dan cadangan.
+- Cadangan database diatur di bagian 9.
+
+## 9. Pemasangan dan cadangan
+
+### Lingkungan
+
+| Lingkungan | Alamat | Database | Email | Isi |
+|---|---|---|---|---|
+| Lokal | Komputer pengembang | Lokal | Ditulis ke log | Data contoh |
+| Uji | `uji.<domain>` | `telaga_uji` | Ditulis ke log, tidak ada yang terkirim | Data contoh dari seeder |
+| Produksi | `<domain>` | Produksi | Mailjet (bagian 3) | Data asli |
+
+Situs uji:
+- Berada di akun hosting yang sama dengan produksi, di folder dan database terpisah. Subdomain tidak menambah biaya.
+- Setiap rilis dicoba di sini sebelum dipasang ke produksi.
+- Berisi murid, wali, tagihan, dan akun fiktif dari seeder. Data contoh dapat dikembalikan ke kondisi awal dengan satu perintah.
+- Dilindungi kata sandi tambahan dari server (Directory Privacy di cPanel) dan tidak diindeks mesin pencari.
+- Cron berjalan seperti di produksi, kecuali cadangan.
+- Data asli hanya boleh ada di situs uji selama uji pemulihan cadangan.
+
+### Domain
+- Sekolah belum punya domain. Usulannya `.sch.id`, karena murah dan madrasah termasuk yang boleh mendaftar. Nama domain dan biayanya ditanyakan di pertanyaan 35 `docs/pertanyaan-kepala-ra.md`.
+- Dokumen yang biasanya diminta: surat permohonan berkop RA yang ditandatangani Kepala RA, surat kuasa jika yang mendaftar bukan Kepala RA, KTP penanggung jawab, dan izin operasional RA. Daftar pastinya mengikuti registrar.
+- Pendaftaran perlu waktu beberapa hari kerja karena dokumen diperiksa PANDI, sehingga diajukan sebelum uji coba.
+- Domain dibeli di penyedia yang sama dengan hosting.
+- Akun hosting dan domain didaftarkan dengan email sekolah, bukan email pribadi pengembang. Pengembang diberi akses.
+
+### Susunan folder di hosting
+```
+~/telaga/
+  releases/<waktu>/     satu folder per rilis
+  shared/.env           tidak ikut rilis
+  shared/storage/       berkas, log, sesi; dipakai bersama semua rilis
+  current -> releases/<waktu>
+~/telaga-uji/           susunan yang sama untuk situs uji
+~/cadangan/             cadangan lokal, di luar folder web
+```
+
+- Folder web domain diarahkan ke `~/telaga/current/public`. Jika cPanel tidak mengizinkan mengubah folder web domain utama, `public_html` diganti dengan tautan ke folder itu.
+- Produksi menyimpan 3 rilis terakhir, dan situs uji 2 rilis.
+
+### Deploy
+Deploy dijalankan GitHub Actions, yang masuk ke hosting lewat SSH. Hosting tidak perlu mengakses GitHub, dan server tidak memerlukan Composer atau Node.js.
+
+1. Tes, Pint, dan Larastan dijalankan dan harus lulus.
+2. CI menjalankan `composer install --no-dev --optimize-autoloader` dan `npm run build`, lalu memaketkan hasilnya.
+3. Paket dikirim ke hosting dan dibuka di `releases/<waktu>/`, lalu `shared/.env` dan `shared/storage/` ditautkan.
+4. Database dicadangkan.
+5. `php artisan migrate --force`, lalu cache config, route, dan view dibuat.
+6. Tautan `current` dipindah ke rilis baru, tanpa jeda layanan. Antrean dimulai ulang dengan `php artisan queue:restart`.
+7. Rilis lama di luar batas simpan dihapus.
+
+Aturan:
+- Setiap push ke `main` yang lulus tes otomatis dipasang ke situs uji. Commit yang hanya mengubah `docs/` dilewati.
+- Produksi hanya dipasang manual lewat tombol "Deploy produksi" di GitHub Actions, dengan commit yang sudah dicoba di situs uji. Alasannya, push ke `main` dapat berisi fitur setengah jadi, waktu deploy perlu dipilih, dan tidak ada orang kedua yang memeriksa.
+- Deploy produksi dilakukan di luar jam sekolah, dan tidak pada hari SPP terbit, minggu pembagian rapor, atau hari pertama PPDB dibuka.
+- Kunci SSH, alamat, dan port hosting disimpan di GitHub Secrets.
+- Jika penyedia hanya membuka SSH untuk IP terdaftar, GitHub Actions menaruh paket rilis di cabang `rilis`, lalu hosting menariknya lewat Git Version Control di cPanel yang dijalankan cron.
+
+### Membatalkan rilis
+- Tautan `current` dikembalikan ke rilis sebelumnya.
+- `migrate:rollback` tidak dijalankan di produksi. Jika migrasi merusak data, database dipulihkan dari cadangan yang dibuat di langkah 4.
+- Migrasi ditulis agar kode rilis sebelumnya tetap berjalan, misalnya kolom baru dibuat boleh kosong dulu, dan kolom lama dihapus di rilis berikutnya.
+
+### Pemasangan pertama
+1. Buat database produksi dan database uji, lalu isi `shared/.env` masing-masing. `APP_KEY` dibuat sekali dan tidak diganti, karena dipakai untuk sesi dan tautan bertanda tangan.
+2. Jalankan deploy pertama.
+3. Isi peran dan izin bawaan, lalu impor data wilayah (bagian 8).
+4. Buat akun Admin pertama dengan `php artisan telaga:buat-admin`.
+5. Atur folder web, cron `schedule:run` setiap menit untuk produksi dan uji, serta cron cadangan.
+6. Tambahkan catatan DNS SPF, DKIM, dan DMARC untuk Mailjet (bagian 3), lalu pasang kunci Cloudflare Turnstile (bagian 4).
+7. Pasang rclone dan hubungkan ke tempat cadangan.
+8. Jalankan cadangan pertama, lalu uji pemulihannya di situs uji.
+
+### Cadangan
+
+| Yang dicadangkan | Cara | Jadwal | Disimpan di luar hosting |
+|---|---|---|---|
+| Database produksi | `mysqldump`, dikompres | Setiap hari pukul 02.00, dan setiap deploy | 30 cadangan harian, 12 bulanan (tanggal 1), dan 1 per tahun ajaran (akhir Juni) selama 5 tahun |
+| Berkas (`shared/storage/app`) | Sinkron bertahap: hanya berkas baru atau yang berubah yang dikirim | Setiap hari pukul 02.30 | Berkas yang terhapus atau terganti disimpan 90 hari |
+| `.env` | Tidak ikut cadangan otomatis | — | Disimpan pemilik projek di pengelola kata sandi |
+
+- Cadangan dijalankan skrip shell dari cron, bukan dari PHP, karena shared hosting sering mematikan `proc_open` dan `exec` di PHP.
+- Cadangan dikirim ke luar hosting dengan rclone, dan dienkripsi rclone sebelum dikirim. Tujuannya Google Drive dengan akun khusus sekolah (gratis 15 GB, cukup untuk lebih dari 5 tahun). Jika Google Drive bermasalah, dipakai Backblaze B2.
+- Cadangan database juga disimpan 7 hari di `~/cadangan/`, untuk pemulihan cepat.
+- Dengan cadangan otomatis dari penyedia hosting, data punya tiga salinan.
+- Situs uji tidak dicadangkan.
+
+Pemantauan:
+- Skrip mencatat waktu cadangan terakhir yang berhasil ke berkas di `~/cadangan/`.
+- Tugas terjadwal (bagian 3) memeriksanya setiap hari. Jika cadangan database atau berkas terakhir lebih dari 36 jam yang lalu, Admin menerima notifikasi (bagian 12 `docs/alur-dan-aturan.md`).
+
+Target:
+- Data yang dapat hilang paling banyak 1 hari. Pembayaran hari itu dapat diketik ulang dari bukti transfer dan kuitansi.
+- Sistem pulih paling lama 1 hari kerja.
+
+Uji pemulihan:
+- Dilakukan sebelum 1 Januari 2027, lalu setiap 6 bulan.
+- Cadangan terbaru dari luar hosting dipulihkan ke situs uji. Lalu dicek login, saldo kas dan tabungan, tagihan, serta beberapa berkas contoh.
+- Email situs uji tetap ditulis ke log. Setelah selesai, database dan berkas uji dikembalikan ke data contoh.
+- Hasilnya dicatat: tanggal, lama pemulihan, dan masalah yang ditemukan.
+
+Agar sekolah tidak bergantung pada satu orang:
+- Kata sandi hosting, domain, akun Google Drive cadangan, dan kata sandi enkripsi cadangan dicetak, lalu diberikan ke Kepala RA dalam amplop tertutup.
+- Amplop diganti setiap ada kata sandi yang berubah.
+
+### Pembaruan
+- Pembaruan keamanan, yang ditandai `composer audit` atau Dependabot, dipasang paling lambat 1 minggu.
+- Pembaruan kecil Laravel, Filament, Livewire, dan paket lain dikumpulkan lalu dirilis sebulan sekali.
+- Naik versi besar Laravel atau PHP dikerjakan saat libur sekolah (akhir Juni–Juli atau akhir Desember). Versi PHP baru dites di CI lebih dulu, baru `config.platform.php` diganti (bagian 1).
+
+### Pemantauan situs
+- Log Laravel dibuat per hari dan disimpan 30 hari di `shared/storage/logs/`.
+- UptimeRobot (gratis) memeriksa situs setiap 5 menit dan mengirim email ke pemilik projek jika situs tidak dapat dibuka.
+
+### Perkiraan biaya per tahun
+
+| Pos | Perkiraan |
+|---|---|
+| Hosting cPanel dengan SSH, server Indonesia, disk 10 GB ke atas | Rp400.000–1.000.000, dihitung dari harga perpanjangan, bukan harga promo |
+| Domain `.sch.id` | Rp50.000–100.000 |
+| Mailjet, Cloudflare Turnstile, UptimeRobot, GitHub, Google Drive 15 GB | Gratis |
+| Total | Rp0,5–1,1 juta |
+
+Angka ini perkiraan dari hasil pencarian per Desember 2026. Angka pastinya diisi setelah penyedia menjawab pertanyaan di bawah.
+
+### Pertanyaan untuk penyedia hosting
+Ditanyakan pemilik projek lewat chat atau tiket penyedia, sebelum memilih paket.
+
+1. Rilis PHP lengkap yang tersedia, misalnya 8.4.28, dan seberapa cepat rilis keamanan dipasang?
+2. Versi MySQL atau MariaDB?
+3. Batas inode?
+4. Apakah SSH dengan kunci SSH dapat dibuka dari alamat IP mana saja, dan di port berapa?
+5. Apakah `mysqldump` dan program di folder home dapat dijalankan dari cron?
+6. Apakah symlink diizinkan, dan apakah folder web domain utama dapat diubah?
+7. Nilai `upload_max_filesize`, `post_max_size`, dan `memory_limit`, serta apakah dapat diubah?
+8. Berapa harga perpanjangan paket, dan apakah domain `.sch.id` dapat dibeli di sana?

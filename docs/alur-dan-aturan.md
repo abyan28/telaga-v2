@@ -901,6 +901,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Kepala RA | Pengajuan ketidakhadiran pegawai baru (bagian 10) | Tidak |
 | Operator | Pendaftaran PPDB dikirim atau dikirim ulang setelah perbaikan, dan NIK anak yang sudah dipakai murid lain (bagian 5) | Tidak |
 | Admin | Email yang tetap gagal setelah dicoba ulang (lihat `docs/arsitektur.md` bagian 3) | Tidak |
+| Admin | Cadangan database atau berkas terakhir lebih dari 36 jam yang lalu (lihat `docs/arsitektur.md` bagian 9) | Ya |
 
 - Setoran tabungan yang Dicatat wali kelas tidak dibuatkan notifikasi untuk Bendahara, karena dicatat hampir setiap hari. Jumlah setoran yang belum diposting tampil di dashboard Bendahara.
 
