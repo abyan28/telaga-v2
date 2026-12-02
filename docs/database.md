@@ -898,3 +898,140 @@ Buku besar tabungan. Satu baris untuk setiap uang yang masuk ke atau keluar dari
 
 - Satu baris berarti bulan itu ditutup untuk kas dan tabungan.
 - Admin membuka kembali bulan dengan menghapus barisnya. Penutupan dan pembukaan dicatat di log aktivitas.
+
+## Absensi murid dan pengumuman
+Terkait `docs/alur-dan-aturan.md` bagian 8.
+
+```mermaid
+erDiagram
+    kelas ||--o{ absensi_kelas : disimpan
+    kelas ||--o{ absensi_murid : tercatat_di
+    murid ||--o{ absensi_murid : diabsen
+    pengajuan_izin |o--o{ absensi_murid : mengisi
+    murid ||--o{ pengajuan_izin : untuk
+    akun ||--o{ pengajuan_izin : mengajukan
+    pengumuman ||--o{ lampiran_pengumuman : melampirkan
+    pengumuman ||--o{ penerima_pengumuman : dikirim_ke
+    akun ||--o{ penerima_pengumuman : menerima
+```
+
+### hari_libur
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tanggal_mulai` | DATE | ya | |
+| `tanggal_selesai` | DATE | ya | Sama dengan `tanggal_mulai` untuk libur satu hari |
+| `keterangan` | VARCHAR(150) | ya | Misalnya "Libur Idulfitri" |
+| `pegawai_tetap_masuk` | BOOLEAN | ya | Bawaan `false`. `true` berarti hari itu libur untuk murid, tetapi tetap hari kerja pegawai (bagian 10). |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`tanggal_mulai`, `tanggal_selesai`).
+- Hari libur boleh diubah dan dihapus. Perubahan dicatat di log aktivitas.
+
+### absensi_kelas
+Penanda bahwa absensi satu kelas pada satu tanggal sudah disimpan. Hari efektif tanpa baris ini berstatus Belum diisi.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
+| `tanggal` | DATE | ya | |
+| `disimpan_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang pertama kali menyimpan |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`kelas_id`, `tanggal`).
+
+### absensi_murid
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `tanggal` | DATE | ya | |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` tempat murid ditempatkan pada tanggal itu |
+| `status` | VARCHAR(5) | ya | `hadir`, `sakit`, `izin`, atau `alpa` |
+| `keterangan` | VARCHAR(255) | tidak | |
+| `pengajuan_izin_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pengajuan_izin` jika status diisi dari pengajuan wali |
+| `diubah_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang terakhir mengisi atau mengubah |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `tanggal`).
+- Indeks: (`kelas_id`, `tanggal`) dan `pengajuan_izin_id`.
+- Baris dari pengajuan yang diterima dapat ada sebelum `absensi_kelas` disimpan. Hari itu tetap Belum diisi untuk kelasnya sampai guru menyimpan absensi kelas (bagian 8).
+- Koreksi status setelah absensi kelas disimpan dicatat di log aktivitas beserta status lama dan status baru.
+- Saat tanggal dijadikan hari libur, baris `absensi_murid` dan `absensi_kelas` pada tanggal itu dihapus setelah dikonfirmasi. Penghapusan dicatat di log aktivitas.
+
+### pengajuan_izin
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` wali yang mengajukan |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` anak saat pengajuan dikirim. Menentukan wali kelas yang memproses. |
+| `jenis` | VARCHAR(5) | ya | `sakit` atau `izin` |
+| `tanggal_mulai` | DATE | ya | Paling lama 7 hari sebelum hari pengajuan |
+| `tanggal_selesai` | DATE | ya | Paling lambat akhir semester berjalan |
+| `keterangan` | VARCHAR(255) | ya | |
+| `lampiran` | VARCHAR(255) | tidak | Lokasi berkas foto, misalnya surat dokter |
+| `status` | VARCHAR(10) | ya | `diajukan` (bawaan), `diterima`, `ditolak`, atau `dibatalkan` |
+| `diproses_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` wali kelas atau Operator |
+| `diproses_pada` | DATETIME | tidak | |
+| `alasan_tolak` | VARCHAR(255) | tidak | Wajib jika `ditolak` |
+| `dibatalkan_pada` | DATETIME | tidak | Diisi saat wali membatalkan. Wali tidak perlu mengisi alasan. |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`kelas_id`, `status`) dan (`murid_id`, `tanggal_mulai`).
+- Pemeriksaan tanggal bertumpuk dengan pengajuan `diajukan` atau `diterima` lain untuk anak yang sama dijaga aplikasi.
+
+### pengumuman
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `judul` | VARCHAR(150) | ya | |
+| `isi` | TEXT | ya | |
+| `sasaran` | VARCHAR(15) | ya | `semua`, `tingkat`, `kelas`, atau `pendaftar_ppdb` |
+| `sasaran_rincian` | JSON | tidak | Daftar `id` tingkat, kelas, atau periode PPDB yang dipilih. Kosong untuk `semua`. |
+| `kirim_email` | BOOLEAN | ya | Bawaan `false` |
+| `status` | VARCHAR(10) | ya | `draf` (bawaan), `terbit`, atau `ditarik` |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `terbit_pada` | DATETIME | tidak | |
+| `diperbarui_pada` | DATETIME | tidak | Diisi saat pengumuman diubah setelah terbit. Dasar tanda **Diperbarui** di sisi wali. |
+| `ditarik_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `ditarik_pada` | DATETIME | tidak | |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`status`, `terbit_pada`) dan `dibuat_oleh_id`.
+- Pengumuman berstatus `draf` boleh dihapus. Pengumuman yang pernah terbit hanya dapat ditarik.
+
+### lampiran_pengumuman
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `pengumuman_id` | BIGINT UNSIGNED | ya | Rujukan ke `pengumuman` |
+| `berkas` | VARCHAR(255) | ya | Lokasi berkas |
+| `nama_berkas_asli` | VARCHAR(255) | ya | |
+| `jenis_berkas` | VARCHAR(100) | ya | Jenis MIME, misalnya `image/jpeg` atau `application/pdf` |
+| `ukuran` | INT UNSIGNED | ya | Dalam byte |
+| `urutan` | TINYINT UNSIGNED | ya | |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: `pengumuman_id`.
+- Baris ikut terhapus jika pengumuman draf dihapus (`ON DELETE CASCADE`). Berkasnya juga dihapus dari penyimpanan.
+
+### penerima_pengumuman
+Daftar penerima yang ditetapkan saat pengumuman terbit.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `pengumuman_id` | BIGINT UNSIGNED | ya | Rujukan ke `pengumuman` |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` wali |
+| `dibaca_pada` | DATETIME | tidak | Diisi saat wali pertama kali membuka pengumuman |
+
+- Kunci utama: (`pengumuman_id`, `akun_id`). Dengan begitu, wali yang punya beberapa anak dalam sasaran yang sama hanya tercatat satu kali.
+- Indeks: (`akun_id`, `pengumuman_id`) untuk beranda wali.
+- Tidak punya `created_at` dan `updated_at`, karena waktu masuknya sama dengan `pengumuman.terbit_pada`.
