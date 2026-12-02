@@ -220,6 +220,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 ### Pendaftaran
 - Calon wali membuat akun dengan email, lalu mengaktifkannya lewat tautan (lihat bagian 3).
 - Satu pendaftaran untuk satu anak. Satu akun boleh mendaftarkan beberapa anak, masing-masing dengan status dan tagihan sendiri.
+- Setiap pendaftaran mendapat nomor pendaftaran saat formulir pertama kali dikirim, misalnya `2027-0001`. Nomor berurutan per periode dan tampil ke wali dan Operator.
 - Formulir boleh disimpan sebagai draf sebelum dikirim.
 - Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
 - Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan. Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027. Formulir tidak dapat dikirim jika usia di luar batas.
@@ -268,6 +269,10 @@ Sistem otomatis menjalankan langkah berikut dalam satu proses:
 
 Proses ini tidak boleh menghasilkan data ganda jika dijalankan ulang. Data pendaftaran tetap disimpan. Pendaftar yang ditolak atau dibatalkan tidak masuk data murid.
 
+Satu anak hanya punya satu data murid, dikenali dari NIK-nya:
+- Jika NIK anak sudah ada di data murid berstatus Lulus, Pindah, atau Keluar, misalnya anak yang pernah keluar lalu mendaftar lagi, sistem memakai data murid itu. Biodatanya diperbarui dari formulir, dan statusnya kembali menjadi Calon. Riwayat bayar, tabungan, dan rapor lamanya tetap tersambung.
+- Jika NIK anak sudah dipakai murid berstatus Calon atau Aktif, pendaftaran tidak dapat diterima otomatis. Pendaftaran tetap Dikirim, dan Operator diberi tahu untuk memeriksa apakah NIK salah ketik atau anak yang sama didaftarkan dua kali.
+
 ### Uang pangkal
 - Uang pangkal adalah biaya sekali bayar untuk anak yang diterima lewat PPDB atau sebagai murid pindahan. Istilah "daftar ulang" hanya dipakai untuk biaya kenaikan dari Kelompok A ke Kelompok B (lihat bagian 6).
 - Uang pangkal boleh dicicil. Jatuh temponya diisi di periode PPDB, bawaannya 31 Januari sebelum tahun ajaran tujuan.
@@ -279,6 +284,7 @@ Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Penge
 
 - Sebelum diterima: pendaftaran menjadi Dibatalkan. Biaya pendaftaran tidak dikembalikan.
 - Setelah diterima, selama murid masih Calon: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan = persen potongan × total uang pangkal. Pengembalian = jumlah yang sudah dibayar − potongan, jika hasilnya lebih dari nol. Jika jumlah yang sudah dibayar kurang dari potongan, termasuk belum membayar sama sekali, kekurangannya ditagih ke wali.
+- Potongan dicatat dengan mengubah nominal tagihan uang pangkal menjadi nominal potongan, dengan keterangan misalnya "potongan pengunduran diri 30%". Kelebihan bayar dicatat sebagai pengembalian (lihat bagian 6). Kekurangannya tetap menjadi sisa tagihan yang sama, sehingga wali hanya melihat satu tagihan.
 - Persen potongan bawaan 30% dan dapat diubah di pengaturan sistem. Persen yang dipakai disimpan bersama pembatalan, sehingga perubahan pengaturan tidak mengubah pembatalan lama.
 
 ### NIS dan menjadi murid aktif
@@ -286,7 +292,7 @@ Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Penge
 - Dalam praktiknya, sekolah memberi pengecualian kepada setiap Calon yang sudah membayar uang pangkal, berapa pun nominalnya. Calon yang belum membayar sama sekali tidak mendapat NIS dan tidak menjadi Aktif. Daftar Calon yang belum memenuhi syarat dipisah menjadi "sudah membayar sebagian" dan "belum membayar", dan pengecualian untuk kelompok pertama dapat diberikan sekaligus.
 - Operator membuat NIS secara massal setelah periode Ditutup, hanya untuk Calon yang memenuhi syarat pembayaran atau diberi pengecualian. Syarat lainnya, NSM sekolah sudah diisi di pengaturan.
 - Format NIS: NSM + 2 digit terakhir tahun awal tahun ajaran tujuan + 3 digit nomor urut. Calon diurutkan menurut abjad nama.
-- Anak yang diterima atau memenuhi syarat belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah.
+- Anak yang diterima atau memenuhi syarat belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah. Anak yang pernah bersekolah di sini dan sudah punya NIS tetap memakai NIS lamanya.
 - Saat tahun ajaran tujuan diaktifkan, Calon yang memenuhi syarat atau diberi pengecualian menjadi Aktif. Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
 - Calon yang sampai tahun ajaran tujuan diaktifkan belum membayar uang pangkal sama sekali dan tidak diberi pengecualian otomatis dibatalkan saat aktivasi itu: pendaftaran menjadi Dibatalkan, murid menjadi Keluar, dan tagihan uang pangkalnya dibatalkan. Daftarnya ditampilkan di peringatan sebelum aktivasi (lihat bagian 4). Apakah potongan pengunduran diri tetap ditagih menunggu konfirmasi Kepala RA (pertanyaan 32 di `docs/pertanyaan-kepala-ra.md`).
 - Calon yang sudah membayar sebagian tetapi belum memenuhi syarat dan belum diberi pengecualian tetap berstatus Calon dan tidak ditagih SPP. Sistem menampilkan daftarnya agar Operator memutuskan: mencatat pengunduran diri, atau memberi pengecualian.
@@ -313,7 +319,7 @@ Perbedaannya dengan PPDB biasa:
 - Ayah dan ibu yang ingin akun terpisah ditautkan ke anak oleh Operator (lihat bagian 3).
 
 ### Email ke wali
-Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, atau ditolak. Kegagalan kirim email tidak membatalkan perubahan status.
+Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan. Email pembatalan dikirim untuk semua pembatalan, termasuk yang dilakukan sekolah dan pengunduran diri, dan memuat alasan serta potongan dan pengembalian uang jika ada. Kegagalan kirim email tidak membatalkan perubahan status.
 
 ### Menunggu konfirmasi Kepala RA
 Pertanyaan 32 di `docs/pertanyaan-kepala-ra.md`: potongan untuk Calon yang dibatalkan karena belum membayar uang pangkal.

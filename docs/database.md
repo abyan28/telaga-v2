@@ -465,3 +465,127 @@ Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran 
 
 - Kunci utama: (`akun_id`, `murid_id`).
 - Memasang dan melepas tautan dicatat di log aktivitas (bagian 3).
+
+## PPDB
+Terkait `docs/alur-dan-aturan.md` bagian 5. Tagihan biaya pendaftaran, uang pangkal, dan potongan pengunduran diri ada di modul tagihan.
+
+```mermaid
+erDiagram
+    tahun_ajaran ||--o| periode_ppdb : tujuan
+    periode_ppdb ||--o{ periode_dokumen : mewajibkan
+    jenis_dokumen ||--o{ periode_dokumen : diwajibkan
+    periode_ppdb ||--o{ pendaftaran : menerima
+    akun ||--o{ pendaftaran : mendaftarkan
+    tingkat ||--o{ pendaftaran : tujuan
+    murid |o--o{ pendaftaran : hasil
+    pendaftaran ||--o{ dokumen_pendaftaran : melampirkan
+    jenis_dokumen ||--o{ dokumen_pendaftaran : jenis
+    pendaftaran ||--o{ riwayat_pendaftaran : mencatat
+```
+
+### periode_ppdb
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Unik. Rujukan ke `tahun_ajaran` tujuan. |
+| `status` | VARCHAR(10) | ya | `draf` (bawaan), `dibuka`, `ditutup` |
+| `tanggal_buka` | DATE | tidak | |
+| `tanggal_tutup` | DATE | tidak | |
+| `kuota` | SMALLINT UNSIGNED | ya | |
+| `jatuh_tempo_uang_pangkal` | DATE | ya | Bawaan 31 Januari sebelum tahun ajaran tujuan |
+| `created_at`, `updated_at` | | | |
+
+- Pengiriman formulir mengunci baris periode selama kuota dihitung, agar dua formulir yang dikirim bersamaan tidak melewati kuota.
+- Periode berstatus `ditutup` dapat dibuat untuk menampung murid pindahan pada tahun ajaran yang belum punya periode (bagian 5).
+
+### jenis_dokumen
+Data induk dokumen pendaftaran.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `kode` | VARCHAR(30) | ya | Unik. Bawaan: `kartu_keluarga`, `akta_kelahiran`, `foto_anak`. |
+| `nama` | VARCHAR(100) | ya | |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Foto dari dokumen `foto_anak` disalin menjadi `murid.foto` saat pendaftaran diterima.
+
+### periode_dokumen
+Dokumen wajib setiap periode.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `periode_ppdb_id` | BIGINT UNSIGNED | ya | Rujukan ke `periode_ppdb` |
+| `jenis_dokumen_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_dokumen` |
+
+- Kunci utama: (`periode_ppdb_id`, `jenis_dokumen_id`).
+
+### pendaftaran
+Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nomor` | VARCHAR(10) | tidak | Unik. Dibuat saat formulir pertama kali dikirim, berurutan per periode, misalnya `2027-0001` (tahun awal tahun ajaran tujuan). |
+| `periode_ppdb_id` | BIGINT UNSIGNED | ya | Rujukan ke `periode_ppdb` |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` pendaftar (calon wali) |
+| `diisi_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang membuat pendaftaran. Sama dengan `akun_id`, atau akun Operator yang mengisi atas nama wali. |
+| `jenis` | VARCHAR(10) | ya | `ppdb` atau `pindahan` |
+| `tingkat_id` | BIGINT UNSIGNED | ya | Rujukan ke `tingkat` tujuan. Diusulkan sistem dari usia, dapat diubah Operator. |
+| `status` | VARCHAR(20) | ya | `draf` (bawaan), `dikirim`, `perlu_perbaikan`, `daftar_tunggu`, `diterima`, `ditolak`, `dibatalkan` |
+| `nama_lengkap` | VARCHAR(100) | ya | |
+| `nik` | CHAR(16) | tidak | Wajib saat dikirim |
+| `jenis_kelamin` | CHAR(1) | tidak | Wajib saat dikirim |
+| `tanggal_lahir` | DATE | tidak | Wajib saat dikirim. Dipakai untuk cek usia. |
+| `data_formulir` | JSON | tidak | Isian formulir lainnya. Nama kuncinya sama dengan nama kolom di `murid`, misalnya `ayah_nama` dan `kode_wilayah`. |
+| `dikirim_pada` | DATETIME | tidak | Waktu formulir pertama kali dikirim. Urutan daftar tunggu. |
+| `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Diisi saat diterima. |
+| `dikecualikan_pada` | DATETIME | tidak | Pengecualian syarat pembayaran untuk menjadi Aktif (bagian 5) |
+| `dikecualikan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `alasan_pengecualian` | VARCHAR(255) | tidak | |
+| `persen_potongan` | TINYINT UNSIGNED | tidak | Persen potongan yang dipakai saat pengunduran diri setelah diterima. Disimpan agar perubahan pengaturan tidak mengubah pembatalan lama. |
+| `nominal_potongan` | BIGINT | tidak | Hasil hitung potongan dalam rupiah |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`periode_ppdb_id`, `status`), (`periode_ppdb_id`, `nik`), `akun_id`, dan `murid_id`.
+- NIK yang sama dalam satu periode hanya menjadi peringatan, sehingga tidak dibuat unik di tabel ini (bagian 5).
+- **Kursi terisi** dihitung dari pendaftaran berstatus `dikirim`, `perlu_perbaikan`, atau `diterima` pada periode itu, termasuk jenis `pindahan`. Pendaftaran dengan status tersebut selalu sudah ditagih biaya pendaftaran.
+- Alasan penolakan dan pembatalan, beserta pelaku dan waktunya, disimpan di `riwayat_pendaftaran`. Karena itu tabel ini tidak memakai kolom pembatalan bersama (`alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada`).
+- Saat diterima, isi `data_formulir` beserta kolom inti disalin ke `murid` (bagian 5). Pendaftaran tetap disimpan apa adanya sebagai catatan.
+- Formulir pendaftaran adik dapat diisi awal dari data murid kakaknya yang tertaut ke akun yang sama.
+
+### dokumen_pendaftaran
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `pendaftaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `pendaftaran` |
+| `jenis_dokumen_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_dokumen` |
+| `berkas` | VARCHAR(255) | ya | Lokasi berkas |
+| `nama_berkas_asli` | VARCHAR(255) | ya | |
+| `ukuran` | INT UNSIGNED | ya | Dalam byte |
+| `status` | VARCHAR(10) | ya | `menunggu` (bawaan), `diterima`, `ditolak` |
+| `catatan` | VARCHAR(255) | tidak | Wajib jika `ditolak` |
+| `diperiksa_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `diperiksa_pada` | DATETIME | tidak | |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`pendaftaran_id`, `jenis_dokumen_id`).
+- Saat wali mengunggah ulang dokumen yang ditolak, berkas lama diganti dan dihapus dari penyimpanan, lalu status kembali `menunggu`. Penggantian berkas dicatat di log aktivitas.
+
+### riwayat_pendaftaran
+Hanya ditambah, sehingga hanya punya `created_at`.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `pendaftaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `pendaftaran` |
+| `status_lama` | VARCHAR(20) | tidak | Kosong untuk baris pertama |
+| `status_baru` | VARCHAR(20) | ya | |
+| `catatan` | TEXT | tidak | Alasan penolakan atau pembatalan, catatan perbaikan, atau alasan membuka kembali keputusan |
+| `oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun`. Kosong untuk perubahan otomatis oleh sistem. |
+| `created_at` | | | |
+
+- Indeks: `pendaftaran_id`.
