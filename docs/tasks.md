@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 7%** (11 dari 163 poin selesai)
+**Progress: 7%** (12 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.7 (gerbang tahap 0, menunggu pemilik projek melihat kerangka tampilan).
+- **Task berikutnya:** Task 1.1 (Opus high). Login `/staf/login` masih sementara (login Filament); halaman login bersama `/login` dibuat di Task 1.3.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `Akun::canAccessPanel` baru memeriksa status aktif, peran staf ditambahkan di Task 1.1 (sebelum itu akun wali juga dapat membuka `/staf`). Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -148,8 +148,9 @@ Berlaku untuk setiap gerbang tahap:
   - Akun contoh untuk setiap peran belum dibuat di sini, karena tabel peran baru ada di Task 1.1.
   - Mengubah: `README.md` (bagian Menjalankan di lokal), `database/seeders/DatabaseSeeder.php` (menolak berjalan di produksi, isi data contoh menyusul per modul). Menambah: `tests/Feature/SeederTest.php`.
   - Hasil: `composer ci:check` bersih, 57 tes lulus.
-- [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]` · Model: Sonnet medium
+- [✓] ✅ Task 0.7 - Gerbang tahap 0 `[Mudah]` · Model: Sonnet medium
   - Selesai bila: aplikasi kosong berjalan, CI hijau, dan pemilik projek melihat kerangka tampilan.
+  - Hasil: CI hijau, pemilik projek sudah melihat kerangka tampilan dan menyetujuinya (2026-12-02).
 
 ## Tahap 1 — Dasar sistem
 
@@ -160,6 +161,7 @@ Berlaku untuk setiap gerbang tahap:
   - Selesai bila: perubahan yang wajib dicatat masuk log, dan log tidak dapat diubah dari aplikasi.
 - [ ] Task 1.3 - Login dengan email atau username, aktivasi, lupa kata sandi, ganti email, sesi, batas percobaan `[Sulit]` · Rujukan: alur 3, arsi 4 · Model: Opus high
   - Selesai bila: semua alur di alur 3 berjalan, dan masa berlaku tautan serta batas percobaan sesuai arsi 4.
+  - Termasuk: satu halaman login bersama di `/login` untuk staf dan wali (ui 1), dengan tombol Masuk di landing mengarah ke sana. Login Filament sementara di `/staf/login` dan `/portal/login` dihapus atau dialihkan ke `/login`.
 - [ ] Task 1.4 - Pengaturan sekolah dan nomor urut `[Sedang]` · Rujukan: db Nomor urut, db pengaturan · Model: Sonnet high
   - Selesai bila: identitas sekolah tampil dari pengaturan, dan nomor urut tidak ganda saat diminta bersamaan.
 - [ ] Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high
