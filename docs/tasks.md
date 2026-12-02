@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 16%** (26 dari 163 poin selesai)
+**Progress: 17%** (28 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 1.7 (Sonnet high). Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, dan nomor berurutan diambil lewat `AmbilNomorUrut`.
+- **Task berikutnya:** Task 1.8 (Sonnet high). Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, dan nomor berurutan diambil lewat `AmbilNomorUrut`.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -196,8 +196,12 @@ Berlaku untuk setiap gerbang tahap:
   - Menambah: migrasi `create_notifications_table`, `NotifikasiSistem`, `EmailTetapGagal`, `PenerimaNotifikasi`, `PekerjaanEmail`, `KelolaNotifikasiAkun`, Livewire `LoncengNotifikasi` dan `DaftarNotifikasi` (beserta tampilannya), halaman Filament `Notifikasi` dan rute portal `/portal/notifikasi`, listener `NotifikasiEmailTetapGagal`, perintah `telaga:hapus-notifikasi-lama` (harian), tes `NotifikasiTest`, `NotifikasiHalamanTest`, `NotifikasiLamaDanGagalTest`.
   - Mengubah: `EmailGagal` (membaca isi lewat `PekerjaanEmail`), komponen `x-lonceng-notifikasi` (notifikasi berisi `id` dibuka lewat Livewire), layout portal, `StafPanelProvider` (lonceng di bilah atas), `routes/console.php`, `docs/database.md`.
   - Hasil: `composer ci:check` bersih, 387 tes lulus. Belum dicek di browser: lonceng di panel staf (terang, gelap, ponsel) dan penyegaran otomatis 60 detik.
-- [ ] Task 1.7 - Tahun ajaran, tingkat, kelas, penugasan guru `[Sedang]` · Rujukan: alur 4 · Model: Sonnet high
+- [✓] ✅ Task 1.7 - Tahun ajaran, tingkat, kelas, penugasan guru `[Sedang]` · Rujukan: alur 4 · Model: Sonnet high
   - Selesai bila: status tahun ajaran dan penugasan guru mengikuti alur 4.
+  - Spec: `docs/spec/1.7-tahun-ajaran-kelas-penugasan-guru.md`. Task berikutnya memakai `Kelas::diampuOleh($akun, $tanggal, $hanyaWaliKelas)` dan `Kelas::pernahDiampuOleh($akun)` untuk batas data "kelas sendiri", `TahunAjaran::aktif()` dan `terkunci()` untuk tahun berjalan dan penguncian, serta menambah peringatan aktivasi di `App\Actions\Kesiswaan\PeringatanAktivasi` (murid aktif belum ditempatkan, Calon yang dibatalkan, rapor belum terbit) dan syarat hapus kelas di `Kelas::punyaRiwayat()` (penempatan murid). Pembantu tes data akademik: `tests/Support/DataAkademikUji.php`. Pasang data bawaan di produksi dengan `DataBawaanSeeder`.
+  - Menambah: migrasi `create_tahun_ajaran_dan_kelas_tables`, enum `StatusTahunAjaran`, `JenisSemester`, `JenisPenugasan`, model `TahunAjaran`, `Semester`, `Tingkat`, `Kelas`, `PenugasanGuru`, action `SimpanTahunAjaran`, `UsulanTahunAjaranBerikutnya`, `SalinStrukturKelas`, `PeringatanAktivasi`, `AktifkanTahunAjaran`, `HapusTahunAjaran`, `SimpanKelas`, `HapusKelas`, `SimpanPenugasanGuru`, `HapusPenugasanGuru` (di `app/Actions/Kesiswaan`), policy `TahunAjaranPolicy`, `KelasPolicy`, `PenugasanGuruPolicy`, cluster `TahunAjaranDanKelas` dengan tiga resource (Tahun ajaran, Kelas, Penugasan guru), `JalankanAksi`, seeder `TingkatBawaanSeeder`, `DataBawaanSeeder`, `TahunAjaranContohSeeder`, tes `TahunAjaranTest`, `KelasTest`, `PenugasanGuruTest`, `AkademikHalamanTest`.
+  - Mengubah: `AksiLog` (kode `tahun_ajaran.aktifkan`), `StafPanelProvider` (menemukan cluster), `DatabaseSeeder`, `tests/TestCase.php` (tingkat ikut terpasang), `docs/arsitektur.md` (langkah pemasangan), `docs/database.md` (`semester.jenis` menjadi `VARCHAR(6)`, karena `ganjil` enam huruf).
+  - Hasil: `composer ci:check` bersih, 483 tes lulus. Belum dicek di browser: tiga halaman beserta jendela isian, dialog Aktifkan (peringatan), dan tombol "Buat tahun ajaran berikutnya" (terang, gelap, ponsel). Aktivasi dua tahun yang berjalan bersamaan dijaga kunci baris, tetapi belum dites dengan dua koneksi.
 - [ ] Task 1.8 - Akun staf, halaman peran dan izin, menu per peran, kerangka beranda `[Sedang]` · Rujukan: alur 1, ui 6–7 · Model: Sonnet high
   - Selesai bila: menu yang tampil sesuai izin, dan halaman tanpa izin ditolak walaupun URL diketik langsung.
 - [ ] Task 1.9 - Gerbang tahap 1 `[Mudah]` · Model: Sonnet medium

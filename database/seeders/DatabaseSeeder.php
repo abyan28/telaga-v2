@@ -21,9 +21,10 @@ class DatabaseSeeder extends Seeder
         }
 
         $this->call([
-            PeranBawaanSeeder::class,
+            DataBawaanSeeder::class,
             AkunContohSeeder::class,
             PengaturanContohSeeder::class,
+            TahunAjaranContohSeeder::class,
         ]);
     }
 }

@@ -2,7 +2,7 @@
 
 namespace Tests;
 
-use Database\Seeders\PeranBawaanSeeder;
+use Database\Seeders\DataBawaanSeeder;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\Http;
 abstract class TestCase extends BaseTestCase
 {
     /**
-     * Setiap tes berdatabase (RefreshDatabase) mulai dengan peran bawaan terpasang.
+     * Setiap tes berdatabase (RefreshDatabase) mulai dengan peran dan tingkat bawaan terpasang.
      */
     protected bool $seed = true;
 
     /**
      * Seeder yang dijalankan setelah database tes dibuat ulang.
      */
-    protected string $seeder = PeranBawaanSeeder::class;
+    protected string $seeder = DataBawaanSeeder::class;
 
     /**
      * Tes tidak boleh menghubungi layanan luar. Layanan yang dipakai

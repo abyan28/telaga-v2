@@ -1,0 +1,84 @@
+<?php
+
+namespace App\Models\Kesiswaan;
+
+use App\Enums\Kesiswaan\JenisSemester;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * Tahun ajaran, misalnya 2027/2028 (alur 4). Dibagi dua semester. Hanya satu yang boleh Aktif,
+ * dijaga di App\Actions\Kesiswaan\AktifkanTahunAjaran. Setelah Selesai, datanya dikunci.
+ *
+ * @property int $id
+ * @property string $nama
+ * @property Carbon $tanggal_mulai
+ * @property Carbon $tanggal_selesai
+ * @property StatusTahunAjaran $status
+ */
+#[Table('tahun_ajaran')]
+#[Fillable(['nama', 'tanggal_mulai', 'tanggal_selesai', 'status'])]
+class TahunAjaran extends Model
+{
+    /**
+     * Pengubah tipe kolom.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'tanggal_mulai' => 'date',
+            'tanggal_selesai' => 'date',
+            'status' => StatusTahunAjaran::class,
+        ];
+    }
+
+    /**
+     * Semester Ganjil dan Genap tahun ini.
+     *
+     * @return HasMany<Semester, $this>
+     */
+    public function semester(): HasMany
+    {
+        return $this->hasMany(Semester::class, 'tahun_ajaran_id');
+    }
+
+    /**
+     * Kelas yang dibuka di tahun ajaran ini.
+     *
+     * @return HasMany<Kelas, $this>
+     */
+    public function kelas(): HasMany
+    {
+        return $this->hasMany(Kelas::class, 'tahun_ajaran_id');
+    }
+
+    /**
+     * Semester tertentu (Ganjil atau Genap) dari tahun ini, atau null jika belum ada.
+     */
+    public function semesterJenis(JenisSemester $jenis): ?Semester
+    {
+        return $this->semester->firstWhere('jenis', $jenis);
+    }
+
+    /**
+     * Tahun ajaran yang sedang Aktif, atau null jika belum ada.
+     */
+    public static function aktif(): ?self
+    {
+        return self::query()->where('status', StatusTahunAjaran::Aktif)->first();
+    }
+
+    /**
+     * Tahun yang Selesai dikunci: kelas, penempatan, penugasan guru, dan data akademik lain tidak dapat diubah.
+     */
+    public function terkunci(): bool
+    {
+        return $this->status === StatusTahunAjaran::Selesai;
+    }
+}

@@ -308,7 +308,7 @@ erDiagram
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
 | `tahun_ajaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `tahun_ajaran` |
-| `jenis` | VARCHAR(5) | ya | `ganjil` atau `genap` |
+| `jenis` | VARCHAR(6) | ya | `ganjil` atau `genap` |
 | `tanggal_mulai` | DATE | ya | |
 | `tanggal_selesai` | DATE | ya | |
 | `tanggal_akhir_hitung` | DATE | tidak | Batas hitung kehadiran di rapor. Kosong berarti sama dengan `tanggal_selesai` (bagian 9). |
