@@ -84,6 +84,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/database.md`.
 7. [x] Absensi murid, pengajuan izin, dan pengumuman (bagian 8). Absensi kelas yang sudah disimpan ditandai per kelas per tanggal, sehingga hari tanpa tanda itu berstatus Belum diisi. Penerima pengumuman disimpan per akun wali beserta waktu dibaca.
 8. [x] Rapor dan pengukuran tumbuh kembang (bagian 9). Setiap versi rapor menjadi satu baris, dan isi rapor yang terbit disalin ke JSON. Wali dikirimi email pada tanggal pembagian rapor. Standar antropometri memakai Permenkes 2/2020 sampai 60 bulan dan WHO 2007 di atasnya.
 9. [x] Absensi pegawai dan surat (bagian 10–11). Absensi pegawai satu baris per pegawai per tanggal, dengan jam resmi ikut disimpan. Surat menyimpan salinan isi saat terbit, dan nomornya memakai penghitung per tahun ajaran.
+10. [x] Pemeriksaan silang: ERD utuh, indeks, serta pembagian aturan yang dijaga database dan yang dijaga aplikasi. Hasilnya berupa Peta antarmodul, aturan penjagaan dan indeks di Konvensi, serta perbaikan nama dan kunci yang tidak konsisten.
 
 Catatan untuk subtopik di atas:
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.

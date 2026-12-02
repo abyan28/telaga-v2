@@ -785,7 +785,7 @@ Tanda ini hanya muncul di laporan.
 ### Jenis ketidakhadiran
 - Jenis ketidakhadiran disimpan sebagai data dan diatur Admin. Bawaannya Sakit, Izin, Cuti melahirkan, dan Cuti kematian. Jenis lain, misalnya Dinas luar, dapat ditambahkan.
 - Tidak ada jatah cuti tahunan. Lama cuti diputuskan Kepala RA, dan sistem tidak membatasinya. Cuti melahirkan biasanya sekitar 40 hari.
-- Bukti tidak diperlukan, kecuali Sakit lebih dari 3 hari kerja dalam satu pengajuan, yang wajib dilampiri surat dokter.
+- Bukti tidak diperlukan, kecuali Sakit lebih dari 3 hari kerja dalam satu pengajuan, yang wajib dilampiri surat dokter. Batas hari ini diatur Admin per jenis ketidakhadiran, sehingga jenis lain juga dapat diberi kewajiban bukti.
 
 ### Pengajuan ketidakhadiran
 Pegawai mengajukan ketidakhadirannya sendiri lewat aplikasi, lalu Kepala RA memprosesnya.

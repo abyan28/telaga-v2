@@ -1411,3 +1411,59 @@ erDiagram
 - Nomor urut diambil dari `nomor_urut` dengan kunci tahun ajaran, misalnya `surat:2026/2027`, sehingga dimulai dari 1 lagi setiap 1 Juli dan dipakai bersama semua jenis surat. Nomor surat yang dibatalkan tidak dipakai lagi.
 - Draf boleh dihapus. Surat yang pernah terbit hanya dapat dibatalkan.
 - PDF dan Word dibuat dari `isi_terbit`.
+
+## Peta antarmodul
+Gambar ini hanya memuat tabel yang menghubungkan modul. Rincian setiap modul ada di bagiannya masing-masing.
+
+```mermaid
+erDiagram
+    tahun_ajaran ||--|{ semester : dibagi
+    tahun_ajaran ||--o{ kelas : punya
+    kelas ||--o{ penempatan_kelas : berisi
+    murid ||--o{ penempatan_kelas : ditempatkan
+    akun ||--o{ penugasan_guru : bertugas
+    kelas ||--o{ penugasan_guru : diajar
+    akun ||--o{ wali_murid : mewalikan
+    murid ||--o{ wali_murid : diwalikan
+    tahun_ajaran ||--o| periode_ppdb : tujuan
+    periode_ppdb ||--o{ pendaftaran : menerima
+    akun ||--o{ pendaftaran : mendaftarkan
+    murid |o--o{ pendaftaran : hasil
+    murid ||--o{ tagihan : ditagih
+    pendaftaran |o--o{ tagihan : asal
+    pembayaran ||--|{ pembayaran_tagihan : dibagi
+    tagihan ||--o{ pembayaran_tagihan : dibayar
+    akun_kas ||--o{ pembayaran : menerima
+    akun_kas ||--o{ transaksi_kas : mencatat
+    pembayaran |o--o{ transaksi_kas : sumber
+    jenis_tagihan |o--o| kategori_kas : kategori_otomatis
+    murid ||--o| tabungan : memiliki
+    tabungan ||--o{ mutasi_tabungan : mencatat
+    pembayaran |o--o{ mutasi_tabungan : bayar_dari_tabungan
+    mutasi_tabungan |o--o{ transaksi_kas : titipan_keluar
+    kelas ||--o{ absensi_murid : tercatat_di
+    murid ||--o{ absensi_murid : diabsen
+    akun ||--o{ penerima_pengumuman : menerima
+    murid ||--o{ rapor : menerima
+    semester ||--o{ rapor : untuk
+    kelas ||--o{ rapor : disusun_di
+    murid ||--o{ pengukuran : diukur
+    akun ||--o{ absensi_pegawai : absen
+    murid |o--o{ surat : tentang
+    akun |o--o{ surat : tentang_pegawai
+```
+
+| Modul | Tabel |
+|---|---|
+| Sistem | `nomor_urut`, `akun`, `token_akun`, `peran`, `akun_peran`, `peran_izin`, `log_aktivitas`, `pengaturan` |
+| Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid` |
+| PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran` |
+| Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian` |
+| Kas dan tabungan | `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
+| Absensi murid dan pengumuman | `hari_libur`, `absensi_kelas`, `absensi_murid`, `pengajuan_izin`, `pengumuman`, `lampiran_pengumuman`, `penerima_pengumuman` |
+| Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `pengukuran`, `standar_antropometri` |
+| Absensi pegawai | `titik_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
+| Surat | `jenis_surat`, `surat` |
+
+- Jumlahnya 62 tabel, ditambah tabel teknis bawaan Laravel.
+- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `hari_libur`, `tutup_buku`, dan `standar_antropometri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.
