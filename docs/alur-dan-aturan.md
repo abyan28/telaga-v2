@@ -66,11 +66,13 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Menyetujui, mengembalikan, dan membuka kembali rapor | | ✓ | | |
 | | Tanggal akhir hitung dan tanggal pembagian rapor | ✓ | | | |
 | | Melihat dan mengunduh rapor semua kelas | ✓ | ✓ | | |
+| Pengukuran tumbuh kembang | Mencatat pengukuran kelas sendiri | | | | ✓ |
+| | Melihat pengukuran semua kelas | ✓ | ✓ | | |
 | Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
 
-Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian rapor, titik lokasi dan jam kerja pegawai, serta jenis surat dan template.
+Bawaannya hanya dipegang Admin: pengaturan sistem, peran dan izin, akun guru dan staf, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi dan jam kerja pegawai, serta jenis surat dan template.
 
 ## 2. Log aktivitas
 
@@ -637,37 +639,57 @@ Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat me
 Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Template
-- Rapor mengikuti template Laporan Capaian Pembelajaran Anak (LCPA) di `referensi/LAPORAN CAPAIAN PEMBELAJARAN ANAK.docx`.
+- Rapor mengikuti rapor yang dipakai sekolah pada tahun ajaran 2026/2027, di `referensi/Raport RA Alkautsar 26-27 (1).docx`, beserta lampirannya di `referensi/Lembar Kreatifitas Anak DPL.docx`. Template LCPA lama (`referensi/LAPORAN CAPAIAN PEMBELAJARAN ANAK.docx`) tidak dipakai lagi.
 - Satu rapor untuk satu murid pada satu semester. Rapor dibagikan setiap semester, biasanya pada bulan Desember dan Juni.
+- Template dan butir capaiannya sama untuk Kelompok A dan Kelompok B.
+- Sekolah tidak punya ekstrakurikuler, sehingga rapor tidak punya bagian ekstrakurikuler.
 
 | Bagian | Isi | Sumber |
 |---|---|---|
-| Kepala rapor | Nama murid, tahun pelajaran, semester, kelompok/kelas, fase | Otomatis dari data murid, tahun ajaran, dan kelas |
-| A. Nilai Agama dan Budi Pekerti | Butir capaian dengan tingkat ketercapaian, deskripsi capaian, foto kegiatan | Diisi guru |
-| B. Jati Diri | Sama seperti bagian A | Diisi guru |
-| C. Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni | Sama seperti bagian A | Diisi guru |
-| Panca Cinta | Deskripsi untuk setiap aspek (Cinta Allah SWT dan RasulNya, Cinta Ilmu, Cinta Lingkungan, Cinta diri dan sesama, Cinta Tanah air), foto kegiatan | Diisi guru |
+| Kepala rapor | Logo, judul "Laporan Capaian Pembelajaran Anak", nama sekolah, tahun pelajaran. Lalu nama murid, tahun pelajaran, semester (Ganjil atau Genap), kelompok/kelas, dan fase. | Otomatis dari pengaturan, data murid, tahun ajaran, dan kelas |
+| A. Nilai Agama dan Budi Pekerti | Kalimat capaian umum, lalu butir capaian dengan tingkat ketercapaian | Butir dari data butir capaian, tingkat diisi guru |
+| B. Jati Diri | Sama seperti bagian A | Sama seperti bagian A |
+| C. Dasar-dasar Literasi, Matematika, Sains, Teknologi, Rekayasa, dan Seni | Sama seperti bagian A | Sama seperti bagian A |
+| Deskripsi Kegiatan Kokurikuler | Uraian kegiatan kokurikuler semester itu, lalu capaian anak dalam kegiatan itu | Uraian kegiatan diisi per kelas, capaian anak diisi per murid |
+| Deskripsi Penilaian Panca Cinta | Untuk setiap aspek: predikat capaian dan deskripsinya | Diisi guru |
 | Refleksi Guru | Teks | Kalimat bawaan dari pengaturan, dapat diubah per murid |
 | Refleksi Orang Tua | Garis kosong | Ditulis tangan di cetakan |
-| Presensi dan DDTK | Jumlah Sakit, Izin, Tanpa Keterangan; tinggi badan, berat badan, lingkar kepala beserta keterangannya | Kehadiran dari absensi, pengukuran diisi guru |
-| Ekstrakurikuler | Nama kegiatan dan capaian perkembangan | Diisi guru |
-| Pengesahan | Orang tua/wali, wali kelas (nama dan NIP), Kepala RA (nama dan NIP) | Otomatis, tanda tangan basah di cetakan |
+| Presensi dan DDTK | Jumlah Sakit, Izin, Tanpa Keterangan; tinggi badan, berat badan, dan lingkar kepala beserta keterangannya | Kehadiran dari absensi, pengukuran dari catatan pengukuran |
+| Pengesahan | Tempat dan tanggal, orang tua/wali, wali kelas, dan "Mengetahui" Kepala RA, masing-masing dengan nama tanpa NIP | Otomatis, tanda tangan basah di cetakan |
+| Lampiran: Dokumentasi Kegiatan 8 Dimensi Profil Lulusan | Untuk setiap dimensi: foto kegiatan dan capaian pembelajaran anak | Diisi guru |
 
-### Butir capaian
-- Butir capaian setiap bagian disimpan sebagai data, bukan ditulis di kode, dan diatur Admin per tahun ajaran. Saat tahun ajaran berikutnya dibuat, butir tahun sebelumnya disalin.
-- Perubahan butir tidak mengubah rapor yang sudah terbit.
-- Skala tingkat ketercapaian menunggu konfirmasi Kepala RA (pertanyaan 18).
+### Butir capaian dan daftar isian
+- Daftar berikut disimpan sebagai data, bukan ditulis di kode, dan diatur Admin per tahun ajaran. Saat tahun ajaran berikutnya dibuat, daftar tahun sebelumnya disalin.
+  - Butir capaian bagian A, B, dan C beserta kalimat capaian umumnya.
+  - Aspek Panca Cinta. Bawaannya Cinta Allah Swt. dan Rasul-Nya, Cinta Ilmu, Cinta Lingkungan, Cinta Diri dan Sesama Manusia, dan Cinta Tanah Air.
+  - Dimensi profil lulusan untuk lampiran. Bawaannya Keimanan dan Ketaqwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, dan Komunikasi.
+  - Predikat Panca Cinta. Bawaannya Sangat Baik, Baik, dan Cukup Baik.
+- Tingkat ketercapaian butir capaian dipilih dari BB (Belum Berkembang), MB (Mulai Berkembang), BSH (Berkembang Sesuai Harapan), dan BSB (Berkembang Sangat Baik). Di rapor ditulis lengkap, misalnya "Berkembang Sangat Baik".
+- Perubahan daftar tidak mengubah rapor yang sudah terbit.
 
 ### Penyusunan
 - Wali kelas dan guru pendamping dapat mengisi draf rapor murid di kelasnya selama penugasannya berlaku. Hanya wali kelas yang dapat mengajukan rapor ke Kepala RA.
+- Uraian kegiatan kokurikuler diisi sekali per kelas per semester dan tampil di rapor semua murid kelas itu. Uraian dapat disalin dari kelas lain.
+- Predikat Panca Cinta dipilih dari daftar, lalu deskripsinya ditulis. Di rapor ditulis "Capaian Sangat Baik." diikuti deskripsinya.
 - Refleksi Orang Tua dan tanda tangan orang tua tidak diisi dari aplikasi. Keduanya ditulis tangan di cetakan.
-- Jumlah dan aturan foto kegiatan menunggu konfirmasi Kepala RA (pertanyaan 19). Batas ukuran foto dibahas di tahap 5.
-- Daftar ekstrakurikuler menunggu konfirmasi Kepala RA (pertanyaan 21).
+- Rapor tidak dapat diajukan selama masih ada isian yang kosong: tingkat ketercapaian setiap butir, capaian kokurikuler anak, predikat dan deskripsi setiap aspek Panca Cinta, refleksi guru, dan teks capaian setiap dimensi di lampiran. Foto lampiran tidak wajib.
+
+### Foto lampiran
+- Setiap dimensi di lampiran punya satu foto untuk setiap anak.
+- Guru mengunggah foto ke galeri kegiatan kelas per semester, lalu memilih foto dari galeri untuk setiap anak dan dimensi. Satu foto, misalnya foto bersama satu kelas, boleh dipakai untuk banyak anak dan hanya disimpan sekali.
+- Foto dikecilkan otomatis saat diunggah agar hemat ruang, tetapi tetap jelas dilihat walaupun tidak setajam aslinya. Ukuran dan mutu hasilnya ditetapkan di tahap 5.
+- Dimensi tanpa foto tetap dicetak dengan area foto kosong.
+- Foto yang dipakai rapor yang sudah Terbit tidak dapat dihapus dari galeri.
 
 ### Pengukuran tumbuh kembang
-Cara pencatatan bergantung pada jawaban Kepala RA (pertanyaan 20):
-- Jika pengukuran hanya dilakukan sekali per semester untuk mengisi rapor, guru mengisi tinggi badan, berat badan, dan lingkar kepala langsung di formulir rapor. Keterangannya dipilih dari daftar yang dapat diatur, misalnya Normal. Tidak ada modul pengukuran terpisah.
-- Jika pengukuran dilakukan lebih sering, cara pencatatannya dibahas ulang.
+- Guru mengukur tinggi badan, berat badan, dan lingkar kepala setiap anak setiap bulan. Pengukuran dicatat di halaman pengukuran kelas, terpisah dari rapor, dan riwayatnya disimpan.
+- Wali kelas dan guru pendamping mencatat pengukuran kelasnya selama penugasannya berlaku. Isinya tanggal ukur, tinggi badan (cm), berat badan (kg), dan lingkar kepala (cm). Satu anak punya paling banyak satu catatan per bulan, dan catatan yang salah diubah langsung.
+- Keterangan setiap ukuran, misalnya Normal, dihitung otomatis dari standar antropometri anak Kemenkes yang berbasis standar WHO. Hitungannya menurut jenis kelamin dan umur anak dalam bulan pada tanggal ukur. Guru boleh mengubah keterangan itu, dan hasil hitungan sistem tetap disimpan.
+- Tabel acuan, termasuk untuk anak berumur di atas 60 bulan, ditetapkan di tahap 4. Jika umur anak di luar jangkauan tabel, keterangan diisi guru.
+- Rapor memakai pengukuran terakhir dalam semester itu sampai tanggal akhir hitung. Formatnya seperti "105 Cm/Normal".
+- Rapor tidak dapat diajukan jika anak belum punya pengukuran dalam semester itu.
+- Wali dapat melihat riwayat pengukuran anaknya.
+- Pengukuran dikunci saat tahun ajaran Selesai (lihat bagian 4).
 
 ### Kehadiran di rapor
 - Setiap semester punya **tanggal akhir hitung**. Bawaannya tanggal akhir semester, dan dapat diubah, misalnya jika rapor dibagikan sebelum semester selesai.
@@ -685,7 +707,7 @@ Cara pencatatan bergantung pada jawaban Kepala RA (pertanyaan 20):
 
 ### Persetujuan dan penerbitan
 - Kepala RA dapat menyetujui banyak rapor dalam satu kelas sekaligus, dan dapat mengembalikan rapor tertentu dengan catatan wajib.
-- Rapor yang disetujui langsung Terbit. Saat terbit, sistem menyimpan salinan seluruh isi rapor, termasuk kepala rapor, butir capaian, deskripsi, kehadiran, pengukuran, foto, serta nama dan NIP penanda tangan. Perubahan data sumber sesudahnya tidak mengubah rapor yang sudah terbit.
+- Rapor yang disetujui langsung Terbit. Saat terbit, sistem menyimpan salinan seluruh isi rapor, termasuk kepala rapor, butir capaian, deskripsi, kehadiran, pengukuran, lampiran beserta fotonya, serta nama penanda tangan. Perubahan data sumber sesudahnya tidak mengubah rapor yang sudah terbit.
 - Absensi tidak dikunci setelah rapor terbit. Koreksi absensi sesudahnya tidak mengubah angka di rapor yang sudah terbit.
 
 ### Revisi
@@ -696,19 +718,17 @@ Cara pencatatan bergantung pada jawaban Kepala RA (pertanyaan 20):
 
 ### Yang dilihat wali
 - Setiap semester punya **tanggal pembagian rapor**. Wali dapat melihat dan mengunduh PDF rapor anaknya mulai tanggal itu, dan hanya versi yang Terbit.
-- Apakah rapor ditahan jika ada tunggakan menunggu konfirmasi Kepala RA (pertanyaan 22). Bawaan sistem: tidak ditahan.
+- Rapor tidak ditahan meskipun anak masih punya tunggakan.
 
 ### Cetak
-- Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak.
-- PDF memuat nama dan NIP wali kelas dan Kepala RA tanpa gambar tanda tangan. NIP ditulis "-" jika kosong. Tanda tangan dibubuhkan langsung di cetakan.
+- Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak. Lampiran ikut dalam PDF yang sama, setelah halaman pengesahan.
+- Tempat di pengesahan diambil dari pengaturan, misalnya Karawang. Tanggalnya adalah tanggal pembagian rapor.
+- PDF memuat nama wali kelas dan Kepala RA tanpa NIP dan tanpa gambar tanda tangan. Tanda tangan dibubuhkan langsung di cetakan.
 - PDF mengikuti urutan bagian, tabel, dan area foto pada template, tetapi tidak harus sama persis. Tampilannya dibahas di tahap 5.
 
 ### Murid pindah kelas, pindah sekolah, atau keluar
 - Murid yang pindah kelas di tengah semester mendapat rapor dari wali kelas tempat ia berada pada tanggal akhir hitung.
 - Murid yang pindah sekolah atau keluar sebelum tanggal akhir hitung tidak dibuatkan rapor semester itu.
-
-### Menunggu konfirmasi Kepala RA
-Pertanyaan 18–23 di `docs/pertanyaan-kepala-ra.md`: skala tingkat ketercapaian; foto kegiatan; pengukuran tumbuh kembang; ekstrakurikuler; rapor dan tunggakan; halaman tambahan rapor.
 
 ## 10. Absensi pegawai
 
@@ -717,7 +737,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Pegawai yang absen
 - Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru wajib absen.
 - Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
-- Profil akun guru dan staf memuat NIP dan jabatan. Keduanya dipakai di rapor (bagian 9) dan surat (bagian 11).
+- Profil akun guru dan staf memuat NIP dan jabatan. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
 
 ### Hari dan jam kerja
 - Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).

@@ -66,7 +66,7 @@ Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/alur-dan-aturan.md`.
 5. [x] Tagihan dan pembayaran. Hanya uang pangkal yang boleh dicicil, dan semua pembayaran transfer diverifikasi manual. Tunggakan lama diimpor sebagai saldo awal. Lima hal menunggu konfirmasi Kepala RA.
 6. [x] Kas sekolah dan tabungan. Kas dicatat per akun dengan tutup buku bulanan. Tabungan tersimpan di akun kas sebagai titipan, bukan pemasukan. Setorannya dicatat wali kelas lalu diposting Bendahara, tagihan boleh dibayar dari tabungan, dan sisa saldo dibagikan setiap Mei. Lima hal menunggu konfirmasi Kepala RA.
 7. [x] Absensi murid dan pengumuman. Absensi harian Senin–Jumat dengan daftar hari libur, dan hari yang belum diisi tidak dianggap hadir. Pengumuman satu arah tanpa persetujuan, dan wali kelas boleh mengirim ke kelasnya. Wali boleh mengajukan izin dan sakit lewat aplikasi, lalu wali kelas memprosesnya. Satu hal menunggu konfirmasi Kepala RA.
-8. [x] Rapor. Mengikuti template LCPA. Disusun wali kelas dan guru pendamping, diajukan wali kelas, disetujui Kepala RA per kelas, lalu terbit sebagai salinan tetap. Revisi menjadi versi baru, dan wali melihat rapor mulai tanggal pembagian. Tujuh hal menunggu konfirmasi Kepala RA, termasuk apakah pengukuran tumbuh kembang perlu modul sendiri.
+8. [x] Rapor. Mengikuti rapor 2026/2027 beserta lampiran 8 Dimensi Profil Lulusan. Disusun wali kelas dan guru pendamping, diajukan wali kelas, disetujui Kepala RA per kelas, lalu terbit sebagai salinan tetap. Revisi menjadi versi baru, dan wali melihat rapor mulai tanggal pembagian. Pengukuran tumbuh kembang dicatat setiap bulan, dan keterangannya dihitung dari standar antropometri. Tujuh hal menunggu konfirmasi Kepala RA.
 9. [x] Absensi pegawai dan surat. Pegawai absen dari ponsel dengan cek lokasi di beberapa titik, dan rekapnya dipakai untuk honor. Surat keluar dibuat dari template dengan nomor otomatis, lalu diunduh sebagai PDF dan Word. Surat masuk tidak dicatat. Delapan hal menunggu konfirmasi Kepala RA, termasuk pengajuan izin pegawai dan murid lewat aplikasi.
 10. [x] Tabel izin per peran. Izin murid dibagi menjadi lingkup kelas dan semua kelas, dan beberapa izin lingkup kelas khusus wali kelas. Keringanan dicatat Bendahara, wali kelas melihat saldo tabungan kelasnya, Operator melihat rapor semua kelas, dan Kepala RA melihat hampir semua modul.
 
@@ -76,6 +76,7 @@ Hal yang perlu disetujui Kepala RA ditanyakan di subtopik masing-masing, tidak d
 - Field formulir PPDB mengikuti formulir RA yang sudah dibuat di `D:\Laravel\Al Kautsar` (lihat titik awal di atas). EMIS tidak punya template impor.
 - Jika logika formulir lama kurang tepat, Opus mengusulkan perbaikan dan mendiskusikannya dengan pemilik projek.
 - Pemilik projek akan menaruh foto formulir asli RA di `referensi/`. Foto itu menjadi acuan utama, sistem lama hanya pembanding.
+- Tabel standar antropometri untuk keterangan pengukuran tumbuh kembang (lihat `docs/alur-dan-aturan.md` bagian 9), termasuk acuan untuk anak berumur di atas 60 bulan. Sumbernya dicek ke peraturan Kemenkes yang berlaku.
 
 ## Bahan Diskusi Tahap 5
 Belum diputuskan, dibahas bersama Opus high.
