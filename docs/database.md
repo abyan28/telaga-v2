@@ -722,3 +722,179 @@ Uang yang dikembalikan ke wali, misalnya kelebihan bayar uang pangkal Calon yang
 | `created_at`, `updated_at` | | | |
 
 - Pengembalian tidak boleh melebihi `terbayar` tagihan asalnya.
+
+## Kas dan tabungan
+Terkait `docs/alur-dan-aturan.md` bagian 7.
+
+Kas dan tabungan masing-masing punya satu **buku besar**, yaitu `transaksi_kas` dan `mutasi_tabungan`. Barisnya hanya ditambah, tidak pernah diubah atau dihapus, sehingga hanya punya `created_at`. Membatalkan sebuah baris berarti menambah **baris pembalik** dengan nominal yang sama, yang merujuk baris asal lewat `membatalkan_id`. Baris pembalik memakai tanggal baris asal jika bulannya belum ditutup, atau tanggal hari pembatalan jika sudah ditutup. Karena itu, buku besar tidak memakai kolom pembatalan bersama.
+
+```mermaid
+erDiagram
+    akun_kas ||--o{ transaksi_kas : mencatat
+    kategori_kas |o--o{ transaksi_kas : kategori
+    jenis_tagihan |o--o| kategori_kas : kategori_otomatis
+    pembayaran |o--o{ transaksi_kas : sumber
+    pengembalian |o--o{ transaksi_kas : sumber
+    setoran_tabungan |o--o{ transaksi_kas : sumber
+    mutasi_tabungan |o--o{ transaksi_kas : sumber
+    murid ||--o| tabungan : memiliki
+    tabungan ||--o{ mutasi_tabungan : mencatat
+    kelas |o--o{ setoran_tabungan : dicatat_di
+    setoran_tabungan ||--|{ setoran_tabungan_rincian : berisi
+    murid ||--o{ setoran_tabungan_rincian : menyetor
+    setoran_tabungan_rincian |o--o{ mutasi_tabungan : sumber
+    pembayaran |o--o{ mutasi_tabungan : sumber
+    akun_kas |o--o{ setoran_tabungan : menyimpan
+    akun_kas |o--o{ mutasi_tabungan : penarikan
+```
+
+### akun_kas
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(100) | ya | Unik. Misalnya "Kas tunai", "Kas kecil", "BSI sekolah". |
+| `jenis` | VARCHAR(5) | ya | `tunai` atau `bank` |
+| `nama_bank` | VARCHAR(50) | tidak | Wajib untuk `bank` |
+| `nomor_rekening` | VARCHAR(30) | tidak | Wajib untuk `bank` |
+| `atas_nama` | VARCHAR(100) | tidak | Wajib untuk `bank` |
+| `tampil_ke_wali` | BOOLEAN | ya | Bawaan `false`. Hanya untuk `bank`. Rekening yang ditandai menjadi pilihan rekening tujuan saat wali mengunggah bukti transfer (bagian 6). |
+| `saldo_awal` | BIGINT | ya | Bawaan 0 |
+| `tanggal_saldo_awal` | DATE | ya | Tanggal mulai, atau tanggal akun dibuat jika dibuat setelahnya |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Saldo tidak disimpan. Saldo dihitung dari `saldo_awal` ditambah semua baris `transaksi_kas` akun itu (lihat di bawah).
+- Akun hanya dapat dinonaktifkan jika saldonya nol, dan tidak dapat menjadi akun bawaan di pengaturan selama nonaktif.
+
+### kategori_kas
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(100) | ya | |
+| `arah` | VARCHAR(6) | ya | `masuk` atau `keluar` |
+| `jenis_tagihan_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke `jenis_tagihan`. Diisi untuk kategori uang masuk yang dibuat otomatis bersama jenis tagihan, misalnya kategori "SPP". |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`nama`, `arah`).
+- Kategori yang tertaut ke jenis tagihan tidak dapat dipilih untuk catatan manual. Dengan begitu, laporan SPP masuk hanya berisi pembayaran wali.
+
+### transaksi_kas
+Buku besar kas. Satu baris untuk setiap uang masuk, uang keluar, titipan tabungan masuk atau keluar, dan pindah dana.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tanggal` | DATE | ya | Harus di bulan yang belum ditutup |
+| `akun_kas_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun_kas`. Untuk pindah dana, akun asal. |
+| `jenis` | VARCHAR(15) | ya | `masuk`, `keluar`, `titipan_masuk`, `titipan_keluar`, atau `pindah` |
+| `akun_kas_tujuan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun_kas`. Wajib untuk `pindah`, dan tidak boleh sama dengan `akun_kas_id`. |
+| `kategori_kas_id` | BIGINT UNSIGNED | tidak | Rujukan ke `kategori_kas`. Wajib untuk `masuk` dan `keluar`, dengan arah yang sama. |
+| `nominal` | BIGINT | ya | `CHECK` lebih dari 0 |
+| `keterangan` | VARCHAR(255) | tidak | Untuk baris pembalik, wajib diisi alasan pembatalan |
+| `nota` | VARCHAR(255) | tidak | Lokasi berkas foto nota |
+| `pembayaran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pembayaran`, untuk uang masuk dari pembayaran wali |
+| `pengembalian_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pengembalian`, untuk uang keluar pengembalian |
+| `setoran_tabungan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `setoran_tabungan`, untuk titipan masuk saat setoran diposting |
+| `mutasi_tabungan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `mutasi_tabungan`, untuk titipan keluar saat penarikan tunai atau bayar tagihan dari tabungan |
+| `membatalkan_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke baris `transaksi_kas` yang dibatalkan oleh baris ini. |
+| `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at` | | | |
+
+- Indeks: (`akun_kas_id`, `tanggal`), (`akun_kas_tujuan_id`, `tanggal`), `tanggal`, `pembayaran_id`, `pengembalian_id`, `setoran_tabungan_id`, dan `mutasi_tabungan_id`.
+- **Saldo akun** = `saldo_awal` + `masuk` + `titipan_masuk` + `pindah` yang masuk ke akun ini − `keluar` − `titipan_keluar` − `pindah` yang keluar dari akun ini. Baris pembalik dihitung dengan tanda kebalikan dari baris asalnya.
+- Pindah dana dicatat sebagai satu baris `pindah`, sehingga pengurangan di akun asal dan penambahan di akun tujuan selalu terjadi bersamaan.
+- Satu pembayaran wali yang Sah dicatat sebagai satu baris `masuk` untuk setiap jenis tagihan yang dibayarnya, dengan kategori yang tertaut ke jenis itu. Pembayaran SPP dan Biaya kegiatan sekaligus menjadi dua baris dengan `pembayaran_id` yang sama.
+- Baris yang dibuat otomatis dari pembayaran, pengembalian, atau tabungan hanya dapat dibatalkan lewat catatan asalnya. Baris pembaliknya juga dibuat otomatis.
+- Baris asal yang sudah punya baris pembalik ditampilkan sebagai Dibatalkan. Jika baris asal dan pembaliknya jatuh di bulan yang sama, laporan bulan itu dapat menyembunyikan keduanya.
+
+### tabungan
+Rekening tabungan satu murid.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Unik. Rujukan ke `murid`. |
+| `saldo` | BIGINT | ya | Bawaan 0. `CHECK` tidak kurang dari 0. |
+| `created_at`, `updated_at` | | | |
+
+- Dibuat otomatis saat murid menjadi Aktif, atau saat saldo awal diimpor.
+- `saldo` adalah jumlah semua baris `mutasi_tabungan` rekening itu. Nilai ini diperbarui di dalam transaksi yang sama setiap kali mutasi dicatat, dan tidak diubah manual.
+- Setiap penggunaan tabungan mengunci baris rekening sampai transaksi selesai. Dengan begitu, dua penggunaan yang dicatat bersamaan tidak dapat membuat saldo kurang dari nol. Jika terjadi juga, `CHECK` menolaknya.
+
+### setoran_tabungan
+Satu catatan setoran, baik yang dicatat wali kelas untuk banyak anak maupun yang dicatat langsung oleh Bendahara.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `cara` | VARCHAR(20) | ya | `lewat_wali_kelas` atau `langsung` |
+| `kelas_id` | BIGINT UNSIGNED | tidak | Rujukan ke `kelas`. Wajib untuk `lewat_wali_kelas`. |
+| `tanggal` | DATE | ya | Tanggal uang dikumpulkan dari anak |
+| `status` | VARCHAR(10) | ya | `dicatat`, `diposting`, atau `dibatalkan`. Setoran `langsung` langsung `diposting`. |
+| `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` wali kelas atau Bendahara |
+| `akun_kas_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun_kas` tempat uang disimpan. Diisi saat diposting. |
+| `tanggal_diposting` | DATE | tidak | Tanggal uang diterima Bendahara. Dipakai sebagai tanggal titipan masuk dan tanggal mutasi tabungan. |
+| `diposting_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`kelas_id`, `status`) dan (`status`, `tanggal`).
+- Saat diposting, sistem membuat satu baris `mutasi_tabungan` per anak dan satu baris `titipan_masuk` di `transaksi_kas` sebesar total uang yang diterima.
+- Membatalkan setoran yang sudah diposting membuat baris pembalik di kedua buku besar. Pembatalan ditolak jika saldo tabungan salah satu anak akan menjadi kurang dari nol, karena uangnya sudah terpakai.
+
+### setoran_tabungan_rincian
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `setoran_tabungan_id` | BIGINT UNSIGNED | ya | Rujukan ke `setoran_tabungan` |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `nominal_dicatat` | BIGINT | ya | Nominal yang dicatat wali kelas. `CHECK` lebih dari 0. |
+| `nominal_diterima` | BIGINT | tidak | Nominal yang diterima Bendahara. Diisi saat diposting. `CHECK` tidak kurang dari 0. |
+| `keterangan` | VARCHAR(255) | tidak | Wajib jika `nominal_diterima` berbeda dari `nominal_dicatat` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`setoran_tabungan_id`, `murid_id`).
+- Indeks: `murid_id`.
+
+### mutasi_tabungan
+Buku besar tabungan. Satu baris untuk setiap uang yang masuk ke atau keluar dari rekening tabungan.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `tabungan_id` | BIGINT UNSIGNED | ya | Rujukan ke `tabungan` |
+| `tanggal` | DATE | ya | Harus di bulan yang belum ditutup, kecuali saldo awal |
+| `jenis` | VARCHAR(15) | ya | `saldo_awal`, `setoran`, `bayar_tagihan`, atau `penarikan` |
+| `nominal` | BIGINT | ya | `CHECK` lebih dari 0 |
+| `setoran_tabungan_rincian_id` | BIGINT UNSIGNED | tidak | Rujukan ke `setoran_tabungan_rincian`. Wajib untuk `setoran`. |
+| `pembayaran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pembayaran`. Wajib untuk `bayar_tagihan`. |
+| `akun_kas_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun_kas` sumber uang. Wajib untuk `penarikan`. |
+| `penerima` | VARCHAR(100) | tidak | Wajib untuk `penarikan`. Nama orang tua atau wali yang menerima uang. |
+| `pembagian_akhir_tahun` | BOOLEAN | ya | Bawaan `false`. `true` untuk potongan dan penarikan saat pembagian akhir tahun. |
+| `keterangan` | VARCHAR(255) | tidak | Wajib untuk penarikan murid Aktif di luar bulan pembagian, dan untuk baris pembalik |
+| `membatalkan_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke baris `mutasi_tabungan` yang dibatalkan oleh baris ini. |
+| `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at` | | | |
+
+- Indeks: (`tabungan_id`, `tanggal`), `setoran_tabungan_rincian_id`, dan `pembayaran_id`.
+- `saldo_awal` dan `setoran` menambah saldo. `bayar_tagihan` dan `penarikan` menguranginya. Baris pembalik dihitung dengan tanda kebalikan.
+- `saldo_awal` tidak punya baris di `transaksi_kas`, karena uangnya sudah termasuk di saldo awal akun kas.
+- `penarikan` dan `bayar_tagihan` masing-masing punya baris `titipan_keluar` di `transaksi_kas`. `bayar_tagihan` juga punya baris `masuk` dari pembayarannya.
+- Pembagian akhir tahun tidak punya tabel sendiri. Usulan potongan dihitung saat halaman dibuka. Saat Bendahara menandai anak yang uangnya sudah diserahkan, sistem mencatat pembayaran dari tabungan dan penarikan dengan `pembagian_akhir_tahun` bernilai `true`.
+
+### tutup_buku
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `bulan` | DATE | ya | Unik. Tanggal 1 bulan yang ditutup. |
+| `ditutup_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `ditutup_pada` | DATETIME | ya | |
+| `created_at`, `updated_at` | | | |
+
+- Satu baris berarti bulan itu ditutup untuk kas dan tabungan.
+- Admin membuka kembali bulan dengan menghapus barisnya. Penutupan dan pembukaan dicatat di log aktivitas.

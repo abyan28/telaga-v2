@@ -439,7 +439,9 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Tanggal mulai untuk RA Al Kautsar tercantum di `docs/prd.md`.
 
 ### Akun kas
-- Kas dicatat per akun. Setiap akun berjenis **tunai** atau **bank**. Akun bank berisi nama bank dan nomor rekening. Daftar akun dibuat Bendahara.
+- Kas dicatat per akun. Setiap akun berjenis **tunai** atau **bank**. Akun bank berisi nama bank, nomor rekening, dan atas nama. Daftar akun dibuat Bendahara.
+- Akun bank yang ditandai **tampil ke wali** menjadi pilihan rekening tujuan saat wali mengunggah bukti transfer (lihat bagian 6).
+- Akun hanya dapat dinonaktifkan jika saldonya nol.
 - Dana BOP masuk ke rekening sekolah, sehingga tidak ada akun BOP tersendiri.
 - Kas kecil yang dipegang Kepala RA dibuat sebagai akun tunai sendiri, dan diisi dengan pindah dana dari akun lain.
 - Setiap akun punya saldo awal per tanggal mulai. Saldo awal diisi dari uang yang benar-benar ada pada tanggal itu: hasil hitung kotak kas atau saldo rekening, termasuk uang tabungan yang tersimpan di dalamnya. Akun yang dibuat setelah tanggal mulai diisi saldo awal per tanggal pembuatannya.
@@ -457,7 +459,8 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - **Pindah dana** antar-akun, misalnya menyetor uang tunai ke bank, tidak dihitung sebagai uang masuk atau keluar. Pengurangan di akun asal dan penambahan di akun tujuan dicatat bersamaan. Uang tabungan di dalamnya tidak perlu dipisahkan.
 
 ### Pembayaran wali di kas
-- Satu pembayaran Sah dicatat sebagai satu uang masuk. Uang masuk itu dapat ditelusuri ke tagihan-tagihan yang dibayarnya.
+- Satu pembayaran Sah dicatat sebagai uang masuk, dipecah per jenis tagihan yang dibayarnya agar setiap bagian mendapat kategori yang tepat. Contoh: pembayaran SPP dan Biaya kegiatan sekaligus menjadi dua uang masuk. Uang masuk itu dapat ditelusuri ke pembayaran dan tagihan-tagihannya.
+- Kategori uang masuk untuk setiap jenis tagihan dibuat otomatis bersama jenis tagihannya, dan tidak dapat dipilih untuk catatan manual.
 - Pembayaran tunai masuk ke akun tunai bawaan di pengaturan. Transfer masuk ke rekening tujuan yang dipilih wali saat mengunggah bukti, atau yang dipilih Bendahara saat mencatat.
 - Tanggal uang masuk adalah tanggal bayar, yaitu tanggal transfer atau tanggal uang tunai diterima. Jika bulan tanggal bayar itu sudah ditutup, uang masuk dicatat dengan tanggal saat pembayaran menjadi Sah.
 - Pembayaran dari tabungan dicatat di kas seperti dijelaskan di Tabungan di akun kas.
@@ -530,6 +533,7 @@ Laporan tabungan menandai murid yang sudah lulus, pindah, atau keluar, tetapi sa
 - Catatan kas, setoran yang sudah Diposting, dan penarikan tunai tidak dapat diubah atau dihapus.
 - Jika salah, catatan dibatalkan dengan alasan, lalu dicatat ulang.
 - Membatalkan pembayaran dari tabungan (lihat bagian 6) mengembalikan nominalnya ke saldo tabungan.
+- Membatalkan setoran yang sudah Diposting ditolak jika saldo tabungan anak akan menjadi kurang dari nol, karena uangnya sudah terpakai. Penggunaannya harus dibatalkan lebih dulu.
 - Pembatalan dicatat di log.
 
 ### Tutup buku bulanan
