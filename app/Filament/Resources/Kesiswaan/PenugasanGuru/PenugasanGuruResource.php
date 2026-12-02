@@ -41,9 +41,9 @@ class PenugasanGuruResource extends Resource
 
     protected static ?string $modelLabel = 'penugasan guru';
 
-    protected static ?string $pluralModelLabel = 'Penugasan guru';
+    protected static ?string $pluralModelLabel = 'Penugasan Guru';
 
-    protected static ?string $navigationLabel = 'Penugasan guru';
+    protected static ?string $navigationLabel = 'Penugasan Guru';
 
     protected static ?string $slug = 'penugasan-guru';
 
@@ -81,18 +81,18 @@ class PenugasanGuruResource extends Resource
                 ->searchable()
                 ->required(),
             Select::make('jenis')
-                ->label('Jenis penugasan')
+                ->label('Jenis Penugasan')
                 ->options(collect(JenisPenugasan::cases())->mapWithKeys(fn (JenisPenugasan $jenis) => [$jenis->value => $jenis->label()])->all())
                 ->default(JenisPenugasan::WaliKelas->value)
                 ->required(),
             DatePicker::make('tanggal_mulai')
-                ->label('Tanggal mulai')
+                ->label('Tanggal Mulai')
                 ->native(false)
                 ->displayFormat('d/m/Y')
                 ->default(now())
                 ->required(),
             DatePicker::make('tanggal_selesai')
-                ->label('Tanggal selesai')
+                ->label('Tanggal Selesai')
                 ->helperText('Kosongkan jika penugasan masih berlaku.')
                 ->native(false)
                 ->displayFormat('d/m/Y')
@@ -110,7 +110,7 @@ class PenugasanGuruResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with(['kelas.tahunAjaran', 'akun']))
             ->columns([
                 TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
-                TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun ajaran'),
+                TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran'),
                 TextColumn::make('akun.nama')->label('Guru')->searchable(),
                 TextColumn::make('jenis')
                     ->label('Jenis')
@@ -131,7 +131,7 @@ class PenugasanGuruResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('tahun_ajaran_id')
-                    ->label('Tahun ajaran')
+                    ->label('Tahun Ajaran')
                     ->options(fn (): array => TahunAjaran::query()->orderByDesc('tanggal_mulai')->pluck('nama', 'id')->all())
                     ->default(fn (): ?int => TahunAjaran::aktif()?->id)
                     ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
@@ -149,14 +149,14 @@ class PenugasanGuruResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->visible(fn (PenugasanGuru $record): bool => Gate::allows('update', $record))
-                    ->modalHeading('Ubah penugasan guru')
+                    ->modalHeading('Ubah Penugasan Guru')
                     ->schema(self::formulir())
                     ->using(function (PenugasanGuru $record, array $data): PenugasanGuru {
                         return JalankanAksi::coba(fn () => app(SimpanPenugasanGuru::class)->handle(JalankanAksi::pelaku(), $data, $record));
                     }),
                 DeleteAction::make()
                     ->visible(fn (PenugasanGuru $record): bool => Gate::allows('delete', $record))
-                    ->modalHeading('Hapus penugasan ini?')
+                    ->modalHeading('Hapus Penugasan Ini?')
                     ->modalDescription('Gunakan hanya untuk penugasan yang salah dimasukkan. Untuk pergantian guru, ubah tanggal selesainya. Penghapusan dicatat di log aktivitas.')
                     ->using(function (PenugasanGuru $record): bool {
                         JalankanAksi::coba(fn () => app(HapusPenugasanGuru::class)->handle(JalankanAksi::pelaku(), $record));

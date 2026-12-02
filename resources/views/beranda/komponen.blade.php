@@ -16,7 +16,7 @@
 <x-layouts.publik judul="Contoh komponen" :tema="request('tema') === 'sekolah' ? 'sekolah' : 'telaga'">
     <div class="space-y-12">
         <header>
-            <h1 class="text-3xl font-bold">Contoh komponen</h1>
+            <h1 class="text-3xl font-bold">Contoh Komponen</h1>
             <p class="mt-1 text-redup">
                 Semua komponen di ui-ux bagian 10.
                 <a class="font-semibold text-utama-teks underline" href="?tema={{ request('tema') === 'sekolah' ? 'telaga' : 'sekolah' }}">
@@ -26,7 +26,7 @@
         </header>
 
         <section class="space-y-4" aria-labelledby="k-tombol">
-            <h2 id="k-tombol" class="text-xl font-bold">Tombol dan label status</h2>
+            <h2 id="k-tombol" class="text-xl font-bold">Tombol dan Label Status</h2>
             <div class="flex flex-wrap gap-3">
                 <x-tombol>Utama</x-tombol>
                 <x-tombol jenis="kedua">Kedua</x-tombol>
@@ -34,7 +34,7 @@
                 <x-tombol jenis="bahaya">Bahaya</x-tombol>
                 <x-tombol disabled>Nonaktif</x-tombol>
                 <x-tombol href="#">Tautan</x-tombol>
-                <x-tombol x-data="{ proses: false }" x-on:click="$dispatch('toast', { pesan: 'Tersimpan.', jenis: 'sukses' })">Tampilkan pesan</x-tombol>
+                <x-tombol x-data="{ proses: false }" x-on:click="$dispatch('toast', { pesan: 'Tersimpan.', jenis: 'sukses' })">Tampilkan Pesan</x-tombol>
             </div>
             <div class="flex flex-wrap gap-2">
                 <x-label-status warna="bahaya">Belum dibayar</x-label-status>
@@ -47,10 +47,10 @@
         <section class="space-y-4" aria-labelledby="k-isian">
             <h2 id="k-isian" class="text-xl font-bold">Isian</h2>
             <form class="grid gap-4 sm:grid-cols-2" onsubmit="return false">
-                <x-isian nama="nama" label="Nama lengkap" wajib petunjuk="Sesuai akta kelahiran." />
+                <x-isian nama="nama" label="Nama Lengkap" wajib petunjuk="Sesuai akta kelahiran." />
                 <x-isian nama="email" label="Email" jenis="email" galat="Alamat email tidak valid. Periksa penulisannya." />
-                <x-isian nama="sandi" label="Kata sandi" jenis="password" wajib />
-                <x-isian nama="tanggal_lahir" label="Tanggal lahir" jenis="date" />
+                <x-isian nama="sandi" label="Kata Sandi" jenis="password" wajib />
+                <x-isian nama="tanggal_lahir" label="Tanggal Lahir" jenis="date" />
                 <x-isian.nik wajib />
                 <x-isian.no-hp nama="no_hp_contoh" />
                 <x-isian.pilihan nama="kelas" label="Kelas" kosong="Pilih kelas">
@@ -58,17 +58,17 @@
                     <option value="b1">Kelompok B1</option>
                 </x-isian.pilihan>
                 <x-isian.nominal nama="nominal" label="Nominal SPP" value="150000" petunjuk="Ditulis tanpa titik, titik muncul otomatis." />
-                <x-unggah-berkas nama="bukti" label="Bukti transfer" accept="image/jpeg,image/png,image/webp,application/pdf" formatTeks="JPG, PNG, WebP, atau PDF" class="sm:col-span-2" />
+                <x-unggah-berkas nama="bukti" label="Bukti Transfer" accept="image/jpeg,image/png,image/webp,application/pdf" formatTeks="JPG, PNG, WebP, atau PDF" class="sm:col-span-2" />
             </form>
         </section>
 
         <section class="space-y-4" aria-labelledby="k-kartu">
-            <h2 id="k-kartu" class="text-xl font-bold">Kartu dan daftar</h2>
+            <h2 id="k-kartu" class="text-xl font-bold">Kartu dan Daftar</h2>
             <div class="grid gap-4 md:grid-cols-2">
                 <x-kartu-lengkung class="mx-auto w-full max-w-xs">
                     <p class="text-sm text-redup">Yang harus dibayar</p>
                     <p class="angka text-3xl font-bold">Rp 150.000</p>
-                    <x-tombol class="mt-4">Unggah bukti</x-tombol>
+                    <x-tombol class="mt-4">Unggah Bukti</x-tombol>
                 </x-kartu-lengkung>
                 <x-kartu judul="Tagihan">
                     <x-daftar-baris class="border-0 rounded-none">
@@ -86,20 +86,20 @@
         </section>
 
         <section class="space-y-4" aria-labelledby="k-keadaan">
-            <h2 id="k-keadaan" class="text-xl font-bold">Keadaan halaman</h2>
+            <h2 id="k-keadaan" class="text-xl font-bold">Keadaan Halaman</h2>
             <div class="grid gap-4 md:grid-cols-3">
                 <x-keadaan.memuat :baris="2" />
                 <x-keadaan.kosong judul="Belum ada tagihan" keterangan="Tagihan baru akan tampil di sini." />
                 <x-keadaan.galat>
-                    <x-tombol jenis="kedua">Coba lagi</x-tombol>
+                    <x-tombol jenis="kedua">Coba Lagi</x-tombol>
                 </x-keadaan.galat>
             </div>
         </section>
 
         <section class="space-y-4" aria-labelledby="k-interaksi">
-            <h2 id="k-interaksi" class="text-xl font-bold">Dialog, lonceng, pemilih anak, tanya jawab</h2>
+            <h2 id="k-interaksi" class="text-xl font-bold">Dialog, Lonceng, Pemilih Anak, Tanya Jawab</h2>
             <div class="flex flex-wrap items-start gap-4">
-                <x-tombol jenis="kedua" x-data x-on:click="$dispatch('buka-dialog', 'contoh')">Buka dialog</x-tombol>
+                <x-tombol jenis="kedua" x-data x-on:click="$dispatch('buka-dialog', 'contoh')">Buka Dialog</x-tombol>
                 <x-lonceng-notifikasi :jumlah="1" :daftar="$notifikasi" url-semua="#" />
                 <x-pemilih-anak :anak="$anak" :terpilih="1" class="w-full max-w-xs" />
             </div>
@@ -117,7 +117,7 @@
         </section>
 
         <section class="space-y-6" aria-labelledby="k-landing">
-            <h2 id="k-landing" class="text-xl font-bold">Khusus landing page</h2>
+            <h2 id="k-landing" class="text-xl font-bold">Khusus Landing Page</h2>
             <x-landing.kata-berganti class="text-4xl font-bold sm:text-5xl" />
             <x-landing.pola-motif />
             <x-landing.fakta :fakta="[['nilai' => '2002', 'keterangan' => 'mendidik anak usia dini sejak'], ['nilai' => '12', 'keterangan' => 'guru dan staf']]" />

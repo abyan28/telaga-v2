@@ -42,9 +42,9 @@ class TahunAjaranResource extends Resource
 
     protected static ?string $modelLabel = 'tahun ajaran';
 
-    protected static ?string $pluralModelLabel = 'Tahun ajaran';
+    protected static ?string $pluralModelLabel = 'Tahun Ajaran';
 
-    protected static ?string $navigationLabel = 'Tahun ajaran';
+    protected static ?string $navigationLabel = 'Tahun Ajaran';
 
     protected static ?string $slug = 'tahun-ajaran';
 
@@ -66,7 +66,7 @@ class TahunAjaranResource extends Resource
 
         return [
             TextInput::make('nama')
-                ->label('Nama tahun ajaran')
+                ->label('Nama Tahun Ajaran')
                 ->placeholder('2027/2028')
                 ->required()
                 ->maxLength(9)
@@ -76,7 +76,7 @@ class TahunAjaranResource extends Resource
                     'pattern' => '[0-9]{4}/[0-9]{4}',
                     'title' => 'Nama tahun ajaran berbentuk 2027/2028.',
                 ])),
-            Section::make('Tahun ajaran')->columns(2)->schema([
+            Section::make('Tahun Ajaran')->columns(2)->schema([
                 $tanggal('tanggal_mulai', 'Tanggal mulai'),
                 $tanggal('tanggal_selesai', 'Tanggal selesai'),
             ]),
@@ -122,7 +122,7 @@ class TahunAjaranResource extends Resource
             ->defaultSort('tanggal_mulai', 'desc')
             ->modifyQueryUsing(fn (Builder $query) => $query->with('semester')->withCount('kelas'))
             ->columns([
-                TextColumn::make('nama')->label('Tahun ajaran')->searchable()->weight('bold'),
+                TextColumn::make('nama')->label('Tahun Ajaran')->searchable()->weight('bold'),
                 TextColumn::make('status')
                     ->label('Status')
                     ->badge()
@@ -141,7 +141,7 @@ class TahunAjaranResource extends Resource
                 TextColumn::make('genap')
                     ->label('Semester Genap')
                     ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Genap)),
-                TextColumn::make('kelas_count')->label('Jumlah kelas')->numeric(),
+                TextColumn::make('kelas_count')->label('Jumlah Kelas')->numeric(),
             ])
             ->recordActions([
                 Action::make('aktifkan')
@@ -150,7 +150,7 @@ class TahunAjaranResource extends Resource
                     ->color('success')
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('activate', $record))
                     ->requiresConfirmation()
-                    ->modalHeading(fn (TahunAjaran $record): string => "Aktifkan tahun ajaran {$record->nama}?")
+                    ->modalHeading(fn (TahunAjaran $record): string => "Aktifkan Tahun Ajaran {$record->nama}?")
                     ->modalDescription(function (TahunAjaran $record): string {
                         $lama = TahunAjaran::aktif();
                         $isi = $lama === null
@@ -166,7 +166,7 @@ class TahunAjaranResource extends Resource
                     }),
                 EditAction::make()
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('update', $record))
-                    ->modalHeading(fn (TahunAjaran $record): string => "Ubah tahun ajaran {$record->nama}")
+                    ->modalHeading(fn (TahunAjaran $record): string => "Ubah Tahun Ajaran {$record->nama}")
                     ->schema(self::formulir())
                     ->fillForm(fn (TahunAjaran $record): array => self::isian($record->load('semester')))
                     ->using(function (TahunAjaran $record, array $data): TahunAjaran {
@@ -174,7 +174,7 @@ class TahunAjaranResource extends Resource
                     }),
                 DeleteAction::make()
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('delete', $record))
-                    ->modalHeading(fn (TahunAjaran $record): string => "Hapus tahun ajaran {$record->nama}?")
+                    ->modalHeading(fn (TahunAjaran $record): string => "Hapus Tahun Ajaran {$record->nama}?")
                     ->modalDescription('Hanya untuk tahun ajaran yang salah dibuat dan belum punya kelas. Penghapusan dicatat di log aktivitas.')
                     ->using(function (TahunAjaran $record): bool {
                         JalankanAksi::coba(fn () => app(HapusTahunAjaran::class)->handle(JalankanAksi::pelaku(), $record));

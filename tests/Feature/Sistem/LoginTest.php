@@ -40,7 +40,7 @@ class LoginTest extends TestCase
 
     public function test_halaman_login_terbuka_untuk_tamu(): void
     {
-        $this->get('/login')->assertOk()->assertSee('Email atau username')->assertSee('Lupa kata sandi?');
+        $this->get('/login')->assertOk()->assertSee('Email atau Username')->assertSee('Lupa Kata Sandi?');
     }
 
     public function test_staf_masuk_dengan_email_dan_diarahkan_ke_panel(): void
@@ -116,7 +116,7 @@ class LoginTest extends TestCase
         $halaman = $this->masuk('wali.lama@contoh.test')
             ->assertHasNoErrors()
             ->assertSet('tawarkanAktivasiUlang', true)
-            ->assertSee('Kirim tautan aktivasi ulang');
+            ->assertSee('Kirim Tautan Aktivasi Ulang');
         $this->assertGuest();
 
         $halaman->set('turnstile', 'jawaban-uji')->call('mintaAktivasiUlang')

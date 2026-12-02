@@ -25,8 +25,8 @@ class ManagePeran extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah peran')
-                ->modalHeading('Tambah peran')
+                ->label('Tambah Peran')
+                ->modalHeading('Tambah Peran')
                 ->modalWidth('4xl')
                 ->schema(PeranResource::formulir())
                 ->using(fn (array $data): Peran => JalankanAksi::coba(

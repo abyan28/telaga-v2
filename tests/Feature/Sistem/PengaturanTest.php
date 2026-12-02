@@ -255,7 +255,7 @@ class PengaturanTest extends TestCase
 
         $respons = $this->get('/staf/pengaturan');
 
-        $boleh ? $respons->assertOk()->assertSee('Identitas aplikasi dan sekolah') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Identitas Aplikasi dan Sekolah') : $respons->assertForbidden();
     }
 
     public function test_halaman_menyimpan_identitas_dan_logo(): void

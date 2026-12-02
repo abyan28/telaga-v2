@@ -155,7 +155,7 @@ class EmailGagalTest extends TestCase
 
         $respons = $this->get('/staf/email-gagal');
 
-        $boleh ? $respons->assertOk()->assertSee('Email gagal') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Email Gagal') : $respons->assertForbidden();
     }
 
     #[DataProvider('peranDanAkses')]

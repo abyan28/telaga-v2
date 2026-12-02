@@ -43,9 +43,9 @@ class AkunStafResource extends Resource
 
     protected static ?string $modelLabel = 'akun staf';
 
-    protected static ?string $pluralModelLabel = 'Akun staf';
+    protected static ?string $pluralModelLabel = 'Akun Staf';
 
-    protected static ?string $navigationLabel = 'Akun staf';
+    protected static ?string $navigationLabel = 'Akun Staf';
 
     protected static ?string $slug = 'akun-staf';
 
@@ -150,7 +150,7 @@ class AkunStafResource extends Resource
                         default => 'gray',
                     }),
                 TextColumn::make('terakhir_login_pada')
-                    ->label('Login terakhir')
+                    ->label('Login Terakhir')
                     ->dateTime('d/m/Y H:i')
                     ->placeholder('Belum pernah'),
             ])
@@ -171,7 +171,7 @@ class AkunStafResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->visible(fn (Akun $record): bool => Gate::allows('update', $record))
-                    ->modalHeading(fn (Akun $record): string => "Ubah akun {$record->nama}")
+                    ->modalHeading(fn (Akun $record): string => "Ubah Akun {$record->nama}")
                     ->schema(self::formulir())
                     ->fillForm(fn (Akun $record): array => self::isian($record))
                     ->using(fn (Akun $record, array $data): Akun => JalankanAksi::coba(
@@ -179,22 +179,22 @@ class AkunStafResource extends Resource
                     ))
                     ->successNotificationTitle('Akun staf disimpan.'),
                 Action::make('kirimUlangTautan')
-                    ->label('Kirim ulang tautan')
+                    ->label('Kirim Ulang Tautan')
                     ->icon(Heroicon::OutlinedEnvelope)
                     ->visible(fn (Akun $record): bool => $record->status === Akun::STATUS_BELUM_AKTIF && Gate::allows('update', $record))
                     ->requiresConfirmation()
-                    ->modalHeading('Kirim ulang tautan aktivasi?')
+                    ->modalHeading('Kirim Ulang Tautan Aktivasi?')
                     ->modalDescription(fn (Akun $record): string => "Tautan baru dikirim ke {$record->email}. Tautan yang lama tidak berlaku lagi.")
                     ->action(function (Akun $record): void {
                         JalankanAksi::coba(fn () => app(KirimUlangTautanAktivasiStaf::class)->handle(JalankanAksi::pelaku(), $record));
                         Notification::make()->success()->title('Tautan aktivasi dikirim ke email.')->send();
                     }),
                 Action::make('salinTautan')
-                    ->label('Salin tautan')
+                    ->label('Salin Tautan')
                     ->icon(Heroicon::OutlinedLink)
                     ->visible(fn (Akun $record): bool => $record->status === Akun::STATUS_BELUM_AKTIF && Gate::allows('update', $record))
                     ->requiresConfirmation()
-                    ->modalHeading('Buat tautan aktivasi untuk disalin?')
+                    ->modalHeading('Buat Tautan Aktivasi untuk Disalin?')
                     ->modalDescription('Untuk dikirim manual, misalnya lewat WhatsApp. Tautan yang sudah terkirim lewat email tidak berlaku lagi, dan siapa pun yang memegang tautan baru dapat mengaktifkan akun ini.')
                     ->action(function (Akun $record): void {
                         $url = JalankanAksi::coba(fn () => app(SalinTautanAktivasiStaf::class)->handle(JalankanAksi::pelaku(), $record));
@@ -206,7 +206,7 @@ class AkunStafResource extends Resource
                             ->persistent()
                             ->actions([
                                 Action::make('salin')
-                                    ->label('Salin tautan')
+                                    ->label('Salin Tautan')
                                     ->button()
                                     ->alpineClickHandler('window.navigator.clipboard.writeText('.json_encode($url).')'),
                             ])
@@ -220,21 +220,21 @@ class AkunStafResource extends Resource
                         && ! $record->is(Auth::user())
                         && Gate::allows('update', $record))
                     ->requiresConfirmation()
-                    ->modalHeading(fn (Akun $record): string => "Nonaktifkan akun {$record->nama}?")
+                    ->modalHeading(fn (Akun $record): string => "Nonaktifkan Akun {$record->nama}?")
                     ->modalDescription('Akun tidak dapat masuk dan langsung keluar dari semua perangkat. Datanya tetap ada, dan akun dapat diaktifkan kembali oleh Admin.')
                     ->action(function (Akun $record): void {
                         JalankanAksi::coba(fn () => app(NonaktifkanAkunStaf::class)->handle(JalankanAksi::pelaku(), $record));
                         Notification::make()->success()->title("Akun {$record->nama} dinonaktifkan.")->send();
                     }),
                 Action::make('aktifkanKembali')
-                    ->label('Aktifkan kembali')
+                    ->label('Aktifkan Kembali')
                     ->icon(Heroicon::OutlinedPlayCircle)
                     ->color('success')
                     ->visible(fn (Akun $record): bool => $record->status === Akun::STATUS_NONAKTIF
                         && $record->nonaktif_karena === Akun::NONAKTIF_MANUAL
                         && Gate::allows('update', $record))
                     ->requiresConfirmation()
-                    ->modalHeading(fn (Akun $record): string => "Aktifkan kembali akun {$record->nama}?")
+                    ->modalHeading(fn (Akun $record): string => "Aktifkan Kembali Akun {$record->nama}?")
                     ->modalDescription('Akun yang sudah punya kata sandi langsung dapat masuk. Akun yang belum pernah diaktifkan menerima tautan aktivasi.')
                     ->action(function (Akun $record): void {
                         JalankanAksi::coba(fn () => app(AktifkanKembaliAkunStaf::class)->handle(JalankanAksi::pelaku(), $record));

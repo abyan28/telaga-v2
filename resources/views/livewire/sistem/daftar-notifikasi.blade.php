@@ -9,7 +9,7 @@
         </p>
         @if ($jumlahBelumDibaca > 0)
             <button type="button" wire:click="tandaiSemua" class="transisi-warna min-h-11 rounded-label px-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
-                Tandai semua dibaca
+                Tandai Semua Dibaca
             </button>
         @endif
     </div>

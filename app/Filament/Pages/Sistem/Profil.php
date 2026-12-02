@@ -54,7 +54,7 @@ class Profil extends Page
     {
         return [
             Action::make('gantiUsername')
-                ->label('Ganti username')
+                ->label('Ganti Username')
                 ->icon(Heroicon::OutlinedAtSymbol)
                 ->color('gray')
                 ->fillForm(fn () => ['username' => $this->akun()->username])
@@ -80,7 +80,7 @@ class Profil extends Page
                 })),
 
             Action::make('gantiKataSandi')
-                ->label('Ganti kata sandi')
+                ->label('Ganti Kata Sandi')
                 ->icon(Heroicon::OutlinedKey)
                 ->color('gray')
                 ->modalDescription('Perangkat lain yang masih masuk ke akun ini akan dikeluarkan.')
@@ -96,12 +96,12 @@ class Profil extends Page
                 })),
 
             Action::make('gantiEmail')
-                ->label('Ganti email')
+                ->label('Ganti Email')
                 ->icon(Heroicon::OutlinedEnvelope)
                 ->color('gray')
                 ->modalDescription('Email baru berlaku setelah Anda menekan tautan konfirmasi yang kami kirim ke email baru. Sampai saat itu, email lama tetap dipakai.')
                 ->schema([
-                    TextInput::make('email_baru')->label('Email baru')->email()->required()->maxLength(255)
+                    TextInput::make('email_baru')->label('Email Baru')->email()->required()->maxLength(255)
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
                     $this->isianKataSandi('kata_sandi', 'Kata sandi saat ini'),
                 ])
@@ -110,7 +110,7 @@ class Profil extends Page
                 })),
 
             Action::make('keluarSemuaPerangkat')
-                ->label('Keluar dari semua perangkat')
+                ->label('Keluar dari Semua Perangkat')
                 ->icon(Heroicon::OutlinedArrowRightStartOnRectangle)
                 ->color('danger')
                 ->modalDescription('Semua perangkat lain yang masih masuk ke akun ini akan dikeluarkan, misalnya ponsel yang hilang. Perangkat ini tetap masuk.')

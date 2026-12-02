@@ -74,10 +74,10 @@ class GantiEmailTest extends TestCase
         Livewire::test(KonfirmasiEmail::class, ['token' => $token])
             ->call('konfirmasi')
             ->assertHasNoErrors()
-            ->assertSee('Email sudah diganti');
+            ->assertSee('Email Sudah Diganti');
 
         $this->assertSame('baru@contoh.test', $akun->fresh()->email);
-        $this->get(route('konfirmasi-email', ['token' => $token]))->assertSee('Tautan tidak berlaku');
+        $this->get(route('konfirmasi-email', ['token' => $token]))->assertSee('Tautan Tidak Berlaku');
     }
 
     public function test_kata_sandi_salah_ditolak(): void

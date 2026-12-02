@@ -35,7 +35,7 @@
             <h2 class="text-sm font-bold text-tinta">Notifikasi</h2>
             @if ($aksiTandai && $jumlah > 0)
                 <button type="button" wire:click="{{ $aksiTandai }}" class="transisi-warna min-h-11 rounded-label px-2 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
-                    Tandai semua dibaca
+                    Tandai Semua Dibaca
                 </button>
             @endif
         </div>
@@ -69,7 +69,7 @@
 
         @if ($urlSemua)
             <a href="{{ $urlSemua }}" class="transisi-warna block border-t border-garis px-4 py-3 text-center text-sm font-semibold text-utama-teks hover:bg-utama-muda">
-                Lihat semua notifikasi
+                Lihat Semua Notifikasi
             </a>
         @endif
     </div>

@@ -89,7 +89,7 @@ class AktivasiTest extends TestCase
 
         $this->assertNull($this->aktifkan($token, $isian));
         $this->assertSame(AktifkanAkun::TAUTAN_TIDAK_BERLAKU, $this->aktifkan($token, $isian));
-        $this->get(route('aktivasi', ['token' => $token]))->assertOk()->assertSee('Tautan tidak berlaku');
+        $this->get(route('aktivasi', ['token' => $token]))->assertOk()->assertSee('Tautan Tidak Berlaku');
     }
 
     public function test_tautan_aktivasi_kedaluwarsa_setelah_7_hari(): void

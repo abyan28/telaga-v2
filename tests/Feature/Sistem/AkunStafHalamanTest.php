@@ -60,7 +60,7 @@ class AkunStafHalamanTest extends TestCase
 
         $respons = $this->get('/staf/akun-staf');
 
-        $boleh ? $respons->assertOk()->assertSee('Akun staf') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Akun Staf') : $respons->assertForbidden();
     }
 
     public function test_daftar_hanya_berisi_akun_staf_dengan_peran_dan_status(): void

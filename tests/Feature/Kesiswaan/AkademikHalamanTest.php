@@ -78,7 +78,7 @@ class AkademikHalamanTest extends TestCase
         $respons = $this->get('/staf')->assertOk();
 
         $boleh
-            ? $respons->assertSee('Tahun ajaran dan kelas')->assertSee('/staf/tahun-ajaran-dan-kelas', false)
+            ? $respons->assertSee('Tahun Ajaran dan Kelas')->assertSee('/staf/tahun-ajaran-dan-kelas', false)
             : $respons->assertDontSee('/staf/tahun-ajaran-dan-kelas', false);
     }
 

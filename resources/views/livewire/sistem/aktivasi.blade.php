@@ -1,9 +1,9 @@
 <div class="mx-auto w-full max-w-md">
     <x-kartu>
         @if (! $berlaku || $errors->has('token'))
-            <h1 class="text-2xl font-bold text-tinta">Tautan tidak berlaku</h1>
+            <h1 class="text-2xl font-bold text-tinta">Tautan Tidak Berlaku</h1>
             <p class="mt-2 text-sm text-redup" role="alert">{{ $errors->first('token') ?: \App\Actions\Sistem\AktifkanAkun::TAUTAN_TIDAK_BERLAKU }}</p>
-            <x-tombol jenis="kedua" :href="route('login')" class="mt-6 w-full">Ke halaman masuk</x-tombol>
+            <x-tombol jenis="kedua" :href="route('login')" class="mt-6 w-full">Ke Halaman Masuk</x-tombol>
         @else
             <h1 class="text-2xl font-bold text-tinta">{{ $ulang ? 'Aktifkan kembali akun' : 'Aktifkan akun' }}</h1>
             <p class="mt-1 text-sm text-redup">{{ $nama }} · {{ $email }}</p>
@@ -29,7 +29,7 @@
 
                 <x-isian
                     nama="kata_sandi"
-                    :label="$ulang && $punyaKataSandi ? 'Kata sandi baru (boleh dikosongkan)' : 'Kata sandi'"
+                    :label="$ulang && $punyaKataSandi ? 'Kata Sandi Baru (Boleh Dikosongkan)' : 'Kata Sandi'"
                     jenis="password"
                     wire:model="kata_sandi"
                     autocomplete="new-password"
@@ -40,7 +40,7 @@
                 />
                 <x-isian
                     nama="kata_sandi_confirmation"
-                    label="Ulangi kata sandi"
+                    label="Ulangi Kata Sandi"
                     jenis="password"
                     wire:model="kata_sandi_confirmation"
                     autocomplete="new-password"
@@ -49,7 +49,7 @@
                     :panjang-max="255"
                 />
 
-                <x-tombol type="submit" target="aktifkan" teks-memuat="Menyimpan..." class="w-full">{{ $ulang ? 'Aktifkan kembali dan masuk' : 'Aktifkan dan masuk' }}</x-tombol>
+                <x-tombol type="submit" target="aktifkan" teks-memuat="Menyimpan..." class="w-full">{{ $ulang ? 'Aktifkan Kembali dan Masuk' : 'Aktifkan dan Masuk' }}</x-tombol>
             </form>
         @endif
     </x-kartu>

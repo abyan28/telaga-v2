@@ -33,17 +33,17 @@ class ManageTahunAjaran extends ManageRecords
     {
         return [
             Action::make('berikutnya')
-                ->label('Buat tahun ajaran berikutnya')
+                ->label('Buat Tahun Ajaran Berikutnya')
                 ->icon(Heroicon::OutlinedSparkles)
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('create', TahunAjaran::class) && app(UsulanTahunAjaranBerikutnya::class)->dasar() !== null)
-                ->modalHeading('Buat tahun ajaran berikutnya')
+                ->modalHeading('Buat Tahun Ajaran Berikutnya')
                 ->modalDescription('Nama dan tanggal diusulkan dari tahun ajaran sebelumnya. Semuanya dapat diubah sebelum disimpan.')
                 ->modalSubmitActionLabel('Simpan')
                 ->schema([
                     ...TahunAjaranResource::formulir(),
                     Toggle::make('salin_kelas')
-                        ->label('Salin struktur kelas tahun sebelumnya (tanpa murid dan guru)')
+                        ->label('Salin Struktur Kelas Tahun Sebelumnya (Tanpa Murid dan Guru)')
                         ->default(true),
                 ])
                 ->fillForm(fn (): array => app(UsulanTahunAjaranBerikutnya::class)->handle(JalankanAksi::pelaku()) + ['salin_kelas' => true])
@@ -66,8 +66,8 @@ class ManageTahunAjaran extends ManageRecords
                         ->send();
                 }),
             CreateAction::make()
-                ->label('Tambah tahun ajaran')
-                ->modalHeading('Tambah tahun ajaran')
+                ->label('Tambah Tahun Ajaran')
+                ->modalHeading('Tambah Tahun Ajaran')
                 ->schema(TahunAjaranResource::formulir())
                 ->using(function (array $data): TahunAjaran {
                     return JalankanAksi::coba(fn () => app(SimpanTahunAjaran::class)->handle(JalankanAksi::pelaku(), $data));

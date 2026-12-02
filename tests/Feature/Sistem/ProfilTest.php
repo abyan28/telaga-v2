@@ -59,11 +59,11 @@ class ProfilTest extends TestCase
 
     public function test_menu_portal_wali_hanya_untuk_akun_yang_juga_wali(): void
     {
-        $this->get('/staf')->assertDontSee('Portal wali');
+        $this->get('/staf')->assertDontSee('Portal Wali');
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create())
             ->get('/staf')
-            ->assertSee('Portal wali');
+            ->assertSee('Portal Wali');
     }
 
     public function test_ganti_username(): void

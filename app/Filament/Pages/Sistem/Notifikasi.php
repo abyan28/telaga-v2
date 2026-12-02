@@ -5,7 +5,7 @@ namespace App\Filament\Pages\Sistem;
 use Filament\Pages\Page;
 
 /**
- * Halaman daftar notifikasi staf (alur 12). Tidak masuk menu, dibuka dari "Lihat semua notifikasi"
+ * Halaman daftar notifikasi staf (alur 12). Tidak masuk menu, dibuka dari "Lihat Semua Notifikasi"
  * di lonceng. Setiap akun hanya melihat notifikasinya sendiri, jadi halaman ini terbuka untuk semua staf.
  */
 class Notifikasi extends Page

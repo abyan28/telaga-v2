@@ -25,8 +25,8 @@ class ManagePenugasanGuru extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah penugasan')
-                ->modalHeading('Tambah penugasan guru')
+                ->label('Tambah Penugasan')
+                ->modalHeading('Tambah Penugasan Guru')
                 ->schema(PenugasanGuruResource::formulir())
                 ->using(function (array $data): PenugasanGuru {
                     return JalankanAksi::coba(fn () => app(SimpanPenugasanGuru::class)->handle(JalankanAksi::pelaku(), $data));

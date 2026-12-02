@@ -56,7 +56,7 @@ class KelasResource extends Resource
     {
         return [
             Select::make('tahun_ajaran_id')
-                ->label('Tahun ajaran')
+                ->label('Tahun Ajaran')
                 ->options(fn (): array => TahunAjaran::query()
                     ->where('status', '!=', StatusTahunAjaran::Selesai)
                     ->orderByDesc('tanggal_mulai')
@@ -71,7 +71,7 @@ class KelasResource extends Resource
                 ->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
                 ->required(),
             TextInput::make('nama')
-                ->label('Nama kelas')
+                ->label('Nama Kelas')
                 ->required()
                 ->maxLength(50)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
@@ -89,14 +89,14 @@ class KelasResource extends Resource
             ->columns([
                 TextColumn::make('nama')->label('Kelas')->searchable()->weight('bold'),
                 TextColumn::make('tingkat.nama')->label('Tingkat'),
-                TextColumn::make('tahunAjaran.nama')->label('Tahun ajaran'),
+                TextColumn::make('tahunAjaran.nama')->label('Tahun Ajaran'),
                 TextColumn::make('wali')
-                    ->label('Wali kelas')
+                    ->label('Wali Kelas')
                     ->state(fn (Kelas $kelas): string => $kelas->waliKelasPada()->nama ?? '-'),
             ])
             ->filters([
                 SelectFilter::make('tahun_ajaran_id')
-                    ->label('Tahun ajaran')
+                    ->label('Tahun Ajaran')
                     ->relationship('tahunAjaran', 'nama')
                     ->default(fn (): ?int => TahunAjaran::aktif()?->id),
                 SelectFilter::make('tingkat_id')
@@ -106,14 +106,14 @@ class KelasResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->visible(fn (Kelas $record): bool => Gate::allows('update', $record))
-                    ->modalHeading(fn (Kelas $record): string => "Ubah kelas {$record->nama}")
+                    ->modalHeading(fn (Kelas $record): string => "Ubah Kelas {$record->nama}")
                     ->schema(self::formulir())
                     ->using(function (Kelas $record, array $data): Kelas {
                         return JalankanAksi::coba(fn () => app(SimpanKelas::class)->handle(JalankanAksi::pelaku(), $data, $record));
                     }),
                 DeleteAction::make()
                     ->visible(fn (Kelas $record): bool => Gate::allows('delete', $record))
-                    ->modalHeading(fn (Kelas $record): string => "Hapus kelas {$record->nama}?")
+                    ->modalHeading(fn (Kelas $record): string => "Hapus Kelas {$record->nama}?")
                     ->modalDescription('Hanya untuk kelas yang belum pernah dipakai. Penghapusan dicatat di log aktivitas.')
                     ->using(function (Kelas $record): bool {
                         JalankanAksi::coba(fn () => app(HapusKelas::class)->handle(JalankanAksi::pelaku(), $record));

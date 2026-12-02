@@ -25,8 +25,8 @@ class ManageKelas extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah kelas')
-                ->modalHeading('Tambah kelas')
+                ->label('Tambah Kelas')
+                ->modalHeading('Tambah Kelas')
                 ->schema(KelasResource::formulir())
                 ->using(function (array $data): Kelas {
                     return JalankanAksi::coba(fn () => app(SimpanKelas::class)->handle(JalankanAksi::pelaku(), $data));

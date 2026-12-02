@@ -89,7 +89,7 @@ class PeranHalamanTest extends TestCase
 
         $respons = $this->get('/staf/peran-dan-izin');
 
-        $boleh ? $respons->assertOk()->assertSee('Peran dan izin') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Peran dan Izin') : $respons->assertForbidden();
     }
 
     public function test_pemegang_izin_akun_staf_yang_bukan_admin_tetap_ditolak(): void

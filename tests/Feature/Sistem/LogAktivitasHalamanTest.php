@@ -43,7 +43,7 @@ class LogAktivitasHalamanTest extends TestCase
 
         $respons = $this->get('/staf/log-aktivitas');
 
-        $boleh ? $respons->assertOk()->assertSee('Log aktivitas') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Log Aktivitas') : $respons->assertForbidden();
     }
 
     public function test_wali_dan_tamu_ditolak(): void

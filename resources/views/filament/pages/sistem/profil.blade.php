@@ -2,7 +2,7 @@
     @php($akun = $this->akun())
 
     <x-filament::section>
-        <x-slot name="heading">Data akun</x-slot>
+        <x-slot name="heading">Data Akun</x-slot>
         <x-slot name="description">Nama, email, dan nomor HP diubah oleh Admin. Email dapat Anda ganti sendiri lewat tombol Ganti email.</x-slot>
 
         <dl class="grid gap-4 text-sm sm:grid-cols-2">

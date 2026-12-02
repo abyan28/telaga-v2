@@ -276,7 +276,7 @@ class KomponenTest extends TestCase
             ->assertSee('aria-label="Notifikasi, 3 belum dibaca"', false)
             ->assertSee('Tagihan baru')
             ->assertSee('(belum dibaca)')
-            ->assertSee('Tandai semua dibaca')
+            ->assertSee('Tandai Semua Dibaca')
             ->assertSee('wire:click="tandaiSemua"', false);
 
         $this->blade('<x-lonceng-notifikasi :jumlah="25" />')->assertSee('9+');
@@ -286,7 +286,7 @@ class KomponenTest extends TestCase
     {
         $this->blade('<x-lonceng-notifikasi :jumlah="0" />')
             ->assertSee('Belum ada notifikasi.')
-            ->assertDontSee('Tandai semua dibaca')
+            ->assertDontSee('Tandai Semua Dibaca')
             ->assertDontSee('belum dibaca');
     }
 

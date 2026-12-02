@@ -61,6 +61,11 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 - Bentuk pintu lengkung dari logo menjadi ciri yang diulang, dipakai hemat: kartu terpenting di beranda wali, bingkai foto di landing page, dan gambar tampilan kosong.
 - Sudut biasa memakai tiga ukuran: 8 px (label), 10–12 px (tombol, isian), 16–20 px (kartu).
 
+### Penulisan teks
+- **Kapital di tiap kata** (Title Case) untuk judul halaman, butir dan kelompok menu, judul bagian, judul kolom tabel, label isian, label tombol atau tautan, dan judul dialog. Kata hubung dan kata depan tetap huruf kecil kecuali di awal: dan, atau, di, ke, dari, yang, untuk, dengan, pada, dalam, oleh, serta, tanpa. Contoh: "Akun Staf", "Peran dan Izin", "Email atau Username", "Lupa Kata Sandi?", "Tambah Akun Staf", "Hapus Peran Guru?".
+- **Huruf kapital biasa** (gaya kalimat) untuk yang lain: pesan galat dan pemberitahuan, teks petunjuk, keterangan, isi tampilan kosong, nilai status ("Belum aktif"), isi tabel, dan kalimat di landing page.
+- Singkatan tetap huruf besar semua (NIP, NPSN, HP, IP). Nama sendiri mengikuti penulisannya (WhatsApp).
+
 ## 3. Mode gelap
 - Ada tombol mode gelap di panel staf, portal wali, dan landing page.
 - Bawaannya mengikuti setelan perangkat. Pilihan pengguna disimpan di peramban.
@@ -119,14 +124,14 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 
 | Kelompok | Menu |
 |---|---|
-| (tanpa kelompok) | Beranda, Absen saya |
-| Kesiswaan | Murid, Akun wali, Tahun ajaran dan kelas, PPDB |
-| Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan keuangan |
-| Absensi | Absensi murid, Pengajuan izin murid, Hari libur, Absensi pegawai, Pengajuan ketidakhadiran |
-| Rapor | Rapor, Pengukuran tumbuh kembang, Foto kegiatan |
+| (tanpa kelompok) | Beranda, Absen Saya |
+| Kesiswaan | Murid, Akun Wali, Tahun Ajaran dan Kelas, PPDB |
+| Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan Keuangan |
+| Absensi | Absensi Murid, Pengajuan Izin Murid, Hari Libur, Absensi Pegawai, Pengajuan Ketidakhadiran |
+| Rapor | Rapor, Pengukuran Tumbuh Kembang, Foto Kegiatan |
 | Komunikasi | Pengumuman, Surat |
-| Situs web | Isi halaman, Berita, Galeri |
-| Sistem | Akun staf, Peran dan izin, Pengaturan, Log aktivitas, Email gagal |
+| Situs Web | Isi Halaman, Berita, Galeri |
+| Sistem | Akun Staf, Peran dan Izin, Pengaturan, Log Aktivitas, Email Gagal |
 
 Menu yang tampil dengan izin bawaan:
 

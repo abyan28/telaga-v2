@@ -96,21 +96,21 @@ class Pengaturan extends Page
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Identitas aplikasi dan sekolah')
+                Section::make('Identitas Aplikasi dan Sekolah')
                     ->description('Tampil di bilah atas, judul halaman, kaki halaman, dan surat.')
                     ->columns(2)
                     ->schema([
                         TextInput::make(KunciPengaturan::NamaAplikasi->value)
-                            ->label('Nama aplikasi')
+                            ->label('Nama Aplikasi')
                             ->required()
                             ->maxLength(50)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         TextInput::make(KunciPengaturan::KepanjanganAplikasi->value)
-                            ->label('Kepanjangan nama aplikasi')
+                            ->label('Kepanjangan Nama Aplikasi')
                             ->maxLength(150)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         TextInput::make(KunciPengaturan::NamaSekolah->value)
-                            ->label('Nama sekolah')
+                            ->label('Nama Sekolah')
                             ->maxLength(150)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         TextInput::make(KunciPengaturan::Kota->value)
@@ -135,14 +135,14 @@ class Pengaturan extends Page
                                 'title' => 'NPSN berisi tepat 8 angka.',
                             ])),
                         Textarea::make(KunciPengaturan::Alamat->value)
-                            ->label('Alamat sekolah')
+                            ->label('Alamat Sekolah')
                             ->helperText('Tampil di kop surat.')
                             ->rows(3)
                             ->maxLength(500)
                             ->columnSpanFull()
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         FileUpload::make(KunciPengaturan::Logo->value)
-                            ->label('Logo sekolah')
+                            ->label('Logo Sekolah')
                             ->helperText('PNG atau JPG, paling besar 1 MB.')
                             ->image()
                             ->acceptedFileTypes(['image/png', 'image/jpeg'])
@@ -153,7 +153,7 @@ class Pengaturan extends Page
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('Kontak sekolah')
+                Section::make('Kontak Sekolah')
                     ->description('Tampil di kaki landing page.')
                     ->columns(2)
                     ->schema([
@@ -174,12 +174,12 @@ class Pengaturan extends Page
                                 'title' => 'Nomor WhatsApp berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.',
                             ])),
                         TextInput::make(KunciPengaturan::KontakEmail->value)
-                            ->label('Email sekolah')
+                            ->label('Email Sekolah')
                             ->email()
                             ->maxLength(150)
                             ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
                         TextInput::make(KunciPengaturan::KontakJamLayanan->value)
-                            ->label('Jam layanan')
+                            ->label('Jam Layanan')
                             ->placeholder('Senin–Jumat, 07.00–12.00')
                             ->maxLength(100)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),

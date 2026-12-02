@@ -36,9 +36,9 @@ class LogAktivitasResource extends Resource
 
     protected static ?string $modelLabel = 'log aktivitas';
 
-    protected static ?string $pluralModelLabel = 'Log aktivitas';
+    protected static ?string $pluralModelLabel = 'Log Aktivitas';
 
-    protected static ?string $navigationLabel = 'Log aktivitas';
+    protected static ?string $navigationLabel = 'Log Aktivitas';
 
     protected static ?string $slug = 'log-aktivitas';
 
@@ -90,8 +90,8 @@ class LogAktivitasResource extends Resource
                 Filter::make('tanggal')
                     ->label('Tanggal')
                     ->schema([
-                        DatePicker::make('dari')->label('Dari tanggal'),
-                        DatePicker::make('sampai')->label('Sampai tanggal'),
+                        DatePicker::make('dari')->label('Dari Tanggal'),
+                        DatePicker::make('sampai')->label('Sampai Tanggal'),
                     ])
                     ->query(fn (Builder $query, array $data): Builder => $query
                         ->when($data['dari'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '>=', $tanggal))
@@ -115,28 +115,28 @@ class LogAktivitasResource extends Resource
             TextEntry::make('aksi')->label('Aksi')->state(fn (LogAktivitas $log): string => $log->labelAksi())->badge(),
             TextEntry::make('keterangan')->label('Keterangan'),
             TextEntry::make('subjek')
-                ->label('Data yang terkena')
+                ->label('Data yang Terkena')
                 ->state(fn (LogAktivitas $log): ?string => $log->subjek_tipe === null ? null : "{$log->subjek_tipe} #{$log->subjek_id}")
                 ->placeholder('-'),
             TextEntry::make('nilai_lama')
-                ->label('Nilai lama')
+                ->label('Nilai Lama')
                 ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->nilai_lama))
                 ->placeholder('-')
                 ->fontFamily(FontFamily::Mono)
                 ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
             TextEntry::make('nilai_baru')
-                ->label('Nilai baru')
+                ->label('Nilai Baru')
                 ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->nilai_baru))
                 ->placeholder('-')
                 ->fontFamily(FontFamily::Mono)
                 ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
             TextEntry::make('data_tambahan')
-                ->label('Data tambahan')
+                ->label('Data Tambahan')
                 ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->data_tambahan))
                 ->placeholder('-')
                 ->fontFamily(FontFamily::Mono)
                 ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
-            TextEntry::make('kode_kelompok')->label('Kode kelompok')->placeholder('-')->copyable(),
+            TextEntry::make('kode_kelompok')->label('Kode Kelompok')->placeholder('-')->copyable(),
             TextEntry::make('ip')->label('IP')->placeholder('-'),
             TextEntry::make('user_agent')->label('Perangkat')->placeholder('-')->columnSpanFull(),
         ])->columns(2);

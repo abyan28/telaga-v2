@@ -40,9 +40,9 @@ class PeranResource extends Resource
 
     protected static ?string $modelLabel = 'peran';
 
-    protected static ?string $pluralModelLabel = 'Peran dan izin';
+    protected static ?string $pluralModelLabel = 'Peran dan Izin';
 
-    protected static ?string $navigationLabel = 'Peran dan izin';
+    protected static ?string $navigationLabel = 'Peran dan Izin';
 
     protected static ?string $slug = 'peran-dan-izin';
 
@@ -83,7 +83,7 @@ class PeranResource extends Resource
 
         return [
             TextInput::make('nama')
-                ->label('Nama peran')
+                ->label('Nama Peran')
                 ->required()
                 ->maxLength(50)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
@@ -147,7 +147,7 @@ class PeranResource extends Resource
                     ->badge()
                     ->formatStateUsing(fn (bool $state): string => $state ? 'Dikunci' : 'Dapat diubah')
                     ->color(fn (bool $state): string => $state ? 'gray' : 'primary'),
-                TextColumn::make('akun_count')->label('Jumlah akun')->numeric(),
+                TextColumn::make('akun_count')->label('Jumlah Akun')->numeric(),
                 TextColumn::make('izin')
                     ->label('Izin')
                     ->state(fn (Peran $peran): string => $peran->dikunci ? 'Semua izin' : $peran->baris_izin_count.' izin'),
@@ -155,7 +155,7 @@ class PeranResource extends Resource
             ->recordActions([
                 EditAction::make()
                     ->visible(fn (Peran $record): bool => Gate::allows('update', $record))
-                    ->modalHeading(fn (Peran $record): string => "Ubah peran {$record->nama}")
+                    ->modalHeading(fn (Peran $record): string => "Ubah Peran {$record->nama}")
                     ->modalWidth('4xl')
                     ->schema(self::formulir())
                     ->fillForm(fn (Peran $record): array => self::isian($record->load('barisIzin')))
@@ -165,7 +165,7 @@ class PeranResource extends Resource
                     ->successNotificationTitle('Peran disimpan.'),
                 DeleteAction::make()
                     ->visible(fn (Peran $record): bool => Gate::allows('delete', $record))
-                    ->modalHeading(fn (Peran $record): string => "Hapus peran {$record->nama}?")
+                    ->modalHeading(fn (Peran $record): string => "Hapus Peran {$record->nama}?")
                     ->modalDescription('Hanya peran yang tidak dipegang akun mana pun yang dapat dihapus. Penghapusan dicatat di log aktivitas.')
                     ->using(function (Peran $record): bool {
                         JalankanAksi::coba(fn () => app(HapusPeran::class)->handle(JalankanAksi::pelaku(), $record));

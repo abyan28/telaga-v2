@@ -17,7 +17,7 @@ class TahunAjaranDanKelas extends Cluster
 
     protected static string|UnitEnum|null $navigationGroup = 'Kesiswaan';
 
-    protected static ?string $navigationLabel = 'Tahun ajaran dan kelas';
+    protected static ?string $navigationLabel = 'Tahun Ajaran dan Kelas';
 
     protected static ?string $slug = 'tahun-ajaran-dan-kelas';
 }

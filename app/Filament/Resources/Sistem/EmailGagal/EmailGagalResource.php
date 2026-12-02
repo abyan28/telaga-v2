@@ -34,9 +34,9 @@ class EmailGagalResource extends Resource
 
     protected static ?string $modelLabel = 'email gagal';
 
-    protected static ?string $pluralModelLabel = 'Email gagal';
+    protected static ?string $pluralModelLabel = 'Email Gagal';
 
-    protected static ?string $navigationLabel = 'Email gagal';
+    protected static ?string $navigationLabel = 'Email Gagal';
 
     protected static ?string $slug = 'email-gagal';
 
@@ -51,7 +51,7 @@ class EmailGagalResource extends Resource
             ->paginated([25, 50])
             ->columns([
                 TextColumn::make('failed_at')
-                    ->label('Waktu gagal')
+                    ->label('Waktu Gagal')
                     ->dateTime('d/m/Y H:i')
                     ->sortable(),
                 TextColumn::make('penerima')
@@ -59,12 +59,12 @@ class EmailGagalResource extends Resource
                     ->state(fn (EmailGagal $email): string => $email->penerima())
                     ->wrap(),
                 TextColumn::make('jenis')
-                    ->label('Jenis email')
+                    ->label('Jenis Email')
                     ->state(fn (EmailGagal $email): string => $email->jenis())
                     ->badge()
                     ->color('gray'),
                 TextColumn::make('alasan')
-                    ->label('Alasan gagal')
+                    ->label('Alasan Gagal')
                     ->state(fn (EmailGagal $email): string => $email->alasan())
                     ->wrap()
                     ->limit(120)
@@ -75,10 +75,10 @@ class EmailGagalResource extends Resource
             ])
             ->recordActions([
                 Action::make('kirimUlang')
-                    ->label('Kirim ulang')
+                    ->label('Kirim Ulang')
                     ->icon(Heroicon::OutlinedArrowPath)
                     ->requiresConfirmation()
-                    ->modalHeading('Kirim ulang email ini?')
+                    ->modalHeading('Kirim Ulang Email Ini?')
                     ->modalDescription('Email dikembalikan ke antrean dan dikirim dalam sekitar satu menit. Lakukan ini setelah penyebab gagalnya diperbaiki, misalnya alamat email penerima sudah dibetulkan.')
                     ->action(function (EmailGagal $record): void {
                         /** @var Akun $akun */

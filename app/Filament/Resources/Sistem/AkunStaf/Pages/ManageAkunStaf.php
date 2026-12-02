@@ -25,8 +25,8 @@ class ManageAkunStaf extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah akun staf')
-                ->modalHeading('Tambah akun staf')
+                ->label('Tambah Akun Staf')
+                ->modalHeading('Tambah Akun Staf')
                 ->schema(AkunStafResource::formulir())
                 ->using(fn (array $data): Akun => JalankanAksi::coba(fn () => app(BuatAkunStaf::class)->handle(JalankanAksi::pelaku(), $data)))
                 ->successNotificationTitle('Akun staf dibuat. Tautan aktivasi dikirim ke emailnya.'),

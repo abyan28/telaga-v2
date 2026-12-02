@@ -21,20 +21,20 @@
 
                 <x-turnstile />
 
-                <x-tombol type="submit" target="mintaAktivasiUlang" class="w-full">Kirim tautan aktivasi ulang</x-tombol>
+                <x-tombol type="submit" target="mintaAktivasiUlang" class="w-full">Kirim Tautan Aktivasi Ulang</x-tombol>
             </form>
         @else
             <form wire:submit="masuk" class="mt-6 space-y-4">
-                <x-isian nama="identitas" label="Email atau username" wire:model="identitas" autocomplete="username" autocapitalize="none" spellcheck="false" :panjang-max="255" wajib autofocus />
-                <x-isian nama="kata_sandi" label="Kata sandi" jenis="password" wire:model="kata_sandi" autocomplete="current-password" :panjang-max="255" wajib />
+                <x-isian nama="identitas" label="Email atau Username" wire:model="identitas" autocomplete="username" autocapitalize="none" spellcheck="false" :panjang-max="255" wajib autofocus />
+                <x-isian nama="kata_sandi" label="Kata Sandi" jenis="password" wire:model="kata_sandi" autocomplete="current-password" :panjang-max="255" wajib />
 
                 <div class="flex items-center justify-between gap-3">
                     <label class="flex min-h-11 items-center gap-2 text-sm text-tinta">
                         <input type="checkbox" wire:model="ingat" class="size-5 rounded border-garis text-utama focus:ring-utama-teks">
-                        Ingat saya
+                        Ingat Saya
                     </label>
 
-                    <a href="{{ route('lupa-kata-sandi') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-utama-teks hover:underline">Lupa kata sandi?</a>
+                    <a href="{{ route('lupa-kata-sandi') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-utama-teks hover:underline">Lupa Kata Sandi?</a>
                 </div>
 
                 <x-tombol type="submit" target="masuk" teks-memuat="Memeriksa..." class="w-full">Masuk</x-tombol>

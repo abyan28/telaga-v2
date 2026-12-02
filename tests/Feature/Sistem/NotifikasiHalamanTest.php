@@ -40,8 +40,8 @@ class NotifikasiHalamanTest extends TestCase
             ->assertSee('Tagihan untuk Siti')
             ->assertDontSee('Tagihan untuk Budi')
             ->assertSee('1 belum dibaca')
-            ->assertSee('Lihat semua notifikasi')
-            ->assertSee('Tandai semua dibaca');
+            ->assertSee('Lihat Semua Notifikasi')
+            ->assertSee('Tandai Semua Dibaca');
     }
 
     public function test_lonceng_tanpa_notifikasi_menampilkan_keadaan_kosong(): void
@@ -164,7 +164,7 @@ class NotifikasiHalamanTest extends TestCase
 
         Livewire::test(DaftarNotifikasi::class)
             ->assertDontSee('Hapus')
-            ->assertSee('Tandai semua dibaca');
+            ->assertSee('Tandai Semua Dibaca');
 
         $this->assertFalse(method_exists(DaftarNotifikasi::class, 'hapus'));
         $this->assertFalse(method_exists(LoncengNotifikasi::class, 'hapus'));
