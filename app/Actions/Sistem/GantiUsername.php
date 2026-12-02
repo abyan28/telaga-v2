@@ -6,17 +6,17 @@ use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\Validator;
 
 /**
- * Pengguna membuat, mengganti, atau mengosongkan username dari profil (alur 3).
+ * Pengguna mengganti username dari profil (alur 3). Username tidak boleh dikosongkan.
  */
 class GantiUsername
 {
     /**
-     * Menyimpan username baru. Kosong berarti akun hanya masuk dengan email.
+     * Menyimpan username baru setelah diperiksa aturan dan ketersediaannya.
      */
     public function handle(Akun $akun, ?string $username): void
     {
         $data = Validator::make(
-            ['username' => blank($username) ? null : trim($username)],
+            ['username' => trim((string) $username)],
             ['username' => AturanIsianAkun::username($akun)],
             AturanIsianAkun::pesanUsername(),
         )->validate();

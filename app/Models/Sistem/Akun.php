@@ -2,6 +2,7 @@
 
 namespace App\Models\Sistem;
 
+use App\Actions\Sistem\UsernameAkun;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
@@ -87,6 +88,19 @@ class Akun extends Authenticatable implements FilamentUser, HasName
         return Attribute::make(
             set: fn (?string $nilai) => $nilai === null ? null : mb_strtolower(trim($nilai)),
         );
+    }
+
+    /**
+     * Setiap akun wajib punya username: jika tidak diisi saat dibuat, diambil dari
+     * bagian depan email (alur 3, Keputusan 6 spec 1.3).
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Akun $akun) {
+            if (blank($akun->username) && filled($akun->email)) {
+                $akun->username = app(UsernameAkun::class)->saran($akun->email);
+            }
+        });
     }
 
     /**

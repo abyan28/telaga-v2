@@ -98,7 +98,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 ### Aturan umum
 - Satu orang satu akun. Guru yang anaknya bersekolah di RA memakai satu akun dengan peran Guru dan Wali.
 - Setiap akun wajib punya email. Email tidak boleh dipakai dua akun.
-- Username boleh dibuat pengguna saat aktivasi atau di profil, dan boleh dikosongkan. Username tidak boleh dipakai dua akun dan tidak boleh berisi `@`.
+- Setiap akun wajib punya username. Username dibuat otomatis dari bagian depan email saat akun dibuat (misalnya `budi.santoso` dari `budi.santoso@gmail.com`, atau `budi2` jika sudah dipakai). Pengguna boleh menggantinya saat aktivasi atau di profil, dan tidak boleh mengosongkannya. Username 3–50 karakter berupa huruf, angka, titik, garis bawah, atau tanda minus, disimpan huruf kecil, tidak boleh dipakai dua akun, dan tidak boleh berisi `@`. Saat mengisi atau mengubahnya, halaman langsung memberi tahu apakah username itu tersedia.
 - Login memakai email atau username, ditambah kata sandi. Semua peran login dari halaman yang sama.
 - Status akun: **Belum aktif** (tautan aktivasi belum dipakai), **Aktif**, **Nonaktif**. Akun yang belum aktif atau nonaktif tidak dapat login.
 - Akun tidak dihapus, hanya dinonaktifkan, agar data dan log tetap utuh.
@@ -114,7 +114,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 
 ### Tautan aktivasi
 - Dikirim ke email akun. Hanya dapat dipakai sekali dan masa berlakunya terbatas. Tautan baru membatalkan tautan lama.
-- Pengguna membuka tautan, membuat kata sandi, dan boleh membuat username. Setelah itu akun menjadi Aktif. Membuka tautan sekaligus membuktikan bahwa email itu milik pengguna.
+- Pengguna membuka tautan, membuat kata sandi, dan boleh mengganti username yang sudah disarankan. Jika kolom username dikosongkan, username awal dari email dipakai. Setelah itu akun menjadi Aktif. Membuka tautan sekaligus membuktikan bahwa email itu milik pengguna.
 - Pada pembuatan massal, email dikirim bertahap lewat antrean. Baris tanpa email dilewati dan dilaporkan. Email yang sama pada beberapa baris menjadi satu akun yang tertaut ke semua anak tersebut.
 - Jika email tidak sampai, Admin atau Operator dapat mengirim ulang tautan, atau menyalinnya untuk dikirim manual (misalnya lewat WhatsApp).
 

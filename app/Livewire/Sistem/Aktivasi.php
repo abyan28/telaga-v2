@@ -3,8 +3,10 @@
 namespace App\Livewire\Sistem;
 
 use App\Actions\Sistem\AktifkanAkun;
+use App\Actions\Sistem\UsernameAkun;
 use App\Enums\Sistem\JenisToken;
 use App\Http\SesiAkun;
+use App\Models\Sistem\Akun;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
@@ -15,6 +17,9 @@ use Livewire\Component;
  */
 class Aktivasi extends Component
 {
+    /** Status isian username yang dikosongkan: username awal tetap dipakai. */
+    public const USERNAME_KOSONG = 'kosong';
+
     #[Locked]
     public string $token = '';
 
@@ -33,7 +38,17 @@ class Aktivasi extends Component
     #[Locked]
     public string $email = '';
 
+    /** Username awal dari email, dipakai jika isian dikosongkan. */
+    #[Locked]
+    public string $usernameAwal = '';
+
+    #[Locked]
+    public int $akunId = 0;
+
     public string $username = '';
+
+    /** Hasil pengecekan username yang sedang diketik, lihat UsernameAkun. Kosong sebelum diketik. */
+    public string $statusUsername = '';
 
     public string $kata_sandi = '';
 
@@ -56,7 +71,19 @@ class Aktivasi extends Component
         $this->punyaKataSandi = $tautan->akun->password !== null;
         $this->nama = $tautan->akun->nama;
         $this->email = $tautan->akun->email;
-        $this->username = (string) $tautan->akun->username;
+        $this->akunId = $tautan->akun->id;
+        $this->usernameAwal = $tautan->akun->username;
+        $this->username = $tautan->akun->username;
+    }
+
+    /**
+     * Mengecek ketersediaan username setiap kali isian berubah (Livewire live, ditunda 400 ms).
+     */
+    public function updatedUsername(UsernameAkun $pemeriksa): void
+    {
+        $this->statusUsername = trim($this->username) === ''
+            ? self::USERNAME_KOSONG
+            : $pemeriksa->status($this->username, Akun::query()->find($this->akunId));
     }
 
     /**

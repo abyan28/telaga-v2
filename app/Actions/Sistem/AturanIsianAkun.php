@@ -37,22 +37,44 @@ class AturanIsianAkun
     }
 
     /**
-     * Aturan username (Keputusan 4 spec 1.3): boleh kosong, 3–50 karakter berupa huruf,
+     * Aturan username (Keputusan 4 dan 6 spec 1.3): wajib, 3–50 karakter berupa huruf,
      * angka, titik, garis bawah, atau tanda minus (sehingga tidak dapat berisi @),
-     * dan belum dipakai akun lain. Disimpan dalam huruf kecil oleh pemanggilnya.
+     * dan belum dipakai akun lain. Disimpan dalam huruf kecil oleh model Akun.
      *
      * @return list<mixed>
      */
     public static function username(?Akun $pemilik = null): array
     {
         return [
-            'nullable',
+            'required',
             'string',
             'min:3',
             'max:50',
             'regex:/^[A-Za-z0-9._-]+$/',
             Rule::unique('akun', 'username')->ignore($pemilik?->id),
         ];
+    }
+
+    /**
+     * Aturan nomor HP (docs/database.md, Tipe data): boleh kosong, tetapi jika diisi hanya
+     * angka sepanjang 9 sampai 14 digit. Disimpan sebagai teks agar angka 0 di depan tidak hilang.
+     * Isiannya di peramban memakai komponen x-isian.no-hp.
+     *
+     * @return list<mixed>
+     */
+    public static function noHp(): array
+    {
+        return ['nullable', 'string', 'regex:/^[0-9]{9,14}$/'];
+    }
+
+    /**
+     * Pesan untuk aturan nomor HP.
+     *
+     * @return array<string, string>
+     */
+    public static function pesanNoHp(string $kolom = 'no_hp'): array
+    {
+        return ["{$kolom}.regex" => 'Nomor HP hanya boleh berisi angka, sepanjang 9 sampai 14 digit.'];
     }
 
     /**
@@ -63,6 +85,7 @@ class AturanIsianAkun
     public static function pesanUsername(string $kolom = 'username'): array
     {
         return [
+            "{$kolom}.required" => 'Username tidak boleh kosong.',
             "{$kolom}.regex" => 'Username hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda minus.',
             "{$kolom}.unique" => 'Username sudah dipakai akun lain.',
         ];

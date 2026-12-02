@@ -6,6 +6,7 @@ use App\Actions\Sistem\AktifkanAkun;
 use App\Actions\Sistem\BuatTautanAktivasi;
 use App\Actions\Sistem\KirimTautanAktivasi;
 use App\Actions\Sistem\KirimTautanAktivasiUlang;
+use App\Actions\Sistem\UsernameAkun;
 use App\Enums\Sistem\JenisToken;
 use App\Enums\Sistem\PeranBawaan;
 use App\Livewire\Sistem\Aktivasi;
@@ -239,6 +240,85 @@ class AktivasiTest extends TestCase
         $this->travel(1)->minutes();
 
         $this->assertSame(AktifkanAkun::TAUTAN_TIDAK_BERLAKU, $this->aktifkan($token, []));
+    }
+
+    public function test_formulir_aktivasi_menampilkan_username_dari_email_dan_aturan_peramban(): void
+    {
+        $akun = Akun::factory()->belumAktif()->create(['email' => 'Siti.Aminah@contoh.test']);
+        $token = $this->tokenDari(app(BuatTautanAktivasi::class)->handle($akun));
+
+        $this->get(route('aktivasi', ['token' => $token]))
+            ->assertOk()
+            ->assertSee('wire:model.live.debounce.400ms="username"', false)
+            ->assertSee('maxlength="50"', false)
+            ->assertSee('id="isian-username-klien"', false)
+            ->assertSee('x-on:input="saatDiketik()"', false);
+
+        Livewire::test(Aktivasi::class, ['token' => $token])->assertSet('username', 'siti.aminah');
+    }
+
+    public function test_ketersediaan_username_dicek_langsung_saat_diketik(): void
+    {
+        Akun::factory()->create(['username' => 'dipakai']);
+        $akun = Akun::factory()->belumAktif()->create(['email' => 'siti@contoh.test']);
+        $token = $this->tokenDari(app(BuatTautanAktivasi::class)->handle($akun));
+
+        Livewire::test(Aktivasi::class, ['token' => $token])
+            ->set('username', 'Dipakai')
+            ->assertSet('statusUsername', UsernameAkun::DIPAKAI)
+            ->assertSee('Username sudah dipakai akun lain.')
+            ->set('username', 'bu.siti')
+            ->assertSet('statusUsername', UsernameAkun::TERSEDIA)
+            ->assertSee('Username tersedia.')
+            ->set('username', 'SITI')
+            ->assertSet('statusUsername', UsernameAkun::MILIK_SENDIRI)
+            ->set('username', 'bu siti')
+            ->assertSet('statusUsername', UsernameAkun::TIDAK_VALID)
+            ->set('username', '   ')
+            ->assertSet('statusUsername', Aktivasi::USERNAME_KOSONG)
+            ->assertSee('Dikosongkan: username siti dipakai.');
+    }
+
+    public function test_username_yang_dikosongkan_memakai_username_awal_dari_email(): void
+    {
+        $akun = Akun::factory()->belumAktif()->create(['email' => 'siti@contoh.test']);
+        $token = $this->tokenDari(app(BuatTautanAktivasi::class)->handle($akun));
+
+        Livewire::test(Aktivasi::class, ['token' => $token])
+            ->set('username', '')
+            ->set('kata_sandi', 'kebun-mangga-77')
+            ->set('kata_sandi_confirmation', 'kebun-mangga-77')
+            ->call('aktifkan')
+            ->assertHasNoErrors();
+
+        $this->assertSame('siti', $akun->fresh()->username);
+    }
+
+    public function test_username_yang_diganti_saat_aktivasi_tidak_boleh_bentrok(): void
+    {
+        Akun::factory()->create(['username' => 'dipakai']);
+        $akun = Akun::factory()->belumAktif()->create();
+        $token = $this->tokenDari(app(BuatTautanAktivasi::class)->handle($akun));
+
+        Livewire::test(Aktivasi::class, ['token' => $token])
+            ->set('username', 'DIPAKAI')
+            ->set('kata_sandi', 'kebun-mangga-77')
+            ->set('kata_sandi_confirmation', 'kebun-mangga-77')
+            ->call('aktifkan')
+            ->assertHasErrors(['username']);
+
+        $this->assertSame(Akun::STATUS_BELUM_AKTIF, $akun->fresh()->status);
+    }
+
+    public function test_formulir_kata_sandi_memakai_aturan_peramban(): void
+    {
+        $akun = Akun::factory()->belumAktif()->create();
+        $token = $this->tokenDari(app(BuatTautanAktivasi::class)->handle($akun));
+
+        $this->get(route('aktivasi', ['token' => $token]))
+            ->assertSee('id="isian-kata_sandi-klien"', false)
+            ->assertSee('id="isian-kata_sandi_confirmation-klien"', false)
+            ->assertSee('Kata sandi belum sama.');
     }
 
     public function test_nonaktif_manual_tidak_dapat_diaktifkan_lewat_tautan(): void

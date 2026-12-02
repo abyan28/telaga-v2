@@ -25,8 +25,8 @@
             </form>
         @else
             <form wire:submit="masuk" class="mt-6 space-y-4">
-                <x-isian nama="identitas" label="Email atau username" wire:model="identitas" autocomplete="username" autocapitalize="none" spellcheck="false" wajib autofocus />
-                <x-isian nama="kata_sandi" label="Kata sandi" jenis="password" wire:model="kata_sandi" autocomplete="current-password" wajib />
+                <x-isian nama="identitas" label="Email atau username" wire:model="identitas" autocomplete="username" autocapitalize="none" spellcheck="false" :panjang-max="255" wajib autofocus />
+                <x-isian nama="kata_sandi" label="Kata sandi" jenis="password" wire:model="kata_sandi" autocomplete="current-password" :panjang-max="255" wajib />
 
                 <div class="flex items-center justify-between gap-3">
                     <label class="flex min-h-11 items-center gap-2 text-sm text-tinta">

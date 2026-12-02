@@ -6,6 +6,8 @@ use App\Actions\Sistem\GantiKataSandi;
 use App\Actions\Sistem\GantiUsername;
 use App\Actions\Sistem\KeluarDariPerangkatLain;
 use App\Actions\Sistem\MintaGantiEmail;
+use App\Actions\Sistem\UsernameAkun;
+use App\Filament\Support\ValidasiPeramban;
 use App\Http\SesiAkun;
 use App\Models\Sistem\Akun;
 use Closure;
@@ -57,10 +59,21 @@ class Profil extends Page
                 ->color('gray')
                 ->fillForm(fn () => ['username' => $this->akun()->username])
                 ->schema([
+                    // Peramban memeriksa wajib, panjang, dan pola. Ketersediaan dicek ke server
+                    // setiap kali berhenti mengetik. GantiUsername memeriksa ulang semuanya.
                     TextInput::make('username')
                         ->label('Username')
-                        ->helperText('Boleh dikosongkan. 3–50 karakter: huruf, angka, titik, garis bawah, atau tanda minus.')
-                        ->maxLength(50),
+                        ->required()
+                        ->minLength(3)
+                        ->maxLength(50)
+                        ->live(debounce: 500)
+                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
+                            'pattern' => '[A-Za-z0-9._\-]+',
+                            'title' => 'Hanya huruf, angka, titik, garis bawah, dan tanda minus.',
+                            'autocapitalize' => 'none',
+                            'spellcheck' => 'false',
+                        ]))
+                        ->helperText(fn (?string $state): string => $this->pesanUsername($state)),
                 ])
                 ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Username disimpan.', function () use ($data) {
                     app(GantiUsername::class)->handle($this->akun(), $data['username'] ?? null);
@@ -72,9 +85,10 @@ class Profil extends Page
                 ->color('gray')
                 ->modalDescription('Perangkat lain yang masih masuk ke akun ini akan dikeluarkan.')
                 ->schema([
-                    TextInput::make('kata_sandi_lama')->label('Kata sandi lama')->password()->revealable()->required(),
-                    TextInput::make('kata_sandi')->label('Kata sandi baru')->password()->revealable()->required()->helperText('Minimal 8 karakter.'),
-                    TextInput::make('kata_sandi_confirmation')->label('Ulangi kata sandi baru')->password()->revealable()->required(),
+                    $this->isianKataSandi('kata_sandi_lama', 'Kata sandi lama'),
+                    $this->isianKataSandi('kata_sandi', 'Kata sandi baru')->minLength(8)->helperText('Minimal 8 karakter.'),
+                    $this->isianKataSandi('kata_sandi_confirmation', 'Ulangi kata sandi baru')
+                        ->extraInputAttributes(ValidasiPeramban::atribut('kata_sandi', 'Kata sandi belum sama.')),
                 ])
                 ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Kata sandi diganti.', function () use ($data) {
                     app(GantiKataSandi::class)->handle($this->akun(), $data, session()->getId());
@@ -87,8 +101,9 @@ class Profil extends Page
                 ->color('gray')
                 ->modalDescription('Email baru berlaku setelah Anda menekan tautan konfirmasi yang kami kirim ke email baru. Sampai saat itu, email lama tetap dipakai.')
                 ->schema([
-                    TextInput::make('email_baru')->label('Email baru')->email()->required()->maxLength(255),
-                    TextInput::make('kata_sandi')->label('Kata sandi saat ini')->password()->revealable()->required(),
+                    TextInput::make('email_baru')->label('Email baru')->email()->required()->maxLength(255)
+                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
+                    $this->isianKataSandi('kata_sandi', 'Kata sandi saat ini'),
                 ])
                 ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Silakan cek email baru Anda untuk konfirmasi.', function () use ($data) {
                     app(MintaGantiEmail::class)->handle($this->akun(), $data);
@@ -100,13 +115,40 @@ class Profil extends Page
                 ->color('danger')
                 ->modalDescription('Semua perangkat lain yang masih masuk ke akun ini akan dikeluarkan, misalnya ponsel yang hilang. Perangkat ini tetap masuk.')
                 ->schema([
-                    TextInput::make('kata_sandi')->label('Kata sandi saat ini')->password()->revealable()->required(),
+                    $this->isianKataSandi('kata_sandi', 'Kata sandi saat ini'),
                 ])
                 ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Perangkat lain sudah dikeluarkan.', function () use ($data) {
                     app(KeluarDariPerangkatLain::class)->handle($this->akun(), (string) $data['kata_sandi'], session()->getId());
                     SesiAkun::pertahankanPerangkatIni($this->akun()->refresh());
                 })),
         ];
+    }
+
+    /**
+     * Isian kata sandi di dialog: wajib, paling panjang 255 karakter (sama dengan server),
+     * dan pesan peramban berbahasa Indonesia.
+     */
+    private function isianKataSandi(string $nama, string $label): TextInput
+    {
+        return TextInput::make($nama)
+            ->label($label)
+            ->password()
+            ->revealable()
+            ->required()
+            ->maxLength(255)
+            ->extraInputAttributes(ValidasiPeramban::atribut());
+    }
+
+    /**
+     * Kalimat di bawah isian username yang menjelaskan ketersediaan username yang sedang diketik.
+     */
+    public function pesanUsername(?string $username): string
+    {
+        $username = trim((string) $username);
+
+        return $username === ''
+            ? 'Username dipakai untuk masuk selain email, dan tidak boleh kosong.'
+            : UsernameAkun::pesan(app(UsernameAkun::class)->status($username, $this->akun()));
     }
 
     /**

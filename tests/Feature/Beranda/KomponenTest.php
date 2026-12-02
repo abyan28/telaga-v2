@@ -56,7 +56,7 @@ class KomponenTest extends TestCase
             ->assertSee('Nama lengkap')
             ->assertSee('(wajib diisi)')
             ->assertSee('Sesuai akta.')
-            ->assertSee('aria-describedby="isian-nama-petunjuk"', false);
+            ->assertSee('aria-describedby="isian-nama-petunjuk isian-nama-klien"', false);
     }
 
     public function test_isian_menulis_pesan_galat_di_bawahnya_dan_bergetar(): void
@@ -80,6 +80,106 @@ class KomponenTest extends TestCase
         $this->blade('<x-isian nama="email" label="Email" />')
             ->assertDontSee('role="alert"', false)
             ->assertDontSee('animate-getar', false);
+    }
+
+    public function test_isian_dengan_aturan_memeriksa_di_peramban_dan_menyediakan_tempat_pesan(): void
+    {
+        $this->blade('<x-isian nama="kode" label="Kode" angka :panjang-min="4" :panjang-max="6" wajib />')
+            ->assertSee('id="isian-kode-klien"', false)
+            ->assertSee('x-ref="isian"', false)
+            ->assertSee('inputmode="numeric"', false)
+            ->assertSee('maxlength="6"', false)
+            ->assertSee('required', false)
+            ->assertSee('x-on:input="saatDiketik()"', false)
+            ->assertSee('x-on:blur="disentuh = true; periksa()"', false)
+            ->assertSee('x-init="periksa()"', false);
+    }
+
+    public function test_isian_tanpa_aturan_tidak_memasang_pemeriksaan_peramban(): void
+    {
+        $this->blade('<x-isian nama="catatan" label="Catatan" />')
+            ->assertDontSee('x-on:input="saatDiketik()"', false)
+            ->assertDontSee('x-init="periksa()"', false)
+            ->assertDontSee('inputmode', false)
+            ->assertDontSee('maxlength', false);
+    }
+
+    public function test_isian_yang_harus_sama_dengan_isian_lain_memeriksa_ulang_saat_isian_itu_berubah(): void
+    {
+        $this->blade('<x-isian nama="ulang" label="Ulangi" sama-dengan="isian-asal" pesan-sama="Belum sama." />')
+            ->assertSee('x-on:input.window', false)
+            ->assertSee('x-on:input="saatDiketik()"', false);
+    }
+
+    public function test_isian_nik_hanya_angka_dan_tepat_16_digit(): void
+    {
+        $this->blade('<x-isian.nik wajib />')
+            ->assertSee('<label for="isian-nik"', false)
+            ->assertSee('NIK')
+            ->assertSee('inputmode="numeric"', false)
+            ->assertSee('maxlength="16"', false)
+            ->assertSee('Tepat 16 digit angka')
+            ->assertSee('required', false)
+            ->assertSee('x-on:input="saatDiketik()"', false);
+    }
+
+    public function test_isian_nomor_hp_hanya_angka_9_sampai_14_digit(): void
+    {
+        $this->blade('<x-isian.no-hp />')
+            ->assertSee('<label for="isian-no_hp"', false)
+            ->assertSee('Nomor HP')
+            ->assertSee('type="tel"', false)
+            ->assertSee('inputmode="numeric"', false)
+            ->assertSee('maxlength="14"', false)
+            ->assertSee('9 sampai 14 digit angka')
+            ->assertSee('x-on:input="saatDiketik()"', false);
+    }
+
+    public function test_halaman_contoh_memuat_isian_nik_dan_nomor_hp(): void
+    {
+        $this->get('/komponen')->assertOk()->assertSee('id="isian-nik"', false)->assertSee('id="isian-no_hp_contoh"', false);
+    }
+
+    public function test_isian_email_tanggal_dan_batas_diperiksa_di_peramban_tanpa_aturan_tambahan(): void
+    {
+        foreach (['<x-isian nama="e" label="E" jenis="email" />', '<x-isian nama="t" label="T" jenis="date" />', '<x-isian nama="n" label="N" jenis="number" min="1" max="9" />', '<x-isian nama="x" label="X" min="2" />'] as $templat) {
+            $this->blade($templat)->assertSee('x-on:input="saatDiketik()"', false)->assertSee('window.pesanBawaanPeramban', false);
+        }
+
+        $this->blade('<x-isian nama="t" label="T" jenis="date" min="2027-01-01" />')->assertSee('min="2027-01-01"', false);
+    }
+
+    public function test_isian_pilihan_wajib_memeriksa_di_peramban(): void
+    {
+        $this->blade('<x-isian.pilihan nama="kelas" label="Kelas" kosong="Pilih kelas" wajib><option value="1">A1</option></x-isian.pilihan>')
+            ->assertSee('required', false)
+            ->assertSee('id="isian-kelas-klien"', false)
+            ->assertSee('x-on:change="periksa()"', false)
+            ->assertSee('aria-describedby="isian-kelas-klien"', false);
+
+        $this->blade('<x-isian.pilihan nama="kelas" label="Kelas"><option value="1">A1</option></x-isian.pilihan>')
+            ->assertDontSee('x-on:change="periksa()"', false);
+    }
+
+    public function test_isian_nominal_membawa_batas_minimal_dan_maksimal(): void
+    {
+        $this->blade('<x-isian.nominal nama="nominal" label="Nominal" wajib :minimal="10000" :maksimal="5000000" />')
+            ->assertSee('id="isian-nominal-klien"', false)
+            ->assertSee('x-on:blur="disentuh = true; periksa()"', false)
+            ->assertSee('\\u0022min\\u0022:10000', false)
+            ->assertSee('\\u0022max\\u0022:5000000', false)
+            ->assertSee('\\u0022wajib\\u0022:true', false);
+    }
+
+    public function test_unggah_berkas_membawa_daftar_format_dan_pesan_wajib(): void
+    {
+        $this->blade('<x-unggah-berkas nama="bukti" label="Bukti" wajib accept="image/png,.pdf" format-teks="PNG atau PDF" :batas-mb="2" />')
+            ->assertSee('Format berkas tidak didukung. Gunakan', false)
+            ->assertSee('\\u0022.pdf\\u0022', false)
+            ->assertSee('PNG atau PDF', false)
+            ->assertSee('paling besar 2 MB', false)
+            ->assertSee('x-on:invalid', false)
+            ->assertSee('required', false);
     }
 
     public function test_isian_kata_sandi_punya_tombol_lihat(): void

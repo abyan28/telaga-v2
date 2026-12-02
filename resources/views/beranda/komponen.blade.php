@@ -51,6 +51,8 @@
                 <x-isian nama="email" label="Email" jenis="email" galat="Alamat email tidak valid. Periksa penulisannya." />
                 <x-isian nama="sandi" label="Kata sandi" jenis="password" wajib />
                 <x-isian nama="tanggal_lahir" label="Tanggal lahir" jenis="date" />
+                <x-isian.nik wajib />
+                <x-isian.no-hp nama="no_hp_contoh" />
                 <x-isian.pilihan nama="kelas" label="Kelas" kosong="Pilih kelas">
                     <option value="a1">Kelompok A1</option>
                     <option value="b1">Kelompok B1</option>

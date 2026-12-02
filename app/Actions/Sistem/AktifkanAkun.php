@@ -30,7 +30,8 @@ class AktifkanAkun
 
     /**
      * Mengisi kata sandi dan username, lalu status menjadi Aktif dan tautan ditandai dipakai.
-     * Pada aktivasi ulang, kata sandi boleh dikosongkan jika akun sudah punya kata sandi.
+     * Username yang dikosongkan tetap memakai username awal. Pada aktivasi ulang,
+     * kata sandi boleh dikosongkan jika akun sudah punya kata sandi.
      *
      * @param  array{kata_sandi?: string|null, kata_sandi_confirmation?: string|null, username?: string|null}  $isian
      */
@@ -39,6 +40,9 @@ class AktifkanAkun
         $tautan = $this->tautanBerlaku($token) ?? throw ValidationException::withMessages(['token' => self::TAUTAN_TIDAK_BERLAKU]);
         $akun = $tautan->akun;
         $bolehTanpaKataSandi = $tautan->jenis === JenisToken::AktivasiUlang && $akun->password !== null;
+
+        // Username yang dikosongkan berarti memakai username awal yang dibuat dari email.
+        $isian['username'] = filled($isian['username'] ?? null) ? trim($isian['username']) : $akun->username;
 
         $data = Validator::make($isian, [
             'username' => AturanIsianAkun::username($akun),
@@ -62,9 +66,7 @@ class AktifkanAkun
                 $akun->password = $data['kata_sandi'];
             }
 
-            if (array_key_exists('username', $data)) {
-                $akun->username = $data['username'];
-            }
+            $akun->username = $data['username'];
 
             $akun->forceFill([
                 'status' => Akun::STATUS_AKTIF,

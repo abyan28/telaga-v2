@@ -1,0 +1,57 @@
+/**
+ * Pesan validasi peramban berbahasa Indonesia (docs/ui-ux.md bagian 4).
+ * Pemeriksaan di peramban hanya memudahkan pengguna. Server selalu memeriksa ulang.
+ *
+ * window.pesanBawaanPeramban(el) mengembalikan pesan untuk isian yang belum lolos pemeriksaan
+ * bawaan peramban (wajib, jenis email, panjang, pola, rentang), atau '' jika lolos.
+ * Dipakai komponen isian Blade dan isian Filament di panel staf.
+ */
+
+/** Mengubah 2027-03-05 menjadi 05/03/2027 agar mudah dibaca. */
+function tanggalIndonesia(iso) {
+    const bagian = String(iso).split('-');
+
+    return bagian.length === 3 ? `${bagian[2]}/${bagian[1]}/${bagian[0]}` : iso;
+}
+
+window.pesanBawaanPeramban = function (el) {
+    const v = el.validity;
+
+    if (v.valid) {
+        return '';
+    }
+
+    const tanggal = ['date', 'month', 'week', 'time', 'datetime-local'].includes(el.type);
+
+    if (v.valueMissing) {
+        if (el.type === 'file') return 'Pilih berkas terlebih dahulu.';
+        if (el.tagName === 'SELECT') return 'Pilih salah satu.';
+        if (el.type === 'checkbox') return 'Centang kotak ini untuk melanjutkan.';
+
+        return 'Wajib diisi.';
+    }
+
+    if (v.typeMismatch) {
+        if (el.type === 'email') return 'Alamat email tidak valid. Contoh: nama@contoh.com';
+        if (el.type === 'url') return 'Alamat situs tidak valid. Awali dengan https://';
+
+        return 'Format isian belum sesuai.';
+    }
+
+    if (v.patternMismatch) return el.title || 'Format isian belum sesuai.';
+    if (v.tooShort) return `Minimal ${el.minLength} karakter.`;
+    if (v.tooLong) return `Maksimal ${el.maxLength} karakter.`;
+
+    if (v.rangeUnderflow) {
+        return tanggal ? `Tanggal tidak boleh sebelum ${tanggalIndonesia(el.min)}.` : `Nilai tidak boleh kurang dari ${el.min}.`;
+    }
+
+    if (v.rangeOverflow) {
+        return tanggal ? `Tanggal tidak boleh setelah ${tanggalIndonesia(el.max)}.` : `Nilai tidak boleh lebih dari ${el.max}.`;
+    }
+
+    if (v.stepMismatch) return 'Nilai tidak sesuai kelipatan yang diizinkan.';
+    if (v.badInput) return 'Isian tidak dapat dibaca. Periksa penulisannya.';
+
+    return el.validationMessage;
+};

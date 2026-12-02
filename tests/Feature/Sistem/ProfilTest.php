@@ -76,6 +76,47 @@ class ProfilTest extends TestCase
         $this->assertSame('bu.siti', $this->akun->fresh()->username);
     }
 
+    public function test_username_tidak_boleh_dikosongkan_atau_bentrok(): void
+    {
+        Akun::factory()->create(['username' => 'dipakai']);
+
+        Livewire::test(Profil::class)
+            ->callAction('gantiUsername', data: ['username' => ''])
+            ->assertHasActionErrors(['username' => 'required']);
+
+        Livewire::test(Profil::class)
+            ->callAction('gantiUsername', data: ['username' => 'DIPAKAI'])
+            ->assertNotified('Username sudah dipakai akun lain.');
+
+        Livewire::test(Profil::class)
+            ->callAction('gantiUsername', data: ['username' => 'siti@rumah'])
+            ->assertNotified('Username hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda minus.');
+
+        $this->assertSame('siti', $this->akun->fresh()->username);
+    }
+
+    public function test_pesan_ketersediaan_username_di_dialog(): void
+    {
+        Akun::factory()->create(['username' => 'dipakai']);
+        $halaman = Livewire::test(Profil::class)->instance();
+        $this->assertInstanceOf(Profil::class, $halaman);
+
+        $this->assertSame('Username tersedia.', $halaman->pesanUsername('bu.siti'));
+        $this->assertSame('Username sudah dipakai akun lain.', $halaman->pesanUsername('Dipakai'));
+        $this->assertSame('Ini username Anda saat ini.', $halaman->pesanUsername('SITI'));
+        $this->assertStringContainsString('3–50 karakter', $halaman->pesanUsername('ab'));
+        $this->assertStringContainsString('tidak boleh kosong', $halaman->pesanUsername(null));
+    }
+
+    public function test_panel_memuat_skrip_pesan_validasi_peramban(): void
+    {
+        // Alamat skripnya berbeda saat server Vite menyala (public/hot) dan saat aset sudah dibangun.
+        $this->assertMatchesRegularExpression(
+            '#build/assets/validasi-|resources/js/validasi\.js#',
+            $this->get('/staf/profil')->assertOk()->getContent(),
+        );
+    }
+
     public function test_ganti_kata_sandi_butuh_kata_sandi_lama_dan_mengeluarkan_sesi_lain(): void
     {
         $this->sesiPerangkatLain();

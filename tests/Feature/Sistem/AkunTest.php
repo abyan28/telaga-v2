@@ -98,11 +98,13 @@ class AkunTest extends TestCase
         Akun::factory()->create(['username' => 'BUDI']);
     }
 
-    public function test_username_boleh_kosong_untuk_banyak_akun(): void
+    public function test_username_yang_tidak_diisi_dibuat_dari_email(): void
     {
-        Akun::factory()->count(2)->create(['username' => null]);
+        $pertama = Akun::factory()->create(['email' => 'budi@contoh.test', 'username' => null]);
+        $kedua = Akun::factory()->create(['email' => 'budi@yahoo.test', 'username' => null]);
 
-        $this->assertSame(2, Akun::count());
+        $this->assertSame('budi', $pertama->username);
+        $this->assertSame('budi2', $kedua->username);
     }
 
     public function test_status_bawaan_akun_baru_adalah_belum_aktif(): void

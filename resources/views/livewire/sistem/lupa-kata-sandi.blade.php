@@ -13,7 +13,7 @@
             <p class="mt-1 text-sm text-redup">Tulis email akun Anda. Kami kirimkan tautan untuk membuat kata sandi baru.</p>
 
             <form wire:submit="kirim" class="mt-6 space-y-4">
-                <x-isian nama="email" label="Email" jenis="email" wire:model="email" autocomplete="email" wajib autofocus />
+                <x-isian nama="email" label="Email" jenis="email" wire:model="email" autocomplete="email" autocapitalize="none" spellcheck="false" :panjang-max="255" wajib autofocus />
 
                 <x-turnstile />
 

@@ -71,6 +71,8 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 - Area sentuh tombol dan tautan minimal 44 × 44 px.
 - Semua tindakan dapat dilakukan dengan papan ketik, dengan tanda fokus yang terlihat.
 - Setiap isian punya label. Pesan galat ditulis di bawah isiannya dan menjelaskan cara memperbaikinya.
+- **Validasi isian dilakukan di dua tempat.** Di peramban, isian diperiksa langsung saat diketik dan saat ditinggalkan, dengan pesan berbahasa Indonesia di bawah isiannya, dan formulir tidak terkirim selama masih ada isian yang salah. Isian angka (NIK, Nomor KK, Nomor HP) menolak huruf sejak diketik dan memunculkan papan angka di ponsel. Di server, aturan yang sama selalu diperiksa ulang, karena pemeriksaan di peramban hanya memudahkan pengguna dan dapat dilewati. Format setiap data ada di bagian Tipe data `docs/database.md`.
+- Setiap isian yang wajib, bertipe email atau tanggal, atau punya batas (panjang, pola, rentang, ukuran dan format berkas, nominal) diperiksa di peramban dengan pesan berbahasa Indonesia, bukan pesan bawaan peramban. Di portal wali dan halaman publik, aturan ditulis sebagai atribut komponen isian (bagian 10), dan isian yang sering dipakai punya komponen siap pakai, misalnya `x-isian.nik` dan `x-isian.no-hp`. Di panel staf, aturan yang sama dipasang pada isian Filament lewat `AppFilamentSupportValidasiPeramban`. Pesan Indonesia ditulis sekali di `resources/js/validasi.js`. Setiap isian baru yang punya aturan di server wajib mendapat aturan yang sama di peramban.
 - Setiap daftar punya tampilan kosong, tampilan saat memuat, dan tampilan galat.
 - Tombol yang sedang diproses berganti tulisan, misalnya "Menyimpan...", dan tidak dapat ditekan dua kali.
 
@@ -222,8 +224,8 @@ Dipakai di portal wali dan halaman publik, ditulis sebagai komponen Blade dengan
 | Komponen | Catatan |
 |---|---|
 | Tombol | Utama, kedua, teks, bahaya. Keadaan memuat. |
-| Isian teks, pilihan, tanggal, nominal | Label, petunjuk, pesan galat |
-| Unggah berkas | Pratinjau foto, batas ukuran (bagian 5 `docs/arsitektur.md`) |
+| Isian teks, pilihan, tanggal, nominal | Label, petunjuk, pesan galat. Validasi di peramban: wajib, angka saja, panjang, pola, harus sama dengan isian lain, rentang tanggal, nominal minimal dan maksimal. Siap pakai: NIK dan Nomor HP |
+| Unggah berkas | Pratinjau foto, batas ukuran (bagian 5 `docs/arsitektur.md`), format diperiksa di peramban |
 | Label status | Teks dan warna, tidak warna saja |
 | Kartu dan daftar baris | |
 | Kartu lengkung | Hanya untuk satu hal terpenting di layar |

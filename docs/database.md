@@ -38,6 +38,7 @@ Struktur data mengikuti aturan di `docs/alur-dan-aturan.md`. Dokumen ini dibagi 
 ### Tipe data
 - **Uang** disimpan sebagai bilangan bulat rupiah (`BIGINT`) tanpa desimal. Nominal yang tidak boleh negatif dijaga dengan `CHECK`.
 - **Angka berkoma** selain uang, misalnya berat badan, memakai `DECIMAL`, bukan `FLOAT`.
+- **Nomor identitas dan telepon** disimpan sebagai teks (`VARCHAR`), bukan angka, agar angka 0 di depan tidak hilang. Isinya hanya angka: NIK dan Nomor KK tepat 16 digit, Nomor HP 9 sampai 14 digit. Aturan ini diperiksa di peramban dan di server (bagian 4 `docs/ui-ux.md`).
 - **Tanggal** tanpa jam memakai `DATE`. Tanggal dengan jam memakai `DATETIME`. Jam tanpa tanggal memakai `TIME`. Kolom `created_at` dan `updated_at` mengikuti bawaan Laravel.
 - **Ya/tidak** memakai `BOOLEAN`, dengan nama berupa kata sifat atau keadaan, misalnya `aktif` dan `wajib_absen`.
 - **Status** disimpan sebagai teks pendek (`VARCHAR`) berisi nilai snake_case, misalnya `belum_dibayar`. Daftar nilainya ditulis di kode dan di dokumen ini per tabel. Tipe `ENUM` MySQL tidak dipakai, karena menambah nilai baru berarti mengubah struktur tabel.
@@ -118,7 +119,7 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 | `id` | BIGINT UNSIGNED | ya | |
 | `nama` | VARCHAR(100) | ya | |
 | `email` | VARCHAR(255) | ya | Unik. Disimpan dalam huruf kecil. |
-| `username` | VARCHAR(50) | tidak | Unik. Tidak boleh berisi `@`. |
+| `username` | VARCHAR(50) | ya | Unik. Tidak boleh berisi `@`. Dibuat otomatis dari bagian depan email saat akun dibuat. |
 | `no_hp` | VARCHAR(20) | tidak | Untuk mengirim tautan secara manual, misalnya lewat WhatsApp |
 | `password` | VARCHAR(255) | tidak | Hash kata sandi. Kosong sampai akun diaktifkan. |
 | `remember_token` | VARCHAR(100) | tidak | Bawaan Laravel untuk "ingat saya" |

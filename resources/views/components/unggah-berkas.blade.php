@@ -12,6 +12,8 @@
     Unggah berkas dengan pratinjau foto dan batas ukuran (arsi 5). Batas ukuran dan format
     di sini hanya membantu pengguna lebih cepat. Pemeriksaan yang sebenarnya dilakukan server.
     Atribut wire:model diteruskan ke <input type="file">.
+    Validasi di peramban: wajib dipilih, format sesuai $accept, dan ukuran tidak melebihi batas. Berkas yang
+    ditolak langsung dikosongkan dan alasannya ditulis di bawah kotak.
 --}}
 @php
     $id = $attributes->get('id', 'unggah-'.str_replace(['.', '[', ']'], '-', $nama));
@@ -22,15 +24,31 @@
     {{ $attributes->only('class') }}
     x-data="{
         batas: {{ (int) $batasMb }} * 1024 * 1024,
+        diterima: @js(array_values(array_filter(array_map('trim', explode(',', mb_strtolower($accept)))))),
+        formatTeks: @js($formatTeks),
+        formatBoleh(berkas) {
+            const jenis = berkas.type.toLowerCase();
+            const nama = berkas.name.toLowerCase();
+
+            return this.diterima.some((aturan) => aturan.startsWith('.')
+                ? nama.endsWith(aturan)
+                : (aturan.endsWith('/*') ? jenis.startsWith(aturan.slice(0, -1)) : jenis === aturan));
+        },
         nama: null,
         pratinjau: null,
         galatLokal: null,
         pilih(event) {
             const berkas = event.target.files[0];
+            event.target.setCustomValidity('');
             this.galatLokal = null;
             this.nama = null;
             if (this.pratinjau) { URL.revokeObjectURL(this.pratinjau); this.pratinjau = null; }
             if (! berkas) return;
+            if (! this.formatBoleh(berkas)) {
+                this.galatLokal = 'Format berkas tidak didukung. Gunakan ' + this.formatTeks + '.';
+                event.target.value = '';
+                return;
+            }
             if (berkas.size > this.batas) {
                 this.galatLokal = 'Ukuran berkas melebihi {{ (int) $batasMb }} MB. Pilih berkas yang lebih kecil.';
                 event.target.value = '';
@@ -74,6 +92,7 @@
             class="sr-only"
             x-on:change="pilih($event)"
             @required($wajib)
+            x-on:invalid="$el.setCustomValidity(''); $el.setCustomValidity(window.pesanBawaanPeramban?.($el) ?? '')"
             @if ($pesan) aria-invalid="true" @endif
             aria-describedby="{{ $deskripsi }}"
             {{ $attributes->except(['class', 'id']) }}
