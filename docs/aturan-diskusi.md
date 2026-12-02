@@ -95,7 +95,7 @@ Catatan untuk subtopik di atas:
 Dipecah menjadi subtopik. Subtopik 9 ditulis ke `docs/ui-ux.md`, sisanya ke `docs/arsitektur.md`.
 
 1. [x] Hosting dan stack dasar (bagian 1). Laravel 13, PHP 8.4 (minimal rilis 8.4.28, karena celah keamanan kritis 2026), Livewire 4, dan Tailwind CSS 4, di shared hosting yang dibayar sekolah. Paket hosting belum dipilih, dan syarat minimumnya sudah ditulis.
-2. [ ] Struktur kode: per modul (folder `Modules/`, paket `nwidart/laravel-modules`, seperti di `D:\TEP\sim transmigrasi`) atau struktur bawaan Laravel (`app/`). Opus membandingkan kelebihan dan kekurangannya untuk skala TELAGA, memberi rekomendasi, dan mengecek kecocokan paket dengan Laravel 13. Termasuk konvensi kode dan tes.
+2. [x] Struktur kode (bagian 2). Struktur bawaan Laravel yang dikelompokkan ke 9 modul, tanpa `nwidart/laravel-modules` karena tidak cocok dengan Livewire 4 dan modul TELAGA saling terkait erat. Aturan bisnis ditulis di `app/Actions/`. Tes memakai PHPUnit dengan database MariaDB.
 3. [ ] Email, antrean, dan tugas terjadwal: layanan pengirim email (batas kirim harian, risiko masuk spam) dan cara menjalankan antrean di shared hosting.
 4. [ ] Keamanan akun dan data: masa berlaku tautan aktivasi dan atur ulang kata sandi, panjang minimal kata sandi, batas percobaan login, lama sesi (termasuk "ingat saya" untuk wali di ponsel), serta pencabutan hak `UPDATE` dan `DELETE` akun database pada tabel log.
 5. [ ] Penyimpanan berkas: lokasi, batas ukuran lampiran, ukuran dan mutu foto yang dikecilkan, akses berkas privat, dan perkiraan ukuran disk.

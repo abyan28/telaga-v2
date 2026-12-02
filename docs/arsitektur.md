@@ -27,3 +27,55 @@ Syarat minimum paket hosting:
 | Cadangan otomatis dari penyedia | Pengaman tambahan di luar cadangan sendiri |
 
 Ukuran disk dan kebutuhan email ditetapkan di bagian berikutnya. Setelah itu dibuat perkiraan biaya untuk diajukan ke sekolah.
+
+## 2. Struktur kode
+
+### Struktur bawaan Laravel, dikelompokkan per modul
+Paket `nwidart/laravel-modules` tidak dipakai, dengan alasan berikut.
+- Komponen Livewire di folder `Modules/` tidak dikenali otomatis. Diperlukan paket jembatan yang belum terbukti mendukung Livewire 4, atau pendaftaran manual di setiap modul.
+- Modul TELAGA saling terkait erat (lihat Peta antarmodul di `docs/database.md`), sehingga memisahkannya ke folder tersendiri tidak membuatnya berdiri sendiri.
+- Fitur mematikan modul tidak diperlukan, karena satu instalasi melayani satu sekolah dan semua fitur dipakai.
+- Naik versi Laravel tidak perlu menunggu paket modul diperbarui.
+
+### Modul
+| Modul | Isi |
+|---|---|
+| `Sistem` | Akun, peran, izin, pengaturan, log aktivitas, nomor urut |
+| `Kesiswaan` | Tahun ajaran, kelas, penugasan guru, murid, wali |
+| `Ppdb` | Periode dan pendaftaran |
+| `Keuangan` | Tagihan, pembayaran, kas, tabungan |
+| `Absensi` | Absensi murid, pengajuan izin murid, absensi pegawai, pengajuan izin pegawai |
+| `Pengumuman` | Pengumuman ke wali |
+| `Rapor` | Rapor dan pengukuran tumbuh kembang |
+| `Surat` | Template dan surat keluar |
+| `Beranda` | Landing page dan dashboard setiap peran |
+
+### Susunan folder
+```
+app/
+  Models/<Modul>/        satu model per tabel, misalnya Models/Keuangan/Tagihan.php
+  Livewire/<Modul>/      halaman dan komponen tampilan
+  Actions/<Modul>/       aturan bisnis, misalnya CatatPembayaran, TutupBukuKas, TerbitkanRapor
+  Enums/<Modul>/         daftar status, misalnya StatusTagihan
+resources/views/livewire/<modul>/
+routes/web.php           memuat routes/modul/<modul>.php
+tests/Feature/<Modul>/
+database/migrations/     satu folder, bawaan Laravel
+```
+
+- Aturan bisnis ditulis di `Actions/`, tidak di komponen Livewire. Satu aturan dapat dipanggil dari beberapa tempat (misalnya pembayaran dari halaman Bendahara, impor saldo awal, atau bayar dari tabungan) dan dapat dites tanpa membuka halaman.
+- Komponen Livewire hanya mengurus tampilan, memeriksa izin dan batas data, lalu memanggil action.
+
+### Konvensi kode
+- Nama domain berbahasa Indonesia, mengikuti nama tabel: model, action, enum, nama route, dan kode izin. Istilah teknis Laravel tetap berbahasa Inggris, misalnya `store`, `Policy`, `mount`, dan `render`.
+- Komentar berbahasa Indonesia, hanya untuk hal yang tidak terlihat dari kodenya.
+- Format kode diperiksa Pint dan analisis statis memakai Larastan. Keduanya dijalankan di CI GitHub bersama tes.
+
+### Tes
+- Memakai PHPUnit.
+- Database tes memakai MariaDB, bukan SQLite. Banyak aturan dijaga database (`CHECK`, kunci unik, penguncian baris nomor urut), dan SQLite dapat meluluskan tes yang gagal di hosting.
+- Yang wajib dites:
+  - setiap aturan bisnis di `docs/alur-dan-aturan.md`, terutama keuangan;
+  - setiap izin, yaitu peran yang boleh dan peran yang ditolak;
+  - batas data, misalnya wali tidak dapat membuka data anak lain.
+- Tampilan tidak dites satu per satu. Cukup dipastikan setiap halaman terbuka tanpa error untuk peran yang berhak.
