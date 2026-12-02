@@ -9,7 +9,29 @@ Perancangan selesai pada 2 Desember 2026. Pengerjaan kode mengikuti tahap dan ta
 - Rancangan sistem ada di folder `docs/`. Petunjuk untuk Claude Code ada di `CLAUDE.md`.
 - Kode versi sebelumnya ada di branch `arsip/v2-awal`.
 - Workflow di `.github/` diganti di Task 0.3. Sampai saat itu, CI masih gagal.
-- Petunjuk menjalankan proyek di lokal ditulis di Task 0.6.
+- Petunjuk menjalankan proyek di lokal ada di bagian berikut.
+
+## Menjalankan di lokal
+
+Kebutuhan: PHP 8.4 (ekstensi umum Laravel), Composer, Node.js, dan MariaDB 11.x.
+
+1. Buat dua database kosong di MariaDB: `telaga` dan `telaga_test`.
+2. Salin `.env.example` menjadi `.env`, lalu isi `DB_PORT` dan `DB_PASSWORD` sesuai MariaDB lokal. Pengembang memakai port 3307.
+3. Jalankan `composer setup` (pasang paket, buat kunci aplikasi, migrasi, pasang paket npm, build).
+4. Jalankan `php artisan db:seed` untuk mengisi data contoh. Isinya baru kosong dan dilengkapi bertahap. Untuk mengulang dari awal: `php artisan migrate:fresh --seed`.
+5. Jalankan `composer dev`, lalu buka `http://localhost:8000` (publik), `/portal` (wali), dan `/staf` (staf). Login baru tersedia setelah Task 1.3.
+
+Perintah lain:
+
+| Perintah | Fungsi |
+|---|---|
+| `npm run build` | Membangun aset. Jalankan sebelum tes atau membuka halaman |
+| `composer test` | Menjalankan tes (memakai `telaga_test`) |
+| `composer format` | Merapikan kode dengan Pint |
+| `composer analyse` | Analisis statis Larastan |
+| `composer ci:check` | Pint, Larastan, audit paket, dan tes, sama seperti CI |
+
+Halaman contoh komponen ada di `/komponen` (tidak tersedia di produksi). Jangan memasukkan data anak asli ke komputer pengembang.
 
 ## Aturan penting
 

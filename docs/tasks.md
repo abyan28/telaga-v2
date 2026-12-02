@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 6%** (10 dari 163 poin selesai)
+**Progress: 7%** (11 dari 163 poin selesai)
 **Terakhir diperbarui:** 2026-12-02
 
 ## Titik lanjut
-- **Task berikutnya:** Task 0.6.
+- **Task berikutnya:** Task 0.7 (gerbang tahap 0, menunggu pemilik projek melihat kerangka tampilan).
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). `Akun::canAccessPanel` baru memeriksa status aktif, peran staf ditambahkan di Task 1.1 (sebelum itu akun wali juga dapat membuka `/staf`). Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -143,9 +143,11 @@ Berlaku untuk setiap gerbang tahap:
   - Menambah: komponen Blade di `resources/views/components/` (tombol, isian, pilihan, nominal, unggah berkas, label status, kartu, kartu lengkung, daftar baris, dialog, toast, lonceng notifikasi, pemilih anak, tanya jawab, keadaan kosong, galat, dan memuat, serta empat komponen landing), `resources/views/beranda/komponen.blade.php`, `tests/Feature/Beranda/KomponenTest.php`.
   - Mengubah: `resources/css/telaga/token.css` dan `resources/css/app.css` (warna status, galeri), layout dasar (toast), `routes/modul/beranda.php`.
   - Hasil: `composer ci:check` bersih, 55 tes lulus. Dicek di browser terang dan gelap. Belum dicoba dengan komponen Livewire sungguhan.
-- [ ] Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]` · Model: Sonnet medium
+- [✓] ✅ Task 0.6 - Petunjuk menjalankan proyek di lokal dan seeder data contoh dasar `[Mudah]` · Model: Sonnet medium
   - Selesai bila: proyek dapat dijalankan dari awal hanya dengan mengikuti petunjuk.
   - Akun contoh untuk setiap peran belum dibuat di sini, karena tabel peran baru ada di Task 1.1.
+  - Mengubah: `README.md` (bagian Menjalankan di lokal), `database/seeders/DatabaseSeeder.php` (menolak berjalan di produksi, isi data contoh menyusul per modul). Menambah: `tests/Feature/SeederTest.php`.
+  - Hasil: `composer ci:check` bersih, 57 tes lulus.
 - [ ] Task 0.7 - Gerbang tahap 0 `[Mudah]` · Model: Sonnet medium
   - Selesai bila: aplikasi kosong berjalan, CI hijau, dan pemilik projek melihat kerangka tampilan.
 
