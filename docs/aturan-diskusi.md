@@ -106,21 +106,14 @@ Dipecah menjadi subtopik. Subtopik 9 ditulis ke `docs/ui-ux.md`, sisanya ke `doc
 10. [x] Pemasangan dan cadangan (bagian 9). Deploy dari GitHub Actions lewat SSH dengan folder rilis dan tautan `current`: otomatis ke situs uji `uji.<domain>` setiap push, manual ke produksi. Cadangan database harian dan berkas bertahap, dienkripsi rclone ke Google Drive sekolah, dipantau, dan diuji pemulihannya setiap 6 bulan. Perkiraan biaya Rp0,5–1,1 juta per tahun. Sekolah belum punya domain, diusulkan `.sch.id`. Biaya, nama domain, dan penyimpan kata sandi menjadi pertanyaan 35. Versi PHP lengkap dan syarat lain dicek lewat daftar pertanyaan untuk penyedia hosting.
 
 ## Bahan Diskusi Tahap 6
-Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026). Usulan awal, difinalkan setelah tahap 3–5:
+Urutan pengerjaan diserahkan ke Opus (keputusan pemilik projek, 1 Desember 2026). Dipecah menjadi subtopik. Hasilnya ditulis ke `docs/tasks.md`, kecuali subtopik 4.
 
-1. Dasar sistem
-2. Data murid dan wali, termasuk impor dari Excel
-3. Tagihan, pembayaran, dan halaman riwayat bayar untuk wali
-4. Rekap tunggakan, laporan keuangan, ekspor EMIS
-5. Kas sekolah dan tabungan
-6. PPDB
-7. Absensi murid dan pengumuman
-8. Rapor
-9. Absensi pegawai dan surat-menyurat
+1. [x] Tanggal mulai dan urutan tahap (bagian 1). Semua modul siap Januari 2027, dengan keuangan mulai 1 Januari 2027. Sepuluh tahap: persiapan, dasar sistem, data murid, keuangan, PPDB, laporan, absensi murid dan pengumuman, rapor, absensi pegawai dan surat, lalu situs web. Urutan tahap sekaligus urutan prioritas jika waktu tidak cukup. Kas dan tabungan digabung ke tahap keuangan karena saldo awalnya per tanggal yang sama. PPDB naik ke tahap 4, karena pendaftar PPDB 2027/2028 yang memakai formulir kertas mengisi data ke sistem lewat pendaftaran peralihan. Aturan baru ini ditulis di bagian 5 dan 6 `docs/alur-dan-aturan.md`.
+2. [ ] Isi dan kriteria selesai setiap tahap.
+3. [ ] Cara kerja saat coding: spec per fitur, tabel keputusan, bagian *Outcome*, alur git, dan cara memakai Claude Code.
+4. [ ] Penutup perancangan: membuat `CLAUDE.md`, memeriksa silang semua dokumen, lalu menghapus dokumen lama.
 
-Alasan: keuangan dan data murid paling dekat dengan tujuan di PRD, dan keuangan bergantung pada data murid. PPDB biasanya dibuka Oktober. Rapor dibagikan Desember dan Juni, sehingga fitur rapor harus siap sebelum Juni 2027.
-
-Cara kerja saat coding, belum diputuskan, dibahas bersama Opus high. Ide diambil dari projek `D:\TEP\sim transmigrasi`.
+Bahan untuk subtopik 3, ide dari projek `D:\TEP\sim transmigrasi`:
 
 - Saat coding, satu file ringkas per fitur, misalnya `docs/spec/<fitur>.md`.
 - Tiga file terpisah (kebutuhan, rancangan, tugas) hanya untuk fitur rumit.
