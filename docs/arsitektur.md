@@ -302,4 +302,31 @@ Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah
 - Jam absen diambil dari server.
 - Radius bawaan 20 meter. GPS di dalam gedung sering meleset lebih dari itu, sehingga pegawai yang ada di sekolah dapat ditolak. Jika sering terjadi, Admin memperbesar radius titik yang bermasalah.
 - Aplikasi web tidak dapat mendeteksi lokasi palsu.
+
+## 8. Data wilayah
+
+### Sumber dan versi
+- Acuan resmi: Kepmendagri No. 300.2.2-2138 Tahun 2025, beserta perubahannya No. 300.2.2-2430 Tahun 2025. Kemendagri menerbitkannya sebagai lampiran PDF, bukan berkas data.
+- Sumber data: berkas `db/wilayah.sql` dari repositori `cahyadsn/wilayah` di GitHub, yang menyalin lampiran Kepmendagri 300.2.2-2430/2025. Repositori ini buatan pihak ketiga. Saat diimpor, lisensinya dicek, dan beberapa kode dicocokkan dengan PDF resmi, terutama wilayah sekitar sekolah.
+- Kode pos: repositori `cahyadsn/wilayah_kodepos`, yang masih memakai kode wilayah Kepmendagri 2022. Desa yang kodenya tidak ditemukan di sana tidak punya kode pos bawaan.
+
+### Pemuatan
+- Data diubah ke format tabel `wilayah`, lalu disimpan di repositori TELAGA sebagai `database/data/wilayah-kepmendagri-2025.csv`. Versi sumbernya tertulis di nama berkas dan di bagian ini.
+- Tingkat dan kode induk dihitung dari panjang kode: 2 karakter provinsi, 5 kabupaten/kota, 8 kecamatan, dan 13 desa/kelurahan.
+- Data dimuat sekali saat pemasangan.
+
+### Pembaruan
+- Saat terbit Kepmendagri baru, pengembang mengganti berkas data lalu menjalankan perintah pembaruan. Nama yang berubah diperbarui dan kode baru ditambahkan.
+- Kode yang tidak ada lagi di versi baru tidak dihapus, karena mungkin masih dipakai alamat murid. Kode itu ditandai tidak aktif.
+- Alamat murid tidak diubah otomatis. Alamat diperbarui saat data murid diubah.
+
+### Pilihan alamat di formulir
+- Empat pilihan bertingkat: provinsi, kabupaten/kota, kecamatan, desa/kelurahan.
+- Kotak cari desa/kelurahan menampilkan hasil dengan nama lengkap, misalnya "Sukamaju, Kec. Cibitung, Kab. Bekasi, Jawa Barat".
+- Kabupaten/kota sekolah dari pengaturan terpilih otomatis.
+- Kode pos terisi otomatis saat desa/kelurahan dipilih, dan dapat diubah jika tidak sesuai.
+
+### Impor dan ekspor
+- Template impor data murid memakai nama desa/kelurahan, kecamatan, dan kabupaten/kota, bukan kode. Sistem mencocokkan nama itu ke kode. Jika tidak cocok atau cocok dengan lebih dari satu wilayah, wilayah dikosongkan dan baris itu diberi peringatan di pratinjau. Peringatan ini tidak menghalangi penyimpanan, tidak seperti kesalahan (bagian 6).
+- Ekspor EMIS menulis nama provinsi, kabupaten/kota, kecamatan, dan desa/kelurahan, bukan kode.
 - Cadangan database dibahas di bagian pemasangan dan cadangan.

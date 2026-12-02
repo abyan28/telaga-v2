@@ -228,6 +228,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `logo` | Lokasi berkas | kosong | 9, 11 |
 | `alamat` | Teks | kosong | 11 (kop surat) |
 | `kota` | Teks | kosong | 9 (tempat di pengesahan rapor) |
+| `kode_wilayah_sekolah` | Kode `wilayah` tingkat kabupaten/kota | kosong | Pilihan awal alamat di formulir (bagian 8 `docs/arsitektur.md`) |
 | `hari_sekolah` | Daftar hari | Senin–Jumat | 8 |
 | `batas_usia_kelompok_b` | Jumlah bulan | 62 (5 tahun 2 bulan) | 4 |
 | `batas_bayar_biaya_pendaftaran` | Jumlah hari | 7 | 5 |
@@ -351,7 +352,7 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `alamat_rt` | VARCHAR(3) | tidak | |
 | `alamat_rw` | VARCHAR(3) | tidak | |
 | `kode_wilayah` | VARCHAR(13) | tidak | Rujukan ke `wilayah` tingkat desa/kelurahan. Kecamatan, kabupaten/kota, dan provinsi dibaca dari kodenya. |
-| `kode_pos` | CHAR(5) | tidak | |
+| `kode_pos` | CHAR(5) | tidak | Terisi otomatis dari `wilayah` saat desa/kelurahan dipilih, dan dapat diubah |
 
 **Orang tua**: kolom berikut ada untuk ayah (awalan `ayah_`) dan ibu (awalan `ibu_`).
 
@@ -405,10 +406,13 @@ Data wilayah administrasi resmi (kode Kemendagri) untuk pilihan alamat bertingka
 | `kode_induk` | VARCHAR(13) | tidak | Kode wilayah satu tingkat di atasnya. Kosong untuk provinsi. |
 | `nama` | VARCHAR(100) | ya | |
 | `tingkat` | VARCHAR(10) | ya | `provinsi`, `kabupaten`, `kecamatan`, `desa` |
+| `kode_pos` | CHAR(5) | tidak | Khusus desa/kelurahan. Kosong jika tidak ada di data kode pos. |
+| `aktif` | BOOLEAN | ya | Bawaan `true`. `false` untuk kode yang tidak ada lagi di versi data terbaru. |
 
 - Indeks: `kode_induk`.
 - Tanpa `created_at` dan `updated_at`, karena isinya data acuan dari luar.
-- Sumber dan versi data wilayah dipilih di tahap 5.
+- Kode yang tidak aktif tidak muncul di pilihan alamat, tetapi tetap tampil benar pada alamat yang sudah memakainya.
+- Sumber, versi, dan cara pembaruan data ada di bagian 8 `docs/arsitektur.md`.
 
 ### penempatan_kelas
 Riwayat kelas setiap murid.
