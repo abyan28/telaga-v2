@@ -56,11 +56,21 @@ class Kelas extends Model
 
     /**
      * Kelas ini sudah pernah dipakai, sehingga tidak boleh dihapus (db: kelas yang belum pernah berisi
-     * murid atau penugasan boleh dihapus). Task 2.2 menambah pemeriksaan penempatan murid di sini.
+     * murid atau penugasan boleh dihapus).
      */
     public function punyaRiwayat(): bool
     {
-        return $this->penugasan()->exists();
+        return $this->penugasan()->exists() || $this->penempatan()->exists();
+    }
+
+    /**
+     * Penempatan murid di kelas ini, termasuk yang sudah selesai.
+     *
+     * @return HasMany<PenempatanKelas, $this>
+     */
+    public function penempatan(): HasMany
+    {
+        return $this->hasMany(PenempatanKelas::class, 'kelas_id');
     }
 
     /**

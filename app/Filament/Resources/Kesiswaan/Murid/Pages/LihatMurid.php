@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Filament\Resources\Kesiswaan\Murid\Pages;
+
+use App\Actions\Kesiswaan\BatalkanStatusMurid;
+use App\Actions\Kesiswaan\TempatkanMurid;
+use App\Actions\Kesiswaan\UbahStatusMurid;
+use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
+use App\Filament\Support\JalankanAksi;
+use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\Murid;
+use Carbon\Carbon;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Utilities\Get;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Halaman Lihat Murid: rincian biodata, status, dan riwayat kelas, dengan tombol Ubah, Ubah Status,
+ * Batalkan Status, dan Tempatkan di Kelas. Tombol hanya tampil bagi pemegang izin murid.ubah.
+ */
+class LihatMurid extends ViewRecord
+{
+    protected static string $resource = MuridResource::class;
+
+    /**
+     * Murid pada halaman ini.
+     */
+    private function murid(): Murid
+    {
+        /** @var Murid */
+        return $this->getRecord();
+    }
+
+    /**
+     * Judul halaman: nama murid.
+     */
+    public function getTitle(): string
+    {
+        return $this->murid()->nama_lengkap;
+    }
+
+    /**
+     * Tombol di kepala halaman.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            EditAction::make()->label('Ubah Biodata')->icon('lucide-pen'),
+            $this->aksiTempatkan(),
+            $this->aksiUbahStatus(),
+            $this->aksiBatalkanStatus(),
+        ];
+    }
+
+    /**
+     * Tempatkan di kelas (atau pindahkan kelas) pada satu tanggal.
+     */
+    private function aksiTempatkan(): Action
+    {
+        return Action::make('tempatkan')
+            ->label('Tempatkan di Kelas')
+            ->icon('lucide-school')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('update', $this->murid())
+                && in_array($this->murid()->status, [StatusMurid::Calon, StatusMurid::Aktif], true))
+            ->modalHeading(fn (): string => "Tempatkan {$this->murid()->nama_lengkap} di Kelas")
+            ->modalDescription('Jika murid sudah punya kelas pada tanggal itu, penempatan lamanya ditutup sehari sebelumnya (pindah kelas).')
+            ->schema([
+                Select::make('kelas_id')
+                    ->label('Kelas')
+                    ->options(fn (): array => Kelas::query()
+                        ->with('tahunAjaran')
+                        ->whereHas('tahunAjaran', fn ($tahun) => $tahun->where('status', '!=', StatusTahunAjaran::Selesai))
+                        ->get()
+                        ->sortByDesc(fn (Kelas $kelas) => $kelas->tahunAjaran->tanggal_mulai)
+                        ->mapWithKeys(fn (Kelas $kelas): array => [$kelas->id => "{$kelas->nama} ({$kelas->tahunAjaran->nama})"])
+                        ->all())
+                    ->searchable()
+                    ->required(),
+                DatePicker::make('tanggal_mulai')
+                    ->label('Mulai Tanggal')
+                    ->native(false)
+                    ->displayFormat('d/m/Y')
+                    ->default(now())
+                    ->required(),
+            ])
+            ->action(function (array $data): void {
+                JalankanAksi::coba(fn () => app(TempatkanMurid::class)->handle(
+                    JalankanAksi::pelaku(),
+                    $this->murid(),
+                    Kelas::query()->findOrFail($data['kelas_id']),
+                    Carbon::parse($data['tanggal_mulai']),
+                ));
+
+                Notification::make()->success()->title('Murid ditempatkan di kelas.')->send();
+                $this->murid()->refresh();
+                $this->dispatch('refreshRelationManagers');
+            });
+    }
+
+    /**
+     * Ubah status murid Aktif menjadi Lulus, Pindah, atau Keluar.
+     */
+    private function aksiUbahStatus(): Action
+    {
+        return Action::make('ubahStatus')
+            ->label('Ubah Status')
+            ->icon('lucide-log-out')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('update', $this->murid()) && $this->murid()->status === StatusMurid::Aktif)
+            ->modalHeading(fn (): string => "Ubah Status {$this->murid()->nama_lengkap}")
+            ->modalDescription('Tanggal keluar adalah tanggal status berlaku (tagihan baru berhenti). Hari terakhir di kelas boleh berbeda. Isi salah satunya, yang lain mengikuti.')
+            ->schema([
+                Select::make('status')
+                    ->label('Status Baru')
+                    ->options([
+                        StatusMurid::Lulus->value => StatusMurid::Lulus->label(),
+                        StatusMurid::Pindah->value => StatusMurid::Pindah->label(),
+                        StatusMurid::Keluar->value => StatusMurid::Keluar->label(),
+                    ])
+                    ->required()
+                    ->live(),
+                DatePicker::make('tanggal_keluar')->label('Tanggal Keluar')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
+                DatePicker::make('tanggal_terakhir_kelas')->label('Hari Terakhir di Kelas')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
+                TextInput::make('sekolah_tujuan')
+                    ->label('Sekolah Tujuan')
+                    ->maxLength(150)
+                    ->visible(fn (Get $get): bool => $get('status') === StatusMurid::Pindah->value)
+                    ->required(fn (Get $get): bool => $get('status') === StatusMurid::Pindah->value),
+                Textarea::make('keterangan_keluar')
+                    ->label(fn (Get $get): string => $get('status') === StatusMurid::Pindah->value ? 'Alasan Pindah' : 'Keterangan')
+                    ->maxLength(2000)
+                    ->visible(fn (Get $get): bool => filled($get('status')) && $get('status') !== StatusMurid::Lulus->value)
+                    ->required(fn (Get $get): bool => filled($get('status')) && $get('status') !== StatusMurid::Lulus->value),
+            ])
+            ->action(function (array $data): void {
+                JalankanAksi::coba(fn () => app(UbahStatusMurid::class)->handle(
+                    JalankanAksi::pelaku(),
+                    $this->murid(),
+                    StatusMurid::from($data['status']),
+                    $data,
+                ));
+
+                Notification::make()->success()->title('Status murid diubah.')->send();
+                $this->murid()->refresh();
+                $this->dispatch('refreshRelationManagers');
+            });
+    }
+
+    /**
+     * Batalkan status Lulus, Pindah, atau Keluar yang salah dicatat.
+     */
+    private function aksiBatalkanStatus(): Action
+    {
+        return Action::make('batalkanStatus')
+            ->label('Batalkan Status')
+            ->icon('lucide-undo-2')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('update', $this->murid())
+                && $this->murid()->status->sudahTidakBersekolah()
+                && $this->murid()->tanggal_aktif !== null)
+            ->requiresConfirmation()
+            ->modalHeading(fn (): string => "Batalkan Status {$this->murid()->status->label()}?")
+            ->modalDescription('Murid kembali Aktif dan kelas terakhirnya dibuka lagi. Pembatalan dicatat di log aktivitas.')
+            ->action(function (): void {
+                JalankanAksi::coba(fn () => app(BatalkanStatusMurid::class)->handle(JalankanAksi::pelaku(), $this->murid()));
+
+                Notification::make()->success()->title('Status dibatalkan. Murid kembali Aktif.')->send();
+                $this->murid()->refresh();
+                $this->dispatch('refreshRelationManagers');
+            });
+    }
+}

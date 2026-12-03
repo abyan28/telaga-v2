@@ -3,13 +3,15 @@
 namespace App\Actions\Kesiswaan;
 
 use App\Enums\Kesiswaan\JenisPenugasan;
+use App\Enums\Kesiswaan\StatusMurid;
 use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
 
 /**
  * Peringatan yang ditampilkan sebelum tahun ajaran diaktifkan (alur 4). Peringatan tidak memblokir.
- * Task murid, PPDB, dan rapor menambah pemeriksaannya di sini, misalnya murid aktif yang belum
- * ditempatkan, Calon yang akan dibatalkan, dan rapor yang belum terbit.
+ * Task PPDB dan rapor menambah pemeriksaannya di sini, misalnya Calon yang akan dibatalkan
+ * dan rapor yang belum terbit.
  */
 class PeringatanAktivasi
 {
@@ -33,6 +35,19 @@ class PeringatanAktivasi
 
         if ($tanpaWali->isNotEmpty()) {
             $peringatan[] = 'Kelas yang belum punya wali kelas: '.$tanpaWali->pluck('nama')->implode(', ').'.';
+        }
+
+        $belumDitempatkan = Murid::query()
+            ->where('status', StatusMurid::Aktif)
+            ->whereDoesntHave('penempatan', fn ($penempatan) => $penempatan->whereIn('kelas_id', $kelas->pluck('id')))
+            ->orderBy('nama_lengkap')
+            ->pluck('nama_lengkap');
+
+        if ($belumDitempatkan->isNotEmpty()) {
+            $contoh = $belumDitempatkan->take(5)->implode(', ');
+            $sisa = $belumDitempatkan->count() - 5;
+
+            $peringatan[] = "{$belumDitempatkan->count()} murid Aktif belum ditempatkan di kelas tahun ajaran {$tahun->nama}: {$contoh}".($sisa > 0 ? " dan {$sisa} lainnya" : '').'.';
         }
 
         return $peringatan;

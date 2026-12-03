@@ -188,6 +188,9 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Keluar | Berhenti tanpa pindah sekolah, misalnya karena tidak melanjutkan atau meninggal dunia. Dicatat tanggal dan keterangannya. |
 
 - Tidak ada status khusus untuk murid yang meninggal dunia. Murid tersebut berstatus Keluar, dan alasannya ditulis di keterangan.
+- Murid lama (yang sudah bersekolah sebelum sistem dipakai) ditambah Operator langsung berstatus Aktif dengan tanggal aktif, atau lewat impor Excel. Calon hanya dibuat oleh PPDB.
+- Tanggal keluar (tanggal Lulus, Pindah, atau Keluar berlaku, sejak itu tagihan baru berhenti) tidak harus sama dengan hari terakhir murid di kelas. Keduanya dicatat terpisah. Jika salah satunya tidak diisi atau tidak diketahui, ia mengikuti yang lain.
+- Pembatalan status hanya untuk murid yang pernah Aktif. Murid yang keluar sebagai Calon (pengunduran diri) dibuka kembali lewat alur PPDB.
 - Sejak tanggal pindah atau keluar, tagihan baru tidak dibuat lagi, tetapi tunggakan tetap ada (lihat bagian 6).
 - Status yang salah dicatat (misalnya salah menandai Lulus) dapat dibatalkan oleh pemegang izin. Pembatalan dicatat di log.
 
@@ -200,6 +203,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Murid Kelompok A selalu naik ke Kelompok B. Murid Kelompok B lulus, atau tinggal kelas dan tetap di Kelompok B.
 - Hasil alat ini baru berlaku saat tahun ajaran baru diaktifkan. Sebelum itu, murid tetap Aktif di kelas lamanya.
 - Pindah kelas di tengah tahun memakai tanggal: penempatan lama ditutup dan penempatan baru dibuka pada tanggal itu. Absensi dan rapor mengikuti tanggal tersebut.
+- Tanggal penempatan harus di dalam tahun ajaran kelasnya. Hanya murid Calon dan Aktif yang dapat ditempatkan.
 
 ### Penugasan guru
 - Penugasan dibuat per kelas per tahun ajaran dan punya dua jenis: **Wali kelas** (satu orang) dan **Guru pendamping** (boleh lebih dari satu atau tidak ada).

@@ -1,0 +1,170 @@
+<?php
+
+namespace App\Filament\Resources\Kesiswaan\Murid;
+
+use App\Enums\Kesiswaan\JenisKelamin;
+use App\Enums\Kesiswaan\StatusMurid;
+use App\Filament\Resources\Kesiswaan\Murid\Pages\BuatMurid;
+use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
+use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
+use App\Filament\Resources\Kesiswaan\Murid\Pages\UbahMurid;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
+use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
+use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Kesiswaan\Tingkat;
+use App\Models\Sistem\Akun;
+use BackedEnum;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Resources\Resource;
+use Filament\Schemas\Schema;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Auth;
+use UnitEnum;
+
+/**
+ * Halaman Murid (alur 4): daftar murid, biodata lengkap, status, dan riwayat kelas. Murid yang tampil mengikuti batas data
+ * akun (semua murid, atau murid kelas yang diampu). Hanya pemegang izin murid.ubah yang melihat tombol tambah dan ubah.
+ * Semua aturan ada di App\Actions\Kesiswaan.
+ */
+class MuridResource extends Resource
+{
+    protected static ?string $model = Murid::class;
+
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-graduation-cap';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Kesiswaan';
+
+    protected static ?string $modelLabel = 'murid';
+
+    protected static ?string $pluralModelLabel = 'Murid';
+
+    protected static ?string $navigationLabel = 'Murid';
+
+    protected static ?string $slug = 'murid';
+
+    protected static ?int $navigationSort = 1;
+
+    protected static ?string $recordTitleAttribute = 'nama_lengkap';
+
+    /**
+     * Murid yang boleh dilihat akun yang sedang masuk (batas data, alur 1).
+     *
+     * @return Builder<Murid>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        $akun = Auth::user();
+
+        $kueri = Murid::query();
+
+        return $akun instanceof Akun ? $kueri->dapatDilihatOleh($akun) : $kueri;
+    }
+
+    /**
+     * Formulir Tambah dan Ubah.
+     */
+    public static function form(Schema $schema): Schema
+    {
+        return MuridForm::skema($schema, $schema->getRecord() === null);
+    }
+
+    /**
+     * Rincian di halaman Lihat.
+     */
+    public static function infolist(Schema $schema): Schema
+    {
+        return MuridInfolist::skema($schema);
+    }
+
+    /**
+     * Daftar murid dengan kelas hari ini. Pencarian meliputi nama, NIS, NISN, dan NIK.
+     */
+    public static function table(Table $table): Table
+    {
+        return Datatable::pada(AksiBaris::pada(
+            $table
+                ->defaultSort('nama_lengkap')
+                ->modifyQueryUsing(fn (Builder $query) => $query->with('penempatanHariIni.kelas'))
+                ->columns([
+                    TextColumn::make('nama_lengkap')->label('Nama')->weight('bold')->searchable(['nama_lengkap', 'nis', 'nisn', 'nik'])->sortable(),
+                    TextColumn::make('nis')->label('NIS')->placeholder('-')->toggleable(),
+                    TextColumn::make('kelas')
+                        ->label('Kelas')
+                        ->state(fn (Murid $murid): ?string => $murid->penempatanHariIni?->kelas?->nama)
+                        ->placeholder('Belum ditempatkan'),
+                    TextColumn::make('jenis_kelamin')
+                        ->label('L/P')
+                        ->formatStateUsing(fn (JenisKelamin $state): string => $state->value)
+                        ->toggleable(),
+                    TextColumn::make('usia')
+                        ->label('Usia')
+                        ->state(fn (Murid $murid): ?string => $murid->usiaPada() === null ? null : $murid->usiaPada().' th')
+                        ->placeholder('-')
+                        ->toggleable(),
+                    TextColumn::make('status')
+                        ->label('Status')
+                        ->badge()
+                        ->formatStateUsing(fn (StatusMurid $state): string => $state->label())
+                        ->color(fn (StatusMurid $state): string => $state->warna()),
+                ])
+                ->filters([
+                    SelectFilter::make('kelas')
+                        ->label('Kelas')
+                        ->options(fn (): array => Kelas::query()
+                            ->with('tahunAjaran')
+                            ->whereHas('tahunAjaran', fn (Builder $tahun) => $tahun->whereKey(TahunAjaran::aktif()?->id))
+                            ->orderBy('nama')
+                            ->pluck('nama', 'id')
+                            ->all())
+                        ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
+                            ? $query->whereHas('penempatanHariIni', fn (Builder $p) => $p->where('kelas_id', $data['value']))
+                            : $query),
+                    SelectFilter::make('tingkat')
+                        ->label('Tingkat')
+                        ->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
+                        ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
+                            ? $query->whereHas('penempatanHariIni', fn (Builder $p) => $p->whereHas('kelas', fn (Builder $k) => $k->where('tingkat_id', $data['value'])))
+                            : $query),
+                    SelectFilter::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan()),
+                ]),
+            [
+                ViewAction::make(),
+                EditAction::make(),
+            ],
+        ), Datatable::MODE_IKON, 'murid')
+            ->emptyStateHeading('Belum ada murid')
+            ->emptyStateDescription('Tambahkan murid dengan tombol di kanan atas, atau impor dari Excel.');
+    }
+
+    /**
+     * Riwayat kelas di halaman Lihat.
+     *
+     * @return array<int, class-string>
+     */
+    public static function getRelations(): array
+    {
+        return [PenempatanRelationManager::class];
+    }
+
+    /**
+     * Halaman daftar, tambah, lihat, dan ubah.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getPages(): array
+    {
+        return [
+            'index' => DaftarMurid::route('/'),
+            'create' => BuatMurid::route('/tambah'),
+            'view' => LihatMurid::route('/{record}'),
+            'edit' => UbahMurid::route('/{record}/ubah'),
+        ];
+    }
+}

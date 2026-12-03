@@ -1,0 +1,263 @@
+<?php
+
+namespace App\Models\Kesiswaan;
+
+use App\Enums\Kesiswaan\Agama;
+use App\Enums\Kesiswaan\JenisKelamin;
+use App\Enums\Kesiswaan\Kewarganegaraan;
+use App\Enums\Kesiswaan\PekerjaanOrangTua;
+use App\Enums\Kesiswaan\PendidikanOrangTua;
+use App\Enums\Kesiswaan\PenghasilanOrangTua;
+use App\Enums\Kesiswaan\RiwayatBelajar;
+use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Kesiswaan\StatusOrangTua;
+use App\Enums\Kesiswaan\UkuranBaju;
+use App\Enums\Sistem\Izin;
+use App\Enums\Sistem\LingkupData;
+use App\Models\Sistem\Akun;
+use Carbon\CarbonInterface;
+use Database\Factories\Kesiswaan\MuridFactory;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
+
+/**
+ * Data murid (alur 4, docs/database.md). Satu anak hanya punya satu baris, dikenali dari NIK.
+ * Murid tidak dihapus: statusnya yang berubah (Calon, Aktif, Lulus, Pindah, Keluar).
+ *
+ * @property int $id
+ * @property string|null $nis
+ * @property string|null $nisn
+ * @property string|null $nik
+ * @property string|null $no_kk
+ * @property string $nama_lengkap
+ * @property string|null $nama_panggilan
+ * @property JenisKelamin $jenis_kelamin
+ * @property Agama|null $agama
+ * @property string|null $tempat_lahir
+ * @property Carbon|null $tanggal_lahir
+ * @property string|null $kode_wilayah
+ * @property string|null $kode_pos
+ * @property StatusMurid $status
+ * @property Carbon|null $tanggal_aktif
+ * @property Carbon|null $tanggal_keluar
+ * @property string|null $sekolah_tujuan
+ * @property string|null $keterangan_keluar
+ * @property int|null $anak_ke
+ * @property int|null $jumlah_saudara
+ * @property Kewarganegaraan|null $kewarganegaraan
+ * @property string|null $bahasa_sehari_hari
+ * @property string|null $riwayat_penyakit
+ * @property string|null $foto
+ * @property string|null $alamat_jalan
+ * @property string|null $alamat_rt
+ * @property string|null $alamat_rw
+ * @property bool|null $sudah_mengaji
+ * @property string|null $tempat_mengaji
+ * @property string|null $metode_mengaji
+ * @property string|null $jilid_mengaji
+ * @property RiwayatBelajar|null $riwayat_belajar
+ * @property string|null $tempat_belajar
+ * @property UkuranBaju|null $ukuran_baju
+ * @property StatusOrangTua|null $ayah_status
+ * @property string|null $ayah_nama
+ * @property string|null $ayah_nik
+ * @property string|null $ayah_tempat_lahir
+ * @property Carbon|null $ayah_tanggal_lahir
+ * @property Agama|null $ayah_agama
+ * @property PendidikanOrangTua|null $ayah_pendidikan
+ * @property PekerjaanOrangTua|null $ayah_pekerjaan
+ * @property string|null $ayah_pekerjaan_lainnya
+ * @property PenghasilanOrangTua|null $ayah_penghasilan
+ * @property string|null $ayah_alamat
+ * @property string|null $ayah_no_hp
+ * @property StatusOrangTua|null $ibu_status
+ * @property string|null $ibu_nama
+ * @property string|null $ibu_nik
+ * @property string|null $ibu_tempat_lahir
+ * @property Carbon|null $ibu_tanggal_lahir
+ * @property Agama|null $ibu_agama
+ * @property PendidikanOrangTua|null $ibu_pendidikan
+ * @property PekerjaanOrangTua|null $ibu_pekerjaan
+ * @property string|null $ibu_pekerjaan_lainnya
+ * @property PenghasilanOrangTua|null $ibu_penghasilan
+ * @property string|null $ibu_alamat
+ * @property string|null $ibu_no_hp
+ */
+#[Table('murid')]
+#[Fillable(['nis', 'nisn', 'nik', 'no_kk', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'riwayat_penyakit', 'foto', 'alamat_jalan', 'alamat_rt', 'alamat_rw', 'kode_wilayah', 'kode_pos', 'ayah_status', 'ayah_nama', 'ayah_nik', 'ayah_tempat_lahir', 'ayah_tanggal_lahir', 'ayah_agama', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_pekerjaan_lainnya', 'ayah_penghasilan', 'ayah_alamat', 'ayah_no_hp', 'ibu_status', 'ibu_nama', 'ibu_nik', 'ibu_tempat_lahir', 'ibu_tanggal_lahir', 'ibu_agama', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_pekerjaan_lainnya', 'ibu_penghasilan', 'ibu_alamat', 'ibu_no_hp', 'sudah_mengaji', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'riwayat_belajar', 'tempat_belajar', 'ukuran_baju', 'status', 'tanggal_aktif', 'tanggal_keluar', 'sekolah_tujuan', 'keterangan_keluar'])]
+class Murid extends Model
+{
+    /** @use HasFactory<MuridFactory> */
+    use HasFactory;
+
+    /**
+     * Kolom isian biodata: semua kolom kecuali yang diatur status (status, tanggal aktif, tanggal keluar,
+     * sekolah tujuan, keterangan keluar) dan NIS, yang diisi action masing-masing.
+     */
+    public const KOLOM_BIODATA = ['nis', 'nisn', 'nik', 'no_kk', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'riwayat_penyakit', 'foto', 'alamat_jalan', 'alamat_rt', 'alamat_rw', 'kode_wilayah', 'kode_pos', 'ayah_status', 'ayah_nama', 'ayah_nik', 'ayah_tempat_lahir', 'ayah_tanggal_lahir', 'ayah_agama', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_pekerjaan_lainnya', 'ayah_penghasilan', 'ayah_alamat', 'ayah_no_hp', 'ibu_status', 'ibu_nama', 'ibu_nik', 'ibu_tempat_lahir', 'ibu_tanggal_lahir', 'ibu_agama', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_pekerjaan_lainnya', 'ibu_penghasilan', 'ibu_alamat', 'ibu_no_hp', 'sudah_mengaji', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'riwayat_belajar', 'tempat_belajar', 'ukuran_baju'];
+
+    /**
+     * Pengubah tipe kolom.
+     *
+     * @return array<string, mixed>
+     */
+    protected function casts(): array
+    {
+        $hasil = [
+            'jenis_kelamin' => JenisKelamin::class,
+            'agama' => Agama::class,
+            'tanggal_lahir' => 'date',
+            'kewarganegaraan' => Kewarganegaraan::class,
+            'sudah_mengaji' => 'boolean',
+            'riwayat_belajar' => RiwayatBelajar::class,
+            'ukuran_baju' => UkuranBaju::class,
+            'status' => StatusMurid::class,
+            'tanggal_aktif' => 'date',
+            'tanggal_keluar' => 'date',
+        ];
+
+        foreach (['ayah', 'ibu'] as $orangTua) {
+            $hasil["{$orangTua}_status"] = StatusOrangTua::class;
+            $hasil["{$orangTua}_tanggal_lahir"] = 'date';
+            $hasil["{$orangTua}_agama"] = Agama::class;
+            $hasil["{$orangTua}_pendidikan"] = PendidikanOrangTua::class;
+            $hasil["{$orangTua}_pekerjaan"] = PekerjaanOrangTua::class;
+            $hasil["{$orangTua}_penghasilan"] = PenghasilanOrangTua::class;
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Isian biodata dan NIS sebagai nilai biasa (enum menjadi kodenya, tanggal menjadi Y-m-d), untuk
+     * dibandingkan sebelum dan sesudah diubah dan dicatat di log.
+     *
+     * @return array<string, scalar|null>
+     */
+    public function ringkasan(): array
+    {
+        $hasil = [];
+
+        foreach (['nis', ...self::KOLOM_BIODATA] as $kolom) {
+            $nilai = $this->{$kolom};
+
+            $hasil[$kolom] = match (true) {
+                $nilai instanceof \BackedEnum => $nilai->value,
+                $nilai instanceof CarbonInterface => $nilai->toDateString(),
+                default => $nilai,
+            };
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Semua penempatan kelas murid ini, termasuk yang sudah selesai.
+     *
+     * @return HasMany<PenempatanKelas, $this>
+     */
+    public function penempatan(): HasMany
+    {
+        return $this->hasMany(PenempatanKelas::class, 'murid_id');
+    }
+
+    /**
+     * Penempatan yang berlaku hari ini (kelas murid saat ini), untuk daftar yang memuat banyak murid sekaligus.
+     *
+     * @return HasOne<PenempatanKelas, $this>
+     */
+    public function penempatanHariIni(): HasOne
+    {
+        return $this->hasOne(PenempatanKelas::class, 'murid_id')->berlakuPada(now())->latest('tanggal_mulai');
+    }
+
+    /**
+     * Wilayah (desa/kelurahan) alamat anak.
+     *
+     * @return BelongsTo<Wilayah, $this>
+     */
+    public function wilayah(): BelongsTo
+    {
+        return $this->belongsTo(Wilayah::class, 'kode_wilayah', 'kode');
+    }
+
+    /**
+     * Penempatan yang berlaku pada satu tanggal (bawaan hari ini), atau null jika murid belum ditempatkan.
+     */
+    public function penempatanBerjalan(?CarbonInterface $pada = null): ?PenempatanKelas
+    {
+        return $this->penempatan()->berlakuPada($pada ?? now())->latest('tanggal_mulai')->first();
+    }
+
+    /**
+     * Kelas murid pada satu tanggal (bawaan hari ini), atau null jika belum ditempatkan.
+     */
+    public function kelasSaatIni(?CarbonInterface $pada = null): ?Kelas
+    {
+        return $this->penempatanBerjalan($pada)?->kelas;
+    }
+
+    /**
+     * Alamat anak sebagai satu kalimat: jalan, RT/RW, lalu nama lengkap desa. Null jika semuanya kosong.
+     */
+    public function alamatLengkap(): ?string
+    {
+        $rtRw = $this->alamat_rt || $this->alamat_rw
+            ? 'RT '.($this->alamat_rt ?: '-').' RW '.($this->alamat_rw ?: '-')
+            : null;
+
+        $bagian = array_filter([
+            $this->alamat_jalan,
+            $rtRw,
+            Wilayah::namaLengkapDari($this->kode_wilayah),
+            $this->kode_pos,
+        ], fn (?string $isi): bool => $isi !== null && $isi !== '');
+
+        return $bagian === [] ? null : implode(', ', $bagian);
+    }
+
+    /**
+     * Usia dalam tahun penuh pada satu tanggal (bawaan hari ini), atau null jika tanggal lahir belum diisi.
+     */
+    public function usiaPada(?CarbonInterface $pada = null): ?int
+    {
+        if ($this->tanggal_lahir === null) {
+            return null;
+        }
+
+        return (int) floor($this->tanggal_lahir->diffInYears($pada ?? now(), true));
+    }
+
+    /**
+     * Murid yang boleh dilihat akun (alur 1, Batas data): semua murid untuk pemegang izin semua kelas,
+     * murid kelas yang pernah atau sedang diampu untuk pemegang izin lingkup kelas, dan anak yang tertaut
+     * untuk akun Wali. Gabungan semuanya jika akun memegang lebih dari satu.
+     *
+     * @param  Builder<Murid>  $query
+     * @return Builder<Murid>
+     */
+    public function scopeDapatDilihatOleh(Builder $query, Akun $akun): Builder
+    {
+        $lingkup = $akun->lingkupIzin(Izin::MuridLihatKelas);
+
+        if ($lingkup === LingkupData::Semua) {
+            return $query;
+        }
+
+        return $query->where(function (Builder $batas) use ($akun, $lingkup): void {
+            $batas->whereRaw('1 = 0');
+
+            if ($lingkup === LingkupData::Kelas) {
+                $batas->orWhereHas('penempatan', fn (Builder $penempatan) => $penempatan
+                    ->whereIn('kelas_id', Kelas::query()->pernahDiampuOleh($akun)->select('kelas.id')));
+            }
+        });
+    }
+}

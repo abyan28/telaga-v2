@@ -12,7 +12,7 @@ class DatabaseSeeder extends Seeder
 
     /**
      * Mengisi database dengan data contoh fiktif. Menolak berjalan di produksi.
-     * Seeder per modul (murid, wali, tagihan) ditambahkan di sini saat tabelnya dibuat.
+     * Seeder per modul (wali, tagihan) ditambahkan di sini saat tabelnya dibuat.
      */
     public function run(): void
     {
@@ -25,6 +25,7 @@ class DatabaseSeeder extends Seeder
             AkunContohSeeder::class,
             PengaturanContohSeeder::class,
             TahunAjaranContohSeeder::class,
+            MuridContohSeeder::class,
         ]);
     }
 }

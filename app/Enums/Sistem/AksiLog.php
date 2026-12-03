@@ -32,6 +32,9 @@ enum AksiLog: string
     case AkunAktifkanKembali = 'akun.aktifkan_kembali';
     case TautanAktivasiSalin = 'akun.tautan_aktivasi_salin';
     case WilayahMuat = 'wilayah.muat';
+    case MuridStatus = 'murid.status';
+    case MuridBatalStatus = 'murid.batal_status';
+    case MuridTempatkan = 'murid.tempatkan';
 
     /**
      * Nama yang tampil di halaman log.
@@ -62,6 +65,9 @@ enum AksiLog: string
             self::AkunAktifkanKembali => 'Aktifkan kembali akun',
             self::TautanAktivasiSalin => 'Salin tautan aktivasi',
             self::WilayahMuat => 'Muat data wilayah',
+            self::MuridStatus => 'Ubah status murid',
+            self::MuridBatalStatus => 'Batalkan status murid',
+            self::MuridTempatkan => 'Tempatkan murid di kelas',
         };
     }
 

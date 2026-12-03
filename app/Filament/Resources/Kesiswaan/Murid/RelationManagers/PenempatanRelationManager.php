@@ -1,0 +1,70 @@
+<?php
+
+namespace App\Filament\Resources\Kesiswaan\Murid\RelationManagers;
+
+use App\Actions\Kesiswaan\HapusPenempatan;
+use App\Filament\Support\AksiBaris;
+use App\Filament\Support\JalankanAksi;
+use App\Models\Kesiswaan\PenempatanKelas;
+use Filament\Actions\DeleteAction;
+use Filament\Resources\RelationManagers\RelationManager;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Riwayat kelas murid di halaman Lihat: kelas, tahun ajaran, dan tanggalnya. Penempatan yang salah dihapus dari sini.
+ */
+class PenempatanRelationManager extends RelationManager
+{
+    protected static string $relationship = 'penempatan';
+
+    protected static ?string $title = 'Riwayat Kelas';
+
+    /**
+     * Daftar riwayat bisa dibuka pemegang izin lihat, dan tombol hapus tetap diperiksa lewat izin ubah.
+     */
+    public function isReadOnly(): bool
+    {
+        return false;
+    }
+
+    /**
+     * Riwayat kelas boleh dilihat siapa pun yang boleh melihat murid.
+     */
+    public static function canViewForRecord(Model $ownerRecord, string $pageClass): bool
+    {
+        return Gate::allows('view', $ownerRecord);
+    }
+
+    /**
+     * Tabel riwayat: yang terbaru di atas.
+     */
+    public function table(Table $table): Table
+    {
+        return AksiBaris::pada(
+            $table
+                ->defaultSort('tanggal_mulai', 'desc')
+                ->modifyQueryUsing(fn ($query) => $query->with('kelas.tahunAjaran'))
+                ->columns([
+                    TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
+                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran'),
+                    TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y'),
+                    TextColumn::make('tanggal_selesai')->label('Hari Terakhir')->date('d/m/Y')->placeholder('Masih berlaku'),
+                ])
+                ->emptyStateHeading('Belum ditempatkan di kelas'),
+            [
+                DeleteAction::make()
+                    ->visible(fn (PenempatanKelas $record): bool => Gate::allows('update', $record->murid) && ! $record->kelas->tahunAjaran->terkunci())
+                    ->modalHeading('Hapus penempatan ini?')
+                    ->modalDescription('Dipakai untuk menghapus penempatan yang salah. Penempatan sebelumnya dibuka lagi bila ditutup tepat sehari sebelumnya. Dicatat di log aktivitas.')
+                    ->using(function (PenempatanKelas $record): bool {
+                        JalankanAksi::coba(fn () => app(HapusPenempatan::class)->handle(JalankanAksi::pelaku(), $record));
+
+                        return true;
+                    }),
+            ],
+        );
+    }
+}
