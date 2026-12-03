@@ -105,7 +105,8 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 | Halaman (panel staf) | Tiap blok masuk bergantian: pudar, kabur 8 px ke tajam, naik 10 px. Selang 60 ms antarblok (maksimal 6 blok) | 500 ms |
 | Pindah halaman (panel staf) | Tanpa muat ulang (mode SPA): hanya isi berganti, sidebar tetap. Bilah progres 3 px berwarna utama di tepi atas | menyesuaikan |
 | Menu tiga titik, tooltip | Menu masuk 100 ms, butirnya bergantian (pudar, kabur 2 px, turun 4 px, selang 25 ms). Tooltip muncul pudar | 100 sampai 200 ms |
-| Sorotan menu sidebar | Satu latar tipis meluncur dari butir ke butir yang disorot, memudar saat kursor pergi | 280 ms |
+| Sorotan menu sidebar | Dua latar yang meluncur: sorotan hover berpindah dari butir ke butir yang disorot, dan latar butir aktif meluncur dari butir halaman sebelumnya ke butir halaman baru saat pindah halaman | 280 sampai 320 ms |
+| Spinner pindah halaman | Cincin kecil berputar di tengah atas selama halaman berpindah (muncul bila lebih dari 150 ms) | 400 ms per putaran |
 | Ikon aksi baris | Warna latar dan ikon berubah halus saat disorot, mengecil sedikit saat ditekan | 150 ms |
 | Baris tabel (panel staf) | Muncul berurutan, selang 45 ms antarbaris | 400 ms |
 | Ikon menu sidebar | Digambar ulang saat disorot atau difokus. Hanya ikon varian garis | 800 ms |

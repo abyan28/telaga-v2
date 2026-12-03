@@ -982,16 +982,58 @@
     background-color: transparent;
 }
 
-/* Spinner bilah progres di pojok kanan atas, seperti demo (nprogress-spinner). */
-#nprogress .spinner {
-    display: block !important;
-    top: 1rem !important;
-    right: 1rem !important;
+/* Sorotan butir yang sedang dibuka: meluncur dari butir sebelumnya (resources/js/sidebar-geser.js). */
+.telaga-sorotan-aktif {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 0.5rem;
+    background-color: var(--gray-100);
+    pointer-events: none;
+    transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1), width 320ms cubic-bezier(0.22, 1, 0.36, 1), height 320ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms var(--telaga-ease);
 }
 
-#nprogress .spinner-icon {
+.dark .telaga-sorotan-aktif {
+    background-color: var(--gray-800);
+}
+
+.fi-sidebar-item.fi-active > .fi-sidebar-item-btn {
+    background-color: transparent;
+}
+
+/* Spinner pindah halaman di tengah atas (tidak menutupi avatar), mengikuti nprogress-spinner demo. */
+.telaga-spinner {
+    position: fixed;
+    top: 1.125rem;
+    left: 50%;
+    margin-left: -0.5625rem;
+    z-index: 99999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 150ms var(--telaga-ease);
+}
+
+.telaga-spinner[data-tampil] {
+    opacity: 1;
+}
+
+.telaga-spinner-cincin {
+    display: block;
     width: 1.125rem;
     height: 1.125rem;
-    border-top-color: var(--primary-600) !important;
-    border-left-color: var(--primary-600) !important;
+    border: 2px solid transparent;
+    border-top-color: var(--primary-600);
+    border-left-color: var(--primary-600);
+    border-radius: 9999px;
+    animation: telaga-putar 400ms linear infinite;
+}
+
+.dark .telaga-spinner-cincin {
+    border-top-color: var(--primary-400);
+    border-left-color: var(--primary-400);
+}
+
+@keyframes telaga-putar {
+    to { transform: rotate(360deg); }
 }
