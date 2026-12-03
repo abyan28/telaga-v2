@@ -254,6 +254,24 @@ class TutupBukuTest extends TestCase
         $this->assertSame(0, TutupBuku::query()->count());
     }
 
+    /**
+     * Temuan gerbang 3.11: setelah menutup satu bulan, tombol di halaman yang sama masih berlabel bulan lama dan
+     * klik berikutnya mencoba menutup bulan itu lagi.
+     */
+    public function test_tombol_tutup_buku_langsung_beralih_ke_bulan_berikutnya_tanpa_muat_ulang(): void
+    {
+        $this->actingAs($this->bendahara);
+
+        Livewire::test(ManageTutupBuku::class)
+            ->callAction('tutupBuku')
+            ->assertNotified('Buku bulan Januari 2027 ditutup.')
+            ->assertActionHasLabel('tutupBuku', 'Tutup Buku Februari 2027')
+            ->callAction('tutupBuku')
+            ->assertNotified('Buku bulan Februari 2027 ditutup.');
+
+        $this->assertSame(2, TutupBuku::query()->count());
+    }
+
     public function test_halaman_tanpa_bulan_yang_dapat_ditutup_dan_kepala_ra_hanya_melihat(): void
     {
         Carbon::setTestNow('2027-01-20 09:00:00');
