@@ -126,6 +126,18 @@ class NotifikasiHalamanTest extends TestCase
             ->assertDontSee('(belum dibaca)');
     }
 
+    public function test_waktu_notifikasi_di_halaman_daftar_ditulis_dd_mm_yyyy(): void
+    {
+        $this->travelTo(Carbon::parse('2027-07-08 09:05'));
+        $siti = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $this->kirimKe($siti, 'Tagihan Juli');
+        $this->actingAs($siti);
+
+        Livewire::test(DaftarNotifikasi::class)
+            ->assertSee('08/07/2027 09:05')
+            ->assertDontSee('Juli 2027');
+    }
+
     public function test_halaman_daftar_dibagi_per_halaman(): void
     {
         $siti = Akun::factory()->berperan(PeranBawaan::Wali)->create();

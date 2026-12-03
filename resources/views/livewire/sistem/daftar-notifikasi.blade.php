@@ -31,7 +31,7 @@
                                 @endunless
                             </span>
                             <span class="block text-sm text-redup">{{ $item->data['body'] ?? '' }}</span>
-                            <span class="mt-0.5 block text-xs text-redup">{{ $item->created_at?->translatedFormat('d F Y H:i') }}</span>
+                            <span class="mt-0.5 block text-xs text-redup">{{ $item->created_at?->format('d/m/Y H:i') }}</span>
                         </span>
                     </button>
                 </li>
