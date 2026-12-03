@@ -23,6 +23,14 @@ class KonvensiDasarTest extends TestCase
         $this->assertSame('Kata sandi wajib diisi.', $pesan);
     }
 
+    public function test_pesan_validasi_diawali_huruf_kapital_walau_nama_isian_huruf_kecil(): void
+    {
+        // Filament memberi nama isian dalam huruf kecil (misalnya "keterangan"), padahal nama itu mengawali kalimat.
+        $pesan = validator(['keterangan' => ''], ['keterangan' => 'required'], [], ['keterangan' => 'keterangan'])->errors()->first('keterangan');
+
+        $this->assertSame('Keterangan wajib diisi.', $pesan);
+    }
+
     public function test_tanda_wajib_isian_filament_dibacakan_dalam_bahasa_indonesia(): void
     {
         // Filament tidak menyediakan terjemahan Indonesia untuk teks pembaca layar di samping tanda bintang.

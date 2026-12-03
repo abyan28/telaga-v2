@@ -150,7 +150,7 @@ class ImporMuridTest extends TestCase
         $this->assertContains('Baris 3: NISN harus 10 angka.', $kesalahan);
         $this->assertContains('Baris 3: Nomor KK harus 16 angka.', $kesalahan);
         $this->assertContains('Baris 3: Kode pos harus 5 angka.', $kesalahan);
-        $this->assertTrue(collect($kesalahan)->contains(fn (string $pesan): bool => str_starts_with($pesan, 'Baris 3: ') && str_contains($pesan, 'email wali')));
+        $this->assertTrue(collect($kesalahan)->contains(fn (string $pesan): bool => str_starts_with($pesan, 'Baris 3: Email wali ')));
         $this->assertSame([], $hasil['baris'][0]['kesalahan']);
     }
 
