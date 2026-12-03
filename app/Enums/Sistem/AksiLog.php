@@ -35,6 +35,7 @@ enum AksiLog: string
     case MuridStatus = 'murid.status';
     case MuridBatalStatus = 'murid.batal_status';
     case MuridTempatkan = 'murid.tempatkan';
+    case MuridFoto = 'murid.foto';
 
     /**
      * Nama yang tampil di halaman log.
@@ -68,6 +69,7 @@ enum AksiLog: string
             self::MuridStatus => 'Ubah status murid',
             self::MuridBatalStatus => 'Batalkan status murid',
             self::MuridTempatkan => 'Tempatkan murid di kelas',
+            self::MuridFoto => 'Ganti foto murid',
         };
     }
 

@@ -1,0 +1,139 @@
+<?php
+
+namespace App\Enums\Sistem;
+
+/**
+ * Jenis berkas yang diunggah dan profil pengolahannya (arsi 5): folder, disk, format yang diterima,
+ * batas ukuran, sisi terpanjang gambar, dan mutu JPG. Berkas privat di disk `local` hanya dibuka lewat rute /berkas.
+ */
+enum JenisBerkas: string
+{
+    case FotoKegiatan = 'foto_kegiatan';
+    case FotoAnak = 'foto_anak';
+    case DokumenPpdb = 'dokumen_ppdb';
+    case BuktiTransfer = 'bukti_transfer';
+    case LampiranPengajuan = 'lampiran_pengajuan';
+    case NotaKas = 'nota_kas';
+    case PindaianSurat = 'pindaian_surat';
+    case LampiranPengumuman = 'lampiran_pengumuman';
+    case FotoSitus = 'foto_situs';
+    case KaryaAnak = 'karya_anak';
+
+    /**
+     * Folder di disk, sama dengan kodenya.
+     */
+    public function folder(): string
+    {
+        return $this->value;
+    }
+
+    /**
+     * Disk penyimpanan: `public` untuk berkas situs web yang memang terbuka, selain itu privat.
+     */
+    public function disk(): string
+    {
+        return match ($this) {
+            self::FotoSitus, self::KaryaAnak => 'public',
+            default => 'local',
+        };
+    }
+
+    /**
+     * Apakah berkas ini privat (hanya dibuka lewat rute yang memeriksa izin).
+     */
+    public function privat(): bool
+    {
+        return $this->disk() === 'local';
+    }
+
+    /**
+     * Jenis isi gambar yang diterima.
+     *
+     * @return list<string>
+     */
+    public function gambarDiterima(): array
+    {
+        return match ($this) {
+            self::KaryaAnak => ['image/png', 'image/jpeg'],
+            default => ['image/jpeg', 'image/png', 'image/webp'],
+        };
+    }
+
+    /**
+     * Apakah PDF diterima.
+     */
+    public function menerimaPdf(): bool
+    {
+        return in_array($this, [self::DokumenPpdb, self::BuktiTransfer, self::LampiranPengajuan, self::NotaKas, self::PindaianSurat, self::LampiranPengumuman], true);
+    }
+
+    /**
+     * Batas ukuran berkas yang diunggah, dalam kilobita.
+     */
+    public function batasKb(): int
+    {
+        return match ($this) {
+            self::FotoKegiatan, self::FotoSitus => 10240,
+            default => 5120,
+        };
+    }
+
+    /**
+     * Sisi terpanjang gambar setelah dikecilkan (piksel).
+     */
+    public function sisiTerpanjang(): int
+    {
+        return match ($this) {
+            self::FotoKegiatan => 1280,
+            self::FotoAnak, self::KaryaAnak => 800,
+            self::FotoSitus => 1600,
+            default => 2000,
+        };
+    }
+
+    /**
+     * Mutu JPG (persen).
+     */
+    public function mutu(): int
+    {
+        return match ($this) {
+            self::FotoKegiatan, self::FotoSitus => 80,
+            default => 85,
+        };
+    }
+
+    /**
+     * Apakah PNG tetap PNG setelah diolah (karya anak), bukan diubah menjadi JPG.
+     */
+    public function pertahankanPng(): bool
+    {
+        return $this === self::KaryaAnak;
+    }
+
+    /**
+     * Nama jenis untuk pesan kesalahan.
+     */
+    public function label(): string
+    {
+        return match ($this) {
+            self::FotoKegiatan => 'Foto kegiatan',
+            self::FotoAnak => 'Foto anak',
+            self::DokumenPpdb => 'Dokumen PPDB',
+            self::BuktiTransfer => 'Bukti transfer',
+            self::LampiranPengajuan => 'Lampiran pengajuan',
+            self::NotaKas => 'Nota kas',
+            self::PindaianSurat => 'Pindaian surat',
+            self::LampiranPengumuman => 'Lampiran pengumuman',
+            self::FotoSitus => 'Foto situs web',
+            self::KaryaAnak => 'Karya anak',
+        };
+    }
+
+    /**
+     * Daftar format yang diterima, untuk pesan kesalahan.
+     */
+    public function formatDiterima(): string
+    {
+        return $this->menerimaPdf() ? 'JPG, PNG, WebP, atau PDF' : ($this === self::KaryaAnak ? 'JPG atau PNG' : 'JPG, PNG, atau WebP');
+    }
+}

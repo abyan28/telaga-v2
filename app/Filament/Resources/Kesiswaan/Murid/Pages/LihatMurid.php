@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Kesiswaan\Murid\Pages;
 
 use App\Actions\Kesiswaan\BatalkanStatusMurid;
+use App\Actions\Kesiswaan\GantiFotoMurid;
 use App\Actions\Kesiswaan\TempatkanMurid;
 use App\Actions\Kesiswaan\UbahStatusMurid;
 use App\Enums\Kesiswaan\StatusMurid;
@@ -15,6 +16,7 @@ use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -57,10 +59,65 @@ class LihatMurid extends ViewRecord
     {
         return [
             EditAction::make()->label('Ubah Biodata')->icon('lucide-pen'),
+            $this->aksiGantiFoto(),
+            $this->aksiHapusFoto(),
             $this->aksiTempatkan(),
             $this->aksiUbahStatus(),
             $this->aksiBatalkanStatus(),
         ];
+    }
+
+    /**
+     * Mengunggah foto murid. Foto disimpan privat, dikecilkan, dan dibersihkan dari data lokasi (SimpanBerkas).
+     */
+    private function aksiGantiFoto(): Action
+    {
+        return Action::make('gantiFoto')
+            ->label(fn (): string => filled($this->murid()->foto) ? 'Ganti Foto' : 'Unggah Foto')
+            ->icon('lucide-camera')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('update', $this->murid()))
+            ->modalHeading(fn (): string => "Foto {$this->murid()->nama_lengkap}")
+            ->modalDescription('Format JPG, PNG, atau WebP, maksimal 5 MB. Foto dikecilkan otomatis dan data lokasinya dibuang.')
+            ->schema([
+                FileUpload::make('foto')
+                    ->label('Foto')
+                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(5120)
+                    ->storeFiles(false)
+                    ->required(),
+            ])
+            ->action(function (array $data): void {
+                $foto = $data['foto'];
+                $foto = is_array($foto) ? reset($foto) : $foto;
+
+                JalankanAksi::coba(fn () => app(GantiFotoMurid::class)->handle(JalankanAksi::pelaku(), $this->murid(), $foto));
+
+                $this->murid()->refresh();
+                Notification::make()->success()->title('Foto disimpan.')->send();
+            });
+    }
+
+    /**
+     * Menghapus foto murid.
+     */
+    private function aksiHapusFoto(): Action
+    {
+        return Action::make('hapusFoto')
+            ->label('Hapus Foto')
+            ->icon('lucide-image-off')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('update', $this->murid()) && filled($this->murid()->foto))
+            ->requiresConfirmation()
+            ->modalHeading('Hapus foto?')
+            ->modalDescription('Berkas fotonya ikut dihapus dari penyimpanan.')
+            ->action(function (): void {
+                JalankanAksi::coba(fn () => app(GantiFotoMurid::class)->hapus(JalankanAksi::pelaku(), $this->murid()));
+
+                $this->murid()->refresh();
+                Notification::make()->success()->title('Foto dihapus.')->send();
+            });
     }
 
     /**

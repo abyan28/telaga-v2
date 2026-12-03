@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Kesiswaan\Murid;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Models\Kesiswaan\Murid;
 use BackedEnum;
+use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
@@ -33,6 +34,14 @@ class MuridInfolist
                 self::teks('keterangan_keluar', 'Keterangan')->visible(fn (Murid $murid): bool => filled($murid->keterangan_keluar)),
             ]),
             Section::make('Identitas Anak')->icon('lucide-baby')->columns(3)->columnSpanFull()->schema([
+                // Foto privat dibuka lewat rute /berkas yang memeriksa izin dan batas data di server.
+                ImageEntry::make('foto')
+                    ->label('Foto')
+                    ->state(fn (Murid $murid): ?string => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->id, 'v' => md5((string) $murid->foto)]) : null)
+                    ->circular()
+                    ->imageSize(96)
+                    ->visible(fn (Murid $murid): bool => filled($murid->foto))
+                    ->columnSpanFull(),
                 self::teks('nama_lengkap', 'Nama Lengkap'),
                 self::teks('nama_panggilan', 'Nama Panggilan'),
                 self::pilihan('jenis_kelamin', 'Jenis Kelamin'),

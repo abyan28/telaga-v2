@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Sistem\BerkasController;
 use App\Http\Controllers\Sistem\KeluarController;
 use App\Livewire\Sistem\Aktivasi;
 use App\Livewire\Sistem\AturUlangKataSandi;
@@ -25,3 +26,8 @@ Route::livewire('/konfirmasi-email/{token}', KonfirmasiEmail::class)->name('konf
 // Alamat login lama dialihkan ke login bersama.
 Route::redirect('/staf/login', '/login');
 Route::redirect('/portal/login', '/login');
+
+// Satu-satunya jalur membuka berkas privat. Izin dan batas data diperiksa per jenis berkas (config/berkas.php).
+Route::get('/berkas/{jenis}/{id}', BerkasController::class)
+    ->middleware(['auth', 'auth.session', 'akun.aktif'])
+    ->name('berkas');
