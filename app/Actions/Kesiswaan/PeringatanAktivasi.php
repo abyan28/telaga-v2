@@ -63,7 +63,35 @@ class PeringatanAktivasi
             $peringatan[] = count($dilewati)." rencana kenaikan akan dilewati: {$this->contoh($dilewati)}.";
         }
 
+        $terlaluAwal = $this->aktivasiTerlaluAwal($tahun);
+
+        if ($terlaluAwal !== null) {
+            $peringatan[] = $terlaluAwal;
+        }
+
         return $peringatan;
+    }
+
+    /**
+     * Peringatan jika tahun diaktifkan sebelum tanggal mulainya (spec 2.6 Keputusan 5): murid baru pindah kelas pada
+     * tanggal mulai itu, dan tahun Aktif yang lama dikunci sebelum selesai. Null jika tanggal mulainya sudah tiba.
+     */
+    private function aktivasiTerlaluAwal(TahunAjaran $tahun): ?string
+    {
+        $hari = now()->startOfDay();
+
+        if ($hari->greaterThanOrEqualTo($tahun->tanggal_mulai->copy()->startOfDay())) {
+            return null;
+        }
+
+        $kalimat = "Tahun ajaran {$tahun->nama} baru mulai {$tahun->tanggal_mulai->format('d-m-Y')}. Jika diaktifkan sekarang, murid yang naik atau tinggal kelas baru pindah ke kelas barunya pada tanggal itu, sedangkan murid yang lulus langsung berstatus Lulus";
+        $lama = TahunAjaran::aktif();
+
+        if ($lama !== null && $hari->lessThanOrEqualTo($lama->tanggal_selesai->copy()->startOfDay())) {
+            $kalimat .= ", dan tahun ajaran {$lama->nama} dikunci sebelum selesai ({$lama->tanggal_selesai->format('d-m-Y')})";
+        }
+
+        return "{$kalimat}.";
     }
 
     /**

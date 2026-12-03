@@ -167,6 +167,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Tahun ajaran dapat dibuat lebih awal dengan status Disiapkan, misalnya sebagai tujuan PPDB (lihat bagian 5).
 - Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini juga menampilkan Calon yang akan dibatalkan karena belum membayar biaya penerimaan (lihat bagian 5). Peringatan ini tidak memblokir.
 - Saat tahun ajaran baru diaktifkan, tahun lama menjadi Selesai.
+- Jika tahun ajaran diaktifkan sebelum tanggal mulainya, peringatan menjelaskan bahwa murid yang naik atau tinggal kelas baru pindah kelas pada tanggal mulai itu, murid yang lulus langsung berstatus Lulus, dan tahun lama dikunci sebelum tanggal selesainya. Peringatan ini juga tidak memblokir.
 - Aktivasi tidak terjadi otomatis. Sebagai pengingat, Operator menerima notifikasi 14 hari sebelum tanggal mulai tahun ajaran berikutnya, lalu setiap hari setelah tanggal mulainya lewat selama tahun itu belum diaktifkan (lihat bagian 12).
 - Pada tahun ajaran yang Selesai, data akademik dikunci: kelas, penempatan murid, penugasan guru, absensi, dan rapor. Keuangan tetap berjalan karena tunggakan tahun lama masih dapat dibayar.
 

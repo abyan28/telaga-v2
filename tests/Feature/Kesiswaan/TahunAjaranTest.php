@@ -17,6 +17,7 @@ use App\Models\Kesiswaan\Semester;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -196,6 +197,8 @@ class TahunAjaranTest extends TestCase
 
     public function test_peringatan_aktivasi_tidak_memblokir(): void
     {
+        // Pada tanggal mulai tahun ajaran, agar peringatan aktivasi terlalu awal tidak ikut (spec 2.6).
+        Carbon::setTestNow('2027-07-12 08:00:00');
         $tahun = $this->buatTahun(2027);
 
         $kosong = app(PeringatanAktivasi::class)->untuk($tahun);
@@ -214,6 +217,7 @@ class TahunAjaranTest extends TestCase
 
     public function test_tidak_ada_peringatan_jika_semua_kelas_punya_wali(): void
     {
+        Carbon::setTestNow('2027-07-12 08:00:00');
         $tahun = $this->buatTahun(2027);
         $this->buatPenugasan($this->buatKelas($tahun), $this->buatGuru(), JenisPenugasan::WaliKelas, '2027-07-12');
 

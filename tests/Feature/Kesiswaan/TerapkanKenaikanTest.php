@@ -246,6 +246,37 @@ class TerapkanKenaikanTest extends TestCase
         $this->assertStringContainsString('1 rencana kenaikan akan dilewati: Cici Keluar (berstatus Keluar)', $peringatan);
     }
 
+    public function test_peringatan_aktivasi_sebelum_tanggal_mulai_menyebut_penguncian_tahun_lama(): void
+    {
+        Carbon::setTestNow('2026-12-03 10:00:00');
+
+        $peringatan = app(PeringatanAktivasi::class)->untuk($this->tujuan);
+
+        $this->assertStringContainsString(
+            'Tahun ajaran 2027/2028 baru mulai 12-07-2027. Jika diaktifkan sekarang, murid yang naik atau tinggal kelas baru pindah ke kelas barunya pada tanggal itu, sedangkan murid yang lulus langsung berstatus Lulus, dan tahun ajaran 2026/2027 dikunci sebelum selesai (19-06-2027).',
+            implode(' ', $peringatan),
+        );
+    }
+
+    public function test_peringatan_aktivasi_awal_tanpa_penguncian_jika_tahun_lama_sudah_lewat(): void
+    {
+        Carbon::setTestNow('2027-07-01 10:00:00');
+
+        $teks = implode(' ', app(PeringatanAktivasi::class)->untuk($this->tujuan));
+
+        $this->assertStringContainsString('baru mulai 12-07-2027', $teks);
+        $this->assertStringNotContainsString('dikunci sebelum selesai', $teks);
+    }
+
+    public function test_tidak_ada_peringatan_tanggal_pada_atau_setelah_tanggal_mulai(): void
+    {
+        foreach (['2027-07-12 00:00:00', '2027-08-01 10:00:00'] as $waktu) {
+            Carbon::setTestNow($waktu);
+
+            $this->assertStringNotContainsString('baru mulai', implode(' ', app(PeringatanAktivasi::class)->untuk($this->tujuan)));
+        }
+    }
+
     public function test_ringkasan_menghitung_rencana_yang_akan_diterapkan_per_hasil(): void
     {
         $this->rencana($this->muridDi($this->a1, 'Ani'), HasilKenaikan::Naik, $this->b1Baru);
