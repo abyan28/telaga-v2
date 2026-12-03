@@ -1,0 +1,168 @@
+<?php
+
+namespace App\Models\Keuangan;
+
+use App\Enums\Keuangan\StatusTagihan;
+use App\Models\Kesiswaan\Murid;
+use App\Models\Sistem\Akun;
+use Carbon\CarbonInterface;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
+
+/**
+ * Tagihan satu murid (alur 6, db tagihan). Tidak pernah dihapus, hanya dibatalkan. `terbayar` dan status
+ * Belum dibayar, Sebagian, dan Lunas dihitung dari pembayaran yang Sah (Task 3.3), tidak diubah manual.
+ *
+ * @property int $id
+ * @property int $murid_id
+ * @property int $jenis_tagihan_id
+ * @property int|null $penagihan_id
+ * @property int|null $pendaftaran_id
+ * @property string $nama
+ * @property Carbon|null $bulan
+ * @property int $nominal
+ * @property int $terbayar
+ * @property Carbon $jatuh_tempo
+ * @property StatusTagihan $status
+ * @property bool $saldo_awal
+ * @property string|null $keterangan
+ * @property int|null $dibuat_oleh_id
+ * @property string|null $alasan_batal
+ * @property int|null $dibatalkan_oleh_id
+ * @property Carbon|null $dibatalkan_pada
+ * @property Carbon $created_at
+ * @property Carbon $updated_at
+ */
+#[Table('tagihan')]
+#[Fillable(['murid_id', 'jenis_tagihan_id', 'penagihan_id', 'pendaftaran_id', 'nama', 'bulan', 'nominal', 'terbayar', 'jatuh_tempo', 'status', 'saldo_awal', 'keterangan', 'dibuat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
+class Tagihan extends Model
+{
+    /**
+     * Nilai bawaan kolom yang tidak diisi saat dibuat.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'terbayar' => 0,
+        'status' => 'belum_dibayar',
+        'saldo_awal' => false,
+    ];
+
+    /**
+     * Pengubah tipe kolom.
+     *
+     * @return array<string, mixed>
+     */
+    protected function casts(): array
+    {
+        return [
+            'bulan' => 'date',
+            'nominal' => 'integer',
+            'terbayar' => 'integer',
+            'jatuh_tempo' => 'date',
+            'status' => StatusTagihan::class,
+            'saldo_awal' => 'boolean',
+            'dibatalkan_pada' => 'datetime',
+        ];
+    }
+
+    /**
+     * Murid yang ditagih.
+     *
+     * @return BelongsTo<Murid, $this>
+     */
+    public function murid(): BelongsTo
+    {
+        return $this->belongsTo(Murid::class, 'murid_id');
+    }
+
+    /**
+     * Jenis tagihan.
+     *
+     * @return BelongsTo<JenisTagihan, $this>
+     */
+    public function jenis(): BelongsTo
+    {
+        return $this->belongsTo(JenisTagihan::class, 'jenis_tagihan_id');
+    }
+
+    /**
+     * Penagihan massal asal tagihan ini. Kosong untuk tagihan satuan.
+     *
+     * @return BelongsTo<Penagihan, $this>
+     */
+    public function penagihan(): BelongsTo
+    {
+        return $this->belongsTo(Penagihan::class, 'penagihan_id');
+    }
+
+    /**
+     * Akun pembuat. Kosong jika dibuat otomatis oleh sistem.
+     *
+     * @return BelongsTo<Akun, $this>
+     */
+    public function dibuatOleh(): BelongsTo
+    {
+        return $this->belongsTo(Akun::class, 'dibuat_oleh_id');
+    }
+
+    /**
+     * Sisa yang belum dibayar.
+     */
+    public function sisa(): int
+    {
+        return $this->status === StatusTagihan::Dibatalkan ? 0 : $this->nominal - $this->terbayar;
+    }
+
+    /**
+     * Status dihitung dari `terbayar` dan `nominal` (alur 6, Status tagihan). Tagihan Dibatalkan tidak berubah.
+     * Dipanggil setiap kali pembayaran, pembatalan pembayaran, atau pengembalian dicatat (Task 3.3).
+     */
+    public function perbaruiStatus(): void
+    {
+        if ($this->status === StatusTagihan::Dibatalkan) {
+            return;
+        }
+
+        $this->status = match (true) {
+            $this->terbayar <= 0 => StatusTagihan::BelumDibayar,
+            $this->terbayar >= $this->nominal => StatusTagihan::Lunas,
+            default => StatusTagihan::Sebagian,
+        };
+    }
+
+    /**
+     * Apakah tagihan ini sudah punya pembayaran yang Sah. Sementara dibaca dari `terbayar`, karena tabel
+     * pembayaran baru dibuat Task 3.3, yang menggantinya dengan pemeriksaan pembayaran Sah.
+     */
+    public function punyaPembayaranSah(): bool
+    {
+        return $this->terbayar > 0;
+    }
+
+    /**
+     * Tagihan yang masih harus dibayar: Belum dibayar atau Sebagian.
+     *
+     * @param  Builder<Tagihan>  $query
+     * @return Builder<Tagihan>
+     */
+    public function scopeBelumLunas(Builder $query): Builder
+    {
+        return $query->whereIn('status', StatusTagihan::belumLunas());
+    }
+
+    /**
+     * Tunggakan (alur 6): belum lunas dan jatuh temponya sudah lewat pada tanggal itu (bawaan hari ini).
+     *
+     * @param  Builder<Tagihan>  $query
+     * @return Builder<Tagihan>
+     */
+    public function scopeTunggakan(Builder $query, ?CarbonInterface $pada = null): Builder
+    {
+        return $query->belumLunas()->where('jatuh_tempo', '<', ($pada ?? now())->toDateString());
+    }
+}

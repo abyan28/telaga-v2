@@ -14,6 +14,7 @@ use App\Enums\Kesiswaan\StatusOrangTua;
 use App\Enums\Kesiswaan\UkuranBaju;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use Carbon\CarbonInterface;
 use Database\Factories\Kesiswaan\MuridFactory;
@@ -187,6 +188,16 @@ class Murid extends Model
     public function rencanaKenaikan(): HasMany
     {
         return $this->hasMany(RencanaKenaikan::class, 'murid_id');
+    }
+
+    /**
+     * Semua tagihan murid ini, termasuk yang Dibatalkan.
+     *
+     * @return HasMany<Tagihan, $this>
+     */
+    public function tagihan(): HasMany
+    {
+        return $this->hasMany(Tagihan::class, 'murid_id');
     }
 
     /**

@@ -139,8 +139,8 @@ Ada dua jenis penonaktifan.
 
 **Nonaktif otomatis** (khusus akun wali). Akun dinonaktifkan sistem jika semua syarat ini terpenuhi:
 1. Semua anak yang tertaut sudah lulus, pindah, atau keluar.
-2. Tidak ada tunggakan dan saldo tabungan semua anak tersebut nol.
-3. Sudah lewat 30 hari sejak syarat 1 dan 2 terpenuhi. Jika tunggakan baru lunas atau tabungan baru dicairkan belakangan, 30 hari dihitung dari saat itu.
+2. Tidak ada tagihan yang belum lunas (Belum dibayar atau Sebagian), termasuk yang belum jatuh tempo, dan saldo tabungan semua anak tersebut nol.
+3. Sudah lewat 30 hari sejak syarat 1 dan 2 terpenuhi. Jika tagihan baru lunas atau dibatalkan, atau tabungan baru dicairkan belakangan, 30 hari dihitung dari saat itu.
 
 Akun yang nonaktif otomatis dapat diaktifkan kembali oleh wali sendiri lewat tautan aktivasi ulang yang dikirim ke emailnya. Tautan dikirim jika wali:
 - mendaftar PPDB dengan email yang sama (tidak dibuat akun kedua);
@@ -409,6 +409,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Keringanan
 - Tidak ada fitur diskon, beasiswa, atau potongan prorata.
 - Keringanan diputuskan Kepala RA atau Operator, lalu dicatat Bendahara dengan mengubah nominal satu tagihan selama tagihan itu belum dibayar. Alasannya wajib diisi, dan nilai lama serta nilai baru dicatat di log.
+- Nominal baru harus lebih kecil dari nominal lama, paling kecil Rp1. Pembebasan penuh memakai pembatalan tagihan.
 
 ### Pencatatan pembayaran
 Ada empat cara mencatat pembayaran:

@@ -7,6 +7,8 @@ use App\Enums\Kesiswaan\HasilKenaikan;
 use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
@@ -17,6 +19,9 @@ use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
+use App\Filament\Resources\Keuangan\JenisTagihan\Pages\ManageJenisTagihan;
+use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
+use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
@@ -24,6 +29,9 @@ use App\Filament\Resources\Sistem\Peran\Pages\ManagePeran;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\RencanaKenaikan;
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Keuangan\JenisTagihan;
+use App\Models\Keuangan\Penagihan;
+use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Models\Sistem\Peran;
@@ -79,6 +87,9 @@ class UrutKolomTabelTest extends TestCase
             'Manajemen Peran' => [ManagePeran::class, []],
             'Log Aktivitas' => [ListLogAktivitas::class, ['keterangan']],
             'Email Gagal' => [ListEmailGagal::class, ['penerima', 'jenis', 'alasan']],
+            'Daftar Tagihan' => [ManageTagihan::class, []],
+            'Penagihan' => [ManagePenagihan::class, []],
+            'Jenis Tagihan' => [ManageJenisTagihan::class, []],
         ];
     }
 
@@ -267,6 +278,30 @@ class UrutKolomTabelTest extends TestCase
             ->assertCanSeeTableRecords($menurutLabel, inOrder: true)
             ->sortTable('pelaku')
             ->assertCanSeeTableRecords([$olehAdmin, $log[0], $sistem], inOrder: true);
+    }
+
+    public function test_tagihan_diurutkan_menurut_status_alur_dan_penagihan_menurut_sasaran(): void
+    {
+        $murid = $this->buatMurid();
+        $jenis = JenisTagihan::berkode(KodeJenisTagihan::BiayaKegiatan);
+        $buat = fn (string $nama, StatusTagihan $status, int $terbayar = 0): Tagihan => Tagihan::query()->create([
+            'murid_id' => $murid->id, 'jenis_tagihan_id' => $jenis->id, 'nama' => $nama, 'nominal' => 100,
+            'terbayar' => $terbayar, 'jatuh_tempo' => '2027-05-31', 'status' => $status,
+        ]);
+        $batal = $buat('A', StatusTagihan::Dibatalkan);
+        $lunas = $buat('B', StatusTagihan::Lunas, 100);
+        $belum = $buat('C', StatusTagihan::BelumDibayar);
+
+        Livewire::test(ManageTagihan::class)
+            ->sortTable('status')
+            ->assertCanSeeTableRecords([$belum, $lunas, $batal], inOrder: true);
+
+        $kelas = Penagihan::query()->create(['jenis_tagihan_id' => $jenis->id, 'nama' => 'X', 'nominal' => 1, 'jatuh_tempo' => '2027-05-31', 'sasaran' => ['label' => 'Kelas A1']]);
+        $murid2 = Penagihan::query()->create(['jenis_tagihan_id' => $jenis->id, 'nama' => 'Y', 'nominal' => 1, 'jatuh_tempo' => '2027-05-31', 'sasaran' => ['label' => '2 murid dipilih']]);
+
+        Livewire::test(ManagePenagihan::class)
+            ->sortTable('sasaran')
+            ->assertCanSeeTableRecords([$murid2, $kelas], inOrder: true);
     }
 
     /**

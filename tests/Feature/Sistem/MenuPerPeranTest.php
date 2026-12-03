@@ -31,6 +31,7 @@ class MenuPerPeranTest extends TestCase
     private static function halaman(): array
     {
         $akademik = [PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa];
+        $tagihan = [PeranBawaan::Admin, PeranBawaan::KepalaRa, PeranBawaan::Bendahara];
 
         return [
             '/staf' => [self::SEMUA_STAF, false],
@@ -51,6 +52,10 @@ class MenuPerPeranTest extends TestCase
             '/staf/tahun-ajaran-dan-kelas/kenaikan-kelas' => [$akademik, false],
             // Butir menu Tahun ajaran dan kelas menuju halaman pertamanya di dalam kelompok.
             '/staf/tahun-ajaran-dan-kelas' => [$akademik, true],
+            '/staf/tagihan/daftar-tagihan' => [$tagihan, false],
+            '/staf/tagihan/penagihan' => [$tagihan, false],
+            '/staf/tagihan/jenis-tagihan' => [$tagihan, false],
+            '/staf/tagihan' => [$tagihan, true],
         ];
     }
 
@@ -74,7 +79,7 @@ class MenuPerPeranTest extends TestCase
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
         foreach (self::halaman() as $alamat => [$boleh]) {
-            if ($alamat === '/staf/tahun-ajaran-dan-kelas') {
+            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan'], true)) {
                 continue;
             }
 

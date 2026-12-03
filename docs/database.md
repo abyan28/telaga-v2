@@ -684,6 +684,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 
 - Unik: (`murid_id`, `jenis_tagihan_id`, `bulan`), sehingga satu murid hanya punya satu SPP per bulan. Untuk jenis sekali, `bulan` kosong dan tidak terkena batasan ini.
 - Indeks: (`murid_id`, `status`), (`status`, `jatuh_tempo`), `penagihan_id`, dan `pendaftaran_id`.
+- Kunci asing `pendaftaran_id` dipasang oleh migrasi tabel `pendaftaran`, karena tabel `tagihan` dibuat lebih dulu.
 - `CHECK`: `0 <= terbayar <= nominal`.
 - `terbayar` = jumlah bagian pembayaran berstatus `sah` − jumlah pengembalian berstatus `sah`. Nilai ini dan `status` dihitung ulang di dalam transaksi yang sama setiap kali pembayaran, pembatalan, atau pengembalian dicatat. Keduanya tidak diubah manual.
 - Tunggakan adalah tagihan dengan `status` `belum_dibayar` atau `sebagian` yang `jatuh_tempo`-nya sudah lewat.

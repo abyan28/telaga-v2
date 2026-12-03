@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
             PengaturanContohSeeder::class,
             TahunAjaranContohSeeder::class,
             MuridContohSeeder::class,
+            TagihanContohSeeder::class,
         ]);
     }
 }

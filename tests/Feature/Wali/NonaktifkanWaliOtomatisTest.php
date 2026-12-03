@@ -4,8 +4,11 @@ namespace Tests\Feature\Wali;
 
 use App\Actions\Wali\NonaktifkanWaliOtomatis;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Support\Wali\SyaratKeuanganWali;
@@ -16,6 +19,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Tests\Support\DataMuridUji;
+use Tests\Support\DataTagihanUji;
 use Tests\TestCase;
 
 /**
@@ -24,6 +28,7 @@ use Tests\TestCase;
 class NonaktifkanWaliOtomatisTest extends TestCase
 {
     use DataMuridUji;
+    use DataTagihanUji;
     use RefreshDatabase;
 
     protected function setUp(): void
@@ -202,6 +207,32 @@ class NonaktifkanWaliOtomatisTest extends TestCase
         $this->assertNull($wali->fresh()->tanggal_calon_nonaktif);
         $this->assertSame(Akun::STATUS_AKTIF, $wali->fresh()->status);
         $this->assertSame(1, $hasil['dikosongkan']);
+    }
+
+    public function test_tagihan_belum_lunas_menahan_walau_belum_jatuh_tempo(): void
+    {
+        $anak = $this->anakKeluar('2026-09-01');
+        $wali = $this->wali($anak);
+        $this->buatTagihanUji($anak, KodeJenisTagihan::Spp, ['nama' => 'SPP Desember 2026', 'bulan' => '2026-12-01', 'jatuh_tempo' => '2026-12-31']);
+
+        $this->jalankan();
+
+        $this->assertNull($wali->fresh()->tanggal_calon_nonaktif);
+        $this->assertSame(Akun::STATUS_AKTIF, $wali->fresh()->status);
+    }
+
+    public function test_tagihan_yang_dibatalkan_dihitung_sejak_tanggal_pembatalan(): void
+    {
+        $anak = $this->anakKeluar('2026-09-01');
+        $wali = $this->wali($anak);
+        $this->buatTagihanUji($anak, KodeJenisTagihan::BiayaKegiatan, ['jatuh_tempo' => '2026-09-30', 'status' => StatusTagihan::Dibatalkan, 'dibatalkan_pada' => '2026-11-20 08:00:00']);
+        $this->buatTagihanUji($anak, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Lunas', 'jatuh_tempo' => '2026-09-30', 'terbayar' => 50_000]);
+        Tagihan::query()->where('nama', 'Lunas')->update(['updated_at' => '2026-10-05 08:00:00']);
+
+        $this->jalankan();
+
+        $this->assertSame('2026-11-20', $wali->fresh()->tanggal_calon_nonaktif->toDateString());
+        $this->assertSame(Akun::STATUS_AKTIF, $wali->fresh()->status);
     }
 
     public function test_perintah_artisan_dan_jadwal_harian_terpasang(): void

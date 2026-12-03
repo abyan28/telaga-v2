@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use Database\Seeders\AkunContohSeeder;
 use Database\Seeders\DatabaseSeeder;
@@ -33,6 +34,12 @@ class SeederTest extends TestCase
         $this->assertDatabaseCount('tahun_ajaran', 2);
         $this->assertDatabaseCount('kelas', 4);
         $this->assertNotNull(TahunAjaran::tujuanKenaikan());
+
+        // Tujuh jenis tagihan bawaan, satu penagihan contoh untuk enam murid, dan satu tagihan diberi keringanan.
+        $this->assertDatabaseCount('jenis_tagihan', 7);
+        $this->assertDatabaseCount('penagihan', 1);
+        $this->assertDatabaseCount('tagihan', 6);
+        $this->assertSame(1, Tagihan::query()->where('nominal', 50_000)->count());
     }
 
     /**
