@@ -7,6 +7,9 @@
 @source '../../../../resources/views/filament/**/*';
 @source '../../../../resources/views/components/lonceng-notifikasi.blade.php';
 @source '../../../../resources/views/livewire/sistem/lonceng-notifikasi.blade.php';
+@source '../../../../resources/views/livewire/sistem/daftar-notifikasi.blade.php';
+@source '../../../../resources/views/components/keadaan/**/*';
+@source '../../../../resources/views/components/logo.blade.php';
 
 /*
  * Warna utama (hijau telaga) dan abu-abu hangat (kertas) diatur di StafPanelProvider.
