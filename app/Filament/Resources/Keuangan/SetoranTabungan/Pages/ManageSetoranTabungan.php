@@ -9,7 +9,11 @@ use App\Filament\Support\DenganRuteHalaman;
 use App\Models\Keuangan\SetoranTabungan;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\RenderHook;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Schema;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
 
@@ -36,6 +40,18 @@ class ManageSetoranTabungan extends ManageRecords
                 ->visible(fn (): bool => Gate::allows('create', SetoranTabungan::class))
                 ->url(CatatSetoranKelas::getUrl()),
         ];
+    }
+
+    /**
+     * Isi halaman hanya tabel. Tab status tampil di bilah alat kartu tabel (App\Filament\Support\Datatable).
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE),
+            EmbeddedTable::make(),
+            RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER),
+        ]);
     }
 
     /**

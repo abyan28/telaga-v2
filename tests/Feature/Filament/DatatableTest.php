@@ -51,6 +51,37 @@ class DatatableTest extends TestCase
         $this->get('/staf/manajemen-akun')->assertOk()->assertDontSee('fi-sc-tabs', false);
     }
 
+    /**
+     * Halaman daftar yang punya tab saringan wajib menimpa content() agar tab bawaan Filament tidak ikut tampil di atas
+     * kartu, di samping tab bilah alat Datatable (temuan gerbang 3.11 di halaman Setoran).
+     */
+    public function test_setiap_halaman_bertab_menimpa_isi_halaman_agar_tab_tidak_ganda(): void
+    {
+        $tanpaTimpa = [];
+
+        foreach (glob(app_path('Filament/Resources/*/*/Pages/*.php')) as $berkas) {
+            $kelas = 'App\\'.str_replace(['/', '.php'], ['\\', ''], substr($berkas, strlen(app_path()) + 1));
+            $refleksi = new \ReflectionClass($kelas);
+
+            if ($refleksi->hasMethod('getTabs') && $refleksi->getMethod('getTabs')->class === $kelas
+                && $refleksi->getMethod('content')->class !== $kelas) {
+                $tanpaTimpa[] = $kelas;
+            }
+        }
+
+        $this->assertSame([], $tanpaTimpa);
+    }
+
+    public function test_tab_setoran_hanya_dirender_di_bilah_alat_kartu(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
+
+        $this->get('/staf/tabungan/setoran')
+            ->assertOk()
+            ->assertSee('telaga-dt-pil-butir', false)
+            ->assertDontSee('fi-sc-tabs', false);
+    }
+
     public function test_tahun_ajaran_dan_peran_hanya_punya_tombol_tambah(): void
     {
         $this->sebagaiAdmin();
