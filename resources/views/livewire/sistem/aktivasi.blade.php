@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-md">
-    <x-kartu>
+    <x-kartu class="kartu-kaca">
         @if (! $berlaku || $errors->has('token'))
             <h1 class="text-2xl font-bold text-tinta">Tautan Tidak Berlaku</h1>
             <p class="mt-2 text-sm text-redup" role="alert">{{ $errors->first('token') ?: \App\Actions\Sistem\AktifkanAkun::TAUTAN_TIDAK_BERLAKU }}</p>

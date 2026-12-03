@@ -51,6 +51,6 @@ class AturUlangKataSandi extends Component
      */
     public function render(): View
     {
-        return view('livewire.sistem.atur-ulang-kata-sandi')->layout('components.layouts.publik', ['judul' => 'Kata sandi baru']);
+        return view('livewire.sistem.atur-ulang-kata-sandi')->layout('components.layouts.masuk', ['judul' => 'Kata sandi baru']);
     }
 }

@@ -50,6 +50,6 @@ class KonfirmasiEmail extends Component
      */
     public function render(): View
     {
-        return view('livewire.sistem.konfirmasi-email')->layout('components.layouts.publik', ['judul' => 'Konfirmasi email']);
+        return view('livewire.sistem.konfirmasi-email')->layout('components.layouts.masuk', ['judul' => 'Konfirmasi email']);
     }
 }

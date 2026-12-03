@@ -104,6 +104,6 @@ class Aktivasi extends Component
      */
     public function render(): View
     {
-        return view('livewire.sistem.aktivasi')->layout('components.layouts.publik', ['judul' => 'Aktivasi akun']);
+        return view('livewire.sistem.aktivasi')->layout('components.layouts.masuk', ['judul' => 'Aktivasi akun']);
     }
 }

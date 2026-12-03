@@ -5,9 +5,13 @@
         gelap: document.documentElement.classList.contains('dark'),
         ganti() {
             this.gelap = ! this.gelap;
-            document.documentElement.classList.toggle('dark', this.gelap);
-            localStorage.setItem('filament:theme:mode', this.gelap ? 'dark' : 'light');
-            window.dispatchEvent(new CustomEvent('theme-changed', { detail: this.gelap ? 'dark' : 'light' }));
+            const terapkan = () => {
+                document.documentElement.classList.toggle('dark', this.gelap);
+                localStorage.setItem('filament:theme:mode', this.gelap ? 'dark' : 'light');
+                window.dispatchEvent(new CustomEvent('theme-changed', { detail: this.gelap ? 'dark' : 'light' }));
+            };
+            // Lingkaran membesar dari tombol (resources/js/tema.js), langsung berganti jika tidak didukung.
+            window.telagaGantiTema ? window.telagaGantiTema(terapkan, this.$el) : terapkan();
         },
     }"
     x-on:click="ganti()"

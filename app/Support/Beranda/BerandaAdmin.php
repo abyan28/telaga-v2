@@ -41,7 +41,7 @@ class BerandaAdmin implements PenyediaBeranda
             $butir[] = new ButirBeranda(
                 'Akun staf belum aktif',
                 Akun::query()->staf()->where('status', Akun::STATUS_BELUM_AKTIF)->count(),
-                AkunStafResource::getUrl(parameters: ['filters' => ['status' => ['value' => Akun::STATUS_BELUM_AKTIF]]]),
+                AkunStafResource::getUrl(parameters: ['tab' => 'belum_aktif']),
                 'Guru dan staf yang belum membuka tautan aktivasi.',
             );
         }

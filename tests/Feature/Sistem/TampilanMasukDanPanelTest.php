@@ -1,0 +1,71 @@
+<?php
+
+namespace Tests\Feature\Sistem;
+
+use App\Enums\Sistem\PeranBawaan;
+use App\Models\Sistem\Akun;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+/**
+ * Kerangka tampilan Task 1.10: latar gradien halaman masuk dan sejenisnya, serta sakelar mode di panel staf.
+ */
+class TampilanMasukDanPanelTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @return array<string, array{string}>
+     */
+    public static function halamanSejenisMasuk(): array
+    {
+        return [
+            'Masuk' => ['/login'],
+            'Lupa Kata Sandi' => ['/lupa-kata-sandi'],
+            'Buat Kata Sandi Baru' => ['/atur-ulang-kata-sandi/token-apa-saja'],
+            'Aktivasi Akun' => ['/aktivasi/token-apa-saja'],
+            'Konfirmasi Email' => ['/konfirmasi-email/token-apa-saja'],
+        ];
+    }
+
+    #[DataProvider('halamanSejenisMasuk')]
+    public function test_halaman_sejenis_masuk_berlatar_gradien_dengan_sakelar_mode(string $alamat): void
+    {
+        $this->get($alamat)
+            ->assertOk()
+            ->assertSee('latar-masuk', false)
+            ->assertSee('data-gradien', false)
+            ->assertSee('aria-label="Mode gelap"', false)
+            ->assertSee('kartu-kaca', false);
+    }
+
+    public function test_halaman_masuk_tetap_berisi_formulir(): void
+    {
+        $this->get('/login')
+            ->assertSee('Email atau Username')
+            ->assertSee('Kata Sandi')
+            ->assertSee('Lupa Kata Sandi?');
+    }
+
+    public function test_panel_staf_punya_satu_sakelar_mode_di_bilah_atas(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf')
+            ->assertOk()
+            ->assertSee('telaga-sakelar-mode', false)
+            ->assertSee('aria-label="Mode Gelap"', false)
+            // Tiga pilihan bawaan Filament di menu akun dimatikan.
+            ->assertDontSee('fi-theme-switcher', false);
+    }
+
+    public function test_sub_halaman_kelompok_menjadi_tab_di_bawah_judul(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf/tahun-ajaran-dan-kelas/tahun-ajaran')
+            ->assertOk()
+            ->assertSee('fi-page-has-sub-navigation-top', false)
+            ->assertSee('fi-page-sub-navigation-tabs', false)
+            ->assertSee('Penugasan Guru');
+    }
+}

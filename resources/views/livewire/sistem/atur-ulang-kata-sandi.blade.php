@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-md">
-    <x-kartu>
+    <x-kartu class="kartu-kaca">
         <h1 class="text-2xl font-bold text-tinta">Buat Kata Sandi Baru</h1>
         <p class="mt-1 text-sm text-redup">Untuk akun {{ $email }}. Setelah disimpan, perangkat lain yang masih masuk ke akun ini akan dikeluarkan.</p>
 

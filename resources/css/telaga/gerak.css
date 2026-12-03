@@ -1,0 +1,77 @@
+/*
+ * Gerak bersama portal wali, halaman masuk, dan panel staf (docs/ui-ux.md bagian 5).
+ * Semua animasi dikurangi atau dimatikan oleh aturan "kurangi gerakan" di bagian bawah.
+ */
+
+/* Transisi ganti mode: lingkaran membesar dari tombol (resources/js/tema.js). */
+::view-transition-old(root),
+::view-transition-new(root) {
+    animation: none;
+    mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+    z-index: 1;
+}
+
+::view-transition-new(root) {
+    z-index: 2;
+}
+
+@keyframes telaga-naik {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+}
+
+@keyframes telaga-baris {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+}
+
+@keyframes telaga-pudar {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes telaga-jendela {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.96);
+    }
+}
+
+@keyframes telaga-gambar-ikon {
+    from {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 100;
+    }
+
+    to {
+        stroke-dasharray: 100;
+        stroke-dashoffset: 0;
+    }
+}
+
+/* Setelan "kurangi gerakan": semua animasi dimatikan atau dikurangi. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-delay: 0ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+        animation: none !important;
+    }
+}

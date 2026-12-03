@@ -41,6 +41,6 @@ class LupaKataSandi extends Component
      */
     public function render(): View
     {
-        return view('livewire.sistem.lupa-kata-sandi')->layout('components.layouts.publik', ['judul' => 'Lupa kata sandi']);
+        return view('livewire.sistem.lupa-kata-sandi')->layout('components.layouts.masuk', ['judul' => 'Lupa kata sandi']);
     }
 }

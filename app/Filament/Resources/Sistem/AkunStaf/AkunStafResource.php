@@ -155,13 +155,7 @@ class AkunStafResource extends Resource
                     ->placeholder('Belum pernah'),
             ])
             ->filters([
-                SelectFilter::make('status')
-                    ->label('Status')
-                    ->options([
-                        Akun::STATUS_BELUM_AKTIF => 'Belum aktif',
-                        Akun::STATUS_AKTIF => 'Aktif',
-                        Akun::STATUS_NONAKTIF => 'Nonaktif',
-                    ]),
+                // Saringan status ada di tab di atas tabel (ManageAkunStaf::getTabs).
                 SelectFilter::make('peran')
                     ->label('Peran')
                     ->relationship('peran', 'nama', fn (Builder $query) => $query->where(

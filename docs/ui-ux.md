@@ -36,7 +36,15 @@ Hangat dan ramah, tetapi tetap alat kerja. Panel staf tenang dan rapi. Portal wa
 | Jingga | `#B45309` | `#F0A45A` | Aksen, hanya untuk satu hal terpenting di tiap layar |
 
 - Warna status selalu disertai teks, tidak pernah warna saja: Belum dibayar (merah), Menunggu verifikasi (kuning), Lunas (hijau), Dibatalkan (abu-abu).
-- Filament diberi warna utama hijau telaga dan latar kertas hangat lewat tema sendiri.
+- Filament diberi warna utama hijau telaga dan latar kertas hangat lewat tema sendiri (`resources/css/filament/staf/theme.css`).
+
+### Gaya panel staf
+Minimalis dan lega: garis tipis (1 px) sebagai pemisah, bayangan sangat halus, jarak antarbagian 16 px, sudut 10 px untuk kartu dan 8 px untuk butir menu dan tombol. Warna tetap palet TELAGA di atas.
+- **Judul halaman** berada dalam kartu: breadcrumb "Kelompok Menu / Halaman" di atas judul, tombol utama halaman di kanan.
+- **Tombol utama** hijau telaga penuh berhuruf putih (mode gelap: hijau muda berhuruf gelap).
+- **Sub-halaman kelompok** (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab bergaris bawah di dalam kartu judul, bukan sidebar kedua, supaya tabel memakai lebar penuh.
+- **Tab saringan cepat** berbentuk pil di atas tabel, dengan jumlah di tiap tab. Dipakai bila daftar punya saringan yang paling sering dipakai (sekarang Akun Staf: Semua, Aktif, Belum aktif, Nonaktif).
+- **Jendela mengambang** tetap dipakai untuk tambah, ubah, dan lihat data yang sedikit.
 
 ### Warna sekolah (landing page)
 Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercetak di gambar pratinjau logo.
@@ -90,12 +98,22 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 |---|---|---|
 | Tombol, tautan, baris tabel | Warna berubah halus | 150 ms |
 | Dialog, panel, menu lonceng | Pudar dan sedikit bergeser | 200 ms |
+| Halaman (panel staf) | Memudar masuk dan naik sedikit saat dibuka | 450 ms |
+| Baris tabel (panel staf) | Muncul berurutan, selang 45 ms antarbaris | 400 ms |
+| Ikon menu sidebar | Digambar ulang saat disorot atau difokus. Hanya ikon varian garis | 800 ms |
+| Ganti mode terang dan gelap | Lingkaran membesar dari tombol sakelar (View Transitions API). Tanpa dukungan peramban, mode berganti langsung | 550 ms |
 | Pesan berhasil atau gagal | Masuk dari pojok, hilang sendiri setelah beberapa detik | 200 ms |
 | Tanya jawab yang dibuka | Membuka dan menutup halus | 300 ms |
 | Isian yang salah | Bergetar singkat sekali | 300 ms |
 
 - Tidak dipakai: elemen melayang, parallax, preloader, kursor khusus, dan animasi yang berulang tanpa henti di panel staf dan portal wali.
-- Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan.
+- Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan atau dikurangi: transisi lingkaran diganti perubahan langsung dan gradien halaman masuk menjadi satu bingkai diam.
+
+### Halaman masuk dan sejenisnya
+Berlaku untuk Masuk, Lupa Kata Sandi, Buat Kata Sandi Baru, Aktivasi Akun, dan Konfirmasi Email (kerangka `components/layouts/masuk.blade.php`). Halaman pendaftaran calon wali (Task 4.2) memakai latar yang sama.
+- Layar penuh berlatar gradien krem, hijau telaga, dan jingga lembut yang mengalir (shader WebGL di `resources/js/gradien.js`). Gradien mengembang di dekat kursor dan beriak saat diklik. Warnanya mengikuti mode terang atau gelap.
+- Isi berada di kartu kaca (setengah tembus pandang dengan kabur) yang naik pelan saat halaman dibuka. Logo di pojok kiri atas, sakelar mode di pojok kanan atas.
+- Bila WebGL tidak tersedia, gradien CSS di `.latar-masuk` tetap tampil. Gambar dibuat setengah resolusi dan berhenti saat tab tersembunyi.
 
 ### Landing page
 Delapan momen khas, ditambah dua permintaan pemilik projek:
@@ -115,12 +133,16 @@ Delapan momen khas, ditambah dua permintaan pemilik projek:
 
 Tambahan: tanya jawab PPDB yang membuka dan menutup, dan sakelar mode gelap bergaya matahari dan bulan.
 
-Batas beban: JavaScript tambahan di luar Livewire dan Alpine paling banyak 10 KB. Tidak memakai GSAP, Lenis, WebGL, video latar, atau pustaka animasi React.
+Batas beban landing page: JavaScript tambahan di luar Livewire dan Alpine paling banyak 10 KB. Tidak memakai GSAP, Lenis, WebGL, video latar, atau pustaka animasi React. WebGL hanya dipakai di halaman masuk dan sejenisnya, yang tidak memuat landing page.
 
 ## 6. Menu
 
 ### Panel staf
 Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (bagian 1 `docs/alur-dan-aturan.md`).
+
+- **Sidebar** berlabel, dapat diciutkan ke ikon lewat tombol di pojok kiri bilah atas. Saat diciutkan, nama menu muncul sebagai tooltip saat disorot atau difokus. Di ponsel, sidebar menjadi laci.
+- **Bilah atas:** tombol sidebar, nama aplikasi, lalu di kanan sakelar mode (satu tombol matahari atau bulan), lonceng notifikasi, dan avatar dengan menu akun. Tidak ada kotak cari global.
+- **Sub-halaman kelompok** menjadi tab di bawah judul halaman (bagian 2).
 
 | Kelompok | Menu |
 |---|---|
@@ -174,7 +196,7 @@ Beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka
 |---|---|
 | Landing page | Bagian 9 |
 | Daftar berita dan isi berita | Berita yang terbit, terbaru di atas |
-| Login, aktivasi akun, lupa kata sandi | Bagian 3 `docs/alur-dan-aturan.md` |
+| Login, aktivasi akun, lupa kata sandi | Bagian 3 `docs/alur-dan-aturan.md`. Tampilan: bagian 5 (Halaman masuk dan sejenisnya) |
 | Formulir PPDB | Bagian 5 `docs/alur-dan-aturan.md` |
 
 ### Portal wali
@@ -191,7 +213,7 @@ Beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka
 | Pendaftaran | Untuk calon wali: status pendaftaran, berkas, dan tagihan biaya pendaftaran |
 
 ### Panel staf
-Satu halaman daftar per menu di bagian 6, ditambah halaman khusus berikut:
+Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel staf), ditambah halaman khusus berikut:
 
 | Halaman khusus | Isi |
 |---|---|

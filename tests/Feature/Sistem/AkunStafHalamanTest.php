@@ -79,20 +79,39 @@ class AkunStafHalamanTest extends TestCase
             ->assertSee('Aktif');
     }
 
-    public function test_saringan_status_dan_pencarian(): void
+    public function test_tab_saringan_status_dan_pencarian(): void
     {
         $aktif = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Siti']);
         $belum = Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Rina']);
         $this->sebagai(PeranBawaan::Admin);
 
         Livewire::test(ManageAkunStaf::class)
-            ->filterTable('status', Akun::STATUS_BELUM_AKTIF)
+            ->assertCanSeeTableRecords([$aktif, $belum])
+            ->set('activeTab', 'belum_aktif')
             ->assertCanSeeTableRecords([$belum])
             ->assertCanNotSeeTableRecords([$aktif])
-            ->removeTableFilter('status')
+            ->set('activeTab', 'aktif')
+            ->assertCanSeeTableRecords([$aktif])
+            ->assertCanNotSeeTableRecords([$belum])
+            ->set('activeTab', 'semua')
             ->searchTable('Siti')
             ->assertCanSeeTableRecords([$aktif])
             ->assertCanNotSeeTableRecords([$belum]);
+    }
+
+    public function test_tab_menghitung_hanya_akun_staf_per_status(): void
+    {
+        Akun::factory()->berperan(PeranBawaan::Guru)->create();
+        Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create();
+        // Akun yang hanya berperan Wali tidak termasuk hitungan.
+        Akun::factory()->belumAktif()->berperan(PeranBawaan::Wali)->create();
+        $this->sebagai(PeranBawaan::Admin);
+
+        $tab = (new ManageAkunStaf)->getTabs();
+
+        $this->assertSame(['semua', 'aktif', 'belum_aktif', 'nonaktif'], array_keys($tab));
+        // Admin yang sedang masuk ikut terhitung: 1 Admin + 1 Guru aktif, 1 Guru belum aktif.
+        $this->assertEquals([3, 2, 1, 0], array_map(fn ($t) => $t->getBadge(), array_values($tab)));
     }
 
     public function test_tambah_akun_staf_dari_halaman(): void

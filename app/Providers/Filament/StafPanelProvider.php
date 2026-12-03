@@ -15,6 +15,7 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
@@ -51,7 +52,14 @@ class StafPanelProvider extends PanelProvider
             ->brandLogo(fn (): ?string => app(Pengaturan::class)->urlLogo())
             ->brandLogoHeight('2rem')
             ->darkMode()
+            // Breadcrumb "Kelompok Menu / Halaman" di kartu judul (ui-ux bagian 2).
+            ->breadcrumbs(true, hasNavigationHierarchy: true)
+            // Satu tombol matahari dan bulan di bilah atas menggantikan tiga pilihan di menu akun.
+            ->themeSwitcher(false)
             ->maxContentWidth(Width::Full)
+            // Sub-halaman kelompok (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab di bawah judul,
+            // bukan sidebar kedua, supaya tabel melebar penuh (ui-ux bagian 6).
+            ->subNavigationPosition(SubNavigationPosition::Top)
             ->sidebarCollapsibleOnDesktop()
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/staf/theme.css')
@@ -110,9 +118,9 @@ class StafPanelProvider extends PanelProvider
                     ->visible(fn () => Auth::user() instanceof Akun && Auth::user()->adalahWali()),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js']))
-            // Lonceng notifikasi buatan sendiri di bilah atas (alur 12), sebelum menu akun.
-            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => Blade::render('<livewire:sistem.lonceng-notifikasi :url-semua="$url" />', ['url' => Notifikasi::getUrl()]))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js']))
+            // Sakelar mode dan lonceng notifikasi (alur 12) di bilah atas, sebelum menu akun.
+            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => Blade::render('@include("filament.sakelar-mode")<livewire:sistem.lonceng-notifikasi :url-semua="$url" />', ['url' => Notifikasi::getUrl()]))
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
             ->middleware([

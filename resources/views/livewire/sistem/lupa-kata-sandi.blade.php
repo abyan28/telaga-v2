@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-md">
-    <x-kartu>
+    <x-kartu class="kartu-kaca">
         <h1 class="text-2xl font-bold text-tinta">Lupa Kata Sandi</h1>
 
         @if ($terkirim)

@@ -1,5 +1,5 @@
 <div class="mx-auto w-full max-w-md">
-    <x-kartu>
+    <x-kartu class="kartu-kaca">
         @if ($selesai)
             <h1 class="text-2xl font-bold text-tinta">Email Sudah Diganti</h1>
             <p class="mt-2 text-sm text-redup" role="status">Mulai sekarang, masuk dan terima email di {{ $emailBaru }}.</p>

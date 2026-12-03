@@ -89,6 +89,6 @@ class Login extends Component
      */
     public function render(): View
     {
-        return view('livewire.sistem.login')->layout('components.layouts.publik', ['judul' => 'Masuk']);
+        return view('livewire.sistem.login')->layout('components.layouts.masuk', ['judul' => 'Masuk']);
     }
 }
