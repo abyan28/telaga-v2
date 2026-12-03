@@ -296,6 +296,14 @@ class KomponenTest extends TestCase
         $this->blade('<x-lonceng-notifikasi :jumlah="25" />')->assertSee('9+');
     }
 
+    public function test_panel_lonceng_di_layar_ponsel_menempel_ke_kedua_tepi_layar(): void
+    {
+        // Lonceng tidak berada di tepi kanan layar (ada tombol mode dan keluar), jadi panel selebar 20rem yang
+        // ditambatkan ke kanan lonceng terpotong di tepi kiri layar ponsel.
+        $this->blade('<x-lonceng-notifikasi :jumlah="0" />')
+            ->assertSee('max-sm:fixed max-sm:inset-x-4', false);
+    }
+
     public function test_lonceng_tanpa_notifikasi_menampilkan_keadaan_kosong(): void
     {
         $this->blade('<x-lonceng-notifikasi :jumlah="0" />')

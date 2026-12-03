@@ -29,7 +29,8 @@
         x-show="buka"
         x-cloak
         x-transition.opacity.duration.200ms
-        class="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-kartu border border-garis bg-permukaan shadow-xl"
+        {{-- Di layar ponsel panel menempel ke kedua tepi layar: lonceng tidak di tepi kanan, jadi panel selebar 20rem terpotong. --}}
+        class="absolute right-0 z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] overflow-hidden rounded-kartu border border-garis bg-permukaan shadow-xl max-sm:fixed max-sm:inset-x-4 max-sm:top-16 max-sm:w-auto max-sm:max-w-none"
     >
         <div class="flex items-center justify-between gap-2 border-b border-garis px-4 py-3">
             <h2 class="text-sm font-bold text-tinta">Notifikasi</h2>
