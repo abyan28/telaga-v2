@@ -6,6 +6,7 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
 use App\Support\Beranda\BagianBeranda;
 use App\Support\Beranda\BerandaAdmin;
+use App\Support\Beranda\BerandaBendahara;
 use App\Support\Beranda\PenyediaBeranda;
 
 /**
@@ -22,6 +23,7 @@ class SusunBeranda
      */
     public const PENYEDIA = [
         BerandaAdmin::class,
+        BerandaBendahara::class,
     ];
 
     /**

@@ -83,7 +83,6 @@ class BerandaTest extends TestCase
         return [
             'Operator' => [PeranBawaan::Operator],
             'Kepala RA' => [PeranBawaan::KepalaRa],
-            'Bendahara' => [PeranBawaan::Bendahara],
             'Guru' => [PeranBawaan::Guru],
         ];
     }
