@@ -1201,7 +1201,7 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.25rem;
     padding: 0.875rem 1rem;
 }
 
@@ -1217,6 +1217,7 @@
     display: flex;
     flex-wrap: wrap;
     gap: 0.5rem;
+    margin-inline-end: 0.5rem;
     order: 0;
 }
 
@@ -1283,9 +1284,19 @@
     order: 3;
 }
 
+/* Jarak ikon ke ikon 4 px dan ikon ke tombol tambah 16 px, seperti bilah alat User Datatable di demo. */
 .telaga-dt-tambah {
     order: 4;
-    margin-inline-start: 0.25rem;
+    margin-inline-start: 0.75rem;
+}
+
+/* Pembungkus tombol ikon mengikuti lebar tombolnya agar ikon tidak bertumpuk. */
+.fi-ta-header-toolbar .fi-ta-filters-dropdown,
+.fi-ta-header-toolbar .fi-ta-col-manager-dropdown,
+.fi-ta-header-toolbar .fi-dropdown-trigger,
+.fi-ta-header-toolbar .fi-ta-search-field {
+    display: flex;
+    flex-shrink: 0;
 }
 
 /* Mode cari dan tambah: kotak cari di pojok kiri, tombol tambah di pojok kanan. */
@@ -1337,8 +1348,9 @@
 .fi-ta-header-toolbar .fi-ta-filters-dropdown .fi-ac-icon-btn-action,
 .fi-ta-header-toolbar .fi-ta-col-manager-dropdown .fi-ac-icon-btn-action,
 .fi-ta-header-toolbar .telaga-dt-unduh {
-    width: 2.25rem;
+    width: 2.375rem;
     height: 2.25rem;
+    margin: 0;
     border-radius: 0.5rem;
 }
 

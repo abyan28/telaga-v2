@@ -70,7 +70,7 @@ class Datatable
 
         // Ikon Lucide untuk saringan dan atur kolom, seperti ikon di bilah alat demo.
         $tabel
-            ->filtersTriggerAction(fn (Action $action): Action => $action->icon('lucide-list-filter')->tooltip('Saringan'))
+            ->filtersTriggerAction(fn (Action $action): Action => $action->icon('lucide-list-filter')->tooltip('Filter')->label('Filter'))
             ->columnManagerTriggerAction(fn (Action $action): Action => $action->icon('lucide-columns-3')->tooltip('Atur Kolom'));
 
         if ($namaBerkas !== null) {
