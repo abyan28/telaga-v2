@@ -72,6 +72,7 @@ class PeranResource extends Resource
 
         foreach (Izin::perModul() as $modul => $daftar) {
             $bagianIzin[] = Section::make($modul)
+                ->icon('lucide-shield-check')
                 ->collapsible()
                 ->schema([
                     CheckboxList::make('izin.'.self::kunciModul($modul))

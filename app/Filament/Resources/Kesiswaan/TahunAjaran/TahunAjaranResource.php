@@ -76,15 +76,15 @@ class TahunAjaranResource extends Resource
                     'pattern' => '[0-9]{4}/[0-9]{4}',
                     'title' => 'Nama tahun ajaran berbentuk 2027/2028.',
                 ])),
-            Section::make('Tahun Ajaran')->columns(2)->schema([
+            Section::make('Tahun Ajaran')->icon('lucide-calendar-range')->columns(2)->schema([
                 $tanggal('tanggal_mulai', 'Tanggal mulai'),
                 $tanggal('tanggal_selesai', 'Tanggal selesai'),
             ]),
-            Section::make('Semester Ganjil')->columns(2)->schema([
+            Section::make('Semester Ganjil')->icon('lucide-calendar-days')->columns(2)->schema([
                 $tanggal('ganjil_mulai', 'Tanggal mulai'),
                 $tanggal('ganjil_selesai', 'Tanggal selesai'),
             ]),
-            Section::make('Semester Genap')->columns(2)->schema([
+            Section::make('Semester Genap')->icon('lucide-calendar-days')->columns(2)->schema([
                 $tanggal('genap_mulai', 'Tanggal mulai'),
                 $tanggal('genap_selesai', 'Tanggal selesai'),
             ]),

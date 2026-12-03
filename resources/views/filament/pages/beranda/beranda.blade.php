@@ -4,7 +4,7 @@
     @endif
 
     @forelse ($bagianBeranda as $bagian)
-        <x-filament::section :heading="$bagian->judul">
+        <x-filament::section :heading="$bagian->judul" icon="lucide-layout-grid">
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($bagian->butir as $butir)
                     @if ($butir->url)
@@ -28,7 +28,7 @@
             </div>
         </x-filament::section>
     @empty
-        <x-filament::section>
+        <x-filament::section icon="lucide-sparkles">
             <x-slot name="heading">Selamat datang di {{ $pengaturan->namaAplikasi() }}</x-slot>
 
             <p class="text-sm text-gray-500 dark:text-gray-400">

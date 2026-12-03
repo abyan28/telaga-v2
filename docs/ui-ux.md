@@ -188,7 +188,7 @@ Navigasi bawah dengan lima menu: Beranda, Tagihan, Absensi, Rapor, Akun.
 - Calon wali yang anaknya belum menjadi murid melihat menu Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor.
 
 ## 7. Beranda per peran
-Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00, sore 15.00, malam 18.00, zona waktu aplikasi), nama depan, ikon dan warna kartu yang ikut berganti, serta hari, tanggal, dan jam yang berdetak. Aturan jamnya ada di `App\Support\Beranda\Sambutan`. Di bawahnya, beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
+Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00, sore 15.00, malam 18.00, zona waktu aplikasi), nama depan, ikon dan warna kartu yang ikut berganti, serta hari, tanggal, dan jam yang berdetak. Di kanan kartu ada ilustrasi SVG buatan sendiri (`sambutan-ilustrasi.blade.php`): matahari atau bulan berpindah posisi menurut waktu, awan melayang, burung (pagi dan siang), bintang (malam), serta siluet masjid di atas bukit yang jendelanya menyala sore dan malam. Semua animasi CSS dan mengikuti pengurangan gerak. Kepala setiap kartu bagian (Section) di panel staf berikon Lucide di samping judul, dengan garis pemisah di bawahnya, seperti kartu di demo. Aturan jamnya ada di `App\Support\Beranda\Sambutan`. Di bawahnya, beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
 
 | Peran | Isi beranda |
 |---|---|

@@ -95,7 +95,7 @@ class Pengaturan extends Page
         return $schema
             ->statePath('data')
             ->components([
-                Section::make('Identitas Aplikasi dan Sekolah')
+                Section::make('Identitas Aplikasi dan Sekolah')->icon('lucide-school')
                     ->description('Tampil di bilah atas, judul halaman, kaki halaman, dan surat.')
                     ->columns(2)
                     ->schema([
@@ -152,7 +152,7 @@ class Pengaturan extends Page
                             ->columnSpanFull(),
                     ]),
 
-                Section::make('Kontak Sekolah')
+                Section::make('Kontak Sekolah')->icon('lucide-phone')
                     ->description('Tampil di kaki landing page.')
                     ->columns(2)
                     ->schema([

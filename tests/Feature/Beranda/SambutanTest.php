@@ -70,6 +70,16 @@ class SambutanTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_kartu_sambutan_memuat_ilustrasi_dan_kepala_kartu_berikon(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf')
+            ->assertOk()
+            ->assertSee('telaga-ilustrasi', false)
+            ->assertSee('ill-masjid', false)
+            ->assertSeeInOrder(['fi-section-header', '<svg', 'fi-section-header-text-ctn'], false);
+    }
+
     public function test_salam_malam_tampil_pada_jam_malam(): void
     {
         Carbon::setTestNow(Carbon::create(2026, 12, 3, 20, 0, 0, 'Asia/Jakarta'));

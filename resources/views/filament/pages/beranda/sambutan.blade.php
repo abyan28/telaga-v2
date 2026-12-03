@@ -75,24 +75,7 @@
         </div>
 
         <div class="telaga-sambutan-adegan" aria-hidden="true">
-            <span class="telaga-sambutan-cincin telaga-sambutan-cincin-1"></span>
-            <span class="telaga-sambutan-cincin telaga-sambutan-cincin-2"></span>
-            <span class="telaga-sambutan-bintang telaga-sambutan-bintang-1"></span>
-            <span class="telaga-sambutan-bintang telaga-sambutan-bintang-2"></span>
-            <span class="telaga-sambutan-bintang telaga-sambutan-bintang-3"></span>
-            <span class="telaga-sambutan-bintang telaga-sambutan-bintang-4"></span>
-            <div class="telaga-sambutan-bola">
-                @foreach (Sambutan::WAKTU as $kunci => $waktu)
-                    <span
-                        class="telaga-sambutan-ikon-besar"
-                        x-show="waktu === '{{ $kunci }}'"
-                        x-transition:enter="telaga-ikon-masuk"
-                        @if ($kunci !== $kunciAwal) style="display: none" @endif
-                    >
-                        <x-filament::icon :icon="$waktu['ikon']" />
-                    </span>
-                @endforeach
-            </div>
+            @include('filament.pages.beranda.sambutan-ilustrasi')
         </div>
     </div>
 </section>

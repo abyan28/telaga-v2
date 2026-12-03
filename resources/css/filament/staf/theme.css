@@ -732,83 +732,206 @@
     color: var(--sm-redup);
 }
 
+/* Ilustrasi sambutan (sambutan-ilustrasi.blade.php): langit, benda langit, awan, burung, bintang, bukit, dan masjid. */
+.telaga-sambutan {
+    --ill-bukit-1: #f2b45a;
+    --ill-bukit-2: #f7cf8a;
+    --ill-masjid: #8a5a1c;
+    --ill-awan: rgb(255 255 255 / 0.85);
+    --ill-burung: #6b4a14;
+    --ill-benda-x: 70px;
+    --ill-benda-y: 128px;
+}
+
+.telaga-sambutan[data-waktu='siang'] {
+    --ill-bukit-1: #2f9488;
+    --ill-bukit-2: #6cc3b6;
+    --ill-masjid: #0b4a44;
+    --ill-burung: #0b4a44;
+    --ill-benda-x: 190px;
+    --ill-benda-y: 66px;
+}
+
+.telaga-sambutan[data-waktu='sore'] {
+    --ill-bukit-1: #c2410c;
+    --ill-bukit-2: #f08a5d;
+    --ill-masjid: #5a1f0b;
+    --ill-awan: rgb(255 236 224 / 0.8);
+    --ill-benda-x: 300px;
+    --ill-benda-y: 124px;
+}
+
+.telaga-sambutan[data-waktu='malam'] {
+    --ill-bukit-1: #121c3a;
+    --ill-bukit-2: #1c2a52;
+    --ill-masjid: #0a1226;
+    --ill-awan: rgb(120 136 190 / 0.35);
+    --ill-benda-x: 250px;
+    --ill-benda-y: 58px;
+}
+
+.dark .telaga-sambutan[data-waktu='pagi'] {
+    --ill-bukit-1: #8a5a1c;
+    --ill-bukit-2: #a8742a;
+    --ill-masjid: #2a1a06;
+    --ill-awan: rgb(255 235 200 / 0.25);
+}
+
+.dark .telaga-sambutan[data-waktu='siang'] {
+    --ill-bukit-1: #0e6b63;
+    --ill-bukit-2: #1a8a80;
+    --ill-masjid: #04201e;
+    --ill-awan: rgb(220 250 245 / 0.22);
+}
+
+.dark .telaga-sambutan[data-waktu='sore'] {
+    --ill-bukit-1: #7c2d12;
+    --ill-bukit-2: #a8431c;
+    --ill-masjid: #260d04;
+    --ill-awan: rgb(255 220 200 / 0.2);
+}
+
 .telaga-sambutan-adegan {
-    position: relative;
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 11rem;
-    height: 9rem;
-}
-
-.telaga-sambutan-bola {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    place-items: center;
-    width: 5.5rem;
-    height: 5.5rem;
-    border-radius: 9999px;
-    background: color-mix(in srgb, var(--sm-bola) 90%, white);
-    color: var(--sm-ikon);
-    box-shadow: 0 10px 30px -8px var(--sm-bola);
-    animation: telaga-melayang 5s ease-in-out infinite;
-}
-
-.telaga-sambutan-ikon-besar {
-    display: grid;
-    place-items: center;
-}
-
-.telaga-sambutan-ikon-besar svg {
-    width: 2.75rem;
-    height: 2.75rem;
-}
-
-.telaga-ikon-masuk {
-    animation: telaga-ikon-masuk 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-
-.telaga-sambutan-cincin {
     position: absolute;
-    inset: 0;
-    margin: auto;
-    border-radius: 9999px;
-    border: 1px solid var(--sm-cincin);
-    animation: telaga-denyut 4s ease-in-out infinite;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(26rem, 52%);
+    pointer-events: none;
 }
 
-.telaga-sambutan-cincin-1 {
-    width: 7.5rem;
-    height: 7.5rem;
+.telaga-ilustrasi {
+    display: block;
+    width: 100%;
+    height: 100%;
 }
 
-.telaga-sambutan-cincin-2 {
-    width: 9.5rem;
-    height: 9.5rem;
-    animation-delay: 1.2s;
+.telaga-ilustrasi .ill-benda {
+    transform: translate(var(--ill-benda-x), var(--ill-benda-y));
+    transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Bintang kecil hanya tampil saat malam. */
-.telaga-sambutan-bintang {
-    position: absolute;
-    width: 0.25rem;
-    height: 0.25rem;
-    border-radius: 9999px;
-    background-color: #dbe4ff;
-    opacity: 0;
-    transition: opacity 600ms var(--telaga-ease);
+.ill-matahari,
+.ill-bulan {
+    transition: opacity 700ms var(--telaga-ease);
 }
 
-.telaga-sambutan[data-waktu='malam'] .telaga-sambutan-bintang {
+.ill-matahari {
+    fill: var(--sm-bola);
     opacity: 1;
-    animation: telaga-kelip 2.6s ease-in-out infinite;
 }
 
-.telaga-sambutan-bintang-1 { top: 0.75rem; left: 1.5rem; }
-.telaga-sambutan-bintang-2 { top: 2rem; right: 0.5rem; animation-delay: 0.7s !important; }
-.telaga-sambutan-bintang-3 { bottom: 1rem; left: 0.5rem; animation-delay: 1.3s !important; }
-.telaga-sambutan-bintang-4 { bottom: 0.5rem; right: 2rem; animation-delay: 1.9s !important; }
+.ill-bulan {
+    fill: #eef3ff;
+    opacity: 0;
+}
+
+.telaga-sambutan[data-waktu='malam'] .ill-matahari { opacity: 0; }
+.telaga-sambutan[data-waktu='malam'] .ill-bulan { opacity: 1; }
+
+.ill-cahaya {
+    fill: var(--sm-bola);
+    opacity: 0.22;
+    animation: telaga-denyut 4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-bulan .ill-cahaya {
+    fill: #a5b4fc;
+}
+
+.ill-sinar {
+    stroke: var(--sm-bola);
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+    animation: telaga-putar-pelan 24s linear infinite;
+}
+
+.ill-awan {
+    fill: var(--ill-awan);
+    animation: telaga-awan 18s ease-in-out infinite alternate;
+    transition: fill 700ms var(--telaga-ease);
+}
+
+.ill-awan-2 { animation-duration: 24s; animation-delay: -6s; }
+.ill-awan-3 { animation-duration: 21s; animation-delay: -11s; }
+
+.ill-bintang {
+    fill: #dbe4ff;
+    opacity: 0;
+    transition: opacity 700ms var(--telaga-ease);
+}
+
+.telaga-sambutan[data-waktu='malam'] .ill-bintang {
+    opacity: 1;
+}
+
+.ill-bintang circle {
+    animation: telaga-kelip 2.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-bintang circle:nth-child(2n) { animation-delay: 0.8s; }
+.ill-bintang circle:nth-child(3n) { animation-delay: 1.5s; }
+
+.ill-burung {
+    fill: none;
+    stroke: var(--ill-burung);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 700ms var(--telaga-ease);
+    animation: telaga-terbang 14s ease-in-out infinite alternate;
+}
+
+.telaga-sambutan[data-waktu='pagi'] .ill-burung,
+.telaga-sambutan[data-waktu='siang'] .ill-burung {
+    opacity: 0.8;
+}
+
+.ill-sayap {
+    animation: telaga-kepak 1.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-sayap-2 { animation-delay: -0.5s; }
+
+.ill-bukit-1 { fill: var(--ill-bukit-1); transition: fill 700ms var(--telaga-ease); }
+.ill-bukit-2 { fill: var(--ill-bukit-2); transition: fill 700ms var(--telaga-ease); }
+.ill-masjid { fill: var(--ill-masjid); transition: fill 700ms var(--telaga-ease); }
+
+.ill-jendela {
+    fill: #fcd34d;
+    opacity: 0;
+    transition: opacity 900ms var(--telaga-ease);
+}
+
+.telaga-sambutan[data-waktu='malam'] .ill-jendela,
+.telaga-sambutan[data-waktu='sore'] .ill-jendela {
+    opacity: 1;
+}
+
+@keyframes telaga-putar-pelan {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes telaga-awan {
+    from { transform: translateX(-14px); }
+    to { transform: translateX(14px); }
+}
+
+@keyframes telaga-terbang {
+    from { transform: translate(-10px, 4px); }
+    to { transform: translate(24px, -8px); }
+}
+
+@keyframes telaga-kepak {
+    50% { transform: scaleY(0.55); }
+}
 
 @keyframes telaga-melayang {
     50% { transform: translateY(-6px); }
@@ -822,10 +945,6 @@
 @keyframes telaga-kelip {
     0%, 100% { opacity: 0.2; transform: scale(0.8); }
     50% { opacity: 1; transform: scale(1.3); }
-}
-
-@keyframes telaga-ikon-masuk {
-    from { opacity: 0; transform: rotate(-40deg) scale(0.5); }
 }
 
 @media (max-width: 640px) {
