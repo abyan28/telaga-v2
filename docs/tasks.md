@@ -229,7 +229,7 @@ Berlaku untuk setiap gerbang tahap:
   - Spec: `docs/spec/1.11-meniru-template-shadcn.md`.
   - Menambah: paket `mallardduck/blade-lucide-icons`, `app/Filament/Support/AksiBaris.php`, `resources/views/filament/bilah-atas.blade.php`, tes `AksiBarisTest`.
   - Mengubah: `StafPanelProvider` (`topbar(false)`, menu akun di sidebar, lebar sidebar 16 rem dan 3 rem, `spa()`, bilah atas di `CONTENT_BEFORE`), tema `theme.css` dan `gerak.css`, tujuh resource (aksi lewat `AksiBaris`), ikon menu dan aksi diganti Lucide, `phpunit.xml` (batas memori 1G karena ribuan komponen ikon), `TampilanMasukDanPanelTest`, `docs/ui-ux.md`, `CLAUDE.md`.
-  - Tambahan setelah pemeriksaan pemilik projek: kartu sambutan beranda (salam, ikon, warna, hari, tanggal, jam menurut waktu; `AppSupportBerandaSambutan`, tes `SambutanTest`), menu akun dikembalikan ke bilah atas di samping lonceng, dan sidebar ciut diperbaiki (ikon di tengah, butir 40 px).
+  - Tambahan setelah pemeriksaan pemilik projek: kartu sambutan beranda (salam, ikon, warna, hari, tanggal, jam menurut waktu; `App\Support\Beranda\Sambutan`, tes `SambutanTest`), menu akun dikembalikan ke bilah atas di samping lonceng, dan sidebar ciut diperbaiki (ikon di tengah, butir 40 px).
   - Hasil: lihat spec. Dicek di browser lokal: kerangka inset (terang dan gelap), sidebar ciut, navigasi SPA tanpa muat ulang, kebab dan ikon aksi dengan tooltip dan warna hover. Belum dicek: tampilan ponsel (laci sidebar), setelan "kurangi gerakan", dan bilah progres dengan mata.
 
 ## Tahap 2 — Data murid dan wali
