@@ -90,6 +90,31 @@ class TampilanMasukDanPanelTest extends TestCase
             ->assertSee('Aksi Lainnya', false);
     }
 
+    public function test_logo_ra_sementara_dan_favicon_terpasang_di_halaman_masuk(): void
+    {
+        foreach (['images/logo-ra.png', 'favicon.ico', 'favicon-32.png', 'apple-touch-icon.png'] as $berkas) {
+            $this->assertFileExists(public_path($berkas));
+        }
+
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('rel="icon"', false)
+            ->assertSee('favicon.ico', false)
+            ->assertSee('images/logo-ra.png', false);
+    }
+
+    public function test_panel_staf_memuat_logo_ikon_sidebar_ciut_dan_sorotan_menu(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf')
+            ->assertOk()
+            ->assertSee('telaga-merek', false)
+            ->assertSee('telaga-logo-ciut', false)
+            ->assertSee('images/logo-ra.png', false)
+            ->assertSee('favicon.ico', false)
+            ->assertSee('sidebar-geser', false);
+    }
+
     public function test_sub_halaman_kelompok_menjadi_tab_di_bawah_judul(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())

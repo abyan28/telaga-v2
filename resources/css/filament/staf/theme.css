@@ -560,10 +560,6 @@
     box-shadow: 0 0 10px var(--primary-600), 0 0 5px var(--primary-600) !important;
 }
 
-#nprogress .spinner {
-    display: none !important;
-}
-
 /* ---- Kartu sambutan beranda: warna, ikon, dan salam berganti menurut jam ---- */
 .telaga-sambutan {
     --sm-awal: #fff3d6;
@@ -910,4 +906,92 @@
         width: 1.125rem;
         height: 1.125rem;
     }
+}
+
+/* ---- Logo di kepala sidebar: logo dan nama saat terbuka, ikon logo saja saat ciut ---- */
+.telaga-merek {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--gray-950);
+}
+
+.dark .telaga-merek {
+    color: white;
+}
+
+.telaga-merek img,
+.telaga-logo-ciut img {
+    width: auto;
+    height: 2rem;
+    transition: transform 200ms var(--telaga-ease);
+}
+
+.telaga-merek:hover img,
+.telaga-logo-ciut a:hover img {
+    transform: scale(1.06);
+}
+
+.fi-sidebar-header-logo-ctn .fi-logo {
+    height: auto !important;
+}
+
+.telaga-logo-ciut {
+    display: grid;
+    place-items: center;
+    width: 100%;
+}
+
+/* ---- Sorotan menu sidebar yang meluncur (resources/js/sidebar-geser.js) ---- */
+.fi-sidebar-nav-groups {
+    position: relative;
+}
+
+.telaga-sorotan-menu {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--primary-600) 7%, transparent);
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), width 280ms cubic-bezier(0.22, 1, 0.36, 1), height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms var(--telaga-ease);
+}
+
+.dark .telaga-sorotan-menu {
+    background-color: color-mix(in srgb, var(--primary-400) 12%, transparent);
+}
+
+.telaga-sorotan-menu[data-tampil] {
+    opacity: 1;
+}
+
+.fi-sidebar-item-btn,
+.fi-sidebar-group-btn {
+    position: relative;
+    z-index: 1;
+}
+
+/* Sorotan hover dipegang oleh pil yang meluncur; hanya butir aktif yang berlatar tetap. */
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:hover,
+.fi-sidebar-item:not(.fi-active) > .fi-sidebar-item-btn:focus-visible {
+    background-color: transparent;
+}
+
+/* Spinner bilah progres di pojok kanan atas, seperti demo (nprogress-spinner). */
+#nprogress .spinner {
+    display: block !important;
+    top: 1rem !important;
+    right: 1rem !important;
+}
+
+#nprogress .spinner-icon {
+    width: 1.125rem;
+    height: 1.125rem;
+    border-top-color: var(--primary-600) !important;
+    border-left-color: var(--primary-600) !important;
 }

@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
+    <x-ikon-situs />
     <title>{{ $judul ? $judul.' · ' : '' }}{{ $pengaturan->namaAplikasi() }}</title>
 
     {{-- Mode gelap dipasang sebelum halaman tampil agar tidak berkedip. Kunci `filament:theme:mode` sama dengan Filament. --}}

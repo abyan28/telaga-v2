@@ -65,6 +65,7 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 
 ### Ikon
 - **Panel staf:** Lucide (gaya shadcn) lewat paket `mallardduck/blade-lucide-icons`, ditulis `lucide-nama`. Ikon internal Filament (panah, silang, cari) tetap Heroicons.
+- **Logo sementara:** logo RA Al Kautsar (`public/images/logo-ra.png`, latar transparan) dipakai sebagai logo sistem, ikon sidebar ciut, favicon (`favicon.ico`, `favicon-32.png`), dan ikon layar beranda ponsel (`apple-touch-icon.png`) sampai logo sistem selesai dibuat. Logo yang diunggah di Pengaturan menggantikannya.
 - **Portal wali:** Heroicons versi garis. Bila hasil tampilan portal wali kurang bagus, seluruh portal beralih ke gaya dan ikon panel staf.
 - Ikon hanya dipakai jika membantu mengenali menu atau tindakan. Tidak ada emoji di tampilan.
 
@@ -104,6 +105,7 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 | Halaman (panel staf) | Tiap blok masuk bergantian: pudar, kabur 8 px ke tajam, naik 10 px. Selang 60 ms antarblok (maksimal 6 blok) | 500 ms |
 | Pindah halaman (panel staf) | Tanpa muat ulang (mode SPA): hanya isi berganti, sidebar tetap. Bilah progres 3 px berwarna utama di tepi atas | menyesuaikan |
 | Menu tiga titik, tooltip | Menu masuk 100 ms, butirnya bergantian (pudar, kabur 2 px, turun 4 px, selang 25 ms). Tooltip muncul pudar | 100 sampai 200 ms |
+| Sorotan menu sidebar | Satu latar tipis meluncur dari butir ke butir yang disorot, memudar saat kursor pergi | 280 ms |
 | Ikon aksi baris | Warna latar dan ikon berubah halus saat disorot, mengecil sedikit saat ditekan | 150 ms |
 | Baris tabel (panel staf) | Muncul berurutan, selang 45 ms antarbaris | 400 ms |
 | Ikon menu sidebar | Digambar ulang saat disorot atau difokus. Hanya ikon varian garis | 800 ms |

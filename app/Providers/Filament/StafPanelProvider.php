@@ -49,8 +49,10 @@ class StafPanelProvider extends PanelProvider
             ->id('staf')
             ->path('staf')
             ->brandName(fn (): string => app(Pengaturan::class)->namaAplikasi())
-            ->brandLogo(fn (): ?string => app(Pengaturan::class)->urlLogo())
+            // Logo RA bawaan (sementara) dan nama aplikasi; saat sidebar ciut hanya ikon logonya (SIDEBAR_LOGO_AFTER).
+            ->brandLogo(fn (): Htmlable => view('filament.merek'))
             ->brandLogoHeight('2rem')
+            ->favicon(fn (): string => asset('favicon.ico'))
             ->darkMode()
             // Breadcrumb "Kelompok Menu / Halaman" di kartu judul (ui-ux bagian 2).
             ->breadcrumbs(true, hasNavigationHierarchy: true)
@@ -128,7 +130,8 @@ class StafPanelProvider extends PanelProvider
                     ->visible(fn () => Auth::user() instanceof Akun && Auth::user()->adalahWali()),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js']))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js']))
+            ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): Htmlable => view('filament.logo-ciut'))
             // Bilah atas dalam kartu isi: tombol sidebar, sakelar mode, dan lonceng notifikasi (alur 12).
             ->renderHook(PanelsRenderHook::CONTENT_BEFORE, fn (): string => Blade::render('@include("filament.bilah-atas", ["urlNotifikasi" => $url])', ['url' => Notifikasi::getUrl()]))
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
