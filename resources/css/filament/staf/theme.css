@@ -802,8 +802,8 @@
     --ill-bukit-2: #6cc3b6;
     --ill-masjid: #0b4a44;
     --ill-burung: #0b4a44;
-    --ill-benda-x: 190px;
-    --ill-benda-y: 66px;
+    --ill-benda-x: 230px;
+    --ill-benda-y: 94px;
 }
 
 .telaga-sambutan[data-waktu='sore'] {
@@ -811,8 +811,8 @@
     --ill-bukit-2: #f08a5d;
     --ill-masjid: #5a1f0b;
     --ill-awan: rgb(255 236 224 / 0.8);
-    --ill-benda-x: 300px;
-    --ill-benda-y: 124px;
+    --ill-benda-x: 196px;
+    --ill-benda-y: 150px;
 }
 
 .telaga-sambutan[data-waktu='malam'] {
@@ -820,8 +820,8 @@
     --ill-bukit-2: #1c2a52;
     --ill-masjid: #0a1226;
     --ill-awan: rgb(120 136 190 / 0.35);
-    --ill-benda-x: 250px;
-    --ill-benda-y: 58px;
+    --ill-benda-x: 228px;
+    --ill-benda-y: 92px;
 }
 
 .dark .telaga-sambutan[data-waktu='pagi'] {

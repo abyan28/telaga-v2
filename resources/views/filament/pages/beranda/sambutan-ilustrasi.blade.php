@@ -29,14 +29,14 @@
 
     {{-- Awan melayang --}}
     <g class="ill-awan ill-awan-1">
-        <ellipse cx="86" cy="64" rx="26" ry="9" />
-        <ellipse cx="102" cy="58" rx="16" ry="10" />
-        <ellipse cx="74" cy="59" rx="13" ry="8" />
+        <ellipse cx="86" cy="72" rx="26" ry="9" />
+        <ellipse cx="102" cy="66" rx="16" ry="10" />
+        <ellipse cx="74" cy="67" rx="13" ry="8" />
     </g>
     <g class="ill-awan ill-awan-2">
-        <ellipse cx="260" cy="40" rx="22" ry="8" />
-        <ellipse cx="274" cy="35" rx="13" ry="9" />
-        <ellipse cx="250" cy="36" rx="11" ry="7" />
+        <ellipse cx="302" cy="70" rx="22" ry="8" />
+        <ellipse cx="316" cy="65" rx="13" ry="9" />
+        <ellipse cx="292" cy="66" rx="11" ry="7" />
     </g>
     <g class="ill-awan ill-awan-3">
         <ellipse cx="190" cy="104" rx="20" ry="7" />
@@ -45,8 +45,8 @@
 
     {{-- Burung (pagi dan siang) --}}
     <g class="ill-burung">
-        <path class="ill-sayap" d="M150 70q6-8 12 0q6-8 12 0" />
-        <path class="ill-sayap ill-sayap-2" d="M178 88q5-7 10 0q5-7 10 0" />
+        <path class="ill-sayap" d="M118 84q6-8 12 0q6-8 12 0" />
+        <path class="ill-sayap ill-sayap-2" d="M146 100q5-7 10 0q5-7 10 0" />
     </g>
 
     {{-- Bukit belakang dan depan --}}

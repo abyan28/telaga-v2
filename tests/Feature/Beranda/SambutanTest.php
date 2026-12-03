@@ -70,6 +70,22 @@ class SambutanTest extends TestCase
         Carbon::setTestNow();
     }
 
+    public function test_matahari_dan_bulan_tidak_terpotong_dan_tidak_menimpa_masjid(): void
+    {
+        // Ilustrasi ditambatkan ke kanan bawah, sehingga pada kartu satu baris pesan bagian atas gambar (y < 50) terpotong.
+        // Cahaya matahari dan bulan berjari-jari 40. Masjid menempati x 248–334 mulai y 142.
+        $css = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
+
+        foreach (['' => 'pagi', "[data-waktu='siang']" => 'siang', "[data-waktu='sore']" => 'sore', "[data-waktu='malam']" => 'malam'] as $pemilih => $waktu) {
+            preg_match('/\n\.telaga-sambutan'.preg_quote($pemilih, '/').' \{[^}]*--ill-benda-x: (\d+)px;\s*--ill-benda-y: (\d+)px;/', $css, $posisi);
+            $this->assertCount(3, $posisi, "Posisi benda langit {$waktu} tidak ditemukan.");
+            [, $x, $y] = array_map('intval', $posisi);
+
+            $this->assertGreaterThanOrEqual(50, $y - 40, "Benda langit {$waktu} terpotong di tepi atas kartu.");
+            $this->assertTrue($x + 40 < 248 || $y + 40 < 142, "Benda langit {$waktu} menimpa masjid.");
+        }
+    }
+
     public function test_kartu_sambutan_memuat_ilustrasi_dan_kepala_kartu_berikon(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
