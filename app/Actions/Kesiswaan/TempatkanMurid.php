@@ -25,12 +25,13 @@ class TempatkanMurid
     /**
      * Menempatkan murid Calon atau Aktif di kelas. Ditolak jika tahun ajaran kelas sudah Selesai, tanggal di luar
      * tahun ajaran kelas itu, atau tanggal bertabrakan dengan penempatan yang sudah ada.
+     * `$kodeKelompok` menyatukan log satu tindakan massal (impor).
      */
-    public function handle(Akun $pelaku, Murid $murid, Kelas $kelas, CarbonInterface $tanggal): PenempatanKelas
+    public function handle(Akun $pelaku, Murid $murid, Kelas $kelas, CarbonInterface $tanggal, ?string $kodeKelompok = null): PenempatanKelas
     {
         Gate::forUser($pelaku)->authorize('murid.ubah');
 
-        return DB::transaction(function () use ($pelaku, $murid, $kelas, $tanggal) {
+        return DB::transaction(function () use ($pelaku, $murid, $kelas, $tanggal, $kodeKelompok) {
             $murid = Murid::query()->lockForUpdate()->findOrFail($murid->id);
             $kelas = Kelas::query()->with('tahunAjaran')->findOrFail($kelas->id);
             $tahun = $kelas->tahunAjaran;
@@ -85,6 +86,7 @@ class TempatkanMurid
                 nilaiBaru: ['kelas_id' => $kelas->id, 'kelas' => $kelas->nama, 'tanggal_mulai' => $tanggal->toDateString()],
                 dataTambahan: $ditutup === [] ? null : ['penempatan_ditutup' => $ditutup],
                 pelaku: $pelaku,
+                kodeKelompok: $kodeKelompok,
             );
 
             return $baru;

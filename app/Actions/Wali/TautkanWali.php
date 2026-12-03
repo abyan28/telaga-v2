@@ -23,13 +23,14 @@ class TautkanWali
     /**
      * Menambah tautan jika belum ada (tidak ganda), memberi peran Wali jika belum punya, dan mencatatnya di log.
      * Wali yang nonaktif otomatis mendapat tautan aktivasi ulang, kecuali `$kirimAktivasiUlang` dimatikan
-     * (dipakai BuatAkunWali, yang mengirimnya sendiri satu kali). Mengembalikan true jika tautannya baru.
+     * (dipakai BuatAkunWali, yang mengirimnya sendiri satu kali). `$kodeKelompok` menyatukan log satu tindakan massal.
+     * Mengembalikan true jika tautannya baru.
      */
-    public function handle(Akun $pelaku, Akun $wali, Murid $murid, bool $kirimAktivasiUlang = true): bool
+    public function handle(Akun $pelaku, Akun $wali, Murid $murid, bool $kirimAktivasiUlang = true, ?string $kodeKelompok = null): bool
     {
         Gate::forUser($pelaku)->authorize('akun_wali.kelola');
 
-        return DB::transaction(function () use ($pelaku, $wali, $murid, $kirimAktivasiUlang): bool {
+        return DB::transaction(function () use ($pelaku, $wali, $murid, $kirimAktivasiUlang, $kodeKelompok): bool {
             $wali = Akun::query()->with('peran')->lockForUpdate()->findOrFail($wali->id);
             $murid = Murid::query()->findOrFail($murid->id);
 
@@ -53,6 +54,7 @@ class TautkanWali
                 nilaiBaru: ['murid_id' => $murid->id, 'murid' => $murid->nama_lengkap],
                 dataTambahan: $peranBaru ? ['peran_wali_diberikan' => true] : null,
                 pelaku: $pelaku,
+                kodeKelompok: $kodeKelompok,
             );
 
             if ($kirimAktivasiUlang && $wali->nonaktifOtomatis()) {

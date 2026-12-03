@@ -40,6 +40,7 @@ enum AksiLog: string
     case WaliLepas = 'wali.lepas';
     case AkunNonaktifkanOtomatis = 'akun.nonaktifkan_otomatis';
     case AkunTautanAktivasiMassal = 'akun.tautan_aktivasi_massal';
+    case MuridImpor = 'murid.impor';
 
     /**
      * Nama yang tampil di halaman log.
@@ -78,6 +79,7 @@ enum AksiLog: string
             self::WaliLepas => 'Lepas wali dari anak',
             self::AkunNonaktifkanOtomatis => 'Nonaktifkan akun otomatis',
             self::AkunTautanAktivasiMassal => 'Kirim tautan aktivasi massal',
+            self::MuridImpor => 'Impor data murid',
         };
     }
 

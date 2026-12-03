@@ -57,17 +57,7 @@ class SimpanMurid
 
         return DB::transaction(function () use ($pelaku, $sah, $murid) {
             if ($murid === null) {
-                $murid = Murid::query()->create($sah + ['status' => StatusMurid::Aktif]);
-
-                $this->catat->handle(
-                    AksiLog::Tambah,
-                    "menambah murid {$murid->nama_lengkap}",
-                    $murid,
-                    nilaiBaru: array_filter($murid->ringkasan() + ['tanggal_aktif' => $murid->tanggal_aktif?->toDateString()], fn ($nilai) => $nilai !== null),
-                    pelaku: $pelaku,
-                );
-
-                return $murid;
+                return $this->buat($pelaku, $sah);
             }
 
             $lama = $murid->ringkasan();
@@ -80,6 +70,28 @@ class SimpanMurid
 
             return $murid;
         });
+    }
+
+    /**
+     * Membuat murid Aktif dari isian yang sudah diperiksa dan mencatatnya di log. Dipakai juga impor Excel
+     * (ImporMurid), yang memeriksa izin dan isiannya sendiri, dan memberi `$kodeKelompok` yang sama untuk semua log impor.
+     *
+     * @param  array<string, mixed>  $sah  isian biodata yang lolos validasi, termasuk tanggal_aktif
+     */
+    public function buat(Akun $pelaku, array $sah, ?string $kodeKelompok = null): Murid
+    {
+        $murid = Murid::query()->create($sah + ['status' => StatusMurid::Aktif]);
+
+        $this->catat->handle(
+            AksiLog::Tambah,
+            "menambah murid {$murid->nama_lengkap}",
+            $murid,
+            nilaiBaru: array_filter($murid->ringkasan() + ['tanggal_aktif' => $murid->tanggal_aktif?->toDateString()], fn ($nilai) => $nilai !== null),
+            pelaku: $pelaku,
+            kodeKelompok: $kodeKelompok,
+        );
+
+        return $murid;
     }
 
     /**

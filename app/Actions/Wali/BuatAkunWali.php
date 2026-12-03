@@ -32,14 +32,14 @@ class BuatAkunWali
      * Membuat akun Belum aktif berperan Wali dengan username otomatis dari email, menautkannya ke anak, lalu mengirim
      * tautan aktivasi (kecuali `$kirim` dimatikan, dipakai impor yang pengirimannya ditunda ke aksi massal).
      * Jika email sudah dipakai akun lain, akun itu yang ditautkan dan namanya tidak diubah. Akun nonaktif otomatis
-     * mendapat tautan aktivasi ulang. Akun nonaktif manual ditolak. Hasilnya `wasRecentlyCreated` bernilai true untuk akun baru.
+     * mendapat tautan aktivasi ulang. Akun nonaktif manual ditolak. `$kodeKelompok` menyatukan log satu tindakan massal (impor). Hasilnya `wasRecentlyCreated` bernilai true untuk akun baru.
      *
      * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed}  $data
      * @param  list<Murid>  $anak
      *
      * @throws ValidationException
      */
-    public function handle(Akun $pelaku, array $data, array $anak, bool $kirim = true): Akun
+    public function handle(Akun $pelaku, array $data, array $anak, bool $kirim = true, ?string $kodeKelompok = null): Akun
     {
         Gate::forUser($pelaku)->authorize('akun_wali.kelola');
 
@@ -55,17 +55,17 @@ class BuatAkunWali
             ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP', 'anak' => 'anak'],
         )->validate();
 
-        return DB::transaction(function () use ($pelaku, $isian, $anak, $kirim): Akun {
+        return DB::transaction(function () use ($pelaku, $isian, $anak, $kirim, $kodeKelompok): Akun {
             $akun = Akun::query()->with('peran')->where('email', $isian['email'])->lockForUpdate()->first();
 
             if ($akun === null) {
-                $akun = $this->buatAkunBaru($pelaku, $isian);
+                $akun = $this->buatAkunBaru($pelaku, $isian, $kodeKelompok);
             } elseif ($akun->status === Akun::STATUS_NONAKTIF && $akun->nonaktif_karena === Akun::NONAKTIF_MANUAL) {
                 throw ValidationException::withMessages(['email' => 'Akun dengan email ini dinonaktifkan oleh sekolah. Hubungi pihak yang menonaktifkannya agar diaktifkan kembali.']);
             }
 
             foreach ($anak as $murid) {
-                $this->tautkan->handle($pelaku, $akun, $murid, kirimAktivasiUlang: false);
+                $this->tautkan->handle($pelaku, $akun, $murid, kirimAktivasiUlang: false, kodeKelompok: $kodeKelompok);
             }
 
             if ($kirim) {
@@ -85,7 +85,7 @@ class BuatAkunWali
      *
      * @param  array<string, mixed>  $isian
      */
-    private function buatAkunBaru(Akun $pelaku, array $isian): Akun
+    private function buatAkunBaru(Akun $pelaku, array $isian, ?string $kodeKelompok): Akun
     {
         $akun = Akun::query()->create([
             'nama' => trim($isian['nama']),
@@ -102,6 +102,7 @@ class BuatAkunWali
             $akun,
             nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username, 'no_hp' => $akun->no_hp],
             pelaku: $pelaku,
+            kodeKelompok: $kodeKelompok,
         );
 
         return $akun->load('peran');
