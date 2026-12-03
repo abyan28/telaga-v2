@@ -5,6 +5,7 @@ namespace App\Policies\Keuangan;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Sistem\Akun;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Pembayaran (alur 1 dan 6): melihat dengan izin pembayaran mana pun, mencatat dengan `pembayaran.catat`, memverifikasi
@@ -62,6 +63,29 @@ class PembayaranPolicy
     public function batalkan(Akun $akun, Pembayaran $pembayaran): bool
     {
         return $akun->can('pembayaran.batal') && $pembayaran->status === StatusPembayaran::Sah;
+    }
+
+    /**
+     * Membuka kuitansi PDF (alur 6, Kuitansi; spec 3.4). Hanya pembayaran bernomor kuitansi. Staf yang boleh melihat
+     * pembayaran membuka kuitansi Sah dan Dibatalkan (bercap), wali dari murid yang dibayar hanya kuitansi Sah.
+     */
+    public function kuitansi(Akun $akun, Pembayaran $pembayaran): bool
+    {
+        if (blank($pembayaran->nomor_kuitansi)) {
+            return false;
+        }
+
+        if (self::bolehMelihat($akun)) {
+            return in_array($pembayaran->status, [StatusPembayaran::Sah, StatusPembayaran::Dibatalkan], true);
+        }
+
+        return $pembayaran->status === StatusPembayaran::Sah
+            && DB::table('pembayaran_tagihan')
+                ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
+                ->join('wali_murid', 'wali_murid.murid_id', '=', 'tagihan.murid_id')
+                ->where('pembayaran_tagihan.pembayaran_id', $pembayaran->id)
+                ->where('wali_murid.akun_id', $akun->id)
+                ->exists();
     }
 
     /**

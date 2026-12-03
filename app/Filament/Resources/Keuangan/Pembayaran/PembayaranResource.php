@@ -282,6 +282,11 @@ class PembayaranResource extends Resource
                     ->modalWidth(Width::TwoExtraLarge)
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup'),
+                Action::make('kuitansi')
+                    ->label('Kuitansi')
+                    ->icon('lucide-receipt')
+                    ->visible(fn (Pembayaran $record): bool => Gate::allows('kuitansi', $record))
+                    ->url(fn (Pembayaran $record): string => route('kuitansi', $record), shouldOpenInNewTab: true),
                 Action::make('batalkan')
                     ->label('Batalkan')
                     ->icon('lucide-ban')
