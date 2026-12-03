@@ -166,7 +166,9 @@ class AkademikHalamanTest extends TestCase
         Livewire::test(ManageTahunAjaran::class)
             ->assertActionVisible(TestAction::make('aktifkan')->table($baru))
             ->assertActionHidden(TestAction::make('aktifkan')->table($lama))
-            ->callAction(TestAction::make('aktifkan')->table($baru))
+            ->mountAction(TestAction::make('aktifkan')->table($baru))
+            ->tap(fn ($halaman) => $this->assertSame('primary', $halaman->instance()->getMountedAction()?->getModalSubmitAction()?->getColor()))
+            ->callMountedAction()
             ->assertNotified('Tahun ajaran 2027/2028 sekarang Aktif.');
 
         $this->assertSame(StatusTahunAjaran::Selesai, $lama->fresh()?->status);

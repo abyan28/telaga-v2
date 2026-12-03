@@ -185,7 +185,9 @@ class AkunWaliHalamanTest extends TestCase
         $this->assertSame(Akun::STATUS_NONAKTIF, $wali->fresh()->status);
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction(TestAction::make('aktifkanKembali')->table($wali->fresh()))
+            ->mountAction(TestAction::make('aktifkanKembali')->table($wali->fresh()))
+            ->tap(fn ($halaman) => $this->assertSame('primary', $halaman->instance()->getMountedAction()?->getModalSubmitAction()?->getColor()))
+            ->callMountedAction()
             ->assertNotified('Akun Wali diaktifkan kembali.');
         $this->assertSame(Akun::STATUS_AKTIF, $wali->fresh()->status);
     }

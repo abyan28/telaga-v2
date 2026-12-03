@@ -193,7 +193,9 @@ class AkunStafHalamanTest extends TestCase
         $this->assertSame(Akun::STATUS_NONAKTIF, $akun->fresh()->status);
 
         Livewire::test(ManageAkunStaf::class)
-            ->callAction(TestAction::make('aktifkanKembali')->table($akun->fresh()))
+            ->mountAction(TestAction::make('aktifkanKembali')->table($akun->fresh()))
+            ->tap(fn ($halaman) => $this->assertSame('primary', $halaman->instance()->getMountedAction()?->getModalSubmitAction()?->getColor()))
+            ->callMountedAction()
             ->assertNotified("Akun {$akun->nama} diaktifkan kembali.");
 
         $this->assertSame(Akun::STATUS_AKTIF, $akun->fresh()->status);

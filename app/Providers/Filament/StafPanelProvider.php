@@ -39,6 +39,17 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
 class StafPanelProvider extends PanelProvider
 {
     /**
+     * Tombol Konfirmasi di dialog aksi berwarna hijau (`success`) memakai warna utama hijau telaga, bukan hijau
+     * bawaan Filament (docs/ui-ux.md: tombol utama hijau telaga). Aksi yang mengatur tombolnya sendiri tidak terpengaruh.
+     */
+    public function boot(): void
+    {
+        Action::configureUsing(function (Action $aksi): void {
+            $aksi->modalSubmitAction(fn (Action $tombol): Action => $aksi->getColor() === 'success' ? $tombol->color('primary') : $tombol);
+        });
+    }
+
+    /**
      * Mengatur panel: alamat, menu akun, warna TELAGA, huruf, dan tema.
      * Menu dan halaman setiap modul ditambahkan di task modulnya masing-masing.
      */
