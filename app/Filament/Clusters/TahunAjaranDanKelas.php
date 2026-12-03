@@ -7,7 +7,7 @@ use Filament\Clusters\Cluster;
 use UnitEnum;
 
 /**
- * Menu "Tahun ajaran dan kelas" (ui-ux bagian 6): tiga halaman daftar, yaitu Tahun ajaran, Kelas, dan Penugasan guru.
+ * Menu "Tahun ajaran dan kelas" (ui-ux bagian 6): empat halaman, yaitu Tahun ajaran, Kelas, Penugasan guru, dan Kenaikan kelas.
  * Menu tampil bagi pemegang izin akademik.lihat atau akademik.kelola, lewat kebijakan setiap halaman.
  */
 class TahunAjaranDanKelas extends Cluster

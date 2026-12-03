@@ -6,6 +6,8 @@ use App\Actions\Kesiswaan\AktifkanTahunAjaran;
 use App\Actions\Kesiswaan\HapusTahunAjaran;
 use App\Actions\Kesiswaan\PeringatanAktivasi;
 use App\Actions\Kesiswaan\SimpanTahunAjaran;
+use App\Actions\Kesiswaan\TerapkanRencanaKenaikan;
+use App\Enums\Kesiswaan\HasilKenaikan;
 use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
@@ -14,6 +16,7 @@ use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
+use App\Models\Kesiswaan\RencanaKenaikan;
 use App\Models\Kesiswaan\TahunAjaran;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -28,6 +31,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 /**
  * Halaman Tahun ajaran (alur 4): daftar, tambah, ubah, aktifkan, dan hapus tahun ajaran beserta semesternya.
@@ -153,18 +157,14 @@ class TahunAjaranResource extends Resource
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('activate', $record))
                     ->requiresConfirmation()
                     ->modalHeading(fn (TahunAjaran $record): string => "Aktifkan Tahun Ajaran {$record->nama}?")
-                    ->modalDescription(function (TahunAjaran $record): string {
-                        $lama = TahunAjaran::aktif();
-                        $isi = $lama === null
-                            ? 'Belum ada tahun ajaran Aktif.'
-                            : "Tahun ajaran {$lama->nama} akan menjadi Selesai dan datanya dikunci.";
-                        $peringatan = app(PeringatanAktivasi::class)->untuk($record);
-
-                        return trim($isi.($peringatan === [] ? '' : "\n\nPerhatian:\n- ".implode("\n- ", $peringatan)));
-                    })
+                    ->modalDescription(fn (TahunAjaran $record): HtmlString => self::isiDialogAktifkan($record))
                     ->action(function (TahunAjaran $record): void {
                         JalankanAksi::coba(fn () => app(AktifkanTahunAjaran::class)->handle(JalankanAksi::pelaku(), $record));
-                        Notification::make()->success()->title("Tahun ajaran {$record->nama} sekarang Aktif.")->send();
+                        Notification::make()
+                            ->success()
+                            ->title("Tahun ajaran {$record->nama} sekarang Aktif.")
+                            ->body(self::teksKenaikanDiterapkan($record))
+                            ->send();
                     }),
                 EditAction::make()
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('update', $record))
@@ -187,6 +187,52 @@ class TahunAjaranResource extends Resource
         ), Datatable::MODE_TAMBAH)
             ->emptyStateHeading('Belum ada tahun ajaran')
             ->emptyStateDescription('Tambahkan tahun ajaran pertama dengan tombol di kanan atas.');
+    }
+
+    /**
+     * Isi dialog Aktifkan: nasib tahun lama, rencana kenaikan yang akan diterapkan, dan peringatan sebagai daftar.
+     */
+    public static function isiDialogAktifkan(TahunAjaran $tahun): HtmlString
+    {
+        $lama = TahunAjaran::aktif();
+        $kenaikan = app(TerapkanRencanaKenaikan::class)->ringkasan($tahun);
+        $peringatan = app(PeringatanAktivasi::class)->untuk($tahun);
+
+        $html = '<p>'.e($lama === null
+            ? 'Belum ada tahun ajaran Aktif.'
+            : "Tahun ajaran {$lama->nama} akan menjadi Selesai dan datanya dikunci.").'</p>';
+
+        if (array_sum($kenaikan) > 0) {
+            $html .= '<p class="mt-2">'.e("Kenaikan kelas yang akan diterapkan: {$kenaikan['naik']} naik, {$kenaikan['tinggal_kelas']} tinggal kelas, {$kenaikan['lulus']} lulus.").'</p>';
+        }
+
+        if ($peringatan !== []) {
+            $html .= '<p class="mt-2 font-semibold">Perhatian:</p><ul class="mt-1 list-disc ps-5 text-start">'
+                .implode('', array_map(fn (string $baris): string => '<li>'.e($baris).'</li>', $peringatan))
+                .'</ul>';
+        }
+
+        return new HtmlString($html);
+    }
+
+    /**
+     * Ringkasan rencana kenaikan yang sudah diterapkan ke tahun ini, untuk pemberitahuan setelah aktivasi.
+     */
+    private static function teksKenaikanDiterapkan(TahunAjaran $tahun): ?string
+    {
+        $jumlah = RencanaKenaikan::query()
+            ->where('tahun_ajaran_id', $tahun->id)
+            ->whereNotNull('diterapkan_pada')
+            ->get()
+            ->countBy(fn (RencanaKenaikan $rencana): string => $rencana->hasil->value);
+
+        if ($jumlah->isEmpty()) {
+            return null;
+        }
+
+        return 'Kenaikan kelas diterapkan: '.($jumlah[HasilKenaikan::Naik->value] ?? 0).' naik, '
+            .($jumlah[HasilKenaikan::TinggalKelas->value] ?? 0).' tinggal kelas, '
+            .($jumlah[HasilKenaikan::Lulus->value] ?? 0).' lulus.';
     }
 
     /**

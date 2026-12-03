@@ -2,9 +2,11 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Kesiswaan\SalinStrukturKelas;
 use App\Actions\Kesiswaan\SimpanKelas;
 use App\Actions\Kesiswaan\SimpanPenugasanGuru;
 use App\Actions\Kesiswaan\SimpanTahunAjaran;
+use App\Actions\Kesiswaan\UsulanTahunAjaranBerikutnya;
 use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -13,7 +15,8 @@ use App\Models\Sistem\Akun;
 use Illuminate\Database\Seeder;
 
 /**
- * Data contoh: satu tahun ajaran Aktif dengan dua kelas, dan akun Guru contoh sebagai wali kelas Kelompok A.
+ * Data contoh: satu tahun ajaran Aktif dengan dua kelas, akun Guru contoh sebagai wali kelas Kelompok A, dan
+ * tahun ajaran berikutnya yang Disiapkan dengan kelas yang sama (tanpa murid dan rencana kenaikan).
  * Hanya untuk pengembangan. Tanggalnya mengikuti kebiasaan RA Al Kautsar (alur 4).
  */
 class TahunAjaranContohSeeder extends Seeder
@@ -58,5 +61,9 @@ class TahunAjaranContohSeeder extends Seeder
             'jenis' => JenisPenugasan::WaliKelas->value,
             'tanggal_mulai' => "{$tahun}-07-08",
         ]);
+
+        // Tahun berikutnya yang Disiapkan dengan struktur kelas tersalin, agar alat Kenaikan Kelas dapat dicoba langsung.
+        $berikutnya = app(SimpanTahunAjaran::class)->handle($admin, app(UsulanTahunAjaranBerikutnya::class)->handle($admin));
+        app(SalinStrukturKelas::class)->handle($admin, $tahunAjaran, $berikutnya);
     }
 }

@@ -9,18 +9,24 @@ use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Mengaktifkan tahun ajaran (alur 4): tahun yang sedang Aktif menjadi Selesai dan tahun ini menjadi Aktif,
- * dalam satu transaksi agar tidak pernah ada dua tahun Aktif.
+ * Mengaktifkan tahun ajaran (alur 4): rencana kenaikan kelas diterapkan, tahun yang sedang Aktif menjadi Selesai,
+ * dan tahun ini menjadi Aktif, dalam satu transaksi agar tidak pernah ada dua tahun Aktif atau kenaikan setengah jalan.
  */
 class AktifkanTahunAjaran
 {
-    public function __construct(private CatatLog $catat, private PeringatanAktivasi $peringatan) {}
+    public function __construct(
+        private CatatLog $catat,
+        private PeringatanAktivasi $peringatan,
+        private TerapkanRencanaKenaikan $kenaikan,
+    ) {}
 
     /**
      * Mengaktifkan tahun yang Disiapkan. Mengembalikan peringatan yang berlaku saat aktivasi (tidak memblokir).
+     * Semua log satu aktivasi (penempatan, kelulusan, dan aktivasi) memakai satu kode kelompok.
      *
      * @return list<string>
      */
@@ -39,6 +45,10 @@ class AktifkanTahunAjaran
 
             $peringatan = $this->peringatan->untuk($target);
             $lama = $semua->firstWhere('status', StatusTahunAjaran::Aktif);
+            $kode = (string) Str::uuid();
+
+            // Diterapkan sebelum status berganti, selagi tahun lama belum dikunci.
+            $kenaikan = $this->kenaikan->handle($pelaku, $lama, $target, $kode);
 
             $lama?->update(['status' => StatusTahunAjaran::Selesai]);
             $target->update(['status' => StatusTahunAjaran::Aktif]);
@@ -51,8 +61,9 @@ class AktifkanTahunAjaran
                 $target,
                 nilaiLama: ['status' => StatusTahunAjaran::Disiapkan->value],
                 nilaiBaru: ['status' => StatusTahunAjaran::Aktif->value],
-                dataTambahan: ['tahun_selesai' => $lama?->nama, 'peringatan' => $peringatan],
+                dataTambahan: ['tahun_selesai' => $lama?->nama, 'peringatan' => $peringatan, 'kenaikan' => $kenaikan],
                 pelaku: $pelaku,
+                kodeKelompok: $kode,
             );
 
             $tahun->setRawAttributes($target->getAttributes(), true);

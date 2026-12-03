@@ -41,6 +41,7 @@ enum AksiLog: string
     case AkunNonaktifkanOtomatis = 'akun.nonaktifkan_otomatis';
     case AkunTautanAktivasiMassal = 'akun.tautan_aktivasi_massal';
     case MuridImpor = 'murid.impor';
+    case KenaikanSimpan = 'kenaikan.simpan';
 
     /**
      * Nama yang tampil di halaman log.
@@ -80,6 +81,7 @@ enum AksiLog: string
             self::AkunNonaktifkanOtomatis => 'Nonaktifkan akun otomatis',
             self::AkunTautanAktivasiMassal => 'Kirim tautan aktivasi massal',
             self::MuridImpor => 'Impor data murid',
+            self::KenaikanSimpan => 'Simpan rencana kenaikan kelas',
         };
     }
 

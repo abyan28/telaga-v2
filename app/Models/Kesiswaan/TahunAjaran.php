@@ -75,6 +75,29 @@ class TahunAjaran extends Model
     }
 
     /**
+     * Tahun ajaran berikutnya yang menunggu diaktifkan: tahun Disiapkan terdekat yang mulai setelah tahun Aktif.
+     * Jika belum ada tahun Aktif, tahun Disiapkan yang mulai paling awal. Null jika tidak ada.
+     */
+    public static function berikutnya(): ?self
+    {
+        $aktif = self::aktif();
+
+        return self::query()
+            ->where('status', StatusTahunAjaran::Disiapkan)
+            ->when($aktif !== null, fn ($q) => $q->where('tanggal_mulai', '>', $aktif?->tanggal_mulai->toDateString()))
+            ->orderBy('tanggal_mulai')
+            ->first();
+    }
+
+    /**
+     * Tahun tujuan alat kenaikan kelas: tahun berikutnya, hanya jika ada tahun Aktif sebagai tahun asal.
+     */
+    public static function tujuanKenaikan(): ?self
+    {
+        return self::aktif() === null ? null : self::berikutnya();
+    }
+
+    /**
      * Tahun yang Selesai dikunci: kelas, penempatan, penugasan guru, dan data akademik lain tidak dapat diubah.
      */
     public function terkunci(): bool

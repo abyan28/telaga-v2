@@ -36,4 +36,12 @@ class Tingkat extends Model
     {
         return $this->urutan === (int) self::query()->max('urutan');
     }
+
+    /**
+     * Tingkat sesudah tingkat ini (urutan terkecil di atasnya), tujuan murid yang naik. Null untuk tingkat akhir.
+     */
+    public function berikutnya(): ?self
+    {
+        return self::query()->where('urutan', '>', $this->urutan)->orderBy('urutan')->first();
+    }
 }

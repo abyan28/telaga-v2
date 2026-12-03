@@ -180,6 +180,16 @@ class Murid extends Model
     }
 
     /**
+     * Rencana kenaikan kelas murid ini, satu per tahun ajaran tujuan.
+     *
+     * @return HasMany<RencanaKenaikan, $this>
+     */
+    public function rencanaKenaikan(): HasMany
+    {
+        return $this->hasMany(RencanaKenaikan::class, 'murid_id');
+    }
+
+    /**
      * Penempatan yang berlaku hari ini (kelas murid saat ini), untuk daftar yang memuat banyak murid sekaligus.
      *
      * @return HasOne<PenempatanKelas, $this>

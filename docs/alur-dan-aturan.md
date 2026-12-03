@@ -167,6 +167,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Tahun ajaran dapat dibuat lebih awal dengan status Disiapkan, misalnya sebagai tujuan PPDB (lihat bagian 5).
 - Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini juga menampilkan Calon yang akan dibatalkan karena belum membayar biaya penerimaan (lihat bagian 5). Peringatan ini tidak memblokir.
 - Saat tahun ajaran baru diaktifkan, tahun lama menjadi Selesai.
+- Aktivasi tidak terjadi otomatis. Sebagai pengingat, Operator menerima notifikasi 14 hari sebelum tanggal mulai tahun ajaran berikutnya, lalu setiap hari setelah tanggal mulainya lewat selama tahun itu belum diaktifkan (lihat bagian 12).
 - Pada tahun ajaran yang Selesai, data akademik dikunci: kelas, penempatan murid, penugasan guru, absensi, dan rapor. Keuangan tetap berjalan karena tunggakan tahun lama masih dapat dibayar.
 
 ### Tingkat
@@ -204,6 +205,9 @@ Izin bawaan untuk bagian ini ada di bagian 1.
   3. Menandai murid di tingkat akhir sebagai Lulus.
 - Murid Kelompok A selalu naik ke Kelompok B. Murid Kelompok B lulus, atau tinggal kelas dan tetap di Kelompok B.
 - Hasil alat ini baru berlaku saat tahun ajaran baru diaktifkan. Sebelum itu, murid tetap Aktif di kelas lamanya.
+- Saat diterapkan, murid yang naik atau tinggal kelas mendapat penempatan baru mulai tanggal mulai tahun ajaran baru. Murid yang lulus berstatus Lulus dengan tanggal keluar sama dengan tanggal selesai tahun ajaran lama.
+- Rencana untuk murid yang sudah tidak Aktif, atau yang sudah ditempatkan manual di kelas tahun baru, dilewati dan dicatat di log. Rencana ini disebut di peringatan sebelum aktivasi.
+- Semua penempatan di tahun lama yang masih berjalan ditutup pada tanggal selesai tahun lama. Murid Aktif yang tidak diberi rencana tetap Aktif tanpa kelas di tahun baru, lalu ditempatkan manual.
 - Pindah kelas di tengah tahun memakai tanggal: penempatan lama ditutup dan penempatan baru dibuka pada tanggal itu. Absensi dan rapor mengikuti tanggal tersebut.
 - Tanggal penempatan harus di dalam tahun ajaran kelasnya. Hanya murid Calon dan Aktif yang dapat ditempatkan.
 
@@ -933,6 +937,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Kepala RA | Rapor diajukan (bagian 9) | Tidak |
 | Kepala RA | Pengajuan ketidakhadiran pegawai baru (bagian 10) | Tidak |
 | Operator | Pendaftaran PPDB dikirim atau dikirim ulang setelah perbaikan, dan NIK anak yang sudah dipakai murid lain (bagian 5) | Tidak |
+| Operator | Tahun ajaran berikutnya belum diaktifkan: 14 hari sebelum tanggal mulainya, lalu setiap hari setelah tanggal mulainya lewat (bagian 4). Dikirim ke Admin jika tidak ada pemegang izin lain. | Tidak |
 | Admin | Email yang tetap gagal setelah dicoba ulang (lihat `docs/arsitektur.md` bagian 3) | Tidak |
 | Admin | Cadangan database atau berkas terakhir lebih dari 36 jam yang lalu (lihat `docs/arsitektur.md` bagian 9) | Ya |
 

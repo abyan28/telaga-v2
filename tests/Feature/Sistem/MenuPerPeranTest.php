@@ -48,6 +48,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/tahun-ajaran-dan-kelas/tahun-ajaran' => [$akademik, false],
             '/staf/tahun-ajaran-dan-kelas/kelas' => [$akademik, false],
             '/staf/tahun-ajaran-dan-kelas/penugasan-guru' => [$akademik, false],
+            '/staf/tahun-ajaran-dan-kelas/kenaikan-kelas' => [$akademik, false],
             // Butir menu Tahun ajaran dan kelas menuju halaman pertamanya di dalam kelompok.
             '/staf/tahun-ajaran-dan-kelas' => [$akademik, true],
         ];

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
 use Database\Seeders\AkunContohSeeder;
 use Database\Seeders\DatabaseSeeder;
@@ -27,6 +28,11 @@ class SeederTest extends TestCase
         $this->assertDatabaseCount('murid', 6);
         $this->assertDatabaseCount('penempatan_kelas', 6);
         $this->assertDatabaseCount('wali_murid', 3);
+
+        // Tahun Aktif dan tahun berikutnya yang Disiapkan, masing-masing dua kelas, untuk mencoba kenaikan kelas.
+        $this->assertDatabaseCount('tahun_ajaran', 2);
+        $this->assertDatabaseCount('kelas', 4);
+        $this->assertNotNull(TahunAjaran::tujuanKenaikan());
     }
 
     /**
