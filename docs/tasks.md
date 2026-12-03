@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 19%** (31 dari 163 poin selesai)
+**Progress: 19%** (31 dari 165 poin selesai)
 **Terakhir diperbarui:** 2026-12-03
 
 ## Titik lanjut
-- **Task berikutnya:** Task 2.1 (Sonnet high), tahap 2. Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, nomor berurutan diambil lewat `AmbilNomorUrut`, dan halaman panel staf baru menambah barisnya di matriks `tests/Feature/Sistem/MenuPerPeranTest.php`.
+- **Task berikutnya:** Task 1.10 (Sonnet high), gaya dan animasi tampilan, dikerjakan sebelum Task 2.1. Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, nomor berurutan diambil lewat `AmbilNomorUrut`, dan halaman panel staf baru menambah barisnya di matriks `tests/Feature/Sistem/MenuPerPeranTest.php`.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -211,6 +211,13 @@ Berlaku untuk setiap gerbang tahap:
 - [✓] ✅ Task 1.9 - Gerbang tahap 1 `[Mudah]` · Model: Sonnet medium
   - Skenario uji: Admin membuat akun staf, staf mengaktifkannya lewat email lalu login dengan username, lupa kata sandi berjalan, peran tanpa izin ditolak, serta tahun ajaran, kelas, dan penugasan guru dibuat dan tercatat di log.
   - Hasil: CI hijau (584 tes), Pint dan Larastan bersih. Pemilik projek sudah menjalankan semua skenario uji di lokal (2026-12-03). Tes flaky pembagian halaman notifikasi (1.6) diperbaiki di commit terpisah.
+- [ ] Task 1.10 - Gaya dan animasi panel staf dan halaman masuk `[Sedang]` · Rujukan: ui 2–6, 8 · Model: Sonnet high
+  - Selesai bila: panel staf dan halaman masuk tampil dan bergerak seperti rancangan yang disetujui, mode terang dan gelap berjalan, dan semua tes tetap lulus.
+  - Acuan: artefak rancangan `https://claude.ai/artifact/KXm7E8uVkYvF76EJbS3Ye2` (sudah disetujui pemilik projek 2026-12-03). Demo shadcn dashboard dan feralui.dev/gradients hanya acuan gaya, tanpa menyalin kode atau aset.
+  - Keputusan pemilik projek: palet krem dan hijau TELAGA tetap. Sidebar tetap berlabel, bisa diciutkan ke ikon, dan tooltip muncul saat di-hover atau difokus. Jendela mengambang tetap untuk tambah, ubah, dan lihat data yang sedikit. Landing page tetap di Task 9.2 dan portal wali tidak diubah.
+  - Cakupan: (1) tema CSS panel staf yang lebih minimalis (garis tipis, jarak lega, huruf, bayangan) dengan token warna yang sama; (2) animasi dasar: halaman memudar masuk, baris tabel muncul berurutan dan hover baris, jendela mengambang masuk dan keluar, hover tombol dan menu, ikon menu digambar ulang saat hover (hanya ikon varian garis); (3) transisi ganti mode terang dan gelap berbentuk lingkaran membesar dari tombol (View Transitions API, cadangan tanpa animasi); (4) sidebar yang bisa diciutkan dengan tooltip, laci di ponsel; (5) bilah atas (tombol sidebar, sakelar mode, lonceng, avatar) dan judul halaman dalam kartu dengan breadcrumb; (6) sub-halaman kelompok (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab di bawah judul, bukan sidebar kedua, supaya tabel melebar penuh; (7) tab saringan cepat di tabel Akun Staf (Semua, Aktif, Belum aktif, Nonaktif); (8) halaman masuk dan sejenisnya (Masuk, Lupa Kata Sandi, Buat Kata Sandi Baru, Aktivasi Akun, Konfirmasi Email) berlatar gradien WebGL yang mengalir, bereaksi pada kursor dan klik, dengan cadangan gradien CSS bila WebGL tidak ada; (9) semua animasi dimatikan atau dikurangi saat pengguna memilih "kurangi gerakan"; (10) bagian 2, 5, 6, dan 8 `docs/ui-ux.md` disesuaikan, dan tes yang mencocokkan teks atau struktur ikut diperbarui.
+  - Tidak termasuk: kotak cari global di bilah atas (fitur baru, dibahas dulu), grafik dan kartu angka di beranda (menyentuh `docs/prd.md`), halaman pendaftaran calon wali (Task 4.2, memakai latar yang sama), landing page (Task 9.2).
+  - Catatan: Task 1.9 sudah lulus sebelum task ini ditambahkan. Pemilik projek memeriksa tampilan baru di browser (ponsel dan laptop, terang dan gelap) setelah task ini selesai.
 
 ## Tahap 2 — Data murid dan wali
 
