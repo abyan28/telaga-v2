@@ -6,7 +6,9 @@ use App\Actions\Sistem\UsernameAkun;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Kesiswaan\Murid;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
+use Carbon\Carbon;
 use Database\Factories\Sistem\AkunFactory;
 use Filament\Models\Contracts\FilamentUser;
 use Filament\Models\Contracts\HasName;
@@ -27,6 +29,9 @@ use Illuminate\Support\Str;
 /**
  * Semua pengguna sistem: Admin, guru dan staf, wali, dan calon wali.
  * Akun tidak pernah dihapus, hanya diubah statusnya (docs/database.md).
+ *
+ * @property Carbon|null $tanggal_calon_nonaktif
+ * @property Carbon|null $dinonaktifkan_pada
  */
 #[Table('akun')]
 #[UseFactory(AkunFactory::class)]
@@ -183,6 +188,16 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public function peran(): BelongsToMany
     {
         return $this->belongsToMany(Peran::class, 'akun_peran', 'akun_id', 'peran_id');
+    }
+
+    /**
+     * Anak yang tertaut ke akun ini sebagai wali (tabel wali_murid).
+     *
+     * @return BelongsToMany<Murid, $this>
+     */
+    public function anak(): BelongsToMany
+    {
+        return $this->belongsToMany(Murid::class, 'wali_murid', 'akun_id', 'murid_id');
     }
 
     /**

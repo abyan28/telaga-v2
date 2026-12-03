@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use App\Actions\Kesiswaan\SimpanMurid;
 use App\Actions\Kesiswaan\TempatkanMurid;
+use App\Actions\Wali\BuatAkunWali;
+use App\Actions\Wali\TautkanWali;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -11,7 +13,8 @@ use App\Models\Sistem\Akun;
 use Illuminate\Database\Seeder;
 
 /**
- * Data contoh: enam murid fiktif Aktif, tiga di kelas A1 dan tiga di B1 pada tahun ajaran Aktif.
+ * Data contoh: enam murid fiktif Aktif, tiga di kelas A1 dan tiga di B1 pada tahun ajaran Aktif, beserta tautan walinya:
+ * akun `wali` memegang dua anak (Aisyah dan Bima), dan Aisyah punya dua wali (`wali` dan akun ibu yang belum aktif).
  * Hanya untuk pengembangan. Nama, NIK, dan data lain sepenuhnya rekaan, bukan data anak sungguhan.
  */
 class MuridContohSeeder extends Seeder
@@ -39,8 +42,11 @@ class MuridContohSeeder extends Seeder
 
         $admin = Akun::query()->where('username', 'admin')->firstOrFail();
 
+        /** @var array<string, Murid> $daftar */
+        $daftar = [];
+
         foreach (self::MURID as $data) {
-            $murid = app(SimpanMurid::class)->handle($admin, [
+            $murid = $daftar[$data['nama']] = app(SimpanMurid::class)->handle($admin, [
                 'nama_lengkap' => $data['nama'],
                 'nama_panggilan' => explode(' ', $data['nama'])[0],
                 'jenis_kelamin' => $data['kelamin'],
@@ -58,5 +64,16 @@ class MuridContohSeeder extends Seeder
                 app(TempatkanMurid::class)->handle($admin, $murid, $kelas, $tahun->tanggal_mulai);
             }
         }
+
+        $aisyah = $daftar['Aisyah Putri Contoh'];
+        $wali = Akun::query()->where('username', 'wali')->first();
+
+        if ($wali !== null) {
+            app(TautkanWali::class)->handle($admin, $wali, $aisyah);
+            app(TautkanWali::class)->handle($admin, $wali, $daftar['Bima Saputra Contoh']);
+        }
+
+        // Wali kedua untuk Aisyah: akun Belum aktif, tanpa email terkirim.
+        app(BuatAkunWali::class)->handle($admin, ['nama' => 'Ibu Aisyah Contoh', 'email' => 'wali.ibu@contoh.test'], [$aisyah], kirim: false);
     }
 }

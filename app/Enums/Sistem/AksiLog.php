@@ -36,6 +36,10 @@ enum AksiLog: string
     case MuridBatalStatus = 'murid.batal_status';
     case MuridTempatkan = 'murid.tempatkan';
     case MuridFoto = 'murid.foto';
+    case WaliTautkan = 'wali.tautkan';
+    case WaliLepas = 'wali.lepas';
+    case AkunNonaktifkanOtomatis = 'akun.nonaktifkan_otomatis';
+    case AkunTautanAktivasiMassal = 'akun.tautan_aktivasi_massal';
 
     /**
      * Nama yang tampil di halaman log.
@@ -70,6 +74,10 @@ enum AksiLog: string
             self::MuridBatalStatus => 'Batalkan status murid',
             self::MuridTempatkan => 'Tempatkan murid di kelas',
             self::MuridFoto => 'Ganti foto murid',
+            self::WaliTautkan => 'Tautkan wali ke anak',
+            self::WaliLepas => 'Lepas wali dari anak',
+            self::AkunNonaktifkanOtomatis => 'Nonaktifkan akun otomatis',
+            self::AkunTautanAktivasiMassal => 'Kirim tautan aktivasi massal',
         };
     }
 

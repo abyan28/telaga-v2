@@ -131,6 +131,8 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 - Tautan dibuat oleh Operator, atau otomatis saat pendaftaran PPDB diterima (lihat bagian 5). Memasang dan melepas tautan dicatat di log.
 - Peran Wali diberikan otomatis saat akun tertaut ke anak pertama.
 - Jika semua anak yang tertaut sudah lulus, pindah, atau keluar, akun wali hanya dapat melihat, misalnya riwayat bayar, tunggakan, dan rapor.
+- Jika tautan terakhir dilepas, peran Wali dicabut dari akun (peran lain, misalnya Guru, tetap), karena akun tanpa anak tidak punya data yang dapat diakses.
+- Akun wali diubah, dinonaktifkan, dan dikirimi tautan oleh Operator. Akun yang juga berperan Guru atau staf diubah dan dinonaktifkan Admin lewat Manajemen Akun, sedangkan Operator hanya mengelola tautan anaknya.
 
 ### Penonaktifan
 Ada dua jenis penonaktifan.

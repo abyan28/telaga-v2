@@ -161,6 +161,20 @@ class FotoMuridTest extends TestCase
         $this->actingAs($this->akun(PeranBawaan::Wali))->get("/berkas/foto-murid/{$murid->id}")->assertForbidden();
     }
 
+    public function test_wali_hanya_membuka_foto_anak_yang_tertaut_ke_akunnya(): void
+    {
+        $anak = $this->buatMurid();
+        $anakLain = $this->buatMurid();
+        $operator = $this->akun(PeranBawaan::Operator);
+        app(GantiFotoMurid::class)->handle($operator, $anak, $this->unggahan());
+        app(GantiFotoMurid::class)->handle($operator, $anakLain, $this->unggahan());
+        $wali = $this->akun(PeranBawaan::Wali);
+        $wali->anak()->attach($anak->id);
+
+        $this->actingAs($wali)->get("/berkas/foto-murid/{$anak->id}")->assertOk();
+        $this->get("/berkas/foto-murid/{$anakLain->id}")->assertForbidden();
+    }
+
     public function test_guru_hanya_membuka_foto_murid_kelas_yang_diampunya(): void
     {
         $tahun = $this->buatTahun(2026, StatusTahunAjaran::Aktif);

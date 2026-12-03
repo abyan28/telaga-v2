@@ -19,3 +19,4 @@ Schedule::command('queue:work --queue=penting,massal --stop-when-empty --max-tim
 
 Schedule::command('telaga:hapus-tautan-kedaluwarsa')->daily();
 Schedule::command('telaga:hapus-notifikasi-lama')->daily();
+Schedule::command('telaga:nonaktifkan-wali-otomatis')->daily();

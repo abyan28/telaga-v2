@@ -23,6 +23,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
@@ -159,6 +160,16 @@ class Murid extends Model
     }
 
     /**
+     * Akun wali yang tertaut ke anak ini (tabel wali_murid).
+     *
+     * @return BelongsToMany<Akun, $this>
+     */
+    public function wali(): BelongsToMany
+    {
+        return $this->belongsToMany(Akun::class, 'wali_murid', 'murid_id', 'akun_id');
+    }
+
+    /**
      * Semua penempatan kelas murid ini, termasuk yang sudah selesai.
      *
      * @return HasMany<PenempatanKelas, $this>
@@ -253,6 +264,11 @@ class Murid extends Model
 
         return $query->where(function (Builder $batas) use ($akun, $lingkup): void {
             $batas->whereRaw('1 = 0');
+
+            // Wali hanya melihat anak yang tertaut ke akunnya, tanpa izin apa pun. Anak yang sudah lulus atau keluar tetap terlihat.
+            if ($akun->adalahWali()) {
+                $batas->orWhereHas('wali', fn (Builder $wali) => $wali->whereKey($akun->id));
+            }
 
             if ($lingkup === LingkupData::Kelas) {
                 $batas->orWhereHas('penempatan', fn (Builder $penempatan) => $penempatan

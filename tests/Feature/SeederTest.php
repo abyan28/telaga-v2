@@ -22,9 +22,11 @@ class SeederTest extends TestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertDatabaseCount('akun', count(AkunContohSeeder::USERNAME));
+        // Satu akun per peran, ditambah akun ibu contoh yang belum aktif.
+        $this->assertDatabaseCount('akun', count(AkunContohSeeder::USERNAME) + 1);
         $this->assertDatabaseCount('murid', 6);
         $this->assertDatabaseCount('penempatan_kelas', 6);
+        $this->assertDatabaseCount('wali_murid', 3);
     }
 
     /**

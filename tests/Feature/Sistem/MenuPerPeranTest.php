@@ -43,6 +43,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/email-gagal' => [[PeranBawaan::Admin], true],
             '/staf/murid' => [self::SEMUA_STAF, true],
             '/staf/murid/tambah' => [[PeranBawaan::Admin, PeranBawaan::Operator], false],
+            '/staf/akun-wali' => [[PeranBawaan::Admin, PeranBawaan::Operator], true],
             '/staf/tahun-ajaran-dan-kelas/tahun-ajaran' => [$akademik, false],
             '/staf/tahun-ajaran-dan-kelas/kelas' => [$akademik, false],
             '/staf/tahun-ajaran-dan-kelas/penugasan-guru' => [$akademik, false],
