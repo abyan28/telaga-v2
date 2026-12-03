@@ -1,0 +1,190 @@
+<?php
+
+namespace Tests\Feature\Wali;
+
+use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Enums\Sistem\PeranBawaan;
+use App\Livewire\Beranda\BerandaWali;
+use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Sistem\Akun;
+use App\Support\Portal\AnakWali;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\Support\DataAkademikUji;
+use Tests\Support\DataMuridUji;
+use Tests\TestCase;
+
+/**
+ * Beranda portal wali: anak yang tertaut, pemilih anak, dan batas data (spec 2.7).
+ */
+class PortalBerandaTest extends TestCase
+{
+    use DataAkademikUji;
+    use DataMuridUji;
+    use RefreshDatabase;
+
+    private Akun $wali;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Ibu Siti']);
+    }
+
+    /**
+     * Murid tertaut ke akun wali ini, dengan penempatan di kelas bila diberikan.
+     *
+     * @param  array<string, mixed>  $ubah
+     */
+    private function anak(string $nama, ?string $kelas = null, array $ubah = [], ?Akun $wali = null): Murid
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => $nama] + $ubah);
+        ($wali ?? $this->wali)->anak()->attach($murid->id);
+
+        if ($kelas !== null) {
+            $tahun = TahunAjaran::query()->first() ?? $this->buatTahun(2026, StatusTahunAjaran::Aktif);
+            $kelasModel = Kelas::query()->where('nama', $kelas)->first() ?? $this->buatKelas($tahun, $kelas);
+            $this->tempatkan($murid, $kelasModel, '2026-07-12');
+        }
+
+        return $murid;
+    }
+
+    /** Id anak yang sedang terpilih untuk wali uji, dibaca ulang setiap kali dipanggil. */
+    private function idTerpilih(): ?int
+    {
+        return app(AnakWali::class)->terpilih($this->wali)['id'] ?? null;
+    }
+
+    public function test_daftar_hanya_anak_yang_tertaut_berurutan_nama_dengan_kelas_atau_status(): void
+    {
+        $this->anak('Zahra', 'A1');
+        $this->anak('Bima', null, ['status' => StatusMurid::Lulus]);
+        $this->buatMurid(['nama_lengkap' => 'Anak Orang Lain']);
+
+        $daftar = app(AnakWali::class)->daftar($this->wali);
+
+        $this->assertSame(['Bima', 'Zahra'], array_column($daftar, 'nama'));
+        $this->assertSame(['Lulus', 'A1'], array_column($daftar, 'kelas'));
+    }
+
+    public function test_terpilih_jatuh_ke_anak_pertama_jika_sesi_kosong_atau_berisi_anak_orang_lain(): void
+    {
+        $this->anak('Zahra');
+        $bima = $this->anak('Bima');
+        $orangLain = $this->buatMurid();
+
+        $this->assertSame($bima->id, $this->idTerpilih());
+
+        session([AnakWali::KUNCI_SESI => $orangLain->id]);
+        $this->assertEquals($bima->id, $this->idTerpilih());
+
+        $this->assertNull(app(AnakWali::class)->terpilih(Akun::factory()->berperan(PeranBawaan::Wali)->create()));
+    }
+
+    public function test_pilih_menyimpan_di_sesi_dan_menolak_anak_akun_lain(): void
+    {
+        $this->anak('Bima');
+        $zahra = $this->anak('Zahra');
+        $orangLain = $this->buatMurid();
+
+        app(AnakWali::class)->pilih($this->wali, $zahra->id);
+        $this->assertSame($zahra->id, session(AnakWali::KUNCI_SESI));
+        $this->assertSame($zahra->id, app(AnakWali::class)->terpilih($this->wali)['id']);
+
+        try {
+            app(AnakWali::class)->pilih($this->wali, $orangLain->id);
+            $this->fail('Seharusnya ditolak.');
+        } catch (AuthorizationException) {
+            $this->assertSame($zahra->id, session(AnakWali::KUNCI_SESI));
+        }
+    }
+
+    public function test_wali_satu_anak_melihat_data_anak_tanpa_pilihan(): void
+    {
+        $this->anak('Aisyah Putri', 'A1', ['nama_panggilan' => 'Aisyah', 'nis' => '2026001']);
+        $this->actingAs($this->wali);
+
+        Livewire::test(BerandaWali::class)
+            ->assertSee('Aisyah Putri')
+            ->assertSee('2026001')
+            ->assertSee('A1')
+            ->assertDontSee('aria-haspopup="listbox"', false);
+    }
+
+    public function test_wali_dua_anak_berpindah_anak_dan_pilihan_bertahan(): void
+    {
+        $this->anak('Bima Santoso', 'A1');
+        $this->anak('Zahra Santoso', 'B1');
+        $this->actingAs($this->wali);
+        $zahra = $this->wali->anak()->where('nama_lengkap', 'Zahra Santoso')->value('murid.id');
+
+        $halaman = Livewire::test(BerandaWali::class);
+        $halaman->assertSee('aria-haspopup="listbox"', false);
+        $halaman->assertSeeInOrder(['Data Anak', 'Bima Santoso']);
+        $halaman->call('pilihAnak', $zahra);
+        $halaman->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
+
+        // Muat ulang halaman memakai anak yang sama.
+        $this->get('/portal')->assertOk()->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
+    }
+
+    public function test_id_anak_orang_lain_ditolak_dan_tidak_mengubah_pilihan(): void
+    {
+        $bima = $this->anak('Bima Santoso');
+        $orangLain = $this->buatMurid(['nama_lengkap' => 'Rahasia Orang Lain']);
+        $this->actingAs($this->wali);
+
+        Livewire::test(BerandaWali::class)
+            ->call('pilihAnak', $orangLain->id)
+            ->assertForbidden()
+            ->assertDontSee('Rahasia Orang Lain');
+
+        $this->assertNull(session(AnakWali::KUNCI_SESI));
+        $this->assertSame($bima->id, app(AnakWali::class)->terpilih($this->wali)['id']);
+    }
+
+    public function test_akun_tanpa_anak_melihat_keadaan_kosong(): void
+    {
+        $this->actingAs($this->wali);
+
+        $this->get('/portal')->assertOk()->assertSee('Belum ada anak yang tertaut');
+    }
+
+    public function test_data_sensitif_anak_tidak_tampil_di_beranda(): void
+    {
+        $this->anak('Aisyah Putri', 'A1', ['nik' => '3215010101200001', 'alamat_jalan' => 'Jl. Rahasia 99', 'ayah_nama' => 'Nama Ayah Rahasia']);
+        $this->actingAs($this->wali);
+
+        $this->get('/portal')->assertOk()
+            ->assertSee('Aisyah Putri')
+            ->assertDontSee('3215010101200001')
+            ->assertDontSee('Jl. Rahasia 99')
+            ->assertDontSee('Nama Ayah Rahasia');
+    }
+
+    public function test_tamu_diarahkan_ke_login_dan_akun_staf_yang_juga_wali_dapat_membuka(): void
+    {
+        $this->get('/portal')->assertRedirect(route('login'));
+
+        $guruWali = Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create();
+        $this->anak('Anak Guru', null, [], $guruWali);
+
+        $this->actingAs($guruWali)->get('/portal')->assertOk()->assertSee('Anak Guru');
+    }
+
+    public function test_dua_wali_satu_anak_dan_wali_hanya_melihat_anak_miliknya(): void
+    {
+        $bersama = $this->anak('Anak Bersama');
+        $ibu = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $ibu->anak()->attach($bersama->id);
+        $this->anak('Anak Ayah', null, [], $this->wali);
+
+        $this->assertSame(['Anak Bersama'], array_column(app(AnakWali::class)->daftar($ibu), 'nama'));
+        $this->assertSame(['Anak Ayah', 'Anak Bersama'], array_column(app(AnakWali::class)->daftar($this->wali), 'nama'));
+    }
+}
