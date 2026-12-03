@@ -69,7 +69,7 @@ class AkunPortal extends Component
         $this->resetErrorBag();
         $this->reset('kata_sandi_lama', 'kata_sandi', 'kata_sandi_confirmation', 'email_baru', 'kata_sandi_email', 'kata_sandi_keluar', 'statusUsername');
         $this->username = (string) $this->akun()->username;
-        $this->dispatch('buka-dialog', $dialog);
+        $this->dispatch('buka-dialog', id: $dialog);
     }
 
     /**
@@ -151,7 +151,7 @@ class AkunPortal extends Component
 
         $this->reset('kata_sandi_lama', 'kata_sandi', 'kata_sandi_confirmation', 'email_baru', 'kata_sandi_email', 'kata_sandi_keluar', 'statusUsername');
         $this->username = (string) $this->akun()->username;
-        $this->dispatch('tutup-dialog', $dialog);
+        $this->dispatch('tutup-dialog', id: $dialog);
         $this->dispatch('toast', pesan: $pesanBerhasil, jenis: 'sukses');
     }
 

@@ -73,7 +73,7 @@ class PortalAkunTest extends TestCase
     {
         Livewire::test(AkunPortal::class)
             ->call('buka', 'ganti-kata-sandi')
-            ->assertDispatched('buka-dialog', 'ganti-kata-sandi')
+            ->assertDispatched('buka-dialog', id: 'ganti-kata-sandi')
             ->call('buka', 'dialog-asal')
             ->assertNotFound();
     }
@@ -86,7 +86,7 @@ class PortalAkunTest extends TestCase
             ->set('username', 'Siti.Baru')
             ->call('gantiUsername')
             ->assertHasNoErrors()
-            ->assertDispatched('tutup-dialog', 'ganti-username')
+            ->assertDispatched('tutup-dialog', id: 'ganti-username')
             ->assertDispatched('toast', pesan: 'Username disimpan.', jenis: 'sukses');
 
         $tersimpan = $this->wali->fresh()->username;
@@ -132,7 +132,7 @@ class PortalAkunTest extends TestCase
             ->set('kata_sandi_confirmation', 'sandi-baru-2027')
             ->call('gantiKataSandi')
             ->assertHasNoErrors()
-            ->assertDispatched('tutup-dialog', 'ganti-kata-sandi')
+            ->assertDispatched('tutup-dialog', id: 'ganti-kata-sandi')
             ->assertDispatched('toast', pesan: 'Kata sandi diganti.', jenis: 'sukses')
             ->assertSet('kata_sandi', '')
             ->assertSet('kata_sandi_lama', '');

@@ -267,6 +267,13 @@ class KomponenTest extends TestCase
             ->assertSee('Isi dialog');
     }
 
+    public function test_dialog_menerima_nama_dari_livewire_maupun_dari_tombol(): void
+    {
+        // Livewire mengirim parameter bernama sebagai objek ({id: ...}), tombol Alpine mengirim teks biasa.
+        $this->blade('<x-dialog id="hapus" judul="Hapus data?">Isi</x-dialog>')
+            ->assertSee("(\$event.detail?.id ?? \$event.detail) === 'hapus'", false);
+    }
+
     public function test_toast_menunggu_kejadian_toast(): void
     {
         $this->blade('<x-toast />')
