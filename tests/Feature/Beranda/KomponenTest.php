@@ -38,6 +38,14 @@ class KomponenTest extends TestCase
             ->assertSee('<span wire:loading.remove class="inline-flex items-center gap-2"', false);
     }
 
+    public function test_ikon_putar_saat_memuat_sejajar_dengan_tulisannya(): void
+    {
+        // Tanpa pengubah, wire:loading menampilkan elemen sebagai inline-block, sehingga ikon putar naik ke atas tulisan.
+        $this->blade('<x-tombol target="masuk" teks-memuat="Memeriksa...">Masuk</x-tombol>')
+            ->assertSee('<span wire:loading.inline-flex', false)
+            ->assertDontSee('<span wire:loading ', false);
+    }
+
     public function test_tombol_memiliki_empat_jenis_dan_dapat_menjadi_tautan(): void
     {
         $this->blade('<x-tombol jenis="bahaya">Hapus</x-tombol>')->assertSee('bg-bahaya', false);

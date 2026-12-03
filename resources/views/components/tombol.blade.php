@@ -23,7 +23,8 @@
 @else
     <button type="{{ $type }}" wire:loading.attr="disabled" @if ($target) wire:target="{{ $target }}" @endif {{ $attributes->class($kelas) }}>
         <span wire:loading.remove class="inline-flex items-center gap-2" @if ($target) wire:target="{{ $target }}" @endif>{{ $slot }}</span>
-        <span wire:loading @if ($target) wire:target="{{ $target }}" @endif class="inline-flex items-center gap-2">
+        {{-- Pengubah .inline-flex wajib: tanpa itu Livewire menampilkan span sebagai inline-block dan ikon putar naik ke atas tulisan. --}}
+        <span wire:loading.inline-flex @if ($target) wire:target="{{ $target }}" @endif class="items-center gap-2">
             <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".3" stroke-width="3" />
                 <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round" />
