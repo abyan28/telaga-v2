@@ -30,6 +30,7 @@ use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
 use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
+use App\Filament\Resources\Keuangan\TutupBuku\Pages\ManageTutupBuku;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
@@ -103,6 +104,7 @@ class UrutKolomTabelTest extends TestCase
             'Catatan Kas' => [ManageTransaksiKas::class, []],
             'Akun Kas' => [ManageAkunKas::class, []],
             'Kategori Kas' => [ManageKategoriKas::class, []],
+            'Tutup Buku' => [ManageTutupBuku::class, []],
             'Saldo Tabungan' => [ManageSaldoTabungan::class, []],
             'Setoran Tabungan' => [ManageSetoranTabungan::class, []],
             'Pembagian Akhir Tahun' => [PembagianAkhirTahun::class, []],

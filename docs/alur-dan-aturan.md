@@ -584,10 +584,12 @@ Laporan tabungan menandai murid yang sudah lulus, pindah, atau keluar, tetapi sa
 
 ### Tutup buku bulanan
 - Bendahara menutup buku per bulan. Tutup buku berlaku untuk kas dan tabungan.
+- Bulan ditutup berurutan, mulai dari bulan tanggal mulai, dan hanya bulan yang sudah berakhir. Contoh: Maret baru dapat ditutup setelah Februari ditutup, paling cepat 1 April.
 - Setelah bulan ditutup, catatan baru tidak dapat diberi tanggal di bulan itu.
 - Pembatalan catatan dari bulan yang sudah ditutup tetap dapat dilakukan, tetapi dicatat dengan tanggal hari pembatalan. Dengan begitu, laporan bulan yang sudah ditutup tidak berubah.
 - Sebelum menutup buku, sistem menampilkan peringatan jika masih ada bukti pembayaran yang Menunggu verifikasi atau setoran tabungan yang belum diposting di bulan itu. Peringatan ini tidak memblokir.
-- Admin dapat membuka kembali bulan yang sudah ditutup. Pembukaan ini dicatat di log.
+- Admin dapat membuka kembali bulan yang sudah ditutup, mulai dari bulan terakhir yang ditutup, sehingga tidak ada bulan terbuka di antara bulan tertutup. Pembukaan ini dicatat di log.
+- Saldo awal akun kas juga tidak dapat diberi tanggal di bulan yang sudah ditutup.
 
 ### Yang dilihat wali
 Wali dapat melihat saldo tabungan setiap anak, riwayat setoran yang sudah Diposting, dan riwayat penggunaan tabungan, termasuk tagihan yang dibayar dari tabungan. Tidak ada email untuk setiap setoran atau penarikan tunai. Pembayaran dari tabungan tetap dikirimi email seperti pembayaran biasa.

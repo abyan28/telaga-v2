@@ -56,6 +56,8 @@ enum AksiLog: string
     case KasCatat = 'kas.catat';
     case KasPindah = 'kas.pindah';
     case KasBatal = 'kas.batal';
+    case KasTutupBuku = 'kas.tutup_buku';
+    case KasBukaBulan = 'kas.buka_bulan';
     case AkunKasSimpan = 'akun_kas.simpan';
     case AkunKasAktif = 'akun_kas.aktif';
     case AkunKasHapus = 'akun_kas.hapus';
@@ -124,6 +126,8 @@ enum AksiLog: string
             self::KasCatat => 'Catat kas',
             self::KasPindah => 'Pindah dana',
             self::KasBatal => 'Batalkan catatan kas',
+            self::KasTutupBuku => 'Tutup buku bulanan',
+            self::KasBukaBulan => 'Buka kembali bulan',
             self::AkunKasSimpan => 'Simpan akun kas',
             self::AkunKasAktif => 'Ubah aktif akun kas',
             self::AkunKasHapus => 'Hapus akun kas',

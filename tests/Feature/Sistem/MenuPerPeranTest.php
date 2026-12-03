@@ -63,6 +63,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/kas/catatan-kas' => [$tagihan, false],
             '/staf/kas/akun-kas' => [$tagihan, false],
             '/staf/kas/kategori' => [$tagihan, false],
+            '/staf/kas/tutup-buku' => [$tagihan, false],
             '/staf/kas' => [$tagihan, true],
             '/staf/tabungan/saldo' => [$tabungan, false],
             '/staf/tabungan/setoran' => [$tabungan, false],
