@@ -168,7 +168,9 @@ class ImporMuridTest extends TestCase
         $kesalahan = $this->kesalahan($hasil);
 
         $this->assertSame('Baris 3: Jenis Kelamin "Banci" tidak dikenal. Pilih dari daftar.', $kesalahan[array_search('Baris 3: Jenis Kelamin "Banci" tidak dikenal. Pilih dari daftar.', $kesalahan, true)]);
-        $this->assertContains('Baris 3: Pilih jenis kelamin.', $kesalahan);
+        // Satu kesalahan cukup satu pesan: nilai yang tidak dikenal tidak ditambah pesan "wajib diisi".
+        $this->assertNotContains('Baris 3: Pilih jenis kelamin.', $kesalahan);
+        $this->assertCount(1, array_filter($kesalahan, fn (string $pesan): bool => str_starts_with($pesan, 'Baris 3:')));
         $this->assertContains('Baris 4: Kelas "Z9" tidak ada di tahun ajaran 2026/2027.', $kesalahan);
         $this->assertContains('Baris 5: Kelas wajib diisi.', $kesalahan);
         $this->assertContains('Baris 6: Tanggal Lahir "31/02/2021" bukan tanggal yang sah. Tulis hari/bulan/tahun, misalnya 14/02/2021.', $kesalahan);

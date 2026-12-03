@@ -72,10 +72,17 @@ class PeriksaImporMurid
         $kesalahan = [];
         $peringatan = [];
         $mentah = [];
+        // Kolom yang isinya tidak dikenal sudah punya pesan sendiri, jadi pesan validator untuk kolom itu dilewati.
+        $gagalDibaca = [];
 
         foreach (KolomImporMurid::semua() as $kolom) {
             $teks = $nilai[$kolom['kunci']] ?? null;
+            $jumlahSebelum = count($kesalahan);
             $mentah[$kolom['kunci']] = $this->ubah($kolom, $teks, $kesalahan);
+
+            if (count($kesalahan) > $jumlahSebelum) {
+                $gagalDibaca[] = $kolom['kunci'];
+            }
         }
 
         $kelasId = null;
@@ -110,8 +117,10 @@ class PeriksaImporMurid
             AturanIsianMurid::namaIsian() + ['tanggal_aktif' => 'tanggal aktif'],
         );
 
-        foreach ($penguji->errors()->all() as $pesan) {
-            $kesalahan[] = $pesan;
+        foreach ($penguji->errors()->messages() as $isianGagal => $pesanIsian) {
+            if (! in_array($isianGagal, $gagalDibaca, true)) {
+                array_push($kesalahan, ...$pesanIsian);
+            }
         }
 
         foreach (['nik' => 'NIK', 'nisn' => 'NISN', 'nis' => 'NIS'] as $kolom => $nama) {
