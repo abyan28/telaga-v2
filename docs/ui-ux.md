@@ -134,13 +134,13 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 
 - **Aturan berjalan:** setiap tombol atau aksi baru yang mungkin dianimasikan wajib diberi animasi, dengan acuan dashboard shadcn (`https://demos.shadcndashboard.dev/`). Gaya dan gerak ditiru, kodenya tidak disalin.
 - Tidak dipakai: elemen melayang, parallax, preloader, kursor khusus, dan animasi yang berulang tanpa henti di panel staf dan portal wali.
-- Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan atau dikurangi: transisi lingkaran diganti perubahan langsung dan gradien halaman masuk menjadi satu bingkai diam.
+- Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan atau dikurangi: transisi lingkaran diganti perubahan langsung dan latar air halaman masuk menjadi satu bingkai diam tanpa riak.
 
 ### Halaman masuk dan sejenisnya
 Berlaku untuk Masuk, Lupa Kata Sandi, Buat Kata Sandi Baru, Aktivasi Akun, dan Konfirmasi Email (kerangka `components/layouts/masuk.blade.php`). Halaman pendaftaran calon wali (Task 4.2) memakai latar yang sama.
-- Layar penuh berlatar gradien krem, hijau telaga, dan jingga lembut yang mengalir (shader WebGL di `resources/js/gradien.js`). Gradien mengembang di dekat kursor dan beriak saat diklik. Warnanya mengikuti mode terang atau gelap.
+- Layar penuh berlatar air (shader WebGL2 di `resources/js/gradien.js`, dipilih pemilik projek 2026-12-03): gradien krem, hijau telaga, dan jingga lembut yang mengalir, tampil seperti dilihat lewat permukaan telaga yang disimulasikan, dengan kilau dan pola cahaya tipis. Kursor meninggalkan jejak gelombang, klik atau sentuhan menjatuhkan tetes yang riaknya menyebar dan memantul, dan sesekali ada gerimis kecil. Warnanya mengikuti mode terang atau gelap.
 - Isi berada di kartu kaca (setengah tembus pandang dengan kabur) yang naik pelan saat halaman dibuka. Logo di pojok kiri atas, sakelar mode di pojok kanan atas.
-- Bila WebGL tidak tersedia, gradien CSS di `.latar-masuk` tetap tampil. Gambar dibuat setengah resolusi dan berhenti saat tab tersembunyi.
+- Bila perangkat tidak sanggup menyimulasikan air, gradiennya saja yang mengalir tanpa riak. Bila WebGL2 tidak tersedia, gradien CSS di `.latar-masuk` tetap tampil. Gambar dibuat setengah resolusi, air disimulasikan di kisi kecil (lebar 256), dan semuanya berhenti saat tab tersembunyi.
 
 ### Landing page
 Delapan momen khas, ditambah dua permintaan pemilik projek:
