@@ -23,6 +23,12 @@ class KonvensiDasarTest extends TestCase
         $this->assertSame('Kata sandi wajib diisi.', $pesan);
     }
 
+    public function test_tanda_wajib_isian_filament_dibacakan_dalam_bahasa_indonesia(): void
+    {
+        // Filament tidak menyediakan terjemahan Indonesia untuk teks pembaca layar di samping tanda bintang.
+        $this->assertSame('(wajib diisi)', __('filament::components/required-mark.label'));
+    }
+
     public function test_susunan_folder_modul_sesuai_arsitektur(): void
     {
         $modul = ['Sistem', 'Kesiswaan', 'Ppdb', 'Keuangan', 'Absensi', 'Pengumuman', 'Rapor', 'Surat', 'Beranda'];
