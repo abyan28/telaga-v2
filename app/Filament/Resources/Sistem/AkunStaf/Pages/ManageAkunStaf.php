@@ -4,22 +4,29 @@ namespace App\Filament\Resources\Sistem\AkunStaf\Pages;
 
 use App\Actions\Sistem\BuatAkunStaf;
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
+use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Akun;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\RenderHook;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Schema;
+use Filament\View\PanelsRenderHook;
 use Illuminate\Database\Eloquent\Builder;
 
 /**
- * Daftar akun staf dengan tombol Tambah akun staf.
+ * Daftar akun staf dengan tombol Tambah Akun.
  */
 class ManageAkunStaf extends ManageRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = AkunStafResource::class;
 
     /**
-     * Tombol Tambah akun staf di kanan atas.
+     * Tombol Tambah Akun. Tampilannya dipindah ke bilah alat kartu tabel oleh Datatable.
      *
      * @return array<int, CreateAction>
      */
@@ -27,12 +34,25 @@ class ManageAkunStaf extends ManageRecords
     {
         return [
             CreateAction::make()
-                ->label('Tambah Akun Staf')
-                ->modalHeading('Tambah Akun Staf')
+                ->label('Tambah Akun')
+                ->modalHeading('Tambah Akun')
                 ->schema(AkunStafResource::formulir())
                 ->using(fn (array $data): Akun => JalankanAksi::coba(fn () => app(BuatAkunStaf::class)->handle(JalankanAksi::pelaku(), $data)))
                 ->successNotificationTitle('Akun staf dibuat. Tautan aktivasi dikirim ke emailnya.'),
         ];
+    }
+
+    /**
+     * Isi halaman hanya tabel. Tab saringan status tidak ditampilkan di atas kartu, tetapi di dalam bilah alat
+     * kartu tabel (lihat AppFilamentSupportDatatable), jadi komponen tab bawaan Filament dilewati.
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([
+            RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_BEFORE),
+            EmbeddedTable::make(),
+            RenderHook::make(PanelsRenderHook::RESOURCE_PAGES_LIST_RECORDS_TABLE_AFTER),
+        ]);
     }
 
     /**

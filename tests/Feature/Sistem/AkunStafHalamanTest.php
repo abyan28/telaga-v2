@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Halaman Akun staf di panel staf: akses, daftar, saringan, tombol, dan aksi (spec 1.8).
+ * Halaman Manajemen Akun di panel staf: akses, daftar, saringan, tombol, dan aksi (spec 1.8).
  */
 class AkunStafHalamanTest extends TestCase
 {
@@ -58,9 +58,9 @@ class AkunStafHalamanTest extends TestCase
     {
         $this->sebagai($peran);
 
-        $respons = $this->get('/staf/akun-staf');
+        $respons = $this->get('/staf/manajemen-akun');
 
-        $boleh ? $respons->assertOk()->assertSee('Akun Staf') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Manajemen Akun') : $respons->assertForbidden();
     }
 
     public function test_daftar_hanya_berisi_akun_staf_dengan_peran_dan_status(): void

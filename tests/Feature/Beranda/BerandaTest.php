@@ -52,7 +52,7 @@ class BerandaTest extends TestCase
         $this->assertSame('Admin', $bagian[0]->judul);
         $this->assertSame([3, 2], array_map(fn ($butir) => $butir->jumlah, $bagian[0]->butir));
         $this->assertStringContainsString('/staf/email-gagal', (string) $bagian[0]->butir[0]->url);
-        $this->assertStringContainsString('/staf/akun-staf', (string) $bagian[0]->butir[1]->url);
+        $this->assertStringContainsString('/staf/manajemen-akun', (string) $bagian[0]->butir[1]->url);
     }
 
     public function test_tautan_akun_belum_aktif_membuka_daftar_yang_sudah_tersaring(): void

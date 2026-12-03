@@ -41,11 +41,21 @@ Hangat dan ramah, tetapi tetap alat kerja. Panel staf tenang dan rapi. Portal wa
 ### Gaya panel staf
 Minimalis dan lega: garis tipis (1 px) sebagai pemisah, bayangan sangat halus, jarak antarbagian 16 px, sudut 10 px untuk kartu dan 8 px untuk butir menu dan tombol. Warna tetap palet TELAGA di atas.
 - **Kerangka inset** (meniru demo shadcn): sidebar setinggi layar berisi logo di atas, tanpa bilah atas melintang. Isi halaman berupa kartu bersudut 14 px berjarak 8 px dari tepi, dengan bilah atas di dalamnya (tombol sidebar di kiri; sakelar mode, lonceng, dan avatar menu akun di kanan). Sidebar 16 rem, ciut 3 rem, butir menu 40 px bersudut 8 px, ikon 16 px.
-- **Judul halaman** berada di dalam kartu isi: breadcrumb "Kelompok Menu / Halaman" di atas judul, tombol utama halaman di kanan.
-- **Aksi baris tabel:** kolom berjudul "Aksi", rata kanan, berisi tombol ikon tanpa teks dengan tooltip. Warna berubah saat disorot: ubah mengikuti warna utama, hapus merah. Aksi masuk ke menu tiga titik (dropdown ikon dan teks) bila lebih dari 3 aksi, atau bila tabel lebar (6 kolom tampil atau lebih) dan aksi lebih dari satu. Dipasang lewat `AppFilamentSupportAksiBaris::pada()`.
+- **Judul halaman** berada di kartu bergaris sendiri: judul di kiri dan rute di kanan, "Beranda / Kelompok Menu / Halaman" dengan pemisah garis miring (acuan "User Table" di demo). Tombol tambah halaman daftar tidak di kartu judul, tetapi di kartu datatable (lihat Kartu datatable).
+- **Aksi baris tabel:** kolom berjudul "Aksi", rata kanan, berisi tombol ikon tanpa teks dengan tooltip. Warna berubah saat disorot: ubah mengikuti warna utama, hapus merah. Aksi masuk ke menu tiga titik (dropdown ikon dan teks) bila lebih dari 3 aksi, atau bila tabel lebar (6 kolom tampil atau lebih) dan aksi lebih dari satu. Dipasang lewat `App\Filament\Support\AksiBaris::pada()`.
 - **Tombol utama** hijau telaga penuh berhuruf putih (mode gelap: hijau muda berhuruf gelap).
 - **Sub-halaman kelompok** (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab bergaris bawah di dalam kartu judul, bukan sidebar kedua, supaya tabel memakai lebar penuh.
-- **Tab saringan cepat** berbentuk pil di atas tabel, dengan jumlah di tiap tab. Dipakai bila daftar punya saringan yang paling sering dipakai (sekarang Akun Staf: Semua, Aktif, Belum aktif, Nonaktif).
+- **Tab saringan cepat** berbentuk pil di dalam kartu datatable, di sisi kiri bilah alat, dengan jumlah di tiap tab. Dipakai bila daftar punya saringan yang paling sering dipakai (sekarang Manajemen Akun: Semua, Aktif, Belum aktif, Nonaktif).
+- **Kartu datatable:** bilah alat di dalam kartu tabel mengikuti halaman User Datatable dan Tickets di demo. Setiap tabel memilih satu mode menurut kebutuhannya (`App\Filament\Support\Datatable::pada()`):
+
+  | Mode | Kapan | Tata letak bilah alat |
+  |---|---|---|
+  | `cari` | Hanya perlu cari | Kotak cari utuh (tampilan bawaan) |
+  | `cari-tambah` | Perlu cari dan tambah | Kotak cari di pojok kiri, tombol tambah di pojok kanan |
+  | `ikon` | Lebih dari dua kebutuhan | Tab saringan (bila ada) di kiri. Di kanan: ikon cari (melebar saat diklik), saringan, atur kolom, unduh, lalu tombol tambah |
+  | `tambah` | Hanya perlu tambah | Tombol tambah di pojok kanan atas kartu |
+
+  Penilaian per tabel: Manajemen Akun, Penugasan Guru, dan Log Aktivitas memakai `ikon` dengan unduh (daftarnya panjang, perlu cari, saring, dan dibawa ke Excel). Kelas memakai `ikon` tanpa cari dan unduh (hanya belasan baris, cukup saringan dan tambah). Tahun Ajaran dan Manajemen Peran memakai `tambah` (baris sedikit, cari dan saring tidak berguna). Email Gagal tetap tanpa bilah alat (biasanya kosong). Unduh Data menghasilkan berkas Excel berisi baris dan kolom yang sedang tampil (menurut cari, saringan, tab, urutan, dan atur kolom), paling banyak 5.000 baris, dan dicatat di log aktivitas sebagai Ekspor data.
 - **Jendela mengambang** tetap dipakai untuk tambah, ubah, dan lihat data yang sedikit.
 
 ### Warna sekolah (landing page)
@@ -89,7 +99,7 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 - Semua tindakan dapat dilakukan dengan papan ketik, dengan tanda fokus yang terlihat.
 - Setiap isian punya label. Pesan galat ditulis di bawah isiannya dan menjelaskan cara memperbaikinya.
 - **Validasi isian dilakukan di dua tempat.** Di peramban, isian diperiksa langsung saat diketik dan saat ditinggalkan, dengan pesan berbahasa Indonesia di bawah isiannya, dan formulir tidak terkirim selama masih ada isian yang salah. Isian angka (NIK, Nomor KK, Nomor HP) menolak huruf sejak diketik dan memunculkan papan angka di ponsel. Di server, aturan yang sama selalu diperiksa ulang, karena pemeriksaan di peramban hanya memudahkan pengguna dan dapat dilewati. Format setiap data ada di bagian Tipe data `docs/database.md`.
-- Setiap isian yang wajib, bertipe email atau tanggal, atau punya batas (panjang, pola, rentang, ukuran dan format berkas, nominal) diperiksa di peramban dengan pesan berbahasa Indonesia, bukan pesan bawaan peramban. Di portal wali dan halaman publik, aturan ditulis sebagai atribut komponen isian (bagian 10), dan isian yang sering dipakai punya komponen siap pakai, misalnya `x-isian.nik` dan `x-isian.no-hp`. Di panel staf, aturan yang sama dipasang pada isian Filament lewat `AppFilamentSupportValidasiPeramban`. Pesan Indonesia ditulis sekali di `resources/js/validasi.js`. Setiap isian baru yang punya aturan di server wajib mendapat aturan yang sama di peramban.
+- Setiap isian yang wajib, bertipe email atau tanggal, atau punya batas (panjang, pola, rentang, ukuran dan format berkas, nominal) diperiksa di peramban dengan pesan berbahasa Indonesia, bukan pesan bawaan peramban. Di portal wali dan halaman publik, aturan ditulis sebagai atribut komponen isian (bagian 10), dan isian yang sering dipakai punya komponen siap pakai, misalnya `x-isian.nik` dan `x-isian.no-hp`. Di panel staf, aturan yang sama dipasang pada isian Filament lewat `App\Filament\Support\ValidasiPeramban`. Pesan Indonesia ditulis sekali di `resources/js/validasi.js`. Setiap isian baru yang punya aturan di server wajib mendapat aturan yang sama di peramban.
 - Setiap daftar punya tampilan kosong, tampilan saat memuat, dan tampilan galat.
 - Tombol yang sedang diproses berganti tulisan, misalnya "Menyimpan...", dan tidak dapat ditekan dua kali.
 
@@ -163,7 +173,7 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Rapor | Rapor, Pengukuran Tumbuh Kembang, Foto Kegiatan |
 | Komunikasi | Pengumuman, Surat |
 | Situs Web | Isi Halaman, Berita, Galeri |
-| Sistem | Akun Staf, Peran dan Izin, Pengaturan, Log Aktivitas, Email Gagal |
+| Sistem | Manajemen Akun, Manajemen Peran, Pengaturan, Log Aktivitas, Email Gagal |
 
 Menu yang tampil dengan izin bawaan:
 

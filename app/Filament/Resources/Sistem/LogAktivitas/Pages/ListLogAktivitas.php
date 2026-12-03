@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Sistem\LogAktivitas\Pages;
 
 use App\Filament\Resources\Sistem\LogAktivitas\LogAktivitasResource;
+use App\Filament\Support\DenganRuteHalaman;
 use Filament\Resources\Pages\ListRecords;
 
 /**
@@ -10,5 +11,7 @@ use Filament\Resources\Pages\ListRecords;
  */
 class ListLogAktivitas extends ListRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = LogAktivitasResource::class;
 }

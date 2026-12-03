@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages;
 
 use App\Actions\Kesiswaan\SimpanPenugasanGuru;
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\PenugasanGuruResource;
+use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\PenugasanGuru;
 use Filament\Actions\CreateAction;
@@ -14,6 +15,8 @@ use Filament\Resources\Pages\ManageRecords;
  */
 class ManagePenugasanGuru extends ManageRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = PenugasanGuruResource::class;
 
     /**

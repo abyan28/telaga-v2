@@ -5,12 +5,15 @@ namespace App\Filament\Resources\Sistem\LogAktivitas;
 use App\Enums\Sistem\AksiLog;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Models\Sistem\LogAktivitas;
 use BackedEnum;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontFamily;
 use Filament\Tables\Columns\TextColumn;
@@ -47,7 +50,7 @@ class LogAktivitasResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return AksiBaris::pada(
+        return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('created_at', 'desc')
                 ->paginated([25, 50, 100])
@@ -99,49 +102,67 @@ class LogAktivitasResource extends Resource
                             ->when($data['sampai'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '<=', $tanggal))),
                 ]),
             [
-                ViewAction::make()->label('Rincian'),
+                ViewAction::make()
+                    ->label('Rincian')
+                    ->modalHeading('Rincian Log Aktivitas')
+                    ->modalWidth('2xl')
+                    ->modalSubmitAction(false)
+                    ->modalCancelActionLabel('Tutup'),
             ],
-        )
+        ), Datatable::MODE_IKON, 'log-aktivitas')
             ->emptyStateHeading('Belum ada log')
             ->emptyStateDescription('Tindakan yang dicatat akan tampil di sini.');
     }
 
     /**
-     * Rincian satu baris: siapa, kapan, apa, serta nilai lama dan nilai baru.
+     * Rincian satu baris, disusun ringkas: siapa, kapan, dan apa di atas; perubahan data di bagian tengah;
+     * lalu keterangan teknis (alamat IP, perangkat, kode kelompok) yang diredupkan di bawah. Isian yang kosong tidak tampil.
      */
     public static function infolist(Schema $schema): Schema
     {
+        $kode = fn (string $nama, string $label, string $kolom): TextEntry => TextEntry::make($nama)
+            ->label($label)
+            ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->{$kolom}))
+            ->visible(fn (LogAktivitas $log): bool => self::formatNilai($log->{$kolom}) !== null)
+            ->html()
+            ->formatStateUsing(fn (?string $state): string => nl2br(e((string) $state)))
+            ->fontFamily(FontFamily::Mono)
+            ->extraAttributes(['class' => 'telaga-nilai-log']);
+
         return $schema->components([
-            TextEntry::make('created_at')->label('Waktu')->dateTime('d/m/Y H:i:s'),
-            TextEntry::make('pelaku')->label('Pelaku')->state(fn (LogAktivitas $log): string => self::namaPelaku($log)),
-            TextEntry::make('aksi')->label('Aksi')->state(fn (LogAktivitas $log): string => $log->labelAksi())->badge(),
-            TextEntry::make('keterangan')->label('Keterangan'),
-            TextEntry::make('subjek')
-                ->label('Data yang Terkena')
-                ->state(fn (LogAktivitas $log): ?string => $log->subjek_tipe === null ? null : "{$log->subjek_tipe} #{$log->subjek_id}")
-                ->placeholder('-'),
-            TextEntry::make('nilai_lama')
-                ->label('Nilai Lama')
-                ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->nilai_lama))
-                ->placeholder('-')
-                ->fontFamily(FontFamily::Mono)
-                ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
-            TextEntry::make('nilai_baru')
-                ->label('Nilai Baru')
-                ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->nilai_baru))
-                ->placeholder('-')
-                ->fontFamily(FontFamily::Mono)
-                ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
-            TextEntry::make('data_tambahan')
-                ->label('Data Tambahan')
-                ->state(fn (LogAktivitas $log): ?string => self::formatNilai($log->data_tambahan))
-                ->placeholder('-')
-                ->fontFamily(FontFamily::Mono)
-                ->extraAttributes(['class' => 'whitespace-pre-wrap break-words']),
-            TextEntry::make('kode_kelompok')->label('Kode Kelompok')->placeholder('-')->copyable(),
-            TextEntry::make('ip')->label('IP')->placeholder('-'),
-            TextEntry::make('user_agent')->label('Perangkat')->placeholder('-')->columnSpanFull(),
-        ])->columns(2);
+            Grid::make(['default' => 1, 'sm' => 2])->schema([
+                TextEntry::make('created_at')->label('Waktu')->icon('lucide-clock')->dateTime('d/m/Y H:i:s'),
+                TextEntry::make('pelaku')->label('Pelaku')->icon('lucide-user-round')->state(fn (LogAktivitas $log): string => self::namaPelaku($log)),
+                TextEntry::make('aksi')->label('Aksi')->state(fn (LogAktivitas $log): string => $log->labelAksi())->badge()->color('primary'),
+                TextEntry::make('subjek')
+                    ->label('Data yang Terkena')
+                    ->state(fn (LogAktivitas $log): ?string => $log->subjek_tipe === null ? null : "{$log->subjek_tipe} #{$log->subjek_id}")
+                    ->visible(fn (LogAktivitas $log): bool => $log->subjek_tipe !== null),
+                TextEntry::make('keterangan')->label('Keterangan')->columnSpanFull(),
+            ]),
+            Section::make('Perubahan Data')
+                ->icon('lucide-git-compare')
+                ->compact()
+                ->visible(fn (LogAktivitas $log): bool => collect([$log->nilai_lama, $log->nilai_baru, $log->data_tambahan])->contains(fn (?array $nilai): bool => self::formatNilai($nilai) !== null))
+                ->schema([
+                    Grid::make(['default' => 1, 'sm' => 2])->schema([
+                        $kode('nilai_lama', 'Nilai Lama', 'nilai_lama'),
+                        $kode('nilai_baru', 'Nilai Baru', 'nilai_baru'),
+                        $kode('data_tambahan', 'Data Tambahan', 'data_tambahan')->columnSpanFull(),
+                    ]),
+                ]),
+            Section::make('Teknis')
+                ->icon('lucide-monitor-smartphone')
+                ->compact()
+                ->extraAttributes(['class' => 'telaga-log-teknis'])
+                ->schema([
+                    Grid::make(['default' => 1, 'sm' => 2])->schema([
+                        TextEntry::make('ip')->label('Alamat IP')->placeholder('-'),
+                        TextEntry::make('kode_kelompok')->label('Kode Kelompok')->placeholder('-')->copyable(),
+                        TextEntry::make('user_agent')->label('Perangkat')->placeholder('-')->columnSpanFull(),
+                    ]),
+                ]),
+        ])->columns(1);
     }
 
     /**

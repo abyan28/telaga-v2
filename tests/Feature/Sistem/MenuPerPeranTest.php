@@ -36,8 +36,8 @@ class MenuPerPeranTest extends TestCase
             '/staf' => [self::SEMUA_STAF, false],
             '/staf/profil' => [self::SEMUA_STAF, false],
             '/staf/notifikasi' => [self::SEMUA_STAF, false],
-            '/staf/akun-staf' => [[PeranBawaan::Admin], true],
-            '/staf/peran-dan-izin' => [[PeranBawaan::Admin], true],
+            '/staf/manajemen-akun' => [[PeranBawaan::Admin], true],
+            '/staf/manajemen-peran' => [[PeranBawaan::Admin], true],
             '/staf/pengaturan' => [[PeranBawaan::Admin], true],
             '/staf/log-aktivitas' => [[PeranBawaan::Admin, PeranBawaan::KepalaRa], true],
             '/staf/email-gagal' => [[PeranBawaan::Admin], true],
@@ -124,8 +124,8 @@ class MenuPerPeranTest extends TestCase
         $html = $this->get('/staf')->assertOk()->getContent();
         $posisi = fn (string $alamat): int|false => strpos((string) $html, 'href="'.url($alamat).'"');
 
-        // Kesiswaan di atas Sistem, dan isi Sistem berurutan: Akun staf, Peran dan izin, Pengaturan, Log aktivitas, Email gagal.
-        $urutan = array_map($posisi, ['/staf/tahun-ajaran-dan-kelas', '/staf/akun-staf', '/staf/peran-dan-izin', '/staf/pengaturan', '/staf/log-aktivitas', '/staf/email-gagal']);
+        // Kesiswaan di atas Sistem, dan isi Sistem berurutan: Manajemen Akun, Manajemen Peran, Pengaturan, Log aktivitas, Email gagal.
+        $urutan = array_map($posisi, ['/staf/tahun-ajaran-dan-kelas', '/staf/manajemen-akun', '/staf/manajemen-peran', '/staf/pengaturan', '/staf/log-aktivitas', '/staf/email-gagal']);
 
         $this->assertNotContains(false, $urutan);
         $diurutkan = $urutan;
@@ -142,11 +142,11 @@ class MenuPerPeranTest extends TestCase
         $this->actingAs($akun);
 
         $this->get('/staf')->assertOk()
-            ->assertSee('href="'.url('/staf/akun-staf').'"', false)
-            ->assertDontSee('href="'.url('/staf/peran-dan-izin').'"', false)
+            ->assertSee('href="'.url('/staf/manajemen-akun').'"', false)
+            ->assertDontSee('href="'.url('/staf/manajemen-peran').'"', false)
             ->assertDontSee('href="'.url('/staf/pengaturan').'"', false);
 
-        $this->get('/staf/akun-staf')->assertOk();
-        $this->get('/staf/peran-dan-izin')->assertForbidden();
+        $this->get('/staf/manajemen-akun')->assertOk();
+        $this->get('/staf/manajemen-peran')->assertForbidden();
     }
 }

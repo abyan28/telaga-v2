@@ -280,6 +280,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 | PDF | `barryvdh/laravel-dompdf` 3.1.2 ke atas | Versi pertama yang mendukung Laravel 13. Halaman disusun dengan HTML dan CSS sederhana. |
 | Word | PhpWord 1.4 ke atas | Mengubah HTML menjadi `.docx` |
 | Excel | PhpSpreadsheet, tanpa paket pembungkus | Data TELAGA kecil, sekitar 200 baris |
+| Unduh Data di kartu datatable panel staf | OpenSpout (sudah terpasang sebagai dependensi Filament) | Berkas `.xlsx` sederhana: satu baris judul tebal lalu isi tabel, paling banyak 5.000 baris. Ekspor berformat khusus (EMIS, laporan) tetap memakai PhpSpreadsheet |
 
 - Huruf disertakan di aplikasi: Arimo sebagai pengganti Arial dan Tinos sebagai pengganti Times New Roman. Ukurannya sama persis dengan aslinya, sehingga tata letak tidak bergeser, dan lisensinya boleh disertakan.
 - Template di `referensi/` tidak memuat tulisan Arab. Jika kelak dibutuhkan, alat PDF diganti ke mPDF, karena dompdf tidak dapat menyusun huruf Arab dengan benar.

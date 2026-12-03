@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Sistem\EmailGagal\Pages;
 
 use App\Filament\Resources\Sistem\EmailGagal\EmailGagalResource;
+use App\Filament\Support\DenganRuteHalaman;
 use Filament\Resources\Pages\ListRecords;
 
 /**
@@ -10,5 +11,7 @@ use Filament\Resources\Pages\ListRecords;
  */
 class ListEmailGagal extends ListRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = EmailGagalResource::class;
 }

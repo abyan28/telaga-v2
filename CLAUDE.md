@@ -35,7 +35,7 @@ Sistem administrasi sekolah berbasis web untuk RA Al Kautsar. Pemilik projek men
 Rinciannya ada di bagian 2 `docs/arsitektur.md` dan bagian Konvensi `docs/database.md`.
 - Nama domain berbahasa Indonesia, mengikuti nama tabel. Istilah teknis Laravel tetap berbahasa Inggris.
 - Aturan bisnis ditulis di `app/Actions/<Modul>/`, tidak di komponen Livewire atau halaman Filament.
-- Panel staf meniru dashboard shadcn (`https://demos.shadcndashboard.dev/`): setiap tombol atau aksi baru yang mungkin dianimasikan wajib dianimasikan, ikonnya Lucide, dan aksi baris tabel dipasang lewat `AppFilamentSupportAksiBaris::pada()`. Rinciannya di bagian 2 dan 5 `docs/ui-ux.md`.
+- Panel staf meniru dashboard shadcn (`https://demos.shadcndashboard.dev/`): setiap tombol atau aksi baru yang mungkin dianimasikan wajib dianimasikan, ikonnya Lucide, dan aksi baris tabel dipasang lewat `App\Filament\Support\AksiBaris::pada()`, dan bilah alat kartu tabel dipasang lewat `App\Filament\Support\Datatable::pada()` dengan mode sesuai kebutuhan tabel. Rinciannya di bagian 2 dan 5 `docs/ui-ux.md`.
 - Setiap fungsi dan method yang ditulis sendiri diberi penjelasan singkat berbahasa Indonesia di atasnya.
 - Tes memakai PHPUnit dengan database MariaDB. Setiap aturan bisnis, izin, dan batas data dites.
 

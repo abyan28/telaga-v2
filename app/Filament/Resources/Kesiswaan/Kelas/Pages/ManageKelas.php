@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Kesiswaan\Kelas\Pages;
 
 use App\Actions\Kesiswaan\SimpanKelas;
 use App\Filament\Resources\Kesiswaan\Kelas\KelasResource;
+use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\Kelas;
 use Filament\Actions\CreateAction;
@@ -14,6 +15,8 @@ use Filament\Resources\Pages\ManageRecords;
  */
 class ManageKelas extends ManageRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = KelasResource::class;
 
     /**

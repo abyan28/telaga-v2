@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
- * Halaman Peran dan izin di panel staf: akses khusus Admin, daftar, tambah, ubah izin, dan hapus (spec 1.8).
+ * Halaman Manajemen Peran di panel staf: akses khusus Admin, daftar, tambah, ubah izin, dan hapus (spec 1.8).
  */
 class PeranHalamanTest extends TestCase
 {
@@ -87,9 +87,9 @@ class PeranHalamanTest extends TestCase
     {
         $this->sebagai($peran);
 
-        $respons = $this->get('/staf/peran-dan-izin');
+        $respons = $this->get('/staf/manajemen-peran');
 
-        $boleh ? $respons->assertOk()->assertSee('Peran dan Izin') : $respons->assertForbidden();
+        $boleh ? $respons->assertOk()->assertSee('Manajemen Peran') : $respons->assertForbidden();
     }
 
     public function test_pemegang_izin_akun_staf_yang_bukan_admin_tetap_ditolak(): void
@@ -98,7 +98,7 @@ class PeranHalamanTest extends TestCase
         $akun = Akun::factory()->create();
         $akun->peran()->attach($peran->id);
 
-        $this->actingAs($akun)->get('/staf/peran-dan-izin')->assertForbidden();
+        $this->actingAs($akun)->get('/staf/manajemen-peran')->assertForbidden();
     }
 
     public function test_daftar_tanpa_wali_dan_admin_tampil_dikunci(): void

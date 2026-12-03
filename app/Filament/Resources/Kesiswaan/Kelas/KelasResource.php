@@ -8,6 +8,7 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -83,12 +84,12 @@ class KelasResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return AksiBaris::pada(
+        return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('nama')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['tahunAjaran', 'tingkat']))
                 ->columns([
-                    TextColumn::make('nama')->label('Kelas')->searchable()->weight('bold'),
+                    TextColumn::make('nama')->label('Kelas')->weight('bold'),
                     TextColumn::make('tingkat.nama')->label('Tingkat'),
                     TextColumn::make('tahunAjaran.nama')->label('Tahun Ajaran'),
                     TextColumn::make('wali')
@@ -122,7 +123,7 @@ class KelasResource extends Resource
                         return true;
                     }),
             ],
-        )
+        ), Datatable::MODE_IKON)
             ->emptyStateHeading('Belum ada kelas')
             ->emptyStateDescription('Tambahkan kelas dengan tombol di kanan atas, atau salin dari tahun ajaran sebelumnya lewat Tahun ajaran.');
     }

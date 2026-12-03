@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sistem\Peran\Pages;
 
 use App\Actions\Sistem\SimpanPeran;
 use App\Filament\Resources\Sistem\Peran\PeranResource;
+use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Peran;
 use Filament\Actions\CreateAction;
@@ -14,6 +15,8 @@ use Filament\Resources\Pages\ManageRecords;
  */
 class ManagePeran extends ManageRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = PeranResource::class;
 
     /**

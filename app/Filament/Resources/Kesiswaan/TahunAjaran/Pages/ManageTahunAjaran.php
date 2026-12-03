@@ -6,6 +6,7 @@ use App\Actions\Kesiswaan\SalinStrukturKelas;
 use App\Actions\Kesiswaan\SimpanTahunAjaran;
 use App\Actions\Kesiswaan\UsulanTahunAjaranBerikutnya;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\TahunAjaranResource;
+use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\TahunAjaran;
 use Filament\Actions\Action;
@@ -21,6 +22,8 @@ use Illuminate\Support\Facades\Gate;
  */
 class ManageTahunAjaran extends ManageRecords
 {
+    use DenganRuteHalaman;
+
     protected static string $resource = TahunAjaranResource::class;
 
     /**

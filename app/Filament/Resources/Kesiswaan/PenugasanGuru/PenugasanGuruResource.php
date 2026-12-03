@@ -10,6 +10,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\PenugasanGuru;
@@ -105,13 +106,13 @@ class PenugasanGuruResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return AksiBaris::pada(
+        return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('tanggal_mulai', 'desc')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['kelas.tahunAjaran', 'akun']))
                 ->columns([
                     TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
-                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran'),
+                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran')->toggleable(),
                     TextColumn::make('akun.nama')->label('Guru')->searchable(),
                     TextColumn::make('jenis')
                         ->label('Jenis')
@@ -119,7 +120,7 @@ class PenugasanGuruResource extends Resource
                         ->formatStateUsing(fn (JenisPenugasan $state): string => $state->label())
                         ->color(fn (JenisPenugasan $state): string => $state === JenisPenugasan::WaliKelas ? 'primary' : 'gray'),
                     TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y')->sortable(),
-                    TextColumn::make('tanggal_selesai')->label('Selesai')->date('d/m/Y')->placeholder('Masih berlaku'),
+                    TextColumn::make('tanggal_selesai')->label('Selesai')->toggleable()->date('d/m/Y')->placeholder('Masih berlaku'),
                     TextColumn::make('keadaan')
                         ->label('Keadaan')
                         ->state(fn (PenugasanGuru $penugasan): string => $penugasan->keadaan())
@@ -165,7 +166,7 @@ class PenugasanGuruResource extends Resource
                         return true;
                     }),
             ],
-        )
+        ), Datatable::MODE_IKON, 'penugasan-guru')
             ->emptyStateHeading('Belum ada penugasan guru')
             ->emptyStateDescription('Tambahkan wali kelas dan guru pendamping dengan tombol di kanan atas.');
     }

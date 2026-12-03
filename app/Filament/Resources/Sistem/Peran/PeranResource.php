@@ -8,6 +8,7 @@ use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Sistem\Peran\Pages\ManagePeran;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Peran;
@@ -27,7 +28,7 @@ use Illuminate\Support\Str;
 use UnitEnum;
 
 /**
- * Halaman Peran dan izin (alur 1): hanya Admin. Peran dibuat, diubah izinnya dengan kotak centang per modul,
+ * Halaman Manajemen Peran (alur 1): hanya Admin. Peran dibuat, diubah izinnya dengan kotak centang per modul,
  * dan dihapus. Admin tampil sebagai peran dikunci. Wali tidak tampil karena izinnya tetap.
  */
 class PeranResource extends Resource
@@ -40,11 +41,11 @@ class PeranResource extends Resource
 
     protected static ?string $modelLabel = 'peran';
 
-    protected static ?string $pluralModelLabel = 'Peran dan Izin';
+    protected static ?string $pluralModelLabel = 'Manajemen Peran';
 
-    protected static ?string $navigationLabel = 'Peran dan Izin';
+    protected static ?string $navigationLabel = 'Manajemen Peran';
 
-    protected static ?string $slug = 'peran-dan-izin';
+    protected static ?string $slug = 'manajemen-peran';
 
     protected static ?int $navigationSort = 2;
 
@@ -138,12 +139,12 @@ class PeranResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return AksiBaris::pada(
+        return Datatable::pada(AksiBaris::pada(
             $table
                 ->modifyQueryUsing(self::tanpaWali(...))
                 ->defaultSort('nama')
                 ->columns([
-                    TextColumn::make('nama')->label('Peran')->searchable()->weight('bold'),
+                    TextColumn::make('nama')->label('Peran')->weight('bold'),
                     TextColumn::make('dikunci')
                         ->label('Jenis')
                         ->badge()
@@ -175,7 +176,7 @@ class PeranResource extends Resource
                         return true;
                     }),
             ],
-        )
+        ), Datatable::MODE_TAMBAH)
             ->emptyStateHeading('Belum ada peran');
     }
 

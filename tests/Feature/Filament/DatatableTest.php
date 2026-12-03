@@ -1,0 +1,135 @@
+<?php
+
+namespace Tests\Feature\Filament;
+
+use App\Enums\Sistem\AksiLog;
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
+use App\Filament\Resources\Sistem\LogAktivitas\LogAktivitasResource;
+use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
+use App\Models\Sistem\Akun;
+use App\Models\Sistem\LogAktivitas;
+use Filament\Actions\Testing\TestAction;
+use Filament\Schemas\Schema;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Livewire;
+use Tests\TestCase;
+
+/**
+ * Bilah alat kartu datatable (App\Filament\Support\Datatable), rute halaman, dan dialog rincian log (Task 1.11).
+ */
+class DatatableTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private function sebagaiAdmin(): Akun
+    {
+        $akun = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        $this->actingAs($akun);
+
+        return $akun;
+    }
+
+    public function test_manajemen_akun_memakai_mode_ikon_dengan_tab_tombol_tambah_dan_unduh_di_dalam_kartu(): void
+    {
+        $this->sebagaiAdmin();
+
+        $this->get('/staf/manajemen-akun')
+            ->assertOk()
+            ->assertSee('data-mode="ikon"', false)
+            ->assertSee('telaga-dt-pil-butir', false)
+            ->assertSee('Belum aktif')
+            ->assertSee('Tambah Akun')
+            ->assertSee('telaga-dt-unduh', false)
+            ->assertDontSee('Tambah Akun Staf');
+    }
+
+    public function test_tab_saringan_tidak_lagi_dirender_di_atas_kartu(): void
+    {
+        $this->sebagaiAdmin();
+
+        $this->get('/staf/manajemen-akun')->assertOk()->assertDontSee('fi-sc-tabs', false);
+    }
+
+    public function test_tahun_ajaran_dan_peran_hanya_punya_tombol_tambah(): void
+    {
+        $this->sebagaiAdmin();
+
+        foreach (['/staf/tahun-ajaran-dan-kelas/tahun-ajaran', '/staf/manajemen-peran'] as $alamat) {
+            $this->get($alamat)
+                ->assertOk()
+                ->assertSee('data-mode="tambah"', false)
+                ->assertSee('telaga-dt-bilah-tambah', false)
+                ->assertDontSee('fi-ta-search-field', false)
+                ->assertDontSee('telaga-dt-unduh', false);
+        }
+    }
+
+    public function test_kelas_memakai_ikon_tanpa_unduh_dan_log_aktivitas_tanpa_tambah(): void
+    {
+        $this->sebagaiAdmin();
+
+        $this->get('/staf/tahun-ajaran-dan-kelas/kelas')
+            ->assertOk()
+            ->assertSee('data-mode="ikon"', false)
+            ->assertDontSee('telaga-dt-unduh', false);
+
+        $this->get('/staf/log-aktivitas')
+            ->assertOk()
+            ->assertSee('data-mode="ikon"', false)
+            ->assertSee('telaga-dt-unduh', false)
+            ->assertDontSee('telaga-dt-tambah', false);
+    }
+
+    public function test_rute_halaman_diawali_beranda_tanpa_nama_ganda(): void
+    {
+        $this->sebagaiAdmin();
+
+        /** @var ListLogAktivitas $log */
+        $log = Livewire::test(ListLogAktivitas::class)->instance();
+        /** @var ManageAkunStaf $akun */
+        $akun = Livewire::test(ManageAkunStaf::class)->instance();
+
+        $this->assertSame(['Beranda', 'Sistem', 'Log Aktivitas'], array_values($log->getBreadcrumbs()));
+        $this->assertSame(['Beranda', 'Sistem', 'Manajemen Akun'], array_values($akun->getBreadcrumbs()));
+    }
+
+    public function test_unduh_membuat_berkas_excel_dan_mencatat_log_ekspor(): void
+    {
+        $admin = $this->sebagaiAdmin();
+
+        Livewire::test(ManageAkunStaf::class)
+            ->callAction(TestAction::make('unduh')->table())
+            ->assertFileDownloaded('manajemen-akun-'.now()->format('Y-m-d').'.xlsx');
+
+        $log = LogAktivitas::query()->where('aksi', AksiLog::Ekspor->value)->latest('id')->first();
+
+        $this->assertNotNull($log);
+        $this->assertSame($admin->id, $log->akun_id);
+        $this->assertStringContainsString('mengunduh data', $log->keterangan);
+    }
+
+    public function test_rincian_log_menyembunyikan_bagian_perubahan_bila_kosong(): void
+    {
+        $this->sebagaiAdmin();
+
+        $polos = LogAktivitas::create(['aksi' => 'login', 'keterangan' => 'masuk ke sistem']);
+        $berubah = LogAktivitas::create([
+            'aksi' => 'ubah',
+            'keterangan' => 'mengubah akun',
+            'nilai_lama' => ['nama' => 'A'],
+            'nilai_baru' => ['nama' => 'B'],
+        ]);
+
+        /** @var ListLogAktivitas $halaman */
+        $halaman = Livewire::test(ListLogAktivitas::class)->instance();
+        $htmlPolos = LogAktivitasResource::infolist(Schema::make($halaman)->record($polos))->toHtml();
+        $htmlBerubah = LogAktivitasResource::infolist(Schema::make($halaman)->record($berubah))->toHtml();
+
+        $this->assertStringContainsString('Teknis', $htmlPolos);
+        $this->assertStringNotContainsString('Perubahan Data', $htmlPolos);
+        $this->assertStringContainsString('Perubahan Data', $htmlBerubah);
+        $this->assertStringContainsString('Nilai Lama', $htmlBerubah);
+        $this->assertStringContainsString('Nilai Baru', $htmlBerubah);
+    }
+}

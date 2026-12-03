@@ -211,20 +211,59 @@
     gap: 1rem;
 }
 
-/* ---- Judul halaman dalam kartu, dengan breadcrumb ---- */
+/* ---- Judul halaman dalam kartu sendiri: judul di kiri, rute di kanan (acuan demo shadcn) ---- */
 .fi-header {
-    padding: 0;
-    background-color: transparent;
+    padding: 1.125rem 1.5rem;
+    background-color: white;
+    border: 1px solid var(--telaga-garis);
+    border-radius: 0.875rem;
+    box-shadow: var(--telaga-bayangan);
+}
+
+.dark .fi-header {
+    background-color: var(--gray-900);
+}
+
+.fi-header > div:first-child {
+    display: flex;
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.25rem 1.5rem;
+    min-width: 0;
 }
 
 .fi-header .fi-breadcrumbs {
-    margin-bottom: 0.125rem;
+    order: 2;
+    margin: 0;
 }
 
 .fi-header-heading {
+    order: 1;
     font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: -0.015em;
+}
+
+/* Pemisah rute berupa garis miring, bukan panah. */
+.fi-header .fi-breadcrumbs-item-separator {
+    display: none;
+}
+
+.fi-header .fi-breadcrumbs-item:not(:first-child)::before {
+    content: '/';
+    margin-inline: 0.5rem;
+    color: var(--gray-400);
+}
+
+.fi-header .fi-breadcrumbs-list {
+    align-items: center;
+}
+
+/* Tombol aksi halaman yang dipindah ke bilah alat kartu tabel disembunyikan di judul. */
+.fi-page:has(.telaga-dt-mode) .fi-header-actions-ctn {
+    display: none;
 }
 
 /* ---- Kartu, tabel, bagian: tanpa cincin, garis tipis ---- */
@@ -1155,4 +1194,218 @@
 
 @keyframes telaga-putar {
     to { transform: rotate(360deg); }
+}
+
+/* ---- Bilah alat kartu datatable (AppFilamentSupportDatatable) ---- */
+.fi-ta-header-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.875rem 1rem;
+}
+
+/* Penanda mode sekaligus pengisi ruang yang mendorong kelompok kanan ke pojok kanan. */
+.telaga-dt-mode {
+    display: block;
+    flex: 1 1 0;
+    order: 1;
+    height: 0;
+}
+
+.telaga-dt-pil {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    order: 0;
+}
+
+.telaga-dt-pil-butir {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--telaga-garis);
+    border-radius: 0.5rem;
+    background-color: transparent;
+    color: var(--gray-700);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 160ms var(--telaga-ease), color 160ms var(--telaga-ease), border-color 160ms var(--telaga-ease), transform 160ms var(--telaga-ease);
+}
+
+.dark .telaga-dt-pil-butir {
+    color: var(--gray-200);
+}
+
+.telaga-dt-pil-butir:hover {
+    background-color: var(--gray-100);
+}
+
+.dark .telaga-dt-pil-butir:hover {
+    background-color: var(--gray-800);
+}
+
+.telaga-dt-pil-butir:active {
+    transform: scale(0.97);
+}
+
+.telaga-dt-pil-aktif,
+.telaga-dt-pil-aktif:hover {
+    border-color: var(--primary-600);
+    background-color: var(--primary-600);
+    color: white;
+}
+
+.dark .telaga-dt-pil-aktif,
+.dark .telaga-dt-pil-aktif:hover {
+    border-color: var(--primary-400);
+    background-color: var(--primary-400);
+    color: #0b1f1c;
+}
+
+.telaga-dt-pil-jumlah {
+    font-size: 0.7rem;
+    font-weight: 600;
+    opacity: 0.7;
+}
+
+/* Kelompok cari, saringan, dan atur kolom (satu-satunya div tanpa kelas di bilah alat). */
+.fi-ta-header-toolbar > div:not([class]) {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    order: 2;
+}
+
+.fi-ta-header-toolbar > .fi-ta-actions {
+    order: 3;
+}
+
+.telaga-dt-tambah {
+    order: 4;
+    margin-inline-start: 0.25rem;
+}
+
+/* Mode cari dan tambah: kotak cari di pojok kiri, tombol tambah di pojok kanan. */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='cari-tambah']) > div:not([class]) {
+    order: 0;
+}
+
+/* Mode ikon: kotak cari melipat menjadi ikon dan mengembang saat diklik. */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp {
+    width: 2.25rem;
+    height: 2.25rem;
+    overflow: hidden;
+    cursor: pointer;
+    background-color: transparent;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+    transition: width 260ms var(--telaga-ease), background-color 160ms var(--telaga-ease), box-shadow 160ms var(--telaga-ease);
+}
+
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:hover {
+    background-color: var(--gray-100);
+}
+
+.dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:hover {
+    background-color: var(--gray-800);
+}
+
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp-prefix {
+    justify-content: center;
+    min-width: 2.25rem;
+    padding: 0;
+}
+
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:focus-within,
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:has(input:not(:placeholder-shown)) {
+    width: 15rem;
+    cursor: text;
+    background-color: white;
+    box-shadow: inset 0 0 0 1px var(--gray-300);
+}
+
+.dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:focus-within,
+.dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:has(input:not(:placeholder-shown)) {
+    background-color: var(--gray-900);
+    box-shadow: inset 0 0 0 1px var(--gray-700);
+}
+
+/* Ikon saringan, atur kolom, dan unduh: tombol ikon polos seperti di demo. */
+.fi-ta-header-toolbar .fi-ta-filters-dropdown .fi-ac-icon-btn-action,
+.fi-ta-header-toolbar .fi-ta-col-manager-dropdown .fi-ac-icon-btn-action,
+.fi-ta-header-toolbar .telaga-dt-unduh {
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 0.5rem;
+}
+
+.fi-ta-header-toolbar .fi-icon-btn-badge-ctn.telaga-lencana-kosong {
+    display: none;
+}
+
+/* Mode tambah saja: tombol tambah di pojok kanan atas kartu. */
+.telaga-dt-bilah-tambah {
+    display: flex;
+    justify-content: flex-end;
+    padding: 0.875rem 1rem;
+}
+
+.telaga-dt-bilah-tambah .fi-ac {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+}
+
+/* ---- Dialog rincian log aktivitas: nilai berkotak, bagian teknis diredupkan ---- */
+.fi-in-text-item.telaga-nilai-log {
+    overflow-wrap: anywhere;
+}
+
+.fi-in-text-item.telaga-nilai-log {
+    padding: 0.625rem 0.75rem;
+    border: 1px solid var(--telaga-garis);
+    border-radius: 0.5rem;
+    background-color: var(--gray-50);
+    font-size: 0.8125rem;
+    line-height: 1.5;
+}
+
+.dark .fi-in-text-item.telaga-nilai-log {
+    background-color: var(--gray-950);
+}
+
+.telaga-log-teknis {
+    background-color: color-mix(in srgb, var(--gray-100) 55%, transparent);
+    box-shadow: none;
+}
+
+.dark .telaga-log-teknis {
+    background-color: color-mix(in srgb, var(--gray-800) 40%, transparent);
+}
+
+.telaga-log-teknis .fi-in-text-item {
+    color: var(--gray-500);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+}
+
+/* Label isian di dialog rincian: kecil dan redup, nilainya yang menonjol. */
+.fi-modal-window .fi-in-entry-label {
+    color: var(--gray-500);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.01em;
+}
+
+.fi-sc-section.telaga-log-teknis,
+.fi-sc-section.telaga-log-teknis > .fi-section {
+    background-color: color-mix(in srgb, var(--gray-100) 55%, transparent);
+    box-shadow: none;
+}
+
+.dark .fi-sc-section.telaga-log-teknis,
+.dark .fi-sc-section.telaga-log-teknis > .fi-section {
+    background-color: color-mix(in srgb, var(--gray-800) 40%, transparent);
 }

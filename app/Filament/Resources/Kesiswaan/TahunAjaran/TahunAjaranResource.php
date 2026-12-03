@@ -11,6 +11,7 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -118,12 +119,12 @@ class TahunAjaranResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return AksiBaris::pada(
+        return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('tanggal_mulai', 'desc')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with('semester')->withCount('kelas'))
                 ->columns([
-                    TextColumn::make('nama')->label('Tahun Ajaran')->searchable()->weight('bold'),
+                    TextColumn::make('nama')->label('Tahun Ajaran')->weight('bold'),
                     TextColumn::make('status')
                         ->label('Status')
                         ->badge()
@@ -183,7 +184,7 @@ class TahunAjaranResource extends Resource
                         return true;
                     }),
             ],
-        )
+        ), Datatable::MODE_TAMBAH)
             ->emptyStateHeading('Belum ada tahun ajaran')
             ->emptyStateDescription('Tambahkan tahun ajaran pertama dengan tombol di kanan atas.');
     }

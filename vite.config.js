@@ -7,7 +7,7 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/gradien.js', 'resources/css/filament/staf/theme.css'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/gradien.js', 'resources/css/filament/staf/theme.css'],
             refresh: true,
         }),
         tailwindcss(),

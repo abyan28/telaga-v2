@@ -10,6 +10,7 @@ use App\Actions\Sistem\UbahAkunStaf;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Akun;
@@ -30,7 +31,7 @@ use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 /**
- * Halaman Akun staf (alur 3): akun guru dan staf dibuat, diubah, dinonaktifkan, dan diaktifkan kembali Admin.
+ * Halaman Manajemen Akun (alur 3): akun guru dan staf dibuat, diubah, dinonaktifkan, dan diaktifkan kembali Admin.
  * Hanya akun yang memegang peran selain Wali yang tampil. Semua aturan ada di App\Actions\Sistem.
  */
 class AkunStafResource extends Resource
@@ -43,11 +44,11 @@ class AkunStafResource extends Resource
 
     protected static ?string $modelLabel = 'akun staf';
 
-    protected static ?string $pluralModelLabel = 'Akun Staf';
+    protected static ?string $pluralModelLabel = 'Manajemen Akun';
 
-    protected static ?string $navigationLabel = 'Akun Staf';
+    protected static ?string $navigationLabel = 'Manajemen Akun';
 
-    protected static ?string $slug = 'akun-staf';
+    protected static ?string $slug = 'manajemen-akun';
 
     protected static ?int $navigationSort = 1;
 
@@ -132,14 +133,14 @@ class AkunStafResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return AksiBaris::pada(
+        return Datatable::pada(AksiBaris::pada(
             $table
                 ->modifyQueryUsing(self::hanyaStaf(...))
                 ->defaultSort('nama')
                 ->columns([
                     TextColumn::make('nama')->label('Nama')->searchable()->weight('bold'),
-                    TextColumn::make('username')->label('Username')->searchable(),
-                    TextColumn::make('email')->label('Email')->searchable()->wrap(),
+                    TextColumn::make('username')->label('Username')->searchable()->toggleable(),
+                    TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable(),
                     TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray'),
                     TextColumn::make('status')
                         ->label('Status')
@@ -153,7 +154,8 @@ class AkunStafResource extends Resource
                     TextColumn::make('terakhir_login_pada')
                         ->label('Login Terakhir')
                         ->dateTime('d/m/Y H:i')
-                        ->placeholder('Belum pernah'),
+                        ->placeholder('Belum pernah')
+                        ->toggleable(),
                 ])
                 ->filters([
                     // Saringan status ada di tab di atas tabel (ManageAkunStaf::getTabs).
@@ -236,9 +238,9 @@ class AkunStafResource extends Resource
                         Notification::make()->success()->title("Akun {$record->nama} diaktifkan kembali.")->send();
                     }),
             ],
-        )
+        ), Datatable::MODE_IKON, 'manajemen-akun')
             ->emptyStateHeading('Belum ada akun staf')
-            ->emptyStateDescription('Tambahkan akun guru atau staf dengan tombol di kanan atas.');
+            ->emptyStateDescription('Tambahkan akun guru atau staf dengan tombol Tambah Akun.');
     }
 
     /**

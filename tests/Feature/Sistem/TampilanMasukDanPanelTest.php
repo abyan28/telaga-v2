@@ -83,7 +83,7 @@ class TampilanMasukDanPanelTest extends TestCase
     public function test_daftar_tabel_lebar_berkolom_aksi_berjudul_dan_menu_tiga_titik(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
-            ->get('/staf/akun-staf')
+            ->get('/staf/manajemen-akun')
             ->assertOk()
             // Kolom aksi berjudul "Aksi"; tabel lebar dengan banyak aksi memakai menu tiga titik.
             ->assertSeeInOrder(['Login Terakhir', 'Aksi'])
