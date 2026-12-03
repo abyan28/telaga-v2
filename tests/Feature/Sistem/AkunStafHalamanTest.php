@@ -231,4 +231,14 @@ class AkunStafHalamanTest extends TestCase
 
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'akun.tautan_aktivasi_salin')->count());
     }
+
+    public function test_tombol_salin_di_notifikasi_tidak_memutus_atribut_html(): void
+    {
+        $belum = Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create();
+        $this->sebagai(PeranBawaan::Admin);
+
+        Livewire::test(ManageAkunStaf::class)->callAction(TestAction::make('salinTautan')->table($belum));
+
+        $this->assertTombolSalinAman();
+    }
 }

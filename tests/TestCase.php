@@ -3,6 +3,10 @@
 namespace Tests;
 
 use Database\Seeders\DataBawaanSeeder;
+use DOMDocument;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\Notification;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Client\Factory as HttpFactory;
 use Illuminate\Support\Facades\Http;
@@ -46,5 +50,31 @@ abstract class TestCase extends BaseTestCase
             'api.pwnedpasswords.com/*' => Http::response($jawabanPwned),
             'challenges.cloudflare.com/*' => Http::response(['success' => $turnstileLolos]),
         ]);
+    }
+
+    /**
+     * Memastikan tombol Salin Tautan di notifikasi "Tautan aktivasi siap disalin" utuh setelah HTML-nya diurai
+     * peramban: atribut klik masih memuat seluruh tautan aktivasi, tidak terputus oleh tanda kutip.
+     */
+    protected function assertTombolSalinAman(): void
+    {
+        app(NotificationMailbox::class)->flush();
+        $komponen = new Notifications;
+        $komponen->mount();
+        $komponen->pullNotifications();
+        $notifikasi = $komponen->notifications->first(fn (Notification $n): bool => $n->getTitle() === 'Tautan aktivasi siap disalin');
+        $this->assertInstanceOf(Notification::class, $notifikasi);
+
+        $dokumen = new DOMDocument;
+        @$dokumen->loadHTML('<?xml encoding="utf-8"?>'.$notifikasi->toEmbeddedHtml());
+        $klik = null;
+        foreach ($dokumen->getElementsByTagName('button') as $tombol) {
+            if (str_contains($tombol->textContent, 'Salin Tautan')) {
+                $klik = $tombol->getAttribute('x-on:click');
+            }
+        }
+
+        $this->assertNotNull($klik, 'Tombol Salin Tautan tidak ditemukan.');
+        $this->assertMatchesRegularExpression('#clipboard\.writeText\(\'http[^\']+/aktivasi/[^\']+\'\)#', str_replace('\/', '/', $klik));
     }
 }

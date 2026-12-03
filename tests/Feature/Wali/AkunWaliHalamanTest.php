@@ -206,6 +206,15 @@ class AkunWaliHalamanTest extends TestCase
         Notification::assertSentToTimes($belum, TautanAktivasi::class, 1);
     }
 
+    public function test_tombol_salin_di_notifikasi_tidak_memutus_atribut_html(): void
+    {
+        $belum = $this->wali('Belum', null, 'belumAktif');
+
+        Livewire::test(ManageAkunWali::class)->callAction(TestAction::make('salinTautan')->table($belum));
+
+        $this->assertTombolSalinAman();
+    }
+
     public function test_aksi_massal_mengirim_ke_yang_dicentang_dan_melaporkan_yang_dilewati(): void
     {
         Notification::fake();

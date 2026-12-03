@@ -16,6 +16,7 @@ use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\NotifikasiTautanAktivasi;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -282,20 +283,7 @@ class AkunWaliResource extends Resource
                     ->modalHeading('Buat Tautan Aktivasi untuk Disalin?')
                     ->modalDescription('Untuk dikirim manual, misalnya lewat WhatsApp. Tautan yang sudah terkirim lewat email tidak berlaku lagi, dan siapa pun yang memegang tautan baru dapat mengaktifkan akun ini.')
                     ->action(function (Akun $record): void {
-                        $url = JalankanAksi::coba(fn () => app(SalinTautanAktivasiWali::class)->handle(JalankanAksi::pelaku(), $record));
-
-                        Notification::make()
-                            ->success()
-                            ->title('Tautan aktivasi siap disalin')
-                            ->body($url)
-                            ->persistent()
-                            ->actions([
-                                Action::make('salin')
-                                    ->label('Salin Tautan')
-                                    ->button()
-                                    ->alpineClickHandler('window.navigator.clipboard.writeText('.json_encode($url).')'),
-                            ])
-                            ->send();
+                        NotifikasiTautanAktivasi::kirim(JalankanAksi::coba(fn () => app(SalinTautanAktivasiWali::class)->handle(JalankanAksi::pelaku(), $record)));
                     }),
                 Action::make('nonaktifkan')
                     ->label('Nonaktifkan')
