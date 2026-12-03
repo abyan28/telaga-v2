@@ -76,7 +76,7 @@ enum KunciPengaturan: string
             self::BatasBayarBiayaPendaftaran => 'Batas bayar biaya pendaftaran (hari)',
             self::BatasEmailMassalHarian => 'Batas email massal per hari',
             self::PersenPotonganPengunduranDiri => 'Potongan pengunduran diri (%)',
-            self::PersenSyaratAktif => 'Syarat uang pangkal untuk menjadi murid aktif (%)',
+            self::PersenSyaratAktif => 'Syarat biaya penerimaan untuk menjadi murid aktif (%)',
             self::BatasPindahanKelompokB => 'Batas pindahan ke Kelompok B',
             self::TanggalBuatSpp => 'Tanggal pembuatan SPP bulanan',
             self::AkunKasTunaiBawaanId => 'Akun kas tunai bawaan',

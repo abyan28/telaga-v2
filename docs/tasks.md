@@ -290,11 +290,12 @@ Berlaku untuk setiap gerbang tahap:
 - [ ] Task 4.2 - Akun calon wali dan formulir PPDB publik dengan Turnstile `[Sulit]` · Rujukan: alur 3, 5, arsi 4 · Model: Sonnet high
   - Selesai bila: formulir dapat disimpan sebagai draf, syarat usia diperiksa, dan dokumen terunggah sebagai berkas privat.
 - [ ] Task 4.3 - Pemeriksaan berkas, status, riwayat, daftar tunggu, penerimaan otomatis `[Sulit]` · Rujukan: alur 5 · Model: Opus high
-  - Selesai bila: anak yang diterima tersalin ke data murid berstatus Calon tanpa data ganda, dan tagihan uang pangkal dibuat.
+  - Selesai bila: anak yang diterima tersalin ke data murid berstatus Calon tanpa data ganda, dan keempat tagihan biaya penerimaan dibuat.
 - [ ] Task 4.4 - Pendaftaran pindahan dan peralihan, pembayaran sebelum tanggal mulai `[Sedang]` · Rujukan: alur 5–6 · Model: Sonnet high
   - Selesai bila: pendaftaran peralihan memegang kursi sejak dibuat, dan pembayaran sebelum tanggal mulai tidak membuat baris kas.
-- [ ] Task 4.5 - Uang pangkal, pengunduran diri, NIS massal, Calon menjadi Aktif `[Sulit]` · Rujukan: alur 5 · Model: Opus high
+- [ ] Task 4.5 - Biaya penerimaan, pengunduran diri, NIS massal, Calon menjadi Aktif `[Sulit]` · Rujukan: alur 5 · Model: Opus high
   - Selesai bila: potongan pengunduran diri dan format NIS sesuai alur 5.
+  - Catatan spec: cara membagi potongan ke empat tagihan biaya penerimaan (uang pangkal, seragam, mutu, SPP Juli) dan biaya pendaftaran diputuskan di spec, dengan hasil akhir sama dengan rumus di alur 5.
 - [ ] Task 4.6 - Menu Pendaftaran untuk calon wali di portal `[Sedang]` · Rujukan: ui 6, 8 · Model: Sonnet high
   - Selesai bila: calon wali melihat status, catatan perbaikan, berkas, dan tagihan biaya pendaftaran.
 - [ ] Task 4.7 - Gerbang tahap 4 `[Mudah]` · Model: Sonnet medium
@@ -406,9 +407,8 @@ Dikerjakan pemilik projek dan sekolah. Tidak diberi bobot dan tidak ikut dihitun
 | Persiapan | Untuk | Tenggat |
 |---|---|---|
 | [ ] Pengajuan domain `.sch.id` (pertanyaan 35) | Tahap 10 | Desember 2026 |
-| [ ] Jawaban Kepala RA untuk pertanyaan 32–34 | Tahap 4 dan 9 | Sebelum tahap itu dikerjakan |
 | [ ] Kolom dan pilihan biodata murid dicocokkan dengan layar isian siswa di EMIS (db, tabel `murid`) | Tahap 2, 4, dan 5 | Sebelum tahap 2 |
-| [ ] Jenis tagihan beserta nominal (pertanyaan 33) | Tahap 10 | Sebelum tahap 10 |
+| [ ] Jenis tagihan beserta nominal dicocokkan lagi dengan Bendahara (bawaannya mengikuti formulir PPDB 2027/2028, alur 6) | Tahap 10 | Sebelum tahap 10 |
 | [ ] Data murid dan wali di template Excel, daftar akun staf, identitas sekolah | Tahap 10 | Sebelum tahap 10 |
 | [ ] Saldo awal per 1 Januari 2027: kas tunai, saldo rekening, tunggakan per murid, saldo tabungan per murid | Tahap 10 | Awal Januari 2027 |
 | [ ] Paket hosting dipilih dari jawaban penyedia (arsi 9), lalu dibeli | Tahap 10 | Saat tahap 0–9 siap |

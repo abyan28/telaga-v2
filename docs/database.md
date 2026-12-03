@@ -494,7 +494,7 @@ Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran 
 - Memasang dan melepas tautan dicatat di log aktivitas (bagian 3).
 
 ## PPDB
-Terkait `docs/alur-dan-aturan.md` bagian 5. Tagihan biaya pendaftaran, uang pangkal, dan potongan pengunduran diri ada di modul tagihan.
+Terkait `docs/alur-dan-aturan.md` bagian 5. Tagihan biaya pendaftaran, biaya penerimaan (uang pangkal, baju seragam, mutu pendidikan, SPP Juli), dan potongan pengunduran diri ada di modul tagihan.
 
 ```mermaid
 erDiagram
@@ -639,7 +639,7 @@ erDiagram
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
-| `kode` | VARCHAR(30) | tidak | Unik. Diisi untuk jenis bawaan yang dipakai alur otomatis: `biaya_pendaftaran`, `uang_pangkal`, `daftar_ulang`, `spp`, `biaya_kegiatan`. Jenis buatan Bendahara tidak punya kode. |
+| `kode` | VARCHAR(30) | tidak | Unik. Diisi untuk jenis bawaan yang dipakai alur otomatis: `biaya_pendaftaran`, `uang_pangkal`, `baju_seragam`, `mutu_pendidikan`, `daftar_ulang`, `spp`, `biaya_kegiatan`. Jenis buatan Bendahara tidak punya kode. |
 | `nama` | VARCHAR(100) | ya | Unik |
 | `sifat` | VARCHAR(10) | ya | `bulanan` atau `sekali` |
 | `nominal_bawaan` | BIGINT | tidak | Kosong untuk Biaya kegiatan, karena nominalnya diisi per kegiatan |
@@ -669,7 +669,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 | `jenis_tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_tagihan` |
 | `penagihan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `penagihan`. Kosong untuk tagihan satuan, misalnya biaya PPDB atau SPP susulan murid pindahan. |
-| `pendaftaran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pendaftaran`, untuk biaya pendaftaran dan uang pangkal |
+| `pendaftaran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pendaftaran`, untuk biaya pendaftaran dan biaya penerimaan |
 | `nama` | VARCHAR(150) | ya | Nama yang tampil ke wali, misalnya "SPP Juli 2027" |
 | `bulan` | DATE | tidak | Khusus jenis bulanan: tanggal 1 bulan tagihan |
 | `nominal` | BIGINT | ya | |
