@@ -41,11 +41,13 @@ class StafPanelProvider extends PanelProvider
     /**
      * Tombol Konfirmasi di dialog aksi berwarna hijau (`success`) memakai warna utama hijau telaga, bukan hijau
      * bawaan Filament (docs/ui-ux.md: tombol utama hijau telaga). Aksi yang mengatur tombolnya sendiri tidak terpengaruh.
+     * Parameter closure wajib bernama `$action`: Filament mengisi tombol kirim lewat nama itu, sedangkan parameter
+     * bernama lain bertipe Action berisi aksi pemiliknya, sehingga tombol kirim berubah menjadi tombol pembuka jendela.
      */
     public function boot(): void
     {
         Action::configureUsing(function (Action $aksi): void {
-            $aksi->modalSubmitAction(fn (Action $tombol): Action => $aksi->getColor() === 'success' ? $tombol->color('primary') : $tombol);
+            $aksi->modalSubmitAction(fn (Action $action): Action => $aksi->getColor() === 'success' ? $action->color('primary') : $action);
         });
     }
 

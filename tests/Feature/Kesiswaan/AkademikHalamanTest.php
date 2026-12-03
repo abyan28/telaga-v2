@@ -167,7 +167,15 @@ class AkademikHalamanTest extends TestCase
             ->assertActionVisible(TestAction::make('aktifkan')->table($baru))
             ->assertActionHidden(TestAction::make('aktifkan')->table($lama))
             ->mountAction(TestAction::make('aktifkan')->table($baru))
-            ->tap(fn ($halaman) => $this->assertSame('primary', $halaman->instance()->getMountedAction()?->getModalSubmitAction()?->getColor()))
+            ->tap(function ($halaman): void {
+                // Tombol kirim jendela adalah tombol `submit` berwarna utama, bukan salinan tombol Aktifkan.
+                $laman = $halaman->instance();
+                $this->assertInstanceOf(ManageTahunAjaran::class, $laman);
+                $kirim = $laman->getMountedAction()?->getModalSubmitAction();
+                $this->assertNotNull($kirim);
+                $this->assertSame('submit', $kirim->getName());
+                $this->assertSame('primary', $kirim->getColor());
+            })
             ->callMountedAction()
             ->assertNotified('Tahun ajaran 2027/2028 sekarang Aktif.');
 
