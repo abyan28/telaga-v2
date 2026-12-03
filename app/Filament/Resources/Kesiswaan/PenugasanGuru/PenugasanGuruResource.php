@@ -12,6 +12,7 @@ use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\PenugasanGuru;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -111,19 +112,29 @@ class PenugasanGuruResource extends Resource
                 ->defaultSort('tanggal_mulai', 'desc')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['kelas.tahunAjaran', 'akun']))
                 ->columns([
-                    TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
-                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran')->toggleable(),
-                    TextColumn::make('akun.nama')->label('Guru')->searchable(),
+                    TextColumn::make('kelas.nama')->label('Kelas')->weight('bold')->sortable(),
+                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran')->toggleable()
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => Kelas::query()
+                            ->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
+                            ->whereColumn('kelas.id', 'penugasan_guru.kelas_id')
+                            ->select('tahun_ajaran.tanggal_mulai'))),
+                    TextColumn::make('akun.nama')->label('Guru')->searchable()->sortable(),
                     TextColumn::make('jenis')
                         ->label('Jenis')
+                        ->sortable(query: UrutKolom::menurutEnum('penugasan_guru.jenis', JenisPenugasan::class))
                         ->badge()
                         ->formatStateUsing(fn (JenisPenugasan $state): string => $state->label())
                         ->color(fn (JenisPenugasan $state): string => $state === JenisPenugasan::WaliKelas ? 'primary' : 'gray'),
                     TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y')->sortable(),
-                    TextColumn::make('tanggal_selesai')->label('Selesai')->toggleable()->date('d/m/Y')->placeholder('Masih berlaku'),
+                    TextColumn::make('tanggal_selesai')->label('Selesai')->toggleable()->date('d/m/Y')->placeholder('Masih berlaku')->sortable(),
                     TextColumn::make('keadaan')
                         ->label('Keadaan')
                         ->state(fn (PenugasanGuru $penugasan): string => $penugasan->keadaan())
+                        // Urutan alur sama dengan PenugasanGuru::keadaan(): belum mulai, berlaku, selesai.
+                        ->sortable(query: fn (Builder $query, string $direction): Builder => UrutKolom::menurutRumus(
+                            'CASE WHEN penugasan_guru.tanggal_mulai > ? THEN 0 WHEN penugasan_guru.tanggal_selesai IS NOT NULL AND penugasan_guru.tanggal_selesai < ? THEN 2 ELSE 1 END',
+                            [now()->toDateString(), now()->toDateString()],
+                        )($query, $direction))
                         ->badge()
                         ->color(fn (string $state): string => match ($state) {
                             PenugasanGuru::BERLAKU => 'success',

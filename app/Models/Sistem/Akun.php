@@ -50,6 +50,9 @@ class Akun extends Authenticatable implements FilamentUser, HasName
 
     public const STATUS_NONAKTIF = 'nonaktif';
 
+    /** Urutan status di tab dan saat kolom Status diurutkan (docs/ui-ux.md bagian 2). */
+    public const URUTAN_STATUS = [self::STATUS_AKTIF, self::STATUS_BELUM_AKTIF, self::STATUS_NONAKTIF];
+
     /** Nonaktif karena syarat otomatis wali terpenuhi: dapat diaktifkan kembali lewat email. */
     public const NONAKTIF_OTOMATIS = 'otomatis';
 

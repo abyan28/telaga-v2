@@ -12,6 +12,7 @@ use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
@@ -27,6 +28,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
@@ -138,12 +140,18 @@ class AkunStafResource extends Resource
                 ->modifyQueryUsing(self::hanyaStaf(...))
                 ->defaultSort('nama')
                 ->columns([
-                    TextColumn::make('nama')->label('Nama')->searchable()->weight('bold'),
-                    TextColumn::make('username')->label('Username')->searchable()->toggleable(),
-                    TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable(),
-                    TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray'),
+                    TextColumn::make('nama')->label('Nama')->searchable()->weight('bold')->sortable(),
+                    TextColumn::make('username')->label('Username')->searchable()->toggleable()->sortable(),
+                    TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable()->sortable(),
+                    TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray')
+                        // Menurut nama peran pertama secara abjad.
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('akun_peran')
+                            ->join('peran', 'peran.id', '=', 'akun_peran.peran_id')
+                            ->whereColumn('akun_peran.akun_id', 'akun.id')
+                            ->selectRaw('MIN(peran.nama)'))),
                     TextColumn::make('status')
                         ->label('Status')
+                        ->sortable(query: UrutKolom::menurutDaftar('akun.status', Akun::URUTAN_STATUS))
                         ->badge()
                         ->formatStateUsing(fn (string $state): string => self::labelStatus($state))
                         ->color(fn (string $state): string => match ($state) {
@@ -155,7 +163,8 @@ class AkunStafResource extends Resource
                         ->label('Login Terakhir')
                         ->dateTime('d/m/Y H:i')
                         ->placeholder('Belum pernah')
-                        ->toggleable(),
+                        ->toggleable()
+                        ->sortable(),
                 ])
                 ->filters([
                     // Saringan status ada di tab di atas tabel (ManageAkunStaf::getTabs).

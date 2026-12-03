@@ -144,16 +144,21 @@ class PeranResource extends Resource
                 ->modifyQueryUsing(self::tanpaWali(...))
                 ->defaultSort('nama')
                 ->columns([
-                    TextColumn::make('nama')->label('Peran')->weight('bold'),
+                    TextColumn::make('nama')->label('Peran')->weight('bold')->sortable(),
                     TextColumn::make('dikunci')
                         ->label('Jenis')
+                        ->sortable()
                         ->badge()
                         ->formatStateUsing(fn (bool $state): string => $state ? 'Dikunci' : 'Dapat diubah')
                         ->color(fn (bool $state): string => $state ? 'gray' : 'primary'),
-                    TextColumn::make('akun_count')->label('Jumlah Akun')->numeric(),
+                    TextColumn::make('akun_count')->label('Jumlah Akun')->numeric()->sortable(),
                     TextColumn::make('izin')
                         ->label('Izin')
-                        ->state(fn (Peran $peran): string => $peran->dikunci ? 'Semua izin' : $peran->baris_izin_count.' izin'),
+                        ->state(fn (Peran $peran): string => $peran->dikunci ? 'Semua izin' : $peran->baris_izin_count.' izin')
+                        // Menurut jumlah izin. Peran terkunci ("Semua izin") dianggap paling banyak.
+                        ->sortable(query: fn (Builder $query, string $direction): Builder => $query
+                            ->orderBy('peran.dikunci', $direction)
+                            ->orderBy('baris_izin_count', $direction)),
                 ]),
             [
                 EditAction::make()

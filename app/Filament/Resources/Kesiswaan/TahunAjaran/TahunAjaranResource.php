@@ -15,10 +15,13 @@ use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\RencanaKenaikan;
+use App\Models\Kesiswaan\Semester;
 use App\Models\Kesiswaan\TahunAjaran;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
@@ -128,9 +131,10 @@ class TahunAjaranResource extends Resource
                 ->defaultSort('tanggal_mulai', 'desc')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with('semester')->withCount('kelas'))
                 ->columns([
-                    TextColumn::make('nama')->label('Tahun Ajaran')->weight('bold'),
+                    TextColumn::make('nama')->label('Tahun Ajaran')->weight('bold')->sortable(),
                     TextColumn::make('status')
                         ->label('Status')
+                        ->sortable(query: UrutKolom::menurutEnum('tahun_ajaran.status', StatusTahunAjaran::class))
                         ->badge()
                         ->formatStateUsing(fn (StatusTahunAjaran $state): string => $state->label())
                         ->color(fn (StatusTahunAjaran $state): string => match ($state) {
@@ -140,14 +144,17 @@ class TahunAjaranResource extends Resource
                         }),
                     TextColumn::make('rentang')
                         ->label('Tanggal')
-                        ->state(fn (TahunAjaran $tahun): string => $tahun->tanggal_mulai->format('d/m/Y').' s.d. '.$tahun->tanggal_selesai->format('d/m/Y')),
+                        ->state(fn (TahunAjaran $tahun): string => $tahun->tanggal_mulai->format('d/m/Y').' s.d. '.$tahun->tanggal_selesai->format('d/m/Y'))
+                        ->sortable(['tanggal_mulai']),
                     TextColumn::make('ganjil')
                         ->label('Semester Ganjil')
-                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Ganjil)),
+                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Ganjil))
+                        ->sortable(query: self::urutSemester(JenisSemester::Ganjil)),
                     TextColumn::make('genap')
                         ->label('Semester Genap')
-                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Genap)),
-                    TextColumn::make('kelas_count')->label('Jumlah Kelas')->numeric(),
+                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Genap))
+                        ->sortable(query: self::urutSemester(JenisSemester::Genap)),
+                    TextColumn::make('kelas_count')->label('Jumlah Kelas')->numeric()->sortable(),
                 ]),
             [
                 Action::make('aktifkan')
@@ -233,6 +240,17 @@ class TahunAjaranResource extends Resource
         return 'Kenaikan kelas diterapkan: '.($jumlah[HasilKenaikan::Naik->value] ?? 0).' naik, '
             .($jumlah[HasilKenaikan::TinggalKelas->value] ?? 0).' tinggal kelas, '
             .($jumlah[HasilKenaikan::Lulus->value] ?? 0).' lulus.';
+    }
+
+    /**
+     * Urut kolom semester menurut tanggal mulai semester itu. Tahun tanpa semester tersebut di akhir.
+     */
+    private static function urutSemester(JenisSemester $jenis): Closure
+    {
+        return UrutKolom::menurutSubkueri(fn () => Semester::query()
+            ->whereColumn('semester.tahun_ajaran_id', 'tahun_ajaran.id')
+            ->where('semester.jenis', $jenis)
+            ->select('semester.tanggal_mulai'));
     }
 
     /**

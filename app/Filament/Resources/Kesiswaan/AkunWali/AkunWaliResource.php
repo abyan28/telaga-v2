@@ -16,6 +16,7 @@ use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -33,6 +34,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use UnitEnum;
 
 /**
@@ -197,12 +199,18 @@ class AkunWaliResource extends Resource
             $table
                 ->defaultSort('nama')
                 ->columns([
-                    TextColumn::make('nama')->label('Nama')->searchable()->weight('bold'),
-                    TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable(),
-                    TextColumn::make('no_hp')->label('Nomor HP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true),
-                    TextColumn::make('anak.nama_lengkap')->label('Anak')->badge()->color('gray')->searchable()->limitList(3)->expandableLimitedList(),
+                    TextColumn::make('nama')->label('Nama')->searchable()->weight('bold')->sortable(),
+                    TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable()->sortable(),
+                    TextColumn::make('no_hp')->label('Nomor HP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('anak.nama_lengkap')->label('Anak')->badge()->color('gray')->searchable()->limitList(3)->expandableLimitedList()
+                        // Menurut nama anak pertama secara abjad.
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('wali_murid')
+                            ->join('murid', 'murid.id', '=', 'wali_murid.murid_id')
+                            ->whereColumn('wali_murid.akun_id', 'akun.id')
+                            ->selectRaw('MIN(murid.nama_lengkap)'))),
                     TextColumn::make('status')
                         ->label('Status')
+                        ->sortable(query: UrutKolom::menurutDaftar('akun.status', Akun::URUTAN_STATUS))
                         ->badge()
                         ->formatStateUsing(fn (Akun $record): string => self::labelStatus($record))
                         ->color(fn (Akun $record): string => match ($record->status) {
@@ -210,7 +218,7 @@ class AkunWaliResource extends Resource
                             Akun::STATUS_BELUM_AKTIF => 'warning',
                             default => 'gray',
                         }),
-                    TextColumn::make('terakhir_login_pada')->label('Login Terakhir')->dateTime('d/m/Y H:i')->placeholder('Belum pernah')->toggleable(),
+                    TextColumn::make('terakhir_login_pada')->label('Login Terakhir')->dateTime('d/m/Y H:i')->placeholder('Belum pernah')->toggleable()->sortable(),
                 ]),
             [
                 EditAction::make()

@@ -7,14 +7,17 @@ use App\Actions\Kesiswaan\SimpanRencanaKenaikan;
 use App\Enums\Kesiswaan\HasilKenaikan;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Resources\Kesiswaan\Kelas\KelasResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
@@ -121,16 +124,21 @@ class KenaikanKelas extends Page implements HasTable
                 ->defaultSort('nama')
                 ->paginated(false)
                 ->columns([
-                    TextColumn::make('nama')->label('Kelas')->weight('bold'),
-                    TextColumn::make('tingkat.nama')->label('Tingkat'),
-                    TextColumn::make('jumlah_murid')->label('Jumlah Murid')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'murid')),
-                    TextColumn::make('naik')->label('Naik')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'naik')),
-                    TextColumn::make('tinggal_kelas')->label('Tinggal Kelas')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'tinggal_kelas')),
-                    TextColumn::make('lulus')->label('Lulus')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'lulus')),
+                    TextColumn::make('nama')->label('Kelas')->weight('bold')->sortable(),
+                    TextColumn::make('tingkat.nama')->label('Tingkat')->sortable(query: KelasResource::urutTingkat()),
+                    TextColumn::make('jumlah_murid')->label('Jumlah Murid')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'murid'))
+                        ->sortable(query: $this->urutHitungan('murid')),
+                    TextColumn::make('naik')->label('Naik')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'naik'))
+                        ->sortable(query: $this->urutHitungan('naik')),
+                    TextColumn::make('tinggal_kelas')->label('Tinggal Kelas')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'tinggal_kelas'))
+                        ->sortable(query: $this->urutHitungan('tinggal_kelas')),
+                    TextColumn::make('lulus')->label('Lulus')->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'lulus'))
+                        ->sortable(query: $this->urutHitungan('lulus')),
                     TextColumn::make('belum')
                         ->label('Belum Ditentukan')
                         ->state(fn (Kelas $kelas): int => $this->hitung($kelas, 'belum'))
-                        ->color(fn (int $state): ?string => $state > 0 ? 'warning' : null),
+                        ->color(fn (int $state): ?string => $state > 0 ? 'warning' : null)
+                        ->sortable(query: $this->urutHitungan('belum')),
                 ]),
             [
                 $this->aksiAtur(),
@@ -321,12 +329,37 @@ class KenaikanKelas extends Page implements HasTable
      */
     private function hitung(Kelas $kelas, string $kunci): int
     {
+        return $this->ringkasan()[$kelas->id][$kunci] ?? 0;
+    }
+
+    /**
+     * Ringkasan kenaikan per kelas (DaftarKenaikanKelas), dihitung sekali per permintaan.
+     *
+     * @return array<int, array{murid: int, naik: int, tinggal_kelas: int, lulus: int, belum: int}>
+     */
+    private function ringkasan(): array
+    {
         if ($this->ringkasan === null) {
             $asal = TahunAjaran::aktif();
             $this->ringkasan = $asal === null ? [] : app(DaftarKenaikanKelas::class)->ringkasan($asal, TahunAjaran::tujuanKenaikan());
         }
 
-        return $this->ringkasan[$kelas->id][$kunci] ?? 0;
+        return $this->ringkasan;
+    }
+
+    /**
+     * Urut kolom angka ringkasan: id kelas diurutkan menurut angka yang sama dengan yang tampil, sehingga aturan
+     * hitungnya tidak ditulis ulang dalam SQL. Kelas tanpa murid dihitung 0.
+     */
+    private function urutHitungan(string $kunci): Closure
+    {
+        return UrutKolom::menurutDaftar('kelas.id', function () use ($kunci): array {
+            $ringkasan = $this->ringkasan();
+            $id = Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()->id ?? 0)->pluck('id')->all();
+            usort($id, fn (int $a, int $b): int => ($ringkasan[$a][$kunci] ?? 0) <=> ($ringkasan[$b][$kunci] ?? 0));
+
+            return $id;
+        });
     }
 
     /**

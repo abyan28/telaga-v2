@@ -5,6 +5,8 @@ namespace App\Filament\Resources\Kesiswaan\Murid\RelationManagers;
 use App\Actions\Kesiswaan\HapusPenempatan;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
+use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\PenempatanKelas;
 use Filament\Actions\DeleteAction;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -48,10 +50,14 @@ class PenempatanRelationManager extends RelationManager
                 ->defaultSort('tanggal_mulai', 'desc')
                 ->modifyQueryUsing(fn ($query) => $query->with('kelas.tahunAjaran'))
                 ->columns([
-                    TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
-                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran'),
-                    TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y'),
-                    TextColumn::make('tanggal_selesai')->label('Hari Terakhir')->date('d/m/Y')->placeholder('Masih berlaku'),
+                    TextColumn::make('kelas.nama')->label('Kelas')->weight('bold')->sortable(),
+                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran')
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => Kelas::query()
+                            ->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
+                            ->whereColumn('kelas.id', 'penempatan_kelas.kelas_id')
+                            ->select('tahun_ajaran.tanggal_mulai'))),
+                    TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y')->sortable(),
+                    TextColumn::make('tanggal_selesai')->label('Hari Terakhir')->date('d/m/Y')->placeholder('Masih berlaku')->sortable(),
                 ])
                 ->emptyStateHeading('Belum ditempatkan di kelas'),
             [

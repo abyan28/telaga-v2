@@ -72,7 +72,8 @@ class EmailGagalResource extends Resource
                         ->tooltip(fn (EmailGagal $email): string => $email->alasan()),
                     TextColumn::make('queue')
                         ->label('Antrean')
-                        ->toggleable(isToggledHiddenByDefault: true),
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->sortable(),
                 ]),
             [
                 Action::make('kirimUlang')

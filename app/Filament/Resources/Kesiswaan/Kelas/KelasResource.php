@@ -4,17 +4,21 @@ namespace App\Filament\Resources\Kesiswaan\Kelas;
 
 use App\Actions\Kesiswaan\HapusKelas;
 use App\Actions\Kesiswaan\SimpanKelas;
+use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\PenugasanGuru;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Tingkat;
 use BackedEnum;
+use Closure;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
@@ -89,12 +93,19 @@ class KelasResource extends Resource
                 ->defaultSort('nama')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['tahunAjaran', 'tingkat']))
                 ->columns([
-                    TextColumn::make('nama')->label('Kelas')->weight('bold'),
-                    TextColumn::make('tingkat.nama')->label('Tingkat'),
-                    TextColumn::make('tahunAjaran.nama')->label('Tahun Ajaran'),
+                    TextColumn::make('nama')->label('Kelas')->weight('bold')->sortable(),
+                    TextColumn::make('tingkat.nama')->label('Tingkat')->sortable(query: self::urutTingkat()),
+                    TextColumn::make('tahunAjaran.nama')->label('Tahun Ajaran')->sortable(),
                     TextColumn::make('wali')
                         ->label('Wali Kelas')
-                        ->state(fn (Kelas $kelas): string => $kelas->waliKelasPada()->nama ?? '-'),
+                        ->state(fn (Kelas $kelas): string => $kelas->waliKelasPada()->nama ?? '-')
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => PenugasanGuru::query()
+                            ->join('akun', 'akun.id', '=', 'penugasan_guru.akun_id')
+                            ->whereColumn('penugasan_guru.kelas_id', 'kelas.id')
+                            ->where('penugasan_guru.jenis', JenisPenugasan::WaliKelas)
+                            ->berlakuPada(now())
+                            ->limit(1)
+                            ->select('akun.nama'))),
                 ])
                 ->filters([
                     SelectFilter::make('tahun_ajaran_id')
@@ -126,6 +137,15 @@ class KelasResource extends Resource
         ), Datatable::MODE_IKON)
             ->emptyStateHeading('Belum ada kelas')
             ->emptyStateDescription('Tambahkan kelas dengan tombol di kanan atas, atau salin dari tahun ajaran sebelumnya lewat Tahun ajaran.');
+    }
+
+    /**
+     * Urut kolom Tingkat menurut urutan tingkat (Kelompok A sebelum Kelompok B), bukan abjad namanya.
+     * Dipakai juga tabel Kenaikan Kelas.
+     */
+    public static function urutTingkat(): Closure
+    {
+        return UrutKolom::menurutSubkueri(fn () => Tingkat::query()->whereColumn('tingkat.id', 'kelas.tingkat_id')->select('tingkat.urutan'));
     }
 
     /**

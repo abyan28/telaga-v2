@@ -11,8 +11,10 @@ use App\Filament\Resources\Kesiswaan\Murid\Pages\UbahMurid;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\PenempatanKelas;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Sistem\Akun;
@@ -94,22 +96,35 @@ class MuridResource extends Resource
                 ->modifyQueryUsing(fn (Builder $query) => $query->with('penempatanHariIni.kelas'))
                 ->columns([
                     TextColumn::make('nama_lengkap')->label('Nama')->weight('bold')->searchable(['nama_lengkap', 'nis', 'nisn', 'nik'])->sortable(),
-                    TextColumn::make('nis')->label('NIS')->placeholder('-')->toggleable(),
+                    TextColumn::make('nis')->label('NIS')->placeholder('-')->toggleable()->sortable(),
                     TextColumn::make('kelas')
                         ->label('Kelas')
                         ->state(fn (Murid $murid): ?string => $murid->penempatanHariIni?->kelas?->nama)
-                        ->placeholder('Belum ditempatkan'),
+                        ->placeholder('Belum ditempatkan')
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => PenempatanKelas::query()
+                            ->join('kelas', 'kelas.id', '=', 'penempatan_kelas.kelas_id')
+                            ->whereColumn('penempatan_kelas.murid_id', 'murid.id')
+                            ->berlakuPada(now())
+                            ->orderByDesc('penempatan_kelas.tanggal_mulai')
+                            ->limit(1)
+                            ->select('kelas.nama'))),
                     TextColumn::make('jenis_kelamin')
                         ->label('L/P')
                         ->formatStateUsing(fn (JenisKelamin $state): string => $state->value)
-                        ->toggleable(),
+                        ->toggleable()
+                        ->sortable(),
                     TextColumn::make('usia')
                         ->label('Usia')
                         ->state(fn (Murid $murid): ?string => $murid->usiaPada() === null ? null : $murid->usiaPada().' th')
                         ->placeholder('-')
-                        ->toggleable(),
+                        ->toggleable()
+                        // Usia naik = tanggal lahir turun. Murid tanpa tanggal lahir di akhir.
+                        ->sortable(query: fn (Builder $query, string $direction): Builder => $query
+                            ->orderByRaw('murid.tanggal_lahir IS NULL')
+                            ->orderBy('murid.tanggal_lahir', $direction === 'desc' ? 'asc' : 'desc')),
                     TextColumn::make('status')
                         ->label('Status')
+                        ->sortable(query: UrutKolom::menurutEnum('murid.status', StatusMurid::class))
                         ->badge()
                         ->formatStateUsing(fn (StatusMurid $state): string => $state->label())
                         ->color(fn (StatusMurid $state): string => $state->warna()),

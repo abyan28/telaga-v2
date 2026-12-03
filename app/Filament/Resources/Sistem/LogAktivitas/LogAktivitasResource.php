@@ -6,6 +6,8 @@ use App\Enums\Sistem\AksiLog;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\UrutKolom;
+use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -65,10 +67,18 @@ class LogAktivitasResource extends Resource
                         ->label('Pelaku')
                         ->state(fn (LogAktivitas $log): string => self::namaPelaku($log))
                         ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('akun', fn (Builder $akun) => $akun->where('nama', 'like', "%{$search}%")))
+                        // Menurut nama akun pelaku. Log tanpa akun (sistem atau login tak dikenal) di akhir.
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => Akun::query()->whereColumn('akun.id', 'log_aktivitas.akun_id')->select('akun.nama')))
                         ->wrap(),
                     TextColumn::make('aksi')
                         ->label('Aksi')
                         ->state(fn (LogAktivitas $log): string => $log->labelAksi())
+                        // Menurut label yang tampil, bukan kode aksinya.
+                        ->sortable(query: UrutKolom::menurutDaftar('log_aktivitas.aksi', fn (): array => collect(AksiLog::cases())
+                            ->sortBy(fn (AksiLog $aksi): string => $aksi->label())
+                            ->map(fn (AksiLog $aksi): string => $aksi->value)
+                            ->values()
+                            ->all()))
                         ->badge()
                         ->color(fn (LogAktivitas $log): string => $log->aksi === AksiLog::LoginGagal->value ? 'danger' : 'gray'),
                     TextColumn::make('keterangan')
@@ -79,7 +89,8 @@ class LogAktivitasResource extends Resource
                         ->tooltip(fn (LogAktivitas $log): string => $log->keterangan),
                     TextColumn::make('ip')
                         ->label('IP')
-                        ->toggleable(isToggledHiddenByDefault: true),
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->sortable(),
                 ])
                 ->filters([
                     SelectFilter::make('aksi')
