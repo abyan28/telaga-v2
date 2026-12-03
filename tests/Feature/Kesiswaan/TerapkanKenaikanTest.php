@@ -224,7 +224,7 @@ class TerapkanKenaikanTest extends TestCase
         $this->assertSame(1, $aktivasi->data_tambahan['kenaikan']['lulus']);
         $this->assertSame(2, $aktivasi->data_tambahan['kenaikan']['penempatan_ditutup']);
 
-        $sekelompok = LogAktivitas::query()->where('kode_kelompok', $aktivasi->kode_kelompok)->pluck('aksi', 'subjek_id');
+        $sekelompok = LogAktivitas::query()->where('kode_kelompok', $aktivasi->kode_kelompok)->where('subjek_tipe', $naik->getTable())->pluck('aksi', 'subjek_id');
         $this->assertSame(AksiLog::MuridTempatkan->value, $sekelompok[$naik->id]);
         $this->assertSame(AksiLog::MuridStatus->value, $sekelompok[$lulus->id]);
     }
@@ -253,7 +253,7 @@ class TerapkanKenaikanTest extends TestCase
         $peringatan = app(PeringatanAktivasi::class)->untuk($this->tujuan);
 
         $this->assertStringContainsString(
-            'Tahun ajaran 2027/2028 baru mulai 12-07-2027. Jika diaktifkan sekarang, murid yang naik atau tinggal kelas baru pindah ke kelas barunya pada tanggal itu, sedangkan murid yang lulus langsung berstatus Lulus, dan tahun ajaran 2026/2027 dikunci sebelum selesai (19-06-2027).',
+            'Tahun ajaran 2027/2028 baru mulai 12/07/2027. Jika diaktifkan sekarang, murid yang naik atau tinggal kelas baru pindah ke kelas barunya pada tanggal itu, sedangkan murid yang lulus langsung berstatus Lulus, dan tahun ajaran 2026/2027 dikunci sebelum selesai (19/06/2027).',
             implode(' ', $peringatan),
         );
     }
@@ -264,7 +264,7 @@ class TerapkanKenaikanTest extends TestCase
 
         $teks = implode(' ', app(PeringatanAktivasi::class)->untuk($this->tujuan));
 
-        $this->assertStringContainsString('baru mulai 12-07-2027', $teks);
+        $this->assertStringContainsString('baru mulai 12/07/2027', $teks);
         $this->assertStringNotContainsString('dikunci sebelum selesai', $teks);
     }
 

@@ -53,7 +53,7 @@ class IngatkanAktivasiTahunAjaran
             return 0;
         }
 
-        Notification::send($belum, new AktivasiTahunAjaranBelum($tahun->id, $tahun->nama, $tahun->tanggal_mulai->format('d-m-Y'), $sudahLewat));
+        Notification::send($belum, new AktivasiTahunAjaranBelum($tahun->id, $tahun->nama, $tahun->tanggal_mulai->format('d/m/Y'), $sudahLewat));
 
         return $belum->count();
     }

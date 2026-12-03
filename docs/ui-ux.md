@@ -72,6 +72,7 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 - Plus Jakarta Sans untuk semua bagian, disimpan di server sendiri (tidak memuat dari Google Fonts).
 - Alasan: dirancang studio huruf Indonesia, berlisensi terbuka, bentuknya bulat terbuka sehingga ramah tanpa kesan kekanak-kanakan, dan angkanya rapi untuk nominal rupiah.
 - Nominal uang memakai angka sama lebar (`tabular-nums`) agar sejajar di tabel.
+- Tanggal yang dibaca pengguna (tabel, pesan, peringatan, notifikasi, log) ditulis `dd/mm/yyyy`, misalnya 08/07/2027.
 
 ### Ikon
 - **Panel staf:** Lucide (gaya shadcn) lewat paket `mallardduck/blade-lucide-icons`, ditulis `lucide-nama`. Ikon internal Filament (panah, silang, cari) tetap Heroicons.

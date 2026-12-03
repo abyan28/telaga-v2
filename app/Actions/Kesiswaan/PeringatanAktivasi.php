@@ -84,11 +84,11 @@ class PeringatanAktivasi
             return null;
         }
 
-        $kalimat = "Tahun ajaran {$tahun->nama} baru mulai {$tahun->tanggal_mulai->format('d-m-Y')}. Jika diaktifkan sekarang, murid yang naik atau tinggal kelas baru pindah ke kelas barunya pada tanggal itu, sedangkan murid yang lulus langsung berstatus Lulus";
+        $kalimat = "Tahun ajaran {$tahun->nama} baru mulai {$tahun->tanggal_mulai->format('d/m/Y')}. Jika diaktifkan sekarang, murid yang naik atau tinggal kelas baru pindah ke kelas barunya pada tanggal itu, sedangkan murid yang lulus langsung berstatus Lulus";
         $lama = TahunAjaran::aktif();
 
         if ($lama !== null && $hari->lessThanOrEqualTo($lama->tanggal_selesai->copy()->startOfDay())) {
-            $kalimat .= ", dan tahun ajaran {$lama->nama} dikunci sebelum selesai ({$lama->tanggal_selesai->format('d-m-Y')})";
+            $kalimat .= ", dan tahun ajaran {$lama->nama} dikunci sebelum selesai ({$lama->tanggal_selesai->format('d/m/Y')})";
         }
 
         return "{$kalimat}.";

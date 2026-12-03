@@ -27,7 +27,7 @@ class PengingatAktivasiTest extends TestCase
     {
         parent::setUp();
 
-        // Tahun berikutnya mulai 12-07-2027, sehingga pengingat pertama 28-06-2027.
+        // Tahun berikutnya mulai 12/07/2027, sehingga pengingat pertama 28/06/2027.
         $this->buatTahun(2026, StatusTahunAjaran::Aktif);
         $this->buatTahun(2027);
     }
@@ -58,7 +58,7 @@ class PengingatAktivasiTest extends TestCase
 
         $isi = DatabaseNotification::query()->sole()->data;
         $this->assertSame('Tahun ajaran 2027/2028 belum diaktifkan', $isi['title']);
-        $this->assertStringContainsString('mulai 12-07-2027. Atur kenaikan kelas', $isi['body']);
+        $this->assertStringContainsString('mulai 12/07/2027. Atur kenaikan kelas', $isi['body']);
         $this->assertStringEndsWith('/staf/tahun-ajaran-dan-kelas/tahun-ajaran', (string) $isi['url']);
     }
 
@@ -80,7 +80,7 @@ class PengingatAktivasiTest extends TestCase
         $this->assertSame(1, $this->ingatkan('2027-08-01'));
 
         $this->assertSame(3, $this->jumlahNotifikasi($operator));
-        $this->assertStringContainsString('sudah mulai 12-07-2027 tetapi belum diaktifkan', DatabaseNotification::query()->latest('created_at')->first()?->data['body']);
+        $this->assertStringContainsString('sudah mulai 12/07/2027 tetapi belum diaktifkan', DatabaseNotification::query()->latest('created_at')->first()?->data['body']);
     }
 
     public function test_tidak_dobel_di_hari_yang_sama(): void

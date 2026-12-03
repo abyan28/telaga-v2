@@ -74,7 +74,7 @@ class UbahStatusMurid
 
             if ($berjalan !== null && ! $berjalan->kelas->tahunAjaran->terkunci()) {
                 if ($terakhir->toDateString() < $berjalan->tanggal_mulai->toDateString()) {
-                    throw ValidationException::withMessages(['tanggal_terakhir_kelas' => "Hari terakhir di kelas tidak boleh sebelum tanggal mulai penempatan di kelas {$berjalan->kelas->nama} ({$berjalan->tanggal_mulai->format('d-m-Y')})."]);
+                    throw ValidationException::withMessages(['tanggal_terakhir_kelas' => "Hari terakhir di kelas tidak boleh sebelum tanggal mulai penempatan di kelas {$berjalan->kelas->nama} ({$berjalan->tanggal_mulai->format('d/m/Y')})."]);
                 }
 
                 $berjalan->update(['tanggal_selesai' => $terakhir->toDateString()]);
@@ -92,7 +92,7 @@ class UbahStatusMurid
 
             $this->catat->handle(
                 AksiLog::MuridStatus,
-                "mengubah status murid {$murid->nama_lengkap} menjadi {$tujuan->label()} (tanggal keluar {$keluar->format('d-m-Y')})",
+                "mengubah status murid {$murid->nama_lengkap} menjadi {$tujuan->label()} (tanggal keluar {$keluar->format('d/m/Y')})",
                 $murid,
                 nilaiLama: ['status' => $lama],
                 nilaiBaru: [

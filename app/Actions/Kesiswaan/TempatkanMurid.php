@@ -45,7 +45,7 @@ class TempatkanMurid
             }
 
             if ($tanggal->toDateString() < $tahun->tanggal_mulai->toDateString() || $tanggal->toDateString() > $tahun->tanggal_selesai->toDateString()) {
-                throw ValidationException::withMessages(['tanggal_mulai' => "Tanggal penempatan harus di dalam tahun ajaran {$tahun->nama} ({$tahun->tanggal_mulai->format('d-m-Y')} sampai {$tahun->tanggal_selesai->format('d-m-Y')})."]);
+                throw ValidationException::withMessages(['tanggal_mulai' => "Tanggal penempatan harus di dalam tahun ajaran {$tahun->nama} ({$tahun->tanggal_mulai->format('d/m/Y')} sampai {$tahun->tanggal_selesai->format('d/m/Y')})."]);
             }
 
             $berjalan = $murid->penempatan()->berlakuPada($tanggal)->with('kelas.tahunAjaran')->get();
@@ -81,7 +81,7 @@ class TempatkanMurid
 
             $this->catat->handle(
                 AksiLog::MuridTempatkan,
-                "menempatkan murid {$murid->nama_lengkap} di kelas {$kelas->nama} ({$tahun->nama}) mulai {$tanggal->format('d-m-Y')}",
+                "menempatkan murid {$murid->nama_lengkap} di kelas {$kelas->nama} ({$tahun->nama}) mulai {$tanggal->format('d/m/Y')}",
                 $murid,
                 nilaiBaru: ['kelas_id' => $kelas->id, 'kelas' => $kelas->nama, 'tanggal_mulai' => $tanggal->toDateString()],
                 dataTambahan: $ditutup === [] ? null : ['penempatan_ditutup' => $ditutup],

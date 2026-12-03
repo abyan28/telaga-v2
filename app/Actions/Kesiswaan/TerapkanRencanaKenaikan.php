@@ -168,7 +168,7 @@ class TerapkanRencanaKenaikan
 
         $this->catat->handle(
             AksiLog::MuridStatus,
-            "mengubah status murid {$murid->nama_lengkap} menjadi Lulus lewat kenaikan kelas (tanggal keluar {$hariTerakhir->format('d-m-Y')})",
+            "mengubah status murid {$murid->nama_lengkap} menjadi Lulus lewat kenaikan kelas (tanggal keluar {$hariTerakhir->format('d/m/Y')})",
             $murid,
             nilaiLama: ['status' => StatusMurid::Aktif->value],
             nilaiBaru: ['status' => StatusMurid::Lulus->value, 'tanggal_keluar' => $hariTerakhir->toDateString()],
@@ -193,7 +193,7 @@ class TerapkanRencanaKenaikan
 
         $this->catat->handle(
             AksiLog::MuridTempatkan,
-            "menempatkan murid {$murid->nama_lengkap} di kelas {$kelas->nama} ({$tujuan->nama}) mulai {$tujuan->tanggal_mulai->format('d-m-Y')} lewat kenaikan kelas ({$rencana->hasil->label()})",
+            "menempatkan murid {$murid->nama_lengkap} di kelas {$kelas->nama} ({$tujuan->nama}) mulai {$tujuan->tanggal_mulai->format('d/m/Y')} lewat kenaikan kelas ({$rencana->hasil->label()})",
             $murid,
             nilaiBaru: ['kelas_id' => $kelas->id, 'kelas' => $kelas->nama, 'tanggal_mulai' => $tujuan->tanggal_mulai->toDateString(), 'hasil' => $rencana->hasil->value],
             pelaku: $pelaku,
