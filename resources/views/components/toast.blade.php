@@ -2,6 +2,7 @@
     Pesan sementara (toast). Pasang satu kali di layout. Munculkan dengan:
     - Livewire: $this->dispatch('toast', pesan: 'Tersimpan.', jenis: 'sukses');
     - JavaScript: $dispatch('toast', { pesan: 'Gagal menyimpan.', jenis: 'galat' })
+    - Setelah pindah halaman: session()->flash('toast', ['pesan' => '...', 'jenis' => 'sukses']).
     jenis: sukses | galat | info. Hilang sendiri setelah 5 detik, dan dapat ditutup.
 --}}
 <div
@@ -15,6 +16,7 @@
         hapus(id) { this.daftar = this.daftar.filter((item) => item.id !== id); },
     }"
     x-on:toast.window="tambah($event.detail)"
+    @if (session()->has('toast')) x-init="tambah(@js(session('toast')))" @endif
     class="pointer-events-none fixed inset-x-0 top-16 z-50 flex flex-col items-center gap-2 px-4 sm:items-end"
 >
     <template x-for="item in daftar" :key="item.id">

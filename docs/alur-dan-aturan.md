@@ -130,7 +130,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 - Satu anak boleh tertaut ke beberapa akun wali (misalnya ayah dan ibu). Satu akun wali boleh tertaut ke beberapa anak.
 - Tautan dibuat oleh Operator, atau otomatis saat pendaftaran PPDB diterima (lihat bagian 5). Memasang dan melepas tautan dicatat di log.
 - Peran Wali diberikan otomatis saat akun tertaut ke anak pertama.
-- Jika semua anak yang tertaut sudah lulus, pindah, atau keluar, akun wali hanya dapat melihat, misalnya riwayat bayar, tunggakan, dan rapor.
+- Jika semua anak yang tertaut sudah lulus, pindah, atau keluar, akun wali hanya dapat melihat, misalnya riwayat bayar, tunggakan, dan rapor. Pengecualiannya, wali tetap dapat mengunggah bukti transfer untuk melunasi tagihan anak itu yang belum lunas.
 - Jika tautan terakhir dilepas, peran Wali dicabut dari akun (peran lain, misalnya Guru, tetap), karena akun tanpa anak tidak punya data yang dapat diakses.
 - Akun wali diubah, dinonaktifkan, dan dikirimi tautan oleh Operator. Akun yang juga berperan Guru atau staf diubah dan dinonaktifkan Admin lewat Manajemen Akun, sedangkan Operator hanya mengelola tautan anaknya.
 
@@ -456,7 +456,7 @@ Setiap pembayaran Sah, kecuali pembayaran sebelum tanggal mulai, mendapat nomor 
 Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah, kecuali pembayaran sebelum tanggal mulai. Pembatalan dan pengembalian otomatis dicatat sebagai koreksinya. Rinciannya ada di bagian 7.
 
 ### Yang dilihat wali
-Wali dapat melihat semua tagihan anaknya beserta statusnya, total tunggakan, riwayat pembayaran (termasuk yang Menunggu verifikasi, serta yang Ditolak beserta alasannya), dan kuitansi.
+Wali dapat melihat semua tagihan anaknya beserta statusnya, total tunggakan, riwayat pembayaran (termasuk yang Menunggu verifikasi, serta yang Ditolak beserta alasannya), dan kuitansi. Pembayaran yang dicatat wali lain dari anak yang sama (misalnya ayah dan ibu) juga tampil. Saat mengunggah bukti, wali dapat mencentang tagihan semua anaknya sekaligus.
 
 ### Email ke wali
 Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau Ditolak. Email Sah dan Ditolak memuat rincian pembayaran dan sisa tunggakan. Pengingat tunggakan otomatis tidak dibuat. Kegagalan kirim email tidak membatalkan transaksi. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12). Pembayaran sebelum tanggal mulai tidak dikirimi email dan notifikasi.

@@ -1,0 +1,150 @@
+<?php
+
+namespace App\Livewire\Keuangan;
+
+use App\Actions\Keuangan\UnggahBuktiPembayaran;
+use App\Models\Keuangan\AkunKas;
+use App\Models\Keuangan\Tagihan;
+use App\Models\Sistem\Akun;
+use App\Support\Portal\KeuanganWali;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Contracts\View\View;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Url;
+use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
+
+/**
+ * Formulir unggah bukti transfer di portal wali (alur 6, cara 1; spec 3.9). Wali mencentang tagihan anak-anaknya yang
+ * belum lunas, lalu mengisi jumlah, tanggal transfer, bank asal, rekening tujuan, dan foto bukti. Semua aturan diperiksa
+ * ulang oleh `UnggahBuktiPembayaran`.
+ */
+class UnggahBuktiWali extends Component
+{
+    use WithFileUploads;
+
+    /** Tagihan yang langsung dicentang saat halaman dibuka dari tombol Bayar satu tagihan. */
+    #[Url(as: 'tagihan', except: null)]
+    public ?int $awal = null;
+
+    /** @var list<int|string> Id tagihan yang dicentang. */
+    public array $pilihan = [];
+
+    public string $jumlah = '';
+
+    public string $tanggal_bayar = '';
+
+    public string $bank_asal = '';
+
+    public string $akun_kas_id = '';
+
+    public ?TemporaryUploadedFile $bukti = null;
+
+    /**
+     * Mencentang tagihan awal (jika milik anak sendiri dan dapat dipilih), mengisi jumlah dengan sisanya, tanggal
+     * transfer dengan hari ini, dan rekening tujuan jika hanya ada satu.
+     */
+    public function mount(KeuanganWali $keuangan): void
+    {
+        $dapatDipilih = $this->dapatDipilih($keuangan);
+
+        if ($this->awal !== null && $dapatDipilih->contains('id', $this->awal)) {
+            $this->pilihan = [$this->awal];
+        }
+
+        $this->jumlah = $this->pilihan === [] ? '' : (string) $this->totalSisa($dapatDipilih);
+        $this->tanggal_bayar = today()->toDateString();
+        $rekening = AkunKas::query()->tujuanWali()->pluck('id');
+        $this->akun_kas_id = $rekening->count() === 1 ? (string) $rekening->first() : '';
+    }
+
+    /**
+     * Jumlah transfer mengikuti total sisa tagihan yang dicentang. Wali masih dapat mengubahnya untuk cicilan.
+     */
+    public function updatedPilihan(KeuanganWali $keuangan): void
+    {
+        $total = $this->totalSisa($this->dapatDipilih($keuangan));
+        $this->jumlah = $total > 0 ? (string) $total : '';
+    }
+
+    /**
+     * Mengirim bukti. Jika berhasil, wali kembali ke halaman Tagihan dengan pesan.
+     */
+    public function kirim(UnggahBuktiPembayaran $unggah): void
+    {
+        $this->resetErrorBag();
+
+        try {
+            $unggah->handle($this->akun(), [
+                'tagihan' => array_map('intval', $this->pilihan),
+                'jumlah' => $this->jumlah,
+                'tanggal_bayar' => $this->tanggal_bayar,
+                'bank_asal' => $this->bank_asal,
+                'akun_kas_id' => $this->akun_kas_id,
+            ], $this->bukti);
+        } catch (ValidationException $galat) {
+            foreach ($galat->errors() as $kunci => $pesan) {
+                $this->addError(str_starts_with($kunci, 'tagihan') ? 'pilihan' : $kunci, (string) $pesan[0]);
+            }
+
+            return;
+        } catch (AuthorizationException $galat) {
+            $this->addError('pilihan', $galat->getMessage());
+
+            return;
+        }
+
+        session()->flash('toast', ['pesan' => 'Bukti transfer terkirim. Bendahara akan memeriksanya.', 'jenis' => 'sukses']);
+        $this->redirectRoute('portal.tagihan');
+    }
+
+    /**
+     * Menampilkan formulir.
+     */
+    public function render(KeuanganWali $keuangan): View
+    {
+        $tagihan = $keuangan->belumLunasKeluarga($this->akun());
+
+        return view('livewire.keuangan.unggah-bukti-wali', [
+            'kelompok' => $tagihan->groupBy(fn (Tagihan $t): string => $t->murid->nama_lengkap),
+            'rekening' => AkunKas::query()->tujuanWali()->orderBy('nama')->get(),
+            'totalDipilih' => $this->totalSisa($tagihan->reject(fn (Tagihan $t): bool => (bool) $t->getAttribute('bukti_menunggu'))),
+        ]);
+    }
+
+    /**
+     * Tagihan belum lunas semua anak yang tidak sedang menunggu verifikasi.
+     *
+     * @return Collection<int, Tagihan>
+     */
+    private function dapatDipilih(KeuanganWali $keuangan): Collection
+    {
+        return $keuangan->belumLunasKeluarga($this->akun())->reject(fn (Tagihan $t): bool => (bool) $t->getAttribute('bukti_menunggu'))->values()->toBase();
+    }
+
+    /**
+     * Total sisa tagihan yang sedang dicentang.
+     *
+     * @param  Collection<int, Tagihan>  $tagihan
+     */
+    private function totalSisa(Collection $tagihan): int
+    {
+        $dipilih = array_map('intval', $this->pilihan);
+
+        return (int) $tagihan->filter(fn (Tagihan $t): bool => in_array($t->id, $dipilih, true))->sum(fn (Tagihan $t): int => $t->sisa());
+    }
+
+    /**
+     * Akun yang sedang masuk.
+     */
+    private function akun(): Akun
+    {
+        $akun = Auth::user();
+        assert($akun instanceof Akun);
+
+        return $akun;
+    }
+}

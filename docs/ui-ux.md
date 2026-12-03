@@ -232,10 +232,10 @@ Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00
 | Halaman | Isi |
 |---|---|
 | Beranda | Bagian 7 |
-| Tagihan | Daftar tagihan, unggah bukti transfer, riwayat bayar, kuitansi |
+| Tagihan | Sisa tagihan dan tunggakan anak terpilih, daftar tagihan (belum lunas di atas) dengan tombol Bayar Tagihan Ini, riwayat bayar dengan alasan tolak, kuitansi, dan bukti. Unggah bukti transfer di halaman tersendiri (`/portal/tagihan/unggah`): centang tagihan semua anak, jumlah mengikuti centang, rekening tujuan dipilih dari daftar berisi nama bank, nomor rekening, dan atas nama |
 | Absensi | Rekap per bulan, pengajuan izin dan sakit |
 | Rapor | Rapor terbit dan unduhan PDF, pengukuran tumbuh kembang |
-| Tabungan | Saldo dan mutasi |
+| Tabungan | Saldo dan mutasi anak terpilih, terbaru di atas, 20 baris per tahap (`/portal/tabungan`, dibuka dari kartu saldo di Beranda) |
 | Pengumuman | Daftar dan isi pengumuman |
 | Notifikasi | Daftar notifikasi |
 | Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat |

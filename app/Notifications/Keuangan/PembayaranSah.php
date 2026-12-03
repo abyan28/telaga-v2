@@ -52,11 +52,11 @@ class PembayaranSah extends NotifikasiSistem
     }
 
     /**
-     * Beranda portal wali. Task 3.9 menggantinya dengan halaman Tagihan portal.
+     * Halaman Tagihan portal wali (spec 3.9).
      */
     public function url(): ?string
     {
-        return route('portal.beranda', absolute: false);
+        return route('portal.tagihan', absolute: false);
     }
 
     /**

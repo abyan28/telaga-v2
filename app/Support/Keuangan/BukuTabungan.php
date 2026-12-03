@@ -8,6 +8,7 @@ use App\Models\Keuangan\MutasiTabungan;
 use App\Models\Keuangan\Tabungan;
 use App\Models\Sistem\Akun;
 use App\Support\Rupiah;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
@@ -117,5 +118,54 @@ class BukuTabungan
                 'membatalkan_id' => $asal->id,
             ], $pelaku, $kunci);
         });
+    }
+
+    /**
+     * Riwayat mutasi murid dengan saldo berjalan, terbaru di atas.
+     *
+     * @return list<array{tanggal: string, jenis: string, keterangan: string, masuk: ?int, keluar: ?int, saldo: int, keadaan: ?string}>
+     */
+    public function riwayat(Murid $murid): array
+    {
+        $mutasi = MutasiTabungan::query()
+            ->whereHas('tabungan', fn (Builder $t) => $t->where('murid_id', $murid->id))
+            ->with(['pembayaran', 'rincianSetoran.setoran.kelas'])
+            ->withExists('pembalik')
+            ->orderBy('tanggal')
+            ->orderBy('id')
+            ->get();
+        $saldo = 0;
+        $hasil = [];
+
+        foreach ($mutasi as $satu) {
+            $ubah = $satu->perubahan();
+            $saldo += $ubah;
+            $hasil[] = [
+                'tanggal' => $satu->tanggal->format('d/m/Y'),
+                'jenis' => $satu->jenis->label(),
+                'keterangan' => self::keteranganMutasi($satu),
+                'masuk' => $ubah > 0 ? $ubah : null,
+                'keluar' => $ubah < 0 ? -$ubah : null,
+                'saldo' => $saldo,
+                'keadaan' => $satu->adalahPembalik() ? 'Pembalik' : ($satu->getAttribute('pembalik_exists') ? 'Dibatalkan' : null),
+            ];
+        }
+
+        return array_reverse($hasil);
+    }
+
+    /**
+     * Keterangan satu baris mutasi: kelas setoran, nomor kuitansi, atau penerima, ditambah keterangan baris.
+     */
+    private static function keteranganMutasi(MutasiTabungan $mutasi): string
+    {
+        $sumber = match ($mutasi->jenis) {
+            JenisMutasiTabungan::Setoran => ($kelas = $mutasi->rincianSetoran?->setoran?->kelas) !== null ? "Kelas {$kelas->nama}" : 'Setoran langsung',
+            JenisMutasiTabungan::BayarTagihan => 'Kuitansi '.($mutasi->pembayaran->nomor_kuitansi ?? '-'),
+            JenisMutasiTabungan::Penarikan => "Diterima {$mutasi->penerima}",
+            JenisMutasiTabungan::SaldoAwal => 'Saldo per tanggal mulai',
+        };
+
+        return trim($sumber.($mutasi->pembagian_akhir_tahun ? ' · Pembagian akhir tahun' : '').(filled($mutasi->keterangan) ? " · {$mutasi->keterangan}" : ''));
     }
 }

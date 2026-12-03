@@ -4,14 +4,16 @@ namespace App\Livewire\Beranda;
 
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
+use App\Support\Keuangan\BukuTabungan;
 use App\Support\Portal\AnakWali;
+use App\Support\Portal\KeuanganWali;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /**
- * Beranda portal wali: pemilih anak dan ringkasan anak yang dipilih (spec 2.7). Isi lain (tagihan, kehadiran,
- * tabungan, rapor, pengumuman) ditambahkan task modulnya.
+ * Beranda portal wali: pemilih anak, ringkasan anak yang dipilih (spec 2.7), sisa tagihan dengan tombol unggah bukti,
+ * dan saldo tabungan (spec 3.9). Isi lain (kehadiran, rapor, pengumuman) ditambahkan task modulnya.
  */
 class BerandaWali extends Component
 {
@@ -26,7 +28,7 @@ class BerandaWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali): View
+    public function render(AnakWali $anakWali, KeuanganWali $keuangan, BukuTabungan $tabungan): View
     {
         $akun = $this->akun();
         $terpilih = $anakWali->terpilih($akun);
@@ -36,6 +38,8 @@ class BerandaWali extends Component
             'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $terpilih,
             'murid' => $murid instanceof Murid ? $murid : null,
+            'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),
+            'saldo' => $murid instanceof Murid ? $tabungan->saldo($murid) : null,
         ]);
     }
 
