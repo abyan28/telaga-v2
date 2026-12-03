@@ -97,6 +97,40 @@ class TagihanHalamanTest extends TestCase
         $this->assertSame('Manasik', Tagihan::query()->sole()->nama);
     }
 
+    public function test_tombol_kirim_jendela_adalah_tombol_simpan_bukan_tombol_pembuka(): void
+    {
+        $tagihan = $this->buatTagihanUji($this->buatMurid());
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        $halaman = Livewire::test(ManageTagihan::class);
+
+        foreach (['create', TestAction::make('keringanan')->table($tagihan), TestAction::make('batalkan')->table($tagihan)] as $aksi) {
+            $halaman->mountAction($aksi);
+            $laman = $halaman->instance();
+            $this->assertInstanceOf(ManageTagihan::class, $laman);
+            $kirim = $laman->getMountedAction()?->getModalSubmitAction();
+            $this->assertNotNull($kirim);
+            $this->assertSame('submit', $kirim->getName());
+            $halaman->call('unmountAction');
+        }
+    }
+
+    public function test_peramban_membatasi_nominal_keringanan_di_bawah_nominal_sekarang(): void
+    {
+        $tagihan = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['nominal' => 50_000]);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManageTagihan::class)
+            ->callAction(TestAction::make('keringanan')->table($tagihan), ['nominal' => 50000, 'alasan' => 'Sama'])
+            ->assertHasFormErrors(['nominal' => 'max']);
+
+        Livewire::test(ManageTagihan::class)
+            ->callAction(TestAction::make('keringanan')->table($tagihan), ['nominal' => 0, 'alasan' => 'Nol'])
+            ->assertHasFormErrors(['nominal' => 'min']);
+
+        $this->assertSame(50_000, $tagihan->fresh()->nominal);
+    }
+
     public function test_keringanan_dan_batalkan_dari_halaman_sesuai_izin(): void
     {
         $belum = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['nominal' => 50_000]);
@@ -156,6 +190,7 @@ class TagihanHalamanTest extends TestCase
         Livewire::test(ManagePenagihan::class)
             ->assertCanSeeTableRecords([$penagihan])
             ->assertSee('Kelas A1')
+            ->assertActionVisible(TestAction::make('unduh')->table())
             ->assertActionHasUrl(TestAction::make('lihatTagihan')->table($penagihan), TagihanResource::getUrl('index', ['filters' => ['penagihan_id' => ['value' => $penagihan->id]]]));
 
         // Tautan itu membuka Daftar Tagihan yang tersaring penagihan tersebut.

@@ -199,9 +199,11 @@ class TagihanResource extends Resource
                             ->prefix('Rp')
                             ->integer()
                             ->minValue(1)
+                            ->maxValue(fn (?Tagihan $record): ?int => $record === null ? null : $record->nominal - 1)
+                            ->helperText('Harus lebih kecil dari nominal sekarang, paling kecil Rp1.')
                             ->required()
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
-                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(255),
+                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     ])
                     ->modalSubmitActionLabel('Simpan Keringanan')
                     ->action(function (Tagihan $record, array $data): void {
@@ -216,8 +218,10 @@ class TagihanResource extends Resource
                     ->modalHeading(fn (Tagihan $record): string => "Batalkan Tagihan {$record->nama}?")
                     ->modalDescription(fn (Tagihan $record): string => "Tagihan {$record->murid->nama_lengkap} tidak dihapus, tetapi berstatus Dibatalkan. Pembatalan tidak dapat diurungkan.")
                     ->schema([
-                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(255),
+                        Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     ])
+                    // "Batal" di samping "Batalkan Tagihan" mudah tertukar.
+                    ->modalCancelActionLabel('Kembali')
                     ->modalSubmitActionLabel('Batalkan Tagihan')
                     ->action(function (Tagihan $record, array $data): void {
                         JalankanAksi::coba(fn () => app(BatalkanTagihan::class)->handle(JalankanAksi::pelaku(), $record, $data['alasan'] ?? null));

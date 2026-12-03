@@ -163,7 +163,7 @@ class PenagihanResource extends Resource
                     ->icon('lucide-list')
                     ->url(fn (Penagihan $record): string => TagihanResource::getUrl('index', ['filters' => ['penagihan_id' => ['value' => $record->id]]])),
             ],
-        ), Datatable::MODE_IKON)
+        ), Datatable::MODE_IKON, 'penagihan')
             ->emptyStateHeading('Belum ada penagihan')
             ->emptyStateDescription('Buat tagihan untuk satu kelas, satu tingkat, atau beberapa murid sekaligus dengan tombol Buat Penagihan.');
     }
