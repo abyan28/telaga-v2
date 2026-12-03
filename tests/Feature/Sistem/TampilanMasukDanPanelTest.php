@@ -60,6 +60,15 @@ class TampilanMasukDanPanelTest extends TestCase
         $this->assertMatchesRegularExpression('/html:has\(\.latar-masuk\)\s*\{[^}]*scrollbar-gutter:\s*auto;/', $css);
     }
 
+    public function test_kontrol_bawaan_peramban_mengikuti_mode_situs_bukan_mode_sistem_operasi(): void
+    {
+        // Tanpa ini, kotak centang, bilah gulir, dan pemilih bulan tampil gelap di halaman terang saat sistem operasi bermode gelap.
+        $css = (string) file_get_contents(resource_path('css/telaga/token.css'));
+
+        $this->assertMatchesRegularExpression('/:root\s*\{[^}]*color-scheme:\s*light;/', $css);
+        $this->assertMatchesRegularExpression('/\.dark\s*\{[^}]*color-scheme:\s*dark;/', $css);
+    }
+
     public function test_panel_staf_punya_satu_sakelar_mode_di_bilah_atas(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())

@@ -6,6 +6,8 @@
  */
 
 :root {
+    /* Kontrol bawaan peramban (kotak centang, bilah gulir, pemilih bulan) mengikuti mode situs, bukan mode sistem operasi. */
+    color-scheme: light;
     --c-latar: #faf7f1;
     --c-permukaan: #ffffff;
     --c-permukaan-2: #f3eee4;
@@ -28,6 +30,7 @@
 }
 
 .dark {
+    color-scheme: dark;
     --c-latar: #121816;
     --c-permukaan: #1a2220;
     --c-permukaan-2: #222c29;
