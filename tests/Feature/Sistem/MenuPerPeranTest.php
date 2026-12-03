@@ -56,6 +56,9 @@ class MenuPerPeranTest extends TestCase
             '/staf/tagihan/penagihan' => [$tagihan, false],
             '/staf/tagihan/jenis-tagihan' => [$tagihan, false],
             '/staf/tagihan' => [$tagihan, true],
+            '/staf/pembayaran/daftar-pembayaran' => [$tagihan, false],
+            '/staf/pembayaran/pengembalian' => [$tagihan, false],
+            '/staf/pembayaran' => [$tagihan, true],
         ];
     }
 
@@ -79,7 +82,7 @@ class MenuPerPeranTest extends TestCase
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
         foreach (self::halaman() as $alamat => [$boleh]) {
-            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan'], true)) {
+            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran'], true)) {
                 continue;
             }
 

@@ -20,7 +20,9 @@ use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationMa
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
 use App\Filament\Resources\Keuangan\JenisTagihan\Pages\ManageJenisTagihan;
+use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
+use App\Filament\Resources\Keuangan\Pengembalian\Pages\ManagePengembalian;
 use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
@@ -90,6 +92,8 @@ class UrutKolomTabelTest extends TestCase
             'Daftar Tagihan' => [ManageTagihan::class, []],
             'Penagihan' => [ManagePenagihan::class, []],
             'Jenis Tagihan' => [ManageJenisTagihan::class, []],
+            'Daftar Pembayaran' => [ManagePembayaran::class, []],
+            'Pengembalian' => [ManagePengembalian::class, []],
         ];
     }
 

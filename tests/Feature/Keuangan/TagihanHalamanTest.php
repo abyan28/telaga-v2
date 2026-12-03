@@ -134,7 +134,8 @@ class TagihanHalamanTest extends TestCase
     public function test_keringanan_dan_batalkan_dari_halaman_sesuai_izin(): void
     {
         $belum = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['nominal' => 50_000]);
-        $sebagian = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['terbayar' => 10_000]);
+        $sebagian = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::UangPangkal, ['nominal' => 100_000]);
+        $this->bayarUji($sebagian, 10_000);
         $this->sebagai(PeranBawaan::Bendahara);
 
         Livewire::test(ManageTagihan::class)

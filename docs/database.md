@@ -805,11 +805,12 @@ erDiagram
 | `nama` | VARCHAR(100) | ya | |
 | `arah` | VARCHAR(6) | ya | `masuk` atau `keluar` |
 | `jenis_tagihan_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke `jenis_tagihan`. Diisi untuk kategori uang masuk yang dibuat otomatis bersama jenis tagihan, misalnya kategori "SPP". |
+| `kode` | VARCHAR(30) | tidak | Unik. Diisi untuk kategori otomatis yang tidak tertaut ke jenis tagihan: `pengembalian` (uang keluar "Pengembalian Uang", bagian 7). |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
 
 - Unik: (`nama`, `arah`).
-- Kategori yang tertaut ke jenis tagihan tidak dapat dipilih untuk catatan manual. Dengan begitu, laporan SPP masuk hanya berisi pembayaran wali.
+- Kategori otomatis, yaitu yang tertaut ke jenis tagihan atau berkode, tidak dapat dipilih untuk catatan manual, diubah, atau dihapus. Dengan begitu, laporan SPP masuk hanya berisi pembayaran wali.
 
 ### transaksi_kas
 Buku besar kas. Satu baris untuk setiap uang masuk, uang keluar, titipan tabungan masuk atau keluar, dan pindah dana.
@@ -850,7 +851,7 @@ Rekening tabungan satu murid.
 | `saldo` | BIGINT | ya | Bawaan 0. `CHECK` tidak kurang dari 0. |
 | `created_at`, `updated_at` | | | |
 
-- Dibuat otomatis saat murid menjadi Aktif, atau saat saldo awal diimpor.
+- Dibuat otomatis saat pertama dibutuhkan: mutasi pertama, termasuk saldo awal yang diimpor. Murid tanpa baris dianggap bersaldo 0. Cara ini sama hasilnya dengan membuat rekening saat murid menjadi Aktif (bagian 7), tanpa bergantung pada setiap jalan menjadi Aktif.
 - `saldo` adalah jumlah semua baris `mutasi_tabungan` rekening itu. Nilai ini diperbarui di dalam transaksi yang sama setiap kali mutasi dicatat, dan tidak diubah manual.
 - Setiap penggunaan tabungan mengunci baris rekening sampai transaksi selesai. Dengan begitu, dua penggunaan yang dicatat bersamaan tidak dapat membuat saldo kurang dari nol. Jika terjadi juga, `CHECK` menolaknya.
 

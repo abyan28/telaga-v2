@@ -1,5 +1,6 @@
 <?php
 
+use App\Support\Berkas\BuktiTransferBerkas;
 use App\Support\Berkas\FotoMuridBerkas;
 
 return [
@@ -10,6 +11,7 @@ return [
     */
     'pemeriksa' => [
         FotoMuridBerkas::class,
+        BuktiTransferBerkas::class,
     ],
 
 ];

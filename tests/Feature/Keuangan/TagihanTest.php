@@ -130,7 +130,8 @@ class TagihanTest extends TestCase
 
     public function test_tagihan_berpembayaran_tidak_dapat_dibatalkan(): void
     {
-        $tagihan = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['terbayar' => 20_000]);
+        $tagihan = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::UangPangkal, ['nominal' => 100_000]);
+        $this->bayarUji($tagihan, 20_000);
 
         $this->assertDitolak(fn () => app(BatalkanTagihan::class)->handle($this->bendahara, $tagihan, 'Salah'), 'alasan');
         $this->assertSame(StatusTagihan::Sebagian, $this->statusTagihan($tagihan));

@@ -2,6 +2,8 @@
 
 namespace App\Models\Keuangan;
 
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -11,11 +13,13 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Carbon;
 
 /**
  * Tagihan satu murid (alur 6, db tagihan). Tidak pernah dihapus, hanya dibatalkan. `terbayar` dan status
- * Belum dibayar, Sebagian, dan Lunas dihitung dari pembayaran yang Sah (Task 3.3), tidak diubah manual.
+ * Belum dibayar, Sebagian, dan Lunas dihitung dari pembayaran dan pengembalian yang Sah (HitungUlangTagihan),
+ * tidak diubah manual.
  *
  * @property int $id
  * @property int $murid_id
@@ -136,12 +140,58 @@ class Tagihan extends Model
     }
 
     /**
-     * Apakah tagihan ini sudah punya pembayaran yang Sah. Sementara dibaca dari `terbayar`, karena tabel
-     * pembayaran baru dibuat Task 3.3, yang menggantinya dengan pemeriksaan pembayaran Sah.
+     * Bagian pembayaran yang masuk ke tagihan ini, dari semua status pembayaran.
+     *
+     * @return HasMany<PembayaranTagihan, $this>
+     */
+    public function pembagian(): HasMany
+    {
+        return $this->hasMany(PembayaranTagihan::class, 'tagihan_id');
+    }
+
+    /**
+     * Pengembalian uang dari tagihan ini.
+     *
+     * @return HasMany<Pengembalian, $this>
+     */
+    public function pengembalian(): HasMany
+    {
+        return $this->hasMany(Pengembalian::class, 'tagihan_id');
+    }
+
+    /**
+     * Apakah tagihan ini sudah punya pembayaran yang Sah.
      */
     public function punyaPembayaranSah(): bool
     {
-        return $this->terbayar > 0;
+        return $this->pembagian()->whereHas('pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::Sah))->exists();
+    }
+
+    /**
+     * Apakah tagihan ini masih punya bukti transfer yang Menunggu verifikasi (alur 6, satu bukti per tagihan).
+     */
+    public function punyaBuktiMenunggu(): bool
+    {
+        return $this->pembagian()->whereHas('pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::MenungguVerifikasi))->exists();
+    }
+
+    /**
+     * Apakah tagihan ini boleh dicicil: jenisnya boleh dicicil, atau SPP yang dibuat alur PPDB, karena ikut dicicil
+     * sebagai bagian dari total biaya penerimaan (alur 6, Jenis tagihan).
+     */
+    public function bolehDicicil(): bool
+    {
+        $jenis = $this->jenis;
+
+        return $jenis->boleh_dicicil || ($this->pendaftaran_id !== null && $jenis->kode === KodeJenisTagihan::Spp);
+    }
+
+    /**
+     * Label tagihan untuk pesan dan pilihan: nama tagihan dan nama murid.
+     */
+    public function label(): string
+    {
+        return "{$this->nama} {$this->murid->nama_lengkap}";
     }
 
     /**

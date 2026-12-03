@@ -24,9 +24,11 @@ class DatabaseSeeder extends Seeder
             DataBawaanSeeder::class,
             AkunContohSeeder::class,
             PengaturanContohSeeder::class,
+            AkunKasContohSeeder::class,
             TahunAjaranContohSeeder::class,
             MuridContohSeeder::class,
             TagihanContohSeeder::class,
+            PembayaranContohSeeder::class,
         ]);
     }
 }

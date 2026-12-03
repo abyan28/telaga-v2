@@ -2,11 +2,13 @@
 
 namespace App\Support\Wali;
 
+use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use Carbon\Carbon;
 use Carbon\CarbonInterface;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Syarat keuangan penonaktifan otomatis wali dari sisi tagihan (alur 3, spec 3.1 Keputusan 1): tidak ada tagihan
@@ -15,9 +17,10 @@ use Carbon\CarbonInterface;
 class SyaratKeuanganTagihan implements SyaratKeuanganWali
 {
     /**
-     * Kosong jika masih ada tagihan anak yang belum lunas. Selain itu, tanggal tagihan terakhir selesai:
-     * Lunas memakai `updated_at` (sementara, sampai Task 3.3 menyediakan tanggal pembayaran yang melunasinya),
-     * Dibatalkan memakai `dibatalkan_pada`. Awal waktu jika anak tidak pernah punya tagihan.
+     * Kosong jika masih ada tagihan anak yang belum lunas. Selain itu, tanggal tagihan terakhir selesai: Lunas memakai
+     * waktu terakhir pembayaran Sah, pengembalian, atau pembatalan pengembalian yang menyentuh tagihan itu (spec 3.3),
+     * Dibatalkan memakai `dibatalkan_pada`.
+     * Awal waktu jika anak tidak pernah punya tagihan.
      */
     public function terpenuhiSejak(Akun $wali): ?CarbonInterface
     {
@@ -27,9 +30,18 @@ class SyaratKeuanganTagihan implements SyaratKeuanganWali
             return null;
         }
 
-        $lunas = (clone $tagihan)->where('status', StatusTagihan::Lunas)->max('updated_at');
+        $lunas = DB::table('pembayaran_tagihan')
+            ->join('pembayaran', 'pembayaran.id', '=', 'pembayaran_tagihan.pembayaran_id')
+            ->whereIn('pembayaran_tagihan.tagihan_id', (clone $tagihan)->where('status', StatusTagihan::Lunas)->select('id'))
+            ->where('pembayaran.status', StatusPembayaran::Sah->value)
+            ->max('pembayaran.sah_pada');
+        // Pengembalian, atau pembatalannya, juga mengubah terbayar tagihan Lunas.
+        $kembali = DB::table('pengembalian')
+            ->whereIn('tagihan_id', (clone $tagihan)->where('status', StatusTagihan::Lunas)->select('id'))
+            ->selectRaw('MAX(GREATEST(created_at, COALESCE(dibatalkan_pada, created_at))) AS terakhir')
+            ->value('terakhir');
         $batal = (clone $tagihan)->where('status', StatusTagihan::Dibatalkan)->max('dibatalkan_pada');
-        $terakhir = collect([$lunas, $batal])->filter()->map(fn (string $waktu): Carbon => Carbon::parse($waktu))->max();
+        $terakhir = collect([$lunas, $kembali, $batal])->filter()->map(fn (string $waktu): Carbon => Carbon::parse($waktu))->max();
 
         return $terakhir ?? Carbon::create(1970, 1, 1)->startOfDay();
     }

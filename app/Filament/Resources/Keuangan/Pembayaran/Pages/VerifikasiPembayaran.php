@@ -1,0 +1,169 @@
+<?php
+
+namespace App\Filament\Resources\Keuangan\Pembayaran\Pages;
+
+use App\Actions\Keuangan\SahkanPembayaran;
+use App\Actions\Keuangan\TolakPembayaran;
+use App\Enums\Keuangan\StatusPembayaran;
+use App\Filament\Resources\Keuangan\Pembayaran\PembayaranResource;
+use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\ValidasiPeramban;
+use App\Models\Keuangan\Pembayaran;
+use App\Support\Rupiah;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
+use Filament\Resources\Pages\Page;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Halaman Verifikasi Pembayaran (ui-ux bagian 8): foto bukti transfer di samping rincian, tabel pembagian yang dapat
+ * diubah, serta tombol Sahkan dan Tolak. Pembayaran yang sudah diproses orang lain tampil dengan status terbarunya
+ * tanpa tombol (alur 12).
+ */
+class VerifikasiPembayaran extends Page
+{
+    use InteractsWithRecord;
+
+    protected static string $resource = PembayaranResource::class;
+
+    protected string $view = 'filament.keuangan.verifikasi-pembayaran';
+
+    /**
+     * Pembagian yang sedang diisi: id tagihan ke jumlah bagian.
+     *
+     * @var array<int|string, mixed>
+     */
+    public array $pembagian = [];
+
+    /**
+     * Membuka pembayaran dan mengisi pembagian dari yang tersimpan.
+     */
+    public function mount(int|string $record): void
+    {
+        $this->record = $this->resolveRecord($record);
+        $this->isiPembagian();
+    }
+
+    /**
+     * Halaman terbuka bagi yang boleh melihat pembayaran.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function canAccess(array $parameters = []): bool
+    {
+        $record = $parameters['record'] ?? null;
+
+        return $record instanceof Model && Gate::allows('view', $record);
+    }
+
+    /**
+     * Pembayaran pada halaman ini, dengan data yang ditampilkan.
+     */
+    public function pembayaran(): Pembayaran
+    {
+        $record = $this->getRecord();
+        assert($record instanceof Pembayaran);
+
+        return $record->loadMissing(['tagihan.murid', 'tagihan.jenis', 'akunKas', 'wali', 'dicatatOleh', 'diverifikasiOleh']);
+    }
+
+    /**
+     * Judul halaman.
+     */
+    public function getTitle(): string|Htmlable
+    {
+        return 'Verifikasi Pembayaran';
+    }
+
+    /**
+     * Apakah pembayaran ini masih dapat diverifikasi oleh akun yang sedang masuk.
+     */
+    public function bolehVerifikasi(): bool
+    {
+        return Gate::allows('verifikasi', $this->pembayaran());
+    }
+
+    /**
+     * Jumlah pembagian yang sedang diisi, untuk ditampilkan di bawah tabel.
+     */
+    public function totalPembagian(): string
+    {
+        return Rupiah::format((int) array_sum(array_map(fn (mixed $n): int => is_numeric($n) ? (int) $n : 0, $this->pembagian)));
+    }
+
+    /**
+     * Tombol Sahkan: menandai pembayaran Sah dengan pembagian yang sedang diisi.
+     */
+    public function sahkanAction(): Action
+    {
+        return Action::make('sahkan')
+            ->label('Sahkan')
+            ->icon('lucide-circle-check')
+            ->color('success')
+            ->visible(fn (): bool => $this->bolehVerifikasi())
+            ->requiresConfirmation()
+            ->modalHeading('Sahkan Pembayaran?')
+            ->modalDescription(fn (): string => 'Pastikan '.Rupiah::format($this->pembayaran()->jumlah).' sudah masuk di mutasi rekening. Wali dikabari lewat notifikasi dan email, dan kuitansi dibuat.')
+            ->modalSubmitActionLabel('Sahkan')
+            ->action(function (): void {
+                JalankanAksi::coba(fn () => app(SahkanPembayaran::class)->handle(JalankanAksi::pelaku(), $this->pembayaran(), $this->pembagian));
+                $this->segarkan();
+                Notification::make()->success()->title("Pembayaran Sah dengan kuitansi {$this->pembayaran()->nomor_kuitansi}.")->send();
+            });
+    }
+
+    /**
+     * Tombol Tolak: menandai pembayaran Ditolak dengan alasan yang dikirim ke wali.
+     */
+    public function tolakAction(): Action
+    {
+        return Action::make('tolak')
+            ->label('Tolak')
+            ->icon('lucide-circle-x')
+            ->color('danger')
+            ->visible(fn (): bool => $this->bolehVerifikasi())
+            ->modalHeading('Tolak Bukti Transfer?')
+            ->modalDescription('Alasan dikirim ke wali, lalu wali dapat mengunggah bukti lagi.')
+            ->schema([
+                Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
+            ])
+            ->modalCancelActionLabel('Kembali')
+            ->modalSubmitActionLabel('Tolak')
+            ->action(function (array $data): void {
+                JalankanAksi::coba(fn () => app(TolakPembayaran::class)->handle(JalankanAksi::pelaku(), $this->pembayaran(), $data['alasan'] ?? null));
+                $this->segarkan();
+                Notification::make()->success()->title('Bukti transfer ditolak dan wali dikabari.')->send();
+            });
+    }
+
+    /**
+     * Memuat ulang pembayaran setelah diproses, agar halaman menampilkan status terbarunya.
+     */
+    private function segarkan(): void
+    {
+        $this->record = Pembayaran::query()->findOrFail($this->pembayaran()->id);
+        $this->isiPembagian();
+    }
+
+    /**
+     * Mengisi pembagian dari yang tersimpan.
+     */
+    private function isiPembagian(): void
+    {
+        $this->pembagian = $this->pembayaran()->tagihan
+            ->mapWithKeys(fn ($tagihan): array => [$tagihan->id => (int) $tagihan->getRelationValue('pivot')->getAttribute('jumlah')])
+            ->all();
+    }
+
+    /**
+     * Apakah pembayaran masih Menunggu verifikasi.
+     */
+    public function menunggu(): bool
+    {
+        return $this->pembayaran()->status === StatusPembayaran::MenungguVerifikasi;
+    }
+}

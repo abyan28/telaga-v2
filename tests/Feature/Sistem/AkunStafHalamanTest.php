@@ -82,7 +82,8 @@ class AkunStafHalamanTest extends TestCase
     public function test_tab_saringan_status_dan_pencarian(): void
     {
         $aktif = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Siti']);
-        $belum = Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Rina']);
+        // Email ditetapkan agar email acak dari faker tidak kebetulan memuat kata yang dicari.
+        $belum = Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Rina', 'email' => 'rina@contoh.test']);
         $this->sebagai(PeranBawaan::Admin);
 
         Livewire::test(ManageAkunStaf::class)

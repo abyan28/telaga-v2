@@ -442,7 +442,7 @@ Ada empat cara mencatat pembayaran:
 - Sistem membagi jumlah bayar mulai dari tagihan yang paling lama. Bendahara boleh mengubah pembagian itu sebelum menandai pembayaran Sah.
 - Jumlah bayar tidak boleh melebihi total sisa tagihan yang dipilih. Tidak ada saldo titipan.
 - Untuk jenis yang tidak boleh dicicil, bagian yang masuk ke satu tagihan harus sama dengan sisa tagihan itu.
-- Satu tagihan hanya boleh punya satu bukti yang Menunggu verifikasi.
+- Satu tagihan hanya boleh punya satu bukti yang Menunggu verifikasi. Selama bukti itu belum disahkan atau ditolak, tagihan itu juga tidak dapat dicatat langsung oleh Bendahara atau dibayar dari tabungan, agar tidak terbayar dua kali. Tagihan lain milik anak yang sama tetap dapat dibayar, termasuk dengan bukti baru. Contoh: bukti SPP masih menunggu, lalu tagihan rekreasi terbit. Wali tetap dapat mengunggah bukti untuk tagihan rekreasi.
 
 ### Koreksi dan pengembalian
 - Pembayaran yang sudah Sah tidak dapat diubah atau dihapus. Jika salah, Bendahara membatalkannya dengan alasan, lalu mencatat ulang. Status tagihan dihitung ulang otomatis.
@@ -490,6 +490,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Kas kecil yang dipegang Kepala RA dibuat sebagai akun tunai sendiri, dan diisi dengan pindah dana dari akun lain.
 - Setiap akun punya saldo awal per tanggal mulai. Saldo awal diisi dari uang yang benar-benar ada pada tanggal itu: hasil hitung kotak kas atau saldo rekening, termasuk uang tabungan yang tersimpan di dalamnya. Akun yang dibuat setelah tanggal mulai diisi saldo awal per tanggal pembuatannya.
 - Saldo akun dihitung sistem dari saldo awal, ditambah uang masuk dan titipan tabungan masuk, dikurangi uang keluar dan titipan tabungan keluar (lihat Tabungan di akun kas). Saldo tidak diketik manual. Dengan begitu, saldo akun sama dengan isi kotak kas atau saldo bank.
+- Saldo akun tidak boleh kurang dari nol, karena kotak kas dan rekening tidak pernah minus. Uang keluar, pindah dana, pengembalian, dan penarikan tabungan yang membuat saldo akun kurang dari nol ditolak. Jika uang masuknya belum diketik, Bendahara mengetiknya dulu.
 
 ### Kategori
 - Setiap uang masuk dan uang keluar diberi kategori. Daftar kategori diatur Bendahara, misalnya BOP dan infak untuk uang masuk, serta honor guru, ATK, dan listrik untuk uang keluar.
@@ -509,7 +510,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Tanggal uang masuk adalah tanggal bayar, yaitu tanggal transfer atau tanggal uang tunai diterima. Jika bulan tanggal bayar itu sudah ditutup, uang masuk dicatat dengan tanggal saat pembayaran menjadi Sah.
 - Pembayaran dari tabungan dicatat di kas seperti dijelaskan di Tabungan di akun kas.
 - Pembayaran sebelum tanggal mulai (lihat bagian 6) tidak dicatat di kas, karena uangnya sudah termasuk di saldo awal akun kas.
-- Pengembalian uang (lihat bagian 6) dicatat sebagai uang keluar dari akun yang dipilih Bendahara.
+- Pengembalian uang (lihat bagian 6) dicatat sebagai uang keluar dari akun yang dipilih Bendahara, dengan kategori keluar "Pengembalian Uang" yang dibuat otomatis oleh sistem. Kategori ini tidak dapat dipilih untuk catatan manual.
 
 ### Tabungan murid
 - Tabungan adalah uang titipan, bukan pendapatan sekolah.

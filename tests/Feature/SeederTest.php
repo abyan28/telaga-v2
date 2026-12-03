@@ -2,7 +2,10 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Keuangan\StatusPembayaran;
+use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use Database\Seeders\AkunContohSeeder;
@@ -40,6 +43,12 @@ class SeederTest extends TestCase
         $this->assertDatabaseCount('penagihan', 1);
         $this->assertDatabaseCount('tagihan', 6);
         $this->assertSame(1, Tagihan::query()->where('nominal', 50_000)->count());
+
+        // Kas Tunai dan satu rekening yang tampil ke wali, satu pembayaran tunai Sah, dan satu bukti transfer Menunggu.
+        $this->assertDatabaseCount('akun_kas', 2);
+        $this->assertSame(1, Pembayaran::query()->where('status', StatusPembayaran::Sah)->whereNotNull('nomor_kuitansi')->count());
+        $this->assertSame(1, Pembayaran::query()->where('status', StatusPembayaran::MenungguVerifikasi)->whereNotNull('bukti')->count());
+        $this->assertSame(1, Tagihan::query()->where('status', StatusTagihan::Lunas)->count());
     }
 
     /**

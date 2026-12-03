@@ -1,0 +1,267 @@
+<?php
+
+namespace Tests\Feature\Keuangan;
+
+use App\Actions\Keuangan\CatatPembayaran;
+use App\Actions\Keuangan\UnggahBuktiPembayaran;
+use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Keuangan\StatusPembayaran;
+use App\Enums\Keuangan\StatusPengembalian;
+use App\Enums\Keuangan\StatusTagihan;
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
+use App\Filament\Resources\Keuangan\Pembayaran\Pages\VerifikasiPembayaran;
+use App\Filament\Resources\Keuangan\Pengembalian\Pages\ManagePengembalian;
+use App\Models\Kesiswaan\Murid;
+use App\Models\Keuangan\AkunKas;
+use App\Models\Keuangan\Pembayaran;
+use App\Models\Keuangan\Pengembalian;
+use App\Models\Keuangan\Tagihan;
+use App\Models\Sistem\Akun;
+use Carbon\Carbon;
+use Filament\Actions\Testing\TestAction;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\Support\DataMuridUji;
+use Tests\Support\DataTagihanUji;
+use Tests\Support\GambarUji;
+use Tests\TestCase;
+
+/**
+ * Halaman Daftar Pembayaran, Verifikasi Pembayaran, dan Pengembalian di panel staf (spec 3.3).
+ */
+class PembayaranHalamanTest extends TestCase
+{
+    use DataMuridUji;
+    use DataTagihanUji;
+    use GambarUji;
+    use RefreshDatabase;
+
+    private AkunKas $tunai;
+
+    private AkunKas $bank;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2027-03-10 09:00:00');
+        Storage::fake('local');
+        Notification::fake();
+
+        $this->tunai = AkunKas::factory()->create(['nama' => 'Kas Tunai']);
+        $this->bank = AkunKas::factory()->bank()->create(['nama' => 'BSI Sekolah']);
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_kas_tunai_bawaan_id' => $this->tunai->id]);
+    }
+
+    private function sebagai(PeranBawaan $peran): Akun
+    {
+        $akun = Akun::factory()->berperan($peran)->create();
+        $this->actingAs($akun);
+
+        return $akun;
+    }
+
+    /**
+     * Wali yang tertaut ke murid ini.
+     */
+    private function wali(Murid $murid): Akun
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Ibu Aisyah']);
+        $wali->anak()->attach($murid->id);
+
+        return $wali;
+    }
+
+    /**
+     * Bukti transfer yang diunggah wali.
+     *
+     * @param  list<Tagihan>  $tagihan
+     */
+    private function unggah(Akun $wali, array $tagihan, int $jumlah): Pembayaran
+    {
+        return app(UnggahBuktiPembayaran::class)->handle($wali, [
+            'tagihan' => array_map(fn (Tagihan $t): int => $t->id, $tagihan),
+            'jumlah' => $jumlah,
+            'tanggal_bayar' => '2027-03-09',
+            'bank_asal' => 'BRI',
+            'akun_kas_id' => $this->bank->id,
+        ], UploadedFile::fake()->createWithContent('bukti.jpg', $this->jpeg(800, 600)));
+    }
+
+    public function test_daftar_pembayaran_menampilkan_rupiah_tanggal_status_dan_tab(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $menunggu = $this->unggah($this->wali($murid), [$this->buatTagihanUji($murid)], 50_000);
+        $sah = $this->bayarUji($this->buatTagihanUji($this->buatMurid(['nama_lengkap' => 'Bima']), KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Rekreasi', 'nominal' => 75_000]), 75_000);
+        $this->sebagai(PeranBawaan::KepalaRa);
+
+        Livewire::test(ManagePembayaran::class)
+            ->assertCanSeeTableRecords([$menunggu, $sah])
+            ->assertSee('Aisyah')
+            ->assertSee('Rp75.000')
+            ->assertSee('09/03/2027')
+            ->assertSee('Menunggu verifikasi')
+            ->assertActionHidden('create')
+            ->assertActionHidden(TestAction::make('periksa')->table($menunggu))
+            ->assertActionVisible(TestAction::make('rincian')->table($menunggu))
+            ->assertActionHidden(TestAction::make('batalkan')->table($sah))
+            ->set('activeTab', StatusPembayaran::MenungguVerifikasi->value)
+            ->assertCanSeeTableRecords([$menunggu])
+            ->assertCanNotSeeTableRecords([$sah]);
+    }
+
+    public function test_catat_pembayaran_dari_halaman_dengan_pembagian_otomatis(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $kegiatan = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['jatuh_tempo' => '2027-01-31']);
+        $pangkal = $this->buatTagihanUji($murid, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 300_000, 'jatuh_tempo' => '2027-02-28']);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManagePembayaran::class)
+            ->mountAction('create')
+            ->fillForm(['murid_id' => $murid->id])
+            ->fillForm(['tagihan' => [$kegiatan->id, $pangkal->id]])
+            ->fillForm(['jumlah' => 150_000])
+            ->assertSchemaStateSet(fn (array $state): bool => array_column($state['pembagian'], 'jumlah', 'tagihan_id') === [$kegiatan->id => 50_000, $pangkal->id => 100_000])
+            ->callMountedAction()
+            ->assertHasNoFormErrors()
+            ->assertNotified('Pembayaran dicatat dengan kuitansi KW-2027-00001.');
+
+        $this->assertSame(StatusTagihan::Lunas, $this->statusTagihan($kegiatan));
+        $this->assertSame(100_000, $pangkal->fresh()->terbayar);
+    }
+
+    public function test_catat_pembayaran_yang_salah_ditolak_dengan_pesan(): void
+    {
+        $murid = $this->buatMurid();
+        $kegiatan = $this->buatTagihanUji($murid);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManagePembayaran::class)
+            ->callAction('create', ['murid_id' => $murid->id, 'tagihan' => [$kegiatan->id], 'jumlah' => 30_000])
+            ->assertNotified('Tidak dapat diproses');
+
+        $this->assertSame(0, Pembayaran::query()->count());
+    }
+
+    public function test_verifikasi_menampilkan_bukti_lalu_sahkan_dengan_pembagian_ubahan(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $kegiatan = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['jatuh_tempo' => '2027-01-31']);
+        $pangkal = $this->buatTagihanUji($murid, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 300_000, 'jatuh_tempo' => '2027-02-28']);
+        $pembayaran = $this->unggah($this->wali($murid), [$kegiatan, $pangkal], 100_000);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        $this->get(VerifikasiPembayaran::getUrl(['record' => $pembayaran]))->assertOk()->assertSee("/berkas/bukti-transfer/{$pembayaran->id}", false);
+
+        Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])
+            ->assertSee('Ibu Aisyah')
+            ->assertSee('Rp100.000')
+            ->assertSet('pembagian', [$kegiatan->id => 50_000, $pangkal->id => 50_000])
+            ->set("pembagian.{$kegiatan->id}", 0)
+            ->set("pembagian.{$pangkal->id}", 100_000)
+            ->callAction('sahkan')
+            ->assertNotified('Pembayaran Sah dengan kuitansi KW-2027-00001.')
+            ->assertActionHidden('sahkan')
+            ->assertActionHidden('tolak')
+            ->assertSee('Sah');
+
+        $this->assertSame(StatusTagihan::BelumDibayar, $this->statusTagihan($kegiatan));
+        $this->assertSame(100_000, $pangkal->fresh()->terbayar);
+    }
+
+    public function test_verifikasi_pembagian_salah_ditolak_dan_tolak_wajib_alasan(): void
+    {
+        $murid = $this->buatMurid();
+        $tagihan = $this->buatTagihanUji($murid);
+        $pembayaran = $this->unggah($this->wali($murid), [$tagihan], 50_000);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])
+            ->set("pembagian.{$tagihan->id}", 40_000)
+            ->callAction('sahkan')
+            ->assertNotified('Tidak dapat diproses');
+
+        $this->assertSame(StatusPembayaran::MenungguVerifikasi, $pembayaran->fresh()->status);
+
+        Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])
+            ->assertActionVisible('tolak')
+            ->callAction('tolak', ['alasan' => ''])
+            ->assertHasActionErrors(['alasan' => 'required'])
+            ->fillForm(['alasan' => 'Tidak ada di mutasi.'])
+            ->callMountedAction()
+            ->assertNotified('Bukti transfer ditolak dan wali dikabari.')
+            ->assertSee('Tidak ada di mutasi.');
+
+        $this->assertSame(StatusPembayaran::Ditolak, $pembayaran->fresh()->status);
+    }
+
+    public function test_kepala_ra_hanya_melihat_verifikasi_dan_guru_ditolak(): void
+    {
+        $murid = $this->buatMurid();
+        $pembayaran = $this->unggah($this->wali($murid), [$this->buatTagihanUji($murid)], 50_000);
+
+        $this->sebagai(PeranBawaan::KepalaRa);
+        Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])
+            ->assertActionHidden('sahkan')
+            ->assertActionHidden('tolak')
+            ->assertSee('Anda hanya dapat melihat pembayaran ini.');
+
+        $this->sebagai(PeranBawaan::Guru);
+        $this->get(VerifikasiPembayaran::getUrl(['record' => $pembayaran]))->assertForbidden();
+    }
+
+    public function test_batalkan_pembayaran_dari_daftar(): void
+    {
+        $tagihan = $this->buatTagihanUji($this->buatMurid());
+        $this->sebagai(PeranBawaan::Bendahara);
+        $pembayaran = app(CatatPembayaran::class)->handle(Akun::query()->latest('id')->firstOrFail(), [
+            'tagihan' => [$tagihan->id], 'jumlah' => 50_000, 'metode' => 'tunai', 'tanggal_bayar' => '2027-03-10',
+        ]);
+
+        Livewire::test(ManagePembayaran::class)
+            ->assertActionHidden(TestAction::make('periksa')->table($pembayaran))
+            ->assertActionVisible(TestAction::make('rincian')->table($pembayaran))
+            ->callAction(TestAction::make('batalkan')->table($pembayaran), ['alasan' => 'Salah murid'])
+            ->assertNotified('Pembayaran dibatalkan.');
+
+        $this->assertSame(StatusPembayaran::Dibatalkan, $pembayaran->fresh()->status);
+        $this->assertSame(StatusTagihan::BelumDibayar, $this->statusTagihan($tagihan));
+    }
+
+    public function test_catat_dan_batalkan_pengembalian_dari_halaman(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $tagihan = $this->buatTagihanUji($murid, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 300_000]);
+        $this->bayarUji($tagihan, 300_000);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManagePengembalian::class)
+            ->callAction('create', [
+                'tagihan_id' => $tagihan->id,
+                'jumlah' => 100_000,
+                'tanggal' => '2027-03-10',
+                'akun_kas_id' => $this->tunai->id,
+                'penerima' => 'Ibu Aisyah',
+                'alasan' => 'Mundur sebelum masuk',
+            ])
+            ->assertHasNoFormErrors()
+            ->assertNotified('Pengembalian dicatat.');
+
+        $pengembalian = Pengembalian::query()->sole();
+        $this->assertSame(200_000, $tagihan->fresh()->terbayar);
+
+        Livewire::test(ManagePengembalian::class)
+            ->assertCanSeeTableRecords([$pengembalian])
+            ->assertSee('Rp100.000')
+            ->callAction(TestAction::make('batalkan')->table($pengembalian), ['alasan' => 'Salah catat'])
+            ->assertNotified('Pengembalian dibatalkan.');
+
+        $this->assertSame(StatusPengembalian::Dibatalkan, $pengembalian->fresh()->status);
+        $this->assertSame(300_000, $tagihan->fresh()->terbayar);
+    }
+}
