@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Keuangan\SaldoTabungan;
 
 use App\Actions\Keuangan\BatalkanPenarikan;
+use App\Actions\Keuangan\BatalkanSaldoAwalTabungan;
 use App\Actions\Keuangan\BayarDariTabungan;
 use App\Actions\Keuangan\TarikTabungan;
 use App\Enums\Kesiswaan\StatusMurid;
@@ -171,6 +172,7 @@ class SaldoTabunganResource extends Resource
                 self::aksiBayarTagihan(),
                 self::aksiTarik(),
                 self::aksiBatalkanPenarikan(),
+                self::aksiBatalkanSaldoAwal(),
             ],
         ), Datatable::MODE_IKON, 'saldo-tabungan')
             ->emptyStateHeading('Belum ada murid')
@@ -373,6 +375,35 @@ class SaldoTabunganResource extends Resource
                 $mutasi = $penarikan($record)->findOrFail($data['mutasi_id']);
                 JalankanAksi::coba(fn () => app(BatalkanPenarikan::class)->handle(JalankanAksi::pelaku(), $mutasi, $data['alasan'] ?? null));
                 Notification::make()->success()->title('Penarikan dibatalkan.')->send();
+            });
+    }
+
+    /**
+     * Jendela Batalkan Saldo Awal (spec 3.8): saldo awal hasil impor yang masih berlaku, dengan alasan. Setelah itu
+     * saldo awal anak itu dapat diimpor ulang.
+     */
+    private static function aksiBatalkanSaldoAwal(): Action
+    {
+        $saldoAwal = fn (Murid $murid): Builder => MutasiTabungan::query()
+            ->whereHas('tabungan', fn (Builder $t) => $t->where('murid_id', $murid->id))
+            ->where('jenis', JenisMutasiTabungan::SaldoAwal)
+            ->whereNull('membatalkan_id')
+            ->whereDoesntHave('pembalik');
+
+        return Action::make('batalkanSaldoAwal')
+            ->label('Batalkan Saldo Awal')
+            ->icon('lucide-rotate-ccw')
+            ->color('danger')
+            ->visible(fn (Murid $record): bool => Gate::allows('tabungan.batal') && $saldoAwal($record)->exists())
+            ->modalHeading(fn (Murid $record): string => "Batalkan Saldo Awal {$record->nama_lengkap}")
+            ->modalDescription(fn (Murid $record): string => 'Saldo awal '.Rupiah::format((int) $saldoAwal($record)->value('nominal')).' dibatalkan dengan baris pembalik, lalu dapat diimpor ulang. Ditolak jika tabungannya sudah terpakai. Pembatalan dicatat di log.')
+            ->modalSubmitActionLabel('Batalkan Saldo Awal')
+            ->schema([
+                Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->rows(2),
+            ])
+            ->action(function (Murid $record, array $data) use ($saldoAwal): void {
+                JalankanAksi::coba(fn () => app(BatalkanSaldoAwalTabungan::class)->handle(JalankanAksi::pelaku(), $saldoAwal($record)->firstOrFail(), $data['alasan'] ?? null));
+                Notification::make()->success()->title('Saldo awal dibatalkan.')->send();
             });
     }
 

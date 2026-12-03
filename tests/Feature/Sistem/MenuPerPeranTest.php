@@ -56,6 +56,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/tagihan/daftar-tagihan' => [$tagihan, false],
             '/staf/tagihan/penagihan' => [$tagihan, false],
             '/staf/tagihan/jenis-tagihan' => [$tagihan, false],
+            '/staf/tagihan/impor-tunggakan' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tagihan' => [$tagihan, true],
             '/staf/pembayaran/daftar-pembayaran' => [$tagihan, false],
             '/staf/pembayaran/pengembalian' => [$tagihan, false],
@@ -69,6 +70,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/tabungan/setoran' => [$tabungan, false],
             '/staf/tabungan/setoran-kelas' => [[PeranBawaan::Admin, PeranBawaan::Guru], false],
             '/staf/tabungan/pembagian' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
+            '/staf/tabungan/impor-saldo-awal' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan' => [$tabungan, true],
         ];
     }

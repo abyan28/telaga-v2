@@ -464,7 +464,8 @@ Email dikirim lewat antrean saat ada tagihan baru dan saat pembayaran Sah atau D
 ### Saldo awal saat sistem mulai dipakai
 - Tagihan hanya dibuat oleh sistem sejak tanggal mulai (lihat bagian 7). Riwayat bayar sebelum itu tetap di buku.
 - Tunggakan lama diimpor Bendahara dari Excel, satu baris per murid per tagihan. Contoh: SPP Oktober 2026 belum dibayar, atau Uang pangkal dengan sisa Rp300.000.
-- Tagihan hasil impor ditandai sebagai **saldo awal** dan diperlakukan seperti tagihan biasa.
+- Tagihan hasil impor ditandai sebagai **saldo awal** dan diperlakukan seperti tagihan biasa. Nominalnya sisa yang masih harus dibayar. Wali tidak dikabari lewat notifikasi atau email, karena tunggakan lama bukan tagihan baru.
+- SPP dan jenis bulanan lain hanya diimpor untuk bulan sebelum tanggal mulai, karena SPP sejak tanggal mulai dibuat sistem. Jatuh temponya hari terakhir bulan itu. Jenis sekali wajib diisi jatuh temponya.
 - Biaya pendaftaran dan biaya penerimaan anak yang mendaftar di luar sistem tidak diimpor sebagai tunggakan. Tagihannya dibuat lewat pendaftaran peralihan (lihat bagian 5) dengan nominal penuh, dan yang sudah dibayar dicatat sebagai pembayaran sebelum tanggal mulai. Dengan begitu, syarat menjadi Aktif dan potongan pengunduran diri tetap dihitung dari total biaya penerimaan.
 
 ### Tanpa payment gateway
@@ -517,7 +518,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Tabungan wajib untuk semua murid, tanpa nominal setoran minimal.
 - Setiap murid punya satu rekening tabungan, dibuat otomatis oleh sistem. Saldo murid yang belum pernah menabung dibaca nol.
 - Saldo dihitung dari setoran yang Diposting dikurangi penggunaan tabungan (lihat Penggunaan tabungan). Saldo tidak boleh kurang dari nol.
-- Saldo awal per tanggal mulai diimpor dari Excel, satu baris per murid.
+- Saldo awal per tanggal mulai diimpor dari Excel, satu baris per murid. Satu murid hanya punya satu saldo awal. Saldo awal yang salah ketik dibatalkan Bendahara dengan alasan (ditolak jika tabungannya sudah terpakai), lalu diimpor ulang.
 
 ### Tabungan di akun kas
 - Uang tabungan disimpan bersama uang sekolah, di kas tunai atau di rekening sekolah. Karena itu, uang tabungan dicatat pada akun kas tempat uangnya berada, sebagai **titipan tabungan**. Titipan bukan uang masuk atau uang keluar, sehingga tidak menambah pemasukan atau pengeluaran sekolah.

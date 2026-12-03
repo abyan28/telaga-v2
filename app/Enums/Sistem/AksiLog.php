@@ -46,6 +46,7 @@ enum AksiLog: string
     case TagihanBatal = 'tagihan.batal';
     case TagihanKeringanan = 'tagihan.keringanan';
     case TagihanSpp = 'tagihan.spp';
+    case TagihanImporSaldoAwal = 'tagihan.impor_saldo_awal';
     case PembayaranUnggah = 'pembayaran.unggah';
     case PembayaranCatat = 'pembayaran.catat';
     case PembayaranSahkan = 'pembayaran.sahkan';
@@ -72,6 +73,7 @@ enum AksiLog: string
     case TabunganTarik = 'tabungan.tarik';
     case TabunganPembagian = 'tabungan.pembagian';
     case TabunganBatal = 'tabungan.batal';
+    case TabunganImporSaldoAwal = 'tabungan.impor_saldo_awal';
 
     /**
      * Nama yang tampil di halaman log.
@@ -116,6 +118,7 @@ enum AksiLog: string
             self::TagihanBatal => 'Batalkan tagihan',
             self::TagihanKeringanan => 'Keringanan tagihan',
             self::TagihanSpp => 'Buat SPP bulanan',
+            self::TagihanImporSaldoAwal => 'Impor tunggakan lama',
             self::PembayaranUnggah => 'Unggah bukti pembayaran',
             self::PembayaranCatat => 'Catat pembayaran',
             self::PembayaranSahkan => 'Sahkan pembayaran',
@@ -142,6 +145,7 @@ enum AksiLog: string
             self::TabunganTarik => 'Penarikan tabungan',
             self::TabunganPembagian => 'Pembagian tabungan akhir tahun',
             self::TabunganBatal => 'Batalkan transaksi tabungan',
+            self::TabunganImporSaldoAwal => 'Impor saldo awal tabungan',
         };
     }
 
