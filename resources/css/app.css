@@ -142,6 +142,11 @@
     background: linear-gradient(135deg, var(--c-utama-muda), var(--c-latar) 55%, var(--c-peringatan-muda));
 }
 
+/* Halaman berlatar penuh tidak menyisakan ruang bilah gulir, agar gradien sampai ke tepi kanan. */
+html:has(.latar-masuk) {
+    scrollbar-gutter: auto;
+}
+
 .latar-masuk canvas {
     position: absolute;
     inset: 0;

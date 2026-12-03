@@ -48,6 +48,18 @@ class TampilanMasukDanPanelTest extends TestCase
             ->assertSee('Lupa Kata Sandi?');
     }
 
+    /**
+     * `scrollbar-gutter: stable` di html menyisakan pita kosong selebar bilah gulir di tepi kanan latar gradien,
+     * padahal halaman masuk tidak digulir (temuan setelah gerbang 2.8). Tampilan tidak dites di peramban, jadi
+     * aturan CSS-nya dijaga di sini.
+     */
+    public function test_latar_gradien_halaman_masuk_tanpa_ruang_bilah_gulir_di_tepi_kanan(): void
+    {
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+
+        $this->assertMatchesRegularExpression('/html:has\(\.latar-masuk\)\s*\{[^}]*scrollbar-gutter:\s*auto;/', $css);
+    }
+
     public function test_panel_staf_punya_satu_sakelar_mode_di_bilah_atas(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
