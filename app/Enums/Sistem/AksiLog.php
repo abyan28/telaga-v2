@@ -45,6 +45,7 @@ enum AksiLog: string
     case TagihanPenagihan = 'tagihan.penagihan';
     case TagihanBatal = 'tagihan.batal';
     case TagihanKeringanan = 'tagihan.keringanan';
+    case TagihanSpp = 'tagihan.spp';
 
     /**
      * Nama yang tampil di halaman log.
@@ -88,6 +89,7 @@ enum AksiLog: string
             self::TagihanPenagihan => 'Buat penagihan',
             self::TagihanBatal => 'Batalkan tagihan',
             self::TagihanKeringanan => 'Keringanan tagihan',
+            self::TagihanSpp => 'Buat SPP bulanan',
         };
     }
 

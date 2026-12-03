@@ -377,6 +377,9 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pembuatan tagihan
 - **SPP** dibuat otomatis setiap bulan untuk murid berstatus Aktif, pada tanggal yang diatur di pengaturan (1–28, bawaannya tanggal 1). Ada juga tombol untuk membuatnya manual sebagai cadangan. Satu murid hanya mendapat satu tagihan SPP per bulan, meskipun prosesnya dijalankan ulang.
+  - Jika server sempat mati, SPP bulan yang terlewat dibuat saat proses berjalan lagi.
+  - Murid yang keluar sebelum proses yang tertunda berjalan tetap ditagih SPP bulan keluarnya.
+  - Murid yang masih Aktif tetapi direncanakan Lulus ke tahun ajaran yang mulai di bulan itu (misalnya SPP Juli sebelum tahun baru diaktifkan) tidak ditagih.
 - SPP ditagih 12 bulan, Juli sampai Juni, tanpa bulan libur.
 - Murid yang menjadi Aktif setelah tahun ajaran dimulai, yaitu murid pindahan atau Calon yang terlambat memenuhi syarat pembayaran (lihat bagian 5), ditagih SPP mulai bulan pertama semester saat ia menjadi Aktif. Contoh: Aktif 15 Oktober, SPP ditagih mulai Juli. Aktif Februari, SPP ditagih mulai Januari. Tagihan bulan-bulan yang terlewat dibuat sekaligus saat ia menjadi Aktif.
 - SPP bulan saat murid pindah atau keluar tetap ditagih penuh.

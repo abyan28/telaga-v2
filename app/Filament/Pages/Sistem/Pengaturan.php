@@ -26,7 +26,7 @@ use Illuminate\Validation\ValidationException;
 use UnitEnum;
 
 /**
- * Halaman Pengaturan di panel staf (spec 1.4): identitas sekolah dan kontak. Hanya pemegang
+ * Halaman Pengaturan di panel staf (spec 1.4): identitas sekolah, kontak, dan tanggal SPP (spec 3.2). Hanya pemegang
  * izin pengaturan.ubah (bawaannya Admin). Isian pengaturan lain ditambahkan oleh task yang memakainya.
  *
  * @property-read Schema $form
@@ -85,6 +85,7 @@ class Pengaturan extends Page
         }
 
         $isi[KunciPengaturan::KodeWilayahSekolah->value] = $pembaca->tersimpan(KunciPengaturan::KodeWilayahSekolah);
+        $isi[KunciPengaturan::TanggalBuatSpp->value] = $pembaca->tersimpan(KunciPengaturan::TanggalBuatSpp);
         $isi[KunciPengaturan::NamaAplikasi->value] = $pembaca->ambil(KunciPengaturan::NamaAplikasi);
 
         $this->form->fill($isi);
@@ -190,6 +191,20 @@ class Pengaturan extends Page
                             ->label('Jam Layanan')
                             ->placeholder('Senin–Jumat, 07.00–12.00')
                             ->maxLength(100)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                    ]),
+
+                Section::make('Keuangan')->icon('lucide-wallet')
+                    ->description('Dipakai pembuatan tagihan otomatis.')
+                    ->columns(2)
+                    ->schema([
+                        TextInput::make(KunciPengaturan::TanggalBuatSpp->value)
+                            ->label('Tanggal Pembuatan SPP')
+                            ->helperText('SPP bulanan dibuat otomatis pada tanggal ini setiap bulan (1–28). Kosongkan untuk memakai tanggal 1.')
+                            ->placeholder((string) KunciPengaturan::TanggalBuatSpp->bawaan())
+                            ->integer()
+                            ->minValue(1)
+                            ->maxValue(28)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                     ]),
             ]);
