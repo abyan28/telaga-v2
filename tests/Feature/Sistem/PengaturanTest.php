@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\DataWilayahUji;
 use Tests\TestCase;
 
 /**
@@ -25,6 +26,7 @@ use Tests\TestCase;
  */
 class PengaturanTest extends TestCase
 {
+    use DataWilayahUji;
     use RefreshDatabase;
 
     private function admin(): Akun
@@ -331,5 +333,44 @@ class PengaturanTest extends TestCase
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
             ->get('/staf')->assertOk()->assertSee('Telaga Kita');
+    }
+
+    public function test_wilayah_sekolah_tersimpan_dan_tampil_dengan_nama_lengkap(): void
+    {
+        $this->muatWilayahUji();
+        $this->actingAs($this->admin());
+
+        Livewire::test(HalamanPengaturan::class)
+            ->assertSchemaStateSet(['kode_wilayah_sekolah' => null])
+            ->fillForm(['kode_wilayah_sekolah' => '32.16'])
+            ->call('simpan')
+            ->assertHasNoErrors();
+
+        $this->assertSame('32.16', $this->pembaca()->ambil(KunciPengaturan::KodeWilayahSekolah));
+
+        Livewire::test(HalamanPengaturan::class)
+            ->assertSchemaStateSet(['kode_wilayah_sekolah' => '32.16'])
+            ->assertSee('Kab. Bekasi, Jawa Barat');
+    }
+
+    public function test_wilayah_sekolah_hanya_menerima_kabupaten_atau_kota_yang_ada(): void
+    {
+        $this->muatWilayahUji();
+        $admin = $this->admin();
+
+        foreach (['32', '32.16.10', self::DESA_SUKAMAJU, '99.99', 'bukan-kode'] as $salah) {
+            try {
+                app(SimpanPengaturan::class)->handle($admin, ['kode_wilayah_sekolah' => $salah]);
+                $this->fail("Kode {$salah} seharusnya ditolak.");
+            } catch (ValidationException) {
+                $this->assertNull($this->pembaca()->tersimpan(KunciPengaturan::KodeWilayahSekolah));
+            }
+        }
+
+        app(SimpanPengaturan::class)->handle($admin, ['kode_wilayah_sekolah' => '32.75']);
+        $this->assertSame('32.75', $this->pembaca()->ambil(KunciPengaturan::KodeWilayahSekolah));
+
+        app(SimpanPengaturan::class)->handle($admin, ['kode_wilayah_sekolah' => null]);
+        $this->assertNull($this->pembaca()->ambil(KunciPengaturan::KodeWilayahSekolah));
     }
 }

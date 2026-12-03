@@ -31,6 +31,7 @@ enum AksiLog: string
     case AkunNonaktifkan = 'akun.nonaktifkan';
     case AkunAktifkanKembali = 'akun.aktifkan_kembali';
     case TautanAktivasiSalin = 'akun.tautan_aktivasi_salin';
+    case WilayahMuat = 'wilayah.muat';
 
     /**
      * Nama yang tampil di halaman log.
@@ -60,6 +61,7 @@ enum AksiLog: string
             self::AkunNonaktifkan => 'Nonaktifkan akun',
             self::AkunAktifkanKembali => 'Aktifkan kembali akun',
             self::TautanAktivasiSalin => 'Salin tautan aktivasi',
+            self::WilayahMuat => 'Muat data wilayah',
         };
     }
 

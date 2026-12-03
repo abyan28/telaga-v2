@@ -5,11 +5,13 @@ namespace App\Filament\Pages\Sistem;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Support\ValidasiPeramban;
+use App\Models\Kesiswaan\Wilayah;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan as PembacaPengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -82,6 +84,7 @@ class Pengaturan extends Page
             $isi[$kunci->value] = $pembaca->tersimpan($kunci);
         }
 
+        $isi[KunciPengaturan::KodeWilayahSekolah->value] = $pembaca->tersimpan(KunciPengaturan::KodeWilayahSekolah);
         $isi[KunciPengaturan::NamaAplikasi->value] = $pembaca->ambil(KunciPengaturan::NamaAplikasi);
 
         $this->form->fill($isi);
@@ -133,6 +136,12 @@ class Pengaturan extends Page
                                 'pattern' => '[0-9]{8}',
                                 'title' => 'NPSN berisi tepat 8 angka.',
                             ])),
+                        Select::make(KunciPengaturan::KodeWilayahSekolah->value)
+                            ->label('Wilayah Sekolah')
+                            ->helperText('Kabupaten atau kota sekolah. Menjadi pilihan awal alamat di formulir pendaftaran dan data murid.')
+                            ->searchable()
+                            ->getSearchResultsUsing(fn (string $search): array => Wilayah::pilihanKabupatenLengkap($search))
+                            ->getOptionLabelUsing(fn (?string $value): ?string => Wilayah::namaLengkapDari($value)),
                         Textarea::make(KunciPengaturan::Alamat->value)
                             ->label('Alamat Sekolah')
                             ->helperText('Tampil di kop surat.')

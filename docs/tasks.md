@@ -1,10 +1,10 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 21%** (35 dari 167 poin selesai)
+**Progress: 22%** (37 dari 167 poin selesai)
 **Terakhir diperbarui:** 2026-12-03
 
 ## Titik lanjut
-- **Task berikutnya:** Task 2.1 (Sonnet high). Panel staf kini berkerangka inset dan berjalan dalam mode SPA: setiap tombol atau aksi baru wajib dianimasikan mengacu demo shadcn (`docs/ui-ux.md` bagian 5), aksi baris tabel dipasang lewat `App\Filament\Support\AksiBaris::pada()` dengan ikon Lucide (`lucide-*`), dan bilah atas ada di `resources/views/filament/bilah-atas.blade.php`. Halaman masuk baru memakai kerangka `components.layouts.masuk`, saringan status cepat di daftar Filament memakai tab (`getTabs()`, alamat `?tab=`), dan tombol sakelar mode di panel ada di `resources/views/filament/sakelar-mode.blade.php`. Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, nomor berurutan diambil lewat `AmbilNomorUrut`, dan halaman panel staf baru menambah barisnya di matriks `tests/Feature/Sistem/MenuPerPeranTest.php`.
+- **Task berikutnya:** Task 2.2 (Sonnet high). Pemasangan baru dan lingkungan lain memuat data wilayah dengan `php artisan telaga:muat-wilayah` (seeder tidak memuatnya). Formulir yang butuh alamat menyisipkan `AlamatBertingkat::skema()` dan menyimpan kolom `kode_wilayah` dan `kode_pos`. Panel staf kini berkerangka inset dan berjalan dalam mode SPA: setiap tombol atau aksi baru wajib dianimasikan mengacu demo shadcn (`docs/ui-ux.md` bagian 5), aksi baris tabel dipasang lewat `App\Filament\Support\AksiBaris::pada()` dengan ikon Lucide (`lucide-*`), dan bilah atas ada di `resources/views/filament/bilah-atas.blade.php`. Halaman masuk baru memakai kerangka `components.layouts.masuk`, saringan status cepat di daftar Filament memakai tab (`getTabs()`, alamat `?tab=`), dan tombol sakelar mode di panel ada di `resources/views/filament/sakelar-mode.blade.php`. Tindakan baru dicatat lewat `CatatLog`, pengaturan dibaca lewat `App\Support\Pengaturan`, nomor berurutan diambil lewat `AmbilNomorUrut`, dan halaman panel staf baru menambah barisnya di matriks `tests/Feature/Sistem/MenuPerPeranTest.php`.
 - **Task setengah jalan (`[~]`):** tidak ada.
 - **Catatan serah-terima:** MariaDB lokal 11.4.3 berjalan sebagai layanan Windows `MariaDB114` di port 3307 (terpisah dari XAMPP), dengan database `telaga` dan `telaga_test`. Kata sandi root hanya ada di `.env` lokal. Tabel `akun` sudah menggantikan `users` (Task 0.2). Panel staf hanya untuk akun aktif yang punya peran selain Wali. Setiap tes berdatabase sudah berisi peran bawaan (`tests/TestCase.php`), dan layanan luar dipalsukan dengan `palsukanLayananLuar()`. Login bersama di `/login` (akun contoh di README). Email lokal ditulis ke `storage/logs/laravel.log`, dan `composer dev` menjalankan pekerja antrean `penting,default`. Mode gelap memakai kunci `localStorage` `filament:theme:mode`. Aset JS Filament di `public/js/filament` dibuat oleh `composer install` (`filament:assets`). Jalankan `npm run build` sebelum membuka halaman atau menjalankan tes. `php artisan boost:install` menimpa `CLAUDE.md` walau tanpa `--guidelines`, jadi setelah menjalankannya, pulihkan dengan `git checkout -- CLAUDE.md`.
 
@@ -181,7 +181,7 @@ Berlaku untuk setiap gerbang tahap:
   - Spec: `docs/spec/1.4-pengaturan-dan-nomor-urut.md`. Task yang membutuhkan pengaturan membaca lewat `App\Support\Pengaturan` (`ambil(KunciPengaturan::...)`), dan menambah isiannya ke halaman Pengaturan. Task yang membutuhkan nomor berurutan memanggil `App\Actions\Sistem\AmbilNomorUrut` di dalam transaksi action-nya.
   - Menambah: migrasi `create_pengaturan_dan_nomor_urut_tables`, `KunciPengaturan` (40 kunci beserta bawaan dan aturan isian), model `Pengaturan` dan `NomorUrut`, `app/Support/Pengaturan.php` (pembaca dengan cache), `SimpanPengaturan` (izin, validasi, log per kunci, hapus cache, hapus logo lama setelah transaksi), `AmbilNomorUrut` (baris dikunci), halaman `app/Filament/Pages/Sistem/Pengaturan.php` (identitas dan kontak sekolah, logo PNG atau JPG paling besar 1 MB di disk publik), `PengaturanContohSeeder`, tes `PengaturanTest`, `NomorUrutTest`, `NomorUrutBersamaanTest` (dua koneksi database).
   - Mengubah: `AppServiceProvider` (pembaca dibagikan ke semua tampilan sebagai `$pengaturan`), `StafPanelProvider` (nama dan logo merek dari pengaturan), layout dasar, publik, portal, beranda staf, komponen `x-logo`, `DatabaseSeeder`.
-  - Belum ada isiannya di halaman Pengaturan: pengaturan PPDB, SPP, kas, rapor, jam kerja, nomor surat, dan situs web (kuncinya sudah ada). Pilihan `kode_wilayah_sekolah` menunggu tabel `wilayah` (Task 2.1). Akun penanda tangan dan akun kas menunggu data yang dirujuk.
+  - Belum ada isiannya di halaman Pengaturan: pengaturan PPDB, SPP, kas, rapor, jam kerja, nomor surat, dan situs web (kuncinya sudah ada). Pilihan `kode_wilayah_sekolah` sudah ada (Task 2.1). Akun penanda tangan dan akun kas menunggu data yang dirujuk.
   - Hasil: `composer ci:check` bersih, 298 tes lulus.
 - [✓] ✅ Task 1.5 - Email, antrean penting dan massal, daftar email gagal, tugas terjadwal dasar `[Sedang]` · Rujukan: arsi 3 · Model: Sonnet high
   - Selesai bila: email terkirim lewat antrean, batas harian berlaku, dan Admin dapat mengirim ulang email gagal.
@@ -236,8 +236,13 @@ Berlaku untuk setiap gerbang tahap:
 
 ## Tahap 2 — Data murid dan wali
 
-- [ ] Task 2.1 - Data wilayah dan pilihan alamat bertingkat `[Sedang]` · Rujukan: arsi 8 · Model: Sonnet high
+- [✓] ✅ Task 2.1 - Data wilayah dan pilihan alamat bertingkat `[Sedang]` · Rujukan: arsi 8 · Model: Sonnet high (Selesai)
   - Selesai bila: data Kepmendagri 2025 termuat, kotak cari desa berjalan, dan kode pos terisi otomatis.
+  - Spec: `docs/spec/2.1-data-wilayah.md`.
+  - Membuat tabel `wilayah` (migrasi), model `Wilayah` (nama lengkap, pilihan per tingkat, pencarian desa) dan enum `TingkatWilayah`.
+  - Membuat `MuatWilayah` (action, upsert per 1.000 baris, kode hilang ditandai tidak aktif) dengan perintah `telaga:muat-wilayah` dan `telaga:buat-csv-wilayah`, serta data `database/data/wilayah-kepmendagri-2025.csv` (38 provinsi, 514 kabupaten/kota, 7.285 kecamatan, 83.762 desa/kelurahan).
+  - Membuat `App\Filament\Forms\AlamatBertingkat::skema()`: provinsi, kabupaten/kota, kecamatan, desa yang dapat dicari dengan nama lengkap, dan kode pos otomatis. Task 2.2 dan formulir PPDB memakainya.
+  - Menambah isian Wilayah Sekolah di Pengaturan (`kode_wilayah_sekolah`, hanya kabupaten/kota yang ada) dan aksi log `wilayah.muat`.
 - [ ] Task 2.2 - Data murid: biodata, kolom EMIS, status, penempatan kelas `[Sulit]` · Rujukan: alur 4, db · Model: Sonnet high
   - Selesai bila: perubahan status dan penempatan mengikuti alur 4, dan NIK ganda ditolak.
 - [ ] Task 2.3 - Penyimpanan berkas privat dan pengecilan gambar `[Sedang]` · Rujukan: arsi 5 · Model: Sonnet high

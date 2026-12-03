@@ -2,6 +2,8 @@
 
 namespace App\Enums\Sistem;
 
+use Illuminate\Validation\Rule;
+
 /**
  * Semua kunci pengaturan sistem beserta nama, nilai bawaan, dan aturan isiannya
  * (docs/database.md, tabel pengaturan). Daftar ini ditulis di kode, sehingga menambah
@@ -144,7 +146,7 @@ enum KunciPengaturan: string
             self::Logo, self::SitusFotoPembuka => ['' => ['nullable', 'string', 'max:255']],
             self::Alamat => ['' => ['nullable', 'string', 'max:500']],
             self::Kota, self::KontakJamLayanan, self::SitusPpdbBerikutnya => ['' => ['nullable', 'string', 'max:100']],
-            self::KodeWilayahSekolah => ['' => ['nullable', 'string', 'max:20']],
+            self::KodeWilayahSekolah => ['' => ['nullable', 'string', 'max:13', Rule::exists('wilayah', 'kode')->where('tingkat', 'kabupaten')]],
             self::HariSekolah => ['' => ['array', 'min:1'], '*' => ['distinct', 'in:'.implode(',', self::HARI)]],
             self::BatasUsiaKelompokB => ['' => ['integer', 'between:1,120']],
             self::BatasBayarBiayaPendaftaran => ['' => ['integer', 'between:1,90']],

@@ -338,16 +338,17 @@ Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah
 
 ### Sumber dan versi
 - Acuan resmi: Kepmendagri No. 300.2.2-2138 Tahun 2025, beserta perubahannya No. 300.2.2-2430 Tahun 2025. Kemendagri menerbitkannya sebagai lampiran PDF, bukan berkas data.
-- Sumber data: berkas `db/wilayah.sql` dari repositori `cahyadsn/wilayah` di GitHub, yang menyalin lampiran Kepmendagri 300.2.2-2430/2025. Repositori ini buatan pihak ketiga. Saat diimpor, lisensinya dicek, dan beberapa kode dicocokkan dengan PDF resmi, terutama wilayah sekitar sekolah.
-- Kode pos: repositori `cahyadsn/wilayah_kodepos`, yang masih memakai kode wilayah Kepmendagri 2022. Desa yang kodenya tidak ditemukan di sana tidak punya kode pos bawaan.
+- Sumber data: berkas `db/wilayah.sql` dari repositori `cahyadsn/wilayah` di GitHub (lisensi MIT). Judul berkasnya menyebut Kepmendagri 300.2.2-2138/2025 (terakhir diubah 13 Februari 2026), sedangkan deskripsi repositorinya menyebut 300.2.2-2430/2025. Repositori ini buatan pihak ketiga, jadi beberapa kode, terutama wilayah sekitar sekolah, dicocokkan dengan PDF resmi oleh pengembang saat data diganti.
+- Kode pos: berkas `db/wilayah_kodepos.sql` dari repositori `cahyadsn/wilayah_kodepos` (lisensi MIT), yang memakai kode wilayah Kepmendagri 300.2.2-2138/2025 yang sama. Desa yang kodenya tidak ditemukan di sana tidak punya kode pos bawaan.
 
 ### Pemuatan
 - Data diubah ke format tabel `wilayah`, lalu disimpan di repositori TELAGA sebagai `database/data/wilayah-kepmendagri-2025.csv`. Versi sumbernya tertulis di nama berkas dan di bagian ini.
 - Tingkat dan kode induk dihitung dari panjang kode: 2 karakter provinsi, 5 kabupaten/kota, 8 kecamatan, dan 13 desa/kelurahan.
-- Data dimuat sekali saat pemasangan.
+- Berkas SQL sumber tidak disimpan di repositori dan tidak pernah dijalankan. Perintah `php artisan telaga:buat-csv-wilayah <wilayah.sql> <wilayah_kodepos.sql>` hanya membaca barisnya, memeriksa kode dan induknya, lalu menulis CSV.
+- Data dimuat dengan `php artisan telaga:muat-wilayah` (sekitar 4 detik untuk 91 ribu baris). Seeder bawaan tidak memuatnya agar tes tetap cepat.
 
 ### Pembaruan
-- Saat terbit Kepmendagri baru, pengembang mengganti berkas data lalu menjalankan perintah pembaruan. Nama yang berubah diperbarui dan kode baru ditambahkan.
+- Saat terbit Kepmendagri baru, pengembang membuat CSV baru dengan `telaga:buat-csv-wilayah`, mengganti berkas data, lalu menjalankan `telaga:muat-wilayah` lagi. Nama dan kode pos yang berubah diperbarui, kode baru ditambahkan, dan kode yang hilang ditandai tidak aktif (tidak dihapus). Perintah ini aman diulang dan mencatat satu baris log.
 - Kode yang tidak ada lagi di versi baru tidak dihapus, karena mungkin masih dipakai alamat murid. Kode itu ditandai tidak aktif.
 - Alamat murid tidak diubah otomatis. Alamat diperbarui saat data murid diubah.
 
@@ -427,7 +428,7 @@ Aturan:
 ### Pemasangan pertama
 1. Buat database produksi dan database uji, lalu isi `shared/.env` masing-masing. `APP_KEY` dibuat sekali dan tidak diganti, karena dipakai untuk sesi dan tautan bertanda tangan.
 2. Jalankan deploy pertama.
-3. Isi peran, izin, dan tingkat bawaan dengan `php artisan db:seed --class=DataBawaanSeeder --force`, lalu impor data wilayah (bagian 8).
+3. Isi peran, izin, dan tingkat bawaan dengan `php artisan db:seed --class=DataBawaanSeeder --force`, lalu muat data wilayah dengan `php artisan telaga:muat-wilayah` (bagian 8).
 4. Buat akun Admin pertama dengan `php artisan telaga:buat-admin`.
 5. Atur folder web, cron `schedule:run` setiap menit untuk produksi dan uji, serta cron cadangan.
 6. Tambahkan catatan DNS SPF, DKIM, dan DMARC untuk Mailjet (bagian 3), lalu pasang kunci Cloudflare Turnstile (bagian 4).
