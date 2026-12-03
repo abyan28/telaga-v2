@@ -14,6 +14,7 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Support\Enums\Width;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -35,6 +36,7 @@ class ManageTahunAjaran extends ManageRecords
     {
         return [
             Action::make('berikutnya')
+                ->modalWidth(Width::TwoExtraLarge)
                 ->label('Buat Tahun Ajaran Berikutnya')
                 ->icon('lucide-sparkles')
                 ->color('gray')
@@ -68,6 +70,7 @@ class ManageTahunAjaran extends ManageRecords
                         ->send();
                 }),
             CreateAction::make()
+                ->modalWidth(Width::TwoExtraLarge)
                 ->label('Tambah Tahun Ajaran')
                 ->modalHeading('Tambah Tahun Ajaran')
                 ->schema(TahunAjaranResource::formulir())

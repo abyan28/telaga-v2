@@ -18,6 +18,7 @@ use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontFamily;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -116,7 +117,7 @@ class LogAktivitasResource extends Resource
                 ViewAction::make()
                     ->label('Rincian')
                     ->modalHeading('Rincian Log Aktivitas')
-                    ->modalWidth('2xl')
+                    ->modalWidth(Width::TwoExtraLarge)
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup'),
             ],

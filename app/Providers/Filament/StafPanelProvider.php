@@ -43,11 +43,16 @@ class StafPanelProvider extends PanelProvider
      * bawaan Filament (docs/ui-ux.md: tombol utama hijau telaga). Aksi yang mengatur tombolnya sendiri tidak terpengaruh.
      * Parameter closure wajib bernama `$action`: Filament mengisi tombol kirim lewat nama itu, sedangkan parameter
      * bernama lain bertipe Action berisi aksi pemiliknya, sehingga tombol kirim berubah menjadi tombol pembuka jendela.
+     *
+     * Lebar jendela bawaan mengikuti isinya (docs/ui-ux.md bagian 2, Jendela mengambang): konfirmasi tanpa isian
+     * selebar md, isian satu kolom selebar lg. Bawaan Filament 4xl hanya cocok untuk isian lebar, jadi jendela
+     * yang memang lebar menetapkan lebarnya sendiri.
      */
     public function boot(): void
     {
         Action::configureUsing(function (Action $aksi): void {
             $aksi->modalSubmitAction(fn (Action $action): Action => $aksi->getColor() === 'success' ? $action->color('primary') : $action);
+            $aksi->modalWidth(fn (): Width => $aksi->isConfirmationRequired() ? Width::Medium : Width::Large);
         });
     }
 

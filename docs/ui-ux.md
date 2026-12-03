@@ -61,7 +61,7 @@ Minimalis dan lega: garis tipis (1 px) sebagai pemisah, bayangan sangat halus, j
   - Kolom berisi beberapa nilai: Anak (Akun Wali) dan Peran (Manajemen Akun) menurut nama pertama secara abjad. Izin (Manajemen Peran) menurut jumlah izin, dengan peran terkunci ("Semua izin") dianggap paling banyak. Sasaran (Penagihan) menurut label yang tampil.
   - Tingkat menurut urutan tingkat, Usia menurut tanggal lahir, Aksi log menurut label yang tampil, dan angka Kenaikan Kelas menurut angka yang tampil. Baris tanpa nilai (misalnya murid belum ditempatkan) ada di akhir.
   - Tanpa urut: Penerima, Jenis Email, dan Alasan Gagal di Email Gagal (tersimpan di dalam isi antrean), serta Keterangan di Log Aktivitas (teks bebas, cukup dicari).
-- **Jendela mengambang** tetap dipakai untuk tambah, ubah, dan lihat data yang sedikit.
+- **Jendela mengambang** tetap dipakai untuk tambah, ubah, dan lihat data yang sedikit. Lebarnya mengikuti isi: konfirmasi tanpa isian selebar md (28rem), isian satu kolom selebar lg (32rem, bawaan panel), isian berbagian dua kolom selebar 2xl (Tahun Ajaran, detail Log Aktivitas), dan tabel isian atau kotak centang izin selebar 4xl (Atur Kenaikan, Peran dengan bagian modul berjajar dua kolom).
 
 ### Warna sekolah (landing page)
 Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercetak di gambar pratinjau logo.

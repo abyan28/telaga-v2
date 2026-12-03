@@ -18,7 +18,9 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -89,7 +91,8 @@ class PeranResource extends Resource
                 ->required()
                 ->maxLength(50)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
-            ...$bagianIzin,
+            // Bagian modul berjajar dua kolom agar jendela lebar terisi dan tingginya kira-kira separuh.
+            Grid::make(['default' => 1, 'md' => 2])->schema($bagianIzin),
         ];
     }
 
@@ -164,7 +167,7 @@ class PeranResource extends Resource
                 EditAction::make()
                     ->visible(fn (Peran $record): bool => Gate::allows('update', $record))
                     ->modalHeading(fn (Peran $record): string => "Ubah Peran {$record->nama}")
-                    ->modalWidth('4xl')
+                    ->modalWidth(Width::FourExtraLarge)
                     ->schema(self::formulir())
                     ->fillForm(fn (Peran $record): array => self::isian($record->load('barisIzin')))
                     ->using(fn (Peran $record, array $data): Peran => JalankanAksi::coba(

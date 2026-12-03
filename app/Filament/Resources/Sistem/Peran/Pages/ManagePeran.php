@@ -9,6 +9,7 @@ use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Peran;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Support\Enums\Width;
 
 /**
  * Daftar peran dengan tombol Tambah peran.
@@ -30,7 +31,7 @@ class ManagePeran extends ManageRecords
             CreateAction::make()
                 ->label('Tambah Peran')
                 ->modalHeading('Tambah Peran')
-                ->modalWidth('4xl')
+                ->modalWidth(Width::FourExtraLarge)
                 ->schema(PeranResource::formulir())
                 ->using(fn (array $data): Peran => JalankanAksi::coba(
                     fn () => app(SimpanPeran::class)->handle(JalankanAksi::pelaku(), null, $data['nama'], PeranResource::daftarIzin($data)),

@@ -10,6 +10,7 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Models\Sistem\Peran;
 use Filament\Actions\Testing\TestAction;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -215,9 +216,13 @@ class PeranHalamanTest extends TestCase
         $komponen = PeranResource::formulir();
         $judul = [];
 
+        // Bagian modul berada di dalam Grid dua kolom.
         foreach ($komponen as $item) {
-            if ($item instanceof Section) {
-                $judul[] = $item->getHeading();
+            $isi = $item instanceof Grid ? (array) $item->getDefaultChildComponents() : [$item];
+            foreach ($isi as $bagian) {
+                if ($bagian instanceof Section) {
+                    $judul[] = $bagian->getHeading();
+                }
             }
         }
 

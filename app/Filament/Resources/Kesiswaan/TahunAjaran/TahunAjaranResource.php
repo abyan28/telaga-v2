@@ -30,6 +30,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Support\Enums\Width;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -174,6 +175,7 @@ class TahunAjaranResource extends Resource
                             ->send();
                     }),
                 EditAction::make()
+                    ->modalWidth(Width::TwoExtraLarge)
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('update', $record))
                     ->modalHeading(fn (TahunAjaran $record): string => "Ubah Tahun Ajaran {$record->nama}")
                     ->schema(self::formulir())
