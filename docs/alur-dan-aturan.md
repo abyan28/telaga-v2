@@ -216,6 +216,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Penugasan dibuat per kelas per tahun ajaran dan punya dua jenis: **Wali kelas** (satu orang) dan **Guru pendamping** (boleh lebih dari satu atau tidak ada).
 - Satu guru boleh memegang beberapa kelas.
 - Penugasan punya tanggal mulai dan tanggal selesai, sehingga pergantian guru di tengah tahun tetap tercatat.
+- Tanggal penugasan tidak dibatasi rentang tahun ajarannya, karena sekolah menyiapkan kelas dan wali kelasnya sebelum tahun ajaran dimulai (keputusan pemilik projek, 2026-12-03).
 - Selama penugasan berlaku, wali kelas dan guru pendamping dapat mengakses data murid di kelasnya.
 - Setelah penugasan selesai, guru masih dapat melihat (hanya baca) data kelas itu dari masa penugasannya, misalnya rapor lama.
 - Tugas yang khusus untuk wali kelas ada di bagian 7 (tabungan), bagian 8 (pengumuman), dan bagian 9 (rapor).
