@@ -22,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  */
 class CatatPengembalian
 {
-    public function __construct(private CatatLog $catat, private AturanPembayaran $aturan, private HitungUlangTagihan $hitungUlang) {}
+    public function __construct(private CatatLog $catat, private AturanPembayaran $aturan, private HitungUlangTagihan $hitungUlang, private CatatKasPembayaran $kas) {}
 
     /**
      * Mencatat pengembalian dari isian: `tagihan_id`, `jumlah`, `tanggal`, `akun_kas_id`, `penerima`, dan `alasan`.
@@ -78,6 +78,7 @@ class CatatPengembalian
             ]);
 
             $this->hitungUlang->handle([$tagihan->id]);
+            $this->kas->keluar($pengembalian, $pelaku);
 
             $this->catat->handle(
                 AksiLog::PengembalianCatat,

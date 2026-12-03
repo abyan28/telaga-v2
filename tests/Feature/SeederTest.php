@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
@@ -49,6 +50,10 @@ class SeederTest extends TestCase
         $this->assertSame(1, Pembayaran::query()->where('status', StatusPembayaran::Sah)->whereNotNull('nomor_kuitansi')->count());
         $this->assertSame(1, Pembayaran::query()->where('status', StatusPembayaran::MenungguVerifikasi)->whereNotNull('bukti')->count());
         $this->assertSame(1, Tagihan::query()->where('status', StatusTagihan::Lunas)->count());
+
+        // Lima kategori contoh dan tiga catatan kas contoh, ditambah uang masuk dari pembayaran tunai contoh.
+        $this->assertSame(5, KategoriKas::query()->manual()->count());
+        $this->assertDatabaseCount('transaksi_kas', 4);
     }
 
     /**

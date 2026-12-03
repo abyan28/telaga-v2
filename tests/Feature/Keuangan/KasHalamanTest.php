@@ -1,0 +1,196 @@
+<?php
+
+namespace Tests\Feature\Keuangan;
+
+use App\Actions\Keuangan\CatatKas;
+use App\Actions\Keuangan\CatatPembayaran;
+use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Keuangan\ArahKategori;
+use App\Enums\Keuangan\JenisTransaksiKas;
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Sistem\KunciPengaturan;
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Sistem\Pengaturan as HalamanPengaturan;
+use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
+use App\Filament\Resources\Keuangan\KategoriKas\Pages\ManageKategoriKas;
+use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
+use App\Models\Keuangan\AkunKas;
+use App\Models\Keuangan\JenisTagihan;
+use App\Models\Keuangan\KategoriKas;
+use App\Models\Keuangan\TransaksiKas;
+use App\Models\Sistem\Akun;
+use App\Support\Keuangan\BukuKas;
+use App\Support\Pengaturan;
+use Carbon\Carbon;
+use Filament\Actions\Testing\TestAction;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\Support\DataMuridUji;
+use Tests\Support\DataTagihanUji;
+use Tests\TestCase;
+
+/**
+ * Halaman Catatan Kas, Akun Kas, Kategori, dan isian akun bawaan di Pengaturan (spec 3.5).
+ */
+class KasHalamanTest extends TestCase
+{
+    use DataMuridUji;
+    use DataTagihanUji;
+    use RefreshDatabase;
+
+    private AkunKas $tunai;
+
+    private AkunKas $bank;
+
+    private KategoriKas $atk;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2027-03-10 09:00:00');
+        Storage::fake('local');
+        Notification::fake();
+
+        $this->tunai = AkunKas::factory()->create(['nama' => 'Kas Tunai', 'saldo_awal' => 500_000]);
+        $this->bank = AkunKas::factory()->bank()->create(['nama' => 'BSI Sekolah', 'saldo_awal' => 1_000_000]);
+        $this->atk = KategoriKas::query()->create(['nama' => 'ATK', 'arah' => ArahKategori::Keluar]);
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_kas_tunai_bawaan_id' => $this->tunai->id]);
+    }
+
+    private function sebagai(PeranBawaan $peran): Akun
+    {
+        $akun = Akun::factory()->berperan($peran)->create();
+        $this->actingAs($akun);
+
+        return $akun;
+    }
+
+    public function test_catatan_kas_menampilkan_baris_manual_dan_pembayaran(): void
+    {
+        $bendahara = $this->sebagai(PeranBawaan::Bendahara);
+        $manual = app(CatatKas::class)->handle($bendahara, ['jenis' => 'keluar', 'tanggal' => '2027-03-09', 'akun_kas_id' => $this->tunai->id, 'kategori_kas_id' => $this->atk->id, 'nominal' => 85_000, 'keterangan' => 'Kertas HVS']);
+        $tagihan = $this->buatTagihanUji($this->buatMurid());
+        $pembayaran = app(CatatPembayaran::class)->handle($bendahara, ['tagihan' => [$tagihan->id], 'jumlah' => 50_000, 'metode' => 'tunai', 'tanggal_bayar' => '2027-03-10']);
+        $otomatis = TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->sole();
+        $this->sebagai(PeranBawaan::KepalaRa);
+
+        Livewire::test(ManageTransaksiKas::class)
+            ->assertCanSeeTableRecords([$manual, $otomatis])
+            ->assertSee('Kertas HVS')
+            ->assertSee('Rp85.000')
+            ->assertSee('09/03/2027')
+            ->assertSee('Pembayaran KW-2027-00001')
+            ->assertSee('Berlaku')
+            ->assertActionHidden('catatMasuk')
+            ->assertActionHidden('pindahDana')
+            ->assertActionHidden(TestAction::make('batalkan')->table($manual))
+            ->filterTable('jenis', JenisTransaksiKas::Masuk->value)
+            ->assertCanSeeTableRecords([$otomatis])
+            ->assertCanNotSeeTableRecords([$manual]);
+    }
+
+    public function test_catat_uang_keluar_pindah_dana_dan_batalkan_dari_halaman(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManageTransaksiKas::class)
+            ->callAction('catatKeluar', ['tanggal' => '2027-03-09', 'akun_kas_id' => $this->tunai->id, 'kategori_kas_id' => $this->atk->id, 'nominal' => 85_000, 'keterangan' => 'Spidol'])
+            ->assertHasNoFormErrors()
+            ->assertNotified('Uang keluar dicatat.')
+            ->callAction('pindahDana', ['tanggal' => '2027-03-10', 'akun_kas_id' => $this->tunai->id, 'akun_kas_tujuan_id' => $this->bank->id, 'nominal' => 100_000])
+            ->assertHasNoFormErrors()
+            ->assertNotified('Pindah dana dicatat.');
+
+        $keluar = TransaksiKas::query()->where('jenis', JenisTransaksiKas::Keluar)->sole();
+        $this->assertSame(315_000, app(BukuKas::class)->saldo($this->tunai));
+
+        Livewire::test(ManageTransaksiKas::class)
+            ->assertSee('Kas Tunai → BSI Sekolah')
+            ->callAction(TestAction::make('batalkan')->table($keluar), ['alasan' => 'Salah nominal'])
+            ->assertNotified('Catatan kas dibatalkan.')
+            ->assertSee('Pembalik')
+            ->assertSee('Dibatalkan');
+
+        $this->assertSame(400_000, app(BukuKas::class)->saldo($this->tunai));
+    }
+
+    public function test_pilihan_kategori_catat_tidak_memuat_kategori_otomatis(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+        $spp = KategoriKas::untukJenis(JenisTagihan::berkode(KodeJenisTagihan::Spp));
+
+        Livewire::test(ManageTransaksiKas::class)
+            ->mountAction('catatMasuk')
+            ->assertFormFieldExists('kategori_kas_id', fn ($field): bool => ! array_key_exists($spp->id, $field->getOptions()));
+    }
+
+    public function test_akun_kas_menampilkan_saldo_dan_dapat_ditambah(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManageAkunKas::class)
+            ->assertCanSeeTableRecords([$this->tunai, $this->bank])
+            ->assertSee('Rp1.000.000')
+            ->callAction('create', ['nama' => 'Kas Kecil', 'jenis' => 'tunai', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-01'])
+            ->assertHasNoFormErrors()
+            ->assertNotified('Akun kas ditambahkan.')
+            ->callAction('create', ['nama' => 'BRI', 'jenis' => 'bank', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-01'])
+            ->assertHasFormErrors(['nama_bank' => 'required', 'nomor_rekening' => 'required', 'atas_nama' => 'required']);
+
+        $kecil = AkunKas::query()->where('nama', 'Kas Kecil')->sole();
+
+        Livewire::test(ManageAkunKas::class)
+            ->callAction(TestAction::make('aturAktif')->table($kecil))
+            ->assertNotified('Akun kas dinonaktifkan.')
+            ->callAction(TestAction::make('aturAktif')->table($this->tunai))
+            ->assertNotified('Tidak dapat diproses');
+
+        $this->assertFalse($kecil->fresh()?->aktif);
+        $this->assertTrue($this->tunai->fresh()?->aktif);
+    }
+
+    public function test_kategori_otomatis_tampil_tanpa_aksi_dan_kategori_manual_dapat_dikelola(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+        $spp = KategoriKas::untukJenis(JenisTagihan::berkode(KodeJenisTagihan::Spp));
+
+        Livewire::test(ManageKategoriKas::class)
+            ->assertCanSeeTableRecords([$spp, $this->atk])
+            ->assertSee('Jenis tagihan SPP')
+            ->assertActionHidden(TestAction::make('edit')->table($spp))
+            ->assertActionHidden(TestAction::make('delete')->table($spp))
+            ->assertActionVisible(TestAction::make('edit')->table($this->atk))
+            ->callAction('create', ['nama' => 'Listrik', 'arah' => 'keluar'])
+            ->assertNotified('Kategori ditambahkan.')
+            ->searchTable('Listrik')
+            ->assertCanNotSeeTableRecords([$this->atk]);
+
+        $this->assertSame(ArahKategori::Keluar, KategoriKas::query()->where('nama', 'Listrik')->sole()->arah);
+    }
+
+    public function test_akun_bawaan_dapat_diatur_di_pengaturan(): void
+    {
+        $this->sebagai(PeranBawaan::Admin);
+
+        Livewire::test(HalamanPengaturan::class)
+            ->assertSet('data.akun_kas_tunai_bawaan_id', $this->tunai->id)
+            ->set('data.akun_kas_tabungan_bawaan_id', $this->bank->id)
+            ->call('simpan')
+            ->assertNotified('Pengaturan disimpan.');
+
+        $this->assertSame($this->bank->id, (int) app(Pengaturan::class)->ambil(KunciPengaturan::AkunKasTabunganBawaanId));
+    }
+
+    public function test_guru_dan_operator_tidak_dapat_membuka_halaman_kas(): void
+    {
+        foreach ([PeranBawaan::Guru, PeranBawaan::Operator] as $peran) {
+            $this->sebagai($peran);
+
+            foreach (['/staf/kas/catatan-kas', '/staf/kas/akun-kas', '/staf/kas/kategori'] as $alamat) {
+                $this->get($alamat)->assertForbidden();
+            }
+        }
+    }
+}

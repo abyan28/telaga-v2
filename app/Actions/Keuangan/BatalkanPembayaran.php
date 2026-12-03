@@ -21,7 +21,7 @@ use Illuminate\Validation\ValidationException;
  */
 class BatalkanPembayaran
 {
-    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang) {}
+    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang, private CatatKasPembayaran $kas) {}
 
     /**
      * Membatalkan pembayaran Sah. Ditolak jika tagihannya sudah punya pengembalian yang membuat `terbayar` kurang dari 0.
@@ -58,6 +58,7 @@ class BatalkanPembayaran
             ]);
 
             $this->hitungUlang->handle(array_keys($bagian));
+            $this->kas->balikPembayaran($pembayaran, (string) $pembayaran->alasan_batal, $pelaku);
 
             $this->catat->handle(
                 AksiLog::PembayaranBatal,

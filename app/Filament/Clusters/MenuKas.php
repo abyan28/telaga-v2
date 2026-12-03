@@ -1,0 +1,26 @@
+<?php
+
+namespace App\Filament\Clusters;
+
+use BackedEnum;
+use Filament\Clusters\Cluster;
+use UnitEnum;
+
+/**
+ * Menu "Kas" di kelompok Keuangan (ui-ux bagian 6): Catatan Kas, Akun Kas, dan Kategori. Menu tampil bagi
+ * pemegang izin kas, lewat kebijakan setiap halaman.
+ */
+class MenuKas extends Cluster
+{
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-landmark';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Keuangan';
+
+    protected static ?string $navigationLabel = 'Kas';
+
+    protected static ?int $navigationSort = 3;
+
+    protected static ?string $slug = 'kas';
+
+    protected static ?string $clusterBreadcrumb = 'Kas';
+}

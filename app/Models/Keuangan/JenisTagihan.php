@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /**
  * Jenis tagihan (alur 6, db jenis_tagihan), misalnya SPP, Uang pangkal, atau biaya lain buatan Bendahara.
@@ -60,6 +61,16 @@ class JenisTagihan extends Model
     public function penagihan(): HasMany
     {
         return $this->hasMany(Penagihan::class, 'jenis_tagihan_id');
+    }
+
+    /**
+     * Kategori kas uang masuk otomatis jenis ini (spec 3.5).
+     *
+     * @return HasOne<KategoriKas, $this>
+     */
+    public function kategoriKas(): HasOne
+    {
+        return $this->hasOne(KategoriKas::class, 'jenis_tagihan_id');
     }
 
     /**

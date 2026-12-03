@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 class BatalkanPengembalian
 {
-    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang) {}
+    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang, private CatatKasPembayaran $kas) {}
 
     /**
      * Membatalkan pengembalian Sah dengan alasan.
@@ -53,6 +53,7 @@ class BatalkanPengembalian
             ]);
 
             $this->hitungUlang->handle([$tagihan->id]);
+            $this->kas->balikPengembalian($pengembalian, (string) $pengembalian->alasan_batal, $pelaku);
 
             $this->catat->handle(
                 AksiLog::PengembalianBatal,

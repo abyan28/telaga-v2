@@ -3,9 +3,11 @@
 namespace App\Filament\Pages\Sistem;
 
 use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Keuangan\JenisAkunKas;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Wilayah;
+use App\Models\Keuangan\AkunKas;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan as PembacaPengaturan;
 use BackedEnum;
@@ -86,6 +88,8 @@ class Pengaturan extends Page
 
         $isi[KunciPengaturan::KodeWilayahSekolah->value] = $pembaca->tersimpan(KunciPengaturan::KodeWilayahSekolah);
         $isi[KunciPengaturan::TanggalBuatSpp->value] = $pembaca->tersimpan(KunciPengaturan::TanggalBuatSpp);
+        $isi[KunciPengaturan::AkunKasTunaiBawaanId->value] = $pembaca->tersimpan(KunciPengaturan::AkunKasTunaiBawaanId);
+        $isi[KunciPengaturan::AkunKasTabunganBawaanId->value] = $pembaca->tersimpan(KunciPengaturan::AkunKasTabunganBawaanId);
         $isi[KunciPengaturan::NamaAplikasi->value] = $pembaca->ambil(KunciPengaturan::NamaAplikasi);
 
         $this->form->fill($isi);
@@ -195,7 +199,7 @@ class Pengaturan extends Page
                     ]),
 
                 Section::make('Keuangan')->icon('lucide-wallet')
-                    ->description('Dipakai pembuatan tagihan otomatis.')
+                    ->description('Dipakai pembuatan tagihan otomatis dan pencatatan kas.')
                     ->columns(2)
                     ->schema([
                         TextInput::make(KunciPengaturan::TanggalBuatSpp->value)
@@ -206,6 +210,14 @@ class Pengaturan extends Page
                             ->minValue(1)
                             ->maxValue(28)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        Select::make(KunciPengaturan::AkunKasTunaiBawaanId->value)
+                            ->label('Akun Kas Tunai Bawaan')
+                            ->helperText('Tempat pembayaran tunai wali dicatat masuk.')
+                            ->options(fn (): array => AkunKas::query()->aktif()->where('jenis', JenisAkunKas::Tunai)->orderBy('nama')->pluck('nama', 'id')->all()),
+                        Select::make(KunciPengaturan::AkunKasTabunganBawaanId->value)
+                            ->label('Akun Kas Tabungan Bawaan')
+                            ->helperText('Pilihan awal akun saat setoran tabungan diposting dan saat penarikan tunai.')
+                            ->options(fn (): array => AkunKas::query()->aktif()->orderBy('nama')->pluck('nama', 'id')->all()),
                     ]),
             ]);
     }

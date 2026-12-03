@@ -26,6 +26,7 @@ class SahkanPembayaran
         private HitungUlangTagihan $hitungUlang,
         private BeriNomorKuitansi $nomorKuitansi,
         private KabariPembayaran $kabari,
+        private CatatKasPembayaran $kas,
     ) {}
 
     /**
@@ -67,6 +68,7 @@ class SahkanPembayaran
             $pembayaran->save();
 
             $this->hitungUlang->handle(array_keys($lama));
+            $this->kas->masuk($pembayaran, $pelaku);
 
             $this->catat->handle(
                 AksiLog::PembayaranSahkan,

@@ -5,6 +5,7 @@ namespace App\Actions\Keuangan;
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Keuangan\JenisTagihan;
+use App\Models\Keuangan\KategoriKas;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -44,6 +45,8 @@ class HapusJenisTagihan
                 pelaku: $pelaku,
             );
 
+            // Kategori kas otomatisnya belum pernah dipakai, karena jenis ini belum punya tagihan.
+            KategoriKas::query()->where('jenis_tagihan_id', $jenis->id)->delete();
             $jenis->delete();
         });
     }

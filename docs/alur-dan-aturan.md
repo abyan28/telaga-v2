@@ -485,12 +485,12 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 ### Akun kas
 - Kas dicatat per akun. Setiap akun berjenis **tunai** atau **bank**. Akun bank berisi nama bank, nomor rekening, dan atas nama. Daftar akun dibuat Bendahara.
 - Akun bank yang ditandai **tampil ke wali** menjadi pilihan rekening tujuan saat wali mengunggah bukti transfer (lihat bagian 6).
-- Akun hanya dapat dinonaktifkan jika saldonya nol.
+- Akun hanya dapat dinonaktifkan jika saldonya nol, bukan akun bawaan di pengaturan, dan tidak sedang menjadi rekening tujuan bukti transfer yang Menunggu verifikasi.
 - Dana BOP masuk ke rekening sekolah, sehingga tidak ada akun BOP tersendiri.
 - Kas kecil yang dipegang Kepala RA dibuat sebagai akun tunai sendiri, dan diisi dengan pindah dana dari akun lain.
 - Setiap akun punya saldo awal per tanggal mulai. Saldo awal diisi dari uang yang benar-benar ada pada tanggal itu: hasil hitung kotak kas atau saldo rekening, termasuk uang tabungan yang tersimpan di dalamnya. Akun yang dibuat setelah tanggal mulai diisi saldo awal per tanggal pembuatannya.
 - Saldo akun dihitung sistem dari saldo awal, ditambah uang masuk dan titipan tabungan masuk, dikurangi uang keluar dan titipan tabungan keluar (lihat Tabungan di akun kas). Saldo tidak diketik manual. Dengan begitu, saldo akun sama dengan isi kotak kas atau saldo bank.
-- Saldo akun tidak boleh kurang dari nol, karena kotak kas dan rekening tidak pernah minus. Uang keluar, pindah dana, pengembalian, dan penarikan tabungan yang membuat saldo akun kurang dari nol ditolak. Jika uang masuknya belum diketik, Bendahara mengetiknya dulu.
+- Saldo akun tidak boleh kurang dari nol, karena kotak kas dan rekening tidak pernah minus. Uang keluar, pindah dana, pengembalian, dan penarikan tabungan yang membuat saldo akun kurang dari nol ditolak. Begitu pula pembatalan uang masuk yang uangnya sudah terpakai. Yang diperiksa saldo akun setelah semua catatan, bukan saldo pada tanggal catatan, agar catatan susulan dapat diketik tanpa urutan. Jika uang masuknya belum diketik, Bendahara mengetiknya dulu.
 
 ### Kategori
 - Setiap uang masuk dan uang keluar diberi kategori. Daftar kategori diatur Bendahara, misalnya BOP dan infak untuk uang masuk, serta honor guru, ATK, dan listrik untuk uang keluar.

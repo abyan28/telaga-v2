@@ -3,9 +3,11 @@
 namespace App\Actions\Keuangan;
 
 use App\Actions\Sistem\CatatLog;
+use App\Enums\Keuangan\ArahKategori;
 use App\Enums\Keuangan\SifatTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Keuangan\JenisTagihan;
+use App\Models\Keuangan\KategoriKas;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -49,6 +51,8 @@ class SimpanJenisTagihan
         $sifat = SifatTagihan::tryFrom((string) ($isian['sifat'] ?? '')) ?? $jenis->sifat ?? SifatTagihan::Sekali;
 
         return DB::transaction(function () use ($pelaku, $jenis, $nama, $nominal, $sifat) {
+            $this->periksaNamaKategori($nama, $jenis);
+
             if ($jenis === null) {
                 $jenis = JenisTagihan::query()->create([
                     'nama' => $nama,
@@ -58,6 +62,7 @@ class SimpanJenisTagihan
                     'aktif' => true,
                 ]);
 
+                KategoriKas::untukJenis($jenis);
                 $this->catat->handle(AksiLog::Tambah, "menambah jenis tagihan {$jenis->nama}", $jenis, nilaiBaru: $this->ringkas($jenis), pelaku: $pelaku);
 
                 return $jenis;
@@ -77,6 +82,8 @@ class SimpanJenisTagihan
 
             $lama = $this->ringkas($jenis);
             $jenis->update(['nama' => $nama, 'sifat' => $sifat, 'nominal_bawaan' => $nominal]);
+            // Nama kategori kas otomatis mengikuti nama jenisnya (spec 3.5).
+            KategoriKas::untukJenis($jenis)->update(['nama' => $nama]);
             [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $this->ringkas($jenis));
 
             if ($nilaiLama !== [] || $nilaiBaru !== []) {
@@ -85,6 +92,23 @@ class SimpanJenisTagihan
 
             return $jenis;
         });
+    }
+
+    /**
+     * Menolak nama yang sudah dipakai kategori uang masuk lain, karena kategori otomatis jenis ini memakai nama yang
+     * sama dan nama kategori unik per arah.
+     */
+    private function periksaNamaKategori(string $nama, ?JenisTagihan $jenis): void
+    {
+        $bentrok = KategoriKas::query()
+            ->where('arah', ArahKategori::Masuk)
+            ->where('nama', $nama)
+            ->where(fn ($q) => $q->whereNull('jenis_tagihan_id')->orWhere('jenis_tagihan_id', '<>', $jenis->id ?? 0))
+            ->exists();
+
+        if ($bentrok) {
+            throw ValidationException::withMessages(['nama' => "Nama {$nama} sudah dipakai kategori kas uang masuk. Pakai nama lain, atau ubah nama kategori itu lebih dulu."]);
+        }
     }
 
     /**

@@ -2,6 +2,7 @@
 
 namespace Tests\Support;
 
+use App\Actions\Keuangan\CatatKasPembayaran;
 use App\Actions\Keuangan\HitungUlangTagihan;
 use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\KodeJenisTagihan;
@@ -67,7 +68,7 @@ trait DataTagihanUji
      */
     protected function bayarUji(Tagihan $tagihan, int $jumlah, ?array $pembagian = null, array $ubah = []): Pembayaran
     {
-        $akun = AkunKas::query()->first() ?? AkunKas::factory()->create(['nama' => 'Kas Uji']);
+        $akun = AkunKas::query()->first() ?? AkunKas::factory()->create(['nama' => 'Kas Uji', 'tanggal_saldo_awal' => today()->subYear()->startOfMonth()]);
         $pencatat = Akun::query()->first() ?? Akun::factory()->create();
         $status = $ubah['status'] ?? StatusPembayaran::Sah;
 
@@ -75,7 +76,7 @@ trait DataTagihanUji
             'cara' => CaraPembayaran::DicatatBendahara,
             'metode' => MetodePembayaran::Tunai,
             'jumlah' => $jumlah,
-            'tanggal_bayar' => '2027-01-15',
+            'tanggal_bayar' => today()->toDateString(),
             'akun_kas_id' => $akun->id,
             'dicatat_oleh_id' => $pencatat->id,
             'status' => $status,
@@ -87,6 +88,11 @@ trait DataTagihanUji
         }
 
         app(HitungUlangTagihan::class)->handle(array_keys($pembagian ?? [$tagihan->id => $jumlah]));
+
+        // Uang masuk ke kas seperti pembayaran Sah sungguhan, agar saldo akun kas di tes ikut bertambah.
+        if ($pembayaran->status === StatusPembayaran::Sah) {
+            app(CatatKasPembayaran::class)->masuk($pembayaran, $pencatat);
+        }
 
         return $pembayaran->refresh();
     }

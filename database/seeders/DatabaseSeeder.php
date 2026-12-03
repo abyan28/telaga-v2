@@ -29,6 +29,7 @@ class DatabaseSeeder extends Seeder
             MuridContohSeeder::class,
             TagihanContohSeeder::class,
             PembayaranContohSeeder::class,
+            KasContohSeeder::class,
         ]);
     }
 }

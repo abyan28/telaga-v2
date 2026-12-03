@@ -34,6 +34,7 @@ class CatatPembayaran
         private HitungUlangTagihan $hitungUlang,
         private BeriNomorKuitansi $nomorKuitansi,
         private KabariPembayaran $kabari,
+        private CatatKasPembayaran $kas,
     ) {}
 
     /**
@@ -116,6 +117,7 @@ class CatatPembayaran
         }
 
         $this->hitungUlang->handle(array_keys($pembagian));
+        $this->kas->masuk($pembayaran, $pelaku);
 
         $akun = $pembayaran->akun_kas_id === null ? null : AkunKas::query()->find($pembayaran->akun_kas_id);
         $this->catat->handle(

@@ -53,6 +53,15 @@ enum AksiLog: string
     case PembayaranBatal = 'pembayaran.batal';
     case PengembalianCatat = 'pengembalian.catat';
     case PengembalianBatal = 'pengembalian.batal';
+    case KasCatat = 'kas.catat';
+    case KasPindah = 'kas.pindah';
+    case KasBatal = 'kas.batal';
+    case AkunKasSimpan = 'akun_kas.simpan';
+    case AkunKasAktif = 'akun_kas.aktif';
+    case AkunKasHapus = 'akun_kas.hapus';
+    case KategoriKasSimpan = 'kategori_kas.simpan';
+    case KategoriKasAktif = 'kategori_kas.aktif';
+    case KategoriKasHapus = 'kategori_kas.hapus';
 
     /**
      * Nama yang tampil di halaman log.
@@ -104,6 +113,15 @@ enum AksiLog: string
             self::PembayaranBatal => 'Batalkan pembayaran',
             self::PengembalianCatat => 'Catat pengembalian uang',
             self::PengembalianBatal => 'Batalkan pengembalian uang',
+            self::KasCatat => 'Catat kas',
+            self::KasPindah => 'Pindah dana',
+            self::KasBatal => 'Batalkan catatan kas',
+            self::AkunKasSimpan => 'Simpan akun kas',
+            self::AkunKasAktif => 'Ubah aktif akun kas',
+            self::AkunKasHapus => 'Hapus akun kas',
+            self::KategoriKasSimpan => 'Simpan kategori kas',
+            self::KategoriKasAktif => 'Ubah aktif kategori kas',
+            self::KategoriKasHapus => 'Hapus kategori kas',
         };
     }
 
