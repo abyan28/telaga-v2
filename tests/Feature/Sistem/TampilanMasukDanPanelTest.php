@@ -69,6 +69,15 @@ class TampilanMasukDanPanelTest extends TestCase
         $this->assertMatchesRegularExpression('/\.dark\s*\{[^}]*color-scheme:\s*dark;/', $css);
     }
 
+    public function test_bilah_gulir_sidebar_tipis_tanpa_jalur_dan_hanya_tampil_saat_disentuh(): void
+    {
+        // Meniru SimpleBar di demo shadcn: tanpa panah, jalur menyatu dengan sidebar, pegangan muncul saat sidebar disentuh.
+        $css = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
+
+        $this->assertMatchesRegularExpression('/\.fi-sidebar-nav\s*\{[^}]*scrollbar-width:\s*thin;[^}]*scrollbar-color:\s*transparent transparent;/', $css);
+        $this->assertMatchesRegularExpression('/\.fi-sidebar-nav:hover[^{]*\{[^}]*scrollbar-color:[^;]*transparent;/', $css);
+    }
+
     public function test_panel_staf_punya_satu_sakelar_mode_di_bilah_atas(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())

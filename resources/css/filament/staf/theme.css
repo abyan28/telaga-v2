@@ -152,8 +152,18 @@
     --tw-ring-shadow: 0 0 #0000;
 }
 
+/* Bilah gulir sidebar meniru SimpleBar di demo shadcn: tipis, tanpa panah, jalurnya menyatu dengan sidebar,
+   dan pegangannya hanya tampil saat sidebar disentuh atau difokus. */
 .fi-sidebar-nav {
     padding: 0.5rem 0.75rem;
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+    transition: scrollbar-color 200ms var(--telaga-ease);
+}
+
+.fi-sidebar-nav:hover,
+.fi-sidebar-nav:focus-within {
+    scrollbar-color: color-mix(in oklab, var(--c-tinta) 30%, transparent) transparent;
 }
 
 .fi-sidebar-item-btn {
