@@ -37,6 +37,7 @@ class Beranda extends Dashboard
         $akun = Auth::user();
 
         return [
+            'akun' => $akun,
             'bagianBeranda' => $akun instanceof Akun ? app(SusunBeranda::class)->handle($akun) : [],
         ];
     }

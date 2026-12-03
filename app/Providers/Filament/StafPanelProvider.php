@@ -60,10 +60,11 @@ class StafPanelProvider extends PanelProvider
             // Sub-halaman kelompok (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab di bawah judul,
             // bukan sidebar kedua, supaya tabel melebar penuh (ui-ux bagian 6).
             ->subNavigationPosition(SubNavigationPosition::Top)
-            // Kerangka inset seperti demo shadcn: sidebar setinggi layar berisi logo dan menu akun,
+            // Kerangka inset seperti demo shadcn: sidebar setinggi layar berisi logo dan menu,
             // bilah atas ada di dalam kartu isi (resources/views/filament/bilah-atas.blade.php).
             ->topbar(false)
-            ->userMenu(position: UserMenuPosition::Sidebar)
+            // Menu akun tetap di bilah atas, di samping lonceng (bukan di kaki sidebar).
+            ->userMenu(position: UserMenuPosition::Topbar)
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('16rem')
             ->collapsedSidebarWidth('3rem')

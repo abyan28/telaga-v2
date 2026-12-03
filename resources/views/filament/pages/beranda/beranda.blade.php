@@ -1,4 +1,8 @@
 <x-filament-panels::page>
+    @if ($akun instanceof \App\Models\Sistem\Akun)
+        @include('filament.pages.beranda.sambutan')
+    @endif
+
     @forelse ($bagianBeranda as $bagian)
         <x-filament::section :heading="$bagian->judul">
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">

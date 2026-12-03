@@ -1,4 +1,4 @@
-{{-- Bilah atas di dalam kartu isi (kerangka inset, ui-ux bagian 2): tombol sidebar di kiri; sakelar mode dan lonceng di kanan. --}}
+{{-- Bilah atas di dalam kartu isi (kerangka inset, ui-ux bagian 2): tombol sidebar di kiri; sakelar mode, lonceng, dan menu akun (avatar) di kanan. --}}
 <div class="telaga-bilah-atas" x-data="{}">
     <button
         type="button"
@@ -14,5 +14,6 @@
     <div class="telaga-bilah-atas-kanan">
         @include('filament.sakelar-mode')
         <livewire:sistem.lonceng-notifikasi :url-semua="$urlNotifikasi" />
+        @livewire(\Filament\Livewire\SimpleUserMenu::class)
     </div>
 </div>

@@ -67,9 +67,9 @@ class TampilanMasukDanPanelTest extends TestCase
             // Bilah atas bawaan Filament mati; bilah atas buatan sendiri ada di dalam kartu isi.
             ->assertDontSee('fi-topbar', false)
             ->assertSee('telaga-bilah-atas', false)
-            // Menu akun pindah ke kaki sidebar, dan ikon menu memakai Lucide.
-            ->assertSee('fi-sidebar-footer', false)
-            ->assertSee('Admin', false);
+            // Menu akun tetap di bilah atas di samping lonceng, bukan di kaki sidebar.
+            ->assertSee('fi-user-menu', false)
+            ->assertDontSee('fi-sidebar-footer', false);
     }
 
     public function test_panel_staf_berjalan_dalam_mode_spa(): void

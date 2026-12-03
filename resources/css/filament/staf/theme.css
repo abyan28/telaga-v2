@@ -563,3 +563,351 @@
 #nprogress .spinner {
     display: none !important;
 }
+
+/* ---- Kartu sambutan beranda: warna, ikon, dan salam berganti menurut jam ---- */
+.telaga-sambutan {
+    --sm-awal: #fff3d6;
+    --sm-akhir: #ffe0a8;
+    --sm-teks: #3b2a0b;
+    --sm-redup: #6b5223;
+    --sm-bola: #f59e0b;
+    --sm-cincin: rgb(245 158 11 / 0.28);
+    --sm-ikon: #ffffff;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--telaga-garis);
+    border-radius: 0.875rem;
+    background: linear-gradient(120deg, var(--sm-awal), var(--sm-akhir));
+    color: var(--sm-teks);
+    transition: background 600ms var(--telaga-ease), color 600ms var(--telaga-ease);
+}
+
+.telaga-sambutan[data-waktu='siang'] {
+    --sm-awal: #e6f6f3;
+    --sm-akhir: #bfe6df;
+    --sm-teks: #0b3b36;
+    --sm-redup: #25625a;
+    --sm-bola: #0e9f8e;
+    --sm-cincin: rgb(14 159 142 / 0.25);
+}
+
+.telaga-sambutan[data-waktu='sore'] {
+    --sm-awal: #ffe9de;
+    --sm-akhir: #ffc2b0;
+    --sm-teks: #4a1f12;
+    --sm-redup: #7d3b27;
+    --sm-bola: #ea580c;
+    --sm-cincin: rgb(234 88 12 / 0.25);
+}
+
+.telaga-sambutan[data-waktu='malam'] {
+    --sm-awal: #1b2744;
+    --sm-akhir: #0e1a33;
+    --sm-teks: #eef3ff;
+    --sm-redup: #aebbdb;
+    --sm-bola: #6366f1;
+    --sm-cincin: rgb(129 140 248 / 0.3);
+}
+
+.dark .telaga-sambutan[data-waktu='pagi'] {
+    --sm-awal: #3b2f17;
+    --sm-akhir: #2a2113;
+    --sm-teks: #fdf0d2;
+    --sm-redup: #d5be8c;
+}
+
+.dark .telaga-sambutan[data-waktu='siang'] {
+    --sm-awal: #123a35;
+    --sm-akhir: #0c2a27;
+    --sm-teks: #dff6f2;
+    --sm-redup: #92cfc6;
+}
+
+.dark .telaga-sambutan[data-waktu='sore'] {
+    --sm-awal: #43251c;
+    --sm-akhir: #2e1913;
+    --sm-teks: #ffe9df;
+    --sm-redup: #e2ae9b;
+}
+
+/* Cahaya lembut di sisi kanan, mengikuti warna waktu. */
+.telaga-sambutan::before {
+    content: '';
+    position: absolute;
+    inset-block: -40%;
+    inset-inline-end: -8%;
+    width: 55%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--sm-bola) 32%, transparent), transparent);
+    pointer-events: none;
+    transition: background 600ms var(--telaga-ease);
+}
+
+.telaga-sambutan-isi {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.75rem 2rem;
+    min-height: 12rem;
+}
+
+.telaga-sambutan-teks {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.telaga-sambutan-salam {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.telaga-sambutan-ikon-kecil {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--sm-bola);
+}
+
+.telaga-sambutan-ikon-kecil svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    animation: telaga-melayang 4s ease-in-out infinite;
+}
+
+.telaga-sambutan-pesan {
+    margin: 0;
+    max-width: 32rem;
+    font-size: 0.9375rem;
+    color: var(--sm-redup);
+}
+
+.telaga-sambutan-waktu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.telaga-sambutan-jam,
+.telaga-sambutan-tanggal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--sm-teks) 8%, transparent);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.telaga-sambutan-jam svg,
+.telaga-sambutan-tanggal svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sm-bola);
+}
+
+.telaga-sambutan-angka {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.telaga-sambutan-zona {
+    font-size: 0.75rem;
+    color: var(--sm-redup);
+}
+
+.telaga-sambutan-peran {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--sm-redup);
+}
+
+.telaga-sambutan-adegan {
+    position: relative;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 11rem;
+    height: 9rem;
+}
+
+.telaga-sambutan-bola {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    place-items: center;
+    width: 5.5rem;
+    height: 5.5rem;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--sm-bola) 90%, white);
+    color: var(--sm-ikon);
+    box-shadow: 0 10px 30px -8px var(--sm-bola);
+    animation: telaga-melayang 5s ease-in-out infinite;
+}
+
+.telaga-sambutan-ikon-besar {
+    display: grid;
+    place-items: center;
+}
+
+.telaga-sambutan-ikon-besar svg {
+    width: 2.75rem;
+    height: 2.75rem;
+}
+
+.telaga-ikon-masuk {
+    animation: telaga-ikon-masuk 600ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.telaga-sambutan-cincin {
+    position: absolute;
+    inset: 0;
+    margin: auto;
+    border-radius: 9999px;
+    border: 1px solid var(--sm-cincin);
+    animation: telaga-denyut 4s ease-in-out infinite;
+}
+
+.telaga-sambutan-cincin-1 {
+    width: 7.5rem;
+    height: 7.5rem;
+}
+
+.telaga-sambutan-cincin-2 {
+    width: 9.5rem;
+    height: 9.5rem;
+    animation-delay: 1.2s;
+}
+
+/* Bintang kecil hanya tampil saat malam. */
+.telaga-sambutan-bintang {
+    position: absolute;
+    width: 0.25rem;
+    height: 0.25rem;
+    border-radius: 9999px;
+    background-color: #dbe4ff;
+    opacity: 0;
+    transition: opacity 600ms var(--telaga-ease);
+}
+
+.telaga-sambutan[data-waktu='malam'] .telaga-sambutan-bintang {
+    opacity: 1;
+    animation: telaga-kelip 2.6s ease-in-out infinite;
+}
+
+.telaga-sambutan-bintang-1 { top: 0.75rem; left: 1.5rem; }
+.telaga-sambutan-bintang-2 { top: 2rem; right: 0.5rem; animation-delay: 0.7s !important; }
+.telaga-sambutan-bintang-3 { bottom: 1rem; left: 0.5rem; animation-delay: 1.3s !important; }
+.telaga-sambutan-bintang-4 { bottom: 0.5rem; right: 2rem; animation-delay: 1.9s !important; }
+
+@keyframes telaga-melayang {
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes telaga-denyut {
+    0%, 100% { transform: scale(0.94); opacity: 0.9; }
+    50% { transform: scale(1.04); opacity: 0.35; }
+}
+
+@keyframes telaga-kelip {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.3); }
+}
+
+@keyframes telaga-ikon-masuk {
+    from { opacity: 0; transform: rotate(-40deg) scale(0.5); }
+}
+
+@media (max-width: 640px) {
+    .telaga-sambutan-isi {
+        padding: 1.25rem;
+    }
+
+    .telaga-sambutan-adegan {
+        position: absolute;
+        right: -1.5rem;
+        top: -0.5rem;
+        opacity: 0.35;
+    }
+}
+
+/* ---- Menu akun di bilah atas kartu: avatar saja, di samping lonceng ---- */
+.telaga-bilah-atas .fi-user-menu-trigger {
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    margin-inline-start: 0.25rem;
+    border-radius: 9999px;
+    transition: box-shadow 150ms var(--telaga-ease), transform 150ms var(--telaga-ease);
+}
+
+.telaga-bilah-atas .fi-user-menu-trigger:hover {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary-600) 25%, transparent);
+}
+
+.telaga-bilah-atas .fi-user-menu-trigger:active {
+    transform: scale(0.94);
+}
+
+/* ---- Sidebar diciutkan (3 rem): ikon di tengah, butir 40 px, tanpa padding samping ---- */
+@media (min-width: 1024px) {
+    .fi-sidebar:not(.fi-sidebar-open) {
+        --telaga-ciut: 1;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-header {
+        justify-content: center;
+        padding-inline: 0;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav {
+        padding-inline: 0;
+        overflow-x: hidden;
+        scrollbar-gutter: auto;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-nav-groups {
+        align-items: center;
+        max-width: none;
+        width: 100%;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group,
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-group-items {
+        align-items: center;
+        width: 100%;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item {
+        display: flex;
+        justify-content: center;
+        width: 100%;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-btn {
+        justify-content: center;
+        width: 2.5rem;
+        min-height: 2.5rem;
+        padding: 0;
+    }
+
+    .fi-sidebar:not(.fi-sidebar-open) .fi-sidebar-item-icon {
+        width: 1.125rem;
+        height: 1.125rem;
+    }
+}

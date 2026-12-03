@@ -40,7 +40,7 @@ Hangat dan ramah, tetapi tetap alat kerja. Panel staf tenang dan rapi. Portal wa
 
 ### Gaya panel staf
 Minimalis dan lega: garis tipis (1 px) sebagai pemisah, bayangan sangat halus, jarak antarbagian 16 px, sudut 10 px untuk kartu dan 8 px untuk butir menu dan tombol. Warna tetap palet TELAGA di atas.
-- **Kerangka inset** (meniru demo shadcn): sidebar setinggi layar berisi logo di atas dan menu akun di bawah, tanpa bilah atas melintang. Isi halaman berupa kartu bersudut 14 px berjarak 8 px dari tepi, dengan bilah atas di dalamnya (tombol sidebar di kiri; sakelar mode dan lonceng di kanan). Sidebar 16 rem, ciut 3 rem, butir menu 40 px bersudut 8 px, ikon 16 px.
+- **Kerangka inset** (meniru demo shadcn): sidebar setinggi layar berisi logo di atas, tanpa bilah atas melintang. Isi halaman berupa kartu bersudut 14 px berjarak 8 px dari tepi, dengan bilah atas di dalamnya (tombol sidebar di kiri; sakelar mode, lonceng, dan avatar menu akun di kanan). Sidebar 16 rem, ciut 3 rem, butir menu 40 px bersudut 8 px, ikon 16 px.
 - **Judul halaman** berada di dalam kartu isi: breadcrumb "Kelompok Menu / Halaman" di atas judul, tombol utama halaman di kanan.
 - **Aksi baris tabel:** kolom berjudul "Aksi", rata kanan, berisi tombol ikon tanpa teks dengan tooltip. Warna berubah saat disorot: ubah mengikuti warna utama, hapus merah. Aksi masuk ke menu tiga titik (dropdown ikon dan teks) bila lebih dari 3 aksi, atau bila tabel lebar (6 kolom tampil atau lebih) dan aksi lebih dari satu. Dipasang lewat `AppFilamentSupportAksiBaris::pada()`.
 - **Tombol utama** hijau telaga penuh berhuruf putih (mode gelap: hijau muda berhuruf gelap).
@@ -148,7 +148,7 @@ Batas beban landing page: JavaScript tambahan di luar Livewire dan Alpine paling
 Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (bagian 1 `docs/alur-dan-aturan.md`).
 
 - **Sidebar** berlabel, dapat diciutkan ke ikon lewat tombol di pojok kiri bilah atas kartu isi. Saat diciutkan, nama menu muncul sebagai tooltip saat disorot atau difokus. Di ponsel, sidebar menjadi laci.
-- **Bilah atas** (di dalam kartu isi): tombol sidebar, lalu di kanan sakelar mode (satu tombol matahari atau bulan) dan lonceng notifikasi. Logo dan nama aplikasi ada di kepala sidebar, dan menu akun (Profil, Portal Wali, keluar) di kaki sidebar. Tidak ada kotak cari global.
+- **Bilah atas** (di dalam kartu isi): tombol sidebar, lalu di kanan sakelar mode (satu tombol matahari atau bulan), lonceng notifikasi, dan avatar menu akun. Logo dan nama aplikasi ada di kepala sidebar. Menu akun (avatar dengan Profil, Portal Wali, keluar) ada di bilah atas, di samping lonceng. Tidak ada kotak cari global.
 - **Sub-halaman kelompok** menjadi tab di bawah judul halaman (bagian 2).
 
 | Kelompok | Menu |
@@ -185,7 +185,7 @@ Navigasi bawah dengan lima menu: Beranda, Tagihan, Absensi, Rapor, Akun.
 - Calon wali yang anaknya belum menjadi murid melihat menu Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor.
 
 ## 7. Beranda per peran
-Beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
+Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00, sore 15.00, malam 18.00, zona waktu aplikasi), nama depan, ikon dan warna kartu yang ikut berganti, serta hari, tanggal, dan jam yang berdetak. Aturan jamnya ada di `AppSupportBerandaSambutan`. Di bawahnya, beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
 
 | Peran | Isi beranda |
 |---|---|
