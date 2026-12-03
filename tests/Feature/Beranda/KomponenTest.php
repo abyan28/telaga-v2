@@ -31,6 +31,13 @@ class KomponenTest extends TestCase
             ->assertSee('wire:target="simpan"', false);
     }
 
+    public function test_ikon_di_dalam_tombol_sejajar_dengan_tulisan(): void
+    {
+        // Isi tombol dibungkus span agar dapat diganti tulisan memuat. Span itu harus flex, agar ikon tidak turun ke atas tulisan.
+        $this->blade('<x-tombol><svg></svg> Simpan</x-tombol>')
+            ->assertSee('<span wire:loading.remove class="inline-flex items-center gap-2"', false);
+    }
+
     public function test_tombol_memiliki_empat_jenis_dan_dapat_menjadi_tautan(): void
     {
         $this->blade('<x-tombol jenis="bahaya">Hapus</x-tombol>')->assertSee('bg-bahaya', false);
