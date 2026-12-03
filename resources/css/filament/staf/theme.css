@@ -493,7 +493,9 @@
     gap: 0.25rem;
 }
 
+/* Margin dihapus: tombol ikon Filament bermargin -6 px sehingga tombol berjajar saling tumpang dan ikon terlihat mepet. */
 .telaga-aksi {
+    margin: 0;
     width: 2rem;
     height: 2rem;
     border-radius: 0.5rem;

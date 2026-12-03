@@ -37,6 +37,19 @@ class AksiBarisTest extends TestCase
         $this->assertSame($diharapkan, AksiBaris::perluKelompok($jumlahAksi, $jumlahKolom));
     }
 
+    /**
+     * Tombol ikon Filament bermargin negatif (-6 px), sehingga tanpa penghapusan margin tombol aksi berjajar saling
+     * tumpang dan ikonnya terlihat mepet (temuan setelah gerbang 2.8). Tampilan tidak dites di peramban, jadi aturan
+     * temanya dijaga di sini.
+     */
+    public function test_tombol_aksi_berjajar_tidak_bermargin_negatif_dan_berjarak(): void
+    {
+        $tema = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
+
+        $this->assertMatchesRegularExpression('/\.telaga-aksi\s*\{[^}]*margin:\s*0;/', $tema);
+        $this->assertMatchesRegularExpression('/\.fi-ta-actions\s*\{[^}]*gap:\s*0\.25rem;/', $tema);
+    }
+
     public function test_aksi_sedikit_di_tabel_sempit_menjadi_tombol_ikon_berjajar(): void
     {
         $hasil = AksiBaris::susun([EditAction::make(), DeleteAction::make()], 4);
