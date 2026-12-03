@@ -13,7 +13,6 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
@@ -34,7 +33,7 @@ class ManageTahunAjaran extends ManageRecords
         return [
             Action::make('berikutnya')
                 ->label('Buat Tahun Ajaran Berikutnya')
-                ->icon(Heroicon::OutlinedSparkles)
+                ->icon('lucide-sparkles')
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('create', TahunAjaran::class) && app(UsulanTahunAjaranBerikutnya::class)->dasar() !== null)
                 ->modalHeading('Buat Tahun Ajaran Berikutnya')

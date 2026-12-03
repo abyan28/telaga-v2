@@ -25,6 +25,22 @@
     }
 }
 
+@keyframes telaga-masuk {
+    from {
+        opacity: 0;
+        filter: blur(8px);
+        transform: translateY(10px);
+    }
+}
+
+@keyframes telaga-butir {
+    from {
+        opacity: 0;
+        filter: blur(2px);
+        transform: translateY(-4px);
+    }
+}
+
 @keyframes telaga-baris {
     from {
         opacity: 0;

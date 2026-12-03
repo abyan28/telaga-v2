@@ -9,6 +9,7 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
+use App\Filament\Support\AksiBaris;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\PenugasanGuru;
@@ -20,7 +21,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -37,7 +37,7 @@ class PenugasanGuruResource extends Resource
 
     protected static ?string $cluster = TahunAjaranDanKelas::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUserGroup;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-user-check';
 
     protected static ?string $modelLabel = 'penugasan guru';
 
@@ -105,48 +105,49 @@ class PenugasanGuruResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return $table
-            ->defaultSort('tanggal_mulai', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['kelas.tahunAjaran', 'akun']))
-            ->columns([
-                TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
-                TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran'),
-                TextColumn::make('akun.nama')->label('Guru')->searchable(),
-                TextColumn::make('jenis')
-                    ->label('Jenis')
-                    ->badge()
-                    ->formatStateUsing(fn (JenisPenugasan $state): string => $state->label())
-                    ->color(fn (JenisPenugasan $state): string => $state === JenisPenugasan::WaliKelas ? 'primary' : 'gray'),
-                TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y')->sortable(),
-                TextColumn::make('tanggal_selesai')->label('Selesai')->date('d/m/Y')->placeholder('Masih berlaku'),
-                TextColumn::make('keadaan')
-                    ->label('Keadaan')
-                    ->state(fn (PenugasanGuru $penugasan): string => $penugasan->keadaan())
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        PenugasanGuru::BERLAKU => 'success',
-                        PenugasanGuru::BELUM_MULAI => 'warning',
-                        default => 'gray',
-                    }),
-            ])
-            ->filters([
-                SelectFilter::make('tahun_ajaran_id')
-                    ->label('Tahun Ajaran')
-                    ->options(fn (): array => TahunAjaran::query()->orderByDesc('tanggal_mulai')->pluck('nama', 'id')->all())
-                    ->default(fn (): ?int => TahunAjaran::aktif()?->id)
-                    ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
-                        ? $query->whereHas('kelas', fn (Builder $kelas) => $kelas->where('tahun_ajaran_id', $data['value']))
-                        : $query),
-                SelectFilter::make('kelas_id')
-                    ->label('Kelas')
-                    ->options(fn (): array => Kelas::query()->with('tahunAjaran')->orderBy('nama')->get()
-                        ->mapWithKeys(fn (Kelas $kelas): array => [$kelas->id => "{$kelas->nama} ({$kelas->tahunAjaran->nama})"])
-                        ->all()),
-                SelectFilter::make('jenis')
-                    ->label('Jenis')
-                    ->options(collect(JenisPenugasan::cases())->mapWithKeys(fn (JenisPenugasan $jenis) => [$jenis->value => $jenis->label()])->all()),
-            ])
-            ->recordActions([
+        return AksiBaris::pada(
+            $table
+                ->defaultSort('tanggal_mulai', 'desc')
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['kelas.tahunAjaran', 'akun']))
+                ->columns([
+                    TextColumn::make('kelas.nama')->label('Kelas')->weight('bold'),
+                    TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran'),
+                    TextColumn::make('akun.nama')->label('Guru')->searchable(),
+                    TextColumn::make('jenis')
+                        ->label('Jenis')
+                        ->badge()
+                        ->formatStateUsing(fn (JenisPenugasan $state): string => $state->label())
+                        ->color(fn (JenisPenugasan $state): string => $state === JenisPenugasan::WaliKelas ? 'primary' : 'gray'),
+                    TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y')->sortable(),
+                    TextColumn::make('tanggal_selesai')->label('Selesai')->date('d/m/Y')->placeholder('Masih berlaku'),
+                    TextColumn::make('keadaan')
+                        ->label('Keadaan')
+                        ->state(fn (PenugasanGuru $penugasan): string => $penugasan->keadaan())
+                        ->badge()
+                        ->color(fn (string $state): string => match ($state) {
+                            PenugasanGuru::BERLAKU => 'success',
+                            PenugasanGuru::BELUM_MULAI => 'warning',
+                            default => 'gray',
+                        }),
+                ])
+                ->filters([
+                    SelectFilter::make('tahun_ajaran_id')
+                        ->label('Tahun Ajaran')
+                        ->options(fn (): array => TahunAjaran::query()->orderByDesc('tanggal_mulai')->pluck('nama', 'id')->all())
+                        ->default(fn (): ?int => TahunAjaran::aktif()?->id)
+                        ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
+                            ? $query->whereHas('kelas', fn (Builder $kelas) => $kelas->where('tahun_ajaran_id', $data['value']))
+                            : $query),
+                    SelectFilter::make('kelas_id')
+                        ->label('Kelas')
+                        ->options(fn (): array => Kelas::query()->with('tahunAjaran')->orderBy('nama')->get()
+                            ->mapWithKeys(fn (Kelas $kelas): array => [$kelas->id => "{$kelas->nama} ({$kelas->tahunAjaran->nama})"])
+                            ->all()),
+                    SelectFilter::make('jenis')
+                        ->label('Jenis')
+                        ->options(collect(JenisPenugasan::cases())->mapWithKeys(fn (JenisPenugasan $jenis) => [$jenis->value => $jenis->label()])->all()),
+                ]),
+            [
                 EditAction::make()
                     ->visible(fn (PenugasanGuru $record): bool => Gate::allows('update', $record))
                     ->modalHeading('Ubah Penugasan Guru')
@@ -163,7 +164,8 @@ class PenugasanGuruResource extends Resource
 
                         return true;
                     }),
-            ])
+            ],
+        )
             ->emptyStateHeading('Belum ada penugasan guru')
             ->emptyStateDescription('Tambahkan wali kelas dan guru pendamping dengan tombol di kanan atas.');
     }

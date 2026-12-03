@@ -9,6 +9,7 @@ use App\Actions\Sistem\SalinTautanAktivasiStaf;
 use App\Actions\Sistem\UbahAkunStaf;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
+use App\Filament\Support\AksiBaris;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Akun;
@@ -20,7 +21,6 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -37,7 +37,7 @@ class AkunStafResource extends Resource
 {
     protected static ?string $model = Akun::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedUsers;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-users';
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 
@@ -132,37 +132,38 @@ class AkunStafResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return $table
-            ->modifyQueryUsing(self::hanyaStaf(...))
-            ->defaultSort('nama')
-            ->columns([
-                TextColumn::make('nama')->label('Nama')->searchable()->weight('bold'),
-                TextColumn::make('username')->label('Username')->searchable(),
-                TextColumn::make('email')->label('Email')->searchable()->wrap(),
-                TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray'),
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (string $state): string => self::labelStatus($state))
-                    ->color(fn (string $state): string => match ($state) {
-                        Akun::STATUS_AKTIF => 'success',
-                        Akun::STATUS_BELUM_AKTIF => 'warning',
-                        default => 'gray',
-                    }),
-                TextColumn::make('terakhir_login_pada')
-                    ->label('Login Terakhir')
-                    ->dateTime('d/m/Y H:i')
-                    ->placeholder('Belum pernah'),
-            ])
-            ->filters([
-                // Saringan status ada di tab di atas tabel (ManageAkunStaf::getTabs).
-                SelectFilter::make('peran')
-                    ->label('Peran')
-                    ->relationship('peran', 'nama', fn (Builder $query) => $query->where(
-                        fn (Builder $q) => $q->whereNull('peran.kode')->orWhere('peran.kode', '!=', PeranBawaan::Wali->value),
-                    )),
-            ])
-            ->recordActions([
+        return AksiBaris::pada(
+            $table
+                ->modifyQueryUsing(self::hanyaStaf(...))
+                ->defaultSort('nama')
+                ->columns([
+                    TextColumn::make('nama')->label('Nama')->searchable()->weight('bold'),
+                    TextColumn::make('username')->label('Username')->searchable(),
+                    TextColumn::make('email')->label('Email')->searchable()->wrap(),
+                    TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray'),
+                    TextColumn::make('status')
+                        ->label('Status')
+                        ->badge()
+                        ->formatStateUsing(fn (string $state): string => self::labelStatus($state))
+                        ->color(fn (string $state): string => match ($state) {
+                            Akun::STATUS_AKTIF => 'success',
+                            Akun::STATUS_BELUM_AKTIF => 'warning',
+                            default => 'gray',
+                        }),
+                    TextColumn::make('terakhir_login_pada')
+                        ->label('Login Terakhir')
+                        ->dateTime('d/m/Y H:i')
+                        ->placeholder('Belum pernah'),
+                ])
+                ->filters([
+                    // Saringan status ada di tab di atas tabel (ManageAkunStaf::getTabs).
+                    SelectFilter::make('peran')
+                        ->label('Peran')
+                        ->relationship('peran', 'nama', fn (Builder $query) => $query->where(
+                            fn (Builder $q) => $q->whereNull('peran.kode')->orWhere('peran.kode', '!=', PeranBawaan::Wali->value),
+                        )),
+                ]),
+            [
                 EditAction::make()
                     ->visible(fn (Akun $record): bool => Gate::allows('update', $record))
                     ->modalHeading(fn (Akun $record): string => "Ubah Akun {$record->nama}")
@@ -174,7 +175,7 @@ class AkunStafResource extends Resource
                     ->successNotificationTitle('Akun staf disimpan.'),
                 Action::make('kirimUlangTautan')
                     ->label('Kirim Ulang Tautan')
-                    ->icon(Heroicon::OutlinedEnvelope)
+                    ->icon('lucide-mail')
                     ->visible(fn (Akun $record): bool => $record->status === Akun::STATUS_BELUM_AKTIF && Gate::allows('update', $record))
                     ->requiresConfirmation()
                     ->modalHeading('Kirim Ulang Tautan Aktivasi?')
@@ -185,7 +186,7 @@ class AkunStafResource extends Resource
                     }),
                 Action::make('salinTautan')
                     ->label('Salin Tautan')
-                    ->icon(Heroicon::OutlinedLink)
+                    ->icon('lucide-link')
                     ->visible(fn (Akun $record): bool => $record->status === Akun::STATUS_BELUM_AKTIF && Gate::allows('update', $record))
                     ->requiresConfirmation()
                     ->modalHeading('Buat Tautan Aktivasi untuk Disalin?')
@@ -208,7 +209,7 @@ class AkunStafResource extends Resource
                     }),
                 Action::make('nonaktifkan')
                     ->label('Nonaktifkan')
-                    ->icon(Heroicon::OutlinedNoSymbol)
+                    ->icon('lucide-user-x')
                     ->color('danger')
                     ->visible(fn (Akun $record): bool => in_array($record->status, [Akun::STATUS_AKTIF, Akun::STATUS_BELUM_AKTIF], true)
                         && ! $record->is(Auth::user())
@@ -222,7 +223,7 @@ class AkunStafResource extends Resource
                     }),
                 Action::make('aktifkanKembali')
                     ->label('Aktifkan Kembali')
-                    ->icon(Heroicon::OutlinedPlayCircle)
+                    ->icon('lucide-circle-play')
                     ->color('success')
                     ->visible(fn (Akun $record): bool => $record->status === Akun::STATUS_NONAKTIF
                         && $record->nonaktif_karena === Akun::NONAKTIF_MANUAL
@@ -234,7 +235,8 @@ class AkunStafResource extends Resource
                         JalankanAksi::coba(fn () => app(AktifkanKembaliAkunStaf::class)->handle(JalankanAksi::pelaku(), $record));
                         Notification::make()->success()->title("Akun {$record->nama} diaktifkan kembali.")->send();
                     }),
-            ])
+            ],
+        )
             ->emptyStateHeading('Belum ada akun staf')
             ->emptyStateDescription('Tambahkan akun guru atau staf dengan tombol di kanan atas.');
     }

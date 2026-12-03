@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sistem\LogAktivitas;
 
 use App\Enums\Sistem\AksiLog;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
+use App\Filament\Support\AksiBaris;
 use App\Models\Sistem\LogAktivitas;
 use BackedEnum;
 use Filament\Actions\ViewAction;
@@ -12,7 +13,6 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\FontFamily;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
@@ -28,7 +28,7 @@ class LogAktivitasResource extends Resource
 {
     protected static ?string $model = LogAktivitas::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedClipboardDocumentList;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-clipboard-list';
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 
@@ -47,59 +47,61 @@ class LogAktivitasResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return $table
-            ->defaultSort('created_at', 'desc')
-            ->paginated([25, 50, 100])
-            ->defaultPaginationPageOption(25)
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('akun'))
-            ->columns([
-                TextColumn::make('created_at')
-                    ->label('Waktu')
-                    ->dateTime('d/m/Y H:i:s')
-                    ->sortable(),
-                TextColumn::make('pelaku')
-                    ->label('Pelaku')
-                    ->state(fn (LogAktivitas $log): string => self::namaPelaku($log))
-                    ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('akun', fn (Builder $akun) => $akun->where('nama', 'like', "%{$search}%")))
-                    ->wrap(),
-                TextColumn::make('aksi')
-                    ->label('Aksi')
-                    ->state(fn (LogAktivitas $log): string => $log->labelAksi())
-                    ->badge()
-                    ->color(fn (LogAktivitas $log): string => $log->aksi === AksiLog::LoginGagal->value ? 'danger' : 'gray'),
-                TextColumn::make('keterangan')
-                    ->label('Keterangan')
-                    ->searchable()
-                    ->wrap()
-                    ->limit(120)
-                    ->tooltip(fn (LogAktivitas $log): string => $log->keterangan),
-                TextColumn::make('ip')
-                    ->label('IP')
-                    ->toggleable(isToggledHiddenByDefault: true),
-            ])
-            ->filters([
-                SelectFilter::make('aksi')
-                    ->label('Aksi')
-                    ->options(fn (): array => LogAktivitas::query()->distinct()->orderBy('aksi')->pluck('aksi')
-                        ->mapWithKeys(fn (string $aksi) => [$aksi => AksiLog::labelDari($aksi)])->all()),
-                SelectFilter::make('akun_id')
-                    ->label('Pelaku')
-                    ->relationship('akun', 'nama')
-                    ->searchable()
-                    ->preload(),
-                Filter::make('tanggal')
-                    ->label('Tanggal')
-                    ->schema([
-                        DatePicker::make('dari')->label('Dari Tanggal'),
-                        DatePicker::make('sampai')->label('Sampai Tanggal'),
-                    ])
-                    ->query(fn (Builder $query, array $data): Builder => $query
-                        ->when($data['dari'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '>=', $tanggal))
-                        ->when($data['sampai'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '<=', $tanggal))),
-            ])
-            ->recordActions([
+        return AksiBaris::pada(
+            $table
+                ->defaultSort('created_at', 'desc')
+                ->paginated([25, 50, 100])
+                ->defaultPaginationPageOption(25)
+                ->modifyQueryUsing(fn (Builder $query) => $query->with('akun'))
+                ->columns([
+                    TextColumn::make('created_at')
+                        ->label('Waktu')
+                        ->dateTime('d/m/Y H:i:s')
+                        ->sortable(),
+                    TextColumn::make('pelaku')
+                        ->label('Pelaku')
+                        ->state(fn (LogAktivitas $log): string => self::namaPelaku($log))
+                        ->searchable(query: fn (Builder $query, string $search) => $query->whereHas('akun', fn (Builder $akun) => $akun->where('nama', 'like', "%{$search}%")))
+                        ->wrap(),
+                    TextColumn::make('aksi')
+                        ->label('Aksi')
+                        ->state(fn (LogAktivitas $log): string => $log->labelAksi())
+                        ->badge()
+                        ->color(fn (LogAktivitas $log): string => $log->aksi === AksiLog::LoginGagal->value ? 'danger' : 'gray'),
+                    TextColumn::make('keterangan')
+                        ->label('Keterangan')
+                        ->searchable()
+                        ->wrap()
+                        ->limit(120)
+                        ->tooltip(fn (LogAktivitas $log): string => $log->keterangan),
+                    TextColumn::make('ip')
+                        ->label('IP')
+                        ->toggleable(isToggledHiddenByDefault: true),
+                ])
+                ->filters([
+                    SelectFilter::make('aksi')
+                        ->label('Aksi')
+                        ->options(fn (): array => LogAktivitas::query()->distinct()->orderBy('aksi')->pluck('aksi')
+                            ->mapWithKeys(fn (string $aksi) => [$aksi => AksiLog::labelDari($aksi)])->all()),
+                    SelectFilter::make('akun_id')
+                        ->label('Pelaku')
+                        ->relationship('akun', 'nama')
+                        ->searchable()
+                        ->preload(),
+                    Filter::make('tanggal')
+                        ->label('Tanggal')
+                        ->schema([
+                            DatePicker::make('dari')->label('Dari Tanggal'),
+                            DatePicker::make('sampai')->label('Sampai Tanggal'),
+                        ])
+                        ->query(fn (Builder $query, array $data): Builder => $query
+                            ->when($data['dari'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '>=', $tanggal))
+                            ->when($data['sampai'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '<=', $tanggal))),
+                ]),
+            [
                 ViewAction::make()->label('Rincian'),
-            ])
+            ],
+        )
             ->emptyStateHeading('Belum ada log')
             ->emptyStateDescription('Tindakan yang dicatat akan tampil di sini.');
     }

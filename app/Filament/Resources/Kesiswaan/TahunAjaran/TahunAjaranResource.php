@@ -10,6 +10,7 @@ use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
+use App\Filament\Support\AksiBaris;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -22,7 +23,6 @@ use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,7 +38,7 @@ class TahunAjaranResource extends Resource
 
     protected static ?string $cluster = TahunAjaranDanKelas::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCalendarDays;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-calendar-days';
 
     protected static ?string $modelLabel = 'tahun ajaran';
 
@@ -118,35 +118,36 @@ class TahunAjaranResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return $table
-            ->defaultSort('tanggal_mulai', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('semester')->withCount('kelas'))
-            ->columns([
-                TextColumn::make('nama')->label('Tahun Ajaran')->searchable()->weight('bold'),
-                TextColumn::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (StatusTahunAjaran $state): string => $state->label())
-                    ->color(fn (StatusTahunAjaran $state): string => match ($state) {
-                        StatusTahunAjaran::Aktif => 'success',
-                        StatusTahunAjaran::Disiapkan => 'warning',
-                        StatusTahunAjaran::Selesai => 'gray',
-                    }),
-                TextColumn::make('rentang')
-                    ->label('Tanggal')
-                    ->state(fn (TahunAjaran $tahun): string => $tahun->tanggal_mulai->format('d/m/Y').' s.d. '.$tahun->tanggal_selesai->format('d/m/Y')),
-                TextColumn::make('ganjil')
-                    ->label('Semester Ganjil')
-                    ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Ganjil)),
-                TextColumn::make('genap')
-                    ->label('Semester Genap')
-                    ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Genap)),
-                TextColumn::make('kelas_count')->label('Jumlah Kelas')->numeric(),
-            ])
-            ->recordActions([
+        return AksiBaris::pada(
+            $table
+                ->defaultSort('tanggal_mulai', 'desc')
+                ->modifyQueryUsing(fn (Builder $query) => $query->with('semester')->withCount('kelas'))
+                ->columns([
+                    TextColumn::make('nama')->label('Tahun Ajaran')->searchable()->weight('bold'),
+                    TextColumn::make('status')
+                        ->label('Status')
+                        ->badge()
+                        ->formatStateUsing(fn (StatusTahunAjaran $state): string => $state->label())
+                        ->color(fn (StatusTahunAjaran $state): string => match ($state) {
+                            StatusTahunAjaran::Aktif => 'success',
+                            StatusTahunAjaran::Disiapkan => 'warning',
+                            StatusTahunAjaran::Selesai => 'gray',
+                        }),
+                    TextColumn::make('rentang')
+                        ->label('Tanggal')
+                        ->state(fn (TahunAjaran $tahun): string => $tahun->tanggal_mulai->format('d/m/Y').' s.d. '.$tahun->tanggal_selesai->format('d/m/Y')),
+                    TextColumn::make('ganjil')
+                        ->label('Semester Ganjil')
+                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Ganjil)),
+                    TextColumn::make('genap')
+                        ->label('Semester Genap')
+                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Genap)),
+                    TextColumn::make('kelas_count')->label('Jumlah Kelas')->numeric(),
+                ]),
+            [
                 Action::make('aktifkan')
                     ->label('Aktifkan')
-                    ->icon(Heroicon::OutlinedPlayCircle)
+                    ->icon('lucide-circle-play')
                     ->color('success')
                     ->visible(fn (TahunAjaran $record): bool => Gate::allows('activate', $record))
                     ->requiresConfirmation()
@@ -181,7 +182,8 @@ class TahunAjaranResource extends Resource
 
                         return true;
                     }),
-            ])
+            ],
+        )
             ->emptyStateHeading('Belum ada tahun ajaran')
             ->emptyStateDescription('Tambahkan tahun ajaran pertama dengan tombol di kanan atas.');
     }

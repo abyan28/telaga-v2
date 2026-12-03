@@ -9,6 +9,7 @@ use App\Http\Middleware\PastikanAkunAktif;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
 use Filament\Actions\Action;
+use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -19,7 +20,6 @@ use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
-use Filament\Support\Icons\Heroicon;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -60,7 +60,16 @@ class StafPanelProvider extends PanelProvider
             // Sub-halaman kelompok (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab di bawah judul,
             // bukan sidebar kedua, supaya tabel melebar penuh (ui-ux bagian 6).
             ->subNavigationPosition(SubNavigationPosition::Top)
+            // Kerangka inset seperti demo shadcn: sidebar setinggi layar berisi logo dan menu akun,
+            // bilah atas ada di dalam kartu isi (resources/views/filament/bilah-atas.blade.php).
+            ->topbar(false)
+            ->userMenu(position: UserMenuPosition::Sidebar)
             ->sidebarCollapsibleOnDesktop()
+            ->sidebarWidth('16rem')
+            ->collapsedSidebarWidth('3rem')
+            // Pindah halaman tanpa muat ulang: hanya isi yang berganti, sidebar tetap (ui-ux bagian 5).
+            ->spa()
+            ->spaUrlExceptions(fn (): array => [url('/portal').'*', url('/login').'*', url('/logout')])
             ->font('Plus Jakarta Sans Variable', provider: LocalFontProvider::class)
             ->viteTheme('resources/css/filament/staf/theme.css')
             ->colors([
@@ -109,18 +118,18 @@ class StafPanelProvider extends PanelProvider
             ->userMenuItems([
                 Action::make('profil')
                     ->label('Profil')
-                    ->icon(Heroicon::OutlinedUserCircle)
+                    ->icon('lucide-circle-user')
                     ->url(fn () => Profil::getUrl()),
                 Action::make('portalWali')
                     ->label('Portal Wali')
-                    ->icon(Heroicon::OutlinedHome)
+                    ->icon('lucide-house')
                     ->url(fn () => route('portal.beranda'))
                     ->visible(fn () => Auth::user() instanceof Akun && Auth::user()->adalahWali()),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js']))
-            // Sakelar mode dan lonceng notifikasi (alur 12) di bilah atas, sebelum menu akun.
-            ->renderHook(PanelsRenderHook::USER_MENU_BEFORE, fn (): string => Blade::render('@include("filament.sakelar-mode")<livewire:sistem.lonceng-notifikasi :url-semua="$url" />', ['url' => Notifikasi::getUrl()]))
+            // Bilah atas dalam kartu isi: tombol sidebar, sakelar mode, dan lonceng notifikasi (alur 12).
+            ->renderHook(PanelsRenderHook::CONTENT_BEFORE, fn (): string => Blade::render('@include("filament.bilah-atas", ["urlNotifikasi" => $url])', ['url' => Notifikasi::getUrl()]))
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\Filament\Widgets')
             ->widgets([])
             ->middleware([

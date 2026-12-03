@@ -15,7 +15,6 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
@@ -55,7 +54,7 @@ class Profil extends Page
         return [
             Action::make('gantiUsername')
                 ->label('Ganti Username')
-                ->icon(Heroicon::OutlinedAtSymbol)
+                ->icon('lucide-at-sign')
                 ->color('gray')
                 ->fillForm(fn () => ['username' => $this->akun()->username])
                 ->schema([
@@ -81,7 +80,7 @@ class Profil extends Page
 
             Action::make('gantiKataSandi')
                 ->label('Ganti Kata Sandi')
-                ->icon(Heroicon::OutlinedKey)
+                ->icon('lucide-key-round')
                 ->color('gray')
                 ->modalDescription('Perangkat lain yang masih masuk ke akun ini akan dikeluarkan.')
                 ->schema([
@@ -97,7 +96,7 @@ class Profil extends Page
 
             Action::make('gantiEmail')
                 ->label('Ganti Email')
-                ->icon(Heroicon::OutlinedEnvelope)
+                ->icon('lucide-mail')
                 ->color('gray')
                 ->modalDescription('Email baru berlaku setelah Anda menekan tautan konfirmasi yang kami kirim ke email baru. Sampai saat itu, email lama tetap dipakai.')
                 ->schema([
@@ -111,7 +110,7 @@ class Profil extends Page
 
             Action::make('keluarSemuaPerangkat')
                 ->label('Keluar dari Semua Perangkat')
-                ->icon(Heroicon::OutlinedArrowRightStartOnRectangle)
+                ->icon('lucide-log-out')
                 ->color('danger')
                 ->modalDescription('Semua perangkat lain yang masih masuk ke akun ini akan dikeluarkan, misalnya ponsel yang hilang. Perangkat ini tetap masuk.')
                 ->schema([

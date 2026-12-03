@@ -59,6 +59,37 @@ class TampilanMasukDanPanelTest extends TestCase
             ->assertDontSee('fi-theme-switcher', false);
     }
 
+    public function test_panel_staf_memakai_kerangka_inset_tanpa_bilah_atas_bawaan(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf')
+            ->assertOk()
+            // Bilah atas bawaan Filament mati; bilah atas buatan sendiri ada di dalam kartu isi.
+            ->assertDontSee('fi-topbar', false)
+            ->assertSee('telaga-bilah-atas', false)
+            // Menu akun pindah ke kaki sidebar, dan ikon menu memakai Lucide.
+            ->assertSee('fi-sidebar-footer', false)
+            ->assertSee('Admin', false);
+    }
+
+    public function test_panel_staf_berjalan_dalam_mode_spa(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf')
+            ->assertOk()
+            ->assertSee('wire:navigate', false);
+    }
+
+    public function test_daftar_tabel_lebar_berkolom_aksi_berjudul_dan_menu_tiga_titik(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
+            ->get('/staf/akun-staf')
+            ->assertOk()
+            // Kolom aksi berjudul "Aksi"; tabel lebar dengan banyak aksi memakai menu tiga titik.
+            ->assertSeeInOrder(['Login Terakhir', 'Aksi'])
+            ->assertSee('Aksi Lainnya', false);
+    }
+
     public function test_sub_halaman_kelompok_menjadi_tab_di_bawah_judul(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())

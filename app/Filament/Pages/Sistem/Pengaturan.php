@@ -19,7 +19,6 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
-use Filament\Support\Icons\Heroicon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
@@ -36,7 +35,7 @@ class Pengaturan extends Page
 
     protected static ?string $slug = 'pengaturan';
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedCog6Tooth;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-settings';
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 

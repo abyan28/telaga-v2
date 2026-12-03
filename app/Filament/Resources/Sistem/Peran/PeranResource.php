@@ -7,6 +7,7 @@ use App\Actions\Sistem\SimpanPeran;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Sistem\Peran\Pages\ManagePeran;
+use App\Filament\Support\AksiBaris;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Peran;
@@ -17,7 +18,6 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -34,7 +34,7 @@ class PeranResource extends Resource
 {
     protected static ?string $model = Peran::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedShieldCheck;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-shield-check';
 
     protected static string|UnitEnum|null $navigationGroup = 'Sistem';
 
@@ -137,22 +137,23 @@ class PeranResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return $table
-            ->modifyQueryUsing(self::tanpaWali(...))
-            ->defaultSort('nama')
-            ->columns([
-                TextColumn::make('nama')->label('Peran')->searchable()->weight('bold'),
-                TextColumn::make('dikunci')
-                    ->label('Jenis')
-                    ->badge()
-                    ->formatStateUsing(fn (bool $state): string => $state ? 'Dikunci' : 'Dapat diubah')
-                    ->color(fn (bool $state): string => $state ? 'gray' : 'primary'),
-                TextColumn::make('akun_count')->label('Jumlah Akun')->numeric(),
-                TextColumn::make('izin')
-                    ->label('Izin')
-                    ->state(fn (Peran $peran): string => $peran->dikunci ? 'Semua izin' : $peran->baris_izin_count.' izin'),
-            ])
-            ->recordActions([
+        return AksiBaris::pada(
+            $table
+                ->modifyQueryUsing(self::tanpaWali(...))
+                ->defaultSort('nama')
+                ->columns([
+                    TextColumn::make('nama')->label('Peran')->searchable()->weight('bold'),
+                    TextColumn::make('dikunci')
+                        ->label('Jenis')
+                        ->badge()
+                        ->formatStateUsing(fn (bool $state): string => $state ? 'Dikunci' : 'Dapat diubah')
+                        ->color(fn (bool $state): string => $state ? 'gray' : 'primary'),
+                    TextColumn::make('akun_count')->label('Jumlah Akun')->numeric(),
+                    TextColumn::make('izin')
+                        ->label('Izin')
+                        ->state(fn (Peran $peran): string => $peran->dikunci ? 'Semua izin' : $peran->baris_izin_count.' izin'),
+                ]),
+            [
                 EditAction::make()
                     ->visible(fn (Peran $record): bool => Gate::allows('update', $record))
                     ->modalHeading(fn (Peran $record): string => "Ubah Peran {$record->nama}")
@@ -172,7 +173,8 @@ class PeranResource extends Resource
 
                         return true;
                     }),
-            ])
+            ],
+        )
             ->emptyStateHeading('Belum ada peran');
     }
 

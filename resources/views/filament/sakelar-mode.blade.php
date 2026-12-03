@@ -25,10 +25,10 @@
         class="fi-icon-btn fi-color-gray fi-size-lg telaga-tombol-ikon"
     >
         <span x-show="! gelap">
-            <x-filament::icon :icon="Heroicon::OutlinedMoon" class="fi-icon-btn-icon" />
+            <x-filament::icon icon="lucide-moon" class="fi-icon-btn-icon" />
         </span>
         <span x-show="gelap" x-cloak>
-            <x-filament::icon :icon="Heroicon::OutlinedSun" class="fi-icon-btn-icon" />
+            <x-filament::icon icon="lucide-sun" class="fi-icon-btn-icon" />
         </span>
     </button>
 </div>

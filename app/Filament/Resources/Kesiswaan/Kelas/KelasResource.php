@@ -7,6 +7,7 @@ use App\Actions\Kesiswaan\SimpanKelas;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
+use App\Filament\Support\AksiBaris;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -18,7 +19,6 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Resources\Resource;
-use Filament\Support\Icons\Heroicon;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -35,7 +35,7 @@ class KelasResource extends Resource
 
     protected static ?string $cluster = TahunAjaranDanKelas::class;
 
-    protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedRectangleGroup;
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-layout-grid';
 
     protected static ?string $modelLabel = 'kelas';
 
@@ -83,27 +83,28 @@ class KelasResource extends Resource
      */
     public static function table(Table $table): Table
     {
-        return $table
-            ->defaultSort('nama')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with(['tahunAjaran', 'tingkat']))
-            ->columns([
-                TextColumn::make('nama')->label('Kelas')->searchable()->weight('bold'),
-                TextColumn::make('tingkat.nama')->label('Tingkat'),
-                TextColumn::make('tahunAjaran.nama')->label('Tahun Ajaran'),
-                TextColumn::make('wali')
-                    ->label('Wali Kelas')
-                    ->state(fn (Kelas $kelas): string => $kelas->waliKelasPada()->nama ?? '-'),
-            ])
-            ->filters([
-                SelectFilter::make('tahun_ajaran_id')
-                    ->label('Tahun Ajaran')
-                    ->relationship('tahunAjaran', 'nama')
-                    ->default(fn (): ?int => TahunAjaran::aktif()?->id),
-                SelectFilter::make('tingkat_id')
-                    ->label('Tingkat')
-                    ->relationship('tingkat', 'nama'),
-            ])
-            ->recordActions([
+        return AksiBaris::pada(
+            $table
+                ->defaultSort('nama')
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tahunAjaran', 'tingkat']))
+                ->columns([
+                    TextColumn::make('nama')->label('Kelas')->searchable()->weight('bold'),
+                    TextColumn::make('tingkat.nama')->label('Tingkat'),
+                    TextColumn::make('tahunAjaran.nama')->label('Tahun Ajaran'),
+                    TextColumn::make('wali')
+                        ->label('Wali Kelas')
+                        ->state(fn (Kelas $kelas): string => $kelas->waliKelasPada()->nama ?? '-'),
+                ])
+                ->filters([
+                    SelectFilter::make('tahun_ajaran_id')
+                        ->label('Tahun Ajaran')
+                        ->relationship('tahunAjaran', 'nama')
+                        ->default(fn (): ?int => TahunAjaran::aktif()?->id),
+                    SelectFilter::make('tingkat_id')
+                        ->label('Tingkat')
+                        ->relationship('tingkat', 'nama'),
+                ]),
+            [
                 EditAction::make()
                     ->visible(fn (Kelas $record): bool => Gate::allows('update', $record))
                     ->modalHeading(fn (Kelas $record): string => "Ubah Kelas {$record->nama}")
@@ -120,7 +121,8 @@ class KelasResource extends Resource
 
                         return true;
                     }),
-            ])
+            ],
+        )
             ->emptyStateHeading('Belum ada kelas')
             ->emptyStateDescription('Tambahkan kelas dengan tombol di kanan atas, atau salin dari tahun ajaran sebelumnya lewat Tahun ajaran.');
     }

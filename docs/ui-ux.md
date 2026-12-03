@@ -40,7 +40,9 @@ Hangat dan ramah, tetapi tetap alat kerja. Panel staf tenang dan rapi. Portal wa
 
 ### Gaya panel staf
 Minimalis dan lega: garis tipis (1 px) sebagai pemisah, bayangan sangat halus, jarak antarbagian 16 px, sudut 10 px untuk kartu dan 8 px untuk butir menu dan tombol. Warna tetap palet TELAGA di atas.
-- **Judul halaman** berada dalam kartu: breadcrumb "Kelompok Menu / Halaman" di atas judul, tombol utama halaman di kanan.
+- **Kerangka inset** (meniru demo shadcn): sidebar setinggi layar berisi logo di atas dan menu akun di bawah, tanpa bilah atas melintang. Isi halaman berupa kartu bersudut 14 px berjarak 8 px dari tepi, dengan bilah atas di dalamnya (tombol sidebar di kiri; sakelar mode dan lonceng di kanan). Sidebar 16 rem, ciut 3 rem, butir menu 40 px bersudut 8 px, ikon 16 px.
+- **Judul halaman** berada di dalam kartu isi: breadcrumb "Kelompok Menu / Halaman" di atas judul, tombol utama halaman di kanan.
+- **Aksi baris tabel:** kolom berjudul "Aksi", rata kanan, berisi tombol ikon tanpa teks dengan tooltip. Warna berubah saat disorot: ubah mengikuti warna utama, hapus merah. Aksi masuk ke menu tiga titik (dropdown ikon dan teks) bila lebih dari 3 aksi, atau bila tabel lebar (6 kolom tampil atau lebih) dan aksi lebih dari satu. Dipasang lewat `AppFilamentSupportAksiBaris::pada()`.
 - **Tombol utama** hijau telaga penuh berhuruf putih (mode gelap: hijau muda berhuruf gelap).
 - **Sub-halaman kelompok** (Tahun Ajaran, Kelas, Penugasan Guru) menjadi tab bergaris bawah di dalam kartu judul, bukan sidebar kedua, supaya tabel memakai lebar penuh.
 - **Tab saringan cepat** berbentuk pil di atas tabel, dengan jumlah di tiap tab. Dipakai bila daftar punya saringan yang paling sering dipakai (sekarang Akun Staf: Semua, Aktif, Belum aktif, Nonaktif).
@@ -62,7 +64,8 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 - Nominal uang memakai angka sama lebar (`tabular-nums`) agar sejajar di tabel.
 
 ### Ikon
-- Heroicons versi garis, untuk semua bagian. Filament sudah memakainya, sehingga panel staf dan portal wali terlihat satu keluarga tanpa pustaka ikon kedua.
+- **Panel staf:** Lucide (gaya shadcn) lewat paket `mallardduck/blade-lucide-icons`, ditulis `lucide-nama`. Ikon internal Filament (panah, silang, cari) tetap Heroicons.
+- **Portal wali:** Heroicons versi garis. Bila hasil tampilan portal wali kurang bagus, seluruh portal beralih ke gaya dan ikon panel staf.
 - Ikon hanya dipakai jika membantu mengenali menu atau tindakan. Tidak ada emoji di tampilan.
 
 ### Ciri lengkung
@@ -98,7 +101,10 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 |---|---|---|
 | Tombol, tautan, baris tabel | Warna berubah halus | 150 ms |
 | Dialog, panel, menu lonceng | Pudar dan sedikit bergeser | 200 ms |
-| Halaman (panel staf) | Memudar masuk dan naik sedikit saat dibuka | 450 ms |
+| Halaman (panel staf) | Tiap blok masuk bergantian: pudar, kabur 8 px ke tajam, naik 10 px. Selang 60 ms antarblok (maksimal 6 blok) | 500 ms |
+| Pindah halaman (panel staf) | Tanpa muat ulang (mode SPA): hanya isi berganti, sidebar tetap. Bilah progres 3 px berwarna utama di tepi atas | menyesuaikan |
+| Menu tiga titik, tooltip | Menu masuk 100 ms, butirnya bergantian (pudar, kabur 2 px, turun 4 px, selang 25 ms). Tooltip muncul pudar | 100 sampai 200 ms |
+| Ikon aksi baris | Warna latar dan ikon berubah halus saat disorot, mengecil sedikit saat ditekan | 150 ms |
 | Baris tabel (panel staf) | Muncul berurutan, selang 45 ms antarbaris | 400 ms |
 | Ikon menu sidebar | Digambar ulang saat disorot atau difokus. Hanya ikon varian garis | 800 ms |
 | Ganti mode terang dan gelap | Lingkaran membesar dari tombol sakelar (View Transitions API). Tanpa dukungan peramban, mode berganti langsung | 550 ms |
@@ -106,6 +112,7 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 | Tanya jawab yang dibuka | Membuka dan menutup halus | 300 ms |
 | Isian yang salah | Bergetar singkat sekali | 300 ms |
 
+- **Aturan berjalan:** setiap tombol atau aksi baru yang mungkin dianimasikan wajib diberi animasi, dengan acuan dashboard shadcn (`https://demos.shadcndashboard.dev/`). Gaya dan gerak ditiru, kodenya tidak disalin.
 - Tidak dipakai: elemen melayang, parallax, preloader, kursor khusus, dan animasi yang berulang tanpa henti di panel staf dan portal wali.
 - Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan atau dikurangi: transisi lingkaran diganti perubahan langsung dan gradien halaman masuk menjadi satu bingkai diam.
 
@@ -140,8 +147,8 @@ Batas beban landing page: JavaScript tambahan di luar Livewire dan Alpine paling
 ### Panel staf
 Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (bagian 1 `docs/alur-dan-aturan.md`).
 
-- **Sidebar** berlabel, dapat diciutkan ke ikon lewat tombol di pojok kiri bilah atas. Saat diciutkan, nama menu muncul sebagai tooltip saat disorot atau difokus. Di ponsel, sidebar menjadi laci.
-- **Bilah atas:** tombol sidebar, nama aplikasi, lalu di kanan sakelar mode (satu tombol matahari atau bulan), lonceng notifikasi, dan avatar dengan menu akun. Tidak ada kotak cari global.
+- **Sidebar** berlabel, dapat diciutkan ke ikon lewat tombol di pojok kiri bilah atas kartu isi. Saat diciutkan, nama menu muncul sebagai tooltip saat disorot atau difokus. Di ponsel, sidebar menjadi laci.
+- **Bilah atas** (di dalam kartu isi): tombol sidebar, lalu di kanan sakelar mode (satu tombol matahari atau bulan) dan lonceng notifikasi. Logo dan nama aplikasi ada di kepala sidebar, dan menu akun (Profil, Portal Wali, keluar) di kaki sidebar. Tidak ada kotak cari global.
 - **Sub-halaman kelompok** menjadi tab di bawah judul halaman (bagian 2).
 
 | Kelompok | Menu |
