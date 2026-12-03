@@ -17,11 +17,16 @@ use Illuminate\Validation\ValidationException;
 /**
  * Membatalkan pembayaran Sah yang ternyata salah catat (alur 6, Koreksi dan pengembalian). Pembayaran tidak diubah atau
  * dihapus, hanya berstatus Dibatalkan beserta alasannya, lalu status tagihan dihitung ulang. Nomor kuitansi tetap
- * tersimpan agar urutannya tidak berlubang.
+ * tersimpan agar urutannya tidak berlubang. Pembayaran dari tabungan mengembalikan nominalnya ke saldo tabungan.
  */
 class BatalkanPembayaran
 {
-    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang, private CatatKasPembayaran $kas) {}
+    public function __construct(
+        private CatatLog $catat,
+        private HitungUlangTagihan $hitungUlang,
+        private CatatKasPembayaran $kas,
+        private BayarDariTabungan $tabungan,
+    ) {}
 
     /**
      * Membatalkan pembayaran Sah. Ditolak jika tagihannya sudah punya pengembalian yang membuat `terbayar` kurang dari 0.
@@ -58,6 +63,9 @@ class BatalkanPembayaran
             ]);
 
             $this->hitungUlang->handle(array_keys($bagian));
+            // Pembayaran dari tabungan: titipan keluar dan mutasi dibalik lebih dulu, agar saldo tabungan kembali dan saldo
+            // akun kas tidak sempat kurang dari nol saat uang masuknya dibalik.
+            $this->tabungan->balikPembayaran($pembayaran, (string) $pembayaran->alasan_batal, $pelaku);
             $this->kas->balikPembayaran($pembayaran, (string) $pembayaran->alasan_batal, $pelaku);
 
             $this->catat->handle(

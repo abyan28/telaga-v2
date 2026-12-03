@@ -12,6 +12,7 @@ use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
+use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
@@ -25,6 +26,8 @@ use App\Filament\Resources\Keuangan\KategoriKas\Pages\ManageKategoriKas;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
 use App\Filament\Resources\Keuangan\Pengembalian\Pages\ManagePengembalian;
+use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
+use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
 use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
@@ -100,6 +103,9 @@ class UrutKolomTabelTest extends TestCase
             'Catatan Kas' => [ManageTransaksiKas::class, []],
             'Akun Kas' => [ManageAkunKas::class, []],
             'Kategori Kas' => [ManageKategoriKas::class, []],
+            'Saldo Tabungan' => [ManageSaldoTabungan::class, []],
+            'Setoran Tabungan' => [ManageSetoranTabungan::class, []],
+            'Pembagian Akhir Tahun' => [PembagianAkhirTahun::class, []],
         ];
     }
 

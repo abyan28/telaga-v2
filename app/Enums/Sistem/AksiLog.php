@@ -62,6 +62,14 @@ enum AksiLog: string
     case KategoriKasSimpan = 'kategori_kas.simpan';
     case KategoriKasAktif = 'kategori_kas.aktif';
     case KategoriKasHapus = 'kategori_kas.hapus';
+    case TabunganSetorKelas = 'tabungan.setor_kelas';
+    case TabunganUbahSetoran = 'tabungan.ubah_setoran';
+    case TabunganPosting = 'tabungan.posting';
+    case TabunganSetorLangsung = 'tabungan.setor_langsung';
+    case TabunganBayarTagihan = 'tabungan.bayar_tagihan';
+    case TabunganTarik = 'tabungan.tarik';
+    case TabunganPembagian = 'tabungan.pembagian';
+    case TabunganBatal = 'tabungan.batal';
 
     /**
      * Nama yang tampil di halaman log.
@@ -122,6 +130,14 @@ enum AksiLog: string
             self::KategoriKasSimpan => 'Simpan kategori kas',
             self::KategoriKasAktif => 'Ubah aktif kategori kas',
             self::KategoriKasHapus => 'Hapus kategori kas',
+            self::TabunganSetorKelas => 'Catat setoran tabungan kelas',
+            self::TabunganUbahSetoran => 'Ubah setoran tabungan',
+            self::TabunganPosting => 'Posting setoran tabungan',
+            self::TabunganSetorLangsung => 'Setoran tabungan langsung',
+            self::TabunganBayarTagihan => 'Bayar tagihan dari tabungan',
+            self::TabunganTarik => 'Penarikan tabungan',
+            self::TabunganPembagian => 'Pembagian tabungan akhir tahun',
+            self::TabunganBatal => 'Batalkan transaksi tabungan',
         };
     }
 

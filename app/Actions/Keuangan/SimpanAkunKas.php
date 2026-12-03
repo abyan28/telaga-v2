@@ -109,7 +109,9 @@ class SimpanAkunKas
     {
         return DB::table('transaksi_kas')->where('akun_kas_id', $akun->id)->orWhere('akun_kas_tujuan_id', $akun->id)->exists()
             || DB::table('pembayaran')->where('akun_kas_id', $akun->id)->exists()
-            || DB::table('pengembalian')->where('akun_kas_id', $akun->id)->exists();
+            || DB::table('pengembalian')->where('akun_kas_id', $akun->id)->exists()
+            || DB::table('setoran_tabungan')->where('akun_kas_id', $akun->id)->exists()
+            || DB::table('mutasi_tabungan')->where('akun_kas_id', $akun->id)->exists();
     }
 
     /**

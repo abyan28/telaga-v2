@@ -2,14 +2,17 @@
 
 namespace App\Filament\Resources\Keuangan\Penagihan;
 
+use App\Actions\Keuangan\BayarPenagihanDariTabungan;
 use App\Actions\Keuangan\BuatPenagihan;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\SifatTagihan;
 use App\Filament\Clusters\MenuTagihan;
 use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
+use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -22,6 +25,7 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
@@ -29,6 +33,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Halaman Penagihan (alur 6): daftar pembuatan tagihan massal dan tombol Buat Penagihan untuk biaya kegiatan,
@@ -162,6 +167,30 @@ class PenagihanResource extends Resource
                     ->label('Lihat Tagihan')
                     ->icon('lucide-list')
                     ->url(fn (Penagihan $record): string => TagihanResource::getUrl('index', ['filters' => ['penagihan_id' => ['value' => $record->id]]])),
+                Action::make('bayarDariTabungan')
+                    ->label('Bayar dari Tabungan')
+                    ->icon('lucide-piggy-bank')
+                    ->visible(fn (Penagihan $record): bool => Gate::allows('tabungan.transaksi') && $record->tagihan()->belumLunas()->exists())
+                    ->modalHeading(fn (Penagihan $record): string => "Bayar {$record->nama} dari Tabungan")
+                    ->modalDescription('Setiap tagihan yang belum lunas dibayar dari tabungan muridnya, satu pembayaran per murid. Murid yang saldonya nol, saldonya kurang untuk tagihan yang tidak boleh dicicil, atau tagihannya masih punya bukti Menunggu verifikasi dilewati.')
+                    ->modalSubmitActionLabel('Bayar dari Tabungan')
+                    ->schema([
+                        Select::make('akun_kas_id')
+                            ->label('Akun Kas Tempat Uang Tabungan')
+                            ->options(SaldoTabunganResource::pilihanAkun())
+                            ->default(SaldoTabunganResource::akunBawaan())
+                            ->required(),
+                    ])
+                    ->action(function (Penagihan $record, array $data): void {
+                        $hasil = JalankanAksi::coba(fn () => app(BayarPenagihanDariTabungan::class)->handle(JalankanAksi::pelaku(), $record, $data['akun_kas_id'] ?? null));
+                        $dilewati = count($hasil['dilewati']);
+
+                        Notification::make()
+                            ->title("{$hasil['dibayar']} murid dibayar dari tabungan".($dilewati > 0 ? ", {$dilewati} dilewati" : '').'.')
+                            ->body($dilewati === 0 ? null : collect($hasil['dilewati'])->map(fn (string $alasan, string $nama): string => "{$nama}: {$alasan}")->implode("\n"))
+                            ->when($dilewati === 0, fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->persistent())
+                            ->send();
+                    }),
             ],
         ), Datatable::MODE_IKON, 'penagihan')
             ->emptyStateHeading('Belum ada penagihan')

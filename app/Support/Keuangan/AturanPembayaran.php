@@ -81,6 +81,21 @@ class AturanPembayaran
     }
 
     /**
+     * Akun kas tempat uang tabungan disimpan: yang dipilih, atau akun kas tabungan bawaan di pengaturan. Akun harus
+     * aktif (spec 3.7).
+     */
+    public function akunTabungan(mixed $idAkun, string $kunci = 'akun_kas_id'): AkunKas
+    {
+        $idAkun = blank($idAkun) ? $this->pengaturan->ambil(KunciPengaturan::AkunKasTabunganBawaanId) : $idAkun;
+
+        if (blank($idAkun)) {
+            throw ValidationException::withMessages([$kunci => 'Pilih akun kas. Akun kas tabungan bawaan belum diatur di Pengaturan.']);
+        }
+
+        return $this->akunAktif($idAkun, $kunci);
+    }
+
+    /**
      * Tanggal uang berpindah tidak boleh setelah hari ini, dan tidak boleh sebelum tanggal saldo awal akun kasnya,
      * karena akun itu baru dicatat sejak tanggal tersebut.
      */

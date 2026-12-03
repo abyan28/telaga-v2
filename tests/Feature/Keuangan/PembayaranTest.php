@@ -28,7 +28,7 @@ use App\Notifications\Keuangan\BuktiTransferBaru;
 use App\Notifications\Keuangan\PembayaranDitolak;
 use App\Notifications\Keuangan\PembayaranSah;
 use App\Support\Keuangan\PembagianPembayaran;
-use App\Support\Wali\SyaratKeuanganTagihan;
+use App\Support\Wali\SyaratKeuanganWaliKeuangan;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -478,7 +478,7 @@ class PembayaranTest extends TestCase
         Carbon::setTestNow('2027-04-20 09:00:00');
         $tagihan->touch();
 
-        $this->assertSame('2027-03-10', app(SyaratKeuanganTagihan::class)->terpenuhiSejak($wali)?->toDateString());
+        $this->assertSame('2027-03-10', app(SyaratKeuanganWaliKeuangan::class)->terpenuhiSejak($wali)?->toDateString());
     }
 
     public function test_syarat_wali_terpenuhi_sejak_pembatalan_pengembalian_yang_melunasi_lagi(): void
@@ -488,13 +488,13 @@ class PembayaranTest extends TestCase
         $pangkal = $this->tagihan($murid, 300_000, cicil: true, nama: 'Pangkal');
         app(CatatPembayaran::class)->handle($this->bendahara, $this->isian([$pangkal], 300_000));
         $pengembalian = app(CatatPengembalian::class)->handle($this->bendahara, ['tagihan_id' => $pangkal->id, 'jumlah' => 100_000, 'tanggal' => '2027-03-10', 'akun_kas_id' => $this->tunai->id, 'penerima' => 'Ibu', 'alasan' => 'Salah']);
-        $selamaSebagian = app(SyaratKeuanganTagihan::class)->terpenuhiSejak($wali);
+        $selamaSebagian = app(SyaratKeuanganWaliKeuangan::class)->terpenuhiSejak($wali);
 
         Carbon::setTestNow('2027-04-05 09:00:00');
         app(BatalkanPengembalian::class)->handle($this->bendahara, $pengembalian, 'Salah catat');
 
         $this->assertNull($selamaSebagian);
-        $this->assertSame('2027-04-05', app(SyaratKeuanganTagihan::class)->terpenuhiSejak($wali)?->toDateString());
+        $this->assertSame('2027-04-05', app(SyaratKeuanganWaliKeuangan::class)->terpenuhiSejak($wali)?->toDateString());
     }
 
     // Izin

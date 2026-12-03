@@ -14,6 +14,7 @@ use App\Enums\Kesiswaan\StatusOrangTua;
 use App\Enums\Kesiswaan\UkuranBaju;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use Carbon\CarbonInterface;
@@ -201,6 +202,37 @@ class Murid extends Model
     }
 
     /**
+     * Rekening tabungan anak. Kosong sampai pertama dibutuhkan; murid tanpa rekening bersaldo 0 (db tabungan).
+     *
+     * @return HasOne<Tabungan, $this>
+     */
+    public function tabungan(): HasOne
+    {
+        return $this->hasOne(Tabungan::class, 'murid_id');
+    }
+
+    /**
+     * Saldo tabungan anak, 0 jika belum punya rekening.
+     */
+    public function saldoTabungan(): int
+    {
+        return (int) ($this->tabungan->saldo ?? 0);
+    }
+
+    /**
+     * Nama yang boleh menerima uang tabungan (alur 7, Penarikan tunai): nama ayah, nama ibu, dan nama akun wali yang
+     * tertaut, tanpa duplikat.
+     *
+     * @return list<string>
+     */
+    public function pilihanPenerimaTabungan(): array
+    {
+        $nama = [$this->ayah_nama, $this->ibu_nama, ...$this->wali()->orderBy('akun.nama')->pluck('akun.nama')->all()];
+
+        return array_values(array_unique(array_filter(array_map(fn (?string $n): string => trim((string) $n), $nama), fn (string $n): bool => $n !== '')));
+    }
+
+    /**
      * Penempatan yang berlaku hari ini (kelas murid saat ini), untuk daftar yang memuat banyak murid sekaligus.
      *
      * @return HasOne<PenempatanKelas, $this>
@@ -265,6 +297,24 @@ class Murid extends Model
         }
 
         return (int) floor($this->tanggal_lahir->diffInYears($pada ?? now(), true));
+    }
+
+    /**
+     * Murid yang saldo tabungannya boleh dilihat akun (alur 1): semua murid untuk `tabungan.lihat`, murid yang hari ini
+     * ditempatkan di kelas yang diampu sebagai wali kelas untuk `tabungan.lihat_kelas` (bukan guru pendamping).
+     *
+     * @param  Builder<Murid>  $query
+     * @return Builder<Murid>
+     */
+    public function scopeTabunganDapatDilihatOleh(Builder $query, Akun $akun): Builder
+    {
+        return match ($akun->lingkupIzin(Izin::TabunganLihatKelas)) {
+            LingkupData::Semua => $query,
+            LingkupData::Kelas => $query->whereHas('penempatan', fn (Builder $penempatan) => $penempatan
+                ->berlakuPada(now())
+                ->whereIn('kelas_id', Kelas::query()->diampuOleh($akun, hanyaWaliKelas: true)->select('kelas.id'))),
+            null => $query->whereRaw('1 = 0'),
+        };
     }
 
     /**

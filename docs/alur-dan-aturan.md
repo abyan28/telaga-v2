@@ -515,7 +515,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 ### Tabungan murid
 - Tabungan adalah uang titipan, bukan pendapatan sekolah.
 - Tabungan wajib untuk semua murid, tanpa nominal setoran minimal.
-- Setiap murid punya satu rekening tabungan, dibuat otomatis saat murid menjadi Aktif.
+- Setiap murid punya satu rekening tabungan, dibuat otomatis oleh sistem. Saldo murid yang belum pernah menabung dibaca nol.
 - Saldo dihitung dari setoran yang Diposting dikurangi penggunaan tabungan (lihat Penggunaan tabungan). Saldo tidak boleh kurang dari nol.
 - Saldo awal per tanggal mulai diimpor dari Excel, satu baris per murid.
 

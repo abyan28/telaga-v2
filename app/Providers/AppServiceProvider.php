@@ -6,8 +6,8 @@ use App\Enums\Sistem\Izin;
 use App\Http\Responses\KeluarFilament;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
-use App\Support\Wali\SyaratKeuanganTagihan;
 use App\Support\Wali\SyaratKeuanganWali;
+use App\Support\Wali\SyaratKeuanganWaliKeuangan;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Gate;
@@ -27,8 +27,8 @@ class AppServiceProvider extends ServiceProvider
         // Satu pembaca pengaturan per permintaan, agar cache tidak dibaca berulang kali.
         $this->app->singleton(Pengaturan::class);
 
-        // Syarat keuangan penonaktifan otomatis wali: tagihan (Task 3.1). Task 3.7 menambah saldo tabungan.
-        $this->app->bind(SyaratKeuanganWali::class, SyaratKeuanganTagihan::class);
+        // Syarat keuangan penonaktifan otomatis wali: tagihan dan saldo tabungan (Task 3.1 dan 3.7).
+        $this->app->bind(SyaratKeuanganWali::class, SyaratKeuanganWaliKeuangan::class);
     }
 
     /**

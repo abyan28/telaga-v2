@@ -2,12 +2,16 @@
 
 namespace Tests\Feature;
 
+use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
+use App\Enums\Keuangan\StatusSetoran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\Pembayaran;
+use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Keuangan\Tagihan;
+use App\Models\Keuangan\TransaksiKas;
 use App\Models\Sistem\Akun;
 use Database\Seeders\AkunContohSeeder;
 use Database\Seeders\DatabaseSeeder;
@@ -47,13 +51,18 @@ class SeederTest extends TestCase
 
         // Kas Tunai dan satu rekening yang tampil ke wali, satu pembayaran tunai Sah, dan satu bukti transfer Menunggu.
         $this->assertDatabaseCount('akun_kas', 2);
-        $this->assertSame(1, Pembayaran::query()->where('status', StatusPembayaran::Sah)->whereNotNull('nomor_kuitansi')->count());
+        $this->assertSame(1, Pembayaran::query()->where('cara', CaraPembayaran::DicatatBendahara)->where('status', StatusPembayaran::Sah)->whereNotNull('nomor_kuitansi')->count());
         $this->assertSame(1, Pembayaran::query()->where('status', StatusPembayaran::MenungguVerifikasi)->whereNotNull('bukti')->count());
-        $this->assertSame(1, Tagihan::query()->where('status', StatusTagihan::Lunas)->count());
 
         // Lima kategori contoh dan tiga catatan kas contoh, ditambah uang masuk dari pembayaran tunai contoh.
         $this->assertSame(5, KategoriKas::query()->manual()->count());
-        $this->assertDatabaseCount('transaksi_kas', 4);
+        $this->assertSame(4, TransaksiKas::query()->whereNull('setoran_tabungan_id')->whereNull('mutasi_tabungan_id')->whereDoesntHave('pembayaran', fn ($q) => $q->where('cara', CaraPembayaran::DariTabungan))->count());
+
+        // Tabungan: setoran kelas Dicatat dan Diposting, setoran langsung, dan satu tagihan dibayar dari tabungan.
+        $this->assertSame([StatusSetoran::Dicatat->value => 1, StatusSetoran::Diposting->value => 2], SetoranTabungan::query()->get()->countBy(fn (SetoranTabungan $s): string => $s->status->value)->sortKeys()->all());
+        $this->assertSame(1, Pembayaran::query()->where('cara', CaraPembayaran::DariTabungan)->where('status', StatusPembayaran::Sah)->count());
+        $this->assertSame(2, Tagihan::query()->where('status', StatusTagihan::Lunas)->count());
+        $this->assertDatabaseCount('transaksi_kas', 8);
     }
 
     /**
