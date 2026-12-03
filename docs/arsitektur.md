@@ -407,7 +407,7 @@ Deploy dijalankan GitHub Actions, yang masuk ke hosting lewat SSH. Hosting tidak
 
 1. Tes, Pint, dan Larastan dijalankan dan harus lulus.
 2. CI menjalankan `composer install --no-dev --optimize-autoloader` dan `npm run build`, lalu memaketkan hasilnya.
-3. Paket dikirim ke hosting dan dibuka di `releases/<waktu>/`, lalu `shared/.env` dan `shared/storage/` ditautkan.
+3. Paket dikirim ke hosting dan dibuka di `releases/<waktu>/`, lalu `shared/.env` dan `shared/storage/` ditautkan, begitu juga `public/storage` (`php artisan storage:link`) agar logo sekolah dan berkas situs web di folder publik dapat dibuka.
 4. Database dicadangkan.
 5. `php artisan migrate --force`, lalu cache config, route, dan view dibuat.
 6. Tautan `current` dipindah ke rilis baru, tanpa jeda layanan. Antrean dimulai ulang dengan `php artisan queue:restart`.
