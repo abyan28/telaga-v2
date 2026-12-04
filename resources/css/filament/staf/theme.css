@@ -1316,8 +1316,13 @@
 }
 
 /* Jarak ikon ke ikon 4 px dan ikon ke tombol tambah 16 px, seperti bilah alat User Datatable di demo. */
+/* Pembungkus ikut membesar dan rata kanan, agar tombol tetap di pojok kanan saat bilah alat terlipat ke baris kedua
+   (temuan gerbang 4.7 T10: Buat NIS di Calon Murid turun ke kiri di 1366 px). */
 .telaga-dt-tambah {
     order: 4;
+    flex-grow: 1;
+    display: flex;
+    justify-content: flex-end;
     margin-inline-start: 0.75rem;
 }
 
