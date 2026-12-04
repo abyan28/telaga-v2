@@ -44,7 +44,7 @@ class PembayaranDitolak extends NotifikasiSistem
      */
     public function pesan(): string
     {
-        return "Bukti transfer sebesar {$this->jumlah} tanggal {$this->tanggal} untuk ".implode(', ', $this->rincian)." ditolak. Alasan: ".self::kalimat($this->alasan)." Sisa tunggakan: {$this->sisaTunggakan}.";
+        return "Bukti transfer sebesar {$this->jumlah} tanggal {$this->tanggal} untuk ".implode(', ', $this->rincian).' ditolak. Alasan: '.self::kalimat($this->alasan)." Sisa tunggakan: {$this->sisaTunggakan}.";
     }
 
     /**

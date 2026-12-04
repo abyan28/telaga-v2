@@ -98,7 +98,7 @@ class AkademikHalamanTest extends TestCase
             ->assertCanSeeTableRecords([$siap, $aktif], inOrder: true)
             ->assertSee('Aktif')
             ->assertSee('Disiapkan')
-            ->assertSee('12/07/2027 s.d. 19/06/2028');
+            ->assertSeeInOrder(['12/07/2027', 's.d. 19/06/2028']);
     }
 
     public function test_tambah_tahun_ajaran_dari_halaman(): void
