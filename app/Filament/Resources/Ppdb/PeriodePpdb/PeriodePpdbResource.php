@@ -170,13 +170,15 @@ class PeriodePpdbResource extends Resource
                         ->sortable(['kursi_terisi']),
                     TextColumn::make('dokumen')
                         ->label('Dokumen Wajib')
-                        ->state(fn (PeriodePpdb $periode): string => $periode->dokumenWajib->pluck('nama')->implode(', '))
-                        ->wrap()
+                        // Satu dokumen per baris dan label jatuh tempo pendek, agar kolom Aksi muat di 1366 px (temuan gerbang 4.7 T5).
+                        ->state(fn (PeriodePpdb $periode): array => $periode->dokumenWajib->pluck('nama')->all())
+                        ->listWithLineBreaks()
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('periode_dokumen')
                             ->whereColumn('periode_dokumen.periode_ppdb_id', 'periode_ppdb.id')
                             ->selectRaw('COUNT(*)'))),
                     TextColumn::make('jatuh_tempo_uang_pangkal')
-                        ->label('Jatuh Tempo Biaya Penerimaan')
+                        ->label('Jatuh Tempo')
+                        ->tooltip('Jatuh tempo biaya penerimaan')
                         ->date('d/m/Y')
                         ->sortable(),
                 ]),

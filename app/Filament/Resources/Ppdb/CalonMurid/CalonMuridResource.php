@@ -102,6 +102,8 @@ class CalonMuridResource extends Resource
                     TextColumn::make('periode')
                         ->label('Periode')
                         ->state(fn (Pendaftaran $record): string => $record->periode->nama())
+                        // Kolom pelengkap disembunyikan bawaan agar Status dan Aksi muat di 1366 px (temuan gerbang 4.7 T5).
+                        ->toggleable(isToggledHiddenByDefault: true)
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('periode_ppdb')
                             ->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'periode_ppdb.tahun_ajaran_id')
                             ->whereColumn('periode_ppdb.id', 'pendaftaran.periode_ppdb_id')
@@ -109,6 +111,7 @@ class CalonMuridResource extends Resource
                     TextColumn::make('jenis')
                         ->label('Jenis')
                         ->formatStateUsing(fn (JenisPendaftaran $state): string => $state->label())
+                        ->toggleable(isToggledHiddenByDefault: true)
                         ->sortable(query: UrutKolom::menurutEnum('pendaftaran.jenis', JenisPendaftaran::class)),
                     TextColumn::make('tingkat.nama')
                         ->label('Tingkat')

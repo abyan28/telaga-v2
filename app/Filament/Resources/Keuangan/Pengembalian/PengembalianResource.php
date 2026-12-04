@@ -122,8 +122,9 @@ class PengembalianResource extends Resource
                             ->selectRaw('COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap)'))),
                     TextColumn::make('tagihan.nama')->label('Tagihan')->sortable(),
                     TagihanResource::kolomRupiah('jumlah', 'Jumlah'),
-                    TextColumn::make('akunKas.nama')->label('Akun Kas')->sortable(),
-                    TextColumn::make('penerima')->label('Penerima')->searchable()->sortable(),
+                    // Kolom pelengkap disembunyikan bawaan agar Status dan Aksi muat di 1366 px (temuan gerbang 4.7 T5).
+                    TextColumn::make('akunKas.nama')->label('Akun Kas')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('penerima')->label('Penerima')->toggleable(isToggledHiddenByDefault: true)->searchable()->sortable(),
                     TextColumn::make('alasan')->label('Alasan')->limit(40)->tooltip(fn (Pengembalian $record): string => $record->alasan)->sortable(),
                     TextColumn::make('status')
                         ->label('Status')
