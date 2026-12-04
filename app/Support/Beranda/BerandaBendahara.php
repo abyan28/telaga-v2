@@ -51,7 +51,8 @@ class BerandaBendahara implements PenyediaBeranda
     {
         $menunggu = Pembayaran::query()->where('status', StatusPembayaran::MenungguVerifikasi);
         $jumlah = (clone $menunggu)->count();
-        $terlama = (clone $menunggu)->orderBy('tanggal_bayar')->orderBy('id')->first();
+        // Paling lama menunggu = paling awal diunggah, bukan tanggal transfer yang diisi wali.
+        $terlama = (clone $menunggu)->orderBy('created_at')->orderBy('id')->first();
 
         return new ButirBeranda(
             'Bukti transfer menunggu verifikasi',

@@ -89,8 +89,9 @@ class BerandaBendaharaTest extends TestCase
     {
         $murid = $this->buatMurid();
         $this->bayarUji($this->buatTagihanUji($murid), 50_000);
-        $baru = $this->bayarUji($this->buatTagihanUji($murid, ubah: ['nama' => 'Pentas']), 50_000, null, ['status' => StatusPembayaran::MenungguVerifikasi, 'tanggal_bayar' => '2027-04-08']);
-        $lama = $this->bayarUji($this->buatTagihanUji($murid, ubah: ['nama' => 'Buku']), 50_000, null, ['status' => StatusPembayaran::MenungguVerifikasi, 'tanggal_bayar' => '2027-04-02']);
+        // Temuan gerbang 3.11 (T2): urutan menurut waktu unggah, bukan tanggal transfer yang diisi wali.
+        $lama = $this->bayarUji($this->buatTagihanUji($murid, ubah: ['nama' => 'Buku']), 50_000, null, ['status' => StatusPembayaran::MenungguVerifikasi, 'tanggal_bayar' => '2027-04-08', 'created_at' => '2027-04-08 07:34:00']);
+        $baru = $this->bayarUji($this->buatTagihanUji($murid, ubah: ['nama' => 'Pentas']), 50_000, null, ['status' => StatusPembayaran::MenungguVerifikasi, 'tanggal_bayar' => '2027-04-02', 'created_at' => '2027-04-08 07:40:00']);
 
         $butir = $this->bagian()->butir[0];
 
