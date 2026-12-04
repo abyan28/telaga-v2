@@ -84,8 +84,9 @@ class BayarDariTabungan
 
         $rekening = $this->tabungan->rekening($murid);
 
+        // Pesan tanpa nama murid: di bayar sekaligus, nama murid sudah menjadi judul butir yang dilewati.
         if ($rekening->saldo <= 0) {
-            throw ValidationException::withMessages(['tagihan' => "Saldo tabungan {$murid->nama_lengkap} nol."]);
+            throw ValidationException::withMessages(['tagihan' => 'Saldo tabungan nol.']);
         }
 
         $totalSisa = (int) $tagihan->sum(fn (Tagihan $t): int => $t->sisa());
@@ -94,8 +95,8 @@ class BayarDariTabungan
         foreach (PembagianPembayaran::urutkan($tagihan) as $satu) {
             if (! isset($pembagian[$satu->id])) {
                 throw ValidationException::withMessages(['tagihan' => $satu->bolehDicicil()
-                    ? "Saldo tabungan {$murid->nama_lengkap} (".Rupiah::format($rekening->saldo).") tidak cukup untuk ikut membayar {$satu->label()}."
-                    : "{$satu->label()} tidak boleh dicicil, dan saldo tabungan {$murid->nama_lengkap} (".Rupiah::format($rekening->saldo).') tidak cukup untuk melunasi sisanya, '.Rupiah::format($satu->sisa()).'.']);
+                    ? 'Saldo '.Rupiah::format($rekening->saldo)." sudah habis sebelum sampai ke {$satu->nama}."
+                    : 'Saldo '.Rupiah::format($rekening->saldo)." belum cukup untuk melunasi {$satu->nama} ".Rupiah::format($satu->sisa()).' (tidak boleh dicicil).']);
             }
         }
 

@@ -68,7 +68,7 @@ class SerahkanTabungan
                     throw ValidationException::withMessages(['penerima' => "Pilih penerima uang tabungan {$murid->nama_lengkap}."]);
                 }
 
-                $this->tarik->tarik($pelaku, $murid, $akun, today(), $sisa, (string) $isian['penerima'], 'Pembagian tabungan akhir tahun', true);
+                $this->tarik->tarik($pelaku, $murid, $akun, today(), $sisa, (string) $isian['penerima'], null, true);
             }
 
             $this->catat->handle(

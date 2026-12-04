@@ -398,8 +398,10 @@ class TabunganTest extends TestCase
 
         $this->assertSame(1, $hasil['dibayar']);
         $this->assertSame(['Bima', 'Citra'], array_keys($hasil['dilewati']));
-        $this->assertStringContainsString('tidak boleh dicicil', $hasil['dilewati']['Bima']);
-        $this->assertStringContainsString('nol', $hasil['dilewati']['Citra']);
+        // Temuan gerbang 3.11 (T11): alasan singkat tanpa mengulang nama murid, karena nama sudah jadi judul butir.
+        $namaTagihan = $tagihan[$this->bima->id]->nama;
+        $this->assertSame("Saldo Rp30.000 belum cukup untuk melunasi {$namaTagihan} Rp50.000 (tidak boleh dicicil).", $hasil['dilewati']['Bima']);
+        $this->assertSame('Saldo tabungan nol.', $hasil['dilewati']['Citra']);
         $this->assertSame(StatusTagihan::Lunas, $this->statusTagihan($tagihan[$this->aisyah->id]));
         $this->assertSame(20_000, $this->saldo($this->aisyah));
         $this->assertSame(30_000, $this->saldo($this->bima));
@@ -457,6 +459,19 @@ class TabunganTest extends TestCase
         $hasil = app(SerahkanTabungan::class)->handle($this->bendahara, $evi, ['akun_kas_id' => $this->tunai->id, 'penerima' => 'Paman Evi']);
         $this->assertSame(['potongan' => 0, 'diterima' => 40_000], $hasil);
         $this->assertSame(0, $this->saldo($evi));
+    }
+
+    /**
+     * Temuan gerbang 3.11 (T11): riwayat penarikan pembagian akhir tahun tidak menulis "Pembagian akhir tahun" dua kali.
+     */
+    public function test_riwayat_pembagian_akhir_tahun_tanpa_keterangan_ganda(): void
+    {
+        $this->setorLangsung($this->bima, 40_000);
+
+        app(SerahkanTabungan::class)->handle($this->bendahara, $this->bima, ['akun_kas_id' => $this->tunai->id, 'penerima' => 'Ibu Bima']);
+
+        $riwayat = app(BukuTabungan::class)->riwayat($this->bima);
+        $this->assertSame('Diterima Ibu Bima · Pembagian akhir tahun', $riwayat[0]['keterangan']);
     }
 
     public function test_penarikan_ditolak_jika_saldo_akun_kas_kurang(): void
