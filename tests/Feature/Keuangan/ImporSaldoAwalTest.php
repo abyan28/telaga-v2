@@ -437,6 +437,14 @@ class ImporSaldoAwalTest extends TestCase
             ->assertActionEnabled('simpan');
     }
 
+    /**
+     * Temuan gerbang 3.11 (T10): judul halaman impor saldo tabungan sependek label tabnya.
+     */
+    public function test_judul_impor_saldo_tabungan_pendek(): void
+    {
+        $this->assertSame('Impor Saldo Awal', (new HalamanImporSaldoTabungan)->getTitle());
+    }
+
     public function test_halaman_impor_saldo_tabungan_dan_aksi_batalkan_saldo_awal(): void
     {
         $this->waktuNyata();

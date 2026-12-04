@@ -19,7 +19,7 @@ class ImporSaldoTabungan extends HalamanImporSaldoAwal
 {
     protected static ?string $cluster = MenuTabungan::class;
 
-    protected static ?string $title = 'Impor Saldo Awal Tabungan';
+    protected static ?string $title = 'Impor Saldo Awal';
 
     protected static ?string $navigationLabel = 'Impor Saldo Awal';
 
