@@ -28,7 +28,8 @@
                         </li>
                     @endforeach
                 </ul>
-                <x-tombol jenis="teks" :href="route('portal.pendaftaran')" class="mt-2">Lihat Semua Pendaftaran</x-tombol>
+                {{-- Bukan x-tombol: padding px-2 dan -mx-2 seperti butir daftar di atas, agar tulisannya sejajar dengan nama anak. --}}
+                <a href="{{ route('portal.pendaftaran') }}" class="transisi-warna -mx-2 mt-2 inline-flex min-h-11 items-center rounded-kontrol px-2 text-sm font-semibold text-utama-teks hover:bg-utama-muda">Lihat Semua Pendaftaran</a>
             @endif
         </x-kartu>
     @endif
