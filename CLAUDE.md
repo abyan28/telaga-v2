@@ -18,6 +18,7 @@ Sistem administrasi sekolah berbasis web untuk RA Al Kautsar. Pemilik projek men
 | `docs/ui-ux.md` | Pembagian tampilan, gaya visual, menu, daftar halaman, landing page |
 | `docs/tasks.md` | Tahap, task, progres, cara kerja per task |
 | `docs/spec/` | Satu spec per task |
+| `docs/prompt/` | Prompt pemeriksaan browser untuk Gemini dan laporannya (lihat `docs/tasks.md`) |
 | `docs/pertanyaan-kepala-ra.md` | Pertanyaan yang menunggu jawaban Kepala RA |
 | `docs/aturan-diskusi.md` | Catatan diskusi perancangan, bukan acuan kerja |
 
