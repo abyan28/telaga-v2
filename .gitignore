@@ -48,3 +48,6 @@ yarn-error.log
 
 # Dokumen sumber sekolah (dapat memuat data pribadi)
 /referensi
+
+# Berkas bantu dan tangkapan layar pengujian manual/browser
+/pengujian
