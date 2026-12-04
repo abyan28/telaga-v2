@@ -6,6 +6,7 @@ use App\Actions\Sistem\KelolaNotifikasiAkun;
 use App\Models\Sistem\Akun;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 
 /**
@@ -35,8 +36,15 @@ class LoncengNotifikasi extends Component
     {
         if ($akun = $this->akun()) {
             $kelola->tandaiSemuaDibaca($akun);
+            $this->dispatch(DaftarNotifikasi::PERISTIWA_DIBACA)->to(DaftarNotifikasi::class);
         }
     }
+
+    /**
+     * Halaman daftar notifikasi menandai semua dibaca: angka lonceng digambar ulang.
+     */
+    #[On(DaftarNotifikasi::PERISTIWA_DIBACA)]
+    public function segarkan(): void {}
 
     /**
      * Membuka satu notifikasi: ditandai dibaca, lalu menuju halaman tujuannya jika ada.

@@ -63,6 +63,7 @@ class NotifikasiHalamanTest extends TestCase
         Livewire::test(LoncengNotifikasi::class)
             ->assertSee('2 belum dibaca')
             ->call('tandaiSemua')
+            ->assertDispatchedTo(DaftarNotifikasi::class, DaftarNotifikasi::PERISTIWA_DIBACA)
             ->assertDontSee('belum dibaca');
 
         $this->assertSame(0, $siti->unreadNotifications()->count());
@@ -122,6 +123,7 @@ class NotifikasiHalamanTest extends TestCase
             ->assertSee('2 notifikasi belum dibaca.')
             ->assertSee('(belum dibaca)')
             ->call('tandaiSemua')
+            ->assertDispatchedTo(LoncengNotifikasi::class, DaftarNotifikasi::PERISTIWA_DIBACA)
             ->assertSee('Semua notifikasi sudah dibaca.')
             ->assertDontSee('(belum dibaca)');
     }

@@ -6,6 +6,7 @@ use App\Actions\Sistem\KelolaNotifikasiAkun;
 use App\Models\Sistem\Akun;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -16,6 +17,9 @@ use Livewire\WithPagination;
 class DaftarNotifikasi extends Component
 {
     use WithPagination;
+
+    /** Peristiwa Livewire saat notifikasi ditandai dibaca, agar lonceng dan daftar memperbarui angkanya. */
+    public const PERISTIWA_DIBACA = 'notifikasi-dibaca';
 
     /**
      * Akun yang sedang masuk.
@@ -34,7 +38,14 @@ class DaftarNotifikasi extends Component
     public function tandaiSemua(KelolaNotifikasiAkun $kelola): void
     {
         $kelola->tandaiSemuaDibaca($this->akun());
+        $this->dispatch(self::PERISTIWA_DIBACA)->to(LoncengNotifikasi::class);
     }
+
+    /**
+     * Lonceng menandai semua dibaca: daftar digambar ulang.
+     */
+    #[On(self::PERISTIWA_DIBACA)]
+    public function segarkan(): void {}
 
     /**
      * Membuka satu notifikasi: ditandai dibaca, lalu menuju halaman tujuannya jika ada.
