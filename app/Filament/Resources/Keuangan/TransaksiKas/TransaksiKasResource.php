@@ -175,14 +175,15 @@ class TransaksiKasResource extends Resource
                     TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
                     TextColumn::make('akunKas.nama')
                         ->label('Akun')
+                        ->wrap()
                         ->formatStateUsing(fn (TransaksiKas $record): string => $record->akunKasTujuan === null ? $record->akunKas->nama : "{$record->akunKas->nama} → {$record->akunKasTujuan->nama}")
                         ->sortable(),
                     TextColumn::make('jenis')
                         ->label('Jenis')
                         ->formatStateUsing(fn (JenisTransaksiKas $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('jenis', JenisTransaksiKas::class)),
-                    TextColumn::make('kategori.nama')->label('Kategori')->placeholder('-')->sortable(),
-                    TextColumn::make('keterangan')->label('Keterangan')->placeholder('-')->limit(40)->tooltip(fn (TransaksiKas $record): ?string => $record->keterangan)->searchable()->sortable(),
+                    TextColumn::make('kategori.nama')->label('Kategori')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('keterangan')->label('Keterangan')->placeholder('-')->limit(30)->tooltip(fn (TransaksiKas $record): ?string => $record->keterangan)->searchable()->sortable(),
                     TextColumn::make('masuk')
                         ->label('Masuk')
                         ->state(fn (TransaksiKas $record): ?string => self::nominalKolom($record, true))
@@ -199,6 +200,7 @@ class TransaksiKasResource extends Resource
                         ->sortable(query: UrutKolom::menurutRumus("(CASE WHEN transaksi_kas.jenis IN ('masuk', 'titipan_masuk') THEN 0 ELSE transaksi_kas.nominal END)")),
                     TextColumn::make('sumber')
                         ->label('Sumber')
+                        ->toggleable(isToggledHiddenByDefault: true)
                         ->state(fn (TransaksiKas $record): string => self::sumber($record))
                         ->sortable(query: UrutKolom::menurutRumus(self::RUMUS_SUMBER)),
                     TextColumn::make('status')

@@ -299,6 +299,17 @@
     background-color: color-mix(in srgb, var(--gray-800) 55%, transparent);
 }
 
+/* Tabel yang lebih lebar dari kartu digulir ke samping. Bilah gulirnya dibuat selalu terlihat, karena bilah gulir
+   melayang Chrome di Windows tersembunyi sampai disentuh sehingga kolom kanan tampak terpotong (temuan gerbang 3.11). */
+.fi-ta-content-ctn {
+    scrollbar-width: thin;
+    scrollbar-color: var(--gray-300) transparent;
+}
+
+.dark .fi-ta-content-ctn {
+    scrollbar-color: var(--gray-600) transparent;
+}
+
 /* Baris tabel muncul berurutan dan menyala halus saat disorot (ui-ux bagian 5). */
 .fi-ta-row {
     transition: background-color 150ms var(--telaga-ease);

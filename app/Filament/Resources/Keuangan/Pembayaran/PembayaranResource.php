@@ -252,9 +252,10 @@ class PembayaranResource extends Resource
                         ->sortable(query: UrutKolom::menurutEnum('cara', CaraPembayaran::class)),
                     TextColumn::make('metode')
                         ->label('Metode')
+                        ->toggleable(isToggledHiddenByDefault: true)
                         ->formatStateUsing(fn (MetodePembayaran $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('metode', MetodePembayaran::class)),
-                    TextColumn::make('akunKas.nama')->label('Akun Kas')->placeholder('-')->sortable(),
+                    TextColumn::make('akunKas.nama')->label('Akun Kas')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     TextColumn::make('nomor_kuitansi')->label('Kuitansi')->placeholder('-')->searchable()->sortable(),
                     TextColumn::make('status')
                         ->label('Status')

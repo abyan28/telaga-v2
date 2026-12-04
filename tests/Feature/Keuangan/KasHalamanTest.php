@@ -78,6 +78,8 @@ class KasHalamanTest extends TestCase
 
         Livewire::test(ManageTransaksiKas::class)
             ->assertCanSeeTableRecords([$manual, $otomatis])
+            // Kolom Sumber tersembunyi bawaan (temuan gerbang 3.11, T4), dimunculkan lewat Atur Kolom.
+            ->toggleAllTableColumns()
             ->assertSee('Kertas HVS')
             ->assertSee('Rp85.000')
             ->assertSee('09/03/2027')

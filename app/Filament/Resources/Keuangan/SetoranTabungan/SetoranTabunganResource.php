@@ -99,7 +99,7 @@ class SetoranTabunganResource extends Resource
                     TextColumn::make('rincian_count')->label('Jumlah Anak')->alignEnd()->sortable(),
                     TagihanResource::kolomRupiah('total_dicatat', 'Nominal Dicatat'),
                     TagihanResource::kolomRupiah('total_diterima', 'Nominal Diterima')->placeholder('-'),
-                    TextColumn::make('dicatatOleh.nama')->label('Dicatat Oleh')->sortable(),
+                    TextColumn::make('dicatatOleh.nama')->label('Dicatat Oleh')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     TextColumn::make('status')
                         ->label('Status')
                         ->badge()

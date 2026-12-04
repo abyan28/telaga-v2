@@ -4,6 +4,10 @@ namespace Tests\Feature\Filament;
 
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
+use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
+use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
+use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\LogAktivitas\LogAktivitasResource;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
@@ -80,6 +84,33 @@ class DatatableTest extends TestCase
             ->assertOk()
             ->assertSee('telaga-dt-pil-butir', false)
             ->assertDontSee('fi-sc-tabs', false);
+    }
+
+    /**
+     * Temuan gerbang 3.11 (T4, opsi A): agar tabel keuangan muat di layar 1366 px, kolom pelengkap disembunyikan
+     * bawaan dan tetap dapat dimunculkan lewat Atur Kolom.
+     */
+    public function test_kolom_pelengkap_tabel_keuangan_tersembunyi_bawaan_dan_dapat_dimunculkan(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
+
+        $tersembunyi = [
+            ManageTransaksiKas::class => ['kategori.nama', 'sumber'],
+            ManagePembayaran::class => ['metode', 'akunKas.nama'],
+            ManageAkunKas::class => ['nomor_rekening', 'tampil_ke_wali'],
+            ManageSetoranTabungan::class => ['dicatatOleh.nama'],
+        ];
+
+        foreach ($tersembunyi as $halaman => $kolom) {
+            $uji = Livewire::test($halaman);
+
+            foreach ($kolom as $nama) {
+                $this->assertTrue($uji->instance()->getTable()->getColumn($nama)?->isToggleable(), "{$halaman}: {$nama} dapat dimunculkan");
+                $this->assertTrue($uji->instance()->isTableColumnToggledHidden($nama), "{$halaman}: {$nama} tersembunyi bawaan");
+            }
+        }
+
+        $this->get('/staf/kas/akun-kas')->assertOk()->assertSee('data-mode="ikon"', false);
     }
 
     public function test_tahun_ajaran_dan_peran_hanya_punya_tombol_tambah(): void

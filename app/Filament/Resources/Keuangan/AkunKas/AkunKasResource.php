@@ -125,11 +125,13 @@ class AkunKasResource extends Resource
                         ->sortable(query: UrutKolom::menurutEnum('jenis', JenisAkunKas::class)),
                     TextColumn::make('nomor_rekening')
                         ->label('Bank dan Rekening')
+                        ->toggleable(isToggledHiddenByDefault: true)
                         ->state(fn (AkunKas $record): ?string => $record->jenis === JenisAkunKas::Bank ? "{$record->nama_bank} {$record->nomor_rekening} a.n. {$record->atas_nama}" : null)
                         ->placeholder('-')
                         ->sortable(query: UrutKolom::menurutRumus("CONCAT(COALESCE(akun_kas.nama_bank, ''), ' ', COALESCE(akun_kas.nomor_rekening, ''))")),
                     TextColumn::make('tampil_ke_wali')
                         ->label('Tampil ke Wali')
+                        ->toggleable(isToggledHiddenByDefault: true)
                         ->formatStateUsing(fn (bool $state): string => $state ? 'Ya' : 'Tidak')
                         ->sortable(),
                     TagihanResource::kolomRupiah('saldo_awal', 'Saldo Awal'),
@@ -190,7 +192,7 @@ class AkunKasResource extends Resource
                         return true;
                     }),
             ],
-        ), Datatable::MODE_TAMBAH)
+        ), Datatable::MODE_IKON)
             ->emptyStateHeading('Belum ada akun kas')
             ->emptyStateDescription('Buat kas tunai dan rekening sekolah dengan saldo awal per tanggal mulai.');
     }
