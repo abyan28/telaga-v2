@@ -15,6 +15,7 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use Filament\Actions\Testing\TestAction;
 use Filament\Schemas\Schema;
+use Filament\Tables\Contracts\HasTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
 use Tests\TestCase;
@@ -102,11 +103,12 @@ class DatatableTest extends TestCase
         ];
 
         foreach ($tersembunyi as $halaman => $kolom) {
-            $uji = Livewire::test($halaman);
+            $tabel = Livewire::test($halaman)->instance();
+            $this->assertInstanceOf(HasTable::class, $tabel);
 
             foreach ($kolom as $nama) {
-                $this->assertTrue($uji->instance()->getTable()->getColumn($nama)?->isToggleable(), "{$halaman}: {$nama} dapat dimunculkan");
-                $this->assertTrue($uji->instance()->isTableColumnToggledHidden($nama), "{$halaman}: {$nama} tersembunyi bawaan");
+                $this->assertTrue($tabel->getTable()->getColumn($nama)?->isToggleable(), "{$halaman}: {$nama} dapat dimunculkan");
+                $this->assertTrue($tabel->isTableColumnToggledHidden($nama), "{$halaman}: {$nama} tersembunyi bawaan");
             }
         }
 

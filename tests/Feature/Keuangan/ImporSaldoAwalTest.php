@@ -433,8 +433,8 @@ class ImporSaldoAwalTest extends TestCase
         Livewire::test(HalamanImporTunggakan::class)
             ->assertActionHidden('simpan')
             ->set('berkas', $berkas)
-            ->assertSeeInOrder(['Pratinjau', 'Simpan Impor', 'Buang Berkas Ini'])
-            ->assertActionEnabled('simpan');
+            ->assertActionEnabled('simpan')
+            ->assertSeeInOrder(['Pratinjau', 'Simpan Impor', 'Buang Berkas Ini']);
     }
 
     /**
