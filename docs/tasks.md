@@ -20,7 +20,7 @@
 7. Laporkan ke pemilik projek: apa yang dibuat, hasil tes, yang belum dicek, dan apa yang sebaiknya dicoba.
 
 ### Pemeriksaan browser oleh Gemini
-Untuk menghemat kuota Claude, pemeriksaan browser yang belum dicek dan skenario uji gerbang dijalankan Gemini, bukan Claude.
+Untuk menghemat kuota Claude, pemeriksaan browser yang belum dicek dan skenario uji gerbang biasanya dijalankan Gemini. Pemilik projek boleh memilih Claude sebagai penguji untuk gerbang atau cek ulang tertentu; aturan di bawah tetap berlaku.
 - Di gerbang tahap, Claude menulis prompt di `docs/prompt/<nomor>-<nama>.md` (contoh: `docs/prompt/3.11-gerbang-tahap-3.md`). Isinya peran dan larangan, persiapan data, butir pemeriksaan berkode dengan harapannya, dan format laporan. Butir "Belum dicek" dari task-task tahap itu ikut dimasukkan.
 - Gemini menulis laporannya di `docs/prompt/laporan-<nomor>.md`, berisi semua bug, tampilan kurang rapi, dan UX kurang nyaman yang ditemukan.
 - Prompt meminta tangkapan layar seukuran layar, bukan satu halaman penuh, karena bilah atas dan bilah menu bawah portal menempel di layar. Prompt juga meminta jeda sekitar 1 detik setelah tabel dimuat atau diurutkan, karena baris tabel sengaja muncul berurutan.
@@ -99,7 +99,7 @@ Untuk bug yang ditemukan setelah task-nya selesai.
 - Target: tahap 0–9 siap pertengahan Januari 2027, lalu sistem dipakai pada Januari 2027.
 - Tanggal mulai keuangan tetap 1 Januari 2027 (lihat `docs/prd.md`). Transaksi sejak tanggal itu sampai sistem dipakai diketik susulan (alur 7).
 - Urutan tahap sekaligus urutan prioritas. Jika sampai akhir Januari 2027 belum semua tahap siap, pemilik projek memutuskan apakah hosting dibeli dengan tahap yang sudah siap.
-- Kode dikerjakan Claude Code. Skenario uji setiap gerbang tahap dijalankan Gemini (lihat Pemeriksaan browser oleh Gemini). Pemilik projek dan Kepala RA menguji sekali di akhir (Task 10.6).
+- Kode dikerjakan Claude Code. Skenario uji setiap gerbang tahap dijalankan Gemini atau Claude (lihat Pemeriksaan browser oleh Gemini). Pemilik projek dan Kepala RA menguji sekali di akhir (Task 10.6).
 
 Tenggat dari kalender sekolah:
 
@@ -114,7 +114,7 @@ Tenggat dari kalender sekolah:
 Berlaku untuk setiap gerbang tahap:
 1. Semua aturan di bagian rujukan tahap itu sudah dikerjakan. Aturan yang belum dikerjakan dicatat dan disetujui pemilik projek.
 2. Tes wajib (arsi 2) lulus di CI, serta Pint dan Larastan bersih.
-3. Gemini menjalankan skenario uji tahap itu di lokal dengan data contoh, dan cek ulangnya tidak menemukan apa-apa lagi.
+3. Gemini atau Claude menjalankan skenario uji tahap itu di lokal dengan data contoh, dan cek ulangnya tidak menemukan apa-apa lagi.
 4. Setiap halaman terbuka tanpa error di ponsel dan laptop, dalam mode terang dan gelap.
 5. Dokumen diperbarui jika ada aturan yang berubah saat coding.
 
@@ -504,7 +504,7 @@ Atas permintaan pemilik projek (2026-12-03), Claude memeriksa di browser lokal s
 - [ ] Task 10.5 - Uji absen pegawai di setiap gedung sekolah `[Mudah]` · Rujukan: arsi 7 · Model: Sonnet medium
   - Selesai bila: absen berhasil di setiap titik dengan ponsel pegawai, dan radius disesuaikan jika perlu.
 - [ ] Task 10.6 - Uji akhir seluruh sistem: Gemini, lalu pemilik projek, Kepala RA, dan 1–2 orang di situs uji `[Sedang]` · Model: Sonnet high
-  - Claude menulis skenario lengkap dan rinci untuk seluruh sistem di `docs/prompt/10.6-uji-akhir.md`. Gemini mengujinya di lokal, Claude memperbaiki temuannya, dan Gemini menguji ulang sampai tidak ada temuan lagi. Baru sesudahnya pemilik projek dan Kepala RA menguji di situs uji, termasuk ponsel sungguhan, kamera, cetak kertas, Excel atau LibreOffice, dan email sungguhan.
+  - Claude menulis skenario lengkap dan rinci untuk seluruh sistem di `docs/prompt/10.6-uji-akhir.md`. Gemini atau Claude mengujinya di lokal, Claude memperbaiki temuannya, lalu diuji ulang sampai tidak ada temuan lagi. Baru sesudahnya pemilik projek dan Kepala RA menguji di situs uji, termasuk ponsel sungguhan, kamera, cetak kertas, Excel atau LibreOffice, dan email sungguhan.
   - Selesai bila: Gemini tidak menemukan apa-apa lagi, skenario dijalankan pemilik projek dan Kepala RA di hosting, dan masalah yang ditemukan sudah diperbaiki.
 - [ ] Task 10.7 - Impor data asli: akun staf, murid dan wali, saldo awal per 1 Januari 2027, lalu aktivasi akun wali `[Sedang]` · Rujukan: alur 3, 6–7 · Model: Sonnet high
   - Selesai bila: data asli terimpor tanpa kesalahan, dan email aktivasi terkirim bertahap sesuai kuota harian.
