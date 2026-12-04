@@ -14,9 +14,19 @@
 
             <div class="flex items-center gap-1">
                 <x-sakelar-mode-gelap />
-                <a href="{{ route('login') }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol bg-utama px-4 text-sm font-semibold text-di-atas-utama hover:opacity-90">
-                    Masuk
-                </a>
+                @auth
+                    <form method="POST" action="{{ route('logout') }}">
+                        @csrf
+                        <button type="submit" class="transisi-warna inline-flex min-h-11 items-center gap-2 rounded-kontrol px-3 text-sm font-semibold text-redup hover:bg-permukaan-2 hover:text-tinta">
+                            <x-heroicon-o-arrow-right-start-on-rectangle class="size-5" aria-hidden="true" />
+                            Keluar
+                        </button>
+                    </form>
+                @else
+                    <a href="{{ route('login') }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol bg-utama px-4 text-sm font-semibold text-di-atas-utama hover:opacity-90">
+                        Masuk
+                    </a>
+                @endauth
             </div>
         </div>
     </header>

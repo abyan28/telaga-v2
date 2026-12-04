@@ -6,6 +6,7 @@ use App\Actions\Sistem\MasukAkun;
 use App\Enums\Sistem\JenisToken;
 use App\Enums\Sistem\PeranBawaan;
 use App\Livewire\Sistem\Login;
+use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\TokenAkun;
 use App\Notifications\Sistem\TautanAktivasi;
@@ -62,14 +63,15 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($akun);
     }
 
-    public function test_wali_dan_calon_wali_diarahkan_ke_portal(): void
+    public function test_wali_diarahkan_ke_portal_dan_calon_wali_ke_formulir_ppdb(): void
     {
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['email' => 'wali@contoh.test']);
+        $wali->anak()->attach(Murid::factory()->create()->id);
         $this->masuk('wali@contoh.test')->assertRedirect(route('portal.beranda'));
         Auth::logout();
 
         Akun::factory()->create(['email' => 'calon@contoh.test']);
-        $this->masuk('calon@contoh.test')->assertRedirect(route('portal.beranda'));
+        $this->masuk('calon@contoh.test')->assertRedirect(route('ppdb.formulir'));
 
         $this->assertNotNull($wali->fresh()->terakhir_login_pada);
     }

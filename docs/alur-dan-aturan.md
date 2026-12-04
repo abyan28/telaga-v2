@@ -152,7 +152,7 @@ Setelah aktif kembali, riwayat anak sebelumnya tetap dapat dilihat.
 
 **Nonaktif manual.** Akun dinonaktifkan oleh Admin (guru dan staf) atau Operator (wali), misalnya karena guru berhenti. Akun ini hanya dapat diaktifkan kembali oleh pihak yang berwenang menonaktifkannya, tidak bisa lewat PPDB atau tautan email.
 
-Halaman pendaftaran PPDB dan "Lupa kata sandi" selalu menampilkan pesan yang sama ("Silakan cek email Anda"), agar tidak membocorkan apakah sebuah email sudah terdaftar. Yang berbeda hanya isi emailnya.
+Halaman pendaftaran PPDB dan "Lupa kata sandi" selalu menampilkan pesan yang sama ("Silakan cek email Anda"), agar tidak membocorkan apakah sebuah email sudah terdaftar. Yang berbeda hanya isi emailnya. Pada pendaftaran akun PPDB, email yang sudah milik akun Aktif mendapat pemberitahuan bahwa akunnya sudah ada beserta tautan masuk; status lain mendapat email yang sama dengan "Lupa kata sandi" (keputusan pemilik projek, 2026-12-04).
 
 ## 4. Tahun ajaran, kelas, dan murid
 
@@ -241,7 +241,8 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Setiap pendaftaran mendapat nomor pendaftaran saat formulir pertama kali dikirim, misalnya `2027-0001`. Nomor berurutan per periode dan tampil ke wali dan Operator.
 - Formulir boleh disimpan sebagai draf sebelum dikirim.
 - Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
-- Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan. Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027. Formulir tidak dapat dikirim jika usia di luar batas.
+- Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan, yaitu umur genap 4, 5, atau 6 tahun (sampai 6 tahun 11 bulan). Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027, sehingga anak lahir 2 Juli 2020 sampai 1 Juli 2023. Formulir tidak dapat dikirim jika usia di luar batas.
+- Saat dikirim, semua isian yang ada di formulir kertas wajib diisi, ditambah NIK anak. Pengecualiannya kelainan jasmani atau penyakit, dan isian yang bergantung jawaban sebelumnya (tempat dan metode mengaji, nama PAUD atau tempat les). Untuk ayah atau ibu yang meninggal, cukup keadaan dan namanya. Untuk yang tidak diketahui, cukup keadaannya. Alamat orang tua yang tidak diisi berarti sama dengan alamat anak. Isian yang dapat dipilih memakai pilihan, bukan diketik (keputusan pemilik projek, 2026-12-04).
 - Tingkat tujuan (Kelompok A atau B) diusulkan sistem dari usia anak (lihat bagian 4), dan dapat diubah Operator. Anak boleh langsung masuk Kelompok B.
 - NIK anak yang sama dalam satu periode ditandai sebagai kemungkinan ganda. Ini peringatan untuk Operator, bukan penolakan otomatis.
 - Operator dapat mengisi formulir atas nama orang tua yang datang langsung ke sekolah. Akun tetap dibuat dari email orang tua.

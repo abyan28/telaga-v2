@@ -76,6 +76,8 @@ enum AksiLog: string
     case TabunganImporSaldoAwal = 'tabungan.impor_saldo_awal';
     case PpdbPeriodeBuka = 'ppdb.periode_buka';
     case PpdbPeriodeTutup = 'ppdb.periode_tutup';
+    case PpdbKirim = 'ppdb.kirim';
+    case PpdbDokumenUnggah = 'ppdb.dokumen_unggah';
 
     /**
      * Nama yang tampil di halaman log.
@@ -150,6 +152,8 @@ enum AksiLog: string
             self::TabunganImporSaldoAwal => 'Impor saldo awal tabungan',
             self::PpdbPeriodeBuka => 'Buka periode PPDB',
             self::PpdbPeriodeTutup => 'Tutup periode PPDB',
+            self::PpdbKirim => 'Kirim formulir PPDB',
+            self::PpdbDokumenUnggah => 'Unggah dokumen PPDB',
         };
     }
 

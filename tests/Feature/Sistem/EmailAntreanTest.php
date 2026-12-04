@@ -6,6 +6,7 @@ use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Sistem\JenisToken;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
+use App\Notifications\Ppdb\AkunSudahAda;
 use App\Notifications\Sistem\AkunDinonaktifkan;
 use App\Notifications\Sistem\TautanAktivasi;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
@@ -67,6 +68,8 @@ class EmailAntreanTest extends TestCase
             'tautan atur ulang kata sandi' => [new TautanAturUlangKataSandi('token')],
             'tautan ganti email' => [new TautanGantiEmail('https://contoh.test/e', 'Siti')],
             'akun dinonaktifkan' => [new AkunDinonaktifkan],
+            'akun dinonaktifkan dari PPDB' => [new AkunDinonaktifkan(dariPpdb: true)],
+            'akun PPDB sudah ada' => [new AkunSudahAda],
         ];
     }
 

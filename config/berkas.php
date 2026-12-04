@@ -1,6 +1,7 @@
 <?php
 
 use App\Support\Berkas\BuktiTransferBerkas;
+use App\Support\Berkas\DokumenPendaftaranBerkas;
 use App\Support\Berkas\FotoMuridBerkas;
 use App\Support\Berkas\NotaKasBerkas;
 
@@ -14,6 +15,7 @@ return [
         FotoMuridBerkas::class,
         BuktiTransferBerkas::class,
         NotaKasBerkas::class,
+        DokumenPendaftaranBerkas::class,
     ],
 
 ];

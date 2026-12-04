@@ -34,10 +34,15 @@ class SesiAkun
     }
 
     /**
-     * Ke mana akun diarahkan setelah masuk: panel staf jika punya peran staf, selain itu portal.
+     * Ke mana akun diarahkan setelah masuk: panel staf jika punya peran staf, formulir PPDB jika belum punya peran apa pun
+     * (calon wali yang mendaftar lewat PPDB, spec 4.2), selain itu portal.
      */
     public static function halamanAwal(Akun $akun): string
     {
-        return $akun->punyaPeranStaf() ? url('/staf') : route('portal.beranda');
+        return match (true) {
+            $akun->punyaPeranStaf() => url('/staf'),
+            ! $akun->peran()->exists() => route('ppdb.formulir'),
+            default => route('portal.beranda'),
+        };
     }
 }

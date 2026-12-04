@@ -666,7 +666,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
-| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Kosong hanya untuk tagihan biaya pendaftaran yang anaknya belum diterima, lalu diisi saat diterima (keputusan pemilik projek 2026-12-04, dikerjakan Task 4.3). |
 | `jenis_tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_tagihan` |
 | `penagihan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `penagihan`. Kosong untuk tagihan satuan, misalnya biaya PPDB atau SPP susulan murid pindahan. |
 | `pendaftaran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pendaftaran`, untuk biaya pendaftaran dan biaya penerimaan |
