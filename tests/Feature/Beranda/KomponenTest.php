@@ -317,6 +317,13 @@ class KomponenTest extends TestCase
             ->assertSee('Tutup pesan');
     }
 
+    public function test_turnstile_mengikuti_mode_gelap_aplikasi(): void
+    {
+        $this->withViewErrors([])->blade('<x-turnstile />')
+            ->assertSee("theme: document.documentElement.classList.contains('dark') ? 'dark' : 'light'", false)
+            ->assertSee('x-on:theme-changed.window="gantiTema()"', false);
+    }
+
     public function test_lonceng_menampilkan_jumlah_belum_dibaca_dan_membatasinya_9_plus(): void
     {
         $daftar = [['judul' => 'Tagihan baru', 'pesan' => 'SPP terbit.', 'url' => '/portal/tagihan', 'dibaca' => false]];
