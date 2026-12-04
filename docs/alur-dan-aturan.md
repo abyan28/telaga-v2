@@ -569,7 +569,7 @@ Tabungan hanya dapat keluar dengan dua cara: membayar tagihan, atau ditarik tuna
 ### Pembagian akhir tahun
 - Setiap tahun pada bulan pembagian, seluruh saldo tabungan setiap murid dibagikan ke orang tua sampai nol. Bulan pembagian diatur di pengaturan, bawaannya Mei.
 - Sebelum dibagikan, saldo dipotong untuk membayar tunggakan anak itu. Sistem mengusulkan potongan mulai dari tunggakan paling lama, mengikuti aturan bayar tagihan dari tabungan. Bendahara boleh mengubah usulan itu, termasuk menambahkan tagihan yang belum jatuh tempo, misalnya SPP bulan berjalan.
-- Halaman pembagian menampilkan setiap anak per kelas: saldo, potongan beserta tagihannya, dan uang yang diterima orang tua. Daftar ini dapat dicetak sebagai tanda terima dengan kolom tanda tangan.
+- Halaman pembagian menampilkan setiap anak per kelas: saldo, potongan beserta tagihannya, dan uang yang diterima orang tua. Daftar ini dapat dicetak sebagai tanda terima PDF dengan kolom nama penerima dan tanda tangan orang tua. Tanda terima hanya ditandatangani Kepala RA (keputusan pemilik projek, 2026-12-04). Bentuknya ada di bagian 6 `docs/arsitektur.md`.
 - Bendahara menandai anak yang uangnya sudah diserahkan, satu per satu atau beberapa sekaligus. Saat itu potongan dicatat sebagai pembayaran dari tabungan, dan sisanya sebagai penarikan tunai.
 - Anak yang orang tuanya belum mengambil tetap muncul di daftar sampai saldonya nol.
 

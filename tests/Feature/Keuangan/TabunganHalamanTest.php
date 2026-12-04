@@ -20,6 +20,7 @@ use App\Filament\Resources\Keuangan\Penagihan\PenagihanResource;
 use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
 use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
+use App\Http\Controllers\Keuangan\CetakPembagianTabungan;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\AkunKas;
@@ -275,9 +276,12 @@ class TabunganHalamanTest extends TestCase
 
         $this->get(route('tabungan.pembagian.cetak', ['kelas' => $this->kelas->id, 'potongan' => [$this->aisyah->id => "{$spp->id},{$kegiatan->id}"]]))
             ->assertOk()
-            ->assertSee('Kelas A1')
-            ->assertSee('Rp180.000')
-            ->assertSee('Rp20.000');
+            ->assertHeader('content-type', 'application/pdf');
+
+        $isi = view('cetak.pembagian-tabungan', CetakPembagianTabungan::data((string) $this->kelas->id, [$this->aisyah->id => "{$spp->id},{$kegiatan->id}"]))->render();
+        $this->assertStringContainsString('Kelas A1', $isi);
+        $this->assertStringContainsString('Rp180.000', $isi);
+        $this->assertStringContainsString('Rp20.000', $isi);
 
         $halaman
             ->callAction(TestAction::make('serahkan')->table($this->aisyah), ['akun_kas_id' => $this->tunai->id, 'penerima' => 'Ibu Aisyah'])
@@ -350,7 +354,37 @@ class TabunganHalamanTest extends TestCase
         $this->get(route('tabungan.pembagian.cetak'))->assertForbidden();
 
         $this->actingAs($this->bendahara);
-        $this->get(route('tabungan.pembagian.cetak'))->assertOk()->assertSee('Tidak ada tabungan yang perlu dibagikan.');
+        $this->get(route('tabungan.pembagian.cetak'))->assertOk()->assertHeader('content-type', 'application/pdf');
+        $this->assertStringContainsString('Tidak ada tabungan yang perlu dibagikan.', view('cetak.pembagian-tabungan', CetakPembagianTabungan::data(null, []))->render());
+    }
+
+    /**
+     * Tanda terima pembagian tabungan berbentuk PDF A4 tegak berkop (keputusan pemilik projek, 2026-12-04): judul resmi,
+     * tahun ajaran, kelas dan wali kelasnya, baris Jumlah, dan tanda tangan Kepala RA dari pengaturan penanda tangan.
+     */
+    public function test_tanda_terima_pdf_berkop_dengan_jumlah_dan_tanda_tangan_kepala_ra(): void
+    {
+        $kepala = Akun::factory()->berperan(PeranBawaan::KepalaRa)->create(['nama' => 'Ustazah Kepala']);
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_penanda_tangan_id' => $kepala->id]);
+        $pangkal = $this->buatTagihanUji($this->bima, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 25_000, 'jatuh_tempo' => '2027-04-30']);
+        $this->setor($this->aisyah, 30_000);
+        $this->setor($this->bima, 95_000);
+        $this->actingAs($this->bendahara);
+
+        $isi = html_entity_decode(view('cetak.pembagian-tabungan', CetakPembagianTabungan::data((string) $this->kelas->id, []))->render(), ENT_QUOTES);
+
+        $this->assertStringContainsString('TANDA TERIMA PEMBAGIAN TABUNGAN', $isi);
+        $this->assertStringContainsString('Tahun Ajaran 2026/2027', $isi);
+        $this->assertStringContainsString('Kelas A1', $isi);
+        $this->assertStringContainsString('Wali Kelas: Bu Wali', $isi);
+        // Potongan menyebut nama tagihan saja, tanpa mengulang nama murid.
+        $this->assertStringContainsString('Uang Pangkal', $isi);
+        $this->assertStringNotContainsString('Uang Pangkal Bima', $isi);
+        // Jumlah: saldo 125.000, potongan 25.000, diterima 100.000.
+        $this->assertMatchesRegularExpression('/Jumlah.*Rp125\.000.*Rp25\.000.*Rp100\.000/s', $isi);
+        $this->assertStringContainsString('Kepala RA', $isi);
+        $this->assertStringContainsString('Ustazah Kepala', $isi);
+        $this->assertStringNotContainsString('Bendahara', $isi);
     }
 
     public function test_tarik_di_luar_bulan_pembagian_mewajibkan_keterangan(): void

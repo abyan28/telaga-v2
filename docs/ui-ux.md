@@ -254,7 +254,7 @@ Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel st
 | Persetujuan rapor | Per kelas, dengan tombol Setujui dan Kembalikan |
 | Posting setoran tabungan | Aksi Posting di daftar Setoran: tabel anak satu setoran dengan nominal dicatat, nominal diterima, dan keterangan |
 | Catat setoran kelas | Daftar murid kelas yang diampu wali kelas dengan isian nominal, nyaman di layar 360 px |
-| Pembagian akhir tahun | Anak bersaldo per kelas dengan saldo, potongan beserta tagihannya, dan uang yang diterima; tanda terima siap cetak |
+| Pembagian akhir tahun | Anak bersaldo per kelas dengan saldo, potongan beserta tagihannya, dan uang yang diterima; tanda terima PDF |
 | Tutup buku | Pemeriksaan sebelum bulan ditutup |
 | Impor Excel | Unggah, pratinjau kesalahan, simpan. Dipakai Impor Murid, Impor Tunggakan (menu Tagihan), dan Impor Saldo Awal (menu Tabungan, templatenya sudah berisi semua murid). Murid di template keuangan dipilih dari daftar "Nama · Kelas · #id" |
 | Isi halaman situs | Formulir isi landing page per bagian |
