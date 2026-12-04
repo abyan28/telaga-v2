@@ -17,14 +17,14 @@ Kamu penguji manual untuk TELAGA di `D:\Laravel\Telaga`. Pada pemeriksaan sebelu
 5. Formulir lupa kata sandi dibatasi 5 kali per email per jam. Jangan kirim lebih dari 3 kali untuk satu email.
 6. Tulis laporan dalam bahasa Indonesia.
 
-## Tentang Turnstile (bukan bug)
+## Tentang Turnstile
 
-Widget Turnstile di halaman ini memakai kunci uji resmi Cloudflare yang **selalu lolos**. Cara melewatinya:
-1. Tunggu 2–5 detik setelah halaman terbuka, sampai widget menampilkan centang hijau atau tulisan "Success!". Widget boleh bertuliskan "Testing only".
-2. Jika widget menampilkan kotak centang, klik kotak itu, lalu tunggu centang hijau.
-3. Setelah itu, klik tombol kirim formulir.
+Formulir `/lupa-kata-sandi` dilindungi Turnstile, dan kamu tidak perlu berinteraksi dengannya. **Pemilik projek sudah mengirim formulir itu sendiri** (B4a dan B4b) dan menuliskan pesan yang tampil di bagian "Hasil dari pemilik projek" di bawah. Mulailah dari B4a-cek.
 
-Jika setelah 30 detik widget tidak pernah lolos, ambil tangkapan layar dan catat sebagai temuan, lalu catat B4 dan B5 sebagai **Tidak dapat dicek**.
+## Hasil dari pemilik projek
+
+- Pesan setelah mengirim `tidakada@contoh.test`: `<isi pemilik projek>`
+- Pesan setelah mengirim `bendahara@contoh.test`: `<isi pemilik projek>`
 
 ## Catatan data
 
@@ -37,12 +37,12 @@ Jika setelah 30 detik widget tidak pernah lolos, ambil tangkapan layar dan catat
 
 | Kode | Langkah | Harapan |
 |---|---|---|
-| B4a | Buka `/lupa-kata-sandi`, isi `tidakada@contoh.test`, lewati Turnstile, kirim. | Pesan yang tampil sama persis dengan pesan di B4b. Pesan ini tidak boleh membocorkan bahwa email tidak terdaftar. Kutip pesannya. Tidak ada email ke alamat itu di log. |
-| B4b | Muat ulang halaman, isi `bendahara@contoh.test`, lewati Turnstile, kirim. | Pesan sama dengan B4a. Log berisi email atur ulang kata sandi ke `bendahara@contoh.test`. |
+| B4a-cek | Bandingkan kedua pesan di "Hasil dari pemilik projek". | Kedua pesan sama persis dan tidak membocorkan apakah email terdaftar. |
+| B4b-cek | Cari di `storage/logs/laravel.log` email atur ulang kata sandi. | Ada email ke `bendahara@contoh.test`, dan tidak ada email ke `tidakada@contoh.test`. |
 | B4c | Buka tautan atur ulang dari log. Isi kata sandi baru `Telaga#Uji2026` dan konfirmasinya, simpan. | Berhasil, lalu diarahkan ke halaman masuk atau langsung masuk. |
 | B4d | Masuk sebagai `bendahara` dengan kata sandi baru. Keluar, lalu coba masuk dengan kata sandi lama. | Kata sandi baru berhasil, kata sandi lama ditolak. |
 | B5 | Keluar. Buka lagi tautan atur ulang yang sama dari B4c. | Ditolak dengan pesan jelas berbahasa Indonesia (tautan sudah dipakai atau tidak berlaku). Tidak ada galat. |
-| B6 | Buka `/lupa-kata-sandi` di lebar 360 × 740, mode terang lalu gelap. | Formulir dan widget Turnstile utuh, tanpa geser ke samping. Catat jika kotak Turnstile tetap berlatar putih di mode gelap. |
+| B6 | Buka `/lupa-kata-sandi` di lebar 360 × 740, mode terang lalu gelap. Jangan berinteraksi dengan widget Turnstile, cukup lihat tampilannya. | Formulir dan widget Turnstile utuh, tanpa geser ke samping. Catat jika kotak Turnstile tetap berlatar putih di mode gelap. |
 
 ## Format laporan
 
