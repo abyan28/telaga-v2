@@ -154,4 +154,15 @@ class TampilanMasukDanPanelTest extends TestCase
             ->assertSee('fi-page-sub-navigation-tabs', false)
             ->assertSee('Penugasan Guru');
     }
+
+    /**
+     * Temuan gerbang 3.11 (T5): ikon tombol utama memakai variabel warna teks Filament (--text), jadi variabel itu
+     * ditimpa agar ikon putih seperti hurufnya (gelap: hijau tua seperti hurufnya).
+     */
+    public function test_ikon_tombol_utama_sewarna_dengan_hurufnya(): void
+    {
+        $tema = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
+
+        $this->assertMatchesRegularExpression('/\.fi-btn\.fi-color-primary:not\(\.fi-outlined\)\s*\{[^}]*--text:\s*white;[^}]*--hover-text:\s*white;[^}]*--dark-text:\s*#0b1f1c;[^}]*--dark-hover-text:\s*#0b1f1c;/', $tema);
+    }
 }
