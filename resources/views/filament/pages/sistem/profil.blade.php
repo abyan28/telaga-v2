@@ -3,7 +3,7 @@
 
     <x-filament::section icon="lucide-user-round">
         <x-slot name="heading">Data Akun</x-slot>
-        <x-slot name="description">Nama, email, dan nomor HP diubah oleh Admin. Email dapat Anda ganti sendiri lewat tombol Ganti email.</x-slot>
+        <x-slot name="description">Nama dan nomor HP diubah oleh Admin. Email dapat Anda ganti sendiri lewat tombol Ganti Email.</x-slot>
 
         <dl class="grid gap-4 text-sm sm:grid-cols-2">
             <div>

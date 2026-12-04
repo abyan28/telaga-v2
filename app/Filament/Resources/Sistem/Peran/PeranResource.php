@@ -78,7 +78,9 @@ class PeranResource extends Resource
                 ->icon('lucide-shield-check')
                 ->collapsible()
                 ->schema([
+                    // Label tersembunyi tetap dibaca pembaca layar, jadi ditulis sendiri agar tidak menjadi "Ppdb".
                     CheckboxList::make('izin.'.self::kunciModul($modul))
+                        ->label("Izin {$modul}")
                         ->hiddenLabel()
                         ->options(collect($daftar)->mapWithKeys(fn (Izin $izin): array => [$izin->value => self::labelIzin($izin)])->all())
                         ->bulkToggleable(),

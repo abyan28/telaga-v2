@@ -153,6 +153,16 @@ class PeranHalamanTest extends TestCase
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'tambah')->count());
     }
 
+    public function test_label_kelompok_izin_ditulis_sesuai_nama_modul(): void
+    {
+        $this->sebagai(PeranBawaan::Admin);
+
+        Livewire::test(ManagePeran::class)
+            ->mountAction('create')
+            ->assertFormFieldExists('izin.ppdb', fn ($field): bool => $field->getLabel() === 'Izin PPDB')
+            ->assertFormFieldExists('izin.sistem', fn ($field): bool => $field->getLabel() === 'Izin Sistem');
+    }
+
     public function test_nama_peran_kembar_ditolak_dengan_pemberitahuan(): void
     {
         $this->sebagai(PeranBawaan::Admin);
