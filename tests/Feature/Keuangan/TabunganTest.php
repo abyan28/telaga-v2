@@ -433,6 +433,32 @@ class TabunganTest extends TestCase
         $this->assertSame(0, $this->saldo($this->aisyah));
     }
 
+    /**
+     * Temuan gerbang 3.11 (T1, opsi A): murid tanpa nama ayah, nama ibu, dan akun wali tetap dapat menarik tabungan
+     * dengan nama penerima yang diketik Bendahara. Jika daftar ada isinya, penerima tetap harus dari daftar.
+     */
+    public function test_murid_tanpa_data_orang_tua_menarik_dengan_nama_penerima_yang_diketik(): void
+    {
+        $evi = $this->buatMurid(['nama_lengkap' => 'Evi', 'ayah_nama' => null, 'ibu_nama' => null]);
+        $this->tempatkan($evi, $this->kelas, '2026-07-12');
+        $this->setorLangsung($evi, 50_000);
+        $tarik = fn (array $ubah = []) => app(TarikTabungan::class)->handle($this->bendahara, array_merge([
+            'murid_id' => $evi->id, 'tanggal' => '2027-03-10', 'akun_kas_id' => $this->tunai->id, 'nominal' => 10_000,
+            'penerima' => '  Nenek Evi ', 'keterangan' => 'Keperluan mendesak',
+        ], $ubah));
+
+        $this->assertSame([], $evi->pilihanPenerimaTabungan());
+        $this->assertDitolak(fn () => $tarik(['penerima' => '   ']), 'penerima');
+
+        $mutasi = $tarik();
+        $this->assertSame('Nenek Evi', $mutasi->penerima);
+        $this->assertSame(40_000, $this->saldo($evi));
+
+        $hasil = app(SerahkanTabungan::class)->handle($this->bendahara, $evi, ['akun_kas_id' => $this->tunai->id, 'penerima' => 'Paman Evi']);
+        $this->assertSame(['potongan' => 0, 'diterima' => 40_000], $hasil);
+        $this->assertSame(0, $this->saldo($evi));
+    }
+
     public function test_penarikan_ditolak_jika_saldo_akun_kas_kurang(): void
     {
         $this->setorLangsung($this->aisyah, 50_000, $this->bank);

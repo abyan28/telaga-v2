@@ -291,6 +291,38 @@ class TabunganHalamanTest extends TestCase
         $this->assertSame(3, MutasiTabungan::query()->where('pembagian_akhir_tahun', true)->count());
     }
 
+    /**
+     * Temuan gerbang 3.11 (T1): murid tanpa data ayah, ibu, dan akun wali mendapat isian nama penerima yang diketik di
+     * Tarik Tunai, Serahkan, dan Serahkan massal.
+     */
+    public function test_murid_tanpa_data_orang_tua_dapat_ditarik_dan_diserahkan_dengan_nama_diketik(): void
+    {
+        $evi = $this->buatMurid(['nama_lengkap' => 'Evi', 'ayah_nama' => null, 'ibu_nama' => null]);
+        $fajar = $this->buatMurid(['nama_lengkap' => 'Fajar', 'ayah_nama' => null, 'ibu_nama' => null]);
+        $this->tempatkan($evi, $this->kelas, '2026-07-12');
+        $this->tempatkan($fajar, $this->kelas, '2026-07-12');
+        $this->setor($evi, 50_000);
+        $this->setor($fajar, 30_000);
+        $this->actingAs($this->bendahara);
+
+        Livewire::test(ManageSaldoTabungan::class)
+            ->callAction(TestAction::make('tarik')->table($evi), ['tanggal' => '2027-05-20', 'akun_kas_id' => $this->tunai->id, 'nominal' => 20_000, 'penerima' => 'Nenek Evi'])
+            ->assertHasNoFormErrors()
+            ->assertNotified('Penarikan tabungan dicatat.');
+
+        $this->assertSame('Nenek Evi', MutasiTabungan::query()->where('jenis', JenisMutasiTabungan::Penarikan)->sole()->penerima);
+
+        Livewire::test(PembagianAkhirTahun::class)
+            ->callAction(TestAction::make('serahkan')->table($evi), ['akun_kas_id' => $this->tunai->id, 'penerima' => 'Paman Evi'])
+            ->assertNotified('Tabungan Evi diserahkan.')
+            ->callTableBulkAction('serahkanMassal', [$fajar], ['akun_kas_id' => $this->tunai->id, 'anak' => [['murid_id' => $fajar->id, 'penerima_ketik' => 'Kakek Fajar']]])
+            ->assertNotified('1 anak diserahkan.');
+
+        $this->assertSame(0, $this->saldo($evi));
+        $this->assertSame(0, $this->saldo($fajar));
+        $this->assertSame('Kakek Fajar', MutasiTabungan::query()->where('pembagian_akhir_tahun', true)->latest('id')->firstOrFail()->penerima);
+    }
+
     public function test_cetak_tanda_terima_hanya_untuk_pemegang_izin_pembagian(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::KepalaRa)->create());

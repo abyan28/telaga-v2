@@ -290,10 +290,7 @@ class PembagianAkhirTahun extends Page implements HasTable
             ->modalSubmitActionLabel('Sudah Diserahkan')
             ->schema(fn (Murid $record): array => [
                 Select::make('akun_kas_id')->label('Akun Kas')->options(SaldoTabunganResource::pilihanAkun())->default(SaldoTabunganResource::akunBawaan())->required(),
-                Select::make('penerima')
-                    ->label('Penerima')
-                    ->options(array_combine($record->pilihanPenerimaTabungan(), $record->pilihanPenerimaTabungan()))
-                    ->required(fn (): bool => (int) $record->getAttribute('saldo_tabungan') > array_sum($this->rincianPotongan($record))),
+                SaldoTabunganResource::isianPenerima($record, (int) $record->getAttribute('saldo_tabungan') > array_sum($this->rincianPotongan($record))),
             ])
             ->action(function (Murid $record, array $data): void {
                 $hasil = JalankanAksi::coba(fn () => $this->serahkan($record, $data));
@@ -327,11 +324,14 @@ class PembagianAkhirTahun extends Page implements HasTable
                         TextInput::make('diterima')->hiddenLabel()->disabled()->dehydrated(false),
                         Select::make('penerima')
                             ->hiddenLabel()
-                            ->options(function (mixed $state, Get $get) use ($records): array {
-                                $murid = $records->firstWhere('id', (int) $get('murid_id'));
-
-                                return $murid instanceof Murid ? array_combine($murid->pilihanPenerimaTabungan(), $murid->pilihanPenerimaTabungan()) : [];
-                            }),
+                            ->visible(fn (Get $get): bool => $this->pilihanPenerimaBaris($records, $get) !== [])
+                            ->options(fn (Get $get): array => array_combine($this->pilihanPenerimaBaris($records, $get), $this->pilihanPenerimaBaris($records, $get))),
+                        // Murid tanpa data ayah, ibu, dan akun wali: nama penerima diketik (alur 7, Penarikan tunai).
+                        TextInput::make('penerima_ketik')
+                            ->hiddenLabel()
+                            ->placeholder('Ketik nama penerima')
+                            ->maxLength(100)
+                            ->visible(fn (Get $get): bool => $this->pilihanPenerimaBaris($records, $get) === []),
                     ]),
             ])
             ->fillForm(fn (Collection $records): array => [
@@ -357,7 +357,7 @@ class PembagianAkhirTahun extends Page implements HasTable
                     }
 
                     try {
-                        JalankanAksi::coba(fn () => $this->serahkan($murid, ['akun_kas_id' => $data['akun_kas_id'] ?? null, 'penerima' => $baris['penerima'] ?? null], $kode));
+                        JalankanAksi::coba(fn () => $this->serahkan($murid, ['akun_kas_id' => $data['akun_kas_id'] ?? null, 'penerima' => $baris['penerima'] ?? $baris['penerima_ketik'] ?? null], $kode));
                         $berhasil++;
                     } catch (Halt) {
                         $gagal[] = $murid->nama_lengkap;
@@ -369,6 +369,19 @@ class PembagianAkhirTahun extends Page implements HasTable
                     ->when($gagal === [], fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->persistent())
                     ->send();
             });
+    }
+
+    /**
+     * Pilihan penerima murid di satu baris jendela Serahkan massal.
+     *
+     * @param  Collection<int, Murid>  $records
+     * @return list<string>
+     */
+    private function pilihanPenerimaBaris(Collection $records, Get $get): array
+    {
+        $murid = $records->firstWhere('id', (int) $get('murid_id'));
+
+        return $murid instanceof Murid ? $murid->pilihanPenerimaTabungan() : [];
     }
 
     /**

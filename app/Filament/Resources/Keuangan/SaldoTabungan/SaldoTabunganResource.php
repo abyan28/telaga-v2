@@ -227,6 +227,32 @@ class SaldoTabunganResource extends Resource
     }
 
     /**
+     * Isian penerima uang tabungan (alur 7, Penarikan tunai): pilihan nama ayah, nama ibu, dan akun wali. Jika murid
+     * belum punya satu pun, Bendahara mengetik nama penerima. Dipakai Tarik Tunai dan Serahkan.
+     */
+    public static function isianPenerima(Murid $murid, bool $wajib = true, string $nama = 'penerima', bool $tanpaLabel = false): Select|TextInput
+    {
+        $pilihan = $murid->pilihanPenerimaTabungan();
+
+        if ($pilihan === []) {
+            return TextInput::make($nama)
+                ->label('Penerima')
+                ->hiddenLabel($tanpaLabel)
+                ->placeholder('Ketik nama penerima')
+                ->maxLength(100)
+                ->required($wajib)
+                ->helperText($tanpaLabel ? null : 'Data ayah, ibu, dan akun wali belum ada, jadi ketik nama orang yang menerima uang.');
+        }
+
+        return Select::make($nama)
+            ->label('Penerima')
+            ->hiddenLabel($tanpaLabel)
+            ->options(array_combine($pilihan, $pilihan))
+            ->required($wajib)
+            ->helperText($tanpaLabel ? null : 'Nama ayah, nama ibu, atau akun wali yang tertaut.');
+    }
+
+    /**
      * Jendela Bayar Tagihan dari tabungan satu murid.
      */
     private static function aksiBayarTagihan(): Action
@@ -289,11 +315,7 @@ class SaldoTabunganResource extends Resource
                     ->default((int) $record->getAttribute('saldo_tabungan'))
                     ->required()
                     ->extraInputAttributes(ValidasiPeramban::atribut()),
-                Select::make('penerima')
-                    ->label('Penerima')
-                    ->options(fn (): array => array_combine($record->pilihanPenerimaTabungan(), $record->pilihanPenerimaTabungan()))
-                    ->required()
-                    ->helperText('Nama ayah, nama ibu, atau akun wali yang tertaut.'),
+                self::isianPenerima($record),
                 Textarea::make('keterangan')
                     ->label('Keterangan')
                     ->maxLength(255)

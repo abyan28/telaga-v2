@@ -97,11 +97,12 @@ class TarikTabungan
         $keterangan = filled($keterangan) ? trim((string) $keterangan) : null;
         $pilihan = $murid->pilihanPenerimaTabungan();
 
-        if ($pilihan === []) {
-            throw ValidationException::withMessages(['penerima' => "Isi nama ayah atau ibu {$murid->nama_lengkap} di data murid, atau tautkan akun wali, lebih dulu."]);
+        // Murid tanpa nama ayah, nama ibu, dan akun wali: penerima diketik Bendahara (alur 7, Penarikan tunai).
+        if ($penerima === '') {
+            throw ValidationException::withMessages(['penerima' => $pilihan === [] ? 'Ketik nama orang yang menerima uang tabungan.' : 'Pilih penerima uang tabungan.']);
         }
 
-        if (! in_array($penerima, $pilihan, true)) {
+        if ($pilihan !== [] && ! in_array($penerima, $pilihan, true)) {
             throw ValidationException::withMessages(['penerima' => 'Pilih penerima dari nama ayah, nama ibu, atau akun wali yang tertaut.']);
         }
 

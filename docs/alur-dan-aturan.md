@@ -561,7 +561,7 @@ Tabungan hanya dapat keluar dengan dua cara: membayar tagihan, atau ditarik tuna
 - Kegiatan sekolah yang dibiayai dari tabungan tetap ditagih sebagai Biaya kegiatan (lihat bagian 6), lalu dibayar dengan cara ini. Dengan begitu, uangnya tercatat sebagai uang masuk sekolah.
 
 **Penarikan tunai**
-- Isinya tanggal, akun, nominal, penerima, dan keterangan. Penerima dipilih dari orang tua atau wali yang tercatat di data murid.
+- Isinya tanggal, akun, nominal, penerima, dan keterangan. Penerima dipilih dari orang tua atau wali yang tercatat di data murid. Jika murid belum punya data ayah, ibu, maupun akun wali, Bendahara mengetik nama penerima (keputusan pemilik projek, 2026-12-04).
 - Penarikan tunai biasanya hanya saat pembagian akhir tahun (lihat di bawah).
 - Penarikan untuk murid Aktif di luar bulan pembagian tetap boleh, tetapi sistem menampilkan peringatan dan alasannya wajib diisi.
 - Murid yang pindah atau keluar dapat mengambil seluruh saldonya kapan saja.
