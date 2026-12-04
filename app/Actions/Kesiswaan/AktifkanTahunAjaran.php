@@ -2,6 +2,7 @@
 
 namespace App\Actions\Kesiswaan;
 
+use App\Actions\Ppdb\TerapkanCalonPpdb;
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\AksiLog;
@@ -14,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Mengaktifkan tahun ajaran (alur 4): rencana kenaikan kelas diterapkan, tahun yang sedang Aktif menjadi Selesai,
- * dan tahun ini menjadi Aktif, dalam satu transaksi agar tidak pernah ada dua tahun Aktif atau kenaikan setengah jalan.
+ * tahun ini menjadi Aktif, dan Calon PPDB ke tahun ini diterapkan (alur 5), dalam satu transaksi agar tidak pernah ada dua tahun Aktif atau kenaikan setengah jalan.
  */
 class AktifkanTahunAjaran
 {
@@ -22,6 +23,7 @@ class AktifkanTahunAjaran
         private CatatLog $catat,
         private PeringatanAktivasi $peringatan,
         private TerapkanRencanaKenaikan $kenaikan,
+        private TerapkanCalonPpdb $calonPpdb,
     ) {}
 
     /**
@@ -53,6 +55,9 @@ class AktifkanTahunAjaran
             $lama?->update(['status' => StatusTahunAjaran::Selesai]);
             $target->update(['status' => StatusTahunAjaran::Aktif]);
 
+            // Calon PPDB ke tahun ini menjadi Aktif, dibatalkan, atau tetap Calon (alur 5; spec 4.5).
+            $calon = $this->calonPpdb->handle($pelaku, $target, $kode);
+
             $this->catat->handle(
                 AksiLog::TahunAjaranAktifkan,
                 $lama === null
@@ -61,7 +66,7 @@ class AktifkanTahunAjaran
                 $target,
                 nilaiLama: ['status' => StatusTahunAjaran::Disiapkan->value],
                 nilaiBaru: ['status' => StatusTahunAjaran::Aktif->value],
-                dataTambahan: ['tahun_selesai' => $lama?->nama, 'peringatan' => $peringatan, 'kenaikan' => $kenaikan],
+                dataTambahan: ['tahun_selesai' => $lama?->nama, 'peringatan' => $peringatan, 'kenaikan' => $kenaikan, 'calon_ppdb' => $calon],
                 pelaku: $pelaku,
                 kodeKelompok: $kode,
             );

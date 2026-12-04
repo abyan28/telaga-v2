@@ -44,7 +44,7 @@ class JenisDokumenResource extends Resource
 
     protected static ?string $slug = 'jenis-dokumen';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     /**
      * Isian jenis dokumen: nama saja. Kodenya dibuat sistem.

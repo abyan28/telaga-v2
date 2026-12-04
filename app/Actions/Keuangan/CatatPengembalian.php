@@ -48,47 +48,67 @@ class CatatPengembalian
             'penerima' => 'Penerima', 'alasan' => 'Alasan',
         ])->validate();
 
-        $tanggal = Carbon::parse($isian['tanggal'])->startOfDay();
-        $jumlah = (int) $isian['jumlah'];
+        return DB::transaction(fn (): Pengembalian => $this->simpan(
+            $pelaku,
+            (int) $isian['tagihan_id'],
+            (int) $isian['jumlah'],
+            Carbon::parse($isian['tanggal'])->startOfDay(),
+            $isian['akun_kas_id'],
+            trim((string) $isian['penerima']),
+            trim((string) $isian['alasan']),
+        ));
+    }
 
-        return DB::transaction(function () use ($pelaku, $isian, $tanggal, $jumlah) {
-            $akun = $this->aturan->akunAktif($isian['akun_kas_id']);
-            $this->aturan->periksaTanggal($tanggal, $akun, 'tanggal');
+    /**
+     * Menyimpan satu pengembalian yang isiannya sudah diperiksa, di dalam transaksi pemanggil. `$kelebihanPengunduran`
+     * hanya untuk `KembalikanKelebihanPengunduran`, yang menurunkan nominal tagihannya sendiri (spec 4.5). Tagihan biaya
+     * penerimaan anak yang mengundurkan diri tidak dapat dikembalikan lewat jalur biasa, agar tagihannya tidak tertagih lagi.
+     *
+     * @throws ValidationException
+     */
+    public function simpan(Akun $pelaku, int $idTagihan, int $jumlah, Carbon $tanggal, mixed $idAkunKas, string $penerima, string $alasan, bool $kelebihanPengunduran = false): Pengembalian
+    {
+        $akun = $this->aturan->akunAktif($idAkunKas);
+        $this->aturan->periksaTanggal($tanggal, $akun, 'tanggal');
 
-            $tagihan = $this->aturan->kunciTagihan([$isian['tagihan_id']], 'tagihan_id')->first();
-            assert($tagihan !== null);
+        $tagihan = $this->aturan->kunciTagihan([$idTagihan], 'tagihan_id')->first();
+        assert($tagihan !== null);
 
-            if ($tagihan->status === StatusTagihan::Dibatalkan) {
-                throw ValidationException::withMessages(['tagihan_id' => "Tagihan {$tagihan->label()} sudah dibatalkan."]);
-            }
+        if ($tagihan->status === StatusTagihan::Dibatalkan) {
+            throw ValidationException::withMessages(['tagihan_id' => "Tagihan {$tagihan->label()} sudah dibatalkan."]);
+        }
 
-            if ($jumlah > $tagihan->terbayar) {
-                throw ValidationException::withMessages(['jumlah' => 'Pengembalian tidak boleh melebihi yang sudah dibayar, '.Rupiah::format($tagihan->terbayar).'.']);
-            }
+        if (! $kelebihanPengunduran && $tagihan->pendaftaran?->nominal_potongan !== null) {
+            throw ValidationException::withMessages(['tagihan_id' => "Tagihan {$tagihan->label()} milik anak yang mengundurkan diri. Kembalikan kelebihannya lewat tombol Kembalikan Kelebihan."]);
+        }
 
-            $pengembalian = Pengembalian::query()->create([
-                'tagihan_id' => $tagihan->id,
-                'jumlah' => $jumlah,
-                'tanggal' => $tanggal->toDateString(),
-                'akun_kas_id' => $akun->id,
-                'penerima' => trim((string) $isian['penerima']),
-                'alasan' => trim((string) $isian['alasan']),
-                'status' => StatusPengembalian::Sah,
-                'dicatat_oleh_id' => $pelaku->id,
-            ]);
+        if ($jumlah > $tagihan->terbayar) {
+            throw ValidationException::withMessages(['jumlah' => 'Pengembalian tidak boleh melebihi yang sudah dibayar, '.Rupiah::format($tagihan->terbayar).'.']);
+        }
 
-            $this->hitungUlang->handle([$tagihan->id]);
-            $this->kas->keluar($pengembalian, $pelaku);
+        $pengembalian = Pengembalian::query()->create([
+            'tagihan_id' => $tagihan->id,
+            'jumlah' => $jumlah,
+            'tanggal' => $tanggal->toDateString(),
+            'akun_kas_id' => $akun->id,
+            'penerima' => $penerima,
+            'alasan' => $alasan,
+            'kelebihan_pengunduran' => $kelebihanPengunduran,
+            'status' => StatusPengembalian::Sah,
+            'dicatat_oleh_id' => $pelaku->id,
+        ]);
 
-            $this->catat->handle(
-                AksiLog::PengembalianCatat,
-                'mencatat pengembalian '.Rupiah::format($jumlah)." dari tagihan {$tagihan->label()} kepada {$pengembalian->penerima}",
-                $pengembalian,
-                nilaiBaru: ['jumlah' => $jumlah, 'tanggal' => $pengembalian->tanggal->toDateString(), 'akun_kas' => $akun->nama, 'penerima' => $pengembalian->penerima, 'alasan' => $pengembalian->alasan],
-                pelaku: $pelaku,
-            );
+        $this->hitungUlang->handle([$tagihan->id]);
+        $this->kas->keluar($pengembalian, $pelaku);
 
-            return $pengembalian;
-        });
+        $this->catat->handle(
+            AksiLog::PengembalianCatat,
+            'mencatat pengembalian '.Rupiah::format($jumlah)." dari tagihan {$tagihan->label()} kepada {$pengembalian->penerima}",
+            $pengembalian,
+            nilaiBaru: ['jumlah' => $jumlah, 'tanggal' => $pengembalian->tanggal->toDateString(), 'akun_kas' => $akun->nama, 'penerima' => $pengembalian->penerima, 'alasan' => $pengembalian->alasan],
+            pelaku: $pelaku,
+        );
+
+        return $pengembalian;
     }
 }

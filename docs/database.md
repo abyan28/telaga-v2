@@ -747,12 +747,14 @@ Uang yang dikembalikan ke wali, misalnya kelebihan bayar uang pangkal Calon yang
 | `akun_kas_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun_kas` sumber uang keluar |
 | `penerima` | VARCHAR(100) | ya | |
 | `alasan` | VARCHAR(255) | ya | |
+| `kelebihan_pengunduran` | BOOLEAN | ya | Bawaan `false`. `true` untuk pengembalian kelebihan bayar pengunduran diri (bagian 5), yang ikut menurunkan `nominal` tagihannya atau membatalkannya jika seluruh uangnya kembali. Pembatalan pengembalian ini memulihkan nominal dan statusnya. |
 | `status` | VARCHAR(10) | ya | `sah` atau `dibatalkan` |
 | `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
 | `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
 | `created_at`, `updated_at` | | | |
 
 - Pengembalian tidak boleh melebihi `terbayar` tagihan asalnya.
+- Tagihan biaya penerimaan anak yang mengundurkan diri setelah diterima hanya dikembalikan lewat Kembalikan Kelebihan, agar nominalnya ikut turun.
 
 ## Kas dan tabungan
 Terkait `docs/alur-dan-aturan.md` bagian 7.

@@ -161,7 +161,7 @@ enum Izin: string
             self::PpdbTerima => 'Memeriksa berkas, memutuskan pendaftaran, daftar tunggu, dan membuka kembali keputusan',
             self::PpdbDaftarkan => 'Mengisi formulir atas nama wali, pendaftaran pindahan dan peralihan',
             self::PpdbPengunduranDiri => 'Mencatat pengunduran diri',
-            self::PpdbNis => 'Membuat NIS',
+            self::PpdbNis => 'Membuat NIS, memberi pengecualian syarat, dan menjadikan Calon Aktif',
             self::TagihanLihat => 'Melihat tagihan',
             self::TagihanKelola => 'Mengelola jenis tagihan, membuat dan membatalkan tagihan',
             self::TagihanKeringanan => 'Mengubah nominal tagihan (keringanan)',

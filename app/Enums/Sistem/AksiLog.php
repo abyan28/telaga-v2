@@ -54,6 +54,7 @@ enum AksiLog: string
     case PembayaranBatal = 'pembayaran.batal';
     case PengembalianCatat = 'pengembalian.catat';
     case PengembalianBatal = 'pengembalian.batal';
+    case PengembalianKelebihanPengunduran = 'pengembalian.kelebihan_pengunduran';
     case KasCatat = 'kas.catat';
     case KasPindah = 'kas.pindah';
     case KasBatal = 'kas.batal';
@@ -86,6 +87,11 @@ enum AksiLog: string
     case PpdbPilihDaftarTunggu = 'ppdb.pilih_daftar_tunggu';
     case PpdbBukaKembali = 'ppdb.buka_kembali';
     case PpdbUbahTingkat = 'ppdb.ubah_tingkat';
+    case PpdbPengecualian = 'ppdb.pengecualian';
+    case PpdbCabutPengecualian = 'ppdb.cabut_pengecualian';
+    case PpdbPengunduranDiri = 'ppdb.pengunduran_diri';
+    case PpdbNis = 'ppdb.nis';
+    case PpdbJadikanAktif = 'ppdb.jadikan_aktif';
 
     /**
      * Nama yang tampil di halaman log.
@@ -138,6 +144,7 @@ enum AksiLog: string
             self::PembayaranBatal => 'Batalkan pembayaran',
             self::PengembalianCatat => 'Catat pengembalian uang',
             self::PengembalianBatal => 'Batalkan pengembalian uang',
+            self::PengembalianKelebihanPengunduran => 'Kembalikan kelebihan bayar pengunduran diri',
             self::KasCatat => 'Catat kas',
             self::KasPindah => 'Pindah dana',
             self::KasBatal => 'Batalkan catatan kas',
@@ -170,6 +177,11 @@ enum AksiLog: string
             self::PpdbPilihDaftarTunggu => 'Pilih dari daftar tunggu PPDB',
             self::PpdbBukaKembali => 'Buka kembali keputusan PPDB',
             self::PpdbUbahTingkat => 'Ubah tingkat tujuan PPDB',
+            self::PpdbPengecualian => 'Beri pengecualian syarat bayar',
+            self::PpdbCabutPengecualian => 'Cabut pengecualian syarat bayar',
+            self::PpdbPengunduranDiri => 'Catat pengunduran diri',
+            self::PpdbNis => 'Buat NIS',
+            self::PpdbJadikanAktif => 'Jadikan Calon Aktif',
         };
     }
 

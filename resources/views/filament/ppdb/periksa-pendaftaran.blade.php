@@ -5,6 +5,7 @@
     $pendaftaran = $this->pendaftaran();
     $peringatanNik = $this->peringatanNik();
     $biaya = $pendaftaran->keadaanBiayaPendaftaran();
+    $penerimaan = $this->biayaPenerimaan();
 @endphp
 
 <x-filament-panels::page>
@@ -41,9 +42,36 @@
                 <dd>{{ $biaya ?? 'Belum ditagih' }}</dd>
                 @if ($pendaftaran->murid)
                     <dt class="text-gray-500 dark:text-gray-400">Murid</dt>
-                    <dd>{{ $pendaftaran->murid->nama_lengkap }} ({{ $pendaftaran->murid->status->label() }})</dd>
+                    <dd>{{ $pendaftaran->murid->nama_lengkap }} ({{ $pendaftaran->murid->status->label() }}){{ $pendaftaran->murid->nis ? ', NIS '.$pendaftaran->murid->nis : '' }}</dd>
                 @endif
             </dl>
+
+            @if ($penerimaan)
+                <h3 class="mt-6 text-sm font-semibold">Biaya Penerimaan</h3>
+                <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm tabular-nums">
+                    <dt class="text-gray-500 dark:text-gray-400">Dasar Hitung</dt>
+                    <dd>{{ Rupiah::format($penerimaan->dasar()) }}</dd>
+                    <dt class="text-gray-500 dark:text-gray-400">Terbayar</dt>
+                    <dd>{{ Rupiah::format($penerimaan->terbayar()) }} ({{ $penerimaan->persen() }}%)</dd>
+                    @if ($pendaftaran->nominal_potongan === null)
+                        <dt class="text-gray-500 dark:text-gray-400">Syarat Aktif</dt>
+                        <dd>
+                            {{ $penerimaan->minimal() === null ? 'Semua lunas (pindahan)' : 'Minimal '.Rupiah::format($penerimaan->minimal()) }}
+                            <x-filament::badge :color="$penerimaan->bolehAktif() ? 'success' : 'warning'" class="mt-1 w-fit">{{ $penerimaan->labelKelompok() }}</x-filament::badge>
+                            @if ($pendaftaran->alasan_pengecualian)
+                                <span class="block text-xs text-gray-500 dark:text-gray-400">Pengecualian: {{ $pendaftaran->alasan_pengecualian }}</span>
+                            @endif
+                        </dd>
+                    @else
+                        <dt class="text-gray-500 dark:text-gray-400">Potongan</dt>
+                        <dd>{{ Rupiah::format($pendaftaran->nominal_potongan) }} ({{ $pendaftaran->persen_potongan }}%)</dd>
+                        @if ($penerimaan->kelebihan() > 0)
+                            <dt class="text-gray-500 dark:text-gray-400">Kelebihan</dt>
+                            <dd class="text-warning-700 dark:text-warning-400">Kelebihan bayar {{ Rupiah::format($penerimaan->kelebihan()) }} menunggu pengembalian</dd>
+                        @endif
+                    @endif
+                </dl>
+            @endif
         </x-filament::section>
 
         <x-filament::section icon="lucide-files" class="lg:col-span-2">

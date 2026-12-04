@@ -2,23 +2,26 @@
 
 namespace App\Actions\Kesiswaan;
 
+use App\Actions\Ppdb\BeriNis;
+use App\Actions\Ppdb\TerapkanCalonPpdb;
 use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Ppdb\Pendaftaran;
 
 /**
  * Peringatan yang ditampilkan sebelum tahun ajaran diaktifkan (alur 4). Peringatan tidak memblokir.
- * Task PPDB dan rapor menambah pemeriksaannya di sini, misalnya Calon yang akan dibatalkan
- * dan rapor yang belum terbit.
+ * Task rapor menambah pemeriksaannya di sini, misalnya rapor yang belum terbit. Calon PPDB diperiksa lewat
+ * `TerapkanCalonPpdb::pilah()`.
  */
 class PeringatanAktivasi
 {
     /** Banyaknya contoh nama yang disebut dalam satu peringatan. */
     private const CONTOH = 5;
 
-    public function __construct(private TerapkanRencanaKenaikan $kenaikan) {}
+    public function __construct(private TerapkanRencanaKenaikan $kenaikan, private TerapkanCalonPpdb $calonPpdb, private BeriNis $nis) {}
 
     /**
      * Daftar kalimat peringatan untuk tahun ajaran yang akan diaktifkan. Kosong jika tidak ada.
@@ -63,10 +66,43 @@ class PeringatanAktivasi
             $peringatan[] = count($dilewati)." rencana kenaikan akan dilewati: {$this->contoh($dilewati)}.";
         }
 
+        array_push($peringatan, ...$this->calonPpdb($tahun));
+
         $terlaluAwal = $this->aktivasiTerlaluAwal($tahun);
 
         if ($terlaluAwal !== null) {
             $peringatan[] = $terlaluAwal;
+        }
+
+        return $peringatan;
+    }
+
+    /**
+     * Calon PPDB ke tahun ini (alur 5; spec 4.5): yang akan menjadi Aktif, yang akan dibatalkan karena belum membayar
+     * biaya penerimaan, yang tetap Calon, dan NSM yang belum diisi padahal ada Calon yang akan Aktif tanpa NIS.
+     *
+     * @return list<string>
+     */
+    private function calonPpdb(TahunAjaran $tahun): array
+    {
+        $pilah = $this->calonPpdb->pilah($tahun);
+        $nama = fn (string $kelompok): array => $pilah[$kelompok]->map(fn (Pendaftaran $p): string => $p->nama_lengkap)->all();
+        $peringatan = [];
+
+        if ($pilah['aktif']->isNotEmpty()) {
+            $peringatan[] = "{$pilah['aktif']->count()} Calon yang memenuhi syarat atau dikecualikan akan menjadi Aktif: {$this->contoh($nama('aktif'))}.";
+        }
+
+        if ($pilah['dibatalkan']->isNotEmpty()) {
+            $peringatan[] = "{$pilah['dibatalkan']->count()} Calon akan dibatalkan karena belum membayar biaya penerimaan, dengan potongan seperti pengunduran diri: {$this->contoh($nama('dibatalkan'))}.";
+        }
+
+        if ($pilah['tetap']->isNotEmpty()) {
+            $peringatan[] = "{$pilah['tetap']->count()} Calon tetap Calon karena baru membayar sebagian. Catat pengunduran diri atau beri pengecualian: {$this->contoh($nama('tetap'))}.";
+        }
+
+        if ($this->nis->nsm() === null && $pilah['aktif']->contains(fn (Pendaftaran $p): bool => $p->murid?->nis === null)) {
+            $peringatan[] = 'NSM belum diisi di Pengaturan, sehingga Calon yang menjadi Aktif belum mendapat NIS.';
         }
 
         return $peringatan;

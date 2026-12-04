@@ -4,7 +4,9 @@ namespace App\Filament\Resources\Ppdb\Pendaftaran\Pages;
 
 use App\Actions\Ppdb\AturanFormulirPpdb;
 use App\Actions\Ppdb\BatalkanPendaftaran;
+use App\Actions\Ppdb\BeriPengecualian;
 use App\Actions\Ppdb\BukaKembaliKeputusan;
+use App\Actions\Ppdb\CatatPengunduranDiri;
 use App\Actions\Ppdb\MintaPerbaikan;
 use App\Actions\Ppdb\PeriksaDokumen;
 use App\Actions\Ppdb\PilihDariDaftarTunggu;
@@ -13,6 +15,7 @@ use App\Actions\Ppdb\TolakPendaftaran;
 use App\Actions\Ppdb\UbahTingkatTujuan;
 use App\Enums\Ppdb\StatusDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
 use App\Filament\Support\JalankanAksi;
@@ -23,6 +26,9 @@ use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\DokumenPendaftaran;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\RiwayatPendaftaran;
+use App\Support\Pengaturan;
+use App\Support\Ppdb\BiayaPenerimaan;
+use App\Support\Rupiah;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -37,7 +43,7 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Halaman Periksa Pendaftaran (spec 4.3): ringkasan, peringatan NIK, isian formulir, dokumen dengan tombol Terima dan
- * Tolak, riwayat status, dan tagihan pendaftaran. Tombol keputusan tampil sesuai status dan izin. Pemegang
+ * Tolak, riwayat status, tagihan pendaftaran, ringkasan biaya penerimaan, dan pengunduran diri (spec 4.5). Tombol keputusan tampil sesuai status dan izin. Pemegang
  * `ppdb.lihat` saja melihat tanpa tombol. Setiap aksi memuat ulang data, sehingga pendaftaran yang sudah diproses orang
  * lain tampil dengan status terbarunya (alur 12).
  */
@@ -159,6 +165,16 @@ class PeriksaPendaftaran extends Page
     }
 
     /**
+     * Hitungan biaya penerimaan setelah diterima (spec 4.5), atau null jika belum pernah diterima.
+     */
+    public function biayaPenerimaan(): ?BiayaPenerimaan
+    {
+        $pendaftaran = $this->pendaftaran();
+
+        return $pendaftaran->total_biaya_penerimaan === null ? null : BiayaPenerimaan::untuk($pendaftaran);
+    }
+
+    /**
      * Isian formulir sebagai rincian seperti formulir kertas, memakai susunan rincian murid tanpa bagian status.
      */
     public function formulirInfolist(Schema $schema): Schema
@@ -243,6 +259,13 @@ class PeriksaPendaftaran extends Page
                     fn () => app(BatalkanPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
                     'Pendaftaran dibatalkan dan wali dikabari.',
                 )),
+            $this->aksiAlasan('pengunduranDiri', 'Pengunduran Diri', 'lucide-user-x', 'danger', 'alasan', 'Alasan')
+                ->visible(fn (): bool => Gate::allows('ppdb.pengunduran_diri') && BeriPengecualian::calon($this->pendaftaran()))
+                ->modalDescription(fn (): string => self::penjelasanPengunduran($this->pendaftaran()))
+                ->action(fn (array $data) => $this->jalankan(
+                    fn () => app(CatatPengunduranDiri::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
+                    'Pengunduran diri dicatat. Tagihan disesuaikan dan wali dikabari.',
+                )),
             $this->aksiAlasan('bukaKembali', 'Buka Kembali', 'lucide-rotate-ccw', 'gray', 'alasan', 'Alasan')
                 ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Diterima, StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan], true))
                 ->modalDescription(fn (): string => $this->status() === StatusPendaftaran::Diterima
@@ -253,6 +276,22 @@ class PeriksaPendaftaran extends Page
                     'Keputusan dibuka kembali.',
                 )),
         ];
+    }
+
+    /**
+     * Penjelasan jendela pengunduran diri: akibatnya dan perkiraan potongan menurut pengaturan saat ini.
+     */
+    public static function penjelasanPengunduran(Pendaftaran $pendaftaran): string
+    {
+        $biaya = BiayaPenerimaan::untuk($pendaftaran);
+        $persen = (int) app(Pengaturan::class)->ambil(KunciPengaturan::PersenPotonganPengunduranDiri);
+        $potongan = intdiv($persen * $biaya->dasar() + 50, 100);
+        $selisih = $biaya->terbayar() - $potongan;
+
+        return "Pendaftaran Dibatalkan dan murid menjadi Keluar. Potongan {$persen}% dari ".Rupiah::format($biaya->dasar()).' = '.Rupiah::format($potongan).'. '
+            .'Sudah dibayar '.Rupiah::format($biaya->terbayar()).', sehingga '
+            .($selisih >= 0 ? 'kelebihan '.Rupiah::format($selisih).' dikembalikan Bendahara.' : 'kekurangan '.Rupiah::format(-$selisih).' ditagih ke wali.')
+            .' Alasan dikirim ke wali.';
     }
 
     /**

@@ -21,6 +21,7 @@ use Illuminate\Support\Carbon;
  * @property int $akun_kas_id
  * @property string $penerima
  * @property string $alasan
+ * @property bool $kelebihan_pengunduran
  * @property StatusPengembalian $status
  * @property int $dicatat_oleh_id
  * @property string|null $alasan_batal
@@ -29,7 +30,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $created_at
  */
 #[Table('pengembalian')]
-#[Fillable(['tagihan_id', 'jumlah', 'tanggal', 'akun_kas_id', 'penerima', 'alasan', 'status', 'dicatat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
+#[Fillable(['tagihan_id', 'jumlah', 'tanggal', 'akun_kas_id', 'penerima', 'alasan', 'kelebihan_pengunduran', 'status', 'dicatat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Pengembalian extends Model
 {
     /**
@@ -42,6 +43,7 @@ class Pengembalian extends Model
         return [
             'jumlah' => 'integer',
             'tanggal' => 'date',
+            'kelebihan_pengunduran' => 'boolean',
             'status' => StatusPengembalian::class,
             'dibatalkan_pada' => 'datetime',
         ];

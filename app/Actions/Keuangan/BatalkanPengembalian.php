@@ -2,8 +2,10 @@
 
 namespace App\Actions\Keuangan;
 
+use App\Actions\Ppdb\SesuaikanTagihanPenerimaan;
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Keuangan\StatusPengembalian;
+use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Keuangan\Pengembalian;
 use App\Models\Keuangan\Tagihan;
@@ -20,7 +22,7 @@ use Illuminate\Validation\ValidationException;
  */
 class BatalkanPengembalian
 {
-    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang, private CatatKasPembayaran $kas) {}
+    public function __construct(private CatatLog $catat, private HitungUlangTagihan $hitungUlang, private CatatKasPembayaran $kas, private SesuaikanTagihanPenerimaan $sesuaikan) {}
 
     /**
      * Membatalkan pengembalian Sah dengan alasan.
@@ -39,6 +41,14 @@ class BatalkanPengembalian
 
             if ($pengembalian->status !== StatusPengembalian::Sah) {
                 throw ValidationException::withMessages(['alasan' => 'Pengembalian ini sudah dibatalkan.']);
+            }
+
+            // Pengembalian kelebihan pengunduran diri ikut menurunkan nominal atau membatalkan tagihannya (spec 4.5),
+            // sehingga keduanya dipulihkan lebih dulu.
+            if ($pengembalian->kelebihan_pengunduran) {
+                $tagihan->status === StatusTagihan::Dibatalkan
+                    ? $this->sesuaikan->bukaLagi($pelaku, $tagihan)
+                    : $this->sesuaikan->ubahNominal($pelaku, $tagihan, $tagihan->nominal + $pengembalian->jumlah, (string) $tagihan->keterangan);
             }
 
             if ($tagihan->terbayar + $pengembalian->jumlah > $tagihan->nominal) {

@@ -58,7 +58,7 @@ class PeriodePpdbResource extends Resource
 
     protected static ?string $slug = 'periode';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     /**
      * Isian periode. Tahun tujuan terkunci setelah ada pendaftaran, dan dokumen wajib terkunci setelah ada formulir

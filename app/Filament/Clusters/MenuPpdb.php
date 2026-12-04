@@ -7,8 +7,7 @@ use Filament\Clusters\Cluster;
 use UnitEnum;
 
 /**
- * Menu "PPDB" di kelompok Kesiswaan (ui-ux bagian 6): halaman Periode dan Jenis Dokumen. Task 4.3 menambah halaman
- * Pendaftaran. Menu tampil bagi pemegang izin PPDB, lewat kebijakan setiap halaman.
+ * Menu "PPDB" di kelompok Kesiswaan (ui-ux bagian 6): halaman Pendaftaran, Calon Murid, Periode, dan Jenis Dokumen. Menu tampil bagi pemegang izin PPDB, lewat kebijakan setiap halaman.
  */
 class MenuPpdb extends Cluster
 {
