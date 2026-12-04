@@ -61,6 +61,17 @@ class TagihanHalamanTest extends TestCase
             ->assertSee('Sebagian');
     }
 
+    public function test_keterangan_tagihan_tampil_di_bawah_namanya(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Eka']);
+        $tagihan = $this->buatTagihanUji($murid, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 875_000, 'keterangan' => 'potongan pengunduran diri 30%']);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManageTagihan::class)
+            ->assertCanSeeTableRecords([$tagihan])
+            ->assertSee('potongan pengunduran diri 30%');
+    }
+
     public function test_tab_status_dan_saringan_tunggakan(): void
     {
         $murid = $this->buatMurid();

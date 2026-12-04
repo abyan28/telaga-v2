@@ -15,6 +15,9 @@
             <li wire:key="tagihan-{{ $satu->id }}" class="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3">
                 <div class="min-w-0 flex-1">
                     <p class="font-medium text-tinta">{{ $satu->nama }}</p>
+                    @if ($satu->keterangan)
+                        <p class="text-sm text-redup">{{ ucfirst($satu->keterangan) }}</p>
+                    @endif
                     <p @class(['text-sm', 'font-semibold text-bahaya' => $lewat, 'text-redup' => ! $lewat])>
                         Jatuh tempo {{ $satu->jatuh_tempo->format('d/m/Y') }}
                         @if ($satu->status === \App\Enums\Keuangan\StatusTagihan::Sebagian)

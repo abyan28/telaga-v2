@@ -174,7 +174,7 @@
                 <tbody class="divide-y divide-gray-100 dark:divide-white/5">
                     @forelse ($this->tagihan() as $tagihan)
                         <tr wire:key="tagihan-{{ $tagihan->id }}">
-                            <td class="py-2 pe-3">{{ $tagihan->nama }}<span class="block text-xs text-gray-500 dark:text-gray-400">jatuh tempo {{ $tagihan->jatuh_tempo->format('d/m/Y') }}</span></td>
+                            <td class="py-2 pe-3">{{ $tagihan->nama }}<span class="block text-xs text-gray-500 dark:text-gray-400">jatuh tempo {{ $tagihan->jatuh_tempo->format('d/m/Y') }}{{ $tagihan->keterangan ? ' · '.$tagihan->keterangan : '' }}</span></td>
                             <td class="py-2 pe-3 text-end tabular-nums">{{ Rupiah::format($tagihan->nominal) }}</td>
                             <td class="py-2 pe-3 text-end tabular-nums">{{ Rupiah::format($tagihan->terbayar) }}</td>
                             <td class="py-2"><x-filament::badge :color="$tagihan->status->warna()" class="w-fit">{{ $tagihan->status->label() }}</x-filament::badge></td>

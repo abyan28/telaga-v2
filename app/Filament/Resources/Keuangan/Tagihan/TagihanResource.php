@@ -178,7 +178,7 @@ class TagihanResource extends Resource
                             ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 't.pendaftaran_id')
                             ->whereColumn('t.id', 'tagihan.id')
                             ->selectRaw('COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap)'))),
-                    TextColumn::make('nama')->label('Tagihan')->searchable()->sortable(),
+                    TextColumn::make('nama')->label('Tagihan')->description(fn (Tagihan $record): ?string => $record->keterangan)->searchable()->sortable(),
                     TextColumn::make('jenis.nama')->label('Jenis')->sortable(),
                     self::kolomRupiah('nominal', 'Nominal'),
                     self::kolomRupiah('terbayar', 'Terbayar'),

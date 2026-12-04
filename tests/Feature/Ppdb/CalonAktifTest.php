@@ -272,6 +272,10 @@ class CalonAktifTest extends TestCase
         $this->assertSame('2026-10-05', $pendaftaran->murid->tanggal_keluar?->toDateString());
 
         $this->assertSame([875_000, StatusTagihan::BelumDibayar, 'potongan pengunduran diri 30%'], [$up->refresh()->nominal, $up->status, $up->keterangan]);
+        $this->actingAs($this->operator)->get(route('filament.staf.ppdb.resources.pendaftaran.periksa', ['record' => $pendaftaran->id]))
+            ->assertOk()->assertSee('potongan pengunduran diri 30%');
+        $this->actingAs($pendaftaran->akun)->get(route('portal.pendaftaran.rincian', $pendaftaran))
+            ->assertOk()->assertSee('Potongan pengunduran diri 30%');
 
         foreach ([$bs, $mp, $spp] as $tagihan) {
             $this->assertSame(StatusTagihan::Dibatalkan, $tagihan->refresh()->status);
