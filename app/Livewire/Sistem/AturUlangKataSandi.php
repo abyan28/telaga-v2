@@ -21,16 +21,21 @@ class AturUlangKataSandi extends Component
     #[Locked, Url]
     public string $email = '';
 
+    /** Tautan masih dapat dipakai. Jika tidak, halaman langsung menampilkan pesan, bukan formulir. */
+    #[Locked]
+    public bool $berlaku = false;
+
     public string $kata_sandi = '';
 
     public string $kata_sandi_confirmation = '';
 
     /**
-     * Menyimpan token dari alamat halaman.
+     * Menyimpan token dari alamat halaman dan memeriksa apakah tautannya masih berlaku.
      */
-    public function mount(string $token): void
+    public function mount(string $token, AturUlang $aturUlang): void
     {
         $this->token = $token;
+        $this->berlaku = $aturUlang->akunTautan($token, $this->email) !== null;
     }
 
     /**

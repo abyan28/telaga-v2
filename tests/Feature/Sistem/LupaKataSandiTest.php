@@ -156,6 +156,28 @@ class LupaKataSandiTest extends TestCase
         app(AturUlangKataSandi::class)->handle($tokenBaru, $akun->email, $isian);
     }
 
+    public function test_tautan_yang_tidak_berlaku_langsung_ditolak_saat_dibuka_tanpa_formulir(): void
+    {
+        // Laporan susulan B4-B5 tahap 0-2 (S1): penolakan baru tampil setelah formulir dikirim.
+        $akun = Akun::factory()->create();
+        $token = $this->tokenAturUlang($akun);
+
+        $this->get(route('password.reset', ['token' => $token, 'email' => $akun->email]))
+            ->assertOk()
+            ->assertSee('Simpan dan Masuk')
+            ->assertDontSee('tidak berlaku lagi');
+
+        app(AturUlangKataSandi::class)->handle($token, $akun->email, ['kata_sandi' => 'sandi-baru-2027', 'kata_sandi_confirmation' => 'sandi-baru-2027']);
+
+        foreach ([[$token, $akun->email], ['token-palsu', $akun->email], [$token, 'orang-lain@contoh.test']] as [$tokenUji, $emailUji]) {
+            $this->get(route('password.reset', ['token' => $tokenUji, 'email' => $emailUji]))
+                ->assertOk()
+                ->assertSee('Minta Tautan Baru')
+                ->assertSee('tidak berlaku lagi')
+                ->assertDontSee('Simpan dan Masuk');
+        }
+    }
+
     public function test_setelah_atur_ulang_sesi_lain_dan_ingat_saya_tidak_berlaku(): void
     {
         $akun = Akun::factory()->create(['remember_token' => 'token-lama']);

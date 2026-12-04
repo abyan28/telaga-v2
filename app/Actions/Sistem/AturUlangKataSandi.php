@@ -28,9 +28,9 @@ class AturUlangKataSandi
     public function handle(string $token, string $email, array $isian): Akun
     {
         $email = mb_strtolower(trim($email));
-        $akun = Akun::query()->where('email', $email)->first();
+        $akun = $this->akunTautan($token, $email);
 
-        if ($akun === null || $akun->status !== Akun::STATUS_AKTIF || ! Password::broker()->tokenExists($akun, $token)) {
+        if ($akun === null) {
             throw ValidationException::withMessages(['token' => self::TAUTAN_TIDAK_BERLAKU]);
         }
 
@@ -56,6 +56,21 @@ class AturUlangKataSandi
 
         // Isi kata sandi tidak dicatat, hanya kejadiannya.
         $this->catat->handle(AksiLog::KataSandiAturUlang, 'mengatur ulang kata sandi lewat tautan email', $akun, pelaku: $akun);
+
+        return $akun;
+    }
+
+    /**
+     * Akun aktif pemilik tautan, atau null jika tautannya salah, sudah dipakai, atau kedaluwarsa.
+     * Dipakai juga saat halaman dibuka, agar tautan yang tidak berlaku langsung ditolak tanpa formulir.
+     */
+    public function akunTautan(string $token, string $email): ?Akun
+    {
+        $akun = Akun::query()->where('email', mb_strtolower(trim($email)))->first();
+
+        if ($akun === null || $akun->status !== Akun::STATUS_AKTIF || ! Password::broker()->tokenExists($akun, $token)) {
+            return null;
+        }
 
         return $akun;
     }
