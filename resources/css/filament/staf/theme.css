@@ -127,6 +127,11 @@
     color: white;
 }
 
+/* `.fi-icon-btn` bawaan bermargin -8 px; di sisi kanan bilah atas itu membuat area sentuh berimpitan (temuan U2 cek ulang 4.7). */
+.telaga-bilah-atas-kanan .telaga-tombol-ikon {
+    margin: 0;
+}
+
 .telaga-tombol-ikon .fi-icon-btn-icon {
     width: 1.25rem;
     height: 1.25rem;

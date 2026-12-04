@@ -156,6 +156,17 @@ class TampilanMasukDanPanelTest extends TestCase
     }
 
     /**
+     * Temuan cek ulang 4.7 (U2): `.fi-icon-btn` Filament bermargin -8 px, sehingga area sentuh sakelar mode masih
+     * berimpitan dengan lonceng meski jaraknya 8 px. Tombol ikon di sisi kanan bilah atas tidak bermargin negatif.
+     */
+    public function test_tombol_ikon_kanan_bilah_atas_tanpa_margin_negatif(): void
+    {
+        $tema = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
+
+        $this->assertMatchesRegularExpression('/\.telaga-bilah-atas-kanan \.telaga-tombol-ikon\s*\{[^}]*margin:\s*0;/', $tema);
+    }
+
+    /**
      * Temuan gerbang 3.11 (T5): ikon tombol utama memakai variabel warna teks Filament (--text), jadi variabel itu
      * ditimpa agar ikon putih seperti hurufnya (gelap: hijau tua seperti hurufnya).
      */
