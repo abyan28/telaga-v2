@@ -106,7 +106,7 @@ class KomponenTest extends TestCase
             ->assertSee('maxlength="6"', false)
             ->assertSee('required', false)
             ->assertSee('x-on:input="saatDiketik()"', false)
-            ->assertSee('x-on:blur="disentuh = true; periksa()"', false)
+            ->assertSee('x-on:blur="if (diubah) disentuh = true; periksa()"', false)
             ->assertSee('x-init="$nextTick(() => periksa())"', false)
             ->assertSee('x-on:periksa-ulang="periksa()"', false);
     }
@@ -186,18 +186,19 @@ class KomponenTest extends TestCase
         $this->blade('<x-isian.pilihan nama="kelas" label="Kelas" kosong="Pilih kelas" wajib><option value="1">A1</option></x-isian.pilihan>')
             ->assertSee('required', false)
             ->assertSee('id="isian-kelas-klien"', false)
-            ->assertSee('x-on:change="periksa()"', false)
+            ->assertSee('x-on:change="diubah = true; periksa()"', false)
+            ->assertSee('x-on:blur="if (diubah) disentuh = true; periksa()"', false)
             ->assertSee('aria-describedby="isian-kelas-klien"', false);
 
         $this->blade('<x-isian.pilihan nama="kelas" label="Kelas"><option value="1">A1</option></x-isian.pilihan>')
-            ->assertDontSee('x-on:change="periksa()"', false);
+            ->assertDontSee('x-on:change=', false);
     }
 
     public function test_isian_nominal_membawa_batas_minimal_dan_maksimal(): void
     {
         $this->blade('<x-isian.nominal nama="nominal" label="Nominal" wajib :minimal="10000" :maksimal="5000000" />')
             ->assertSee('id="isian-nominal-klien"', false)
-            ->assertSee('x-on:blur="disentuh = true; periksa()"', false)
+            ->assertSee('x-on:blur="if (diubah) disentuh = true; periksa()"', false)
             ->assertSee('\\u0022min\\u0022:10000', false)
             ->assertSee('\\u0022max\\u0022:5000000', false)
             ->assertSee('\\u0022wajib\\u0022:true', false);

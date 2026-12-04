@@ -19,7 +19,8 @@
     - Galat dari server diambil dari $errors jika tidak diberikan. Isian yang salah bergetar sekali.
     - jenis="password" mendapat tombol untuk melihat yang diketik (arsi 4).
     - Validasi di peramban (ui-ux bagian 4): wajib, angka saja, panjang, dan pola. Pesan berbahasa Indonesia
-      tampil setelah isian ditinggalkan, lalu diperbarui setiap kali diketik. Pesan yang sama dipakai
+      tampil setelah isian diubah lalu ditinggalkan (atau saat formulir dikirim), lalu diperbarui setiap kali
+      diketik. Isian yang hanya dilewati tanpa diubah, misalnya isian autofocus saat latar diklik, tidak ditandai. Pesan yang sama dipakai
       sebagai pesan bawaan peramban, sehingga formulir tidak terkirim selama isian masih salah.
       Ini hanya kemudahan pengguna: server tetap memeriksa ulang semua aturan.
     - Atribut lain, misalnya wire:model, diteruskan ke <input>.
@@ -54,6 +55,7 @@
         aturan: @js($aturanKlien),
         pesanKlien: '',
         disentuh: false,
+        diubah: false,
         periksa() {
             const el = this.$refs.isian;
             const a = this.aturan;
@@ -83,6 +85,7 @@
         },
         saatDiketik() {
             const el = this.$refs.isian;
+            this.diubah = true;
 
             if (this.aturan.angka && /\D/.test(el.value)) {
                 el.value = el.value.replace(/\D/g, '');
@@ -131,7 +134,7 @@
             @if ($punyaAturanKlien)
                 x-on:input="saatDiketik()"
                 x-on:change="periksa()"
-                x-on:blur="disentuh = true; periksa()"
+                x-on:blur="if (diubah) disentuh = true; periksa()"
                 x-on:invalid="disentuh = true"
                 x-on:periksa-ulang="periksa()"
             @endif

@@ -23,6 +23,7 @@
     x-data="{
         pesanKlien: '',
         disentuh: false,
+        diubah: false,
         periksa() {
             const el = this.$refs.isian;
             el.setCustomValidity('');
@@ -47,8 +48,8 @@
         x-ref="isian"
         @required($wajib)
         @if ($wajib)
-            x-on:change="periksa()"
-            x-on:blur="disentuh = true; periksa()"
+            x-on:change="diubah = true; periksa()"
+            x-on:blur="if (diubah) disentuh = true; periksa()"
             x-on:invalid="disentuh = true"
             x-on:periksa-ulang="periksa()"
         @endif

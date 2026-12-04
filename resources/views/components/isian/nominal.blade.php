@@ -31,6 +31,7 @@
         aturan: @js($aturanNominal),
         pesanKlien: '',
         disentuh: false,
+        diubah: false,
         periksa() {
             const el = this.$refs.tampil;
             const digit = this.$refs.mentah.value;
@@ -53,6 +54,7 @@
             return digit === '' ? '' : digit.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
         },
         ketik(event) {
+            this.diubah = true;
             const digit = event.target.value.replace(/\D/g, '');
             this.tampil = this.format(digit);
             event.target.value = this.tampil;
@@ -91,7 +93,7 @@
             x-ref="tampil"
             x-bind:value="tampil"
             x-on:input="ketik($event)"
-            x-on:blur="disentuh = true; periksa()"
+            x-on:blur="if (diubah) disentuh = true; periksa()"
             x-on:invalid="disentuh = true"
             x-bind:aria-invalid="pesanKlien !== '' && disentuh ? 'true' : null"
             @required($wajib)
