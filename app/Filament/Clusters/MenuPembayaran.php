@@ -2,6 +2,7 @@
 
 namespace App\Filament\Clusters;
 
+use App\Filament\Support\ClusterBerizin;
 use BackedEnum;
 use Filament\Clusters\Cluster;
 use UnitEnum;
@@ -12,6 +13,8 @@ use UnitEnum;
  */
 class MenuPembayaran extends Cluster
 {
+    use ClusterBerizin;
+
     protected static string|BackedEnum|null $navigationIcon = 'lucide-wallet';
 
     protected static string|UnitEnum|null $navigationGroup = 'Keuangan';

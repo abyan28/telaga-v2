@@ -115,6 +115,18 @@ class MenuPerPeranTest extends TestCase
         }
     }
 
+    #[DataProvider('semuaPeran')]
+    public function test_akar_kelompok_menu_dialihkan_atau_ditolak_sesuai_izin(PeranBawaan $peran): void
+    {
+        $this->actingAs(Akun::factory()->berperan($peran)->create());
+
+        foreach (['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/ppdb'] as $alamat) {
+            $boleh = in_array($peran, self::halaman()[$alamat][0], true);
+
+            $this->assertSame($boleh ? 302 : 403, $this->get($alamat)->getStatusCode(), "{$peran->nama()} di {$alamat}");
+        }
+    }
+
     public function test_tamu_diarahkan_ke_login_di_setiap_halaman(): void
     {
         foreach (array_keys(self::halaman()) as $alamat) {
