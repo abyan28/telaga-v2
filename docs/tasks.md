@@ -442,7 +442,10 @@ Atas permintaan pemilik projek (2026-12-03), Claude memeriksa di browser lokal s
     - Sonnet high: T1 isian formulir PPDB yang sudah terisi dianggap kosong oleh validasi peramban saat draf, Perlu perbaikan, atau Isi Formulir dibuka.
     - Sonnet medium: T4 peringatan kuota penuh di formulir dan tombol Kirim; T5 kolom pelengkap tersembunyi bawaan di Periode, Calon Murid, Pengembalian; T6 keterangan potongan pengunduran diri di baris tagihan; T7 huruf bagian formulir; T8 email aktivasi pendaftar mandiri; T9 redaksi "PPDB PPDB", titik setelah alasan, kartu tagihan Daftar tunggu; T10 perataan kartu Beranda, sakelar mode memicu validasi di `/ppdb/daftar`, tema Turnstile gelap, tombol Buat NIS.
     - Bukan bug: T3 (pembayaran sebelum tanggal mulai memang tanpa kuitansi, spec 4.4). T2 diputuskan pemilik projek (opsi b): wali tanpa anak Aktif tetap melihat tiga menu calon wali (ui 6), dikerjakan bersama perbaikan Sonnet medium.
-  - Prompt pemeriksaan ulang tahap 0–2: `docs/prompt/tahap-0-2-pemeriksaan.md`, laporan di `docs/prompt/laporan-tahap-0-2.md`.
+  - Prompt pemeriksaan ulang tahap 0–2: `docs/prompt/tahap-0-2-pemeriksaan.md`. Laporan Gemini (`docs/prompt/laporan-tahap-0-2.md`): 42 lulus, 3 gagal, 2 tidak dapat dicek, 10 temuan (kode di bawah memakai awalan L, misalnya L3 = T3 laporan itu). Rencana perbaikan digabung dengan 4.7:
+    - Sesi 1, Sonnet high: 4.7-T1, L6 (klik latar halaman masuk memunculkan "Wajib diisi"), L7 (pesan peramban Inggris pada pilihan wajib dan "Choose File"), satu keluarga dengan validasi peramban; L3 (sisa waktu batas percobaan masuk tidak sesuai, akun terkunci sekitar 15 menit tetapi pesan menyebut detik).
+    - Sesi 2, Sonnet medium: 4.7-T2, T4–T10; L2 (akar cluster `/staf/pembayaran`, `/staf/tagihan`, `/staf/kas`, `/staf/tahun-ajaran-dan-kelas`, `/staf/ppdb` terbuka kosong bagi peran tanpa izin), L5 (lonceng tidak berkurang setelah Tandai Semua Dibaca), L8 (kolom Aksi Tahun Ajaran di 1280 px), L9 (tepi ilustrasi kartu sambutan dan jarak tombol bilah atas di 390 px), L10 (teks Data Akun di Profil, judul grup izin ganda).
+    - Bukan bug: L1 (foto profil staf tidak ada di PRD, harapan prompt keliru), L4 (impor hanya dapat disimpan jika tanpa kesalahan, arsi 6). B4–B5 (lupa kata sandi) diulang di cek ulang dengan petunjuk menunggu Turnstile uji lolos.
 
 ## Tahap 5 — Laporan dan EMIS
 
