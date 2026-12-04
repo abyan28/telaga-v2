@@ -145,15 +145,19 @@ class TahunAjaranResource extends Resource
                         }),
                     TextColumn::make('rentang')
                         ->label('Tanggal')
-                        ->state(fn (TahunAjaran $tahun): string => $tahun->tanggal_mulai->format('d/m/Y').' s.d. '.$tahun->tanggal_selesai->format('d/m/Y'))
+                        // Rentang tanggal dua baris agar kolom Aksi muat di 1280 px (temuan pemeriksaan tahap 0–2 L8).
+                        ->state(fn (TahunAjaran $tahun): array => [$tahun->tanggal_mulai->format('d/m/Y'), 's.d. '.$tahun->tanggal_selesai->format('d/m/Y')])
+                        ->listWithLineBreaks()
                         ->sortable(['tanggal_mulai']),
                     TextColumn::make('ganjil')
                         ->label('Semester Ganjil')
-                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Ganjil))
+                        ->state(fn (TahunAjaran $tahun): array => self::rentangSemester($tahun, JenisSemester::Ganjil))
+                        ->listWithLineBreaks()
                         ->sortable(query: self::urutSemester(JenisSemester::Ganjil)),
                     TextColumn::make('genap')
                         ->label('Semester Genap')
-                        ->state(fn (TahunAjaran $tahun): string => self::rentangSemester($tahun, JenisSemester::Genap))
+                        ->state(fn (TahunAjaran $tahun): array => self::rentangSemester($tahun, JenisSemester::Genap))
+                        ->listWithLineBreaks()
                         ->sortable(query: self::urutSemester(JenisSemester::Genap)),
                     TextColumn::make('kelas_count')->label('Jumlah Kelas')->numeric()->sortable(),
                 ]),
@@ -256,15 +260,17 @@ class TahunAjaranResource extends Resource
     }
 
     /**
-     * Teks rentang tanggal satu semester, atau tanda strip jika belum ada.
+     * Rentang tanggal satu semester sebagai dua baris (mulai, lalu "s.d." selesai), atau tanda strip jika belum ada.
+     *
+     * @return list<string>
      */
-    private static function rentangSemester(TahunAjaran $tahun, JenisSemester $jenis): string
+    private static function rentangSemester(TahunAjaran $tahun, JenisSemester $jenis): array
     {
         $semester = $tahun->semesterJenis($jenis);
 
         return $semester === null
-            ? '-'
-            : $semester->tanggal_mulai->format('d/m/Y').' s.d. '.$semester->tanggal_selesai->format('d/m/Y');
+            ? ['-']
+            : [$semester->tanggal_mulai->format('d/m/Y'), 's.d. '.$semester->tanggal_selesai->format('d/m/Y')];
     }
 
     /**
