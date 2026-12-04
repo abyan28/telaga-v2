@@ -205,7 +205,7 @@ Navigasi bawah dengan lima menu: Beranda, Tagihan, Absensi, Rapor, Akun.
 - Pengajuan izin dan sakit ada di menu Absensi.
 - Lonceng notifikasi dan tombol mode gelap ada di bilah atas.
 - Wali yang punya beberapa anak memilih anak di bagian atas Beranda.
-- Calon wali (akun tanpa peran Wali) melihat tiga menu: Beranda, Pendaftaran, dan Akun. Pendaftaran menggantikan Tagihan, Absensi, dan Rapor. Akun tanpa peran masuk langsung ke menu Pendaftaran.
+- Calon wali (akun tanpa anak berstatus Aktif, termasuk wali yang anaknya masih Calon) melihat tiga menu: Beranda, Pendaftaran, dan Akun (keputusan pemilik projek, 2026-12-04). Pendaftaran menggantikan Tagihan, Absensi, dan Rapor. Akun tanpa peran masuk langsung ke menu Pendaftaran.
 - Wali yang mendaftarkan adik melihat kartu Pendaftaran PPDB di Beranda selama pendaftarannya berstatus Draf, Dikirim, Perlu perbaikan, atau Daftar tunggu (keputusan pemilik projek, 2026-12-04).
 
 ## 7. Beranda per peran

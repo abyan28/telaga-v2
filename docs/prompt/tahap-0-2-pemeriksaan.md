@@ -82,11 +82,11 @@ Untuk setiap halaman, periksa juga:
 |---|---|---|
 | B1 | Masuk dengan username `operator`, keluar, lalu masuk dengan email akun operator (lihat di Manajemen Akun sebagai `admin`). | Keduanya berhasil. Staf diarahkan ke `/staf`. |
 | B2 | Masuk sebagai `wali`. | Diarahkan ke portal (`/portal`), bukan panel staf. Buka `/staf` langsung: ditolak. |
-| B3 | Keluar. Salah kata sandi untuk `guru` berulang kali sampai ditolak sementara. | Pesan batas percobaan berbahasa Indonesia, menyebut kapan boleh mencoba lagi. Catat setelah berapa kali. |
+| B3 | Keluar. Salah kata sandi untuk `guru` 11 kali berturut-turut. | Percobaan ke-11 ditolak dengan pesan "Terlalu banyak percobaan masuk. Coba lagi dalam …" (batas 10 kali per akun dan alamat IP). Kata sandi benar pun ditolak sampai waktunya lewat. Sesudahnya, masuk sebagai akun lain (`kepala`) tetap bisa. |
 | B4 | Lupa kata sandi (`/lupa-kata-sandi`) untuk `bendahara`. Cari tautan di log, atur ulang kata sandi, masuk dengan kata sandi baru. | Berhasil. Pesan setelah meminta tautan tidak membocorkan apakah email terdaftar (coba juga email `tidakada@contoh.test`). |
 | B5 | Buka tautan atur ulang yang sama sekali lagi. | Ditolak karena sudah dipakai atau kedaluwarsa. |
 | B6 | Masuk sebagai `operator` di dua peramban (atau satu jendela biasa dan satu jendela penyamaran). Di salah satunya, Profil → Keluar dari Semua Perangkat. | Sesi di peramban lain berakhir saat halaman dimuat ulang. |
-| B7 | Sebagai `operator`, Profil → Ganti Email ke `operator.baru@contoh.test`. Cari tautan konfirmasi di log dan buka. | Email baru berlaku setelah konfirmasi. Email lama mendapat pemberitahuan. |
+| B7 | Sebagai `operator`, Profil → Ganti Email ke `operator.baru@contoh.test`. Cari tautan konfirmasi di log dan buka. | Sebelum konfirmasi, masuk dengan email lama masih bisa dan email baru belum bisa. Setelah konfirmasi, sebaliknya. Tautan konfirmasi yang sama ditolak jika dibuka lagi. |
 | B8 | Profil → Ganti Kata Sandi dan Ganti Username. Coba username yang sudah dipakai (`guru`). | Username terpakai ditolak. Perubahan lain berhasil dan tercatat di Log Aktivitas. |
 | B9 | Profil → Ganti Foto dengan `foto.jpg`, lalu Hapus Foto. | Foto tampil di bilah atas, lalu hilang setelah dihapus. |
 
@@ -101,7 +101,7 @@ Untuk setiap halaman, periksa juga:
 | C5 | Sebagai `guru`, buka Murid. | Hanya murid kelas yang ia ampu (A1) yang tampil. Coba buka rincian murid B1 lewat alamat langsung (ganti nomor di alamat): ditolak. |
 | C6 | Sebagai `admin`, Manajemen Peran → buka peran Guru, lihat daftar izinnya. Buat peran baru `Uji Peran` dengan satu izin (misalnya hanya lihat murid), berikan ke `ujistaf`. | `ujistaf` hanya melihat menu dan aksi sesuai izin itu setelah muat ulang. |
 | C7 | Nonaktifkan akun `ujistaf`. Coba masuk sebagai `ujistaf`. | Ditolak dengan pesan jelas. Aktifkan kembali berfungsi. |
-| C8 | Coba nonaktifkan akun `admin` sendiri, atau hapus peran Admin dari satu-satunya admin. | Ditolak, agar sistem tidak kehilangan admin. |
+| C8 | Sebagai `admin`, coba nonaktifkan akun `admin` sendiri. Lalu coba lepas peran Admin dari akun `admin`. | Keduanya ditolak dengan pesan jelas, misalnya "Anda tidak dapat menonaktifkan akun Anda sendiri. Minta Admin lain melakukannya." |
 
 ## Bagian D: Log, pengaturan, email gagal, notifikasi, beranda (tahap 1)
 
@@ -136,7 +136,7 @@ Untuk setiap halaman, periksa juga:
 | F5 | Masuk sebagai `wali`. Pindah anak Aisyah ↔ Bima. | Isi halaman berganti sesuai anak. Pilihan anak bertahan saat pindah halaman. |
 | F6 | Portal → Akun: ganti kata sandi, lalu ganti email. | Berhasil dengan konfirmasi seperti di B7. Pesan jelas di layar ponsel. |
 | F7 | Sebagai `wali`, ubah alamat menjadi `/portal/...` dengan nomor murid lain yang bukan anaknya (jika ada nomor di alamat), atau buka foto murid B1 lewat alamat `/berkas/...`. | Ditolak. |
-| F8 | Sebagai `operator`, Lepas Anak Kirana dari `Wali Kirana`. Masuk lagi sebagai `walikirana@contoh.test`. | Akun yang tidak lagi punya anak tidak dapat memakai portal anak. Catat apa yang terjadi (dinonaktifkan otomatis atau pesan). |
+| F8 | Sebagai `operator`, Lepas Anak Kirana dari `Wali Kirana`. Masuk lagi sebagai `walikirana@contoh.test`. | Akun belum dinonaktifkan (penonaktifan otomatis berjalan lewat tugas harian, 30 hari setelah syaratnya terpenuhi). Portal tidak lagi menampilkan Kirana dan tidak ada galat. Catat apa yang tampil. Jalankan juga `php artisan telaga:nonaktifkan-wali-otomatis`: akun ini **belum** boleh dinonaktifkan karena belum 30 hari. |
 
 ## Bagian G: Impor murid, kenaikan kelas, aktivasi tahun ajaran (tahap 2, kerjakan terakhir)
 

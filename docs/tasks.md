@@ -441,7 +441,7 @@ Atas permintaan pemilik projek (2026-12-03), Claude memeriksa di browser lokal s
   - Laporan Gemini (`docs/prompt/laporan-4.7.md`): 54 lulus, 6 gagal, 10 temuan. Rencana perbaikan (commit `fix:` per temuan):
     - Sonnet high: T1 isian formulir PPDB yang sudah terisi dianggap kosong oleh validasi peramban saat draf, Perlu perbaikan, atau Isi Formulir dibuka.
     - Sonnet medium: T4 peringatan kuota penuh di formulir dan tombol Kirim; T5 kolom pelengkap tersembunyi bawaan di Periode, Calon Murid, Pengembalian; T6 keterangan potongan pengunduran diri di baris tagihan; T7 huruf bagian formulir; T8 email aktivasi pendaftar mandiri; T9 redaksi "PPDB PPDB", titik setelah alasan, kartu tagihan Daftar tunggu; T10 perataan kartu Beranda, sakelar mode memicu validasi di `/ppdb/daftar`, tema Turnstile gelap, tombol Buat NIS.
-    - Bukan bug: T3 (pembayaran sebelum tanggal mulai memang tanpa kuitansi, spec 4.4). T2 sesuai ui 6 (akun yang anaknya diterima mendapat peran Wali), menunggu keputusan pemilik projek.
+    - Bukan bug: T3 (pembayaran sebelum tanggal mulai memang tanpa kuitansi, spec 4.4). T2 diputuskan pemilik projek (opsi b): wali tanpa anak Aktif tetap melihat tiga menu calon wali (ui 6), dikerjakan bersama perbaikan Sonnet medium.
   - Prompt pemeriksaan ulang tahap 0–2: `docs/prompt/tahap-0-2-pemeriksaan.md`, laporan di `docs/prompt/laporan-tahap-0-2.md`.
 
 ## Tahap 5 — Laporan dan EMIS
