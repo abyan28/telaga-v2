@@ -174,13 +174,13 @@
                 </div>
             </x-kartu>
 
-            @foreach (['ayah' => 'Ayah', 'ibu' => 'Ibu'] as $orangTua => $sebutan)
+            @foreach (['ayah' => ['B', 'Ayah'], 'ibu' => ['C', 'Ibu']] as $orangTua => [$huruf, $sebutan])
                 @php
                     $status = $isian["{$orangTua}_status"] ?? '';
                     $hidup = $status === StatusOrangTua::Hidup->value;
                     $alamatSama = $orangTua === 'ayah' ? $ayahAlamatSama : $ibuAlamatSama;
                 @endphp
-                <x-kartu :judul="'B. Identitas '.$sebutan" wire:key="kartu-{{ $orangTua }}">
+                <x-kartu :judul="$huruf.'. Identitas '.$sebutan" wire:key="kartu-{{ $orangTua }}">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-isian.pilihan nama="isian.{{ $orangTua }}_status" label="Keadaan {{ strtolower($sebutan) }}" wire:model.live="isian.{{ $orangTua }}_status" kosong="Pilih keadaan" wajib>
                             @foreach (StatusOrangTua::cases() as $pilihan)
@@ -240,7 +240,7 @@
                 </x-kartu>
             @endforeach
 
-            <x-kartu judul="C. Keterangan Lain">
+            <x-kartu judul="D. Keterangan Lain">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian.pilihan nama="isian.sudah_mengaji" label="Sudah mengaji" wire:model.live="isian.sudah_mengaji" kosong="Pilih jawaban" wajib>
                         <option value="1">Sudah</option>
@@ -286,7 +286,7 @@
             </x-kartu>
         </fieldset>
 
-        <x-kartu judul="D. Dokumen">
+        <x-kartu judul="E. Dokumen">
             @if ($pendaftaran === null)
                 <p class="text-sm text-redup">Isi nama anak, lalu tekan Simpan Draf untuk mulai mengunggah dokumen.</p>
             @else

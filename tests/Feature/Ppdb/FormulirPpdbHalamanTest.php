@@ -78,7 +78,8 @@ class FormulirPpdbHalamanTest extends TestCase
 
         Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $draf])
             ->assertDontSee('masuk daftar tunggu')
-            ->assertSee('Kirim Formulir');
+            ->assertSee('Kirim Formulir')
+            ->assertSeeInOrder(['A. Identitas Anak', 'B. Identitas Ayah', 'C. Identitas Ibu', 'D. Keterangan Lain', 'E. Dokumen']);
 
         $this->periode->update(['kuota' => 1]);
         $this->buatPendaftaran($this->periode);
