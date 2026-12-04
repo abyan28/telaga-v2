@@ -148,11 +148,14 @@ class PortalBerandaTest extends TestCase
         $this->assertSame($bima->id, app(AnakWali::class)->terpilih($this->wali)['id']);
     }
 
-    public function test_akun_tanpa_anak_melihat_keadaan_kosong(): void
+    public function test_akun_tanpa_anak_aktif_melihat_beranda_calon_wali(): void
     {
         $this->actingAs($this->wali);
 
-        $this->get('/portal')->assertOk()->assertSee('Belum ada anak yang tertaut');
+        $this->get('/portal')->assertOk()
+            ->assertSee('Belum ada pendaftaran')
+            ->assertSee(route('portal.pendaftaran'), false)
+            ->assertDontSee(route('portal.tagihan'), false);
     }
 
     public function test_data_sensitif_anak_tidak_tampil_di_beranda(): void

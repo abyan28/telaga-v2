@@ -5,6 +5,7 @@ namespace Tests\Feature\Ppdb;
 use App\Actions\Keuangan\CatatPembayaran;
 use App\Actions\Ppdb\BuatTagihanPendaftaran;
 use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Ppdb\StatusDokumen;
@@ -159,6 +160,26 @@ class PendaftaranPortalTest extends TestCase
 
         $halaman = $this->get(route('portal.pendaftaran.rincian', $pendaftaran))->getContent();
         $this->assertSame(1, substr_count((string) $halaman, 'aria-current="page"'), 'Menu Pendaftaran menyala di rincian.');
+    }
+
+    public function test_wali_tanpa_anak_aktif_tetap_melihat_tiga_menu_calon_wali(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $murid = Murid::factory()->calon()->create(['nama_lengkap' => 'Farhan Calon']);
+        $wali->anak()->attach($murid->id);
+        $this->actingAs($wali);
+
+        $this->get(route('portal.pendaftaran'))->assertOk()
+            ->assertSee(route('portal.pendaftaran'), false)
+            ->assertDontSee(route('portal.tagihan'), false)
+            ->assertDontSee(route('portal.rapor'), false)
+            ->assertSee('aria-current="page"', false);
+        $this->get(route('portal.beranda'))->assertOk()->assertDontSee(route('portal.absensi'), false);
+
+        $murid->update(['status' => StatusMurid::Aktif]);
+        $this->get(route('portal.beranda'))->assertOk()
+            ->assertSee(route('portal.tagihan'), false)
+            ->assertSee(route('portal.rapor'), false);
     }
 
     public function test_beranda_wali_menampilkan_kartu_selama_pendaftaran_belum_selesai(): void

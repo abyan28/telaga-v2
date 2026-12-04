@@ -3,6 +3,7 @@
 namespace App\Models\Sistem;
 
 use App\Actions\Sistem\UsernameAkun;
+use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Enums\Sistem\PeranBawaan;
@@ -247,6 +248,15 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public function adalahWali(): bool
     {
         return $this->peran->contains(fn (Peran $peran) => $peran->adalahWali());
+    }
+
+    /**
+     * Akun dilayani portal sebagai calon wali: tidak punya anak berstatus Aktif, termasuk wali yang anaknya masih Calon
+     * (ui 6). Calon wali melihat menu Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor.
+     */
+    public function adalahCalonWali(): bool
+    {
+        return ! $this->adalahWali() || $this->anak()->where('murid.status', StatusMurid::Aktif)->doesntExist();
     }
 
     /**

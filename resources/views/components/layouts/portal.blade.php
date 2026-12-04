@@ -1,10 +1,10 @@
 @props(['judul' => null])
 {{--
     Kerangka portal wali: bilah atas, isi, dan navigasi bawah (ui-ux bagian 6). Wali melihat lima menu. Calon wali (akun
-    tanpa peran Wali) melihat Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor (spec 4.6).
+    tanpa anak berstatus Aktif) melihat Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor (spec 4.6).
 --}}
 @php
-    $menu = auth()->user()?->adalahWali()
+    $menu = auth()->user()?->adalahCalonWali() === false
         ? [
             ['nama' => 'Beranda', 'rute' => 'portal.beranda', 'pola' => 'portal.beranda', 'ikon' => 'home'],
             ['nama' => 'Tagihan', 'rute' => 'portal.tagihan', 'pola' => 'portal.tagihan', 'ikon' => 'banknotes'],

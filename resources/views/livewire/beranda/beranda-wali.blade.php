@@ -34,7 +34,7 @@
     @endif
 
     @if ($calon)
-        {{-- Calon wali belum punya anak tertaut: Beranda hanya berisi kartu Pendaftaran. --}}
+        {{-- Calon wali belum punya anak berstatus Aktif:Beranda hanya berisi kartu Pendaftaran. --}}
     @elseif ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Beranda;
 
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -17,6 +18,17 @@ class KerangkaTampilanTest extends TestCase
 
     /** Alamat portal wali beserta menu navigasi bawahnya. */
     private const MENU_PORTAL = ['Beranda', 'Tagihan', 'Absensi', 'Rapor', 'Akun'];
+
+    /**
+     * Wali yang punya anak berstatus Aktif, sehingga portal menampilkan lima menu (ui 6).
+     */
+    private function waliAnakAktif(): Akun
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $wali->anak()->attach(Murid::factory()->create()->id);
+
+        return $wali;
+    }
 
     public function test_landing_page_terbuka_dengan_warna_sekolah_dan_sakelar_mode_gelap(): void
     {
@@ -55,7 +67,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_akun_yang_login_melihat_portal_dengan_lima_menu(): void
     {
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create());
+        $this->actingAs($this->waliAnakAktif());
 
         foreach (['portal', 'portal/tagihan', 'portal/absensi', 'portal/rapor', 'portal/akun'] as $alamat) {
             $respons = $this->get($alamat)->assertOk()->assertSee('aria-label="Menu utama"', false);
@@ -68,7 +80,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_menu_portal_yang_sedang_dibuka_ditandai(): void
     {
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create());
+        $this->actingAs($this->waliAnakAktif());
 
         $this->get('portal/tagihan')->assertSee('aria-current="page"', false);
         $this->assertSame(1, substr_count($this->get('portal/tagihan')->getContent(), 'aria-current="page"'));

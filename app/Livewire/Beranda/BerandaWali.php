@@ -39,7 +39,7 @@ class BerandaWali extends Component
         $terpilih = $anakWali->terpilih($akun);
         $murid = $terpilih === null ? null : $anakWali->murid($akun);
 
-        $calon = ! $akun->adalahWali();
+        $calon = $akun->adalahCalonWali();
         $periode = $calon ? PeriodePpdb::dibuka() : null;
 
         return view('livewire.beranda.beranda-wali', [
