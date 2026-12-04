@@ -34,6 +34,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 /**
  * Halaman Penagihan (alur 6): daftar pembuatan tagihan massal dan tombol Buat Penagihan untuk biaya kegiatan,
@@ -187,7 +188,7 @@ class PenagihanResource extends Resource
 
                         Notification::make()
                             ->title("{$hasil['dibayar']} murid dibayar dari tabungan".($dilewati > 0 ? ", {$dilewati} dilewati" : '').'.')
-                            ->body($dilewati === 0 ? null : collect($hasil['dilewati'])->map(fn (string $alasan, string $nama): string => "{$nama}: {$alasan}")->implode("\n"))
+                            ->body($dilewati === 0 ? null : self::daftarDilewati($hasil['dilewati']))
                             ->when($dilewati === 0, fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->persistent())
                             ->send();
                     }),
@@ -195,6 +196,20 @@ class PenagihanResource extends Resource
         ), Datatable::MODE_IKON, 'penagihan')
             ->emptyStateHeading('Belum ada penagihan')
             ->emptyStateDescription('Buat tagihan untuk satu kelas, satu tingkat, atau beberapa murid sekaligus dengan tombol Buat Penagihan.');
+    }
+
+    /**
+     * Isi pesan Bayar dari Tabungan: murid yang dilewati sebagai daftar, satu murid per butir dengan nama tebal.
+     *
+     * @param  array<string, string>  $dilewati  nama murid => alasan
+     */
+    public static function daftarDilewati(array $dilewati): HtmlString
+    {
+        $butir = collect($dilewati)
+            ->map(fn (string $alasan, string $nama): string => '<li><strong>'.e($nama).'</strong>: '.e($alasan).'</li>')
+            ->implode('');
+
+        return new HtmlString('<ul style="margin:0.25rem 0 0;padding-inline-start:1.1rem;list-style:disc;display:grid;gap:0.375rem">'.$butir.'</ul>');
     }
 
     /**

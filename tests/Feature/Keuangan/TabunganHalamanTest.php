@@ -16,6 +16,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Keuangan\CatatSetoranKelas;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
 use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
+use App\Filament\Resources\Keuangan\Penagihan\PenagihanResource;
 use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
 use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
@@ -244,6 +245,15 @@ class TabunganHalamanTest extends TestCase
             ->assertNotified('1 murid dibayar dari tabungan, 1 dilewati.');
 
         $this->assertSame(StatusTagihan::Lunas, $this->statusTagihan($lunas));
+    }
+
+    public function test_murid_yang_dilewati_tampil_sebagai_daftar_per_murid(): void
+    {
+        $isi = PenagihanResource::daftarDilewati(['Bima <b>' => 'Saldo tabungan nol.', 'Citra' => 'Saldo kurang.'])->toHtml();
+
+        $this->assertSame(2, substr_count($isi, '<li>'));
+        $this->assertStringStartsWith('<ul', $isi);
+        $this->assertStringContainsString('<li><strong>Bima &lt;b&gt;</strong>: Saldo tabungan nol.</li>', $isi);
     }
 
     public function test_pembagian_akhir_tahun_atur_potongan_serahkan_dan_cetak(): void
