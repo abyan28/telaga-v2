@@ -336,7 +336,7 @@ Atas permintaan pemilik projek (2026-12-03), Claude memeriksa di browser lokal s
   - Spec: `docs/spec/3.5-kas.md`. Keputusan pemilik projek: pengembalian memakai kategori otomatis "Pengembalian Uang" (`kategori_kas.kode`); saldo akun kas tidak boleh kurang dari nol (alur 7).
   - Menambah: migrasi `create_kas_tables`, enum `ArahKategori` dan `JenisTransaksiKas`, model `KategoriKas`, `TransaksiKas`, `TutupBuku`, `App\Support\Keuangan\BukuKas`, action `CatatKas`, `PindahDana`, `BatalkanTransaksiKas`, `CatatKasPembayaran`, `SimpanAkunKas`, `AturAktifAkunKas`, `HapusAkunKas`, `SimpanKategoriKas`, `AturAktifKategoriKas`, `HapusKategoriKas`, `NotaKasBerkas`, policy `AkunKasPolicy`, `KategoriKasPolicy`, `TransaksiKasPolicy`, cluster `MenuKas` dengan resource `TransaksiKas`, `AkunKas`, `KategoriKas`, seeder `KategoriKasBawaanSeeder` dan `KasContohSeeder`, tes `KasTest` dan `KasHalamanTest`.
   - Mengubah: action pembayaran dan pengembalian (baris kas otomatis), `SimpanJenisTagihan` dan `HapusJenisTagihan` (kategori otomatis), `JenisTagihan`, `KunciPengaturan` dan halaman Pengaturan (akun bawaan), `AksiLog`, `config/berkas.php`, `DataBawaanSeeder`, `DatabaseSeeder`, `DataTagihanUji`, `MenuPerPeranTest`, `UrutKolomTabelTest`, `SeederTest`, alur 7, ui 2 dan 6.
-  - Hasil: Pint dan Larastan bersih, 1167 tes lulus. Belum dicek di browser (lihat Outcome spec). Larangan saldo minus juga berlaku untuk pembatalan uang masuk; perlu dikonfirmasi pemilik projek.
+  - Hasil: Pint dan Larastan bersih, 1167 tes lulus. Belum dicek di browser (lihat Outcome spec). Larangan saldo minus juga berlaku untuk pembatalan uang masuk (dikonfirmasi pemilik projek 2026-12-04, spec Keputusan 3).
 - [✓] ✅ Task 3.6 - Tutup buku bulanan `[Sedang]` · Rujukan: alur 7 · Model: Sonnet high (Selesai)
   - Selesai bila: bulan yang ditutup tidak dapat diubah, dan pemeriksaan sebelum tutup buku berjalan.
   - Spec: `docs/spec/3.6-tutup-buku.md`. Keputusan pemilik projek: bulan ditutup berurutan mulai bulan tanggal mulai, hanya bulan yang sudah berakhir, dan dibuka kembali mulai dari bulan terakhir yang ditutup (alur 7). Urutan dibaca lewat `App\Support\Keuangan\TutupBukuBulanan`.
@@ -373,7 +373,7 @@ Atas permintaan pemilik projek (2026-12-03), Claude memeriksa di browser lokal s
   - Temuan, sudah diperbaiki dengan commit `fix:` terpisah: tab status halaman Setoran tampil ganda (`ManageSetoranTabungan::content()`, dijaga tes `DatatableTest`); tombol Tutup Buku tetap berlabel bulan yang baru ditutup sampai halaman dimuat ulang (`ManageTutupBuku`, tes `TutupBukuTest`).
   - Saran pemilik projek sesudahnya: murid yang dilewati Bayar dari Tabungan kini tampil sebagai daftar per murid (`PenagihanResource::daftarDilewati`).
   - Hasil: Pint dan Larastan bersih, 1255 tes lulus.
-  - Belum: skenario oleh pemilik projek dan Kepala RA, ponsel sungguhan, cetak A5 sungguhan, template Excel di Excel atau LibreOffice, serta konfirmasi larangan saldo minus untuk pembatalan uang masuk (spec 3.5).
+  - Belum: skenario oleh pemilik projek dan Kepala RA, ponsel sungguhan, cetak A5 sungguhan, template Excel di Excel atau LibreOffice.
 
 ## Tahap 4 — PPDB
 
