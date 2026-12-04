@@ -246,6 +246,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Tingkat tujuan (Kelompok A atau B) diusulkan sistem dari usia anak (lihat bagian 4), dan dapat diubah Operator. Anak boleh langsung masuk Kelompok B.
 - NIK anak yang sama dalam satu periode ditandai sebagai kemungkinan ganda. Ini peringatan untuk Operator, bukan penolakan otomatis.
 - Operator dapat mengisi formulir atas nama orang tua yang datang langsung ke sekolah. Akun tetap dibuat dari email orang tua.
+- Saat Operator membuat pendaftaran (atas nama orang tua, pindahan, atau peralihan), email baru mendapat tautan aktivasi, sedangkan email yang sudah milik akun Aktif mendapat email dan notifikasi bahwa sekolah membuatkan pendaftaran, beserta tautan ke formulirnya (keputusan pemilik projek, 2026-12-04). Status akun lain mengikuti pembuatan akun wali (bagian 3).
 
 ### Status pendaftaran
 
@@ -331,7 +332,7 @@ Murid pindahan masuk di tengah tahun ajaran, di luar periode PPDB. Pendaftaranny
 3. Selanjutnya alurnya sama dengan PPDB: biaya pendaftaran, pemeriksaan berkas, lalu otomatis Diterima jika semua dokumen wajib terverifikasi.
 
 Perbedaannya dengan PPDB biasa:
-- Pindahan ke Kelompok A dapat diterima kapan saja. Pindahan ke Kelompok B hanya dapat dibuat sampai tanggal batas di pengaturan, bawaannya 7 September.
+- Pindahan ke Kelompok A dapat diterima kapan saja. Pindahan ke Kelompok B hanya dapat dibuat sampai tanggal batas di pengaturan, bawaannya 7 September. Operator mengisi tanggal lahir dan memilih tingkat (diusulkan dari usia) saat membuat pendaftaran pindahan. Batas diperiksa saat itu dan saat tingkatnya diubah ke Kelompok B, dan formulir tidak mengusulkan ulang tingkatnya (keputusan pemilik projek, 2026-12-04).
 - Pindahan memakai kuota periode PPDB yang tahun ajaran tujuannya sama. Pendaftaran pindahan hanya dapat dibuat jika kuota itu belum penuh, dan tidak ada daftar tunggu untuk pindahan.
 - Jika tahun ajaran itu belum punya periode PPDB di sistem, misalnya pada tahun pertama sistem dipakai, Operator membuat periode berstatus Ditutup untuk mengisi kuotanya.
 - Semua biayanya sama dengan pendaftar baru. Jatuh tempo biaya penerimaan diisi Operator saat membuat pendaftaran pindahan, karena jatuh tempo di periode PPDB bisa sudah lewat.
@@ -344,7 +345,7 @@ Pendaftaran peralihan dipakai untuk anak yang sudah mendaftar di luar sistem seb
 
 1. Operator membuat periode PPDB untuk tahun ajaran tujuannya, jika belum ada. Statusnya Dibuka jika pendaftaran masih diterima, atau Ditutup jika sudah tutup.
 2. Untuk setiap pendaftar, Operator membuat pendaftaran peralihan, sekaligus akun wali dari email orang tua, lalu sistem mengirim tautan aktivasi (lihat bagian 3). Jika email itu sudah punya akun, pendaftaran ditautkan ke akun tersebut.
-3. Tagihan biaya pendaftaran dibuat saat pendaftaran peralihan dibuat. Jika biayanya sudah dibayar di luar sistem, Bendahara mencatatnya sebagai pembayaran sebelum tanggal mulai (lihat bagian 6).
+3. Tagihan biaya pendaftaran dibuat saat pendaftaran peralihan dibuat, tanpa email tagihan baru karena biasanya sudah dibayar di luar sistem (keputusan pemilik projek, 2026-12-04). Jika biayanya sudah dibayar di luar sistem, Bendahara mencatatnya sebagai pembayaran sebelum tanggal mulai (lihat bagian 6).
 4. Formulir dilengkapi wali setelah akunnya aktif, atau diisi Operator. Selanjutnya alurnya sama dengan PPDB biasa: pemeriksaan berkas, lalu otomatis Diterima jika semua dokumen wajib terverifikasi.
 5. Saat diterima, keempat tagihan biaya penerimaan dibuat dengan nominal penuh. Cicilan yang sudah dibayar di luar sistem dicatat Bendahara sebagai pembayaran sebelum tanggal mulai.
 
@@ -945,6 +946,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Penerima | Kejadian | Email |
 |---|---|---|
 | Wali | Pendaftaran PPDB perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan (bagian 5) | Ya |
+| Wali | Sekolah membuatkan pendaftaran untuk akun wali yang sudah Aktif (bagian 5) | Ya |
 | Wali | Tagihan baru (bagian 6) | Ya |
 | Wali | Pembayaran Sah atau Ditolak, termasuk pembayaran dari tabungan (bagian 6 dan 7) | Ya |
 | Wali | Rapor terbit, pada tanggal pembagian atau saat terbit sesudahnya (bagian 9) | Ya |

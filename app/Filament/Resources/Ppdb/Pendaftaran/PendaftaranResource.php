@@ -29,7 +29,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Halaman Pendaftaran (alur 5, Pemeriksaan dan penerimaan; spec 4.3): daftar pendaftaran dengan tab status, lalu halaman
- * Periksa untuk dokumen dan keputusan. Draf PPDB tidak tampil karena masih milik wali. Aturan ada di App\Actions\Ppdb.
+ * Periksa untuk dokumen dan keputusan. Draf PPDB yang diisi wali sendiri tidak tampil. Aturan ada di App\Actions\Ppdb.
  */
 class PendaftaranResource extends Resource
 {
@@ -50,15 +50,16 @@ class PendaftaranResource extends Resource
     protected static ?int $navigationSort = 1;
 
     /**
-     * Pendaftaran yang tampil di panel staf: semua kecuali draf PPDB milik wali.
+     * Pendaftaran yang tampil di panel staf: semua kecuali draf PPDB yang diisi wali sendiri. Draf yang dibuat sekolah
+     * tampil (spec 4.4).
      *
      * @return Builder<Pendaftaran>
      */
     public static function getEloquentQuery(): Builder
     {
-        return Pendaftaran::query()->whereNot(fn (Builder $q) => $q
-            ->where('status', StatusPendaftaran::Draf)
-            ->where('jenis', JenisPendaftaran::Ppdb));
+        return Pendaftaran::query()->where(fn (Builder $q) => $q
+            ->where('status', '<>', StatusPendaftaran::Draf)
+            ->orWhere(fn (Builder $draf) => (new Pendaftaran)->scopeDibuatSekolah($draf)));
     }
 
     /**
@@ -149,7 +150,7 @@ class PendaftaranResource extends Resource
         ), Datatable::MODE_IKON, 'pendaftaran-ppdb')
             ->recordUrl(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record]))
             ->emptyStateHeading('Belum ada pendaftaran')
-            ->emptyStateDescription('Pendaftaran tampil di sini setelah calon wali mengirim formulir.');
+            ->emptyStateDescription('Pendaftaran tampil di sini setelah calon wali mengirim formulir, atau setelah sekolah membuatnya lewat Buat Pendaftaran.');
     }
 
     /**

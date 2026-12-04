@@ -16,10 +16,16 @@
 @endphp
 
 <div class="mx-auto max-w-3xl space-y-5">
-    <a href="{{ route('ppdb.formulir') }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
+    <a href="{{ $halamanKembali }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
         <x-heroicon-o-chevron-left class="size-4" aria-hidden="true" />
-        Kembali ke Daftar Pendaftaran
+        {{ $atasNama ? 'Kembali ke Periksa Pendaftaran' : 'Kembali ke Daftar Pendaftaran' }}
     </a>
+
+    @if ($atasNama)
+        <p class="rounded-kontrol bg-utama-muda px-3 py-2 text-sm font-medium text-utama-teks" role="status">
+            Anda mengisi formulir ini atas nama {{ $atasNama->nama }} ({{ $atasNama->email }}). Wali juga dapat melengkapinya dari akunnya.
+        </p>
+    @endif
 
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>

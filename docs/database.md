@@ -575,6 +575,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | `persen_potongan` | TINYINT UNSIGNED | tidak | Persen potongan yang dipakai saat pengunduran diri setelah diterima. Disimpan agar perubahan pengaturan tidak mengubah pembatalan lama. |
 | `nominal_potongan` | BIGINT | tidak | Hasil hitung potongan dalam rupiah |
 | `total_biaya_penerimaan` | BIGINT | tidak | Dasar hitung persen (bagian 5): jumlah nominal biaya pendaftaran dan keempat tagihan biaya penerimaan saat diterima. Tidak berubah karena keringanan atau potongan. |
+| `jatuh_tempo_penerimaan` | DATE | tidak | Jatuh tempo biaya penerimaan yang diisi Operator untuk pindahan (bagian 5). Kosong berarti `periode_ppdb.jatuh_tempo_uang_pangkal`. |
 | `created_at`, `updated_at` | | | |
 
 - Indeks: (`periode_ppdb_id`, `status`), (`periode_ppdb_id`, `nik`), `akun_id`, dan `murid_id`.

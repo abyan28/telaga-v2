@@ -40,6 +40,14 @@
                 <dd>{{ $pendaftaran->dikirim_pada?->format('d/m/Y H.i') ?? '-' }}</dd>
                 <dt class="text-gray-500 dark:text-gray-400">Biaya Pendaftaran</dt>
                 <dd>{{ $biaya ?? 'Belum ditagih' }}</dd>
+                @if ($pendaftaran->jatuh_tempo_penerimaan)
+                    <dt class="text-gray-500 dark:text-gray-400">Jatuh Tempo Biaya Penerimaan</dt>
+                    <dd>{{ $pendaftaran->jatuh_tempo_penerimaan->format('d/m/Y') }}</dd>
+                @endif
+                @if ($pendaftaran->diisi_oleh_id !== $pendaftaran->akun_id)
+                    <dt class="text-gray-500 dark:text-gray-400">Dibuat Oleh</dt>
+                    <dd>{{ $pendaftaran->diisiOleh->nama }}</dd>
+                @endif
                 @if ($pendaftaran->murid)
                     <dt class="text-gray-500 dark:text-gray-400">Murid</dt>
                     <dd>{{ $pendaftaran->murid->nama_lengkap }} ({{ $pendaftaran->murid->status->label() }}){{ $pendaftaran->murid->nis ? ', NIS '.$pendaftaran->murid->nis : '' }}</dd>

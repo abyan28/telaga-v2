@@ -2,27 +2,180 @@
 
 namespace App\Filament\Resources\Ppdb\Pendaftaran\Pages;
 
+use App\Actions\Ppdb\AturanPindahan;
+use App\Actions\Ppdb\BuatPendaftaranSekolah;
+use App\Actions\Ppdb\SyaratUsiaPpdb;
+use App\Enums\Ppdb\JenisPendaftaran;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
 use App\Filament\Support\DenganRuteHalaman;
+use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\ValidasiPeramban;
+use App\Models\Kesiswaan\Tingkat;
 use App\Models\Ppdb\Pendaftaran;
+use App\Models\Ppdb\PeriodePpdb;
 use Closure;
+use Filament\Actions\Action;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Radio;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\TextInput;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\RenderHook;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
+use Filament\Support\Enums\Width;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 
 /**
- * Daftar pendaftaran dengan tab menurut langkah pemeriksaan (spec 4.3).
+ * Daftar pendaftaran dengan tab menurut langkah pemeriksaan (spec 4.3), dan tombol Buat Pendaftaran untuk pendaftaran
+ * yang dibuat sekolah (spec 4.4).
  */
 class ManagePendaftaran extends ManageRecords
 {
     use DenganRuteHalaman;
 
     protected static string $resource = PendaftaranResource::class;
+
+    /**
+     * Tombol Buat Pendaftaran: PPDB atas nama orang tua, pindahan, atau peralihan. Setelah dibuat, Operator dibawa ke
+     * formulirnya. Tampilannya dipindah ke bilah alat kartu tabel oleh Datatable.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('buatPendaftaran')
+                ->label('Buat Pendaftaran')
+                ->icon('lucide-user-plus')
+                ->visible(fn (): bool => Gate::allows('ppdb.daftarkan'))
+                ->modalHeading('Buat Pendaftaran')
+                ->modalDescription('Untuk orang tua yang datang ke sekolah, murid pindahan, atau anak yang sudah mendaftar di luar sistem (peralihan). Akun wali dibuat dari email orang tua, atau akun yang sudah ada dipakai.')
+                ->modalIcon('lucide-user-plus')
+                ->modalWidth(Width::TwoExtraLarge)
+                ->schema(self::isian())
+                ->modalSubmitActionLabel('Buat dan Isi Formulir')
+                ->action(function (array $data): void {
+                    $pendaftaran = JalankanAksi::coba(fn () => app(BuatPendaftaranSekolah::class)->handle(JalankanAksi::pelaku(), $data));
+                    Notification::make()->success()->title("Pendaftaran {$pendaftaran->nama_lengkap} dibuat. Lengkapi formulirnya, atau biarkan wali melengkapinya.")->send();
+                    $this->redirect(route('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran->id]));
+                }),
+        ];
+    }
+
+    /**
+     * Isian jendela Buat Pendaftaran. Isian pindahan dan peralihan hanya tampil untuk jenisnya.
+     *
+     * @return array<int, mixed>
+     */
+    public static function isian(): array
+    {
+        $pindahan = fn (Get $get): bool => $get('jenis') === JenisPendaftaran::Pindahan->value;
+
+        return [
+            Radio::make('jenis')
+                ->label('Jenis')
+                ->options([
+                    JenisPendaftaran::Ppdb->value => 'Atas nama orang tua (PPDB)',
+                    JenisPendaftaran::Pindahan->value => 'Pindahan',
+                    JenisPendaftaran::Peralihan->value => 'Peralihan',
+                ])
+                ->descriptions([
+                    JenisPendaftaran::Ppdb->value => self::keteranganPpdb(),
+                    JenisPendaftaran::Pindahan->value => self::keteranganPindahan(),
+                    JenisPendaftaran::Peralihan->value => 'Anak yang sudah mendaftar dengan formulir kertas sebelum sistem dipakai. Kursinya tertahan sejak dibuat dan biaya pendaftaran langsung ditagihkan.',
+                ])
+                ->required()
+                ->live(),
+            TextInput::make('nama_wali')->label('Nama Orang Tua')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('email')->label('Email Orang Tua')->email()->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('nama_lengkap')->label('Nama Lengkap Anak')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+            DatePicker::make('tanggal_lahir')
+                ->label('Tanggal Lahir Anak')
+                ->native(false)
+                ->displayFormat('d/m/Y')
+                ->maxDate(fn (): string => today()->subDay()->toDateString())
+                ->required($pindahan)
+                ->live()
+                ->afterStateUpdated(function (Get $get, Set $set, ?string $state): void {
+                    $tahun = BuatPendaftaranSekolah::periodePindahan()?->tahunAjaran;
+
+                    if ($get('jenis') === JenisPendaftaran::Pindahan->value && $tahun !== null && filled($state)) {
+                        $set('tingkat_id', SyaratUsiaPpdb::usulanTingkat(Carbon::parse($state), $tahun)->id);
+                    }
+                })
+                ->helperText(fn (Get $get): ?string => $get('jenis') === JenisPendaftaran::Pindahan->value ? 'Tingkat tujuan diusulkan dari tanggal lahir.' : null),
+            Select::make('periode_ppdb_id')
+                ->label('Periode')
+                ->options(fn (): array => self::pilihanPeriodePeralihan())
+                ->required(fn (Get $get): bool => $get('jenis') === JenisPendaftaran::Peralihan->value)
+                ->visible(fn (Get $get): bool => $get('jenis') === JenisPendaftaran::Peralihan->value),
+            Select::make('tingkat_id')
+                ->label('Tingkat Tujuan')
+                ->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
+                ->required($pindahan)
+                ->visible($pindahan),
+            DatePicker::make('jatuh_tempo_penerimaan')
+                ->label('Jatuh Tempo Biaya Penerimaan')
+                ->native(false)
+                ->displayFormat('d/m/Y')
+                ->minDate(fn (): string => today()->toDateString())
+                ->required($pindahan)
+                ->visible($pindahan)
+                ->helperText('Jatuh tempo di periode PPDB bisa sudah lewat, jadi diisi untuk anak ini.'),
+        ];
+    }
+
+    /**
+     * Periode yang boleh dipakai peralihan (Dibuka atau Ditutup), dengan sisa kursinya.
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanPeriodePeralihan(): array
+    {
+        return PeriodePpdb::query()
+            ->with('tahunAjaran')
+            ->whereIn('status', BuatPendaftaranSekolah::statusPeriodeSekolah())
+            ->get()
+            ->sortByDesc(fn (PeriodePpdb $p): string => $p->tahunAjaran->tanggal_mulai->toDateString())
+            ->mapWithKeys(fn (PeriodePpdb $p): array => [$p->id => "{$p->nama()} ({$p->status->label()}) · sisa {$p->sisaKursi()} kursi"])
+            ->all();
+    }
+
+    /**
+     * Keterangan pilihan PPDB atas nama orang tua: periode yang Dibuka, atau peringatan jika tidak ada.
+     */
+    private static function keteranganPpdb(): string
+    {
+        $periode = PeriodePpdb::dibuka();
+
+        return $periode === null
+            ? 'Tidak ada periode yang Dibuka, jadi pilihan ini belum dapat dipakai.'
+            : "Formulir {$periode->nama()} diisi sekolah untuk orang tua yang datang langsung. Sisa {$periode->sisaKursi()} kursi; jika penuh, formulir masuk daftar tunggu.";
+    }
+
+    /**
+     * Keterangan pilihan pindahan: periode tahun ajaran Aktif, sisa kursi, dan batas Kelompok B.
+     */
+    private static function keteranganPindahan(): string
+    {
+        $periode = BuatPendaftaranSekolah::periodePindahan();
+
+        if ($periode === null) {
+            return 'Tahun ajaran Aktif belum punya periode PPDB yang Dibuka atau Ditutup. Buat periode berstatus Ditutup lebih dulu.';
+        }
+
+        return "Masuk di tengah {$periode->tahunAjaran->nama}, memakai kuota {$periode->nama()} (sisa {$periode->sisaKursi()} kursi). "
+            .'Pindahan ke Kelompok B hanya sampai '.AturanPindahan::tanggalBatas($periode->tahunAjaran)->format('d/m/Y').'.';
+    }
 
     /**
      * Isi halaman hanya tabel. Tab tampil di bilah alat kartu tabel (App\Filament\Support\Datatable).
@@ -38,7 +191,8 @@ class ManagePendaftaran extends ManageRecords
 
     /**
      * Tab: Perlu Diperiksa, Menunggu Bayar, Perlu Perbaikan, Daftar Tunggu (urut waktu kirim), Diterima, Ditolak,
-     * Dibatalkan, dan Semua, masing-masing dengan jumlahnya pada periode yang sedang disaring.
+     * Dibatalkan, Belum Dikirim (draf yang dibuat sekolah, spec 4.4), dan Semua, masing-masing dengan jumlahnya pada
+     * periode yang sedang disaring.
      *
      * @return array<string, Tab>
      */
@@ -54,6 +208,7 @@ class ManagePendaftaran extends ManageRecords
             'diterima' => ['Diterima', $status(StatusPendaftaran::Diterima)],
             'ditolak' => ['Ditolak', $status(StatusPendaftaran::Ditolak)],
             'dibatalkan' => ['Dibatalkan', $status(StatusPendaftaran::Dibatalkan)],
+            'belum_dikirim' => ['Belum Dikirim', fn (Builder $query): Builder => (new Pendaftaran)->scopeDibuatSekolah($query->where('status', StatusPendaftaran::Draf))->reorder('created_at')],
         ];
 
         $tab = [];

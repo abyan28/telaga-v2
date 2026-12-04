@@ -44,6 +44,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $persen_potongan
  * @property int|null $nominal_potongan
  * @property int|null $total_biaya_penerimaan
+ * @property Carbon|null $jatuh_tempo_penerimaan
  * @property-read PeriodePpdb $periode
  */
 #[Table('pendaftaran')]
@@ -51,6 +52,7 @@ use Illuminate\Support\Carbon;
     'nomor', 'periode_ppdb_id', 'akun_id', 'diisi_oleh_id', 'jenis', 'tingkat_id', 'status', 'nama_lengkap', 'nik',
     'jenis_kelamin', 'tanggal_lahir', 'data_formulir', 'dikirim_pada', 'murid_id', 'dikecualikan_pada',
     'dikecualikan_oleh_id', 'alasan_pengecualian', 'persen_potongan', 'nominal_potongan', 'total_biaya_penerimaan',
+    'jatuh_tempo_penerimaan',
 ])]
 class Pendaftaran extends Model
 {
@@ -71,6 +73,7 @@ class Pendaftaran extends Model
             'persen_potongan' => 'integer',
             'nominal_potongan' => 'integer',
             'total_biaya_penerimaan' => 'integer',
+            'jatuh_tempo_penerimaan' => 'date',
         ];
     }
 
@@ -190,6 +193,27 @@ class Pendaftaran extends Model
     public function riwayatTerakhir(): ?RiwayatPendaftaran
     {
         return RiwayatPendaftaran::query()->where('pendaftaran_id', $this->id)->latest('id')->first();
+    }
+
+    /**
+     * Apakah pendaftaran ini dibuat sekolah (spec 4.4): pindahan, peralihan, atau PPDB yang diisi Operator atas nama wali.
+     */
+    public function dibuatSekolah(): bool
+    {
+        return $this->jenis !== JenisPendaftaran::Ppdb || $this->diisi_oleh_id !== $this->akun_id;
+    }
+
+    /**
+     * Pendaftaran yang dibuat sekolah, pasangan kueri `dibuatSekolah()`.
+     *
+     * @param  Builder<Pendaftaran>  $query
+     * @return Builder<Pendaftaran>
+     */
+    public function scopeDibuatSekolah(Builder $query): Builder
+    {
+        return $query->where(fn (Builder $q) => $q
+            ->where('jenis', '<>', JenisPendaftaran::Ppdb)
+            ->orWhereColumn('diisi_oleh_id', '<>', 'akun_id'));
     }
 
     /**

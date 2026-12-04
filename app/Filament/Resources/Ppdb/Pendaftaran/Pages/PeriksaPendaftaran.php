@@ -43,7 +43,8 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Halaman Periksa Pendaftaran (spec 4.3): ringkasan, peringatan NIK, isian formulir, dokumen dengan tombol Terima dan
- * Tolak, riwayat status, tagihan pendaftaran, ringkasan biaya penerimaan, dan pengunduran diri (spec 4.5). Tombol keputusan tampil sesuai status dan izin. Pemegang
+ * Tolak, riwayat status, tagihan pendaftaran, ringkasan biaya penerimaan, pengunduran diri (spec 4.5), dan Isi Formulir
+ * untuk pendaftaran yang diisi sekolah (spec 4.4). Tombol keputusan tampil sesuai status dan izin. Pemegang
  * `ppdb.lihat` saja melihat tanpa tombol. Setiap aksi memuat ulang data, sehingga pendaftaran yang sudah diproses orang
  * lain tampil dengan status terbarunya (alur 12).
  */
@@ -99,7 +100,7 @@ class PeriksaPendaftaran extends Page
         $record = $this->getRecord();
         assert($record instanceof Pendaftaran);
 
-        return $record->loadMissing(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'akun', 'murid', 'dokumen.jenisDokumen', 'dokumen.diperiksaOleh']);
+        return $record->loadMissing(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'akun', 'diisiOleh', 'murid', 'dokumen.jenisDokumen', 'dokumen.diperiksaOleh']);
     }
 
     /**
@@ -193,6 +194,12 @@ class PeriksaPendaftaran extends Page
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('isiFormulir')
+                ->label('Isi Formulir')
+                ->icon('lucide-file-pen')
+                ->color('gray')
+                ->visible(fn (): bool => Gate::allows('ppdb.daftarkan') && Gate::allows('update', $this->pendaftaran()))
+                ->url(fn (): string => route('ppdb.formulir.ubah', ['pendaftaran' => $this->pendaftaran()->id])),
             $this->aksiAlasan('mintaPerbaikan', 'Minta Perbaikan', 'lucide-message-square-warning', 'warning', 'catatan', 'Catatan untuk Wali')
                 ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
                 ->modalDescription('Status menjadi Perlu perbaikan. Wali menerima email berisi catatan ini dan dokumen yang ditolak, lalu mengirim ulang formulirnya.')
@@ -253,7 +260,7 @@ class PeriksaPendaftaran extends Page
                 )),
             $this->aksiAlasan('batalkan', 'Batalkan', 'lucide-ban', 'danger', 'alasan', 'Alasan')
                 ->visible(fn (): bool => (Gate::allows('ppdb.terima') || Gate::allows('ppdb.pengunduran_diri'))
-                    && in_array($this->status(), BatalkanPendaftaran::bolehDibatalkan($this->pendaftaran()->jenis), true))
+                    && in_array($this->status(), BatalkanPendaftaran::bolehDibatalkan($this->pendaftaran()), true))
                 ->modalDescription('Untuk pengunduran diri sebelum diterima atau biaya pendaftaran yang lewat batas bayar. Biaya pendaftaran yang belum dibayar ikut dibatalkan. Alasan dikirim ke wali.')
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(BatalkanPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),

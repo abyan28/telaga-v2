@@ -117,7 +117,8 @@ class SimpanFormulirPendaftaran
     }
 
     /**
-     * Mengisi kolom inti dan `data_formulir`, lalu mengusulkan tingkat dari usia jika formulir belum pernah dikirim.
+     * Mengisi kolom inti dan `data_formulir`, lalu mengusulkan tingkat dari usia jika formulir belum pernah dikirim,
+     * kecuali pindahan.
      *
      * @param  array<string, mixed>  $isian
      */
@@ -137,7 +138,8 @@ class SimpanFormulirPendaftaran
         $pendaftaran->fill($inti + array_fill_keys(AturanFormulirPpdb::KOLOM_INTI, null));
         $pendaftaran->data_formulir = array_diff_key($isian, array_flip(AturanFormulirPpdb::KOLOM_INTI));
 
-        if ($pendaftaran->dikirim_pada === null) {
+        // Tingkat pindahan dipilih Operator saat pendaftaran dibuat, sehingga tidak diusulkan ulang (spec 4.4 Keputusan 3).
+        if ($pendaftaran->dikirim_pada === null && $pendaftaran->jenis !== JenisPendaftaran::Pindahan) {
             $pendaftaran->tingkat_id = SyaratUsiaPpdb::usulanTingkat($pendaftaran->tanggal_lahir, $pendaftaran->periode->tahunAjaran)->id;
         }
     }

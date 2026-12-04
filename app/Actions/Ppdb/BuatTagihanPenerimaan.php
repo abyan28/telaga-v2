@@ -23,7 +23,8 @@ class BuatTagihanPenerimaan
     public const JENIS_SEKALI = [KodeJenisTagihan::UangPangkal, KodeJenisTagihan::BajuSeragam, KodeJenisTagihan::MutuPendidikan];
 
     /**
-     * Membuat tagihan yang belum ada, semuanya berjatuh tempo `jatuh_tempo_uang_pangkal` periode. Hasilnya keempat
+     * Membuat tagihan yang belum ada, semuanya berjatuh tempo `jatuh_tempo_uang_pangkal` periode, atau jatuh tempo yang
+     * diisi Operator untuk pindahan (spec 4.4). Hasilnya keempat
      * tagihan yang berlaku untuk pendaftaran itu, baik yang baru maupun yang sudah ada.
      *
      * @return Collection<int, Tagihan>
@@ -34,7 +35,7 @@ class BuatTagihanPenerimaan
     {
         $pendaftaran->loadMissing('periode.tahunAjaran');
         $periode = $pendaftaran->periode;
-        $jatuhTempo = $periode->jatuh_tempo_uang_pangkal->toDateString();
+        $jatuhTempo = ($pendaftaran->jatuh_tempo_penerimaan ?? $periode->jatuh_tempo_uang_pangkal)->toDateString();
         $hasil = collect();
 
         foreach (self::JENIS_SEKALI as $kode) {

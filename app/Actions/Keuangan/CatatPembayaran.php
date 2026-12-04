@@ -95,7 +95,7 @@ class CatatPembayaran
 
     /**
      * Menyimpan pembayaran yang langsung Sah beserta pembagiannya, memberi nomor kuitansi, menghitung ulang tagihan,
-     * mencatat log, dan mengabari wali. Dipanggil di dalam transaksi setelah tagihan dikunci dan pembagian diperiksa.
+     * mencatat log, dan mengabari wali. Pembayaran sebelum tanggal mulai (`saldo_awal`) tanpa kuitansi, kas, dan kabar. Dipanggil di dalam transaksi setelah tagihan dikunci dan pembagian diperiksa.
      *
      * @param  Collection<int, Tagihan>  $tagihan
      * @param  array<int, int>  $pembagian
@@ -109,7 +109,12 @@ class CatatPembayaran
             'diverifikasi_oleh_id' => $pelaku->id,
             'sah_pada' => now(),
         ]));
-        $this->nomorKuitansi->handle($pembayaran);
+
+        // Pembayaran sebelum tanggal mulai tidak diberi nomor kuitansi, karena wali sudah menerima kuitansi kertas (alur 6).
+        if ($pembayaran->cara !== CaraPembayaran::SaldoAwal) {
+            $this->nomorKuitansi->handle($pembayaran);
+        }
+
         $pembayaran->save();
 
         foreach ($pembagian as $idTagihan => $bagian) {
@@ -122,7 +127,7 @@ class CatatPembayaran
         $akun = $pembayaran->akun_kas_id === null ? null : AkunKas::query()->find($pembayaran->akun_kas_id);
         $this->catat->handle(
             $aksi,
-            'mencatat pembayaran '.Rupiah::format($pembayaran->jumlah)." ({$pembayaran->metode->label()}) untuk ".$this->ringkas($tagihan, $pembagian),
+            'mencatat pembayaran '.($pembayaran->cara === CaraPembayaran::SaldoAwal ? 'sebelum tanggal mulai ' : '').Rupiah::format($pembayaran->jumlah)." ({$pembayaran->metode->label()}) untuk ".$this->ringkas($tagihan, $pembagian),
             $pembayaran,
             nilaiBaru: [
                 'nomor_kuitansi' => $pembayaran->nomor_kuitansi,

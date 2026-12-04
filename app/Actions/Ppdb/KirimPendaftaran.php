@@ -38,6 +38,7 @@ class KirimPendaftaran
      * Dikirim karena kursinya sudah tertahan sejak Draf, sedangkan pindahan ditolak jika kuota penuh. Kirim ulang setelah
      * perbaikan kembali Dikirim walau periode sudah Ditutup. Baris periode dikunci agar hitungan kursi tidak bertabrakan.
      * Kiriman pertama yang Dikirim ditagih biaya pendaftaran, kecuali peralihan yang ditagih saat dibuat (spec 4.3).
+     * Tingkat diusulkan dari usia saat kiriman pertama, kecuali pindahan yang tingkatnya dipilih Operator (spec 4.4).
      *
      * @throws ValidationException
      */
@@ -66,7 +67,10 @@ class KirimPendaftaran
                 $tahun = $periode->tahunAjaran->tanggal_mulai->year;
                 $pendaftaran->nomor ??= sprintf('%d-%04d', $tahun, $this->nomorUrut->handle("pendaftaran:{$tahun}"));
                 $pendaftaran->dikirim_pada = now();
-                $pendaftaran->tingkat_id = SyaratUsiaPpdb::usulanTingkat($pendaftaran->tanggal_lahir, $periode->tahunAjaran)->id;
+
+                if ($pendaftaran->jenis !== JenisPendaftaran::Pindahan) {
+                    $pendaftaran->tingkat_id = SyaratUsiaPpdb::usulanTingkat($pendaftaran->tanggal_lahir, $periode->tahunAjaran)->id;
+                }
             }
 
             $pendaftaran->status = $statusBaru;

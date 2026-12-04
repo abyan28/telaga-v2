@@ -2,7 +2,6 @@
 
 namespace App\Actions\Ppdb;
 
-use App\Enums\Ppdb\JenisPendaftaran;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
@@ -29,19 +28,19 @@ class BatalkanPendaftaran
             throw new AuthorizationException;
         }
 
-        return $this->tolak->akhiri($pelaku, $pendaftaran, $alasan, StatusPendaftaran::Dibatalkan, self::bolehDibatalkan($pendaftaran->jenis));
+        return $this->tolak->akhiri($pelaku, $pendaftaran, $alasan, StatusPendaftaran::Dibatalkan, self::bolehDibatalkan($pendaftaran));
     }
 
     /**
-     * Status yang boleh dibatalkan: belum diterima. Draf hanya untuk peralihan, yang sudah menahan kursi; draf PPDB
-     * masih milik wali dan dihapusnya sendiri.
+     * Status yang boleh dibatalkan: belum diterima. Draf hanya untuk pendaftaran yang dibuat sekolah (peralihan,
+     * pindahan, atau PPDB atas nama wali, spec 4.4); draf PPDB milik wali dihapusnya sendiri.
      *
      * @return list<StatusPendaftaran>
      */
-    public static function bolehDibatalkan(JenisPendaftaran $jenis): array
+    public static function bolehDibatalkan(Pendaftaran $pendaftaran): array
     {
         $status = [StatusPendaftaran::Dikirim, StatusPendaftaran::PerluPerbaikan, StatusPendaftaran::DaftarTunggu];
 
-        return $jenis === JenisPendaftaran::Peralihan ? [StatusPendaftaran::Draf, ...$status] : $status;
+        return $pendaftaran->dibuatSekolah() ? [StatusPendaftaran::Draf, ...$status] : $status;
     }
 }

@@ -216,7 +216,7 @@ class FormulirPendaftaran extends Component
             : "Formulir terkirim dengan nomor {$pendaftaran->nomor}. Sekolah akan memeriksanya.";
 
         session()->flash('toast', ['pesan' => $pesan, 'jenis' => 'sukses']);
-        $this->redirectRoute('ppdb.formulir');
+        $this->redirect($this->halamanKembali($pendaftaran));
     }
 
     /**
@@ -263,6 +263,8 @@ class FormulirPendaftaran extends Component
             'pilihanKecamatan' => Wilayah::pilihan(TingkatWilayah::Kecamatan, $this->kabupaten ?: null),
             'pilihanDesa' => Wilayah::pilihan(TingkatWilayah::Desa, $this->kecamatan ?: null),
             'tempatLahir' => $this->daftarTempatLahir(),
+            'halamanKembali' => $this->halamanKembali($pendaftaran),
+            'atasNama' => $pendaftaran !== null && $pendaftaran->akun_id !== $this->akun()->id ? $pendaftaran->akun : null,
         ])->layout('components.layouts.publik', ['judul' => 'Formulir PPDB']);
     }
 
@@ -404,6 +406,19 @@ class FormulirPendaftaran extends Component
             ->sort()
             ->values()
             ->all());
+    }
+
+    /**
+     * Tujuan tombol Kembali dan halaman setelah formulir terkirim: halaman Periksa Pendaftaran bagi staf yang mengisi
+     * atas nama wali (spec 4.4), selain itu daftar pendaftaran milik akun.
+     */
+    private function halamanKembali(?Pendaftaran $pendaftaran): string
+    {
+        if ($pendaftaran !== null && $pendaftaran->akun_id !== $this->akun()->id) {
+            return route('filament.staf.ppdb.resources.pendaftaran.periksa', ['record' => $pendaftaran->id]);
+        }
+
+        return route('ppdb.formulir');
     }
 
     /**

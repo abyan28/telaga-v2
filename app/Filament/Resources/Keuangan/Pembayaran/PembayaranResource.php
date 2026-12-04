@@ -8,6 +8,7 @@ use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\JenisAkunKas;
 use App\Enums\Keuangan\MetodePembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
+use App\Enums\Ppdb\JenisPendaftaran;
 use App\Filament\Clusters\MenuPembayaran;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\VerifikasiPembayaran;
@@ -23,6 +24,7 @@ use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
 use App\Support\Keuangan\AturanPembayaran;
+use App\Support\Keuangan\BukuKas;
 use App\Support\Keuangan\PembagianPembayaran;
 use App\Support\Rupiah;
 use BackedEnum;
@@ -150,6 +152,117 @@ class PembayaranResource extends Resource
                 ->maxLength(255)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
         ];
+    }
+
+    /**
+     * Isian Catat Sebelum Tanggal Mulai (spec 4.4): pendaftaran peralihan, tagihannya yang belum lunas, jumlah, metode,
+     * tanggal dari buku lama, dan pembagian. Tanpa rekening tujuan, karena tidak dicatat di kas.
+     *
+     * @return array<int, mixed>
+     */
+    public static function formulirSebelumMulai(): array
+    {
+        return [
+            Select::make('pendaftaran_id')
+                ->label('Pendaftaran Peralihan')
+                ->required()
+                ->options(fn (): array => self::pilihanPeralihan())
+                ->searchable()
+                ->helperText('Hanya pendaftaran peralihan yang masih punya tagihan belum lunas.')
+                ->live()
+                ->afterStateUpdated(function (Set $set): void {
+                    $set('tagihan', []);
+                    $set('pembagian', []);
+                }),
+            CheckboxList::make('tagihan')
+                ->label('Tagihan')
+                ->required()
+                ->options(fn (Get $get): array => filled($get('pendaftaran_id')) ? self::pilihanTagihanPeralihan((int) $get('pendaftaran_id')) : [])
+                ->visible(fn (Get $get): bool => filled($get('pendaftaran_id')))
+                ->live()
+                ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
+            TextInput::make('jumlah')
+                ->label('Jumlah')
+                ->prefix('Rp')
+                ->integer()
+                ->minValue(1)
+                ->required()
+                ->live(onBlur: true)
+                ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set))
+                ->extraInputAttributes(ValidasiPeramban::atribut()),
+            Radio::make('metode')
+                ->label('Metode')
+                ->options([MetodePembayaran::Tunai->value => 'Tunai', MetodePembayaran::Transfer->value => 'Transfer'])
+                ->default(MetodePembayaran::Tunai->value)
+                ->inline()
+                ->required()
+                ->live(),
+            DatePicker::make('tanggal_bayar')
+                ->label('Tanggal Bayar')
+                ->native(false)
+                ->displayFormat('d/m/Y')
+                ->maxDate(fn (): ?string => app(BukuKas::class)->tanggalMulai()?->subDay()->toDateString())
+                ->required()
+                ->helperText('Tanggal bayar dari buku lama, sebelum tanggal mulai.'),
+            TextInput::make('bank_asal')
+                ->label('Bank Asal')
+                ->maxLength(50)
+                ->visible(fn (Get $get): bool => $get('metode') === MetodePembayaran::Transfer->value)
+                ->extraInputAttributes(ValidasiPeramban::atribut()),
+            Repeater::make('pembagian')
+                ->label('Pembagian ke Tagihan')
+                ->helperText('Diisi otomatis mulai dari tagihan paling lama. Ubah jika perlu. Isi 0 agar tagihan tidak ikut dibayar.')
+                ->schema([
+                    Hidden::make('tagihan_id'),
+                    TextInput::make('label')->label('Tagihan')->disabled()->dehydrated(false),
+                    TextInput::make('jumlah')->label('Bagian')->prefix('Rp')->integer()->minValue(0)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+                ])
+                ->columns(2)
+                ->addable(false)
+                ->deletable(false)
+                ->reorderable(false)
+                ->visible(fn (Get $get): bool => filled($get('tagihan'))),
+            Textarea::make('keterangan')
+                ->label('Keterangan')
+                ->maxLength(255)
+                ->placeholder('Misalnya nomor kuitansi kertas')
+                ->extraInputAttributes(ValidasiPeramban::atribut()),
+        ];
+    }
+
+    /**
+     * Pendaftaran peralihan yang masih punya tagihan belum lunas, misalnya "Budi · Pendaftaran 2027-0001".
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanPeralihan(): array
+    {
+        return Pendaftaran::query()
+            ->where('jenis', JenisPendaftaran::Peralihan)
+            ->whereHas('tagihan', fn (Builder $q) => $q->belumLunas())
+            ->orderBy('nama_lengkap')
+            ->get()
+            ->mapWithKeys(fn (Pendaftaran $p): array => [$p->id => $p->nama_lengkap.' · '.($p->nomor === null ? 'Belum dikirim' : "Pendaftaran {$p->nomor}")])
+            ->all();
+    }
+
+    /**
+     * Tagihan belum lunas satu pendaftaran peralihan, urut dari yang paling lama.
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanTagihanPeralihan(int $idPendaftaran): array
+    {
+        $tagihan = Tagihan::query()
+            ->where('pendaftaran_id', $idPendaftaran)
+            ->whereHas('pendaftaran', fn (Builder $q) => $q->where('jenis', JenisPendaftaran::Peralihan))
+            ->belumLunas()
+            ->with(['murid', 'pendaftaran', 'jenis'])
+            ->get();
+
+        return PembagianPembayaran::urutkan($tagihan)
+            ->mapWithKeys(fn (Tagihan $t): array => [$t->id => self::labelTagihan($t)])
+            ->all();
     }
 
     /**

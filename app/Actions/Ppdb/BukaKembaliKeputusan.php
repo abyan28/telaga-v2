@@ -109,7 +109,8 @@ class BukaKembaliKeputusan
             ->exists();
 
         if ($menahanKursi && $adaYangDibatalkan) {
-            $this->biayaPendaftaran->handle($pendaftaran, $pelaku);
+            // Biaya pendaftaran peralihan tidak dikabari sebagai tagihan baru (spec 4.4 Keputusan 2).
+            $this->biayaPendaftaran->handle($pendaftaran, $pelaku, kabari: $pendaftaran->jenis !== JenisPendaftaran::Peralihan);
         }
 
         return $tujuan;

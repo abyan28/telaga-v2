@@ -49,6 +49,7 @@ enum AksiLog: string
     case TagihanImporSaldoAwal = 'tagihan.impor_saldo_awal';
     case PembayaranUnggah = 'pembayaran.unggah';
     case PembayaranCatat = 'pembayaran.catat';
+    case PembayaranSebelumMulai = 'pembayaran.sebelum_mulai';
     case PembayaranSahkan = 'pembayaran.sahkan';
     case PembayaranTolak = 'pembayaran.tolak';
     case PembayaranBatal = 'pembayaran.batal';
@@ -77,6 +78,7 @@ enum AksiLog: string
     case TabunganImporSaldoAwal = 'tabungan.impor_saldo_awal';
     case PpdbPeriodeBuka = 'ppdb.periode_buka';
     case PpdbPeriodeTutup = 'ppdb.periode_tutup';
+    case PpdbBuat = 'ppdb.buat';
     case PpdbKirim = 'ppdb.kirim';
     case PpdbDokumenUnggah = 'ppdb.dokumen_unggah';
     case PpdbPeriksaDokumen = 'ppdb.periksa_dokumen';
@@ -139,6 +141,7 @@ enum AksiLog: string
             self::TagihanImporSaldoAwal => 'Impor tunggakan lama',
             self::PembayaranUnggah => 'Unggah bukti pembayaran',
             self::PembayaranCatat => 'Catat pembayaran',
+            self::PembayaranSebelumMulai => 'Catat pembayaran sebelum tanggal mulai',
             self::PembayaranSahkan => 'Sahkan pembayaran',
             self::PembayaranTolak => 'Tolak pembayaran',
             self::PembayaranBatal => 'Batalkan pembayaran',
@@ -167,6 +170,7 @@ enum AksiLog: string
             self::TabunganImporSaldoAwal => 'Impor saldo awal tabungan',
             self::PpdbPeriodeBuka => 'Buka periode PPDB',
             self::PpdbPeriodeTutup => 'Tutup periode PPDB',
+            self::PpdbBuat => 'Buat pendaftaran oleh sekolah',
             self::PpdbKirim => 'Kirim formulir PPDB',
             self::PpdbDokumenUnggah => 'Unggah dokumen PPDB',
             self::PpdbPeriksaDokumen => 'Periksa dokumen PPDB',
