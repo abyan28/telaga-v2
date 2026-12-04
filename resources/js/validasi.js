@@ -57,6 +57,35 @@ window.pesanBawaanPeramban = function (el) {
 };
 
 /**
+ * Isian yang ditolak peramban tanpa pesan sendiri (misalnya pilihan wajib Filament tanpa ValidasiPeramban)
+ * mendapat pesan Indonesia, bukan pesan bawaan peramban seperti "Please select an item in the list.".
+ * Isian yang sudah memasang pesan sendiri (validity.customError) dibiarkan. Pesan dilepas lagi saat isian berubah.
+ */
+document.addEventListener('invalid', (event) => {
+    const isian = event.target;
+
+    if (isian.validity.customError) {
+        return;
+    }
+
+    isian.setCustomValidity(window.pesanBawaanPeramban(isian));
+    isian.dataset.pesanUmum = '1';
+}, true);
+
+/** Melepas pesan dari penangan di atas saat isian berubah, agar peramban memeriksa ulang dari awal. */
+function lepasPesanUmum(event) {
+    const isian = event.target;
+
+    if (isian?.dataset?.pesanUmum) {
+        isian.setCustomValidity('');
+        delete isian.dataset.pesanUmum;
+    }
+}
+
+document.addEventListener('input', lepasPesanUmum, true);
+document.addEventListener('change', lepasPesanUmum, true);
+
+/**
  * Meminta setiap isian formulir memeriksa ulang dirinya tepat sebelum peramban memeriksa formulir.
  * Nilai yang diisi Livewire atau server (draf yang dibuka kembali, kode pos otomatis) tidak memicu
  * peristiwa input, sehingga pesan lama dapat tertinggal dan menahan formulir yang sebenarnya sudah benar.
@@ -70,6 +99,7 @@ document.addEventListener('click', (event) => {
     }
 
     for (const isian of tombol.form.elements) {
+        lepasPesanUmum({ target: isian });
         isian.dispatchEvent(new CustomEvent('periksa-ulang'));
     }
 }, true);

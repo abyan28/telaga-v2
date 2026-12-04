@@ -127,6 +127,15 @@ class KomponenTest extends TestCase
         $this->assertStringContainsString("new CustomEvent('periksa-ulang')", $js);
     }
 
+    public function test_isian_tanpa_pesan_sendiri_mendapat_pesan_indonesia_saat_ditolak(): void
+    {
+        // Pilihan wajib Filament tanpa ValidasiPeramban memakai pesan bawaan peramban ("Please select an item in the list.").
+        $js = file_get_contents(resource_path('js/validasi.js'));
+
+        $this->assertStringContainsString("document.addEventListener('invalid'", $js);
+        $this->assertStringContainsString('validity.customError', $js);
+    }
+
     public function test_isian_tanpa_aturan_tidak_memasang_pemeriksaan_peramban(): void
     {
         $this->blade('<x-isian nama="catatan" label="Catatan" />')

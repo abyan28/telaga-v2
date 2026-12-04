@@ -5,6 +5,8 @@ namespace Tests\Feature\Kesiswaan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Kesiswaan\ImporMurid;
+use App\Filament\Pages\Keuangan\ImporSaldoTabungan;
+use App\Filament\Pages\Keuangan\ImporTunggakan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
@@ -47,6 +49,21 @@ class ImporMuridHalamanTest extends TestCase
     private function unggahan(array $baris): UploadedFile
     {
         return UploadedFile::fake()->createWithContent('murid.xlsx', (string) file_get_contents($this->tulisBerkasImpor($baris)));
+    }
+
+    public function test_pemilih_berkas_berbahasa_indonesia_di_semua_halaman_impor(): void
+    {
+        // Tombol bawaan input file mengikuti bahasa peramban ("Choose File"), jadi diganti tombol sendiri (laporan tahap 0-2 L7).
+        Livewire::test(ImporMurid::class)
+            ->assertSeeHtml('Pilih Berkas')
+            ->assertSeeHtml('Belum ada berkas dipilih')
+            ->assertSeeHtml('id="berkas-impor" type="file"');
+
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
+
+        foreach ([ImporTunggakan::class, ImporSaldoTabungan::class] as $halaman) {
+            Livewire::test($halaman)->assertSeeHtml('Pilih Berkas')->assertSeeHtml('Belum ada berkas dipilih');
+        }
     }
 
     public function test_halaman_memilih_tahun_aktif_dan_mengunduh_template(): void

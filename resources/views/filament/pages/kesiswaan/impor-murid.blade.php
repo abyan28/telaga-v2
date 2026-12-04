@@ -16,12 +16,7 @@
                 <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Murid ditempatkan di kelasnya mulai tanggal mulai tahun ajaran ini. Daftar kelas di template mengikuti tahun ini.</p>
             </div>
 
-            <div>
-                <label for="berkas-impor" class="mb-1 block text-sm font-medium">Berkas Excel (.xlsx, maksimal 5 MB, 500 baris)</label>
-                <input id="berkas-impor" type="file" wire:model="berkas" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                    class="block w-full cursor-pointer rounded-lg border border-gray-300 text-sm file:mr-3 file:cursor-pointer file:border-0 file:bg-gray-100 file:px-3 file:py-2 file:text-sm dark:border-white/20 dark:file:bg-white/10">
-                <p wire:loading wire:target="berkas" class="mt-1 text-xs text-gray-500 dark:text-gray-400">Membaca dan memeriksa berkas...</p>
-            </div>
+            @include('filament.berkas-impor')
         </div>
     </x-filament::section>
 
