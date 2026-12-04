@@ -164,6 +164,23 @@ class PendaftaranHalamanTest extends TestCase
         }
     }
 
+    /**
+     * Temuan cek ulang 4.7 (U1): di kartu Tagihan yang sempit, lencana status terpotong menjadi "Belum ...". Sel
+     * status tidak boleh menyempit di bawah lebar lencananya.
+     */
+    public function test_lencana_status_kartu_tagihan_tidak_terpotong(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])
+            ->assertSee('telaga-status-tagihan', false)
+            ->assertSee('Belum dibayar');
+
+        $view = (string) file_get_contents(resource_path('views/filament/ppdb/periksa-pendaftaran.blade.php'));
+        $this->assertMatchesRegularExpression('/<td class="[^"]*whitespace-nowrap[^"]*telaga-status-tagihan[^"]*"><x-filament::badge[^\n]*class="w-max"/', $view);
+    }
+
     public function test_guru_dan_wali_tidak_dapat_membuka_halaman_periksa(): void
     {
         $pendaftaran = $this->kirim();
