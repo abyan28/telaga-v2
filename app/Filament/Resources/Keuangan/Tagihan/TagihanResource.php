@@ -33,6 +33,7 @@ use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -163,9 +164,20 @@ class TagihanResource extends Resource
         return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('jatuh_tempo', 'desc')
-                ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'jenis']))
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'pendaftaran', 'jenis']))
                 ->columns([
-                    TextColumn::make('murid.nama_lengkap')->label('Murid')->weight('bold')->searchable()->sortable(),
+                    TextColumn::make('anak')
+                        ->label('Murid')
+                        ->weight('bold')
+                        ->state(fn (Tagihan $record): string => $record->namaAnak())
+                        ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $q) => $q
+                            ->whereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%"))
+                            ->orWhereHas('pendaftaran', fn (Builder $p) => $p->where('nama_lengkap', 'like', "%{$search}%"))))
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('tagihan AS t')
+                            ->leftJoin('murid', 'murid.id', '=', 't.murid_id')
+                            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 't.pendaftaran_id')
+                            ->whereColumn('t.id', 'tagihan.id')
+                            ->selectRaw('COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap)'))),
                     TextColumn::make('nama')->label('Tagihan')->searchable()->sortable(),
                     TextColumn::make('jenis.nama')->label('Jenis')->sortable(),
                     self::kolomRupiah('nominal', 'Nominal'),
@@ -192,7 +204,7 @@ class TagihanResource extends Resource
                     ->icon('lucide-badge-percent')
                     ->visible(fn (Tagihan $record): bool => Gate::allows('keringanan', $record))
                     ->modalHeading(fn (Tagihan $record): string => "Keringanan {$record->nama}")
-                    ->modalDescription(fn (Tagihan $record): string => 'Nominal sekarang '.Rupiah::format($record->nominal).' untuk '.$record->murid->nama_lengkap.'. Keringanan diputuskan Kepala RA atau Operator, lalu dicatat di log.')
+                    ->modalDescription(fn (Tagihan $record): string => 'Nominal sekarang '.Rupiah::format($record->nominal).' untuk '.$record->namaAnak().'. Keringanan diputuskan Kepala RA atau Operator, lalu dicatat di log.')
                     ->schema([
                         TextInput::make('nominal')
                             ->label('Nominal Baru')
@@ -216,7 +228,7 @@ class TagihanResource extends Resource
                     ->color('danger')
                     ->visible(fn (Tagihan $record): bool => Gate::allows('batalkan', $record))
                     ->modalHeading(fn (Tagihan $record): string => "Batalkan Tagihan {$record->nama}?")
-                    ->modalDescription(fn (Tagihan $record): string => "Tagihan {$record->murid->nama_lengkap} tidak dihapus, tetapi berstatus Dibatalkan. Pembatalan tidak dapat diurungkan.")
+                    ->modalDescription(fn (Tagihan $record): string => "Tagihan {$record->namaAnak()} tidak dihapus, tetapi berstatus Dibatalkan. Pembatalan tidak dapat diurungkan.")
                     ->schema([
                         Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     ])

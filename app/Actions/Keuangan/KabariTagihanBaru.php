@@ -27,13 +27,9 @@ class KabariTagihanBaru
         $akun = [];
 
         foreach ($tagihan as $satu) {
-            $satu->loadMissing('murid.wali');
+            $satu->loadMissing(['murid.wali', 'pendaftaran.akun']);
 
-            foreach ($satu->murid->wali as $wali) {
-                if (! in_array($wali->status, [Akun::STATUS_AKTIF, Akun::STATUS_BELUM_AKTIF], true)) {
-                    continue;
-                }
-
+            foreach ($satu->akunPenerimaKabar() as $wali) {
                 $akun[$wali->id] = $wali;
                 $kelompok[$wali->id][$satu->nama][] = $satu;
             }
@@ -45,7 +41,7 @@ class KabariTagihanBaru
 
                 Notification::send($akun[$idWali], new TagihanBaru(
                     (string) $nama,
-                    $daftar->map(fn (Tagihan $t): array => ['nama' => $t->murid->nama_lengkap, 'nominal' => Rupiah::format($t->nominal)])->values()->all(),
+                    $daftar->map(fn (Tagihan $t): array => ['nama' => $t->namaAnak(), 'nominal' => Rupiah::format($t->nominal)])->values()->all(),
                     $this->jatuhTempo($daftar),
                 ));
             }

@@ -37,7 +37,7 @@ class DokumenPendaftaranBerkas implements PemeriksaBerkas
     }
 
     /**
-     * Pendaftar pemilik dokumen atau pemegang izin lihat PPDB.
+     * Pendaftar pemilik dokumen atau pemegang izin lihat atau periksa PPDB.
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
@@ -45,7 +45,7 @@ class DokumenPendaftaranBerkas implements PemeriksaBerkas
             return false;
         }
 
-        if ($akun->can('ppdb.lihat')) {
+        if ($akun->can('ppdb.lihat') || $akun->can('ppdb.terima')) {
             return true;
         }
 

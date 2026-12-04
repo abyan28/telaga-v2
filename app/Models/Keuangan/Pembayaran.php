@@ -137,7 +137,8 @@ class Pembayaran extends Model
     }
 
     /**
-     * Murid yang tagihannya dibayar, tanpa ganda, urut nama.
+     * Murid yang tagihannya dibayar, tanpa ganda, urut nama. Biaya pendaftaran anak yang belum diterima tidak punya
+     * murid, sehingga tidak ikut (spec 4.3).
      *
      * @return \Illuminate\Support\Collection<int, Murid>
      */
@@ -145,17 +146,20 @@ class Pembayaran extends Model
     {
         $this->loadMissing('tagihan.murid');
 
-        return $this->tagihan->map(fn (Tagihan $tagihan): Murid => $tagihan->murid)
+        return $this->tagihan->map(fn (Tagihan $tagihan): ?Murid => $tagihan->murid)
+            ->filter()
             ->unique('id')
             ->sortBy('nama_lengkap')
             ->values();
     }
 
     /**
-     * Nama murid yang dibayar, dipisah koma.
+     * Nama anak yang dibayar, dipisah koma, termasuk anak pendaftar yang belum menjadi murid.
      */
     public function namaMurid(): string
     {
-        return $this->murid()->pluck('nama_lengkap')->implode(', ');
+        $this->loadMissing(['tagihan.murid', 'tagihan.pendaftaran']);
+
+        return $this->tagihan->map(fn (Tagihan $tagihan): string => $tagihan->namaAnak())->unique()->sort()->implode(', ');
     }
 }

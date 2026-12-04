@@ -78,6 +78,14 @@ enum AksiLog: string
     case PpdbPeriodeTutup = 'ppdb.periode_tutup';
     case PpdbKirim = 'ppdb.kirim';
     case PpdbDokumenUnggah = 'ppdb.dokumen_unggah';
+    case PpdbPeriksaDokumen = 'ppdb.periksa_dokumen';
+    case PpdbMintaPerbaikan = 'ppdb.minta_perbaikan';
+    case PpdbTerima = 'ppdb.terima';
+    case PpdbTolak = 'ppdb.tolak';
+    case PpdbBatal = 'ppdb.batal';
+    case PpdbPilihDaftarTunggu = 'ppdb.pilih_daftar_tunggu';
+    case PpdbBukaKembali = 'ppdb.buka_kembali';
+    case PpdbUbahTingkat = 'ppdb.ubah_tingkat';
 
     /**
      * Nama yang tampil di halaman log.
@@ -154,6 +162,14 @@ enum AksiLog: string
             self::PpdbPeriodeTutup => 'Tutup periode PPDB',
             self::PpdbKirim => 'Kirim formulir PPDB',
             self::PpdbDokumenUnggah => 'Unggah dokumen PPDB',
+            self::PpdbPeriksaDokumen => 'Periksa dokumen PPDB',
+            self::PpdbMintaPerbaikan => 'Minta perbaikan formulir PPDB',
+            self::PpdbTerima => 'Terima pendaftaran PPDB',
+            self::PpdbTolak => 'Tolak pendaftaran PPDB',
+            self::PpdbBatal => 'Batalkan pendaftaran PPDB',
+            self::PpdbPilihDaftarTunggu => 'Pilih dari daftar tunggu PPDB',
+            self::PpdbBukaKembali => 'Buka kembali keputusan PPDB',
+            self::PpdbUbahTingkat => 'Ubah tingkat tujuan PPDB',
         };
     }
 

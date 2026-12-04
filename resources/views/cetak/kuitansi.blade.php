@@ -24,8 +24,11 @@
         $pengaturan->ambil(KunciPengaturan::KontakEmail) ?: null,
     ])->filter()->implode(' · ');
 
-    $murid = $pembayaran->murid();
-    $banyakMurid = $murid->count() > 1;
+    // Nama anak per tagihan: murid beserta NIS-nya, atau anak pendaftar PPDB yang belum menjadi murid (spec 4.3).
+    $anak = $pembayaran->tagihan
+        ->map(fn ($t) => $t->murid !== null ? $t->murid->nama_lengkap.($t->murid->nis ? ' (NIS '.$t->murid->nis.')' : '') : $t->namaAnak())
+        ->unique()->sort()->values();
+    $banyakMurid = $anak->count() > 1;
     $tagihan = $pembayaran->tagihan->sortBy([['jatuh_tempo', 'asc'], ['id', 'asc']])->values();
 
     $cara = match (true) {
@@ -104,8 +107,8 @@
     <div class="garis"></div>
 
     <table class="identitas">
-        <tr><td class="label">Telah diterima dari</td><td class="titik">:</td><td>Orang tua/wali {{ $murid->pluck('nama_lengkap')->implode(', ') }}</td></tr>
-        <tr><td class="label">Nama murid</td><td class="titik">:</td><td><strong>{{ $murid->map(fn ($m) => $m->nama_lengkap.($m->nis ? ' (NIS '.$m->nis.')' : ''))->implode(', ') }}</strong></td></tr>
+        <tr><td class="label">Telah diterima dari</td><td class="titik">:</td><td>Orang tua/wali {{ $pembayaran->namaMurid() }}</td></tr>
+        <tr><td class="label">Nama murid</td><td class="titik">:</td><td><strong>{{ $anak->implode(', ') }}</strong></td></tr>
         <tr><td class="label">Tanggal bayar</td><td class="titik">:</td><td>{{ $pembayaran->tanggal_bayar->format('d/m/Y') }}</td></tr>
         <tr><td class="label">Cara bayar</td><td class="titik">:</td><td>{{ $cara }}</td></tr>
     </table>
@@ -124,7 +127,7 @@
                 <tr>
                     <td>{{ $nomor + 1 }}</td>
                     <td>{{ $satu->nama }}</td>
-                    @if ($banyakMurid)<td>{{ $satu->murid->nama_lengkap }}</td>@endif
+                    @if ($banyakMurid)<td>{{ $satu->namaAnak() }}</td>@endif
                     <td class="angka">{{ Rupiah::format((int) $satu->pivot->jumlah) }}</td>
                 </tr>
             @endforeach

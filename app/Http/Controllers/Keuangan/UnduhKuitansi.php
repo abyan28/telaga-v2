@@ -47,7 +47,7 @@ class UnduhKuitansi extends Controller
      */
     public static function data(Pembayaran $pembayaran): array
     {
-        $pembayaran->loadMissing(['tagihan.murid', 'akunKas', 'diverifikasiOleh', 'dicatatOleh']);
+        $pembayaran->loadMissing(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas', 'diverifikasiOleh', 'dicatatOleh']);
 
         return ['pembayaran' => $pembayaran];
     }

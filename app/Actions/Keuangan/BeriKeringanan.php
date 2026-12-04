@@ -39,7 +39,7 @@ class BeriKeringanan
         $baru = (int) $isian['nominal'];
 
         return DB::transaction(function () use ($pelaku, $tagihan, $isian, $baru) {
-            $tagihan = Tagihan::query()->with('murid')->lockForUpdate()->findOrFail($tagihan->id);
+            $tagihan = Tagihan::query()->with(['murid', 'pendaftaran'])->lockForUpdate()->findOrFail($tagihan->id);
 
             if ($tagihan->status !== StatusTagihan::BelumDibayar) {
                 throw ValidationException::withMessages(['nominal' => "Tagihan {$tagihan->nama} berstatus {$tagihan->status->label()}. Keringanan hanya untuk tagihan yang belum dibayar."]);
@@ -54,7 +54,7 @@ class BeriKeringanan
 
             $this->catat->handle(
                 AksiLog::TagihanKeringanan,
-                "mengubah nominal tagihan {$tagihan->nama} {$tagihan->murid->nama_lengkap} dari ".Rupiah::format($lama).' menjadi '.Rupiah::format($baru),
+                "mengubah nominal tagihan {$tagihan->nama} {$tagihan->namaAnak()} dari ".Rupiah::format($lama).' menjadi '.Rupiah::format($baru),
                 $tagihan,
                 nilaiLama: ['nominal' => $lama],
                 nilaiBaru: ['nominal' => $baru],

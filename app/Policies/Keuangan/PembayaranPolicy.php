@@ -79,13 +79,22 @@ class PembayaranPolicy
             return in_array($pembayaran->status, [StatusPembayaran::Sah, StatusPembayaran::Dibatalkan], true);
         }
 
-        return $pembayaran->status === StatusPembayaran::Sah
-            && DB::table('pembayaran_tagihan')
-                ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
-                ->join('wali_murid', 'wali_murid.murid_id', '=', 'tagihan.murid_id')
-                ->where('pembayaran_tagihan.pembayaran_id', $pembayaran->id)
-                ->where('wali_murid.akun_id', $akun->id)
-                ->exists();
+        return $pembayaran->status === StatusPembayaran::Sah && self::milikKeluarga($akun, $pembayaran->id);
+    }
+
+    /**
+     * Apakah pembayaran ini membayar tagihan anak yang tertaut ke akun itu, atau biaya pendaftaran PPDB yang
+     * pendaftarannya dibuat akun itu (spec 4.3). Dipakai juga oleh akses bukti transfer.
+     */
+    public static function milikKeluarga(Akun $akun, int $idPembayaran): bool
+    {
+        return DB::table('pembayaran_tagihan')
+            ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
+            ->leftJoin('wali_murid', fn ($j) => $j->on('wali_murid.murid_id', '=', 'tagihan.murid_id')->where('wali_murid.akun_id', $akun->id))
+            ->leftJoin('pendaftaran', fn ($j) => $j->on('pendaftaran.id', '=', 'tagihan.pendaftaran_id')->whereNull('tagihan.murid_id')->where('pendaftaran.akun_id', $akun->id))
+            ->where('pembayaran_tagihan.pembayaran_id', $idPembayaran)
+            ->where(fn ($q) => $q->whereNotNull('wali_murid.akun_id')->orWhereNotNull('pendaftaran.id'))
+            ->exists();
     }
 
     /**

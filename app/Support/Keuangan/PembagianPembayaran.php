@@ -83,7 +83,8 @@ class PembagianPembayaran
 
     /**
      * Semua tagihan dalam satu pembayaran milik satu murid, atau milik beberapa murid yang tertaut ke akun wali yang sama
-     * (alur 6: termasuk tagihan beberapa anak dari wali yang sama).
+     * (alur 6: termasuk tagihan beberapa anak dari wali yang sama). Tagihan tanpa murid (biaya pendaftaran PPDB) hanya
+     * boleh dibayar bersama tagihan pendaftaran yang sama (spec 4.3).
      *
      * @param  Collection<int, Tagihan>  $tagihan
      *
@@ -91,6 +92,17 @@ class PembagianPembayaran
      */
     public static function periksaSatuKeluarga(Collection $tagihan, string $kunci = 'tagihan'): void
     {
+        if ($tagihan->contains(fn (Tagihan $t): bool => $t->murid_id === null)) {
+            $satuPendaftaran = $tagihan->every(fn (Tagihan $t): bool => $t->murid_id === null)
+                && $tagihan->pluck('pendaftaran_id')->unique()->count() === 1;
+
+            if (! $satuPendaftaran) {
+                throw ValidationException::withMessages([$kunci => 'Biaya pendaftaran PPDB dibayar tersendiri, tidak digabung dengan tagihan murid atau pendaftaran lain.']);
+            }
+
+            return;
+        }
+
         $murid = $tagihan->pluck('murid_id')->unique()->values();
 
         if ($murid->count() <= 1) {

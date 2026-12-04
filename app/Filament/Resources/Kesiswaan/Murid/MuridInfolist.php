@@ -11,17 +11,18 @@ use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 
 /**
- * Rincian murid di halaman Lihat: status, identitas, alamat, ayah, ibu, dan keterangan lain.
+ * Rincian murid di halaman Lihat: status, identitas, alamat, ayah, ibu, dan keterangan lain. Dipakai juga halaman
+ * Periksa Pendaftaran untuk isian formulir PPDB, tanpa bagian status (spec 4.3).
  */
 class MuridInfolist
 {
     /**
-     * Susunan rincian murid.
+     * Susunan rincian murid. `$denganStatus` false menyembunyikan bagian status dan NIS.
      */
-    public static function skema(Schema $schema): Schema
+    public static function skema(Schema $schema, bool $denganStatus = true): Schema
     {
         return $schema->components([
-            Section::make('Status')->icon('lucide-activity')->columns(3)->columnSpanFull()->schema([
+            Section::make('Status')->visible($denganStatus)->icon('lucide-activity')->columns(3)->columnSpanFull()->schema([
                 TextEntry::make('status')
                     ->label('Status')
                     ->badge()
@@ -45,7 +46,7 @@ class MuridInfolist
                 self::teks('nama_lengkap', 'Nama Lengkap'),
                 self::teks('nama_panggilan', 'Nama Panggilan'),
                 self::pilihan('jenis_kelamin', 'Jenis Kelamin'),
-                self::teks('nis', 'NIS'),
+                self::teks('nis', 'NIS')->visible($denganStatus),
                 self::teks('nisn', 'NISN'),
                 self::teks('nik', 'NIK'),
                 self::teks('no_kk', 'Nomor KK'),

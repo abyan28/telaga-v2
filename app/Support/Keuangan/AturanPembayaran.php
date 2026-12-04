@@ -32,7 +32,7 @@ class AturanPembayaran
     public function kunciTagihan(array $id, string $kunci = 'tagihan'): Collection
     {
         $id = array_values(array_unique(array_map('intval', $id)));
-        $tagihan = Tagihan::query()->with(['jenis', 'murid'])->whereKey($id)->orderBy('id')->lockForUpdate()->get();
+        $tagihan = Tagihan::query()->with(['jenis', 'murid', 'pendaftaran'])->whereKey($id)->orderBy('id')->lockForUpdate()->get();
 
         if ($tagihan->count() !== count($id)) {
             throw ValidationException::withMessages([$kunci => 'Ada tagihan yang tidak ditemukan.']);

@@ -1,0 +1,155 @@
+@php
+    use App\Enums\Ppdb\StatusDokumen;
+    use App\Support\Rupiah;
+
+    $pendaftaran = $this->pendaftaran();
+    $peringatanNik = $this->peringatanNik();
+    $biaya = $pendaftaran->keadaanBiayaPendaftaran();
+@endphp
+
+<x-filament-panels::page>
+    @if ($peringatanNik)
+        <div class="flex items-start gap-3 rounded-xl border border-warning-300 bg-warning-50 p-4 text-sm text-warning-800 dark:border-warning-500/40 dark:bg-warning-500/10 dark:text-warning-300" role="alert">
+            <x-filament::icon icon="lucide-triangle-alert" class="mt-0.5 size-5 shrink-0" />
+            <div>
+                <p class="font-semibold">NIK ganda</p>
+                <p>{{ $peringatanNik }} Pendaftaran tidak diterima otomatis sampai NIK-nya diperiksa.</p>
+            </div>
+        </div>
+    @endif
+
+    <div class="grid gap-4 lg:grid-cols-3">
+        <x-filament::section icon="lucide-clipboard-list" class="lg:col-span-1">
+            <x-slot name="heading">Ringkasan</x-slot>
+
+            <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
+                <dt class="text-gray-500 dark:text-gray-400">Nomor</dt>
+                <dd class="font-medium">{{ $pendaftaran->nomor ?? '-' }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Status</dt>
+                <dd><x-filament::badge :color="$pendaftaran->status->warna()" class="w-fit">{{ $pendaftaran->status->label() }}</x-filament::badge></dd>
+                <dt class="text-gray-500 dark:text-gray-400">Periode</dt>
+                <dd>{{ $pendaftaran->periode->nama() }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Jenis</dt>
+                <dd>{{ $pendaftaran->jenis->label() }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Tingkat Tujuan</dt>
+                <dd>{{ $pendaftaran->tingkat->nama }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Pendaftar</dt>
+                <dd>{{ $pendaftaran->akun->nama }}<span class="block text-xs text-gray-500 dark:text-gray-400">{{ $pendaftaran->akun->email }}</span></dd>
+                <dt class="text-gray-500 dark:text-gray-400">Dikirim</dt>
+                <dd>{{ $pendaftaran->dikirim_pada?->format('d/m/Y H.i') ?? '-' }}</dd>
+                <dt class="text-gray-500 dark:text-gray-400">Biaya Pendaftaran</dt>
+                <dd>{{ $biaya ?? 'Belum ditagih' }}</dd>
+                @if ($pendaftaran->murid)
+                    <dt class="text-gray-500 dark:text-gray-400">Murid</dt>
+                    <dd>{{ $pendaftaran->murid->nama_lengkap }} ({{ $pendaftaran->murid->status->label() }})</dd>
+                @endif
+            </dl>
+        </x-filament::section>
+
+        <x-filament::section icon="lucide-files" class="lg:col-span-2">
+            <x-slot name="heading">Dokumen</x-slot>
+            @if ($pendaftaran->status === \App\Enums\Ppdb\StatusPendaftaran::Dikirim && ! $pendaftaran->biayaPendaftaranLunas())
+                <x-slot name="description">Dokumen diperiksa setelah biaya pendaftaran Lunas.</x-slot>
+            @endif
+
+            <ul class="divide-y divide-gray-100 dark:divide-white/5">
+                @foreach ($this->daftarDokumen() as $baris)
+                    @php
+                        $dokumen = $baris['dokumen'];
+                        $url = $dokumen ? route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $dokumen->id, 'v' => md5($dokumen->berkas)]) : null;
+                        $pdf = $dokumen && str_ends_with(strtolower($dokumen->berkas), '.pdf');
+                    @endphp
+                    <li class="flex flex-wrap items-center gap-4 py-3" wire:key="dokumen-{{ $loop->index }}">
+                        <div class="size-16 shrink-0 overflow-hidden rounded-lg border border-gray-200 bg-gray-50 dark:border-white/10 dark:bg-white/5">
+                            @if ($url && ! $pdf)
+                                <a href="{{ $url }}" target="_blank" rel="noopener" title="Buka ukuran penuh">
+                                    <img src="{{ $url }}" alt="{{ $baris['jenis'] }} {{ $pendaftaran->nama_lengkap }}" class="size-full object-cover">
+                                </a>
+                            @else
+                                <div class="flex size-full items-center justify-center text-gray-400">
+                                    <x-filament::icon :icon="$pdf ? 'lucide-file-text' : 'lucide-file-x'" class="size-6" />
+                                </div>
+                            @endif
+                        </div>
+                        <div class="min-w-0 flex-1 text-sm">
+                            <p class="font-medium">{{ $baris['jenis'] }}</p>
+                            @if ($dokumen === null)
+                                <p class="text-gray-500 dark:text-gray-400">Belum diunggah</p>
+                            @else
+                                <div class="mt-1 flex flex-wrap items-center gap-2">
+                                    <x-filament::badge :color="match ($dokumen->status) { StatusDokumen::Diterima => 'success', StatusDokumen::Ditolak => 'danger', default => 'gray' }" class="w-fit">{{ $dokumen->status->label() }}</x-filament::badge>
+                                    @if ($pdf)
+                                        <a href="{{ $url }}" target="_blank" rel="noopener" class="text-primary-600 hover:underline dark:text-primary-400">Buka PDF</a>
+                                    @endif
+                                </div>
+                                @if ($dokumen->catatan)
+                                    <p class="mt-1 text-danger-600 dark:text-danger-400">Catatan: {{ $dokumen->catatan }}</p>
+                                @endif
+                                @if ($dokumen->diperiksaOleh)
+                                    <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Diperiksa {{ $dokumen->diperiksaOleh->nama }}, {{ $dokumen->diperiksa_pada?->format('d/m/Y H.i') }}</p>
+                                @endif
+                            @endif
+                        </div>
+                        @if ($dokumen && $this->dokumenDapatDiperiksa())
+                            <div class="flex gap-2">
+                                {{ ($this->tolakDokumenAction)(['dokumen' => $dokumen->id]) }}
+                                {{ ($this->terimaDokumenAction)(['dokumen' => $dokumen->id]) }}
+                            </div>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </x-filament::section>
+    </div>
+
+    {{ $this->formulirInfolist }}
+
+    <div class="grid gap-4 lg:grid-cols-2">
+        <x-filament::section icon="lucide-history">
+            <x-slot name="heading">Riwayat Status</x-slot>
+
+            <ol class="space-y-3 text-sm">
+                @forelse ($this->riwayat() as $riwayat)
+                    <li wire:key="riwayat-{{ $riwayat->id }}">
+                        <p class="font-medium">{{ $riwayat->status_lama?->label() ?? 'Baru' }} → {{ $riwayat->status_baru->label() }}</p>
+                        <p class="text-xs text-gray-500 dark:text-gray-400">{{ $riwayat->created_at->format('d/m/Y H.i') }} · {{ $riwayat->oleh?->nama ?? 'Sistem' }}</p>
+                        @if ($riwayat->catatan)
+                            <p class="mt-1">{{ $riwayat->catatan }}</p>
+                        @endif
+                    </li>
+                @empty
+                    <li class="text-gray-500 dark:text-gray-400">Belum ada riwayat.</li>
+                @endforelse
+            </ol>
+        </x-filament::section>
+
+        <x-filament::section icon="lucide-receipt">
+            <x-slot name="heading">Tagihan</x-slot>
+
+            <table class="w-full text-left text-sm">
+                <thead class="border-b border-gray-200 text-xs text-gray-500 dark:border-white/10 dark:text-gray-400">
+                    <tr>
+                        <th class="py-2 pe-3 font-medium">Tagihan</th>
+                        <th class="py-2 pe-3 text-end font-medium">Nominal</th>
+                        <th class="py-2 pe-3 text-end font-medium">Terbayar</th>
+                        <th class="py-2 font-medium">Status</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-100 dark:divide-white/5">
+                    @forelse ($this->tagihan() as $tagihan)
+                        <tr wire:key="tagihan-{{ $tagihan->id }}">
+                            <td class="py-2 pe-3">{{ $tagihan->nama }}<span class="block text-xs text-gray-500 dark:text-gray-400">jatuh tempo {{ $tagihan->jatuh_tempo->format('d/m/Y') }}</span></td>
+                            <td class="py-2 pe-3 text-end tabular-nums">{{ Rupiah::format($tagihan->nominal) }}</td>
+                            <td class="py-2 pe-3 text-end tabular-nums">{{ Rupiah::format($tagihan->terbayar) }}</td>
+                            <td class="py-2"><x-filament::badge :color="$tagihan->status->warna()" class="w-fit">{{ $tagihan->status->label() }}</x-filament::badge></td>
+                        </tr>
+                    @empty
+                        <tr><td colspan="4" class="py-2 text-gray-500 dark:text-gray-400">Belum ada tagihan.</td></tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </x-filament::section>
+    </div>
+
+    <x-filament-actions::modals />
+</x-filament-panels::page>

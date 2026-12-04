@@ -79,8 +79,11 @@ class UnggahBuktiPembayaran
 
             $tagihan = $this->aturan->kunciTagihan($isian['tagihan']);
 
-            // Batas data wali: hanya tagihan anak yang tertaut ke akunnya (alur 1).
-            if ($tagihan->contains(fn ($t): bool => ! in_array($t->murid_id, $idAnak, false))) {
+            // Batas data wali: hanya tagihan anak yang tertaut ke akunnya (alur 1), atau biaya pendaftaran PPDB yang
+            // pendaftarannya milik akun ini (spec 4.3).
+            if ($tagihan->contains(fn (Tagihan $t): bool => $t->murid_id === null
+                ? $t->pendaftaran?->akun_id !== $wali->id
+                : ! in_array($t->murid_id, $idAnak, false))) {
                 throw new AuthorizationException('Tagihan ini bukan milik anak Anda.');
             }
 

@@ -9,16 +9,41 @@ use App\Models\Sistem\Akun;
 
 /**
  * Batas data pendaftaran PPDB (alur 1 dan 5): pendaftar hanya melihat dan mengubah pendaftarannya sendiri. Staf melihat
- * dengan `ppdb.lihat` dan mengisi atas nama wali dengan `ppdb.daftarkan`.
+ * dengan `ppdb.lihat` atau `ppdb.terima`, memeriksa dan memutuskan dengan `ppdb.terima`, dan mengisi atas nama wali
+ * dengan `ppdb.daftarkan`.
  */
 class PendaftaranPolicy
 {
     /**
-     * Pendaftar sendiri atau pemegang izin lihat PPDB.
+     * Apakah akun staf boleh membuka halaman Pendaftaran (spec 4.3).
+     */
+    public static function bolehMelihat(Akun $akun): bool
+    {
+        return $akun->can('ppdb.lihat') || $akun->can('ppdb.terima');
+    }
+
+    /**
+     * Membuka daftar pendaftaran di panel staf.
+     */
+    public function viewAny(Akun $akun): bool
+    {
+        return self::bolehMelihat($akun);
+    }
+
+    /**
+     * Pendaftar sendiri atau pemegang izin lihat atau periksa PPDB.
      */
     public function view(Akun $akun, Pendaftaran $pendaftaran): bool
     {
-        return $pendaftaran->akun_id === $akun->id || $akun->can('ppdb.lihat');
+        return $pendaftaran->akun_id === $akun->id || self::bolehMelihat($akun);
+    }
+
+    /**
+     * Memeriksa dokumen dan memutuskan pendaftaran.
+     */
+    public function periksa(Akun $akun, Pendaftaran $pendaftaran): bool
+    {
+        return $akun->can('ppdb.terima');
     }
 
     /**

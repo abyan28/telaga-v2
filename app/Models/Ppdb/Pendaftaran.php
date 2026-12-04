@@ -2,7 +2,10 @@
 
 namespace App\Models\Ppdb;
 
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Ppdb\JenisPendaftaran;
+use App\Enums\Ppdb\StatusDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\Tingkat;
@@ -40,13 +43,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $alasan_pengecualian
  * @property int|null $persen_potongan
  * @property int|null $nominal_potongan
+ * @property int|null $total_biaya_penerimaan
  * @property-read PeriodePpdb $periode
  */
 #[Table('pendaftaran')]
 #[Fillable([
     'nomor', 'periode_ppdb_id', 'akun_id', 'diisi_oleh_id', 'jenis', 'tingkat_id', 'status', 'nama_lengkap', 'nik',
     'jenis_kelamin', 'tanggal_lahir', 'data_formulir', 'dikirim_pada', 'murid_id', 'dikecualikan_pada',
-    'dikecualikan_oleh_id', 'alasan_pengecualian', 'persen_potongan', 'nominal_potongan',
+    'dikecualikan_oleh_id', 'alasan_pengecualian', 'persen_potongan', 'nominal_potongan', 'total_biaya_penerimaan',
 ])]
 class Pendaftaran extends Model
 {
@@ -66,6 +70,7 @@ class Pendaftaran extends Model
             'dikecualikan_pada' => 'datetime',
             'persen_potongan' => 'integer',
             'nominal_potongan' => 'integer',
+            'total_biaya_penerimaan' => 'integer',
         ];
     }
 
@@ -147,6 +152,100 @@ class Pendaftaran extends Model
     public function tagihan(): HasMany
     {
         return $this->hasMany(Tagihan::class, 'pendaftaran_id');
+    }
+
+    /**
+     * Tagihan biaya pendaftaran yang berlaku (tidak Dibatalkan), atau null jika belum ditagih.
+     */
+    public function tagihanBiayaPendaftaran(): ?Tagihan
+    {
+        return $this->tagihan()
+            ->where('status', '<>', StatusTagihan::Dibatalkan)
+            ->whereHas('jenis', fn (Builder $jenis) => $jenis->where('kode', KodeJenisTagihan::BiayaPendaftaran))
+            ->latest('id')
+            ->first();
+    }
+
+    /**
+     * Apakah biaya pendaftaran sudah Lunas, sehingga berkasnya boleh diperiksa (alur 5 langkah 1).
+     */
+    public function biayaPendaftaranLunas(): bool
+    {
+        return $this->tagihanBiayaPendaftaran()?->status === StatusTagihan::Lunas;
+    }
+
+    /**
+     * Apakah semua dokumen wajib periode sudah Diterima.
+     */
+    public function semuaDokumenDiterima(): bool
+    {
+        $diterima = $this->dokumen()->where('status', StatusDokumen::Diterima)->pluck('jenis_dokumen_id')->all();
+
+        return $this->periode->dokumenWajib->every(fn (JenisDokumen $jenis): bool => in_array($jenis->id, $diterima, false));
+    }
+
+    /**
+     * Riwayat status terbaru, misalnya untuk membaca catatan perbaikan atau status sebelum keputusan.
+     */
+    public function riwayatTerakhir(): ?RiwayatPendaftaran
+    {
+        return RiwayatPendaftaran::query()->where('pendaftaran_id', $this->id)->latest('id')->first();
+    }
+
+    /**
+     * Nama anak dan nomor pendaftaran, misalnya "Budi (2027-0001)".
+     */
+    public function label(): string
+    {
+        return $this->nomor === null ? $this->nama_lengkap : "{$this->nama_lengkap} ({$this->nomor})";
+    }
+
+    /**
+     * Pendaftaran yang biaya pendaftarannya sudah Lunas (`$lunas` true) atau belum (`$lunas` false), dari tagihan biaya
+     * pendaftaran yang tidak Dibatalkan.
+     *
+     * @param  Builder<Pendaftaran>  $query
+     * @return Builder<Pendaftaran>
+     */
+    public function scopeBiayaPendaftaranLunas(Builder $query, bool $lunas = true): Builder
+    {
+        $syarat = fn (Builder $tagihan) => $tagihan
+            ->where('status', StatusTagihan::Lunas)
+            ->whereHas('jenis', fn (Builder $jenis) => $jenis->where('kode', KodeJenisTagihan::BiayaPendaftaran));
+
+        return $lunas ? $query->whereHas('tagihan', $syarat) : $query->whereDoesntHave('tagihan', $syarat);
+    }
+
+    /**
+     * Pendaftaran Dikirim yang biaya pendaftarannya belum Lunas dan sudah lewat jatuh tempo (alur 5 langkah 1).
+     *
+     * @param  Builder<Pendaftaran>  $query
+     * @return Builder<Pendaftaran>
+     */
+    public function scopeLewatBatasBayar(Builder $query): Builder
+    {
+        return $query->where('status', StatusPendaftaran::Dikirim)
+            ->whereHas('tagihan', fn (Builder $tagihan) => $tagihan
+                ->whereIn('status', [StatusTagihan::BelumDibayar, StatusTagihan::Sebagian])
+                ->whereDate('jatuh_tempo', '<', today())
+                ->whereHas('jenis', fn (Builder $jenis) => $jenis->where('kode', KodeJenisTagihan::BiayaPendaftaran)));
+    }
+
+    /**
+     * Keadaan biaya pendaftaran untuk tabel: Lunas, Menunggu verifikasi, Lewat batas, Belum dibayar, atau null jika
+     * belum ditagih.
+     */
+    public function keadaanBiayaPendaftaran(): ?string
+    {
+        $tagihan = $this->tagihanBiayaPendaftaran();
+
+        return match (true) {
+            $tagihan === null => null,
+            $tagihan->status === StatusTagihan::Lunas => 'Lunas',
+            $tagihan->punyaBuktiMenunggu() => 'Menunggu verifikasi',
+            $tagihan->jatuh_tempo->lt(today()) => 'Lewat batas',
+            default => 'Belum dibayar',
+        };
     }
 
     /**

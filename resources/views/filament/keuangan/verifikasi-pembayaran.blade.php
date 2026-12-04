@@ -79,14 +79,14 @@
                                 <tr wire:key="pembagian-{{ $tagihan->id }}">
                                     <td class="py-2 pe-3">
                                         <div class="font-medium">{{ $tagihan->nama }}</div>
-                                        <div class="text-xs text-gray-500 dark:text-gray-400">{{ $tagihan->murid->nama_lengkap }} · jatuh tempo {{ $tagihan->jatuh_tempo->format('d/m/Y') }}{{ $tagihan->bolehDicicil() ? '' : ' · bayar penuh' }}</div>
+                                        <div class="text-xs text-gray-500 dark:text-gray-400">{{ $tagihan->namaAnak() }} · jatuh tempo {{ $tagihan->jatuh_tempo->format('d/m/Y') }}{{ $tagihan->bolehDicicil() ? '' : ' · bayar penuh' }}</div>
                                     </td>
                                     <td class="py-2 pe-3 text-end tabular-nums">{{ \App\Support\Rupiah::format($tagihan->sisa()) }}</td>
                                     <td class="py-2 text-end">
                                         @if ($this->bolehVerifikasi())
                                             <x-filament::input.wrapper prefix="Rp" class="ms-auto w-40">
                                                 <x-filament::input type="number" min="0" step="1" inputmode="numeric" class="text-end tabular-nums"
-                                                    wire:model.live.debounce.400ms="pembagian.{{ $tagihan->id }}" aria-label="Bagian untuk {{ $tagihan->nama }} {{ $tagihan->murid->nama_lengkap }}" />
+                                                    wire:model.live.debounce.400ms="pembagian.{{ $tagihan->id }}" aria-label="Bagian untuk {{ $tagihan->label() }}" />
                                             </x-filament::input.wrapper>
                                         @else
                                             <span class="tabular-nums">{{ \App\Support\Rupiah::format((int) $tagihan->pivot->jumlah) }}</span>

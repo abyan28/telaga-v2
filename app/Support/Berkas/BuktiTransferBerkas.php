@@ -4,12 +4,12 @@ namespace App\Support\Berkas;
 
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Sistem\Akun;
-use Illuminate\Support\Facades\DB;
+use App\Policies\Keuangan\PembayaranPolicy;
 use Illuminate\Support\Facades\Storage;
 
 /**
  * Akses bukti transfer (kunci bukti-transfer, id pembayaran): terbuka bagi pemegang izin pembayaran yang memeriksa bukti,
- * dan bagi wali yang tertaut ke salah satu murid pembayaran itu (alur 1, batas data wali).
+ * dan bagi wali yang tertaut ke salah satu murid pembayaran itu atau pendaftar PPDB-nya (alur 1, batas data wali).
  */
 class BuktiTransferBerkas implements PemeriksaBerkas
 {
@@ -50,11 +50,6 @@ class BuktiTransferBerkas implements PemeriksaBerkas
             return true;
         }
 
-        return DB::table('pembayaran_tagihan')
-            ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
-            ->join('wali_murid', 'wali_murid.murid_id', '=', 'tagihan.murid_id')
-            ->where('pembayaran_tagihan.pembayaran_id', (int) $id)
-            ->where('wali_murid.akun_id', $akun->id)
-            ->exists();
+        return PembayaranPolicy::milikKeluarga($akun, (int) $id);
     }
 }

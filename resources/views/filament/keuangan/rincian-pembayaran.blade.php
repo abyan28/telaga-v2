@@ -51,7 +51,7 @@
         <tbody class="divide-y divide-gray-100 dark:divide-white/5">
             @foreach ($pembayaran->tagihan as $tagihan)
                 <tr>
-                    <td class="py-2 pe-3">{{ $tagihan->nama }} <span class="text-gray-500 dark:text-gray-400">· {{ $tagihan->murid->nama_lengkap }}</span></td>
+                    <td class="py-2 pe-3">{{ $tagihan->nama }} <span class="text-gray-500 dark:text-gray-400">· {{ $tagihan->namaAnak() }}</span></td>
                     <td class="py-2 text-end tabular-nums">{{ $rupiah((int) $tagihan->pivot->jumlah) }}</td>
                 </tr>
             @endforeach

@@ -47,7 +47,7 @@ class BatalkanPembayaran
             }
 
             $bagian = $pembayaran->pembagian->mapWithKeys(fn ($b): array => [$b->tagihan_id => $b->jumlah])->all();
-            $tagihan = Tagihan::query()->with('murid')->whereKey(array_keys($bagian))->lockForUpdate()->get();
+            $tagihan = Tagihan::query()->with(['murid', 'pendaftaran'])->whereKey(array_keys($bagian))->lockForUpdate()->get();
 
             foreach ($tagihan as $satu) {
                 if ($satu->terbayar - $bagian[$satu->id] < 0) {

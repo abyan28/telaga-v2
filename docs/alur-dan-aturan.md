@@ -265,12 +265,16 @@ Setiap perubahan status dicatat di riwayat pendaftaran beserta pelaku dan waktun
 Tidak ada seleksi. Anak yang berkasnya lengkap dan terverifikasi selalu diterima selama kuota masih ada.
 
 1. Saat formulir dikirim dan kuota belum penuh, tagihan biaya pendaftaran dibuat dan wali membayarnya. Berkas baru dapat diperiksa setelah biaya pendaftaran lunas dan pembayarannya terverifikasi.
-2. Operator memeriksa setiap dokumen dan menandainya diterima atau ditolak dengan catatan. Jika ada dokumen yang ditolak atau data yang perlu dibetulkan, status menjadi Perlu perbaikan. Setelah wali memperbaiki dan mengirim ulang, status kembali Dikirim.
+2. Operator memeriksa setiap dokumen dan menandainya diterima atau ditolak dengan catatan. Jika ada dokumen yang ditolak atau data yang perlu dibetulkan, Operator menekan Minta Perbaikan dengan catatan, sehingga status menjadi Perlu perbaikan dan wali menerima satu email berisi semua yang perlu diperbaiki (keputusan pemilik projek, 2026-12-04). Setelah wali memperbaiki dan mengirim ulang, status kembali Dikirim. Dokumen yang sudah diterima tidak perlu diperiksa lagi.
 3. Saat semua dokumen wajib diterima, sistem otomatis mengubah status menjadi Diterima. Kursinya sudah tertahan sejak tagihan biaya pendaftaran dibuat (lihat Kuota dan daftar tunggu).
 
 - Ditolak hanya dipakai untuk pendaftaran yang tidak dapat diterima, misalnya data tidak benar dan tidak diperbaiki, atau tidak mendapat tempat dari daftar tunggu.
 - Biaya pendaftaran tidak dikembalikan jika pendaftaran ditolak atau dibatalkan.
-- Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran biaya penerimaan. Pembukaan dicatat di log.
+- Biaya pendaftaran yang belum dibayar sama sekali ikut dibatalkan saat pendaftaran ditolak atau dibatalkan.
+- Keputusan yang salah dapat dibuka kembali oleh Operator selama belum ada pembayaran biaya penerimaan. Pembukaan dicatat di log beserta alasannya.
+  - Ditolak atau Dibatalkan sebelum diterima kembali ke status sebelumnya. Jika status itu menahan kursi, kuota harus masih ada.
+  - Diterima kembali menjadi Dikirim. Keempat tagihan biaya penerimaan dibatalkan, dan data murid tidak dihapus, tetapi menjadi Keluar dengan keterangan "Penerimaan PPDB dibuka kembali". Jika anak itu diterima lagi, data murid yang sama dipakai (keputusan pemilik projek, 2026-12-04).
+  - Pengunduran diri setelah diterima tidak dapat dibuka kembali. Anak mendaftar lagi.
 
 ### Kuota dan daftar tunggu
 - **Kursi terisi** = pendaftaran Diterima + pendaftaran yang sudah ditagih biaya pendaftaran dan belum diputuskan (Dikirim atau Perlu perbaikan). Murid pindahan yang masuk ke tahun ajaran yang sama ikut dihitung (lihat Murid pindahan di bawah), begitu juga pendaftaran peralihan sejak dibuat (lihat Pendaftaran peralihan di bawah). Dengan cara ini, anak yang sudah membayar biaya pendaftaran pasti mendapat tempat.
@@ -295,7 +299,7 @@ Satu anak hanya punya satu data murid, dikenali dari NIK-nya:
 ### Biaya penerimaan
 - Biaya penerimaan adalah biaya sekali bayar untuk anak yang diterima lewat PPDB atau sebagai murid pindahan. Isinya lima komponen: biaya pendaftaran Rp100.000 (sudah ditagih saat formulir dikirim), lalu empat tagihan yang dibuat saat anak diterima: uang pangkal Rp1.300.000, baju seragam 4 stel Rp850.000, mutu pendidikan Rp840.000, dan SPP Juli Rp160.000 (SPP bulan pertama tahun ajaran tujuan). Totalnya Rp3.250.000, sesuai formulir PPDB 2027/2028. Istilah "daftar ulang" hanya dipakai untuk biaya kenaikan dari Kelompok A ke Kelompok B (lihat bagian 6).
 - Total biaya penerimaan boleh dicicil. Jatuh temponya diisi di periode PPDB, bawaannya 31 Januari sebelum tahun ajaran tujuan. Pembayaran dibagi ke keempat tagihan menurut aturan pembayaran (bagian 6).
-- **Dasar hitung persen** (syarat menjadi Aktif dan potongan pengunduran diri) adalah total biaya penerimaan Rp3.250.000 dengan nominal penuh, termasuk biaya pendaftaran dan SPP Juli. Pembayaran Sah pada biaya pendaftaran dan keempat tagihan dihitung sebagai jumlah yang sudah dibayar.
+- **Dasar hitung persen** (syarat menjadi Aktif dan potongan pengunduran diri) adalah total biaya penerimaan Rp3.250.000 dengan nominal penuh, termasuk biaya pendaftaran dan SPP Juli. Nilainya disimpan saat anak diterima, sehingga keringanan dan potongan sesudahnya tidak mengubahnya. Pembayaran Sah pada biaya pendaftaran dan keempat tagihan, dikurangi pengembaliannya, dihitung sebagai jumlah yang sudah dibayar.
 - Biaya penerimaan yang belum lunas saat jatuh tempo menjadi tunggakan dan muncul di rekap tunggakan. Tidak ada tindakan otomatis, dan penerimaan tidak batal, termasuk setelah anak mulai bersekolah. Syarat menjadi Aktif diatur di NIS dan menjadi murid aktif di bawah.
 - Murid yang keluar setelah menjadi Aktif tidak mendapat pengembalian biaya penerimaan, dan sisa yang belum lunas tetap ditagih.
 
@@ -304,7 +308,8 @@ Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Penge
 
 - Sebelum diterima: pendaftaran menjadi Dibatalkan. Biaya pendaftaran tidak dikembalikan.
 - Setelah diterima, selama murid masih Calon: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan = persen potongan × total biaya penerimaan (bawaannya 30% × Rp3.250.000 = Rp975.000). Pengembalian = jumlah yang sudah dibayar (biaya pendaftaran dan keempat tagihan) − potongan, jika hasilnya lebih dari nol. Jika jumlah yang sudah dibayar kurang dari potongan, termasuk belum membayar sama sekali selain biaya pendaftaran, kekurangannya ditagih ke wali.
-- Potongan dicatat dengan menyesuaikan tagihan biaya penerimaan, dengan keterangan misalnya "potongan pengunduran diri 30%", sehingga wali hanya melihat tagihan yang tersisa dan jumlah akhirnya sama dengan rumus di atas. Kelebihan bayar dicatat sebagai pengembalian (lihat bagian 6). Cara membagi penyesuaian ke keempat tagihan ditentukan di spec Task 4.5.
+- Potongan dicatat dengan menyesuaikan tagihan biaya penerimaan, dengan keterangan misalnya "potongan pengunduran diri 30%", sehingga wali hanya melihat tagihan yang tersisa dan jumlah akhirnya sama dengan rumus di atas. Kelebihan bayar dicatat sebagai pengembalian (lihat bagian 6).
+- Biaya pendaftaran tidak diubah. Sisa potongan menempel pada uang pangkal lebih dulu, lalu baju seragam, mutu pendidikan, dan SPP Juli. Tagihan yang tidak kebagian dan belum dibayar dibatalkan. Kelebihan bayar dikembalikan Bendahara sekaligus, diambil dari SPP Juli lebih dulu, lalu mutu pendidikan, baju seragam, dan uang pangkal. Contoh: anak yang baru membayar biaya pendaftaran mundur, maka uang pangkal menjadi Rp875.000 dan tiga tagihan lain dibatalkan (keputusan pemilik projek, 2026-12-04).
 - Persen potongan bawaan 30% dan dapat diubah di pengaturan sistem. Persen yang dipakai disimpan bersama pembatalan, sehingga perubahan pengaturan tidak mengubah pembatalan lama.
 
 ### NIS dan menjadi murid aktif
@@ -313,7 +318,7 @@ Pengunduran diri dicatat Operator atas permintaan wali, beserta alasannya. Penge
 - Operator membuat NIS secara massal setelah periode Ditutup, hanya untuk Calon yang memenuhi syarat pembayaran atau diberi pengecualian. Syarat lainnya, NSM sekolah sudah diisi di pengaturan.
 - Format NIS: NSM + 2 digit terakhir tahun awal tahun ajaran tujuan + 3 digit nomor urut. Calon diurutkan menurut abjad nama.
 - Anak yang diterima atau memenuhi syarat belakangan mendapat nomor lanjutan. NIS yang sudah terbit tidak berubah. Anak yang pernah bersekolah di sini dan sudah punya NIS tetap memakai NIS lamanya.
-- Saat tahun ajaran tujuan diaktifkan, Calon yang memenuhi syarat atau diberi pengecualian menjadi Aktif. Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
+- Saat tahun ajaran tujuan diaktifkan, Calon yang memenuhi syarat atau diberi pengecualian menjadi Aktif. Yang belum punya NIS langsung mendapat NIS lanjutan (keputusan pemilik projek, 2026-12-04). Penempatan kelas dilakukan terpisah, ke kelas di tahun ajaran tujuan (lihat bagian 4).
 - Calon yang sampai tahun ajaran tujuan diaktifkan belum membayar tagihan biaya penerimaan sama sekali (biaya pendaftaran tidak dihitung) dan tidak diberi pengecualian otomatis dibatalkan saat aktivasi itu: pendaftaran menjadi Dibatalkan dan murid menjadi Keluar. Potongan pengunduran diri tetap ditagih seperti pengunduran diri setelah diterima, karena tagihan biaya penerimaan sudah ada sejak anak diterima (jawaban Kepala RA). Daftarnya ditampilkan di peringatan sebelum aktivasi (lihat bagian 4).
 - Calon yang sudah membayar sebagian tetapi belum memenuhi syarat dan belum diberi pengecualian tetap berstatus Calon dan tidak ditagih SPP. Sistem menampilkan daftarnya agar Operator memutuskan: mencatat pengunduran diri, atau memberi pengecualian.
 - Calon yang memenuhi syarat setelah tahun ajaran tujuan diaktifkan dijadikan Aktif oleh Operator, lalu langsung mendapat NIS lanjutan. SPP-nya ditagih mulai bulan pertama semester saat ia menjadi Aktif (lihat bagian 6).

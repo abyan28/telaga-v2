@@ -574,6 +574,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | `alasan_pengecualian` | VARCHAR(255) | tidak | |
 | `persen_potongan` | TINYINT UNSIGNED | tidak | Persen potongan yang dipakai saat pengunduran diri setelah diterima. Disimpan agar perubahan pengaturan tidak mengubah pembatalan lama. |
 | `nominal_potongan` | BIGINT | tidak | Hasil hitung potongan dalam rupiah |
+| `total_biaya_penerimaan` | BIGINT | tidak | Dasar hitung persen (bagian 5): jumlah nominal biaya pendaftaran dan keempat tagihan biaya penerimaan saat diterima. Tidak berubah karena keringanan atau potongan. |
 | `created_at`, `updated_at` | | | |
 
 - Indeks: (`periode_ppdb_id`, `status`), (`periode_ppdb_id`, `nik`), `akun_id`, dan `murid_id`.
@@ -685,7 +686,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 - Unik: (`murid_id`, `jenis_tagihan_id`, `bulan`), sehingga satu murid hanya punya satu SPP per bulan. Untuk jenis sekali, `bulan` kosong dan tidak terkena batasan ini.
 - Indeks: (`murid_id`, `status`), (`status`, `jatuh_tempo`), `penagihan_id`, dan `pendaftaran_id`.
 - Kunci asing `pendaftaran_id` dipasang oleh migrasi tabel `pendaftaran`, karena tabel `tagihan` dibuat lebih dulu.
-- `CHECK`: `0 <= terbayar <= nominal`.
+- `CHECK`: `0 <= terbayar <= nominal`, dan `murid_id` atau `pendaftaran_id` terisi.
 - `terbayar` = jumlah bagian pembayaran berstatus `sah` − jumlah pengembalian berstatus `sah`. Nilai ini dan `status` dihitung ulang di dalam transaksi yang sama setiap kali pembayaran, pembatalan, atau pengembalian dicatat. Keduanya tidak diubah manual.
 - Tunggakan adalah tagihan dengan `status` `belum_dibayar` atau `sebagian` yang `jatuh_tempo`-nya sudah lewat.
 - Keringanan dan potongan pengunduran diri mengubah `nominal`. Nilai lama dan nilai baru tercatat di log aktivitas.

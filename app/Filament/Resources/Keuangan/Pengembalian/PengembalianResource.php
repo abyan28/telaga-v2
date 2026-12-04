@@ -60,7 +60,7 @@ class PengembalianResource extends Resource
      */
     public static function formulir(): array
     {
-        $label = fn (Tagihan $t): string => "{$t->nama} · {$t->murid->nama_lengkap} · terbayar ".Rupiah::format($t->terbayar);
+        $label = fn (Tagihan $t): string => "{$t->nama} · {$t->namaAnak()} · terbayar ".Rupiah::format($t->terbayar);
 
         return [
             Select::make('tagihan_id')
@@ -68,16 +68,16 @@ class PengembalianResource extends Resource
                 ->required()
                 ->searchable()
                 ->getSearchResultsUsing(fn (string $search): array => Tagihan::query()
-                    ->with('murid')
+                    ->with(['murid', 'pendaftaran'])
                     ->where('terbayar', '>', 0)
                     ->where('status', '<>', StatusTagihan::Dibatalkan)
-                    ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%")))
+                    ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%"))->orWhereHas('pendaftaran', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%")))
                     ->orderByDesc('jatuh_tempo')
                     ->limit(30)
                     ->get()
                     ->mapWithKeys(fn (Tagihan $t): array => [$t->id => $label($t)])
                     ->all())
-                ->getOptionLabelUsing(fn (mixed $value): ?string => ($t = Tagihan::query()->with('murid')->find($value)) ? $label($t) : null)
+                ->getOptionLabelUsing(fn (mixed $value): ?string => ($t = Tagihan::query()->with(['murid', 'pendaftaran'])->find($value)) ? $label($t) : null)
                 ->helperText('Cari nama tagihan atau nama murid. Hanya tagihan yang sudah ada pembayarannya.'),
             TextInput::make('jumlah')->label('Jumlah')->prefix('Rp')->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
             DatePicker::make('tanggal')
@@ -105,17 +105,21 @@ class PengembalianResource extends Resource
         return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('tanggal', 'desc')
-                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'akunKas']))
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas']))
                 ->columns([
                     TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
-                    TextColumn::make('tagihan.murid.nama_lengkap')
+                    TextColumn::make('anak')
                         ->label('Murid')
                         ->weight('bold')
-                        ->searchable()
+                        ->state(fn (Pengembalian $record): string => $record->tagihan->namaAnak())
+                        ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('tagihan', fn (Builder $t) => $t
+                            ->whereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%"))
+                            ->orWhereHas('pendaftaran', fn (Builder $p) => $p->where('nama_lengkap', 'like', "%{$search}%"))))
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('tagihan')
-                            ->join('murid', 'murid.id', '=', 'tagihan.murid_id')
+                            ->leftJoin('murid', 'murid.id', '=', 'tagihan.murid_id')
+                            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 'tagihan.pendaftaran_id')
                             ->whereColumn('tagihan.id', 'pengembalian.tagihan_id')
-                            ->select('murid.nama_lengkap'))),
+                            ->selectRaw('COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap)'))),
                     TextColumn::make('tagihan.nama')->label('Tagihan')->sortable(),
                     TagihanResource::kolomRupiah('jumlah', 'Jumlah'),
                     TextColumn::make('akunKas.nama')->label('Akun Kas')->sortable(),

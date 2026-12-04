@@ -35,7 +35,7 @@ class BatalkanPengembalian
 
         return DB::transaction(function () use ($pelaku, $pengembalian, $isian) {
             $pengembalian = Pengembalian::query()->lockForUpdate()->findOrFail($pengembalian->id);
-            $tagihan = Tagihan::query()->with('murid')->lockForUpdate()->findOrFail($pengembalian->tagihan_id);
+            $tagihan = Tagihan::query()->with(['murid', 'pendaftaran'])->lockForUpdate()->findOrFail($pengembalian->tagihan_id);
 
             if ($pengembalian->status !== StatusPengembalian::Sah) {
                 throw ValidationException::withMessages(['alasan' => 'Pengembalian ini sudah dibatalkan.']);

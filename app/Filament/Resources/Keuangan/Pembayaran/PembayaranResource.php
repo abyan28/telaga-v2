@@ -21,6 +21,7 @@ use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
+use App\Models\Ppdb\Pendaftaran;
 use App\Support\Keuangan\AturanPembayaran;
 use App\Support\Keuangan\PembagianPembayaran;
 use App\Support\Rupiah;
@@ -78,19 +79,12 @@ class PembayaranResource extends Resource
     {
         return [
             Select::make('murid_id')
-                ->label('Murid')
+                ->label('Murid atau Pendaftar')
                 ->required()
                 ->searchable()
-                ->getSearchResultsUsing(fn (string $search): array => Murid::query()
-                    ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
-                    ->whereHas('tagihan', fn (Builder $q) => $q->belumLunas())
-                    ->orderBy('nama_lengkap')
-                    ->limit(30)
-                    ->get()
-                    ->mapWithKeys(fn (Murid $murid): array => [$murid->id => self::labelMurid($murid)])
-                    ->all())
-                ->getOptionLabelUsing(fn (mixed $value): ?string => ($murid = Murid::query()->find($value)) ? self::labelMurid($murid) : null)
-                ->helperText('Hanya murid yang punya tagihan belum lunas. Tagihan saudara yang satu wali ikut tampil.')
+                ->getSearchResultsUsing(fn (string $search): array => self::cariPembayar($search))
+                ->getOptionLabelUsing(fn (mixed $value): ?string => self::labelPembayar((string) $value))
+                ->helperText('Hanya murid atau pendaftar PPDB yang punya tagihan belum lunas. Tagihan saudara yang satu wali ikut tampil.')
                 ->live()
                 ->afterStateUpdated(function (Set $set): void {
                     $set('tagihan', []);
@@ -99,7 +93,7 @@ class PembayaranResource extends Resource
             CheckboxList::make('tagihan')
                 ->label('Tagihan')
                 ->required()
-                ->options(fn (Get $get): array => filled($get('murid_id')) ? self::pilihanTagihan((int) $get('murid_id')) : [])
+                ->options(fn (Get $get): array => filled($get('murid_id')) ? self::pilihanTagihan((string) $get('murid_id')) : [])
                 ->visible(fn (Get $get): bool => filled($get('murid_id')))
                 ->live()
                 ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
@@ -169,13 +163,66 @@ class PembayaranResource extends Resource
     }
 
     /**
-     * Pilihan tagihan belum lunas milik murid dan saudaranya yang satu wali, urut dari yang paling lama.
+     * Hasil cari pilihan pembayar: murid yang punya tagihan belum lunas (nilai id murid) dan pendaftar PPDB yang biaya
+     * pendaftarannya belum lunas dan belum menjadi murid (nilai `p:` dan id pendaftaran), spec 4.3.
+     *
+     * @return array<int|string, string>
+     */
+    private static function cariPembayar(string $search): array
+    {
+        $murid = Murid::query()
+            ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
+            ->whereHas('tagihan', fn (Builder $q) => $q->belumLunas())
+            ->orderBy('nama_lengkap')
+            ->limit(30)
+            ->get()
+            ->mapWithKeys(fn (Murid $murid): array => [$murid->id => self::labelMurid($murid)]);
+
+        $pendaftar = Pendaftaran::query()
+            ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nomor', 'like', "%{$search}%"))
+            ->whereHas('tagihan', fn (Builder $q) => $q->whereNull('murid_id')->belumLunas())
+            ->orderBy('nama_lengkap')
+            ->limit(30)
+            ->get()
+            ->mapWithKeys(fn (Pendaftaran $p): array => ['p:'.$p->id => self::labelPendaftar($p)]);
+
+        return $murid->all() + $pendaftar->all();
+    }
+
+    /**
+     * Label pilihan pembayar dari nilainya (id murid, atau `p:` dan id pendaftaran).
+     */
+    private static function labelPembayar(string $nilai): ?string
+    {
+        if (str_starts_with($nilai, 'p:')) {
+            $pendaftaran = Pendaftaran::query()->find((int) substr($nilai, 2));
+
+            return $pendaftaran ? self::labelPendaftar($pendaftaran) : null;
+        }
+
+        return ($murid = Murid::query()->find((int) $nilai)) ? self::labelMurid($murid) : null;
+    }
+
+    /**
+     * Nama anak dan nomor pendaftaran untuk pilihan, misalnya "Budi · Pendaftaran 2027-0001".
+     */
+    private static function labelPendaftar(Pendaftaran $pendaftaran): string
+    {
+        return "{$pendaftaran->nama_lengkap} · Pendaftaran {$pendaftaran->nomor}";
+    }
+
+    /**
+     * Pilihan tagihan belum lunas, urut dari yang paling lama: milik murid dan saudaranya yang satu wali, atau biaya
+     * pendaftaran PPDB yang belum punya murid jika nilainya berawalan `p:`.
      *
      * @return array<int, string>
      */
-    public static function pilihanTagihan(int $idMurid): array
+    public static function pilihanTagihan(string $pilihan): array
     {
-        $tagihan = AturanPembayaran::tagihanKeluarga($idMurid)->with(['murid', 'jenis'])->get();
+        $kueri = str_starts_with($pilihan, 'p:')
+            ? Tagihan::query()->whereNull('murid_id')->where('pendaftaran_id', (int) substr($pilihan, 2))->belumLunas()
+            : AturanPembayaran::tagihanKeluarga((int) $pilihan);
+        $tagihan = $kueri->with(['murid', 'pendaftaran', 'jenis'])->get();
 
         return PembagianPembayaran::urutkan($tagihan)
             ->mapWithKeys(fn (Tagihan $t): array => [$t->id => self::labelTagihan($t)])
@@ -189,7 +236,7 @@ class PembayaranResource extends Resource
     {
         $cicil = $tagihan->bolehDicicil() ? '' : ', bayar penuh';
 
-        return "{$tagihan->nama} · {$tagihan->murid->nama_lengkap} · jatuh tempo {$tagihan->jatuh_tempo->format('d/m/Y')} · sisa ".Rupiah::format($tagihan->sisa()).$cicil;
+        return "{$tagihan->nama} · {$tagihan->namaAnak()} · jatuh tempo {$tagihan->jatuh_tempo->format('d/m/Y')} · sisa ".Rupiah::format($tagihan->sisa()).$cicil;
     }
 
     /**
@@ -197,13 +244,13 @@ class PembayaranResource extends Resource
      */
     private static function isiPembagian(Get $get, Set $set): void
     {
-        $tagihan = Tagihan::query()->with(['jenis', 'murid'])->whereKey((array) ($get('tagihan') ?? []))->get();
+        $tagihan = Tagihan::query()->with(['jenis', 'murid', 'pendaftaran'])->whereKey((array) ($get('tagihan') ?? []))->get();
         $usulan = PembagianPembayaran::usulan($tagihan, (int) $get('jumlah'));
 
         $set('pembagian', PembagianPembayaran::urutkan($tagihan)
             ->map(fn (Tagihan $t): array => [
                 'tagihan_id' => $t->id,
-                'label' => "{$t->nama} · {$t->murid->nama_lengkap} (sisa ".Rupiah::format($t->sisa()).')',
+                'label' => "{$t->nama} · {$t->namaAnak()} (sisa ".Rupiah::format($t->sisa()).')',
                 'jumlah' => $usulan[$t->id] ?? 0,
             ])
             ->values()
@@ -232,19 +279,22 @@ class PembayaranResource extends Resource
         return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('created_at', 'desc')
-                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'akunKas']))
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas']))
                 ->columns([
                     TextColumn::make('tanggal_bayar')->label('Tanggal Bayar')->date('d/m/Y')->sortable(),
                     TextColumn::make('murid')
                         ->label('Murid')
                         ->weight('bold')
                         ->state(fn (Pembayaran $record): string => $record->namaMurid())
-                        ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('tagihan.murid', fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")))
+                        ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('tagihan', fn (Builder $t) => $t
+                            ->whereHas('murid', fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%"))
+                            ->orWhereHas('pendaftaran', fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%"))))
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('pembayaran_tagihan')
                             ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
-                            ->join('murid', 'murid.id', '=', 'tagihan.murid_id')
+                            ->leftJoin('murid', 'murid.id', '=', 'tagihan.murid_id')
+                            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 'tagihan.pendaftaran_id')
                             ->whereColumn('pembayaran_tagihan.pembayaran_id', 'pembayaran.id')
-                            ->selectRaw('MIN(murid.nama_lengkap)'))),
+                            ->selectRaw('MIN(COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap))'))),
                     TagihanResource::kolomRupiah('jumlah', 'Jumlah'),
                     TextColumn::make('cara')
                         ->label('Cara')
@@ -279,7 +329,7 @@ class PembayaranResource extends Resource
                     ->label('Rincian')
                     ->icon('lucide-eye')
                     ->modalHeading(fn (Pembayaran $record): string => 'Rincian Pembayaran '.($record->nomor_kuitansi ?? Rupiah::format($record->jumlah)))
-                    ->modalContent(fn (Pembayaran $record) => view('filament.keuangan.rincian-pembayaran', ['pembayaran' => $record->load(['tagihan.murid', 'akunKas', 'dicatatOleh', 'diverifikasiOleh', 'dibatalkanOleh'])]))
+                    ->modalContent(fn (Pembayaran $record) => view('filament.keuangan.rincian-pembayaran', ['pembayaran' => $record->load(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas', 'dicatatOleh', 'diverifikasiOleh', 'dibatalkanOleh'])]))
                     ->modalWidth(Width::TwoExtraLarge)
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup'),

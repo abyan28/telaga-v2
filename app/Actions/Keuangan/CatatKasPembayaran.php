@@ -69,7 +69,7 @@ class CatatKasPembayaran
      */
     public function keluar(Pengembalian $pengembalian, Akun $pelaku): void
     {
-        $tagihan = Tagihan::query()->with('murid')->findOrFail($pengembalian->tagihan_id);
+        $tagihan = Tagihan::query()->with(['murid', 'pendaftaran'])->findOrFail($pengembalian->tagihan_id);
 
         $this->buku->catat([
             'tanggal' => $pengembalian->tanggal,

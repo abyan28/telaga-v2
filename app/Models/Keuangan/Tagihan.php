@@ -6,6 +6,7 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -19,10 +20,11 @@ use Illuminate\Support\Carbon;
 /**
  * Tagihan satu murid (alur 6, db tagihan). Tidak pernah dihapus, hanya dibatalkan. `terbayar` dan status
  * Belum dibayar, Sebagian, dan Lunas dihitung dari pembayaran dan pengembalian yang Sah (HitungUlangTagihan),
- * tidak diubah manual.
+ * tidak diubah manual. Biaya pendaftaran PPDB belum punya murid sampai anaknya diterima (spec 4.3), sehingga
+ * nama anak dan penerima kabar dibaca lewat `namaAnak()` dan `akunPenerimaKabar()`.
  *
  * @property int $id
- * @property int $murid_id
+ * @property int|null $murid_id
  * @property int $jenis_tagihan_id
  * @property int|null $penagihan_id
  * @property int|null $pendaftaran_id
@@ -82,6 +84,16 @@ class Tagihan extends Model
     public function murid(): BelongsTo
     {
         return $this->belongsTo(Murid::class, 'murid_id');
+    }
+
+    /**
+     * Pendaftaran PPDB asal tagihan biaya pendaftaran dan biaya penerimaan.
+     *
+     * @return BelongsTo<Pendaftaran, $this>
+     */
+    public function pendaftaran(): BelongsTo
+    {
+        return $this->belongsTo(Pendaftaran::class, 'pendaftaran_id');
     }
 
     /**
@@ -187,11 +199,32 @@ class Tagihan extends Model
     }
 
     /**
-     * Label tagihan untuk pesan dan pilihan: nama tagihan dan nama murid.
+     * Nama anak yang ditagih: nama murid, atau nama anak di pendaftaran jika belum menjadi murid.
+     */
+    public function namaAnak(): string
+    {
+        return $this->murid_id !== null ? $this->murid->nama_lengkap : (string) $this->pendaftaran?->nama_lengkap;
+    }
+
+    /**
+     * Akun yang dikabari tentang tagihan ini: wali murid yang Aktif atau Belum aktif, atau akun pendaftar jika anaknya
+     * belum menjadi murid.
+     *
+     * @return list<Akun>
+     */
+    public function akunPenerimaKabar(): array
+    {
+        $akun = $this->murid_id !== null ? $this->murid->wali->all() : array_filter([$this->pendaftaran?->akun]);
+
+        return array_values(array_filter($akun, fn (Akun $a): bool => in_array($a->status, [Akun::STATUS_AKTIF, Akun::STATUS_BELUM_AKTIF], true)));
+    }
+
+    /**
+     * Label tagihan untuk pesan dan pilihan: nama tagihan dan nama anak.
      */
     public function label(): string
     {
-        return "{$this->nama} {$this->murid->nama_lengkap}";
+        return "{$this->nama} {$this->namaAnak()}";
     }
 
     /**

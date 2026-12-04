@@ -10,6 +10,7 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Ppdb\RiwayatPendaftaran;
 use App\Models\Sistem\Akun;
+use App\Notifications\Ppdb\StatusPendaftaranBerubah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -22,7 +23,7 @@ class TutupPeriodePpdb
 {
     public const ALASAN_DAFTAR_TUNGGU = 'Kuota penuh.';
 
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private KabariPendaftaran $kabari) {}
 
     /**
      * Menutup periode. `$pelaku` kosong berarti penutupan otomatis oleh sistem. Hasilnya jumlah pendaftaran
@@ -61,7 +62,7 @@ class TutupPeriodePpdb
 
     /**
      * Mengubah semua pendaftaran Daftar tunggu menjadi Ditolak beserta riwayatnya. Tidak ada uang yang dikembalikan,
-     * karena Daftar tunggu belum ditagih biaya pendaftaran. Email ke wali dikirim alur status pendaftaran (Task 4.3).
+     * karena Daftar tunggu belum ditagih biaya pendaftaran. Wali dikabari alasannya (spec 4.3).
      */
     private function tolakDaftarTunggu(PeriodePpdb $periode, ?Akun $pelaku): int
     {
@@ -80,6 +81,8 @@ class TutupPeriodePpdb
                 'catatan' => self::ALASAN_DAFTAR_TUNGGU,
                 'oleh_id' => $pelaku?->id,
             ]);
+            $pendaftaran->setRelation('periode', $periode);
+            $this->kabari->wali($pendaftaran, StatusPendaftaranBerubah::DITOLAK, self::ALASAN_DAFTAR_TUNGGU);
         }
 
         return $daftar->count();

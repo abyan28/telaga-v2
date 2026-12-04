@@ -73,6 +73,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/tabungan/pembagian' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan/impor-saldo-awal' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan' => [$tabungan, true],
+            '/staf/ppdb/pendaftaran' => [$ppdb, false],
             '/staf/ppdb/periode' => [$ppdb, false],
             '/staf/ppdb/jenis-dokumen' => [$ppdb, false],
             '/staf/ppdb' => [$ppdb, true],

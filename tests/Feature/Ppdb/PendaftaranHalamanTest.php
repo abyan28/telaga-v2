@@ -1,0 +1,177 @@
+<?php
+
+namespace Tests\Feature\Ppdb;
+
+use App\Actions\Keuangan\CatatPembayaran;
+use App\Actions\Ppdb\KirimPendaftaran;
+use App\Actions\Ppdb\SimpanFormulirPendaftaran;
+use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Enums\Ppdb\StatusDokumen;
+use App\Enums\Ppdb\StatusPendaftaran;
+use App\Enums\Ppdb\StatusPeriodePpdb;
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Resources\Ppdb\Pendaftaran\Pages\ManagePendaftaran;
+use App\Filament\Resources\Ppdb\Pendaftaran\Pages\PeriksaPendaftaran;
+use App\Models\Keuangan\AkunKas;
+use App\Models\Ppdb\Pendaftaran;
+use App\Models\Ppdb\PeriodePpdb;
+use App\Models\Sistem\Akun;
+use Filament\Actions\Testing\TestAction;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
+use Livewire\Livewire;
+use Tests\Support\DataAkademikUji;
+use Tests\Support\DataPpdbUji;
+use Tests\TestCase;
+
+/**
+ * Halaman Pendaftaran dan Periksa Pendaftaran (spec 4.3): tab, pemeriksaan dokumen sampai Diterima, tombol sesuai
+ * status, dan tampilan baca saja.
+ */
+class PendaftaranHalamanTest extends TestCase
+{
+    use DataAkademikUji;
+    use DataPpdbUji;
+    use RefreshDatabase;
+
+    private PeriodePpdb $periode;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        Carbon::setTestNow('2026-10-05 09:00:00');
+        Storage::fake('local');
+        Notification::fake();
+
+        $this->buatTahun(2026, StatusTahunAjaran::Aktif);
+        $this->periode = $this->buatPeriode($this->buatTahun(2027), StatusPeriodePpdb::Dibuka);
+        $this->buatWilayahUji();
+
+        $tunai = AkunKas::factory()->create(['nama' => 'Kas Tunai', 'tanggal_saldo_awal' => '2026-01-01']);
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_kas_tunai_bawaan_id' => $tunai->id]);
+    }
+
+    /**
+     * Masuk sebagai akun baru berperan tertentu.
+     */
+    private function sebagai(PeranBawaan $peran): Akun
+    {
+        $akun = Akun::factory()->berperan($peran)->create();
+        $this->actingAs($akun);
+
+        return $akun;
+    }
+
+    /**
+     * Formulir lengkap yang dikirim calon wali baru, dan biaya pendaftarannya dibayar jika `$lunas`.
+     */
+    private function kirim(bool $lunas = true, string $nik = '3215010101220001'): Pendaftaran
+    {
+        $wali = Akun::factory()->create();
+        $pendaftaran = app(SimpanFormulirPendaftaran::class)->handle($wali, $this->isianFormulirLengkap(['nik' => $nik]));
+        $this->unggahSemuaDokumen($pendaftaran);
+        $pendaftaran = app(KirimPendaftaran::class)->handle($wali, $pendaftaran->refresh())->refresh();
+
+        if ($lunas) {
+            app(CatatPembayaran::class)->handle(Akun::factory()->berperan(PeranBawaan::Bendahara)->create(), [
+                'tagihan' => [$pendaftaran->tagihanBiayaPendaftaran()?->id],
+                'jumlah' => 100_000,
+                'metode' => 'tunai',
+                'tanggal_bayar' => '2026-10-05',
+            ]);
+        }
+
+        return $pendaftaran->refresh();
+    }
+
+    public function test_daftar_menampilkan_tab_dan_menyembunyikan_draf_ppdb(): void
+    {
+        $siap = $this->kirim();
+        $belumBayar = $this->kirim(false, '3215010101220002');
+        $draf = $this->buatPendaftaran($this->periode, StatusPendaftaran::Draf, ubah: ['nama_lengkap' => 'Draf Wali']);
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(ManagePendaftaran::class)
+            ->assertOk()
+            ->set('activeTab', 'perlu_diperiksa')
+            ->assertCanSeeTableRecords([$siap])
+            ->assertCanNotSeeTableRecords([$belumBayar, $draf])
+            ->set('activeTab', 'menunggu_bayar')
+            ->assertCanSeeTableRecords([$belumBayar])
+            ->assertCanNotSeeTableRecords([$siap])
+            ->set('activeTab', 'semua')
+            ->assertCanSeeTableRecords([$siap, $belumBayar])
+            ->assertCanNotSeeTableRecords([$draf])
+            ->assertSee('0/3 diterima');
+    }
+
+    public function test_operator_menerima_semua_dokumen_sampai_diterima(): void
+    {
+        $pendaftaran = $this->kirim();
+        $this->sebagai(PeranBawaan::Operator);
+        $halaman = Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])->assertOk();
+
+        foreach ($pendaftaran->dokumen()->orderBy('id')->get() as $dokumen) {
+            $halaman->callAction(TestAction::make('terimaDokumen')->arguments(['dokumen' => $dokumen->id]));
+        }
+
+        $halaman->assertNotified('Semua dokumen Diterima. Pendaftaran Diterima.');
+        $this->assertSame(StatusPendaftaran::Diterima, $pendaftaran->refresh()->status);
+        $this->assertSame(StatusDokumen::Diterima, $pendaftaran->dokumen()->firstOrFail()->status);
+        $halaman->assertActionHidden('terimaDokumen')->assertActionVisible('bukaKembali')->assertActionHidden('tolak');
+    }
+
+    public function test_tombol_sesuai_status_dan_tolak_dengan_alasan(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])
+            ->assertActionVisible('mintaPerbaikan')
+            ->assertActionVisible('tolak')
+            ->assertActionHidden('pilihDaftarTunggu')
+            ->assertActionHidden('bukaKembali')
+            ->assertActionHidden('terimaDokumen')
+            ->assertSee('Dokumen diperiksa setelah biaya pendaftaran Lunas.')
+            ->callAction('tolak', ['alasan' => ''])
+            ->assertHasActionErrors(['alasan' => 'required'])
+            ->fillForm(['alasan' => 'Data tidak benar.'])
+            ->callMountedAction()
+            ->assertNotified('Pendaftaran ditolak dan wali dikabari.')
+            ->assertActionVisible('bukaKembali');
+
+        $this->assertSame(StatusPendaftaran::Ditolak, $pendaftaran->refresh()->status);
+    }
+
+    public function test_kepala_ra_dan_bendahara_hanya_melihat(): void
+    {
+        $pendaftaran = $this->kirim();
+
+        foreach ([PeranBawaan::KepalaRa, PeranBawaan::Bendahara] as $peran) {
+            $this->sebagai($peran);
+
+            Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])
+                ->assertOk()
+                ->assertSee('Budi Santoso')
+                ->assertActionHidden('terimaDokumen')
+                ->assertActionHidden('mintaPerbaikan')
+                ->assertActionHidden('tolak')
+                ->assertActionHidden('batalkan')
+                ->assertActionHidden('prosesPenerimaan');
+        }
+    }
+
+    public function test_guru_dan_wali_tidak_dapat_membuka_halaman_periksa(): void
+    {
+        $pendaftaran = $this->kirim();
+
+        $this->sebagai(PeranBawaan::Guru);
+        $this->get(PeriksaPendaftaran::getUrl(['record' => $pendaftaran]))->assertForbidden();
+
+        $this->actingAs($pendaftaran->akun);
+        $this->get(PeriksaPendaftaran::getUrl(['record' => $pendaftaran]))->assertForbidden();
+    }
+}

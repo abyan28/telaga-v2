@@ -30,6 +30,15 @@ class TautkanWali
     {
         Gate::forUser($pelaku)->authorize('akun_wali.kelola');
 
+        return $this->tautkan($pelaku, $wali, $murid, $kirimAktivasiUlang, $kodeKelompok);
+    }
+
+    /**
+     * Menautkan tanpa memeriksa izin `akun_wali.kelola`, untuk alur yang sudah memeriksa izinnya sendiri, misalnya
+     * penerimaan PPDB yang menautkan akun pendaftar ke murid barunya (spec 4.3).
+     */
+    public function tautkan(?Akun $pelaku, Akun $wali, Murid $murid, bool $kirimAktivasiUlang = true, ?string $kodeKelompok = null): bool
+    {
         return DB::transaction(function () use ($pelaku, $wali, $murid, $kirimAktivasiUlang, $kodeKelompok): bool {
             $wali = Akun::query()->with('peran')->lockForUpdate()->findOrFail($wali->id);
             $murid = Murid::query()->findOrFail($murid->id);

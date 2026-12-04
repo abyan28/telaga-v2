@@ -1,0 +1,359 @@
+<?php
+
+namespace App\Filament\Resources\Ppdb\Pendaftaran\Pages;
+
+use App\Actions\Ppdb\AturanFormulirPpdb;
+use App\Actions\Ppdb\BatalkanPendaftaran;
+use App\Actions\Ppdb\BukaKembaliKeputusan;
+use App\Actions\Ppdb\MintaPerbaikan;
+use App\Actions\Ppdb\PeriksaDokumen;
+use App\Actions\Ppdb\PilihDariDaftarTunggu;
+use App\Actions\Ppdb\TerimaPendaftaran;
+use App\Actions\Ppdb\TolakPendaftaran;
+use App\Actions\Ppdb\UbahTingkatTujuan;
+use App\Enums\Ppdb\StatusDokumen;
+use App\Enums\Ppdb\StatusPendaftaran;
+use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
+use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
+use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\ValidasiPeramban;
+use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\Tingkat;
+use App\Models\Keuangan\Tagihan;
+use App\Models\Ppdb\DokumenPendaftaran;
+use App\Models\Ppdb\Pendaftaran;
+use App\Models\Ppdb\RiwayatPendaftaran;
+use Filament\Actions\Action;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Notifications\Notification;
+use Filament\Resources\Pages\Concerns\InteractsWithRecord;
+use Filament\Resources\Pages\Page;
+use Filament\Schemas\Schema;
+use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
+
+/**
+ * Halaman Periksa Pendaftaran (spec 4.3): ringkasan, peringatan NIK, isian formulir, dokumen dengan tombol Terima dan
+ * Tolak, riwayat status, dan tagihan pendaftaran. Tombol keputusan tampil sesuai status dan izin. Pemegang
+ * `ppdb.lihat` saja melihat tanpa tombol. Setiap aksi memuat ulang data, sehingga pendaftaran yang sudah diproses orang
+ * lain tampil dengan status terbarunya (alur 12).
+ */
+class PeriksaPendaftaran extends Page
+{
+    use InteractsWithRecord;
+
+    protected static string $resource = PendaftaranResource::class;
+
+    protected string $view = 'filament.ppdb.periksa-pendaftaran';
+
+    /**
+     * Membuka pendaftaran dari alamat.
+     */
+    public function mount(int|string $record): void
+    {
+        $this->record = $this->resolveRecord($record);
+    }
+
+    /**
+     * Pendaftaran yang tampil di panel staf (bukan draf PPDB milik wali), terbuka bagi yang boleh melihatnya.
+     */
+    protected function resolveRecord(int|string $key): Model
+    {
+        return PendaftaranResource::getEloquentQuery()->findOrFail($key);
+    }
+
+    /**
+     * Halaman terbuka bagi yang boleh melihat pendaftaran.
+     *
+     * @param  array<string, mixed>  $parameters
+     */
+    public static function canAccess(array $parameters = []): bool
+    {
+        $record = $parameters['record'] ?? null;
+
+        return $record instanceof Model ? Gate::allows('view', $record) : Gate::allows('viewAny', Pendaftaran::class);
+    }
+
+    /**
+     * Judul halaman: nama anak dan nomornya.
+     */
+    public function getTitle(): string|Htmlable
+    {
+        return $this->pendaftaran()->label();
+    }
+
+    /**
+     * Pendaftaran pada halaman ini, dimuat ulang dari database agar status terbaru yang tampil.
+     */
+    public function pendaftaran(): Pendaftaran
+    {
+        $record = $this->getRecord();
+        assert($record instanceof Pendaftaran);
+
+        return $record->loadMissing(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'akun', 'murid', 'dokumen.jenisDokumen', 'dokumen.diperiksaOleh']);
+    }
+
+    /**
+     * Apakah akun yang masuk boleh memeriksa dan memutuskan.
+     */
+    public function bolehPeriksa(): bool
+    {
+        return Gate::allows('periksa', $this->pendaftaran());
+    }
+
+    /**
+     * Apakah dokumen dapat diperiksa sekarang: pendaftaran Dikirim dan biaya pendaftaran Lunas.
+     */
+    public function dokumenDapatDiperiksa(): bool
+    {
+        $pendaftaran = $this->pendaftaran();
+
+        return $this->bolehPeriksa() && $pendaftaran->status === StatusPendaftaran::Dikirim && $pendaftaran->biayaPendaftaranLunas();
+    }
+
+    /**
+     * Dokumen wajib periode beserta dokumen yang diunggah untuknya (null jika belum ada).
+     *
+     * @return Collection<int, array{jenis: string, dokumen: DokumenPendaftaran|null}>
+     */
+    public function daftarDokumen(): Collection
+    {
+        $pendaftaran = $this->pendaftaran();
+        $terunggah = $pendaftaran->dokumen->keyBy('jenis_dokumen_id');
+
+        return $pendaftaran->periode->dokumenWajib->map(fn ($jenis): array => [
+            'jenis' => $jenis->nama,
+            'dokumen' => $terunggah->get($jenis->id),
+        ])->values();
+    }
+
+    /**
+     * Riwayat status terbaru di atas.
+     *
+     * @return Collection<int, RiwayatPendaftaran>
+     */
+    public function riwayat(): Collection
+    {
+        return $this->pendaftaran()->riwayat()->with('oleh')->latest('id')->get();
+    }
+
+    /**
+     * Tagihan yang tertaut ke pendaftaran ini, termasuk biaya penerimaan setelah diterima.
+     *
+     * @return Collection<int, Tagihan>
+     */
+    public function tagihan(): Collection
+    {
+        return $this->pendaftaran()->tagihan()->orderBy('id')->get();
+    }
+
+    /**
+     * Peringatan NIK ganda, atau null.
+     */
+    public function peringatanNik(): ?string
+    {
+        return PendaftaranResource::nikGanda($this->pendaftaran());
+    }
+
+    /**
+     * Isian formulir sebagai rincian seperti formulir kertas, memakai susunan rincian murid tanpa bagian status.
+     */
+    public function formulirInfolist(Schema $schema): Schema
+    {
+        $isian = AturanFormulirPpdb::isianDari($this->pendaftaran());
+        $anak = (new Murid)->forceFill(array_intersect_key($isian, array_flip(array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto']))));
+
+        return MuridInfolist::skema($schema->record($anak), denganStatus: false);
+    }
+
+    /**
+     * Tombol keputusan di kepala halaman sesuai status dan izin.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            $this->aksiAlasan('mintaPerbaikan', 'Minta Perbaikan', 'lucide-message-square-warning', 'warning', 'catatan', 'Catatan untuk Wali')
+                ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
+                ->modalDescription('Status menjadi Perlu perbaikan. Wali menerima email berisi catatan ini dan dokumen yang ditolak, lalu mengirim ulang formulirnya.')
+                ->action(fn (array $data) => $this->jalankan(
+                    fn () => app(MintaPerbaikan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['catatan'] ?? null),
+                    'Wali diminta memperbaiki formulir.',
+                )),
+            Action::make('prosesPenerimaan')
+                ->label('Proses Penerimaan')
+                ->icon('lucide-user-check')
+                ->color('success')
+                ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
+                ->requiresConfirmation()
+                ->modalHeading('Proses Penerimaan?')
+                ->modalDescription('Jika semua dokumen wajib Diterima dan biaya pendaftaran Lunas, anak menjadi murid Calon, wali ditautkan, dan biaya penerimaan ditagihkan.')
+                ->modalSubmitActionLabel('Proses')
+                ->action(fn () => $this->jalankan(
+                    fn () => app(TerimaPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran()),
+                    'Pendaftaran Diterima. Murid Calon dibuat dan biaya penerimaan ditagihkan.',
+                )),
+            Action::make('pilihDaftarTunggu')
+                ->label('Pilih dari Daftar Tunggu')
+                ->icon('lucide-list-checks')
+                ->color('success')
+                ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::DaftarTunggu)
+                ->requiresConfirmation()
+                ->modalHeading('Pilih dari Daftar Tunggu?')
+                ->modalDescription('Status menjadi Dikirim, biaya pendaftaran ditagihkan, dan wali dikabari.')
+                ->modalSubmitActionLabel('Pilih')
+                ->action(fn () => $this->jalankan(
+                    fn () => app(PilihDariDaftarTunggu::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran()),
+                    'Pendaftaran dipilih dan biaya pendaftaran ditagihkan.',
+                )),
+            Action::make('ubahTingkat')
+                ->label('Ubah Tingkat')
+                ->icon('lucide-layers')
+                ->color('gray')
+                ->visible(fn (): bool => $this->bolehPeriksa() && ! in_array($this->status(), [StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan], true))
+                ->modalHeading('Ubah Tingkat Tujuan')
+                ->schema([
+                    Select::make('tingkat_id')
+                        ->label('Tingkat')
+                        ->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
+                        ->default(fn (): int => $this->pendaftaran()->tingkat_id)
+                        ->required(),
+                ])
+                ->modalSubmitActionLabel('Simpan')
+                ->action(fn (array $data) => $this->jalankan(
+                    fn () => app(UbahTingkatTujuan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['tingkat_id'] ?? null),
+                    'Tingkat tujuan diubah.',
+                )),
+            $this->aksiAlasan('tolak', 'Tolak', 'lucide-circle-x', 'danger', 'alasan', 'Alasan')
+                ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Dikirim, StatusPendaftaran::PerluPerbaikan, StatusPendaftaran::DaftarTunggu], true))
+                ->modalDescription('Kursinya terbuka lagi. Biaya pendaftaran yang belum dibayar ikut dibatalkan, yang sudah dibayar tidak dikembalikan. Alasan dikirim ke wali.')
+                ->action(fn (array $data) => $this->jalankan(
+                    fn () => app(TolakPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
+                    'Pendaftaran ditolak dan wali dikabari.',
+                )),
+            $this->aksiAlasan('batalkan', 'Batalkan', 'lucide-ban', 'danger', 'alasan', 'Alasan')
+                ->visible(fn (): bool => (Gate::allows('ppdb.terima') || Gate::allows('ppdb.pengunduran_diri'))
+                    && in_array($this->status(), BatalkanPendaftaran::bolehDibatalkan($this->pendaftaran()->jenis), true))
+                ->modalDescription('Untuk pengunduran diri sebelum diterima atau biaya pendaftaran yang lewat batas bayar. Biaya pendaftaran yang belum dibayar ikut dibatalkan. Alasan dikirim ke wali.')
+                ->action(fn (array $data) => $this->jalankan(
+                    fn () => app(BatalkanPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
+                    'Pendaftaran dibatalkan dan wali dikabari.',
+                )),
+            $this->aksiAlasan('bukaKembali', 'Buka Kembali', 'lucide-rotate-ccw', 'gray', 'alasan', 'Alasan')
+                ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Diterima, StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan], true))
+                ->modalDescription(fn (): string => $this->status() === StatusPendaftaran::Diterima
+                    ? 'Pendaftaran kembali Dikirim. Keempat tagihan biaya penerimaan dibatalkan dan murid menjadi Keluar. Hanya jika biaya penerimaan belum dibayar.'
+                    : 'Pendaftaran kembali ke status sebelum keputusan. Jika status itu menahan kursi, kuota harus masih ada.')
+                ->action(fn (array $data) => $this->jalankan(
+                    fn () => app(BukaKembaliKeputusan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
+                    'Keputusan dibuka kembali.',
+                )),
+        ];
+    }
+
+    /**
+     * Tombol Terima pada satu dokumen. Argumen `dokumen` berisi id dokumen.
+     */
+    public function terimaDokumenAction(): Action
+    {
+        return Action::make('terimaDokumen')
+            ->label('Terima')
+            ->icon('lucide-check')
+            ->color('success')
+            ->size('sm')
+            ->visible(fn (): bool => $this->dokumenDapatDiperiksa())
+            ->action(function (array $arguments): void {
+                $diterima = JalankanAksi::coba(fn () => app(PeriksaDokumen::class)->handle(JalankanAksi::pelaku(), $this->dokumen($arguments), StatusDokumen::Diterima->value));
+                $this->segarkan();
+                Notification::make()->success()
+                    ->title($diterima ? 'Semua dokumen Diterima. Pendaftaran Diterima.' : 'Dokumen Diterima.')
+                    ->send();
+            });
+    }
+
+    /**
+     * Tombol Tolak pada satu dokumen, dengan catatan wajib.
+     */
+    public function tolakDokumenAction(): Action
+    {
+        return Action::make('tolakDokumen')
+            ->label('Tolak')
+            ->icon('lucide-x')
+            ->color('danger')
+            ->size('sm')
+            ->visible(fn (): bool => $this->dokumenDapatDiperiksa())
+            ->modalHeading('Tolak Dokumen')
+            ->modalDescription('Catatan ikut dikirim ke wali saat Anda menekan Minta Perbaikan.')
+            ->schema([
+                Textarea::make('catatan')->label('Catatan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
+            ])
+            ->modalSubmitActionLabel('Tolak')
+            ->action(function (array $data, array $arguments): void {
+                JalankanAksi::coba(fn () => app(PeriksaDokumen::class)->handle(JalankanAksi::pelaku(), $this->dokumen($arguments), StatusDokumen::Ditolak->value, $data['catatan'] ?? null));
+                $this->segarkan();
+                Notification::make()->success()->title('Dokumen ditolak. Tekan Minta Perbaikan setelah semua dokumen diperiksa.')->send();
+            });
+    }
+
+    /**
+     * Aksi dengan satu isian teks wajib (alasan atau catatan) yang dikirim ke wali.
+     */
+    private function aksiAlasan(string $nama, string $label, string $ikon, string $warna, string $isian, string $labelIsian): Action
+    {
+        return Action::make($nama)
+            ->label($label)
+            ->icon($ikon)
+            ->color($warna)
+            ->modalHeading($label.'?')
+            ->modalIcon($ikon)
+            ->schema([
+                Textarea::make($isian)->label($labelIsian)->required()->maxLength($isian === 'catatan' ? 1000 : 255)->extraInputAttributes(ValidasiPeramban::atribut()),
+            ])
+            ->modalCancelActionLabel('Kembali')
+            ->modalSubmitActionLabel($label);
+    }
+
+    /**
+     * Menjalankan action, memuat ulang halaman, lalu menampilkan pesan berhasil.
+     *
+     * @param  \Closure(): mixed  $kerja
+     */
+    private function jalankan(\Closure $kerja, string $pesan): void
+    {
+        JalankanAksi::coba($kerja);
+        $this->segarkan();
+        Notification::make()->success()->title($pesan)->send();
+    }
+
+    /**
+     * Status pendaftaran saat ini.
+     */
+    private function status(): StatusPendaftaran
+    {
+        return $this->pendaftaran()->status;
+    }
+
+    /**
+     * Dokumen dari argumen aksi, hanya milik pendaftaran ini.
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    private function dokumen(array $arguments): DokumenPendaftaran
+    {
+        return DokumenPendaftaran::query()
+            ->where('pendaftaran_id', $this->pendaftaran()->id)
+            ->findOrFail((int) ($arguments['dokumen'] ?? 0));
+    }
+
+    /**
+     * Memuat ulang pendaftaran setelah diproses.
+     */
+    private function segarkan(): void
+    {
+        $this->record = Pendaftaran::query()->findOrFail($this->pendaftaran()->id);
+    }
+}

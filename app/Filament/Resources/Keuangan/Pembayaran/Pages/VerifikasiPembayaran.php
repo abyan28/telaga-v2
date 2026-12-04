@@ -68,7 +68,7 @@ class VerifikasiPembayaran extends Page
         $record = $this->getRecord();
         assert($record instanceof Pembayaran);
 
-        return $record->loadMissing(['tagihan.murid', 'tagihan.jenis', 'akunKas', 'wali', 'dicatatOleh', 'diverifikasiOleh']);
+        return $record->loadMissing(['tagihan.murid', 'tagihan.pendaftaran', 'tagihan.jenis', 'akunKas', 'wali', 'dicatatOleh', 'diverifikasiOleh']);
     }
 
     /**

@@ -86,21 +86,20 @@ class KabariPembayaran
     }
 
     /**
-     * Akun wali Aktif atau Belum aktif yang tertaut ke salah satu murid pembayaran, tanpa ganda.
+     * Akun wali Aktif atau Belum aktif yang tertaut ke salah satu murid pembayaran, atau akun pendaftar untuk biaya
+     * pendaftaran PPDB, tanpa ganda.
      *
      * @return list<Akun>
      */
     private function wali(Pembayaran $pembayaran): array
     {
         // Dimuat ulang, karena pembagian dan tagihan baru saja berubah di transaksi pemanggil.
-        $pembayaran->load('tagihan.murid.wali');
+        $pembayaran->load(['tagihan.murid.wali', 'tagihan.pendaftaran.akun']);
         $hasil = [];
 
         foreach ($pembayaran->tagihan as $tagihan) {
-            foreach ($tagihan->murid->wali as $wali) {
-                if (in_array($wali->status, [Akun::STATUS_AKTIF, Akun::STATUS_BELUM_AKTIF], true)) {
-                    $hasil[$wali->id] = $wali;
-                }
+            foreach ($tagihan->akunPenerimaKabar() as $wali) {
+                $hasil[$wali->id] = $wali;
             }
         }
 
@@ -115,18 +114,22 @@ class KabariPembayaran
     private function rincian(Pembayaran $pembayaran): array
     {
         return $pembayaran->tagihan
-            ->map(fn (Tagihan $tagihan): string => "{$tagihan->nama} {$tagihan->murid->nama_lengkap} (".Rupiah::format((int) $tagihan->getRelationValue('pivot')->getAttribute('jumlah')).')')
+            ->map(fn (Tagihan $tagihan): string => "{$tagihan->label()} (".Rupiah::format((int) $tagihan->getRelationValue('pivot')->getAttribute('jumlah')).')')
             ->values()
             ->all();
     }
 
     /**
-     * Total tunggakan terkini (lewat jatuh tempo dan belum lunas) semua murid pembayaran itu.
+     * Total tunggakan terkini (lewat jatuh tempo dan belum lunas) semua murid pembayaran itu. Untuk biaya pendaftaran
+     * PPDB tanpa murid, dari tagihan pendaftaran itu.
      */
     private function sisaTunggakan(Pembayaran $pembayaran): string
     {
-        $murid = $pembayaran->tagihan->pluck('murid_id')->unique()->all();
-        $total = Tagihan::query()->whereIn('murid_id', $murid)->tunggakan()->get()->sum(fn (Tagihan $t): int => $t->sisa());
+        $murid = $pembayaran->tagihan->pluck('murid_id')->filter()->unique()->all();
+        $pendaftaran = $pembayaran->tagihan->whereNull('murid_id')->pluck('pendaftaran_id')->unique()->all();
+        $total = Tagihan::query()
+            ->where(fn ($q) => $q->whereIn('murid_id', $murid)->orWhere(fn ($p) => $p->whereNull('murid_id')->whereIn('pendaftaran_id', $pendaftaran)))
+            ->tunggakan()->get()->sum(fn (Tagihan $t): int => $t->sisa());
 
         return Rupiah::format($total);
     }

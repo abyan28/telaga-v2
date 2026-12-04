@@ -13,6 +13,8 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Ppdb\RiwayatPendaftaran;
 use App\Models\Sistem\Akun;
+use App\Notifications\Ppdb\PendaftaranDikirim;
+use App\Notifications\Ppdb\StatusPendaftaranBerubah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -23,13 +25,19 @@ use Illuminate\Validation\ValidationException;
  */
 class KirimPendaftaran
 {
-    public function __construct(private CatatLog $catat, private AmbilNomorUrut $nomorUrut) {}
+    public function __construct(
+        private CatatLog $catat,
+        private AmbilNomorUrut $nomorUrut,
+        private BuatTagihanPendaftaran $biayaPendaftaran,
+        private KabariPendaftaran $kabari,
+    ) {}
 
     /**
      * Memeriksa isian wajib, syarat usia, dan dokumen wajib. Pengiriman pertama mendapat nomor pendaftaran, dan jenis PPDB
      * hanya diterima saat periode Dibuka: jika kuota penuh masuk Daftar tunggu, selain itu Dikirim. Peralihan selalu
      * Dikirim karena kursinya sudah tertahan sejak Draf, sedangkan pindahan ditolak jika kuota penuh. Kirim ulang setelah
      * perbaikan kembali Dikirim walau periode sudah Ditutup. Baris periode dikunci agar hitungan kursi tidak bertabrakan.
+     * Kiriman pertama yang Dikirim ditagih biaya pendaftaran, kecuali peralihan yang ditagih saat dibuat (spec 4.3).
      *
      * @throws ValidationException
      */
@@ -79,6 +87,22 @@ class KirimPendaftaran
                 ['status' => $statusBaru->value, 'nomor' => $pendaftaran->nomor],
                 pelaku: $pelaku,
             );
+
+            if ($pertama && $statusBaru === StatusPendaftaran::Dikirim && $pendaftaran->jenis !== JenisPendaftaran::Peralihan) {
+                $this->biayaPendaftaran->handle($pendaftaran, $pelaku);
+            }
+
+            if ($statusBaru === StatusPendaftaran::DaftarTunggu) {
+                $this->kabari->wali($pendaftaran, StatusPendaftaranBerubah::DAFTAR_TUNGGU);
+            }
+
+            $this->kabari->staf(new PendaftaranDikirim(
+                $pendaftaran->id,
+                $pendaftaran->nama_lengkap,
+                (string) $pendaftaran->nomor,
+                kirimUlang: ! $pertama,
+                daftarTunggu: $statusBaru === StatusPendaftaran::DaftarTunggu,
+            ));
 
             return $pendaftaran;
         });
