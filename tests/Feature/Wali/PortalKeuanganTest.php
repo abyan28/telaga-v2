@@ -177,6 +177,19 @@ class PortalKeuanganTest extends TestCase
         $this->actingAs($this->wali)->get(route('portal.tagihan'))->assertSee('Bukti transfer terkirim. Bendahara akan memeriksanya.');
     }
 
+    /**
+     * Temuan gerbang 3.11 (T3): tampilan Jumlah Transfer mengikuti nilai Livewire, baik saat halaman dibuka dari
+     * Bayar Tagihan Ini maupun saat centang berubah, karena isian tersembunyi baru diisi Livewire setelah Alpine mulai.
+     */
+    public function test_tampilan_jumlah_transfer_mengikuti_nilai_livewire(): void
+    {
+        $outbound = $this->tagihan($this->aisyah, 'Outbound', 75_000);
+
+        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->id])->test(UnggahBuktiWali::class)
+            ->assertSeeHtml('data-model="jumlah"')
+            ->assertSeeHtml('$wire.$watch(model');
+    }
+
     public function test_satu_bukti_untuk_tagihan_dua_anak_dan_jumlah_mengikuti_centang(): void
     {
         $outbound = $this->tagihan($this->aisyah, 'Outbound', 75_000);
