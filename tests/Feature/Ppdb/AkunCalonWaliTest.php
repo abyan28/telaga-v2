@@ -69,7 +69,13 @@ class AkunCalonWaliTest extends TestCase
         $this->assertSame('Siti Aminah', $akun->nama);
         $this->assertNotSame('', (string) $akun->username);
         $this->assertSame(0, $akun->peran()->count());
-        Notification::assertSentTo($akun, TautanAktivasi::class, fn (TautanAktivasi $n): bool => $n->jenis === JenisToken::Aktivasi);
+        Notification::assertSentTo($akun, TautanAktivasi::class, function (TautanAktivasi $n) use ($akun): bool {
+            $isi = implode(' ', $n->toMail($akun)->introLines);
+
+            return $n->jenis === JenisToken::Aktivasi
+                && str_contains($isi, 'Terima kasih sudah mendaftar PPDB')
+                && ! str_contains($isi, 'dibuatkan oleh sekolah');
+        });
         $this->assertDatabaseHas('log_aktivitas', ['aksi' => AksiLog::Tambah->value, 'subjek_tipe' => 'akun', 'subjek_id' => $akun->id, 'akun_id' => $akun->id]);
     }
 

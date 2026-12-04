@@ -55,7 +55,7 @@ class DaftarAkunCalonWali
             $akun = $this->buatAkun($isian['nama'], $isian['email']);
 
             if ($akun->wasRecentlyCreated) {
-                $this->kirimAktivasi->handle($akun, $akun);
+                $this->kirimAktivasi->handle($akun, $akun, mandiri: true);
 
                 return;
             }
@@ -63,7 +63,7 @@ class DaftarAkunCalonWali
 
         match (true) {
             $akun->status === Akun::STATUS_AKTIF => $akun->notify(new AkunSudahAda),
-            $akun->status === Akun::STATUS_BELUM_AKTIF => $this->kirimAktivasi->handle($akun, $akun),
+            $akun->status === Akun::STATUS_BELUM_AKTIF => $this->kirimAktivasi->handle($akun, $akun, mandiri: true),
             $akun->nonaktifOtomatis() => $this->kirimAktivasiUlang->handle($akun),
             default => $akun->notify(new AkunDinonaktifkan(dariPpdb: true)),
         };

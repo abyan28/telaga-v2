@@ -21,9 +21,10 @@ class TautanAktivasi extends Notification implements ShouldQueue
     use Queueable;
 
     /**
-     * Menyimpan alamat tautan dan jenisnya.
+     * Menyimpan alamat tautan dan jenisnya. `$mandiri` berarti akun didaftarkan sendiri lewat halaman PPDB, bukan
+     * dibuatkan sekolah, sehingga kalimat pembukanya berbeda.
      */
-    public function __construct(public string $url, public JenisToken $jenis)
+    public function __construct(public string $url, public JenisToken $jenis, public bool $mandiri = false)
     {
         $this->sebagaiEmailPenting();
     }
@@ -57,12 +58,14 @@ class TautanAktivasi extends Notification implements ShouldQueue
         return (new MailMessage)
             ->subject($ulang ? 'Aktifkan kembali akun '.app(Pengaturan::class)->namaAplikasi() : 'Aktifkan akun '.app(Pengaturan::class)->namaAplikasi())
             ->greeting("Assalamu'alaikum, {$notifiable->nama}")
-            ->line($ulang
-                ? 'Akun Anda sempat dinonaktifkan karena tidak ada lagi anak yang bersekolah. Tekan tombol di bawah untuk mengaktifkannya kembali.'
-                : 'Akun Anda sudah dibuatkan oleh sekolah. Tekan tombol di bawah untuk membuat kata sandi dan mengaktifkan akun.')
+            ->line(match (true) {
+                $ulang => 'Akun Anda sempat dinonaktifkan karena tidak ada lagi anak yang bersekolah. Tekan tombol di bawah untuk mengaktifkannya kembali.',
+                $this->mandiri => 'Terima kasih sudah mendaftar PPDB. Tekan tombol di bawah untuk membuat kata sandi dan mengaktifkan akun Anda.',
+                default => 'Akun Anda sudah dibuatkan oleh sekolah. Tekan tombol di bawah untuk membuat kata sandi dan mengaktifkan akun.',
+            })
             ->action($ulang ? 'Aktifkan kembali' : 'Aktifkan akun', $this->url)
             ->line("Tautan ini berlaku {$berlaku} dan hanya dapat dipakai sekali.")
-            ->line('Jika Anda tidak merasa terdaftar di sekolah kami, abaikan email ini.')
+            ->line($this->mandiri ? 'Jika Anda tidak merasa mendaftar, abaikan email ini.' : 'Jika Anda tidak merasa terdaftar di sekolah kami, abaikan email ini.')
             ->salutation('Salam, '.app(Pengaturan::class)->namaAplikasi());
     }
 }

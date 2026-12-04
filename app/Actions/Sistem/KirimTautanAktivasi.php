@@ -19,11 +19,12 @@ class KirimTautanAktivasi
 
     /**
      * Membuat tautan baru (tautan lama batal), lalu mengirimnya lewat antrean penting.
-     * `$pelaku` adalah yang meminta pengiriman, diambil dari akun yang sedang masuk jika kosong.
+     * `$pelaku` adalah yang meminta pengiriman, diambil dari akun yang sedang masuk jika kosong. `$mandiri` untuk akun
+     * yang didaftarkan sendiri lewat halaman PPDB.
      */
-    public function handle(Akun $akun, ?Akun $pelaku = null): void
+    public function handle(Akun $akun, ?Akun $pelaku = null, bool $mandiri = false): void
     {
-        $akun->notify(new TautanAktivasi($this->buatTautan->handle($akun), JenisToken::Aktivasi));
+        $akun->notify(new TautanAktivasi($this->buatTautan->handle($akun), JenisToken::Aktivasi, $mandiri));
 
         $this->catat->handle(
             AksiLog::TautanAktivasiKirim,
