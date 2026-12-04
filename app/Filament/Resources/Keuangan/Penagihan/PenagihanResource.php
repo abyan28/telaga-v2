@@ -157,8 +157,8 @@ class PenagihanResource extends Resource
                         ->state(fn (Penagihan $record): string => $record->labelSasaran())
                         ->sortable(query: UrutKolom::menurutRumus("JSON_UNQUOTE(JSON_EXTRACT(sasaran, '$.label'))")),
                     TextColumn::make('tagihan_count')->label('Jumlah Tagihan')->counts('tagihan')->alignEnd()->sortable(),
-                    TextColumn::make('dibuatOleh.nama')->label('Dibuat Oleh')->placeholder('Sistem')->sortable(),
-                    TextColumn::make('created_at')->label('Dibuat')->date('d/m/Y')->sortable(),
+                    TextColumn::make('dibuatOleh.nama')->label('Dibuat Oleh')->placeholder('Sistem')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('created_at')->label('Dibuat')->date('d/m/Y')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                 ])
                 ->filters([
                     SelectFilter::make('jenis_tagihan_id')->label('Jenis')->relationship('jenis', 'nama'),

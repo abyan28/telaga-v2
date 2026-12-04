@@ -6,6 +6,7 @@ use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
+use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
@@ -100,6 +101,8 @@ class DatatableTest extends TestCase
             ManagePembayaran::class => ['metode', 'akunKas.nama'],
             ManageAkunKas::class => ['nomor_rekening', 'tampil_ke_wali'],
             ManageSetoranTabungan::class => ['dicatatOleh.nama'],
+            // Temuan cek ulang gerbang 3.11 (U1).
+            ManagePenagihan::class => ['dibuatOleh.nama', 'created_at'],
         ];
 
         foreach ($tersembunyi as $halaman => $kolom) {
