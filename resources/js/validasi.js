@@ -55,3 +55,21 @@ window.pesanBawaanPeramban = function (el) {
 
     return el.validationMessage;
 };
+
+/**
+ * Meminta setiap isian formulir memeriksa ulang dirinya tepat sebelum peramban memeriksa formulir.
+ * Nilai yang diisi Livewire atau server (draf yang dibuka kembali, kode pos otomatis) tidak memicu
+ * peristiwa input, sehingga pesan lama dapat tertinggal dan menahan formulir yang sebenarnya sudah benar.
+ * Peristiwa click pada tombol kirim selalu terjadi sebelum pemeriksaan, termasuk saat Enter ditekan.
+ */
+document.addEventListener('click', (event) => {
+    const tombol = event.target.closest?.('button, input');
+
+    if (! tombol || tombol.type !== 'submit' || ! tombol.form) {
+        return;
+    }
+
+    for (const isian of tombol.form.elements) {
+        isian.dispatchEvent(new CustomEvent('periksa-ulang'));
+    }
+}, true);

@@ -30,7 +30,8 @@
             el.setCustomValidity(this.pesanKlien);
         },
     }"
-    @if ($wajib) x-init="periksa()" @endif
+    {{-- Ditunda satu langkah: wire:model baru memilih nilai setelah x-init ini berjalan. --}}
+    @if ($wajib) x-init="$nextTick(() => periksa())" @endif
 >
     <label for="{{ $id }}" class="mb-1.5 block text-sm font-semibold text-tinta">
         {{ $label }}
@@ -49,6 +50,7 @@
             x-on:change="periksa()"
             x-on:blur="disentuh = true; periksa()"
             x-on:invalid="disentuh = true"
+            x-on:periksa-ulang="periksa()"
         @endif
         x-bind:aria-invalid="pesanKlien !== '' && disentuh ? 'true' : null"
         @if ($pesan) aria-invalid="true" @endif

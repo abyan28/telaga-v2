@@ -98,7 +98,8 @@
         },
     }"
     @if ($punyaAturanKlien)
-        x-init="periksa()"
+        {{-- Ditunda satu langkah: wire:model baru mengisi nilai isian setelah x-init ini berjalan. --}}
+        x-init="$nextTick(() => periksa())"
     @endif
     @if ($samaDengan)
         {{-- Isian yang dibandingkan berubah: periksa ulang, agar pesan tidak basi. --}}
@@ -132,6 +133,7 @@
                 x-on:change="periksa()"
                 x-on:blur="disentuh = true; periksa()"
                 x-on:invalid="disentuh = true"
+                x-on:periksa-ulang="periksa()"
             @endif
             x-bind:aria-invalid="pesanKlien !== '' && disentuh ? 'true' : null"
             @if ($pesan) aria-invalid="true" @endif
