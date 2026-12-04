@@ -104,12 +104,16 @@ abstract class NotifikasiSistem extends Notification implements ShouldQueue
     }
 
     /**
-     * Isi email: judul sebagai subjek, pesan sebagai isi, dan tombol ke halaman tujuan.
+     * Isi email: sapaan, judul sebagai subjek, pesan sebagai isi, dan tombol ke halaman tujuan.
      */
     public function toMail(object $notifiable): MailMessage
     {
         $nama = app(Pengaturan::class)->namaAplikasi();
-        $surat = (new MailMessage)->subject($this->judul())->line($this->pesan());
+        $penerima = trim((string) ($notifiable->nama ?? ''));
+        $surat = (new MailMessage)
+            ->subject($this->judul())
+            ->greeting($penerima === '' ? "Assalamu'alaikum" : "Assalamu'alaikum, {$penerima}")
+            ->line($this->pesan());
 
         if ($this->url() !== null) {
             $surat->action('Buka', url($this->url()));

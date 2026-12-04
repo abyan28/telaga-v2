@@ -96,6 +96,24 @@ class NotifikasiTest extends TestCase
         $this->assertStringEndsWith('/portal/tagihan', $surat->actionUrl);
     }
 
+    /**
+     * Temuan gerbang 3.11 (T6): sapaan, catatan tombol, dan kaki email berbahasa Indonesia.
+     */
+    public function test_email_notifikasi_tanpa_kalimat_bahasa_inggris(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Bu Siti']);
+
+        $html = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
+
+        $this->assertStringContainsString("Assalamu'alaikum, Bu Siti", html_entity_decode($html, ENT_QUOTES));
+        $this->assertStringContainsString('Jika tombol', html_entity_decode($html, ENT_QUOTES));
+        $this->assertStringContainsString('Hak cipta dilindungi.', $html);
+
+        foreach (['Hello!', 'having trouble', 'All rights reserved', 'Regards'] as $inggris) {
+            $this->assertStringNotContainsString($inggris, $html);
+        }
+    }
+
     public function test_admin_dicari_hanya_dari_akun_aktif_berperan_admin(): void
     {
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
