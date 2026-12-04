@@ -387,6 +387,21 @@ class TabunganHalamanTest extends TestCase
         $this->assertStringNotContainsString('Bendahara', $isi);
     }
 
+    /**
+     * Temuan cek ulang gerbang 3.11 (U2): tanpa penanda tangan, tempat nama berupa titik-titik tanpa garis bawah
+     * tambahan. Garis bawah hanya untuk nama yang terisi.
+     */
+    public function test_tempat_nama_kepala_ra_kosong_tanpa_garis_bawah(): void
+    {
+        $this->setor($this->aisyah, 30_000);
+        $this->actingAs($this->bendahara);
+
+        $isi = view('cetak.pembagian-tabungan', CetakPembagianTabungan::data((string) $this->kelas->id, []))->render();
+
+        $this->assertStringContainsString('<div class="titik">(....................................)</div>', $isi);
+        $this->assertStringNotContainsString('<div class="nama">(....', $isi);
+    }
+
     public function test_tarik_di_luar_bulan_pembagian_mewajibkan_keterangan(): void
     {
         Carbon::setTestNow('2027-03-10 09:00:00');

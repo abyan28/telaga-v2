@@ -153,7 +153,11 @@
                     <div>{{ $kota ? $kota.', ' : '' }}{{ now()->translatedFormat('j F Y') }}</div>
                     <div>Kepala RA</div>
                     <div class="ruang"></div>
-                    <div class="nama">{{ $kepala ?? '(....................................)' }}</div>
+                    @if ($kepala)
+                        <div class="nama">{{ $kepala }}</div>
+                    @else
+                        <div class="titik">(....................................)</div>
+                    @endif
                 </td>
             </tr>
         </table>
