@@ -42,14 +42,20 @@ class MasukAkun
         $kunciIp = 'login:'.sha1($identitas).':'.sha1((string) $ip);
         $kunciAkun = 'login:'.sha1($identitas);
 
+        // Jika kedua batas terlampaui, yang disebut adalah tunggu terlama, agar pengguna tidak
+        // mencoba lagi setelah batas per IP habis lalu tertolak oleh batas per akun.
+        $detik = 0;
+
         foreach ([[$kunciIp, self::BATAS_PER_IP], [$kunciAkun, self::BATAS_PER_AKUN]] as [$kunci, $batas]) {
             if (RateLimiter::tooManyAttempts($kunci, $batas)) {
-                $detik = RateLimiter::availableIn($kunci);
-
-                throw ValidationException::withMessages([
-                    'identitas' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.$this->lamaTunggu($detik).'.',
-                ]);
+                $detik = max($detik, RateLimiter::availableIn($kunci), 1);
             }
+        }
+
+        if ($detik > 0) {
+            throw ValidationException::withMessages([
+                'identitas' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.$this->lamaTunggu($detik).'.',
+            ]);
         }
 
         $kolom = str_contains($identitas, '@') ? 'email' : 'username';

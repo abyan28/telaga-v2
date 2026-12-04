@@ -66,6 +66,25 @@ class BatasPercobaanTest extends TestCase
         $this->assertNull($this->coba('budi@contoh.test', 'password', '10.9.9.9'));
     }
 
+    public function test_pesan_menyebut_batas_yang_paling_lama_saat_kedua_batas_terlampaui(): void
+    {
+        // Laporan tahap 0-2 L3: pesan menyebut "52 detik" padahal akun masih terkunci belasan menit.
+        Akun::factory()->create(['email' => 'budi@contoh.test']);
+
+        for ($i = 0; $i < MasukAkun::BATAS_PER_IP; $i++) {
+            $this->coba('budi@contoh.test', 'salah', '10.0.0.1');
+        }
+
+        $this->travel(61)->seconds();
+
+        for ($i = 0; $i < MasukAkun::BATAS_PER_IP; $i++) {
+            $this->coba('budi@contoh.test', 'salah', '10.0.0.1');
+        }
+
+        // Batas per IP (1 menit) dan per akun (15 menit sejak gagal pertama) sama-sama aktif.
+        $this->assertSame('Terlalu banyak percobaan masuk. Coba lagi dalam 14 menit.', $this->coba('budi@contoh.test', 'password', '10.0.0.1'));
+    }
+
     public function test_identitas_tak_dikenal_juga_dibatasi(): void
     {
         for ($i = 0; $i < MasukAkun::BATAS_PER_IP; $i++) {
