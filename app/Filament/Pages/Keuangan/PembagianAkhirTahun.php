@@ -266,13 +266,36 @@ class PembagianAkhirTahun extends Page implements HasTable
                 CheckboxList::make('tagihan')
                     ->label('Tagihan yang Dipotong')
                     ->options(PembagianTabungan::dapatDipotong($record)->orderBy('jatuh_tempo')->get()
-                        ->mapWithKeys(fn (Tagihan $t): array => [$t->id => "{$t->label()} · jatuh tempo {$t->jatuh_tempo->format('d/m/Y')} · sisa ".Rupiah::format($t->sisa())])->all()),
+                        ->mapWithKeys(fn (Tagihan $t): array => [$t->id => "{$t->nama} · jatuh tempo {$t->jatuh_tempo->format('d/m/Y')} · sisa ".Rupiah::format($t->sisa())])->all())
+                    ->descriptions(self::keteranganPilihanPotongan($record, (int) $record->getAttribute('saldo_tabungan'))),
             ])
             ->fillForm(fn (Murid $record): array => ['tagihan' => $this->tagihanPotongan($record)])
             ->action(function (Murid $record, array $data): void {
                 $this->potongan[$record->id] = array_values(array_map('intval', $data['tagihan'] ?? []));
-                Notification::make()->success()->title('Potongan '.$record->nama_lengkap.' menjadi '.Rupiah::format(array_sum($this->rincianPotongan($record))).'.')->send();
+                $rincian = $this->rincianPotongan($record);
+                $tidakTerpotong = Tagihan::query()->whereKey($this->potongan[$record->id])->orderBy('jatuh_tempo')->get()
+                    ->reject(fn (Tagihan $t): bool => ($rincian[$t->id] ?? 0) > 0)
+                    ->map(fn (Tagihan $t): string => $t->nama.($t->bolehDicicil() ? ' (sisa saldo sudah habis)' : ' (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya)'));
+
+                Notification::make()
+                    ->title('Potongan '.$record->nama_lengkap.' menjadi '.Rupiah::format(array_sum($rincian)).'.')
+                    ->when($tidakTerpotong->isEmpty(), fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->body('Tidak terpotong: '.$tidakTerpotong->implode(', ').'.'))
+                    ->send();
             });
+    }
+
+    /**
+     * Keterangan di bawah pilihan Atur Potongan: tagihan yang tidak boleh dicicil dan sisanya melebihi saldo anak
+     * tidak akan terpotong (alur 7, Bayar tagihan dari tabungan).
+     *
+     * @return array<int, string>
+     */
+    public static function keteranganPilihanPotongan(Murid $murid, int $saldo): array
+    {
+        return PembagianTabungan::dapatDipotong($murid)->get()
+            ->filter(fn (Tagihan $t): bool => ! $t->bolehDicicil() && $t->sisa() > $saldo)
+            ->mapWithKeys(fn (Tagihan $t): array => [$t->id => 'Tidak boleh dicicil, dan saldo '.Rupiah::format($saldo).' belum cukup melunasinya.'])
+            ->all();
     }
 
     /**

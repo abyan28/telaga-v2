@@ -30,6 +30,7 @@ use App\Models\Sistem\Akun;
 use App\Support\Keuangan\BukuTabungan;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
+use Filament\Notifications\Notification as NotifikasiFilament;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Livewire\Livewire;
@@ -321,6 +322,26 @@ class TabunganHalamanTest extends TestCase
         $this->assertSame(0, $this->saldo($evi));
         $this->assertSame(0, $this->saldo($fajar));
         $this->assertSame('Kakek Fajar', MutasiTabungan::query()->where('pembagian_akhir_tahun', true)->latest('id')->firstOrFail()->penerima);
+    }
+
+    /**
+     * Temuan gerbang 3.11 (T8): tagihan yang tidak boleh dicicil dan lebih besar dari saldo diberi keterangan di Atur
+     * Potongan, dan pesan hasilnya menyebut tagihan yang tidak terpotong beserta alasannya.
+     */
+    public function test_atur_potongan_menjelaskan_tagihan_yang_tidak_terpotong(): void
+    {
+        $spp = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP Mei 2027', 'bulan' => '2027-05-01', 'nominal' => 160_000, 'jatuh_tempo' => '2027-05-31']);
+        $this->setor($this->aisyah, 30_000);
+        $this->actingAs($this->bendahara);
+
+        $this->assertSame(
+            [$spp->id => 'Tidak boleh dicicil, dan saldo Rp30.000 belum cukup melunasinya.'],
+            PembagianAkhirTahun::keteranganPilihanPotongan($this->aisyah->fresh(), 30_000),
+        );
+
+        Livewire::test(PembagianAkhirTahun::class)
+            ->callAction(TestAction::make('aturPotongan')->table($this->aisyah), ['tagihan' => [$spp->id]])
+            ->assertNotified(NotifikasiFilament::make()->warning()->title('Potongan Aisyah menjadi Rp0.')->body('Tidak terpotong: SPP Mei 2027 (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya).'));
     }
 
     public function test_cetak_tanda_terima_hanya_untuk_pemegang_izin_pembagian(): void
