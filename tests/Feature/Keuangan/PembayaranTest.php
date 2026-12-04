@@ -15,6 +15,7 @@ use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
+use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Kesiswaan\Murid;
@@ -38,7 +39,9 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\DataAkademikUji;
 use Tests\Support\DataMuridUji;
+use Tests\Support\DataPpdbUji;
 use Tests\Support\DataTagihanUji;
 use Tests\Support\GambarUji;
 use Tests\TestCase;
@@ -49,7 +52,9 @@ use Tests\TestCase;
  */
 class PembayaranTest extends TestCase
 {
+    use DataAkademikUji;
     use DataMuridUji;
+    use DataPpdbUji;
     use DataTagihanUji;
     use GambarUji;
     use RefreshDatabase;
@@ -220,8 +225,9 @@ class PembayaranTest extends TestCase
     public function test_spp_dari_ppdb_boleh_dicicil_sedangkan_spp_biasa_tidak(): void
     {
         $murid = $this->buatMurid();
+        $pendaftaran = $this->buatPendaftaran($this->buatPeriode($this->buatTahun(2027)), StatusPendaftaran::Diterima);
         $biasa = $this->buatTagihanUji($murid, KodeJenisTagihan::Spp, ['nama' => 'SPP Juli 2027', 'bulan' => '2027-07-01', 'nominal' => 160_000]);
-        $ppdb = $this->buatTagihanUji($murid, KodeJenisTagihan::Spp, ['nama' => 'SPP Agustus 2027', 'bulan' => '2027-08-01', 'nominal' => 160_000, 'pendaftaran_id' => 99]);
+        $ppdb = $this->buatTagihanUji($murid, KodeJenisTagihan::Spp, ['nama' => 'SPP Agustus 2027', 'bulan' => '2027-08-01', 'nominal' => 160_000, 'pendaftaran_id' => $pendaftaran->id]);
 
         $this->assertFalse($biasa->bolehDicicil());
         $this->assertTrue($ppdb->bolehDicicil());

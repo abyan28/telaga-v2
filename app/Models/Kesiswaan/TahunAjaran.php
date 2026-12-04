@@ -4,10 +4,12 @@ namespace App\Models\Kesiswaan;
 
 use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Models\Ppdb\PeriodePpdb;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -56,6 +58,16 @@ class TahunAjaran extends Model
     public function kelas(): HasMany
     {
         return $this->hasMany(Kelas::class, 'tahun_ajaran_id');
+    }
+
+    /**
+     * Periode PPDB yang menuju tahun ajaran ini, jika ada (alur 5).
+     *
+     * @return HasOne<PeriodePpdb, $this>
+     */
+    public function periodePpdb(): HasOne
+    {
+        return $this->hasOne(PeriodePpdb::class, 'tahun_ajaran_id');
     }
 
     /**

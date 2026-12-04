@@ -19,6 +19,7 @@ Schedule::command('queue:work --queue=penting,massal --stop-when-empty --max-tim
 
 Schedule::command('telaga:hapus-tautan-kedaluwarsa')->daily();
 Schedule::command('telaga:hapus-notifikasi-lama')->daily();
+Schedule::command('telaga:tutup-periode-ppdb')->dailyAt('00:10');
 Schedule::command('telaga:buat-spp')->dailyAt('00:30');
 Schedule::command('telaga:nonaktifkan-wali-otomatis')->daily();
 Schedule::command('telaga:ingatkan-aktivasi-tahun-ajaran')->dailyAt('07:00');

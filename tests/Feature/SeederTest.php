@@ -6,12 +6,14 @@ use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusSetoran;
 use App\Enums\Keuangan\StatusTagihan;
+use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Keuangan\TransaksiKas;
+use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
 use Database\Seeders\AkunContohSeeder;
 use Database\Seeders\DatabaseSeeder;
@@ -63,6 +65,13 @@ class SeederTest extends TestCase
         $this->assertSame(1, Pembayaran::query()->where('cara', CaraPembayaran::DariTabungan)->where('status', StatusPembayaran::Sah)->count());
         $this->assertSame(2, Tagihan::query()->where('status', StatusTagihan::Lunas)->count());
         $this->assertDatabaseCount('transaksi_kas', 8);
+
+        // PPDB: tiga jenis dokumen bawaan dan satu periode Draf untuk tahun berikutnya dengan ketiganya wajib.
+        $this->assertDatabaseCount('jenis_dokumen', 3);
+        $periode = PeriodePpdb::query()->sole();
+        $this->assertSame(StatusPeriodePpdb::Draf, $periode->status);
+        $this->assertSame(TahunAjaran::berikutnya()?->id, $periode->tahun_ajaran_id);
+        $this->assertSame(3, $periode->dokumenWajib()->count());
     }
 
     /**

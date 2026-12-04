@@ -33,6 +33,7 @@ class MenuPerPeranTest extends TestCase
         $akademik = [PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa];
         $tagihan = [PeranBawaan::Admin, PeranBawaan::KepalaRa, PeranBawaan::Bendahara];
         $tabungan = [PeranBawaan::Admin, PeranBawaan::KepalaRa, PeranBawaan::Bendahara, PeranBawaan::Guru];
+        $ppdb = [PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Bendahara];
 
         return [
             '/staf' => [self::SEMUA_STAF, false],
@@ -72,6 +73,9 @@ class MenuPerPeranTest extends TestCase
             '/staf/tabungan/pembagian' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan/impor-saldo-awal' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan' => [$tabungan, true],
+            '/staf/ppdb/periode' => [$ppdb, false],
+            '/staf/ppdb/jenis-dokumen' => [$ppdb, false],
+            '/staf/ppdb' => [$ppdb, true],
         ];
     }
 
@@ -95,7 +99,7 @@ class MenuPerPeranTest extends TestCase
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
         foreach (self::halaman() as $alamat => [$boleh]) {
-            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan'], true)) {
+            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/ppdb'], true)) {
                 continue;
             }
 

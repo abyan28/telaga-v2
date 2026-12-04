@@ -229,6 +229,9 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Satu periode untuk satu tahun ajaran tujuan. Tahun ajaran tujuan boleh masih berstatus Disiapkan.
 - Status periode: **Draf**, **Dibuka**, **Ditutup**. Formulir baru hanya dapat dikirim saat periode Dibuka.
 - Periode memuat tanggal buka dan tutup, kuota, dan daftar dokumen wajib. Dokumen wajib bawaan: Kartu Keluarga, akta kelahiran, dan foto anak.
+- Operator membuka periode dengan tombol Buka. Tanggal buka hanya informasi. Periode tertutup otomatis setiap malam setelah tanggal tutupnya lewat, atau ditutup lebih awal oleh Operator. Periode Draf boleh langsung Ditutup, misalnya untuk murid pindahan atau pendaftaran peralihan.
+- Hanya satu periode yang boleh Dibuka pada satu waktu. Periode yang Ditutup boleh dibuka kembali, dan pembukaan itu dicatat di log. Pendaftaran Daftar tunggu yang sudah Ditolak saat penutupan tetap Ditolak.
+- Dokumen wajib terkunci setelah ada formulir yang dikirim pada periode itu. Kuota boleh diubah kapan saja, tetapi tidak boleh di bawah kursi terisi (keputusan pemilik projek, 2026-12-04).
 - Periode lama tetap tersimpan.
 - PPDB biasanya dibuka bulan Oktober untuk tahun ajaran berikutnya.
 

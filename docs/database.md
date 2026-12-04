@@ -532,8 +532,8 @@ Data induk dokumen pendaftaran.
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
-| `kode` | VARCHAR(30) | ya | Unik. Bawaan: `kartu_keluarga`, `akta_kelahiran`, `foto_anak`. |
-| `nama` | VARCHAR(100) | ya | |
+| `kode` | VARCHAR(30) | ya | Unik. Bawaan: `kartu_keluarga`, `akta_kelahiran`, `foto_anak`. Jenis tambahan memakai kode dari namanya. |
+| `nama` | VARCHAR(100) | ya | Unik |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
 
