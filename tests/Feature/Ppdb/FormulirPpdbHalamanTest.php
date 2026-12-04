@@ -71,6 +71,29 @@ class FormulirPpdbHalamanTest extends TestCase
         $this->actingAs($this->wali)->get(route('portal.pendaftaran'))->assertOk()->assertSee('masuk daftar tunggu');
     }
 
+    public function test_formulir_yang_belum_dikirim_memperingatkan_kuota_penuh(): void
+    {
+        $draf = $this->buatPendaftaran($this->periode, StatusPendaftaran::Draf, akun: $this->wali);
+        $this->actingAs($this->wali);
+
+        Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $draf])
+            ->assertDontSee('masuk daftar tunggu')
+            ->assertSee('Kirim Formulir');
+
+        $this->periode->update(['kuota' => 1]);
+        $this->buatPendaftaran($this->periode);
+
+        Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $draf])
+            ->assertSee('masuk daftar tunggu')
+            ->assertSee('Kirim ke Daftar Tunggu');
+        Livewire::test(FormulirPendaftaran::class)->assertSee('Kirim ke Daftar Tunggu');
+
+        $perbaikan = $this->buatPendaftaran($this->periode, StatusPendaftaran::PerluPerbaikan, akun: $this->wali, ubah: ['nomor' => '2027-0009', 'dikirim_pada' => now()]);
+        Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $perbaikan])
+            ->assertDontSee('masuk daftar tunggu')
+            ->assertSee('Kirim Formulir');
+    }
+
     public function test_formulir_milik_orang_lain_ditolak(): void
     {
         $lain = $this->buatPendaftaran($this->periode, StatusPendaftaran::Draf);

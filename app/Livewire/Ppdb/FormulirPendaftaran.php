@@ -12,8 +12,10 @@ use App\Enums\Kesiswaan\PekerjaanOrangTua;
 use App\Enums\Kesiswaan\RiwayatBelajar;
 use App\Enums\Kesiswaan\StatusOrangTua;
 use App\Enums\Kesiswaan\TingkatWilayah;
+use App\Enums\Ppdb\JenisPendaftaran;
 use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
+use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Wilayah;
 use App\Models\Ppdb\JenisDokumen;
@@ -258,6 +260,7 @@ class FormulirPendaftaran extends Component
             'syaratUsia' => $periode === null ? null : SyaratUsiaPpdb::kalimat($periode->tahunAjaran),
             'dokumen' => $pendaftaran?->dokumen->keyBy('jenis_dokumen_id') ?? collect(),
             'catatanPerbaikan' => $pendaftaran?->status === StatusPendaftaran::PerluPerbaikan ? $pendaftaran->riwayat->first()?->catatan : null,
+            'masukDaftarTunggu' => $this->masukDaftarTunggu($pendaftaran, $periode),
             'pilihanProvinsi' => Wilayah::pilihan(TingkatWilayah::Provinsi),
             'pilihanKabupaten' => Wilayah::pilihan(TingkatWilayah::Kabupaten, $this->provinsi ?: null),
             'pilihanKecamatan' => Wilayah::pilihan(TingkatWilayah::Kecamatan, $this->kabupaten ?: null),
@@ -266,6 +269,18 @@ class FormulirPendaftaran extends Component
             'halamanKembali' => $this->halamanKembali($pendaftaran),
             'atasNama' => $pendaftaran !== null && $pendaftaran->akun_id !== $this->akun()->id ? $pendaftaran->akun : null,
         ])->layout('components.layouts.publik', ['judul' => 'Formulir PPDB']);
+    }
+
+    /**
+     * Formulir PPDB yang belum pernah dikirim akan masuk daftar tunggu jika dikirim sekarang, karena kuota periodenya
+     * penuh (alur 5). Dipakai untuk peringatan dan label tombol Kirim. Penentu sebenarnya tetap KirimPendaftaran.
+     */
+    private function masukDaftarTunggu(?Pendaftaran $pendaftaran, ?PeriodePpdb $periode): bool
+    {
+        return $periode !== null
+            && $periode->status === StatusPeriodePpdb::Dibuka
+            && ($pendaftaran === null || ($pendaftaran->dikirim_pada === null && $pendaftaran->jenis === JenisPendaftaran::Ppdb))
+            && $periode->kuotaPenuh();
     }
 
     /**

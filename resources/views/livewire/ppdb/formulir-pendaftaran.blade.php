@@ -53,6 +53,12 @@
         </x-kartu>
     @endif
 
+    @if ($dapatDiubah && $masukDaftarTunggu)
+        <p class="rounded-kontrol bg-peringatan-muda px-3 py-2 text-sm font-medium text-peringatan-teks" role="status">
+            Kuota sudah penuh. Formulir yang dikirim sekarang masuk daftar tunggu dan diproses jika ada kursi yang kosong.
+        </p>
+    @endif
+
     @if ($dapatDiubah)
         <p class="text-sm text-redup">
             Isian bertanda <span class="text-bahaya">*</span> wajib diisi sebelum formulir dikirim. Draf boleh disimpan walau belum lengkap.
@@ -337,7 +343,7 @@
                     <x-tombol jenis="teks" x-on:click="$dispatch('buka-dialog', 'hapus-draf')" class="mr-auto">Hapus Draf</x-tombol>
                 @endif
                 <x-tombol jenis="kedua" wire:click="simpanDraf" target="simpanDraf" teks-memuat="Menyimpan...">Simpan Draf</x-tombol>
-                <x-tombol type="submit" target="kirim" teks-memuat="Mengirim...">Kirim Formulir</x-tombol>
+                <x-tombol type="submit" target="kirim" teks-memuat="Mengirim...">{{ $masukDaftarTunggu ? 'Kirim ke Daftar Tunggu' : 'Kirim Formulir' }}</x-tombol>
             </div>
         @endif
     </form>
