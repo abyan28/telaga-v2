@@ -23,8 +23,19 @@ Formulir `/lupa-kata-sandi` dilindungi Turnstile, dan kamu tidak perlu berintera
 
 ## Hasil dari pemilik projek
 
-- Pesan setelah mengirim `tidakada@contoh.test`: `<isi pemilik projek>`
-- Pesan setelah mengirim `bendahara@contoh.test`: `<isi pemilik projek>`
+Pesan setelah mengirim `tidakada@contoh.test`:
+
+> Lupa Kata Sandi
+> Silakan cek email Anda.
+> Jika email itu terdaftar, kami sudah mengirim petunjuk berikutnya. Periksa juga folder spam.
+> Kembali ke Halaman Masuk
+
+Pesan setelah mengirim `bendahara@contoh.test`:
+
+> Lupa Kata Sandi
+> Silakan cek email Anda.
+> Jika email itu terdaftar, kami sudah mengirim petunjuk berikutnya. Periksa juga folder spam.
+> Kembali ke Halaman Masuk
 
 ## Catatan data
 
