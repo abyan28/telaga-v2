@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Ppdb;
 
+use App\Enums\Ppdb\JenisPendaftaran;
 use App\Notifications\Sistem\NotifikasiSistem;
 
 /**
@@ -41,7 +42,10 @@ class PendaftaranDibuatSekolah extends NotifikasiSistem
      */
     public function pesan(): string
     {
-        return "Sekolah membuatkan pendaftaran {$this->jenis} {$this->periode} untuk {$this->namaAnak} dengan akun Anda. "
+        // Nama periode sudah diawali "PPDB", jadi jenis PPDB tidak disebut lagi.
+        $jenis = $this->jenis === JenisPendaftaran::Ppdb->label() ? '' : " {$this->jenis}";
+
+        return "Sekolah membuatkan pendaftaran{$jenis} untuk {$this->namaAnak} di {$this->periode} dengan akun Anda. "
             .'Silakan masuk untuk melengkapi formulir dan dokumennya, lalu kirim formulirnya.';
     }
 

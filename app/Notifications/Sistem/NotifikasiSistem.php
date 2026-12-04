@@ -41,6 +41,17 @@ abstract class NotifikasiSistem extends Notification implements ShouldQueue
     abstract public function pesan(): string;
 
     /**
+     * Teks isian pengguna (alasan, catatan) sebagai kalimat utuh: diberi titik jika belum berakhir dengan tanda baca,
+     * agar tidak menyambung dengan kalimat berikutnya.
+     */
+    protected static function kalimat(?string $teks): string
+    {
+        $teks = trim((string) $teks);
+
+        return $teks === '' || preg_match('/[.!?]$/u', $teks) === 1 ? $teks : "{$teks}.";
+    }
+
+    /**
      * Alamat halaman tujuan di situs ini, atau null jika notifikasi hanya memberi kabar.
      * Halaman tujuan tetap memeriksa izin pembukanya (alur 12).
      */

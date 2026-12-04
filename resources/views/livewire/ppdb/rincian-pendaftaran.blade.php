@@ -70,7 +70,11 @@
 
     <section aria-labelledby="judul-tagihan" class="space-y-2">
         <h2 id="judul-tagihan" class="font-semibold text-tinta">Tagihan</h2>
-        <x-portal.daftar-tagihan :tagihan="$tagihan" kosong="Biaya pendaftaran ditagih setelah formulir dikirim." />
+        <x-portal.daftar-tagihan :tagihan="$tagihan" :kosong="match ($pendaftaran->status) {
+            \App\Enums\Ppdb\StatusPendaftaran::Draf, \App\Enums\Ppdb\StatusPendaftaran::PerluPerbaikan => 'Biaya pendaftaran ditagih setelah formulir dikirim.',
+            \App\Enums\Ppdb\StatusPendaftaran::DaftarTunggu => 'Biaya pendaftaran ditagih jika pendaftaran dipilih dari daftar tunggu.',
+            default => 'Belum ada tagihan.',
+        }" />
     </section>
 
     <section aria-labelledby="judul-riwayat-bayar" class="space-y-2">

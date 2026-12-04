@@ -241,4 +241,23 @@ class PendaftaranPortalTest extends TestCase
         $this->assertSame($tujuan, (new StatusPendaftaranBerubah(7, StatusPendaftaranBerubah::PERLU_PERBAIKAN, 'Budi', 'PPDB 2027/2028', 'Foto buram.'))->url());
         $this->assertSame($tujuan, (new PendaftaranDibuatSekolah(7, 'Budi', 'PPDB 2027/2028', 'PPDB'))->url());
     }
+
+    public function test_redaksi_kabar_pendaftaran_tanpa_kata_ganda_dan_bertitik(): void
+    {
+        $this->assertStringStartsWith('Sekolah membuatkan pendaftaran untuk Budi di PPDB 2027/2028 dengan akun Anda.', (new PendaftaranDibuatSekolah(7, 'Budi', 'PPDB 2027/2028', 'PPDB'))->pesan());
+        $this->assertStringStartsWith('Sekolah membuatkan pendaftaran Pindahan untuk Budi di PPDB 2026/2027', (new PendaftaranDibuatSekolah(7, 'Budi', 'PPDB 2026/2027', 'Pindahan'))->pesan());
+
+        $batal = new StatusPendaftaranBerubah(7, StatusPendaftaranBerubah::DIBATALKAN, 'Eka', 'PPDB 2027/2028', 'Pindah kota', ['Potongan Rp975.000.']);
+        $this->assertSame('Pendaftaran Eka di PPDB 2027/2028 dibatalkan. Alasan: Pindah kota. Potongan Rp975.000.', $batal->pesan());
+        $this->assertStringContainsString('Catatan: Foto buram. Perbaiki', (new StatusPendaftaranBerubah(7, StatusPendaftaranBerubah::PERLU_PERBAIKAN, 'Budi', 'PPDB 2027/2028', 'Foto buram.'))->pesan());
+    }
+
+    public function test_kartu_tagihan_daftar_tunggu_menjelaskan_kapan_ditagih(): void
+    {
+        $pendaftaran = $this->buatPendaftaran($this->periode, StatusPendaftaran::DaftarTunggu, akun: $this->calon, ubah: ['nomor' => '2027-0003']);
+
+        $this->actingAs($this->calon)->get(route('portal.pendaftaran.rincian', $pendaftaran))->assertOk()
+            ->assertSee('Biaya pendaftaran ditagih jika pendaftaran dipilih dari daftar tunggu.')
+            ->assertDontSee('ditagih setelah formulir dikirim');
+    }
 }
