@@ -71,7 +71,7 @@
                                 <td class="px-3 py-2 align-top">{{ $satu['nomor'] }}</td>
                                 <td class="px-3 py-2 align-top">{{ $satu['nama'] }}</td>
                                 <td class="px-3 py-2 align-top">{{ $satu['kelas'] ?? '-' }}</td>
-                                <td class="px-3 py-2 align-top">
+                                <td class="whitespace-nowrap px-3 py-2 align-top">
                                     @if ($satu['kesalahan'] !== [])
                                         <x-filament::badge color="danger">Kesalahan</x-filament::badge>
                                     @elseif ($satu['peringatan'] !== [])

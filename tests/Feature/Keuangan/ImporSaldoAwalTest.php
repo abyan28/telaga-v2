@@ -400,6 +400,24 @@ class ImporSaldoAwalTest extends TestCase
         $this->assertSame(1, Tagihan::query()->where('saldo_awal', true)->count());
     }
 
+    /**
+     * Temuan gerbang 3.11 (T7): lencana Hasil di pratinjau tidak terpotong ("Kesala...") karena kolomnya tidak boleh
+     * menyempit di bawah lebar lencana.
+     */
+    public function test_lencana_hasil_pratinjau_tidak_terpotong(): void
+    {
+        $this->waktuNyata();
+        $this->actingAs($this->bendahara);
+        $berkas = UploadedFile::fake()->createWithContent('tunggakan.xlsx', (string) file_get_contents($this->tulisBerkas(TemplateTunggakan::LEMBAR_DATA, TemplateTunggakan::KOLOM, [
+            ['murid' => PilihanMuridImpor::label($this->aisyah), 'jenis' => 'SPP', 'sisa' => '160000'],
+        ])));
+
+        Livewire::test(HalamanImporTunggakan::class)
+            ->set('berkas', $berkas)
+            ->assertSee('Kesalahan')
+            ->assertSeeHtml('<td class="whitespace-nowrap px-3 py-2 align-top">');
+    }
+
     public function test_halaman_impor_saldo_tabungan_dan_aksi_batalkan_saldo_awal(): void
     {
         $this->waktuNyata();
