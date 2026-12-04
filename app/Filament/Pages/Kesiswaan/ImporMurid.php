@@ -115,7 +115,7 @@ class ImporMurid extends Page
     }
 
     /**
-     * Tombol di kepala halaman: unduh template dan simpan hasil impor.
+     * Tombol di kepala halaman: unduh template. Simpan Impor ada di bawah pratinjau (simpanAction).
      *
      * @return list<Action>
      */
@@ -143,18 +143,25 @@ class ImporMurid extends Page
                         'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
                     ]);
                 }),
-
-            Action::make('simpan')
-                ->label('Simpan Impor')
-                ->icon('lucide-save')
-                ->visible(fn (): bool => $this->baris !== [])
-                ->disabled(fn (): bool => $this->jumlahKesalahan() > 0)
-                ->requiresConfirmation()
-                ->modalHeading('Simpan impor murid?')
-                ->modalDescription(fn (): string => 'Semua '.count($this->baris).' murid akan disimpan sebagai murid Aktif. Jika ada satu yang gagal, tidak ada yang disimpan.')
-                ->modalSubmitActionLabel('Simpan')
-                ->action(fn () => $this->simpanImpor()),
         ];
+    }
+
+    /**
+     * Tombol Simpan Impor di bawah pratinjau, di samping Buang Berkas Ini. Nonaktif selama masih ada kesalahan.
+     */
+    public function simpanAction(): Action
+    {
+        return Action::make('simpan')
+            ->label('Simpan Impor')
+            ->icon('lucide-save')
+            ->size('sm')
+            ->visible(fn (): bool => $this->baris !== [])
+            ->disabled(fn (): bool => $this->jumlahKesalahan() > 0)
+            ->requiresConfirmation()
+            ->modalHeading('Simpan impor murid?')
+            ->modalDescription(fn (): string => 'Semua '.count($this->baris).' murid akan disimpan sebagai murid Aktif. Jika ada satu yang gagal, tidak ada yang disimpan.')
+            ->modalSubmitActionLabel('Simpan')
+            ->action(fn () => $this->simpanImpor());
     }
 
     /**

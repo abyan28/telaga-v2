@@ -418,6 +418,25 @@ class ImporSaldoAwalTest extends TestCase
             ->assertSeeHtml('<td class="whitespace-nowrap px-3 py-2 align-top">');
     }
 
+    /**
+     * Temuan gerbang 3.11 (T9): Simpan Impor ada di bawah pratinjau, bersebelahan dengan Buang Berkas Ini, bukan di
+     * kepala halaman yang jauh dari pratinjau.
+     */
+    public function test_simpan_impor_di_bawah_pratinjau_bersama_buang_berkas(): void
+    {
+        $bulan = $this->waktuNyata()->subMonthNoOverflow();
+        $this->actingAs($this->bendahara);
+        $berkas = UploadedFile::fake()->createWithContent('tunggakan.xlsx', (string) file_get_contents($this->tulisBerkas(TemplateTunggakan::LEMBAR_DATA, TemplateTunggakan::KOLOM, [
+            ['murid' => PilihanMuridImpor::label($this->aisyah), 'jenis' => 'SPP', 'bulan' => $bulan->format('m/Y'), 'sisa' => '160000'],
+        ])));
+
+        Livewire::test(HalamanImporTunggakan::class)
+            ->assertActionHidden('simpan')
+            ->set('berkas', $berkas)
+            ->assertSeeInOrder(['Pratinjau', 'Simpan Impor', 'Buang Berkas Ini'])
+            ->assertActionEnabled('simpan');
+    }
+
     public function test_halaman_impor_saldo_tabungan_dan_aksi_batalkan_saldo_awal(): void
     {
         $this->waktuNyata();

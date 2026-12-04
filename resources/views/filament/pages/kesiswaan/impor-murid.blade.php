@@ -94,7 +94,8 @@
                 </table>
             </div>
 
-            <div class="mt-4">
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                {{ $this->simpanAction }}
                 <x-filament::button color="gray" size="sm" icon="lucide-x" wire:click="batalkan">Buang Berkas Ini</x-filament::button>
             </div>
         </x-filament::section>
