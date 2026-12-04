@@ -41,7 +41,7 @@ class SesiAkun
     {
         return match (true) {
             $akun->punyaPeranStaf() => url('/staf'),
-            ! $akun->peran()->exists() => route('ppdb.formulir'),
+            ! $akun->peran()->exists() => route('portal.pendaftaran'),
             default => route('portal.beranda'),
         };
     }

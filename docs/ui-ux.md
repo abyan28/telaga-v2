@@ -205,14 +205,16 @@ Navigasi bawah dengan lima menu: Beranda, Tagihan, Absensi, Rapor, Akun.
 - Pengajuan izin dan sakit ada di menu Absensi.
 - Lonceng notifikasi dan tombol mode gelap ada di bilah atas.
 - Wali yang punya beberapa anak memilih anak di bagian atas Beranda.
-- Calon wali yang anaknya belum menjadi murid melihat menu Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor.
+- Calon wali (akun tanpa peran Wali) melihat tiga menu: Beranda, Pendaftaran, dan Akun. Pendaftaran menggantikan Tagihan, Absensi, dan Rapor. Akun tanpa peran masuk langsung ke menu Pendaftaran.
+- Wali yang mendaftarkan adik melihat kartu Pendaftaran PPDB di Beranda selama pendaftarannya berstatus Draf, Dikirim, Perlu perbaikan, atau Daftar tunggu (keputusan pemilik projek, 2026-12-04).
 
 ## 7. Beranda per peran
 Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00, sore 15.00, malam 18.00, zona waktu aplikasi), nama depan, ikon dan warna kartu yang ikut berganti, serta hari, tanggal, dan jam yang berdetak. Di kanan kartu ada ilustrasi SVG buatan sendiri (`sambutan-ilustrasi.blade.php`): matahari atau bulan berpindah posisi menurut waktu, awan melayang, burung (pagi dan siang), bintang (malam), serta siluet masjid di atas bukit yang jendelanya menyala sore dan malam. Semua animasi CSS dan mengikuti pengurangan gerak. Kepala setiap kartu bagian (Section) di panel staf berikon Lucide di samping judul, dengan garis pemisah di bawahnya, seperti kartu di demo. Aturan jamnya ada di `App\Support\Beranda\Sambutan`. Di bawahnya, beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
 
 | Peran | Isi beranda |
 |---|---|
-| Wali | Tagihan belum dibayar dengan tombol unggah bukti (atau keadaan "Semua tagihan lunas"), kehadiran bulan ini, saldo tabungan, rapor terbit, pengumuman belum dibaca |
+| Wali | Kartu Pendaftaran PPDB selama ada pendaftaran yang belum selesai, tagihan belum dibayar dengan tombol unggah bukti (atau keadaan "Semua tagihan lunas"), kehadiran bulan ini, saldo tabungan, rapor terbit, pengumuman belum dibaca |
+| Calon wali | Kartu Pendaftaran: pendaftaran terbaru dengan statusnya, atau tombol Daftarkan Anak saat periode Dibuka |
 | Bendahara | Bukti transfer yang menunggu verifikasi beserta panel periksa, setoran tabungan belum diposting, keadaan tutup buku bulan lalu |
 | Operator | Pendaftaran PPDB yang menunggu pemeriksaan, kelas yang absensinya belum diisi hari ini, pengajuan izin murid yang menunggu, surat draf |
 | Kepala RA | Rapor yang menunggu persetujuan, pengajuan ketidakhadiran pegawai yang menunggu, kehadiran pegawai hari ini, total tunggakan |
@@ -240,7 +242,7 @@ Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00
 | Pengumuman | Daftar dan isi pengumuman |
 | Notifikasi | Daftar notifikasi |
 | Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat |
-| Pendaftaran | Untuk calon wali: status pendaftaran, berkas, dan tagihan biaya pendaftaran |
+| Pendaftaran | Daftar pendaftaran PPDB milik akun (`/portal/pendaftaran`) dengan tombol Daftarkan Anak saat periode Dibuka. Rinciannya (`/portal/pendaftaran/{id}`, hanya pemilik): ringkasan dengan tombol Lanjutkan Mengisi atau Lihat Formulir, catatan perbaikan, status setiap berkas beserta alasan tolak, tagihan pendaftaran dengan tombol Bayar Tagihan Ini, riwayat bayar dengan kuitansi, dan riwayat status. Unggah bukti biaya pendaftaran memakai halaman unggah bukti Tagihan, lalu kembali ke rincian |
 
 ### Panel staf
 Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel staf), ditambah halaman khusus berikut:

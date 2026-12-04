@@ -11,7 +11,8 @@ use Illuminate\Support\Facades\Auth;
 use Livewire\Component;
 
 /**
- * Daftar pendaftaran PPDB milik akun yang masuk (spec 4.2). Menjadi menu Pendaftaran di portal pada Task 4.6.
+ * Menu Pendaftaran di portal (spec 4.2, 4.6): daftar pendaftaran PPDB milik akun yang masuk, masing-masing menuju
+ * rinciannya.
  */
 class PendaftaranSaya extends Component
 {
@@ -35,6 +36,6 @@ class PendaftaranSaya extends Component
             'periode' => $periode,
             'kuotaPenuh' => $periode?->kuotaPenuh() ?? false,
             'syaratUsia' => $periode === null ? null : SyaratUsiaPpdb::kalimat($periode->tahunAjaran),
-        ])->layout('components.layouts.publik', ['judul' => 'Pendaftaran PPDB']);
+        ])->layout('components.layouts.portal', ['judul' => 'Pendaftaran']);
     }
 }

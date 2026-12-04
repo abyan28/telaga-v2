@@ -1,7 +1,7 @@
 <div class="space-y-5">
-    <a href="{{ route('portal.tagihan') }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
+    <a href="{{ $kembali }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
         <x-heroicon-o-chevron-left class="size-4" aria-hidden="true" />
-        Kembali ke Tagihan
+        {{ $labelKembali }}
     </a>
 
     @if ($kelompok->isEmpty())

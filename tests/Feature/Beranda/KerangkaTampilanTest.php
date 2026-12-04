@@ -55,7 +55,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_akun_yang_login_melihat_portal_dengan_lima_menu(): void
     {
-        $this->actingAs(Akun::factory()->create());
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create());
 
         foreach (['portal', 'portal/tagihan', 'portal/absensi', 'portal/rapor', 'portal/akun'] as $alamat) {
             $respons = $this->get($alamat)->assertOk()->assertSee('aria-label="Menu utama"', false);
@@ -68,7 +68,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_menu_portal_yang_sedang_dibuka_ditandai(): void
     {
-        $this->actingAs(Akun::factory()->create());
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create());
 
         $this->get('portal/tagihan')->assertSee('aria-current="page"', false);
         $this->assertSame(1, substr_count($this->get('portal/tagihan')->getContent(), 'aria-current="page"'));

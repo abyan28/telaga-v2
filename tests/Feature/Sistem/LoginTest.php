@@ -63,7 +63,7 @@ class LoginTest extends TestCase
         $this->assertAuthenticatedAs($akun);
     }
 
-    public function test_wali_diarahkan_ke_portal_dan_calon_wali_ke_formulir_ppdb(): void
+    public function test_wali_diarahkan_ke_portal_dan_calon_wali_ke_menu_pendaftaran(): void
     {
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['email' => 'wali@contoh.test']);
         $wali->anak()->attach(Murid::factory()->create()->id);
@@ -71,7 +71,7 @@ class LoginTest extends TestCase
         Auth::logout();
 
         Akun::factory()->create(['email' => 'calon@contoh.test']);
-        $this->masuk('calon@contoh.test')->assertRedirect(route('ppdb.formulir'));
+        $this->masuk('calon@contoh.test')->assertRedirect(route('portal.pendaftaran'));
 
         $this->assertNotNull($wali->fresh()->terakhir_login_pada);
     }

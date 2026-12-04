@@ -132,17 +132,17 @@ class AkunCalonWaliTest extends TestCase
             ->assertSee('lahir 2 Juli 2020 sampai 1 Juli 2023')
             ->assertSee('Kartu Keluarga');
 
-        $this->actingAs(Akun::factory()->create())->get(route('ppdb.daftar'))->assertRedirect(route('ppdb.formulir'));
+        $this->actingAs(Akun::factory()->create())->get(route('ppdb.daftar'))->assertRedirect(route('portal.pendaftaran'));
     }
 
-    public function test_halaman_awal_calon_wali_adalah_formulir_ppdb(): void
+    public function test_halaman_awal_calon_wali_adalah_menu_pendaftaran(): void
     {
         $calon = Akun::factory()->create();
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
         $wali->anak()->attach(Murid::factory()->create()->id);
         $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
 
-        $this->assertSame(route('ppdb.formulir'), SesiAkun::halamanAwal($calon));
+        $this->assertSame(route('portal.pendaftaran'), SesiAkun::halamanAwal($calon));
         $this->assertSame(route('portal.beranda'), SesiAkun::halamanAwal($wali));
         $this->assertSame(url('/staf'), SesiAkun::halamanAwal($operator));
     }

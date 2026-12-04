@@ -46,11 +46,11 @@ class PendaftaranDibuatSekolah extends NotifikasiSistem
     }
 
     /**
-     * Formulir pendaftaran itu.
+     * Rincian pendaftaran itu di menu Pendaftaran portal (spec 4.6), yang memuat tombol Lanjutkan Mengisi.
      */
     public function url(): ?string
     {
-        return route('ppdb.formulir.ubah', ['pendaftaran' => $this->idPendaftaran], absolute: false);
+        return route('portal.pendaftaran.rincian', ['pendaftaran' => $this->idPendaftaran], absolute: false);
     }
 
     /**

@@ -79,11 +79,11 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
     }
 
     /**
-     * Halaman pendaftaran milik calon wali. Task 4.6 menggantinya dengan menu Pendaftaran di portal.
+     * Rincian pendaftaran itu di menu Pendaftaran portal (spec 4.6).
      */
     public function url(): ?string
     {
-        return route('ppdb.formulir.ubah', ['pendaftaran' => $this->idPendaftaran], absolute: false);
+        return route('portal.pendaftaran.rincian', ['pendaftaran' => $this->idPendaftaran], absolute: false);
     }
 
     /**

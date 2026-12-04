@@ -32,7 +32,7 @@ class DaftarAkunPpdb extends Component
     public function mount(): void
     {
         if (Auth::check()) {
-            $this->redirectRoute('ppdb.formulir');
+            $this->redirectRoute('portal.pendaftaran');
         }
     }
 

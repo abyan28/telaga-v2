@@ -95,7 +95,7 @@ class FormulirPendaftaran extends Component
             $isian = AturanFormulirPpdb::isianDari($pendaftaran);
         } elseif (PeriodePpdb::dibuka() === null) {
             session()->flash('toast', ['pesan' => 'Pendaftaran PPDB belum dibuka.', 'jenis' => 'galat']);
-            $this->redirectRoute('ppdb.formulir');
+            $this->redirectRoute('portal.pendaftaran');
 
             return;
         } else {
@@ -233,7 +233,7 @@ class FormulirPendaftaran extends Component
         $hapus->handle($this->akun(), $pendaftaran);
 
         session()->flash('toast', ['pesan' => 'Draf dihapus.', 'jenis' => 'sukses']);
-        $this->redirectRoute('ppdb.formulir');
+        $this->redirectRoute('portal.pendaftaran');
     }
 
     /**
@@ -410,7 +410,8 @@ class FormulirPendaftaran extends Component
 
     /**
      * Tujuan tombol Kembali dan halaman setelah formulir terkirim: halaman Periksa Pendaftaran bagi staf yang mengisi
-     * atas nama wali (spec 4.4), selain itu daftar pendaftaran milik akun.
+     * atas nama wali (spec 4.4), rincian pendaftaran di portal bagi pemiliknya, atau menu Pendaftaran untuk formulir
+     * yang belum tersimpan (spec 4.6).
      */
     private function halamanKembali(?Pendaftaran $pendaftaran): string
     {
@@ -418,7 +419,7 @@ class FormulirPendaftaran extends Component
             return route('filament.staf.ppdb.resources.pendaftaran.periksa', ['record' => $pendaftaran->id]);
         }
 
-        return route('ppdb.formulir');
+        return $pendaftaran === null ? route('portal.pendaftaran') : route('portal.pendaftaran.rincian', $pendaftaran);
     }
 
     /**

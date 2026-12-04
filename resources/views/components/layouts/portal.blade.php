@@ -1,13 +1,22 @@
 @props(['judul' => null])
-{{-- Kerangka portal wali: bilah atas, isi, dan navigasi bawah dengan lima menu (ui-ux bagian 6). --}}
+{{--
+    Kerangka portal wali: bilah atas, isi, dan navigasi bawah (ui-ux bagian 6). Wali melihat lima menu. Calon wali (akun
+    tanpa peran Wali) melihat Pendaftaran sebagai pengganti Tagihan, Absensi, dan Rapor (spec 4.6).
+--}}
 @php
-    $menu = [
-        ['nama' => 'Beranda', 'rute' => 'portal.beranda', 'pola' => 'portal.beranda', 'ikon' => 'home'],
-        ['nama' => 'Tagihan', 'rute' => 'portal.tagihan', 'pola' => 'portal.tagihan', 'ikon' => 'banknotes'],
-        ['nama' => 'Absensi', 'rute' => 'portal.absensi', 'pola' => 'portal.absensi', 'ikon' => 'calendar-days'],
-        ['nama' => 'Rapor', 'rute' => 'portal.rapor', 'pola' => 'portal.rapor', 'ikon' => 'document-text'],
-        ['nama' => 'Akun', 'rute' => 'portal.akun', 'pola' => 'portal.akun', 'ikon' => 'user-circle'],
-    ];
+    $menu = auth()->user()?->adalahWali()
+        ? [
+            ['nama' => 'Beranda', 'rute' => 'portal.beranda', 'pola' => 'portal.beranda', 'ikon' => 'home'],
+            ['nama' => 'Tagihan', 'rute' => 'portal.tagihan', 'pola' => 'portal.tagihan', 'ikon' => 'banknotes'],
+            ['nama' => 'Absensi', 'rute' => 'portal.absensi', 'pola' => 'portal.absensi', 'ikon' => 'calendar-days'],
+            ['nama' => 'Rapor', 'rute' => 'portal.rapor', 'pola' => 'portal.rapor', 'ikon' => 'document-text'],
+            ['nama' => 'Akun', 'rute' => 'portal.akun', 'pola' => 'portal.akun', 'ikon' => 'user-circle'],
+        ]
+        : [
+            ['nama' => 'Beranda', 'rute' => 'portal.beranda', 'pola' => 'portal.beranda', 'ikon' => 'home'],
+            ['nama' => 'Pendaftaran', 'rute' => 'portal.pendaftaran', 'pola' => 'portal.pendaftaran*', 'ikon' => 'clipboard-document-list'],
+            ['nama' => 'Akun', 'rute' => 'portal.akun', 'pola' => 'portal.akun', 'ikon' => 'user-circle'],
+        ];
 @endphp
 <x-layouts.dasar :judul="$judul">
     <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">

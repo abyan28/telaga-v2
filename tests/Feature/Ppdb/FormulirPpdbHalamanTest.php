@@ -47,13 +47,14 @@ class FormulirPpdbHalamanTest extends TestCase
 
     public function test_daftar_pendaftaran_perlu_masuk_dan_hanya_menampilkan_milik_sendiri(): void
     {
-        $this->get(route('ppdb.formulir'))->assertRedirect(route('login'));
+        $this->get(route('portal.pendaftaran'))->assertRedirect(route('login'));
+        $this->get('/ppdb/formulir')->assertRedirect('/portal/pendaftaran');
 
         $this->buatPendaftaran($this->periode, StatusPendaftaran::Draf, akun: $this->wali, ubah: ['nama_lengkap' => 'Budi Draf']);
         $this->buatPendaftaran($this->periode, akun: $this->wali, ubah: ['nama_lengkap' => 'Ani Terkirim', 'nomor' => '2027-0001']);
         $this->buatPendaftaran($this->periode, ubah: ['nama_lengkap' => 'Anak Orang Lain']);
 
-        $this->actingAs($this->wali)->get(route('ppdb.formulir'))->assertOk()
+        $this->actingAs($this->wali)->get(route('portal.pendaftaran'))->assertOk()
             ->assertSee('Daftarkan Anak')
             ->assertSee('Budi Draf')
             ->assertSee('Lanjutkan Mengisi')
@@ -67,7 +68,7 @@ class FormulirPpdbHalamanTest extends TestCase
         $this->periode->update(['kuota' => 1]);
         $this->buatPendaftaran($this->periode);
 
-        $this->actingAs($this->wali)->get(route('ppdb.formulir'))->assertOk()->assertSee('masuk daftar tunggu');
+        $this->actingAs($this->wali)->get(route('portal.pendaftaran'))->assertOk()->assertSee('masuk daftar tunggu');
     }
 
     public function test_formulir_milik_orang_lain_ditolak(): void
@@ -81,7 +82,7 @@ class FormulirPpdbHalamanTest extends TestCase
     {
         $this->periode->update(['status' => StatusPeriodePpdb::Ditutup]);
 
-        $this->actingAs($this->wali)->get(route('ppdb.formulir.baru'))->assertRedirect(route('ppdb.formulir'));
+        $this->actingAs($this->wali)->get(route('ppdb.formulir.baru'))->assertRedirect(route('portal.pendaftaran'));
     }
 
     public function test_mengisi_draf_mengunggah_dokumen_lalu_mengirim(): void
@@ -109,7 +110,7 @@ class FormulirPpdbHalamanTest extends TestCase
             $formulir->set("unggahan.{$jenis->id}", UploadedFile::fake()->image("{$jenis->kode}.jpg", 40, 40))->assertHasNoErrors();
         }
 
-        $formulir->call('kirim')->assertHasNoErrors()->assertRedirect(route('ppdb.formulir'));
+        $formulir->call('kirim')->assertHasNoErrors()->assertRedirect(route('portal.pendaftaran.rincian', $pendaftaran));
 
         $pendaftaran->refresh();
         $this->assertSame(StatusPendaftaran::Dikirim, $pendaftaran->status);
@@ -190,7 +191,7 @@ class FormulirPpdbHalamanTest extends TestCase
         Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $pendaftaran])
             ->assertSee('Hapus Draf')
             ->call('hapus')
-            ->assertRedirect(route('ppdb.formulir'));
+            ->assertRedirect(route('portal.pendaftaran'));
 
         $this->assertModelMissing($pendaftaran);
     }

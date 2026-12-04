@@ -1,5 +1,41 @@
 <div class="space-y-4">
-    @if ($terpilih === null)
+    @if ($calon || $pendaftaran->isNotEmpty())
+        <x-kartu judul="{{ $calon ? 'Pendaftaran' : 'Pendaftaran PPDB' }}">
+            @if ($pendaftaran->isEmpty())
+                <p class="text-sm text-redup">{{ $periodeDibuka ? 'Belum ada pendaftaran. Daftarkan anak Anda lewat formulir PPDB.' : 'Belum ada pendaftaran. Pendaftaran PPDB belum dibuka.' }}</p>
+                @if ($periodeDibuka)
+                    <x-tombol :href="route('ppdb.formulir.baru')" class="mt-3">
+                        <x-heroicon-o-plus class="size-5" aria-hidden="true" />
+                        Daftarkan Anak
+                    </x-tombol>
+                @endif
+            @else
+                <ul class="-mx-2 divide-y divide-garis">
+                    @foreach ($pendaftaran->take(3) as $item)
+                        <li wire:key="beranda-pendaftaran-{{ $item->id }}">
+                            <a href="{{ route('portal.pendaftaran.rincian', $item) }}" class="transisi-warna flex min-h-14 items-center justify-between gap-3 rounded-kontrol px-2 py-2 hover:bg-permukaan-2">
+                                <span class="min-w-0">
+                                    <span class="block font-medium text-tinta">{{ $item->nama_lengkap }}</span>
+                                    <span class="block text-sm text-redup">{{ $item->periode->nama() }}</span>
+                                </span>
+                                <span class="flex shrink-0 items-center gap-2">
+                                    <x-label-status :warna="match ($item->status->warna()) { 'success' => 'sukses', 'warning' => 'peringatan', 'danger' => 'bahaya', default => 'netral' }">
+                                        {{ $item->status->label() }}
+                                    </x-label-status>
+                                    <x-heroicon-o-chevron-right class="size-5 text-redup" aria-hidden="true" />
+                                </span>
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+                <x-tombol jenis="teks" :href="route('portal.pendaftaran')" class="mt-2">Lihat Semua Pendaftaran</x-tombol>
+            @endif
+        </x-kartu>
+    @endif
+
+    @if ($calon)
+        {{-- Calon wali belum punya anak tertaut: Beranda hanya berisi kartu Pendaftaran. --}}
+    @elseif ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else
         <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />

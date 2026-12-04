@@ -60,4 +60,14 @@ enum StatusPendaftaran: string implements PilihanIsian
     {
         return [self::Dikirim, self::PerluPerbaikan, self::Diterima];
     }
+
+    /**
+     * Status yang belum mendapat keputusan akhir, untuk kartu Pendaftaran PPDB di Beranda wali (spec 4.6).
+     *
+     * @return list<self>
+     */
+    public static function belumSelesai(): array
+    {
+        return [self::Draf, self::Dikirim, self::PerluPerbaikan, self::DaftarTunggu];
+    }
 }

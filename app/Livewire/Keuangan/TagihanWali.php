@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Keuangan;
 
+use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Support\Portal\AnakWali;
 use App\Support\Portal\KeuanganWali;
@@ -37,6 +38,7 @@ class TagihanWali extends Component
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),
             'tagihan' => $terpilih === null ? collect() : $keuangan->tagihan($akun, $terpilih['id']),
             'riwayat' => $terpilih === null ? [] : $keuangan->riwayat($akun, $terpilih['id']),
+            'punyaPendaftaran' => $terpilih === null && Pendaftaran::query()->where('akun_id', $akun->id)->exists(),
         ]);
     }
 

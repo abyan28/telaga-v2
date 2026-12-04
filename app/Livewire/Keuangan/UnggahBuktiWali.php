@@ -19,7 +19,7 @@ use Livewire\WithFileUploads;
 
 /**
  * Formulir unggah bukti transfer di portal wali (alur 6, cara 1; spec 3.9). Wali mencentang tagihan anak-anaknya yang
- * belum lunas, lalu mengisi jumlah, tanggal transfer, bank asal, rekening tujuan, dan foto bukti. Semua aturan diperiksa
+ * belum lunas, termasuk biaya pendaftaran PPDB yang belum punya murid (spec 4.6), lalu mengisi jumlah, tanggal transfer, bank asal, rekening tujuan, dan foto bukti. Semua aturan diperiksa
  * ulang oleh `UnggahBuktiPembayaran`.
  */
 class UnggahBuktiWali extends Component
@@ -71,10 +71,13 @@ class UnggahBuktiWali extends Component
     }
 
     /**
-     * Mengirim bukti. Jika berhasil, wali kembali ke halaman Tagihan dengan pesan.
+     * Mengirim bukti. Jika berhasil, wali kembali ke halaman asal tagihannya dengan pesan (lihat `halamanKembali`).
      */
-    public function kirim(UnggahBuktiPembayaran $unggah): void
+    public function kirim(UnggahBuktiPembayaran $unggah, KeuanganWali $keuangan): void
     {
+        $dipilih = array_map('intval', $this->pilihan);
+        $tujuan = $this->halamanKembali($keuangan->belumLunasKeluarga($this->akun())->filter(fn (Tagihan $t): bool => in_array($t->id, $dipilih, true))->toBase());
+
         $this->resetErrorBag();
 
         try {
@@ -98,7 +101,7 @@ class UnggahBuktiWali extends Component
         }
 
         session()->flash('toast', ['pesan' => 'Bukti transfer terkirim. Bendahara akan memeriksanya.', 'jenis' => 'sukses']);
-        $this->redirectRoute('portal.tagihan');
+        $this->redirect($tujuan);
     }
 
     /**
@@ -108,8 +111,12 @@ class UnggahBuktiWali extends Component
     {
         $tagihan = $keuangan->belumLunasKeluarga($this->akun());
 
+        $awal = $this->awal === null ? collect() : $tagihan->where('id', $this->awal)->toBase();
+
         return view('livewire.keuangan.unggah-bukti-wali', [
-            'kelompok' => $tagihan->groupBy(fn (Tagihan $t): string => $t->murid->nama_lengkap),
+            'kelompok' => $tagihan->groupBy(fn (Tagihan $t): string => $t->namaAnak()),
+            'kembali' => $kembali = $this->halamanKembali($awal),
+            'labelKembali' => $kembali === route('portal.tagihan') ? 'Kembali ke Tagihan' : 'Kembali ke Pendaftaran',
             'rekening' => AkunKas::query()->tujuanWali()->orderBy('nama')->get(),
             'totalDipilih' => $this->totalSisa($tagihan->reject(fn (Tagihan $t): bool => (bool) $t->getAttribute('bukti_menunggu'))),
         ]);
@@ -135,6 +142,23 @@ class UnggahBuktiWali extends Component
         $dipilih = array_map('intval', $this->pilihan);
 
         return (int) $tagihan->filter(fn (Tagihan $t): bool => in_array($t->id, $dipilih, true))->sum(fn (Tagihan $t): int => $t->sisa());
+    }
+
+    /**
+     * Halaman asal (spec 4.6): rincian pendaftaran bila semua tagihan itu biaya pendaftaran satu pendaftaran yang belum
+     * punya murid, menu Pendaftaran bila akun belum punya anak tertaut, selain itu halaman Tagihan.
+     *
+     * @param  Collection<int, Tagihan>  $tagihan
+     */
+    private function halamanKembali(Collection $tagihan): string
+    {
+        $idPendaftaran = $tagihan->pluck('pendaftaran_id')->unique();
+
+        if ($tagihan->isNotEmpty() && $tagihan->every(fn (Tagihan $t): bool => $t->murid_id === null) && $idPendaftaran->count() === 1) {
+            return route('portal.pendaftaran.rincian', ['pendaftaran' => $idPendaftaran->first()]);
+        }
+
+        return $this->akun()->anak()->exists() ? route('portal.tagihan') : route('portal.pendaftaran');
     }
 
     /**

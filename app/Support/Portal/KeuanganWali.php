@@ -6,6 +6,7 @@ use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
+use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -13,7 +14,8 @@ use Illuminate\Support\Facades\Gate;
 
 /**
  * Data keuangan yang dilihat wali di portal (alur 6 dan 7, Yang dilihat wali; spec 3.9). Semua pembacaan dimulai dari
- * `Akun::anak()`, jadi wali tidak pernah mendapat tagihan, pembayaran, atau tabungan anak lain.
+ * `Akun::anak()` atau pendaftaran PPDB milik akun (spec 4.6), jadi wali tidak pernah mendapat tagihan, pembayaran, atau
+ * tabungan anak lain.
  */
 class KeuanganWali
 {
@@ -39,23 +41,67 @@ class KeuanganWali
     }
 
     /**
-     * Tagihan belum lunas semua anak akun ini, untuk pilihan di formulir unggah bukti (alur 6: satu pembayaran boleh
-     * mencakup tagihan beberapa anak dari wali yang sama). `bukti_menunggu` menandai tagihan yang belum dapat dipilih.
+     * Tagihan belum lunas semua anak akun ini dan biaya pendaftaran PPDB miliknya yang belum punya murid (spec 4.6),
+     * untuk pilihan di formulir unggah bukti (alur 6: satu pembayaran boleh mencakup tagihan beberapa anak dari wali
+     * yang sama). `bukti_menunggu` menandai tagihan yang belum dapat dipilih.
      *
      * @return Collection<int, Tagihan>
      */
     public function belumLunasKeluarga(Akun $akun): Collection
     {
         return Tagihan::query()
-            ->whereIn('murid_id', $akun->anak()->select('murid.id'))
+            ->where(fn (Builder $q) => $q->whereIn('murid_id', $akun->anak()->select('murid.id'))
+                ->orWhere(fn (Builder $p) => $p->whereNull('murid_id')->whereIn('pendaftaran_id', self::idPendaftaran($akun))))
             ->belumLunas()
-            ->with(['murid', 'jenis'])
+            ->with(['murid', 'pendaftaran', 'jenis'])
             ->withExists(['pembagian as bukti_menunggu' => fn (Builder $q) => $q->whereHas('pembayaran', fn (Builder $p) => $p->where('status', StatusPembayaran::MenungguVerifikasi))])
             ->orderBy('jatuh_tempo')
             ->orderBy('id')
             ->get()
-            ->sortBy(fn (Tagihan $t): string => $t->murid->nama_lengkap.'|'.$t->jatuh_tempo->toDateString().sprintf('%010d', $t->id))
+            ->sortBy(fn (Tagihan $t): string => $t->namaAnak().'|'.$t->jatuh_tempo->toDateString().sprintf('%010d', $t->id))
             ->values();
+    }
+
+    /**
+     * Semua tagihan satu pendaftaran milik akun ini (spec 4.6): biaya pendaftaran, dan setelah diterima keempat
+     * biaya penerimaan. Belum lunas lebih dulu, jatuh tempo terlama di atas. Pendaftaran akun lain menghasilkan
+     * daftar kosong.
+     *
+     * @return Collection<int, Tagihan>
+     */
+    public function tagihanPendaftaran(Akun $akun, int $idPendaftaran): Collection
+    {
+        $tagihan = Tagihan::query()
+            ->whereIn('pendaftaran_id', self::idPendaftaran($akun)->whereKey($idPendaftaran))
+            ->with(['murid', 'pendaftaran'])
+            ->withExists(['pembagian as bukti_menunggu' => fn (Builder $q) => $q->whereHas('pembayaran', fn (Builder $p) => $p->where('status', StatusPembayaran::MenungguVerifikasi))])
+            ->orderBy('jatuh_tempo')
+            ->orderBy('id')
+            ->get();
+
+        [$belum, $lain] = $tagihan->partition(fn (Tagihan $t): bool => in_array($t->status, StatusTagihan::belumLunas(), true));
+
+        return new Collection([...$belum->values()->all(), ...$lain->values()->all()]);
+    }
+
+    /**
+     * Riwayat pembayaran tagihan satu pendaftaran milik akun ini, sama bentuknya dengan `riwayat()` (spec 4.6).
+     *
+     * @return list<array{pembayaran: Pembayaran, tagihan: list<string>, kuitansi: ?string, bukti: ?string}>
+     */
+    public function riwayatPendaftaran(Akun $akun, int $idPendaftaran): array
+    {
+        return $this->riwayatDari($akun, Tagihan::query()->whereIn('pendaftaran_id', self::idPendaftaran($akun)->whereKey($idPendaftaran))->select('id'));
+    }
+
+    /**
+     * Subkueri id pendaftaran PPDB yang dibuat untuk akun ini.
+     *
+     * @return Builder<Pendaftaran>
+     */
+    private static function idPendaftaran(Akun $akun): Builder
+    {
+        return Pendaftaran::query()->where('akun_id', $akun->id)->select('id');
     }
 
     /**
@@ -86,11 +132,20 @@ class KeuanganWali
      */
     public function riwayat(Akun $akun, int $idMurid): array
     {
-        $idTagihan = Tagihan::query()->whereIn('murid_id', $akun->anak()->whereKey($idMurid)->select('murid.id'))->select('id');
+        return $this->riwayatDari($akun, Tagihan::query()->whereIn('murid_id', $akun->anak()->whereKey($idMurid)->select('murid.id'))->select('id'));
+    }
 
+    /**
+     * Riwayat pembayaran yang menyentuh tagihan dari subkueri id tagihan, terbaru di atas.
+     *
+     * @param  Builder<Tagihan>  $idTagihan
+     * @return list<array{pembayaran: Pembayaran, tagihan: list<string>, kuitansi: ?string, bukti: ?string}>
+     */
+    private function riwayatDari(Akun $akun, Builder $idTagihan): array
+    {
         return Pembayaran::query()
             ->whereHas('pembagian', fn (Builder $q) => $q->whereIn('tagihan_id', $idTagihan))
-            ->with('pembagian.tagihan.murid')
+            ->with(['pembagian.tagihan.murid', 'pembagian.tagihan.pendaftaran'])
             ->orderByDesc('tanggal_bayar')
             ->orderByDesc('id')
             ->get()
