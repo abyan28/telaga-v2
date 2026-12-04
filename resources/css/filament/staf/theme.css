@@ -1022,11 +1022,19 @@
         padding: 1.25rem;
     }
 
+    /* Tepi kiri ilustrasi memudar agar tidak tampak sebagai garis tegak di belakang teks (temuan tahap 0–2 L9). */
     .telaga-sambutan-adegan {
         position: absolute;
         right: -1.5rem;
         top: -0.5rem;
         opacity: 0.35;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+        mask-image: linear-gradient(to right, transparent, #000 45%);
+    }
+
+    /* Area sentuh tombol ikon bilah atas tidak berimpitan di ponsel (temuan tahap 0–2 L9). */
+    .telaga-bilah-atas-kanan {
+        gap: 0.5rem;
     }
 }
 
