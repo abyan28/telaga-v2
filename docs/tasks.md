@@ -490,8 +490,12 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
 
 ## Tahap 5 — Laporan dan EMIS
 
-- [ ] Task 5.1 - Rekap tunggakan `[Sedang]` · Rujukan: alur 6–7 · Model: Sonnet high
+- [✓] ✅ Task 5.1 - Rekap tunggakan `[Sedang]` · Rujukan: alur 6–7 · Model: Sonnet high (Selesai)
   - Selesai bila: angka rekap sama dengan jumlah sisa tagihan per murid dan per kelas.
+  - Spec: `docs/spec/5.1-rekap-tunggakan.md`. Keputusan: menu Laporan Keuangan berupa cluster baru di kelompok Keuangan, dan tagihan pendaftar yang belum menjadi murid ikut total dan rekap per kelas sebagai baris tersendiri.
+  - Menambah: cluster `app/Filament/Clusters/MenuLaporanKeuangan.php`, `App\Support\Keuangan\RekapTunggakan`, halaman `App\Filament\Pages\Keuangan\RekapTunggakan`, tampilan `resources/views/filament/keuangan/rekap-tunggakan.blade.php` dan `rincian-tunggakan.blade.php`, tes `RekapTunggakanTest`.
+  - Mengubah: `MenuPerPeranTest` dan `UrutKolomTabelTest`.
+  - Hasil: Pint dan Larastan bersih. Belum dicek di browser: kartu ringkasan, rekap per kelas, dan jendela Rincian (ikut Task 5.7).
 - [ ] Task 5.2 - Laporan keuangan `[Sedang]` · Rujukan: alur 7 · Model: Sonnet high
   - Selesai bila: laporan bulanan per akun dan semua akun sesuai isi yang tertulis di alur 7.
 - [ ] Task 5.3 - Ekspor Excel laporan `[Mudah]` · Rujukan: arsi 6 · Model: Sonnet medium

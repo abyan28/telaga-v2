@@ -73,6 +73,8 @@ class MenuPerPeranTest extends TestCase
             '/staf/tabungan/pembagian' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan/impor-saldo-awal' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
             '/staf/tabungan' => [$tabungan, true],
+            '/staf/laporan-keuangan/rekap-tunggakan' => [$tagihan, false],
+            '/staf/laporan-keuangan' => [$tagihan, true],
             '/staf/ppdb/pendaftaran' => [$ppdb, false],
             '/staf/ppdb/calon' => [$ppdb, false],
             '/staf/ppdb/periode' => [$ppdb, false],
@@ -102,7 +104,7 @@ class MenuPerPeranTest extends TestCase
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
         foreach (self::halaman() as $alamat => [$boleh]) {
-            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/ppdb'], true)) {
+            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/laporan-keuangan', '/staf/ppdb'], true)) {
                 continue;
             }
 
@@ -121,7 +123,7 @@ class MenuPerPeranTest extends TestCase
     {
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
-        foreach (['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/ppdb'] as $alamat) {
+        foreach (['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/laporan-keuangan', '/staf/ppdb'] as $alamat) {
             $boleh = in_array($peran, self::halaman()[$alamat][0], true);
 
             $this->assertSame($boleh ? 302 : 403, $this->get($alamat)->getStatusCode(), "{$peran->nama()} di {$alamat}");

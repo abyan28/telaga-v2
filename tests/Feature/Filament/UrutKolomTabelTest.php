@@ -13,6 +13,7 @@ use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
+use App\Filament\Pages\Keuangan\RekapTunggakan;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
@@ -114,6 +115,7 @@ class UrutKolomTabelTest extends TestCase
             'Saldo Tabungan' => [ManageSaldoTabungan::class, []],
             'Setoran Tabungan' => [ManageSetoranTabungan::class, []],
             'Pembagian Akhir Tahun' => [PembagianAkhirTahun::class, []],
+            'Rekap Tunggakan' => [RekapTunggakan::class, []],
             'Periode PPDB' => [ManagePeriodePpdb::class, []],
             'Jenis Dokumen' => [ManageJenisDokumen::class, []],
             'Pendaftaran PPDB' => [ManagePendaftaran::class, []],
