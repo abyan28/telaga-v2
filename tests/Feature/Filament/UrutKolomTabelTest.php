@@ -11,6 +11,7 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Kesiswaan\KelengkapanData;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
 use App\Filament\Pages\Keuangan\RekapTunggakan;
@@ -93,6 +94,7 @@ class UrutKolomTabelTest extends TestCase
     {
         return [
             'Murid' => [DaftarMurid::class, []],
+            'Kelengkapan Data' => [KelengkapanData::class, []],
             'Kelas' => [ManageKelas::class, []],
             'Tahun Ajaran' => [ManageTahunAjaran::class, []],
             'Penugasan Guru' => [ManagePenugasanGuru::class, []],

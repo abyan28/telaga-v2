@@ -59,7 +59,7 @@ class AkunWaliResource extends Resource
 
     protected static ?string $slug = 'akun-wali';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     /**
      * Akun yang berperan Wali, beserta anaknya.

@@ -511,8 +511,12 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Menambah: `App\Support\Ekspor\BukuEmisMurid`, `App\Actions\Kesiswaan\EksporEmisMurid`, tes `EksporEmisMuridTest`.
   - Mengubah: `DaftarMurid` (tombol Ekspor EMIS).
   - Hasil: Pint dan Larastan bersih. Belum dicek di browser dan di Excel: jendela Ekspor EMIS dan isi berkas dibandingkan dengan layar EMIS (ikut Task 5.7).
-- [ ] Task 5.5 - Panel Kelengkapan Data murid `[Sedang]` · Rujukan: alur 4, ui 7 · Model: Sonnet high
+- [✓] ✅ Task 5.5 - Panel Kelengkapan Data murid `[Sedang]` · Rujukan: alur 4, ui 7 · Model: Sonnet high (Selesai)
   - Selesai bila: hitungan terisi per isian sama dengan hitungan manual dari data contoh, murid yang kosong dapat dibuka dari daftar, dan panel tidak mengubah data.
+  - Spec: `docs/spec/5.5-panel-kelengkapan-data.md`. Keputusan: isian wajib mengikuti kolom Wajib di rincian siswa EMIS ditambah isian wajib data tambahan TELAGA; isian orang tua yang meninggal dan wali yang tidak diperlukan tidak dihitung kosong; izin `murid.ubah`.
+  - Menambah: `App\Support\Kesiswaan\KelengkapanMurid`, halaman `App\Filament\Pages\Kesiswaan\KelengkapanData`, tampilan `resources/views/filament/pages/kesiswaan/kelengkapan-data.blade.php`, tes `KelengkapanDataTest`.
+  - Mengubah: urutan menu `AkunWaliResource` dan `ImporMurid` (mengikuti ui 6), `MenuPerPeranTest`, `UrutKolomTabelTest`.
+  - Hasil: Pint dan Larastan bersih. Belum dicek di browser: tampilan panel (ikut Task 5.7).
 - [ ] Task 5.6 - Excel Daftar GTK dan Excel papan data sekolah `[Sedang]` · Rujukan: alur 4, alur 10, arsi 6 · Model: Sonnet high
   - Selesai bila: Daftar GTK memuat kolom `Daftar_GTK` EMIS dari profil pegawai, dan Excel papan data memuat tabel pendidik dan rekap murid per tahun ajaran yang cocok dengan hitungan manual.
 - [ ] Task 5.7 - Gerbang tahap 5 `[Mudah]` · Model: Sonnet medium
