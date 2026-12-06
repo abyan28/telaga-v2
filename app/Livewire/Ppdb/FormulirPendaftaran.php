@@ -5,6 +5,7 @@ namespace App\Livewire\Ppdb;
 use App\Actions\Ppdb\AturanFormulirPpdb;
 use App\Actions\Ppdb\HapusDrafPendaftaran;
 use App\Actions\Ppdb\KirimPendaftaran;
+use App\Actions\Ppdb\PeriksaNikAnak;
 use App\Actions\Ppdb\SimpanFormulirPendaftaran;
 use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Actions\Ppdb\UnggahDokumenPendaftaran;
@@ -62,6 +63,9 @@ class FormulirPendaftaran extends Component
     /** @var array<string, string> Isian dengan nama kolom `murid`. */
     public array $isian = [];
 
+    /** Peringatan NIK anak yang sudah dipakai, hasil pemeriksaan AJAX. Hanya peringatan (alur 5). */
+    public ?string $peringatanNik = null;
+
     public string $provinsi = '';
 
     public string $kabupaten = '';
@@ -105,6 +109,7 @@ class FormulirPendaftaran extends Component
         }
 
         $this->muatIsian($isian);
+        $this->periksaNik();
     }
 
     /**
@@ -142,6 +147,19 @@ class FormulirPendaftaran extends Component
         if ($kunci === 'kode_wilayah' && is_string($nilai) && $nilai !== '') {
             $this->isian['kode_pos'] = (string) Wilayah::query()->whereKey($nilai)->value('kode_pos');
         }
+
+        if ($kunci === 'nik') {
+            $this->periksaNik();
+        }
+    }
+
+    /**
+     * Memeriksa NIK anak yang sedang diisi lewat PeriksaNikAnak. Staf melihat nama anak yang bentrok, wali hanya
+     * pesan untuk anaknya sendiri (alur 5). Hasilnya peringatan, tidak menghalangi simpan.
+     */
+    private function periksaNik(): void
+    {
+        $this->peringatanNik = app(PeriksaNikAnak::class)->handle($this->akun(), $this->isian['nik'] ?? null, null, $this->pendaftaranId);
     }
 
     /**
@@ -378,6 +396,11 @@ class FormulirPendaftaran extends Component
                 $nilai === null => '',
                 default => (string) $nilai,
             };
+        }
+
+        // Kebutuhan khusus dan disabilitas bawaannya Tidak Ada.
+        foreach (['kebutuhan_khusus', 'disabilitas'] as $kolom) {
+            $this->isian[$kolom] = $this->isian[$kolom] === '' ? 'tidak_ada' : $this->isian[$kolom];
         }
 
         $bahasa = array_filter(array_map('trim', explode(',', $this->isian['bahasa_sehari_hari'])));

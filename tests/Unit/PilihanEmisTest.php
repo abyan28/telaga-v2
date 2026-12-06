@@ -6,8 +6,10 @@ use App\Enums\Kesiswaan\Agama;
 use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\CitaCita;
 use App\Enums\Kesiswaan\Disabilitas;
+use App\Enums\Kesiswaan\DomisiliOrangTua;
 use App\Enums\Kesiswaan\Hobi;
 use App\Enums\Kesiswaan\JarakKeSekolah;
+use App\Enums\Kesiswaan\JenisImunisasi;
 use App\Enums\Kesiswaan\KebutuhanKhusus;
 use App\Enums\Kesiswaan\PekerjaanOrangTua;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
@@ -66,6 +68,8 @@ class PilihanEmisTest extends TestCase
             'cita-cita' => [CitaCita::class, [
                 'PNS', 'TNI/Polri', 'Guru/Dosen', 'Dokter', 'Politikus', 'Wiraswasta', 'Seniman/Artis', 'Ilmuwan', 'Agamawan', 'Lainnya',
             ], 20],
+            'domisili orang tua' => [DomisiliOrangTua::class, ['Dalam negeri', 'Luar negeri'], 20],
+            'imunisasi' => [JenisImunisasi::class, ['Hepatitis B', 'Polio', 'BCG', 'Campak', 'DPT', 'COVID-19'], 20],
             'hobi' => [Hobi::class, ['Olahraga', 'Kesenian', 'Membaca', 'Menulis', 'Jalan-jalan', 'Lainnya'], 20],
             'alasan keluar' => [AlasanKeluar::class, [
                 'Kendala ekonomi', 'Kendala akademik', 'Sakit', 'Ikut pindah orang tua', 'Kurang perhatian orang tua',

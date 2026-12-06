@@ -6,6 +6,7 @@ use App\Actions\Kesiswaan\BatalkanStatusMurid;
 use App\Actions\Kesiswaan\GantiFotoMurid;
 use App\Actions\Kesiswaan\TempatkanMurid;
 use App\Actions\Kesiswaan\UbahStatusMurid;
+use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
@@ -195,11 +196,18 @@ class LihatMurid extends ViewRecord
                     ->maxLength(150)
                     ->visible(fn (Get $get): bool => $get('status') === StatusMurid::Pindah->value)
                     ->required(fn (Get $get): bool => $get('status') === StatusMurid::Pindah->value),
+                Select::make('alasan_keluar')
+                    ->label(fn (Get $get): string => $get('status') === StatusMurid::Pindah->value ? 'Alasan Pindah' : 'Alasan Keluar')
+                    ->options(AlasanKeluar::pilihan())
+                    ->visible(fn (Get $get): bool => filled($get('status')) && $get('status') !== StatusMurid::Lulus->value)
+                    ->required(fn (Get $get): bool => filled($get('status')) && $get('status') !== StatusMurid::Lulus->value)
+                    ->live(),
                 Textarea::make('keterangan_keluar')
-                    ->label(fn (Get $get): string => $get('status') === StatusMurid::Pindah->value ? 'Alasan Pindah' : 'Keterangan')
+                    ->label('Keterangan')
+                    ->helperText(fn (Get $get): ?string => $get('alasan_keluar') === AlasanKeluar::Lainnya->value ? null : 'Boleh dikosongkan.')
                     ->maxLength(2000)
                     ->visible(fn (Get $get): bool => filled($get('status')) && $get('status') !== StatusMurid::Lulus->value)
-                    ->required(fn (Get $get): bool => filled($get('status')) && $get('status') !== StatusMurid::Lulus->value),
+                    ->required(fn (Get $get): bool => $get('alasan_keluar') === AlasanKeluar::Lainnya->value),
             ])
             ->action(function (array $data): void {
                 JalankanAksi::coba(fn () => app(UbahStatusMurid::class)->handle(

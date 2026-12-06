@@ -4,6 +4,7 @@ namespace Tests\Feature\Kesiswaan;
 
 use App\Actions\Kesiswaan\BatalkanStatusMurid;
 use App\Actions\Kesiswaan\UbahStatusMurid;
+use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\PeranBawaan;
@@ -55,7 +56,7 @@ class StatusMuridTest extends TestCase
     {
         $murid = $this->buatMurid();
 
-        foreach ([['keterangan_keluar' => 'Pindah rumah'], ['sekolah_tujuan' => 'SDN 1']] as $kurang) {
+        foreach ([['alasan_keluar' => 'ikut_pindah_orang_tua'], ['sekolah_tujuan' => 'SDN 1']] as $kurang) {
             try {
                 app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Pindah, ['tanggal_keluar' => '2026-12-01'] + $kurang);
                 $this->fail('Isian wajib seharusnya ditolak.');
@@ -65,27 +66,68 @@ class StatusMuridTest extends TestCase
         }
 
         app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Pindah, [
-            'tanggal_keluar' => '2026-12-01', 'sekolah_tujuan' => 'SDN 1', 'keterangan_keluar' => 'Pindah rumah',
+            'tanggal_keluar' => '2026-12-01', 'sekolah_tujuan' => 'SDN 1', 'alasan_keluar' => 'ikut_pindah_orang_tua', 'keterangan_keluar' => 'Pindah rumah',
         ]);
 
         $this->assertSame('SDN 1', $murid->fresh()->sekolah_tujuan);
         $this->assertSame(StatusMurid::Pindah, $murid->fresh()->status);
     }
 
-    public function test_keluar_wajib_keterangan_dan_menyimpannya(): void
+    public function test_keluar_wajib_alasan_dan_keterangan_hanya_jika_lainnya(): void
     {
         $murid = $this->buatMurid();
 
         try {
             app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01']);
-            $this->fail('Keterangan wajib untuk Keluar.');
+            $this->fail('Alasan wajib untuk Keluar.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('alasan_keluar', $e->errors());
+        }
+
+        try {
+            app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'alasan_keluar' => 'lainnya']);
+            $this->fail('Keterangan wajib jika alasannya Lainnya.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('keterangan_keluar', $e->errors());
         }
 
-        app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'keterangan_keluar' => 'Meninggal dunia']);
+        app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'alasan_keluar' => 'sakit']);
 
-        $this->assertSame('Meninggal dunia', $murid->fresh()->keterangan_keluar);
+        $murid = $murid->fresh();
+        $this->assertSame(AlasanKeluar::Sakit, $murid->alasan_keluar);
+        $this->assertNull($murid->keterangan_keluar);
+    }
+
+    public function test_alasan_di_luar_pilihan_ditolak_dan_alasan_lainnya_menyimpan_keterangan(): void
+    {
+        $murid = $this->buatMurid();
+
+        try {
+            app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'alasan_keluar' => 'bebas']);
+            $this->fail('Alasan di luar pilihan seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('alasan_keluar', $e->errors());
+        }
+
+        app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'alasan_keluar' => 'lainnya', 'keterangan_keluar' => 'Meninggal dunia']);
+
+        $murid = $murid->fresh();
+        $this->assertSame(AlasanKeluar::Lainnya, $murid->alasan_keluar);
+        $this->assertSame('Meninggal dunia', $murid->keterangan_keluar);
+    }
+
+    public function test_lulus_tidak_memerlukan_alasan_dan_pembatalan_mengosongkannya(): void
+    {
+        $murid = $this->buatMurid();
+        app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'alasan_keluar' => 'sakit']);
+
+        app(BatalkanStatusMurid::class)->handle($this->operator(), $murid);
+
+        $this->assertNull($murid->fresh()->alasan_keluar);
+
+        app(UbahStatusMurid::class)->handle($this->operator(), $murid->fresh(), StatusMurid::Lulus, ['tanggal_keluar' => '2026-12-02']);
+
+        $this->assertNull($murid->fresh()->alasan_keluar);
     }
 
     /**
@@ -143,7 +185,7 @@ class StatusMuridTest extends TestCase
             'tanggal_keluar' => '2026-12-01',
             'tanggal_terakhir_kelas' => '2026-11-20',
             'sekolah_tujuan' => 'SDN 1',
-            'keterangan_keluar' => 'Pindah rumah',
+            'alasan_keluar' => 'ikut_pindah_orang_tua', 'keterangan_keluar' => 'Pindah rumah',
         ]);
 
         $this->assertSame('2026-12-01', $murid->fresh()->tanggal_keluar->toDateString());
@@ -202,12 +244,13 @@ class StatusMuridTest extends TestCase
     {
         $murid = $this->buatMurid();
 
-        app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'keterangan_keluar' => 'Tidak melanjutkan']);
+        app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Keluar, ['tanggal_keluar' => '2026-12-01', 'alasan_keluar' => 'kendala_ekonomi', 'keterangan_keluar' => 'Tidak melanjutkan']);
 
         $log = LogAktivitas::query()->where('aksi', 'murid.status')->sole();
         $this->assertSame(['status' => 'aktif'], $log->nilai_lama);
         $this->assertSame('keluar', $log->nilai_baru['status']);
         $this->assertSame('Tidak melanjutkan', $log->nilai_baru['keterangan_keluar']);
+        $this->assertSame('kendala_ekonomi', $log->nilai_baru['alasan_keluar']);
     }
 
     public function test_pembatalan_mengembalikan_aktif_dan_membuka_lagi_penempatan(): void
@@ -233,7 +276,7 @@ class StatusMuridTest extends TestCase
     {
         $murid = $this->buatMurid();
         app(UbahStatusMurid::class)->handle($this->operator(), $murid, StatusMurid::Pindah, [
-            'tanggal_keluar' => '2026-12-01', 'sekolah_tujuan' => 'SDN 1', 'keterangan_keluar' => 'Pindah rumah',
+            'tanggal_keluar' => '2026-12-01', 'sekolah_tujuan' => 'SDN 1', 'alasan_keluar' => 'ikut_pindah_orang_tua', 'keterangan_keluar' => 'Pindah rumah',
         ]);
 
         app(BatalkanStatusMurid::class)->handle($this->operator(), $murid);

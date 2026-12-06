@@ -108,7 +108,8 @@ class PeriksaImporMurid
 
         $mentah['kode_wilayah'] = $kodeWilayah;
         $mentah['kode_pos'] ??= $kodePosWilayah;
-        $isian = AturanIsianMurid::bakukan($mentah);
+        // Kolom Nama Wali dan Nomor HP Wali di template adalah data akun wali, bukan data wali di tabel murid (spec 4A.2).
+        $isian = AturanIsianMurid::bakukan(array_diff_key($mentah, array_flip([KolomImporMurid::WALI_NAMA, KolomImporMurid::WALI_NO_HP])));
 
         $penguji = Validator::make(
             $isian + ['tanggal_aktif' => $mentah[KolomImporMurid::TANGGAL_AKTIF] ?? null],

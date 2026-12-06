@@ -1,6 +1,8 @@
 @php
     use App\Enums\Kesiswaan\Agama;
+    use App\Enums\Kesiswaan\Disabilitas;
     use App\Enums\Kesiswaan\JenisKelamin;
+    use App\Enums\Kesiswaan\KebutuhanKhusus;
     use App\Enums\Kesiswaan\Kewarganegaraan;
     use App\Enums\Kesiswaan\PekerjaanOrangTua;
     use App\Enums\Kesiswaan\PendidikanOrangTua;
@@ -82,8 +84,12 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian nama="isian.nama_lengkap" label="Nama lengkap" wire:model="isian.nama_lengkap" :panjang-max="100" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.nama_panggilan" label="Nama panggilan" wire:model="isian.nama_panggilan" :panjang-max="50" wajib />
-                    <x-isian.nik nama="isian.nik" label="NIK anak" wire:model="isian.nik" wajib />
+                    <x-isian.nik nama="isian.nik" label="NIK anak" wire:model.blur="isian.nik" wajib />
                     <x-isian.nik nama="isian.no_kk" label="Nomor KK" wire:model="isian.no_kk" petunjuk="Tepat 16 digit angka, sesuai kartu keluarga. Boleh dikosongkan." />
+
+                    @if ($peringatanNik)
+                        <p class="rounded-kontrol bg-peringatan-muda px-3 py-2 text-sm font-medium text-peringatan-teks sm:col-span-2" role="status">{{ $peringatanNik }}</p>
+                    @endif
 
                     <x-isian.pilihan nama="isian.jenis_kelamin" label="Jenis kelamin" wire:model="isian.jenis_kelamin" kosong="Pilih jenis kelamin" wajib>
                         @foreach (JenisKelamin::cases() as $pilihan)
@@ -279,6 +285,18 @@
 
                     <x-isian.pilihan nama="isian.ukuran_baju" label="Ukuran baju" wire:model="isian.ukuran_baju" kosong="Pilih ukuran" wajib>
                         @foreach (UkuranBaju::cases() as $pilihan)
+                            <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
+                        @endforeach
+                    </x-isian.pilihan>
+
+                    <x-isian.pilihan nama="isian.kebutuhan_khusus" label="Kebutuhan khusus" wire:model="isian.kebutuhan_khusus" petunjuk="Biarkan Tidak Ada jika anak tidak memiliki kebutuhan khusus.">
+                        @foreach (KebutuhanKhusus::cases() as $pilihan)
+                            <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
+                        @endforeach
+                    </x-isian.pilihan>
+
+                    <x-isian.pilihan nama="isian.disabilitas" label="Disabilitas" wire:model="isian.disabilitas" petunjuk="Biarkan Tidak Ada jika anak tidak memiliki disabilitas.">
+                        @foreach (Disabilitas::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>

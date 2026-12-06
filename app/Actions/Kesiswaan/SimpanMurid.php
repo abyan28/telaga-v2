@@ -7,6 +7,7 @@ use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
+use App\Support\Kesiswaan\KelengkapanDataTambahan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -31,7 +32,7 @@ class SimpanMurid
         Gate::forUser($pelaku)->authorize('murid.ubah');
 
         // Saat mengubah, isian yang tidak dikirim tetap memakai nilai yang tersimpan.
-        $isian = array_merge($murid?->ringkasan() ?? [], AturanIsianMurid::bakukan($data));
+        $isian = AturanIsianMurid::bersihkanWali(array_merge($murid?->ringkasan() ?? [], AturanIsianMurid::bakukan($data)));
         $nis = array_key_exists('nis', $data) ? $this->bersihkan($data['nis']) : $murid?->nis;
 
         if ($murid !== null && filled($murid->nis) && $nis !== null && $nis !== $murid->nis) {
@@ -62,7 +63,8 @@ class SimpanMurid
 
             $lama = $murid->ringkasan();
             $murid->fill($sah)->save();
-            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $murid->ringkasan());
+            KelengkapanDataTambahan::perbarui($murid);
+            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($this->tanpaKoordinat($lama), $this->tanpaKoordinat($murid->ringkasan()));
 
             if ($nilaiLama !== [] || $nilaiBaru !== []) {
                 $this->catat->handle(AksiLog::Ubah, "mengubah biodata murid {$murid->nama_lengkap}", $murid, $nilaiLama, $nilaiBaru, pelaku: $pelaku);
@@ -81,17 +83,35 @@ class SimpanMurid
     public function buat(Akun $pelaku, array $sah, ?string $kodeKelompok = null): Murid
     {
         $murid = Murid::query()->create($sah + ['status' => StatusMurid::Aktif]);
+        KelengkapanDataTambahan::perbarui($murid);
 
         $this->catat->handle(
             AksiLog::Tambah,
             "menambah murid {$murid->nama_lengkap}",
             $murid,
-            nilaiBaru: array_filter($murid->ringkasan() + ['tanggal_aktif' => $murid->tanggal_aktif?->toDateString()], fn ($nilai) => $nilai !== null),
+            nilaiBaru: array_filter($this->tanpaKoordinat($murid->ringkasan()) + ['tanggal_aktif' => $murid->tanggal_aktif?->toDateString()], fn ($nilai) => $nilai !== null),
             pelaku: $pelaku,
             kodeKelompok: $kodeKelompok,
         );
 
         return $murid;
+    }
+
+    /**
+     * Koordinat rumah adalah data sensitif (alur 5): log hanya mencatat bahwa koordinat terisi, tanpa nilainya.
+     *
+     * @param  array<string, mixed>  $ringkasan
+     * @return array<string, mixed>
+     */
+    private function tanpaKoordinat(array $ringkasan): array
+    {
+        foreach (['lintang', 'bujur'] as $kolom) {
+            if (filled($ringkasan[$kolom] ?? null)) {
+                $ringkasan[$kolom] = '[tersimpan]';
+            }
+        }
+
+        return $ringkasan;
     }
 
     /**

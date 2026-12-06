@@ -2,19 +2,33 @@
 
 namespace App\Filament\Resources\Kesiswaan\Murid;
 
+use App\Actions\Kesiswaan\AturanIsianMurid;
+use App\Actions\Ppdb\PeriksaNikAnak;
 use App\Enums\Contracts\PilihanIsian;
 use App\Enums\Kesiswaan\Agama;
+use App\Enums\Kesiswaan\CitaCita;
+use App\Enums\Kesiswaan\Disabilitas;
+use App\Enums\Kesiswaan\DomisiliOrangTua;
+use App\Enums\Kesiswaan\Hobi;
+use App\Enums\Kesiswaan\JarakKeSekolah;
+use App\Enums\Kesiswaan\JenisImunisasi;
 use App\Enums\Kesiswaan\JenisKelamin;
+use App\Enums\Kesiswaan\KebutuhanKhusus;
 use App\Enums\Kesiswaan\Kewarganegaraan;
 use App\Enums\Kesiswaan\PekerjaanOrangTua;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
 use App\Enums\Kesiswaan\PenghasilanOrangTua;
 use App\Enums\Kesiswaan\RiwayatBelajar;
 use App\Enums\Kesiswaan\StatusOrangTua;
+use App\Enums\Kesiswaan\StatusTempatTinggal;
+use App\Enums\Kesiswaan\Transportasi;
 use App\Enums\Kesiswaan\UkuranBaju;
+use App\Enums\Kesiswaan\WaktuTempuh;
+use App\Enums\Kesiswaan\YangMembiayai;
 use App\Filament\Forms\AlamatBertingkat;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -25,6 +39,7 @@ use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Auth;
 
 /**
  * Isian biodata murid untuk halaman Tambah dan Ubah (docs/database.md, tabel murid). Isiannya dikelompokkan
@@ -44,6 +59,11 @@ class MuridForm
                 Tab::make('Ayah')->icon('lucide-user')->schema(self::orangTua('ayah', 'Ayah')),
                 Tab::make('Ibu')->icon('lucide-user-round')->schema(self::orangTua('ibu', 'Ibu')),
                 Tab::make('Keterangan Lain')->icon('lucide-notebook-pen')->schema(self::keteranganLain()),
+                Tab::make('Data Tambahan')->icon('lucide-clipboard-list')->schema(self::dataTambahan()),
+                Tab::make('Wali')
+                    ->icon('lucide-shield-user')
+                    ->visible(fn (Get $get): bool => AturanIsianMurid::perluWali(['ayah_status' => $get('ayah_status'), 'ibu_status' => $get('ibu_status')]))
+                    ->schema(self::wali()),
             ]),
         ]);
     }
@@ -90,7 +110,9 @@ class MuridForm
                 Textarea::make('riwayat_penyakit')->label('Kelainan Jasmani atau Penyakit yang Pernah Dialami')->maxLength(255)->columnSpanFull(),
             ]),
             Section::make('Nomor Identitas')->icon('lucide-hash')->columns(2)->schema([
-                self::nomor('nik', 'NIK', '[0-9]{16}', 'NIK harus 16 angka.', 16),
+                self::nomor('nik', 'NIK', '[0-9]{16}', 'NIK harus 16 angka.', 16)
+                    ->live(onBlur: true)
+                    ->helperText(fn (Get $get, ?Murid $record): ?string => Auth::user() === null ? null : app(PeriksaNikAnak::class)->handle(Auth::user(), $get('nik'), $record?->id)),
                 self::nomor('no_kk', 'Nomor KK', '[0-9]{16}', 'Nomor KK harus 16 angka.', 16),
                 self::nomor('nisn', 'NISN', '[0-9]{10}', 'NISN harus 10 angka.', 10),
                 TextInput::make('nis')
@@ -135,12 +157,14 @@ class MuridForm
     {
         return [
             Section::make("Identitas {$nama}")->icon('lucide-contact')->columns(2)->schema([
-                self::pilih("{$awalan}_status", "Keadaan {$nama}", StatusOrangTua::class),
+                self::pilih("{$awalan}_status", "Keadaan {$nama}", StatusOrangTua::class)->live(),
                 TextInput::make("{$awalan}_nama")->label("Nama {$nama}")->maxLength(100),
                 self::nomor("{$awalan}_nik", "NIK {$nama}", '[0-9]{16}', 'NIK harus 16 angka.', 16),
                 TextInput::make("{$awalan}_tempat_lahir")->label('Tempat Lahir')->maxLength(100),
                 DatePicker::make("{$awalan}_tanggal_lahir")->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 self::pilih("{$awalan}_agama", 'Agama', Agama::class),
+                self::pilih("{$awalan}_kewarganegaraan", 'Kewarganegaraan', Kewarganegaraan::class),
+                self::pilih("{$awalan}_domisili", 'Domisili', DomisiliOrangTua::class),
                 self::pilih("{$awalan}_pendidikan", 'Pendidikan Akhir', PendidikanOrangTua::class),
                 self::pilih("{$awalan}_pekerjaan", 'Pekerjaan', PekerjaanOrangTua::class)->live(),
                 TextInput::make("{$awalan}_pekerjaan_lainnya")
@@ -175,6 +199,71 @@ class MuridForm
                     ->maxLength(100)
                     ->visible(fn (Get $get): bool => in_array($get('riwayat_belajar'), [RiwayatBelajar::Paud->value, RiwayatBelajar::Les->value], true)),
                 self::pilih('ukuran_baju', 'Ukuran Baju', UkuranBaju::class),
+            ]),
+            Section::make('Kebutuhan Khusus dan Disabilitas')->icon('lucide-accessibility')->columns(2)->schema([
+                self::pilih('kebutuhan_khusus', 'Kebutuhan Khusus', KebutuhanKhusus::class)->default(KebutuhanKhusus::TidakAda->value)->selectablePlaceholder(false),
+                self::pilih('disabilitas', 'Disabilitas', Disabilitas::class)->default(Disabilitas::TidakAda->value)->selectablePlaceholder(false),
+            ]),
+        ];
+    }
+
+    /**
+     * Data tambahan untuk EMIS (spec 4A.2). Wali dapat mengisinya sendiri dari portal (spec 4A.3), Operator dapat
+     * mengisinya atau melengkapinya di sini. Enam isian pertama menentukan kelengkapan, selebihnya opsional.
+     *
+     * @return array<int, mixed>
+     */
+    private static function dataTambahan(): array
+    {
+        return [
+            Section::make('Tempat Tinggal dan Pembiayaan')->icon('lucide-house')->columns(2)->schema([
+                self::pilih('yang_membiayai', 'Yang Membiayai Sekolah', YangMembiayai::class),
+                self::pilih('status_tempat_tinggal', 'Status Tempat Tinggal', StatusTempatTinggal::class),
+                self::pilih('transportasi', 'Transportasi ke Sekolah', Transportasi::class),
+                self::pilih('jarak_ke_sekolah', 'Jarak ke Sekolah', JarakKeSekolah::class),
+                self::pilih('waktu_tempuh', 'Waktu Tempuh', WaktuTempuh::class),
+                TextInput::make('nama_kepala_keluarga')->label('Nama Kepala Keluarga')->maxLength(100),
+                TextInput::make('lintang')
+                    ->label('Lintang')
+                    ->numeric()
+                    ->helperText('Koordinat rumah, di wilayah Indonesia ('.AturanIsianMurid::LINTANG_MIN.' sampai '.AturanIsianMurid::LINTANG_MAKS.'). Wali biasanya mengisinya lewat peta di portal.')
+                    ->extraInputAttributes(['inputmode' => 'decimal']),
+                TextInput::make('bujur')
+                    ->label('Bujur')
+                    ->numeric()
+                    ->helperText('Antara '.AturanIsianMurid::BUJUR_MIN.' dan '.AturanIsianMurid::BUJUR_MAKS.'.')
+                    ->extraInputAttributes(['inputmode' => 'decimal']),
+            ]),
+            Section::make('Bantuan Pemerintah')->icon('lucide-hand-heart')->columns(3)->schema([
+                TextInput::make('nomor_kip')->label('Nomor KIP')->maxLength(30),
+                TextInput::make('nomor_kks')->label('Nomor KKS')->maxLength(30),
+                TextInput::make('nomor_pkh')->label('Nomor PKH')->maxLength(30),
+            ]),
+            Section::make('Minat dan Imunisasi')->icon('lucide-sparkles')->columns(2)->schema([
+                self::pilih('cita_cita', 'Cita-cita', CitaCita::class),
+                self::pilih('hobi', 'Hobi', Hobi::class),
+                CheckboxList::make('imunisasi')->label('Imunisasi yang Sudah Didapat')->options(JenisImunisasi::pilihan())->columns(3)->columnSpanFull(),
+            ]),
+        ];
+    }
+
+    /**
+     * Data wali, tampil hanya jika ayah dan ibu sama-sama meninggal atau tidak diketahui (alur 5).
+     *
+     * @return array<int, mixed>
+     */
+    private static function wali(): array
+    {
+        return [
+            Section::make('Identitas Wali')->icon('lucide-contact')->columns(2)->schema([
+                TextInput::make('wali_nama')->label('Nama Wali')->maxLength(100),
+                self::nomor('wali_nik', 'NIK Wali', '[0-9]{16}', 'NIK harus 16 angka.', 16),
+                TextInput::make('wali_tempat_lahir')->label('Tempat Lahir')->maxLength(100),
+                DatePicker::make('wali_tanggal_lahir')->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
+                self::pilih('wali_pendidikan', 'Pendidikan Akhir', PendidikanOrangTua::class),
+                self::pilih('wali_pekerjaan', 'Pekerjaan', PekerjaanOrangTua::class),
+                self::pilih('wali_penghasilan', 'Penghasilan per Bulan', PenghasilanOrangTua::class),
+                self::nomor('wali_no_hp', 'Nomor HP', '[0-9]{9,14}', 'Nomor HP hanya berisi angka, 9 sampai 14 digit.', 14),
             ]),
         ];
     }

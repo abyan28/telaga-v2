@@ -7,6 +7,7 @@ use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Livewire\Ppdb\FormulirPendaftaran;
+use App\Models\Kesiswaan\Murid;
 use App\Models\Ppdb\JenisDokumen;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
@@ -93,6 +94,32 @@ class FormulirPpdbHalamanTest extends TestCase
         Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $perbaikan])
             ->assertDontSee('masuk daftar tunggu')
             ->assertSee('Kirim Formulir');
+    }
+
+    public function test_nik_anak_yang_sudah_terdata_diberi_peringatan_tanpa_membuka_data_anak_orang_lain(): void
+    {
+        $anakSaya = Murid::factory()->create(['nama_lengkap' => 'Anak Saya', 'nik' => '3215010101200001']);
+        Murid::factory()->create(['nama_lengkap' => 'Anak Orang Lain', 'nik' => '3215010101200002']);
+        $this->wali->anak()->attach($anakSaya->id);
+        $this->actingAs($this->wali);
+
+        Livewire::test(FormulirPendaftaran::class)
+            ->set('isian.nik', '3215010101200001')
+            ->assertSet('peringatanNik', fn (?string $pesan): bool => $pesan !== null && str_contains($pesan, 'Anak Saya'))
+            ->set('isian.nik', '3215010101200002')
+            ->assertSet('peringatanNik', null)
+            ->assertDontSee('Anak Orang Lain');
+    }
+
+    public function test_formulir_menyediakan_kebutuhan_khusus_dan_disabilitas_berawal_tidak_ada(): void
+    {
+        $this->actingAs($this->wali);
+
+        Livewire::test(FormulirPendaftaran::class)
+            ->assertSet('isian.kebutuhan_khusus', 'tidak_ada')
+            ->assertSet('isian.disabilitas', 'tidak_ada')
+            ->assertSee('Kebutuhan khusus')
+            ->assertSee('Disabilitas');
     }
 
     public function test_formulir_milik_orang_lain_ditolak(): void

@@ -38,7 +38,7 @@ class BatalkanStatusMurid
                 throw ValidationException::withMessages(['status' => "Murid {$murid->nama_lengkap} belum pernah Aktif. Keputusan Calon dibuka kembali lewat alur PPDB."]);
             }
 
-            $lama = ['status' => $murid->status->value, 'tanggal_keluar' => $murid->tanggal_keluar?->toDateString(), 'sekolah_tujuan' => $murid->sekolah_tujuan, 'keterangan_keluar' => $murid->keterangan_keluar];
+            $lama = ['status' => $murid->status->value, 'tanggal_keluar' => $murid->tanggal_keluar?->toDateString(), 'sekolah_tujuan' => $murid->sekolah_tujuan, 'alasan_keluar' => $murid->alasan_keluar?->value, 'keterangan_keluar' => $murid->keterangan_keluar];
             $statusLama = $murid->status;
 
             $dibuka = null;
@@ -53,6 +53,7 @@ class BatalkanStatusMurid
                 'status' => StatusMurid::Aktif,
                 'tanggal_keluar' => null,
                 'sekolah_tujuan' => null,
+                'alasan_keluar' => null,
                 'keterangan_keluar' => null,
             ])->save();
 

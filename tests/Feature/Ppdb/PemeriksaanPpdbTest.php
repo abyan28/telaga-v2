@@ -478,6 +478,18 @@ class PemeriksaanPpdbTest extends TestCase
         $this->assertSame(1, Murid::query()->count());
     }
 
+    public function test_kebutuhan_khusus_dan_disabilitas_dari_formulir_tersalin_ke_murid_saat_diterima(): void
+    {
+        $pendaftaran = $this->terimaSemuaDokumen($this->siapPeriksa(['kebutuhan_khusus' => 'berbakat', 'disabilitas' => 'tuna_rungu']));
+        $murid = $pendaftaran->murid;
+
+        $this->assertNotNull($murid);
+        $this->assertSame('berbakat', $murid->kebutuhan_khusus->value);
+        $this->assertSame('tuna_rungu', $murid->disabilitas->value);
+        $this->assertNull($murid->lintang, 'Data tambahan tidak ada di formulir PPDB.');
+        $this->assertNull($murid->data_tambahan_lengkap_pada);
+    }
+
     public function test_ubah_tingkat_dicatat_dan_ditolak_setelah_ditolak(): void
     {
         $pendaftaran = $this->kirim();

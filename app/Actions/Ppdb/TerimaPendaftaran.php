@@ -190,6 +190,7 @@ class TerimaPendaftaran
             'tanggal_aktif' => null,
             'tanggal_keluar' => null,
             'sekolah_tujuan' => null,
+            'alasan_keluar' => null,
             'keterangan_keluar' => null,
             ...($foto !== null ? ['foto' => $foto] : []),
         ])->save();

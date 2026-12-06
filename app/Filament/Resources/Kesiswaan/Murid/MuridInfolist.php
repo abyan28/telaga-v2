@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Kesiswaan\Murid;
 
+use App\Actions\Kesiswaan\AturanIsianMurid;
+use App\Enums\Kesiswaan\JenisImunisasi;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Models\Kesiswaan\Murid;
 use BackedEnum;
@@ -9,6 +11,7 @@ use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Rincian murid di halaman Lihat: status, identitas, alamat, ayah, ibu, dan keterangan lain. Dipakai juga halaman
@@ -32,6 +35,7 @@ class MuridInfolist
                 self::tanggal('tanggal_aktif', 'Tanggal Aktif'),
                 self::tanggal('tanggal_keluar', 'Tanggal Keluar')->visible(fn (Murid $murid): bool => $murid->tanggal_keluar !== null),
                 self::teks('sekolah_tujuan', 'Sekolah Tujuan')->visible(fn (Murid $murid): bool => filled($murid->sekolah_tujuan)),
+                self::pilihan('alasan_keluar', 'Alasan')->visible(fn (Murid $murid): bool => $murid->alasan_keluar !== null),
                 self::teks('keterangan_keluar', 'Keterangan')->visible(fn (Murid $murid): bool => filled($murid->keterangan_keluar)),
             ]),
             Section::make('Identitas Anak')->icon('lucide-baby')->columns(3)->columnSpanFull()->schema([
@@ -76,7 +80,40 @@ class MuridInfolist
                 self::pilihan('riwayat_belajar', 'Pernah Belajar di'),
                 self::teks('tempat_belajar', 'Tempat Belajar'),
                 self::pilihan('ukuran_baju', 'Ukuran Baju'),
+                self::pilihan('kebutuhan_khusus', 'Kebutuhan Khusus'),
+                self::pilihan('disabilitas', 'Disabilitas'),
             ]),
+            Section::make('Data Tambahan')->visible($denganStatus)->icon('lucide-clipboard-list')->columns(3)->columnSpanFull()->schema([
+                self::pilihan('yang_membiayai', 'Yang Membiayai Sekolah'),
+                self::pilihan('status_tempat_tinggal', 'Status Tempat Tinggal'),
+                self::pilihan('transportasi', 'Transportasi'),
+                self::pilihan('jarak_ke_sekolah', 'Jarak ke Sekolah'),
+                self::pilihan('waktu_tempuh', 'Waktu Tempuh'),
+                self::teks('nama_kepala_keluarga', 'Nama Kepala Keluarga'),
+                // Koordinat rumah hanya untuk pemegang murid.lihat, tidak untuk wali kelas (murid.lihat_kelas).
+                self::teks('koordinat', 'Koordinat Rumah')
+                    ->state(fn (Murid $murid): ?string => filled($murid->lintang) && filled($murid->bujur) ? "{$murid->lintang}, {$murid->bujur}" : null)
+                    ->visible(fn (): bool => Gate::allows('murid.lihat')),
+                self::teks('nomor_kip', 'Nomor KIP'),
+                self::teks('nomor_kks', 'Nomor KKS'),
+                self::teks('nomor_pkh', 'Nomor PKH'),
+                self::pilihan('cita_cita', 'Cita-cita'),
+                self::pilihan('hobi', 'Hobi'),
+                self::teks('imunisasi', 'Imunisasi')->state(fn (Murid $murid): ?string => $murid->imunisasi === null ? null : implode(', ', array_map(fn (string $kode): string => JenisImunisasi::tryFrom($kode)?->label() ?? $kode, $murid->imunisasi)))->columnSpan(2),
+                self::tanggal('data_tambahan_lengkap_pada', 'Dilengkapi Pada'),
+            ]),
+            Section::make('Identitas Wali')
+                ->visible(fn (Murid $murid): bool => $denganStatus && AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]))
+                ->icon('lucide-shield-user')->columns(3)->columnSpanFull()->schema([
+                    self::teks('wali_nama', 'Nama'),
+                    self::teks('wali_nik', 'NIK'),
+                    self::teks('wali_tempat_lahir', 'Tempat Lahir'),
+                    self::tanggal('wali_tanggal_lahir', 'Tanggal Lahir'),
+                    self::pilihan('wali_pendidikan', 'Pendidikan Akhir'),
+                    self::pilihan('wali_pekerjaan', 'Pekerjaan'),
+                    self::pilihan('wali_penghasilan', 'Penghasilan per Bulan'),
+                    self::teks('wali_no_hp', 'Nomor HP'),
+                ]),
         ]);
     }
 
@@ -92,6 +129,8 @@ class MuridInfolist
             self::teks("{$awalan}_tempat_lahir", 'Tempat Lahir'),
             self::tanggal("{$awalan}_tanggal_lahir", 'Tanggal Lahir'),
             self::pilihan("{$awalan}_agama", 'Agama'),
+            self::pilihan("{$awalan}_kewarganegaraan", 'Kewarganegaraan'),
+            self::pilihan("{$awalan}_domisili", 'Domisili'),
             self::pilihan("{$awalan}_pendidikan", 'Pendidikan Akhir'),
             self::teks("{$awalan}_pekerjaan", 'Pekerjaan')->state(function (Murid $murid) use ($awalan): ?string {
                 $pekerjaan = $murid->{"{$awalan}_pekerjaan"};

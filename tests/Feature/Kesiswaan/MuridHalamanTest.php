@@ -220,7 +220,7 @@ class MuridHalamanTest extends TestCase
         Livewire::test(LihatMurid::class, ['record' => $murid->id])
             ->assertActionVisible('ubahStatus')
             ->assertActionHidden('batalkanStatus')
-            ->callAction('ubahStatus', ['status' => 'pindah', 'tanggal_keluar' => '2026-12-01', 'sekolah_tujuan' => 'SDN 1', 'keterangan_keluar' => 'Pindah rumah'])
+            ->callAction('ubahStatus', ['status' => 'pindah', 'tanggal_keluar' => '2026-12-01', 'sekolah_tujuan' => 'SDN 1', 'alasan_keluar' => 'ikut_pindah_orang_tua', 'keterangan_keluar' => 'Pindah rumah'])
             ->assertNotified('Status murid diubah.')
             ->assertActionHidden('ubahStatus')
             ->assertActionVisible('batalkanStatus');

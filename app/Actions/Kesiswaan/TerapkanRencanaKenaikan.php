@@ -163,6 +163,7 @@ class TerapkanRencanaKenaikan
             'status' => StatusMurid::Lulus,
             'tanggal_keluar' => $hariTerakhir->toDateString(),
             'sekolah_tujuan' => null,
+            'alasan_keluar' => null,
             'keterangan_keluar' => null,
         ])->save();
 

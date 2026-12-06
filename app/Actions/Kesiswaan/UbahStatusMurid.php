@@ -3,6 +3,7 @@
 namespace App\Actions\Kesiswaan;
 
 use App\Actions\Sistem\CatatLog;
+use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Kesiswaan\Murid;
@@ -11,6 +12,7 @@ use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
@@ -23,8 +25,8 @@ class UbahStatusMurid
 
     /**
      * Mengubah status dari Aktif ke `$tujuan` (Lulus, Pindah, atau Keluar). Isian: `tanggal_keluar`,
-     * `tanggal_terakhir_kelas` (salah satunya wajib, yang kosong mengikuti yang lain), `sekolah_tujuan` dan
-     * `keterangan_keluar` (wajib untuk Pindah, `keterangan_keluar` wajib untuk Keluar).
+     * `tanggal_terakhir_kelas` (salah satunya wajib, yang kosong mengikuti yang lain), `sekolah_tujuan` (wajib untuk Pindah),
+     * `alasan_keluar` (pilihan, wajib untuk Pindah dan Keluar), dan `keterangan_keluar` (bebas, wajib hanya jika alasannya Lainnya).
      * Penempatan kelas yang masih berjalan ditutup pada hari terakhir di kelas.
      *
      * @param  array<string, mixed>  $data
@@ -41,12 +43,14 @@ class UbahStatusMurid
             'tanggal_keluar' => ['nullable', 'date', 'before_or_equal:today'],
             'tanggal_terakhir_kelas' => ['nullable', 'date', 'before_or_equal:today'],
             'sekolah_tujuan' => [$tujuan === StatusMurid::Pindah ? 'required' : 'nullable', 'string', 'max:150'],
-            'keterangan_keluar' => [$tujuan === StatusMurid::Lulus ? 'nullable' : 'required', 'string', 'max:2000'],
+            'alasan_keluar' => $tujuan === StatusMurid::Lulus ? ['nullable'] : ['required', Rule::enum(AlasanKeluar::class)],
+            'keterangan_keluar' => [Rule::requiredIf(($data['alasan_keluar'] ?? null) === AlasanKeluar::Lainnya->value && $tujuan !== StatusMurid::Lulus), 'nullable', 'string', 'max:2000'],
         ], [
             'tanggal_keluar.before_or_equal' => 'Tanggal keluar tidak boleh di masa depan.',
             'tanggal_terakhir_kelas.before_or_equal' => 'Hari terakhir di kelas tidak boleh di masa depan.',
             'sekolah_tujuan.required' => 'Sekolah tujuan wajib diisi untuk murid pindah.',
-            'keterangan_keluar.required' => $tujuan === StatusMurid::Pindah ? 'Alasan pindah wajib diisi.' : 'Keterangan wajib diisi.',
+            'alasan_keluar.required' => $tujuan === StatusMurid::Pindah ? 'Pilih alasan pindah.' : 'Pilih alasan keluar.',
+            'keterangan_keluar.required' => 'Keterangan wajib diisi jika alasannya Lainnya.',
         ], [
             'tanggal_keluar' => 'tanggal keluar',
             'tanggal_terakhir_kelas' => 'hari terakhir di kelas',
@@ -87,6 +91,7 @@ class UbahStatusMurid
                 'status' => $tujuan,
                 'tanggal_keluar' => $keluar->toDateString(),
                 'sekolah_tujuan' => $tujuan === StatusMurid::Pindah ? trim((string) $isian['sekolah_tujuan']) : null,
+                'alasan_keluar' => $tujuan === StatusMurid::Lulus ? null : $isian['alasan_keluar'],
                 'keterangan_keluar' => filled($isian['keterangan_keluar'] ?? null) ? trim((string) $isian['keterangan_keluar']) : null,
             ])->save();
 
@@ -99,6 +104,7 @@ class UbahStatusMurid
                     'status' => $tujuan->value,
                     'tanggal_keluar' => $keluar->toDateString(),
                     'sekolah_tujuan' => $murid->sekolah_tujuan,
+                    'alasan_keluar' => $murid->alasan_keluar?->value,
                     'keterangan_keluar' => $murid->keterangan_keluar,
                 ],
                 dataTambahan: $ditutup === null ? null : ['penempatan_ditutup' => $ditutup],

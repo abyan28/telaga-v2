@@ -3,7 +3,9 @@
 namespace App\Support\Impor;
 
 use App\Enums\Kesiswaan\Agama;
+use App\Enums\Kesiswaan\Disabilitas;
 use App\Enums\Kesiswaan\JenisKelamin;
+use App\Enums\Kesiswaan\KebutuhanKhusus;
 use App\Enums\Kesiswaan\Kewarganegaraan;
 use App\Enums\Kesiswaan\PekerjaanOrangTua;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
@@ -97,6 +99,8 @@ class KolomImporMurid
             ['kunci' => 'riwayat_belajar', 'judul' => 'Riwayat Belajar', 'tipe' => 'pilihan', 'enum' => RiwayatBelajar::class, 'contoh' => 'Belum pernah'],
             ['kunci' => 'tempat_belajar', 'judul' => 'Tempat Belajar Sebelumnya', 'tipe' => 'teks', 'contoh' => ''],
             ['kunci' => 'ukuran_baju', 'judul' => 'Ukuran Baju', 'tipe' => 'pilihan', 'enum' => UkuranBaju::class, 'contoh' => 'M'],
+            ['kunci' => 'kebutuhan_khusus', 'judul' => 'Kebutuhan Khusus', 'tipe' => 'pilihan', 'enum' => KebutuhanKhusus::class, 'contoh' => 'Tidak Ada'],
+            ['kunci' => 'disabilitas', 'judul' => 'Disabilitas', 'tipe' => 'pilihan', 'enum' => Disabilitas::class, 'contoh' => 'Tidak Ada'],
             ['kunci' => self::KELAS, 'judul' => 'Kelas', 'tipe' => 'kelas', 'wajib' => true, 'contoh' => 'A1'],
             ['kunci' => self::TANGGAL_AKTIF, 'judul' => 'Tanggal Aktif', 'tipe' => 'tanggal', 'contoh' => ''],
             ['kunci' => self::WALI_NAMA, 'judul' => 'Nama Wali', 'tipe' => 'teks', 'contoh' => 'Ahmad'],
