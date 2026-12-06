@@ -64,7 +64,7 @@ class SimpanMurid
             $lama = $murid->ringkasan();
             $murid->fill($sah)->save();
             KelengkapanDataTambahan::perbarui($murid);
-            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($this->tanpaKoordinat($lama), $this->tanpaKoordinat($murid->ringkasan()));
+            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan(KelengkapanDataTambahan::tanpaKoordinat($lama), KelengkapanDataTambahan::tanpaKoordinat($murid->ringkasan()));
 
             if ($nilaiLama !== [] || $nilaiBaru !== []) {
                 $this->catat->handle(AksiLog::Ubah, "mengubah biodata murid {$murid->nama_lengkap}", $murid, $nilaiLama, $nilaiBaru, pelaku: $pelaku);
@@ -89,29 +89,12 @@ class SimpanMurid
             AksiLog::Tambah,
             "menambah murid {$murid->nama_lengkap}",
             $murid,
-            nilaiBaru: array_filter($this->tanpaKoordinat($murid->ringkasan()) + ['tanggal_aktif' => $murid->tanggal_aktif?->toDateString()], fn ($nilai) => $nilai !== null),
+            nilaiBaru: array_filter(KelengkapanDataTambahan::tanpaKoordinat($murid->ringkasan()) + ['tanggal_aktif' => $murid->tanggal_aktif?->toDateString()], fn ($nilai) => $nilai !== null),
             pelaku: $pelaku,
             kodeKelompok: $kodeKelompok,
         );
 
         return $murid;
-    }
-
-    /**
-     * Koordinat rumah adalah data sensitif (alur 5): log hanya mencatat bahwa koordinat terisi, tanpa nilainya.
-     *
-     * @param  array<string, mixed>  $ringkasan
-     * @return array<string, mixed>
-     */
-    private function tanpaKoordinat(array $ringkasan): array
-    {
-        foreach (['lintang', 'bujur'] as $kolom) {
-            if (filled($ringkasan[$kolom] ?? null)) {
-                $ringkasan[$kolom] = '[tersimpan]';
-            }
-        }
-
-        return $ringkasan;
     }
 
     /**

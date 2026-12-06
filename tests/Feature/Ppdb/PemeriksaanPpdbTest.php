@@ -43,6 +43,7 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Notifications\Keuangan\PembayaranSah;
 use App\Notifications\Keuangan\TagihanBaru;
+use App\Notifications\Ppdb\DataTambahanDiminta;
 use App\Notifications\Ppdb\NikSudahDipakai;
 use App\Notifications\Ppdb\PendaftaranDikirim;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
@@ -361,6 +362,7 @@ class PemeriksaanPpdbTest extends TestCase
         $this->assertNull($lama->keterangan_keluar);
         $this->assertSame('Budi Santoso', $lama->nama_lengkap);
         $this->assertSame(1, Murid::query()->count());
+        Notification::assertSentToTimes($pendaftaran->akun, DataTambahanDiminta::class, 1);
     }
 
     public function test_nik_milik_murid_aktif_menahan_penerimaan_dan_mengabari_operator(): void
@@ -488,6 +490,21 @@ class PemeriksaanPpdbTest extends TestCase
         $this->assertSame('tuna_rungu', $murid->disabilitas->value);
         $this->assertNull($murid->lintang, 'Data tambahan tidak ada di formulir PPDB.');
         $this->assertNull($murid->data_tambahan_lengkap_pada);
+    }
+
+    public function test_diterima_mengajak_wali_melengkapi_data_tambahan_sekali(): void
+    {
+        $pendaftaran = $this->siapPeriksa();
+        Notification::assertNotSentTo($pendaftaran->akun, DataTambahanDiminta::class);
+
+        $pendaftaran = $this->terimaSemuaDokumen($pendaftaran);
+
+        Notification::assertSentToTimes($pendaftaran->akun, DataTambahanDiminta::class, 1);
+        Notification::assertSentTo($pendaftaran->akun, DataTambahanDiminta::class, function (DataTambahanDiminta $n) use ($pendaftaran): bool {
+            return $n->idMurid === $pendaftaran->murid_id
+                && $n->punyaEmail()
+                && $n->url() === route('portal.data-tambahan', ['murid' => $pendaftaran->murid_id], absolute: false);
+        });
     }
 
     public function test_ubah_tingkat_dicatat_dan_ditolak_setelah_ditolak(): void

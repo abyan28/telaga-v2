@@ -967,6 +967,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 |---|---|---|
 | Wali | Pendaftaran PPDB perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan (bagian 5) | Ya |
 | Wali | Sekolah membuatkan pendaftaran untuk akun wali yang sudah Aktif (bagian 5) | Ya |
+| Wali | Pendaftaran Diterima: ajakan melengkapi data tambahan EMIS anak, sekali per anak (bagian 5, Data tambahan untuk EMIS) | Ya |
 | Wali | Tagihan baru (bagian 6) | Ya |
 | Wali | Pembayaran Sah atau Ditolak, termasuk pembayaran dari tabungan (bagian 6 dan 7) | Ya |
 | Wali | Rapor terbit, pada tanggal pembagian atau saat terbit sesudahnya (bagian 9) | Ya |

@@ -2,6 +2,7 @@
 
 namespace App\Policies\Kesiswaan;
 
+use App\Enums\Kesiswaan\StatusMurid;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 
@@ -33,6 +34,16 @@ class MuridPolicy
     public function create(Akun $akun): bool
     {
         return $akun->can('murid.ubah');
+    }
+
+    /**
+     * Mengisi data tambahan EMIS dari portal (spec 4A.3): hanya wali yang tertaut ke anak itu (`wali_murid`), dan hanya
+     * selama anak berstatus Calon atau Aktif. Tidak memberi izin mengubah biodata.
+     */
+    public function isiDataTambahan(Akun $akun, Murid $murid): bool
+    {
+        return in_array($murid->status, [StatusMurid::Calon, StatusMurid::Aktif], true)
+            && $akun->anak()->whereKey($murid->id)->exists();
     }
 
     /**

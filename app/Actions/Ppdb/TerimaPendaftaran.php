@@ -17,6 +17,7 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Notifications\Ppdb\NikSudahDipakai;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
+use App\Support\Kesiswaan\KelengkapanDataTambahan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -123,6 +124,8 @@ class TerimaPendaftaran
             return false;
         }
 
+        // Penerimaan yang dibuka kembali memakai murid yang sama: ajakan data tambahan tidak dikirim ulang.
+        $sudahPunyaMurid = $pendaftaran->murid_id !== null;
         [$murid, $nilaiLama] = $this->simpanMurid($pendaftaran);
 
         Tagihan::query()->where('pendaftaran_id', $pendaftaran->id)->whereNull('murid_id')->update(['murid_id' => $murid->id]);
@@ -151,6 +154,10 @@ class TerimaPendaftaran
         $this->kabari->wali($pendaftaran, StatusPendaftaranBerubah::DITERIMA, rincian: KabariPendaftaran::rincianTagihan(
             $penerimaan->filter(fn (Tagihan $t): bool => $t->status !== StatusTagihan::Dibatalkan),
         ));
+
+        if (! $sudahPunyaMurid && ! KelengkapanDataTambahan::lengkap($murid)) {
+            $this->kabari->dataTambahan($pendaftaran, $murid);
+        }
 
         return true;
     }

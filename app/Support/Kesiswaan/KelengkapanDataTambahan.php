@@ -53,6 +53,24 @@ class KelengkapanDataTambahan
     }
 
     /**
+     * Ringkasan murid untuk log: koordinat rumah adalah data sensitif (alur 5), jadi log hanya mencatat bahwa koordinat
+     * terisi (`[tersimpan]`), tanpa nilainya.
+     *
+     * @param  array<string, mixed>  $ringkasan
+     * @return array<string, mixed>
+     */
+    public static function tanpaKoordinat(array $ringkasan): array
+    {
+        foreach (['lintang', 'bujur'] as $kolom) {
+            if (filled($ringkasan[$kolom] ?? null)) {
+                $ringkasan[$kolom] = '[tersimpan]';
+            }
+        }
+
+        return $ringkasan;
+    }
+
+    /**
      * Menyesuaikan `data_tambahan_lengkap_pada` dengan isian sekarang. Penanda yang sudah ada dipertahankan selama
      * data tetap lengkap. Mengembalikan true jika penandanya berubah.
      */

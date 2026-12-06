@@ -27,6 +27,7 @@ use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
+use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use Carbon\CarbonInterface;
 use Database\Factories\Kesiswaan\MuridFactory;
@@ -250,6 +251,16 @@ class Murid extends Model
     public function wali(): BelongsToMany
     {
         return $this->belongsToMany(Akun::class, 'wali_murid', 'murid_id', 'akun_id');
+    }
+
+    /**
+     * Pendaftaran PPDB yang menghasilkan murid ini (`pendaftaran.murid_id`).
+     *
+     * @return HasMany<Pendaftaran, $this>
+     */
+    public function pendaftaran(): HasMany
+    {
+        return $this->hasMany(Pendaftaran::class, 'murid_id');
     }
 
     /**

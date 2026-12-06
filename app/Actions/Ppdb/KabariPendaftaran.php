@@ -3,9 +3,11 @@
 namespace App\Actions\Ppdb;
 
 use App\Enums\Sistem\Izin;
+use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
+use App\Notifications\Ppdb\DataTambahanDiminta;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
 use App\Notifications\Sistem\NotifikasiSistem;
 use App\Support\PenerimaNotifikasi;
@@ -44,6 +46,21 @@ class KabariPendaftaran
             $catatan,
             $rincian,
         ));
+    }
+
+    /**
+     * Mengajak akun pendaftar melengkapi data tambahan EMIS anaknya (spec 4A.3), setelah pendaftaran Diterima.
+     */
+    public function dataTambahan(Pendaftaran $pendaftaran, Murid $murid): void
+    {
+        $pendaftaran->loadMissing('akun');
+        $akun = $pendaftaran->akun;
+
+        if (! in_array($akun->status, [Akun::STATUS_AKTIF, Akun::STATUS_BELUM_AKTIF], true)) {
+            return;
+        }
+
+        Notification::send($akun, new DataTambahanDiminta($murid->id, $murid->nama_lengkap));
     }
 
     /**

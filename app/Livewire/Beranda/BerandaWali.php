@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Beranda;
 
+use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Ppdb\Pendaftaran;
@@ -18,7 +19,8 @@ use Livewire\Component;
 /**
  * Beranda portal wali: pemilih anak, ringkasan anak yang dipilih (spec 2.7), sisa tagihan dengan tombol unggah bukti,
  * dan saldo tabungan (spec 3.9). Kartu Pendaftaran PPDB tampil selama ada pendaftaran yang belum selesai, dan menjadi isi
- * Beranda calon wali (spec 4.6). Isi lain (kehadiran, rapor, pengumuman) ditambahkan task modulnya.
+ * Beranda calon wali (spec 4.6). Banner pengingat Data Tambahan tampil per anak yang diterima lewat PPDB sampai datanya
+ * lengkap (spec 4A.3). Isi lain (kehadiran, rapor, pengumuman) ditambahkan task modulnya.
  */
 class BerandaWali extends Component
 {
@@ -45,6 +47,7 @@ class BerandaWali extends Component
         return view('livewire.beranda.beranda-wali', [
             'calon' => $calon,
             'pendaftaran' => $this->pendaftaran($akun, $calon),
+            'perluDataTambahan' => $this->perluDataTambahan($akun),
             'periodeDibuka' => $periode !== null,
             'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $terpilih,
@@ -67,6 +70,22 @@ class BerandaWali extends Component
             ->when(! $calon, fn ($kueri) => $kueri->whereIn('status', StatusPendaftaran::belumSelesai()))
             ->with('periode.tahunAjaran')
             ->latest('id')
+            ->get();
+    }
+
+    /**
+     * Anak Calon atau Aktif yang diterima lewat PPDB dan datanya belum lengkap, untuk banner Data Tambahan (spec 4A.3).
+     * Murid lama tanpa pendaftaran PPDB tidak mendapat banner. Banner tidak memblokir halaman lain.
+     *
+     * @return Collection<int, Murid>
+     */
+    private function perluDataTambahan(Akun $akun): Collection
+    {
+        return $akun->anak()
+            ->whereIn('murid.status', [StatusMurid::Calon->value, StatusMurid::Aktif->value])
+            ->whereNull('murid.data_tambahan_lengkap_pada')
+            ->whereHas('pendaftaran', fn ($kueri) => $kueri->where('status', StatusPendaftaran::Diterima->value))
+            ->orderBy('murid.nama_lengkap')
             ->get();
     }
 
