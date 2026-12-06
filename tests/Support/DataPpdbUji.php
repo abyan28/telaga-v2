@@ -125,10 +125,10 @@ trait DataPpdbUji
                 "{$orangTua}_tempat_lahir" => 'Bekasi',
                 "{$orangTua}_tanggal_lahir" => '1990-01-01',
                 "{$orangTua}_agama" => 'islam',
-                "{$orangTua}_pendidikan" => 's1',
-                "{$orangTua}_pekerjaan" => 'karyawan_swasta',
+                "{$orangTua}_pendidikan" => 'd4_s1',
+                "{$orangTua}_pekerjaan" => 'pegawai_swasta',
                 "{$orangTua}_pekerjaan_lainnya" => '',
-                "{$orangTua}_penghasilan" => '3_5jt',
+                "{$orangTua}_penghasilan" => '2_5jt_3_5jt',
                 "{$orangTua}_alamat" => '',
                 "{$orangTua}_no_hp" => $hp,
             ];

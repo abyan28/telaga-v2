@@ -6,7 +6,7 @@ use App\Enums\Concerns\DenganPilihan;
 use App\Enums\Contracts\PilihanIsian;
 
 /**
- * Pilihan agama murid dan orang tua. Daftarnya disamakan dengan EMIS.
+ * Pilihan agama murid dan orang tua. Daftar dan namanya sama dengan EMIS (6 pilihan).
  */
 enum Agama: string implements PilihanIsian
 {
@@ -26,11 +26,11 @@ enum Agama: string implements PilihanIsian
     {
         return match ($this) {
             self::Islam => 'Islam',
-            self::Kristen => 'Kristen',
+            self::Kristen => 'Kristen Protestan',
             self::Katolik => 'Katolik',
             self::Hindu => 'Hindu',
             self::Buddha => 'Buddha',
-            self::Konghucu => 'Konghucu',
+            self::Konghucu => 'Kong hu cu',
         };
     }
 }

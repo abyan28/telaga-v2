@@ -155,7 +155,7 @@ class MuridHalamanTest extends TestCase
                 'jenis_kelamin' => 'L',
                 'nik' => '3215010101200001',
                 'tanggal_aktif' => '2026-07-12',
-                'ayah_pekerjaan' => 'guru',
+                'ayah_pekerjaan' => 'guru_dosen',
             ])
             ->call('create')
             ->assertHasNoFormErrors();
@@ -181,11 +181,11 @@ class MuridHalamanTest extends TestCase
 
     public function test_ubah_biodata_dari_halaman_memuat_isian_lama_dan_menyimpan_perubahan(): void
     {
-        $murid = $this->buatMurid(['nama_lengkap' => 'Budi', 'tempat_lahir' => 'Bekasi', 'agama' => 'islam', 'ayah_pendidikan' => 's1']);
+        $murid = $this->buatMurid(['nama_lengkap' => 'Budi', 'tempat_lahir' => 'Bekasi', 'agama' => 'islam', 'ayah_pendidikan' => 'd4_s1']);
         $this->sebagai(PeranBawaan::Operator);
 
         Livewire::test(UbahMurid::class, ['record' => $murid->id])
-            ->assertFormSet(['nama_lengkap' => 'Budi', 'agama' => 'islam', 'ayah_pendidikan' => 's1'])
+            ->assertFormSet(['nama_lengkap' => 'Budi', 'agama' => 'islam', 'ayah_pendidikan' => 'd4_s1'])
             ->fillForm(['tempat_lahir' => 'Karawang'])
             ->call('save')
             ->assertHasNoFormErrors();

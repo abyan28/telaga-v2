@@ -50,7 +50,7 @@ class MuridTest extends TestCase
         $this->assertNull($murid->ibu_pekerjaan_lainnya, 'Pekerjaan lainnya dibuang jika pekerjaannya bukan Lainnya.');
         $this->assertSame('1985-05-05', $murid->ayah_tanggal_lahir->toDateString());
         $this->assertTrue($murid->sudah_mengaji);
-        $this->assertSame('3_5jt', $murid->ayah_penghasilan->value);
+        $this->assertSame('2_5jt_3_5jt', $murid->ayah_penghasilan->value);
         $this->assertSame(4, (int) $murid->tanggal_lahir->diffInYears('2025-03-04'));
     }
 
