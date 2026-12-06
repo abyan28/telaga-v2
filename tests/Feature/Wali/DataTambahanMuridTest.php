@@ -85,6 +85,12 @@ class DataTambahanMuridTest extends TestCase
             ->assertSee('Yang membiayai sekolah');
     }
 
+    public function test_peta_berpusat_di_titik_sekolah_dari_pengaturan(): void
+    {
+        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak))->assertOk()
+            ->assertSee('[-6.3629569,107.378227]', false);
+    }
+
     public function test_tamu_dialihkan_ke_masuk_dan_anak_orang_lain_atau_calon_wali_mendapat_404(): void
     {
         $this->get(route('portal.data-tambahan', $this->anak))->assertRedirect(route('login'));

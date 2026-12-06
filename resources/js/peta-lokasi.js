@@ -2,14 +2,14 @@
  * Peta pemilih koordinat rumah di halaman Data Tambahan portal wali (spec 4A.3). Leaflet dibundel lewat Vite, jadi tidak
  * memuat skrip dari CDN. Hanya ubin petanya yang diambil dari OpenStreetMap, dan atribusinya tampil di peta.
  *
- * Dipakai sebagai komponen Alpine di dalam komponen Livewire: `x-data="petaLokasi({ lintang, bujur })"`. Mengetuk peta atau
+ * Dipakai sebagai komponen Alpine di dalam komponen Livewire: `x-data="petaLokasi({ lintang, bujur, pusat })"`; `pusat` adalah titik sekolah dari pengaturan. Mengetuk peta atau
  * menggeser pin mengisi `isian.lintang` dan `isian.bujur` di komponen Livewire (tanpa permintaan ke server sampai wali
  * menekan Simpan). Mengetik koordinat di isiannya memindahkan pin.
  */
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-/** Pusat awal peta jika belum ada koordinat: tengah wilayah Indonesia. */
+/** Pusat awal peta jika halaman tidak memberi titik sekolah: tengah wilayah Indonesia. */
 const PUSAT_INDONESIA = [-2.5, 118];
 
 /** Batas koordinat yang diterima server (AturanIsianMurid), dipakai juga di sini agar pin tidak jatuh di luar Indonesia. */
@@ -45,7 +45,9 @@ function daftarkan(Alpine) {
             const bujur = Number.parseFloat(awal.bujur);
             const ada = diIndonesia(lintang, bujur);
 
-            this.peta = L.map(this.$refs.peta, { scrollWheelZoom: false }).setView(ada ? [lintang, bujur] : PUSAT_INDONESIA, ada ? 16 : 5);
+            const pusat = Array.isArray(awal.pusat) && diIndonesia(awal.pusat[0], awal.pusat[1]) ? awal.pusat : null;
+
+            this.peta = L.map(this.$refs.peta, { scrollWheelZoom: false }).setView(ada ? [lintang, bujur] : (pusat ?? PUSAT_INDONESIA), ada || pusat ? 16 : 5);
 
             L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,

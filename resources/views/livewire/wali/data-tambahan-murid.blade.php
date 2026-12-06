@@ -72,7 +72,7 @@
 
             <div
                 wire:ignore
-                x-data="petaLokasi({ lintang: @js($isian['lintang'] ?? ''), bujur: @js($isian['bujur'] ?? '') })"
+                x-data="petaLokasi({ lintang: @js($isian['lintang'] ?? ''), bujur: @js($isian['bujur'] ?? ''), pusat: @js([(float) $titikSekolah['lintang'], (float) $titikSekolah['bujur']]) })"
                 class="space-y-3"
             >
                 <div x-ref="peta" class="relative z-0 h-72 w-full overflow-hidden rounded-kontrol border border-garis" role="application" aria-label="Peta untuk memilih lokasi rumah"></div>

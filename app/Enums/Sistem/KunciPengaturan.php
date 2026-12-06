@@ -124,6 +124,7 @@ enum KunciPengaturan: string
             self::FaseRapor => 'Fondasi',
             self::JamKerja => array_fill_keys(['senin', 'selasa', 'rabu', 'kamis', 'jumat'], ['masuk' => '07:00', 'pulang' => '12:00']),
             self::FormatNomorSurat => '{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}',
+            self::TitikPeta => ['lintang' => -6.3629569, 'bujur' => 107.3782270],
             self::SitusJudul => 'Tempat anak {kata} dengan gembira',
             self::SitusKataBerganti => ['belajar', 'bermain', 'mengaji', 'bertumbuh'],
             default => null,

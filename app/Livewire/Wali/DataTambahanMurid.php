@@ -4,9 +4,11 @@ namespace App\Livewire\Wali;
 
 use App\Actions\Kesiswaan\AturanIsianMurid;
 use App\Actions\Wali\SimpanDataTambahanMurid;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Support\Kesiswaan\KelengkapanDataTambahan;
+use App\Support\Pengaturan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -71,9 +73,9 @@ class DataTambahanMurid extends Component
     }
 
     /**
-     * Menampilkan halaman.
+     * Menampilkan halaman. Pusat awal peta adalah titik sekolah dari pengaturan.
      */
-    public function render(): View
+    public function render(Pengaturan $pengaturan): View
     {
         $murid = $this->murid();
 
@@ -81,6 +83,7 @@ class DataTambahanMurid extends Component
             'murid' => $murid,
             'perluWali' => AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]),
             'kosong' => KelengkapanDataTambahan::yangKosong($murid),
+            'titikSekolah' => $pengaturan->ambil(KunciPengaturan::TitikPeta),
         ])->layout('components.layouts.portal', ['judul' => 'Data Tambahan']);
     }
 

@@ -503,7 +503,7 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
 - [ ] Task 5.6 - Excel Daftar GTK dan Excel papan data sekolah `[Sedang]` · Rujukan: alur 4, alur 10, arsi 6 · Model: Sonnet high
   - Selesai bila: Daftar GTK memuat kolom `Daftar_GTK` EMIS dari profil pegawai, dan Excel papan data memuat tabel pendidik dan rekap murid per tahun ajaran yang cocok dengan hitungan manual.
 - [ ] Task 5.7 - Gerbang tahap 5 `[Mudah]` · Model: Sonnet medium
-  - Skenario uji: laporan bulan contoh cocok dengan hitungan manual dari data contoh, dan ekspor EMIS dibandingkan dengan layar EMIS. Pemeriksaan browser Tahap 4A (formulir PPDB dengan pilihan EMIS, data tambahan wali dengan peta dan banner pengingat, bagian wali bersyarat, Profil Pegawai) ikut di sini.
+  - Skenario uji: laporan bulan contoh cocok dengan hitungan manual dari data contoh, dan ekspor EMIS dibandingkan dengan layar EMIS. Pemeriksaan browser Tahap 4A ikut di sini: dropdown pilihan EMIS di formulir PPDB, formulir murid, dan template impor; peringatan NIK di formulir PPDB dan formulir murid (muncul setelah kolom NIK ditinggalkan); tab Data Tambahan dan tab Wali bersyarat di formulir murid (tab Wali muncul saat status ayah dan ibu diubah); jendela Ubah Status dengan alasan keluar; halaman Data Tambahan wali (peta OpenStreetMap berpusat di sekolah, ketuk dan geser pin, Gunakan Lokasi Saya termasuk pesan izin ditolak, pin mengikuti isian lintang dan bujur, tampilan ponsel); banner di Beranda wali; email ajakan melengkapi data tambahan; Profil Pegawai, jendela Lengkapi Profil, dan bagian Data Kepegawaian di halaman Profil. Tombol lokasi meminta izin peramban, jadi langkah itu dikerjakan pemilik projek.
 
 ## Tahap 6 — Absensi murid dan pengumuman
 

@@ -292,7 +292,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `kontak_whatsapp` | Teks | kosong | 13 |
 | `kontak_email` | Teks | kosong | 13 |
 | `kontak_jam_layanan` | Teks | kosong | 13 |
-| `titik_peta` | Lintang dan bujur | kosong | 13 |
+| `titik_peta` | Lintang dan bujur sekolah. Dipakai sebagai pusat awal peta pemilih lokasi rumah di portal wali (spec 4A.3) | -6,3629569 dan 107,3782270 | 13 |
 
 - Nilai yang merujuk data lain, misalnya `akun_penanda_tangan_id`, diperiksa aplikasi, bukan database. Data yang sedang dirujuk pengaturan tidak dapat dinonaktifkan sebelum pengaturannya diganti.
 - Perubahan pengaturan dicatat di log aktivitas beserta nilai lama dan nilai baru.
