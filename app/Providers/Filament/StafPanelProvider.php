@@ -125,7 +125,7 @@ class StafPanelProvider extends PanelProvider
                 ],
             ])
             // Urutan kelompok menu mengikuti docs/ui-ux.md bagian 6. Kelompok tanpa halaman yang boleh dibuka tidak tampil.
-            ->navigationGroups(array_map(NavigationGroup::make(...), ['Kesiswaan', 'Keuangan', 'Absensi', 'Rapor', 'Komunikasi', 'Situs Web', 'Sistem']))
+            ->navigationGroups(array_map(NavigationGroup::make(...), ['Kesiswaan', 'Keuangan', 'Absensi', 'Rapor', 'Komunikasi', 'Kepegawaian', 'Situs Web', 'Sistem']))
             ->discoverClusters(in: app_path('Filament/Clusters'), for: 'App\Filament\Clusters')
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\Filament\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\Filament\Pages')

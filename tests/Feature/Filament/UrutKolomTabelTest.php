@@ -39,6 +39,7 @@ use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
 use App\Filament\Resources\Sistem\Peran\Pages\ManagePeran;
+use App\Filament\Resources\Sistem\ProfilPegawai\Pages\ManageProfilPegawai;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\RencanaKenaikan;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -98,6 +99,7 @@ class UrutKolomTabelTest extends TestCase
             'Akun Wali' => [ManageAkunWali::class, []],
             'Manajemen Akun' => [ManageAkunStaf::class, []],
             'Manajemen Peran' => [ManagePeran::class, []],
+            'Profil Pegawai' => [ManageProfilPegawai::class, []],
             'Log Aktivitas' => [ListLogAktivitas::class, ['keterangan']],
             'Email Gagal' => [ListEmailGagal::class, ['penerima', 'jenis', 'alasan']],
             'Daftar Tagihan' => [ManageTagihan::class, []],

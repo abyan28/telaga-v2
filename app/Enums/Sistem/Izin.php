@@ -108,6 +108,9 @@ enum Izin: string
     case SuratKelola = 'surat.kelola';
     case SuratAtur = 'surat.atur';
 
+    // Pegawai
+    case PegawaiKelola = 'pegawai.kelola';
+
     // Situs web
     case SitusKelola = 'situs.kelola';
 
@@ -133,6 +136,7 @@ enum Izin: string
             'pengukuran' => 'Pengukuran tumbuh kembang',
             'absensi_pegawai' => 'Absensi pegawai',
             'surat' => 'Surat',
+            'pegawai' => 'Pegawai',
             'situs' => 'Situs web',
             default => throw new LogicException("Izin {$this->value} belum punya modul."),
         };
@@ -209,6 +213,7 @@ enum Izin: string
             self::SuratLihat => 'Melihat surat',
             self::SuratKelola => 'Membuat, menerbitkan, dan membatalkan surat, serta mengunggah pindaian',
             self::SuratAtur => 'Mengatur jenis surat dan template',
+            self::PegawaiKelola => 'Mengelola profil pegawai (NIP, jabatan, dan data kepegawaian)',
             self::SitusKelola => 'Mengubah isi landing page, berita, galeri, dan karya anak',
         };
     }

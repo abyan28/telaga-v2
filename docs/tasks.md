@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 52%** (95 dari 182 poin selesai)
+**Progress: 53%** (97 dari 182 poin selesai)
 **Terakhir diperbarui:** 2026-12-06
 
 ## Titik lanjut
@@ -471,9 +471,13 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
 - [ ] Task 4A.4 - Pengaturan identitas sekolah tambahan `[Mudah]` · Rujukan: db (pengaturan) · Model: Sonnet medium
   - Kunci baru: `nama_yayasan`, `akta_notaris`, `akreditasi`, `sk_izin_operasional`, `tahun_berdiri`, beserta isiannya di halaman Pengaturan.
   - Selesai bila: kunci dapat diubah Admin, dicatat di log aktivitas, dan terbaca lewat `App\Support\Pengaturan`.
-- [ ] Task 4A.5 - Profil pegawai `[Sedang]` · Rujukan: alur 10, db · Model: Sonnet high
+- [✓] ✅ Task 4A.5 - Profil pegawai `[Sedang]` · Rujukan: alur 10, db · Model: Sonnet high (Selesai)
   - Tabel `profil_pegawai` memuat `nip` dan `jabatan` (dipindah dari `akun`: migrasi baru menghapus kedua kolom dari `akun`, dan `$fillable` model `Akun` serta catatan di `UbahAkunStaf` disesuaikan; belum ada halaman yang memakainya). Halaman Profil Pegawai untuk Operator dan Admin, tombol Lengkapi Profil di rincian akun pegawai yang belum punya profil, dan tampil di rincian akun pegawai.
   - Selesai bila: profil dapat dibuat dan diubah oleh pemegang izin, NIK unik, akun wali tidak punya profil pegawai, dan kolom `nip` dan `jabatan` tidak ada lagi di `akun`.
+  - Spec: `docs/spec/4A.5-profil-pegawai.md`. Keputusan: izin baru `pegawai.kelola` (bawaan Operator dan Admin), kelompok menu Kepegawaian, pegawai melihat profilnya sendiri di halaman Profil tanpa NIK dan NUPTK.
+  - Menambah: migrasi `create_profil_pegawai_table` (menyalin lalu menghapus `akun.nip` dan `akun.jabatan`), model `app/Models/Sistem/ProfilPegawai.php`, enum `StatusKepegawaian`, `ProfilPegawaiPolicy`, action `SimpanProfilPegawai`, resource `ProfilPegawaiResource` dengan `ManageProfilPegawai` (aksi `ProfilPegawaiResource::aksiProfil()` dipakai juga di Manajemen Akun), tes `ProfilPegawaiTest` dan `ProfilPegawaiHalamanTest`.
+  - Mengubah: model `Akun` (`profilPegawai()`, `$fillable`), `Izin`, `PeranBawaan`, `AkunStafResource` (kolom Jabatan dan NIP, aksi profil), `UbahAkunStaf` (catatan), `StafPanelProvider` (kelompok Kepegawaian), tampilan halaman Profil, `IzinPeranTest`, `MenuPerPeranTest`, `UrutKolomTabelTest`, alur 1 dan 10, ui (menu).
+  - Hasil: Pint dan Larastan bersih, 1476 tes lulus. Belum dicek di browser: halaman Profil Pegawai, jendela Lengkapi Profil, dan bagian Data Kepegawaian di halaman Profil (ikut Task 5.7).
 
 ## Tahap 5 — Laporan dan EMIS
 

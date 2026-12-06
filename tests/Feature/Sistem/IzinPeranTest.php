@@ -85,6 +85,7 @@ class IzinPeranTest extends TestCase
         'surat.lihat' => 'OK',
         'surat.kelola' => 'O',
         'surat.atur' => '',
+        'pegawai.kelola' => 'O',
         'situs.kelola' => 'O',
     ];
 
@@ -113,7 +114,7 @@ class IzinPeranTest extends TestCase
         $jumlah = array_sum(array_map('count', Izin::perModul()));
 
         $this->assertSame(count(Izin::cases()), $jumlah);
-        $this->assertCount(17, Izin::perModul());
+        $this->assertCount(18, Izin::perModul());
 
         foreach (Izin::cases() as $izin) {
             $this->assertNotSame('', $izin->label(), $izin->value);

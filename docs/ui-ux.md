@@ -180,6 +180,7 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Absensi | Absensi Murid, Pengajuan Izin Murid, Hari Libur, Absensi Pegawai, Pengajuan Ketidakhadiran |
 | Rapor | Rapor, Pengukuran Tumbuh Kembang, Foto Kegiatan |
 | Komunikasi | Pengumuman, Surat |
+| Kepegawaian | Profil Pegawai |
 | Situs Web | Isi Halaman, Berita, Galeri |
 | Sistem | Manajemen Akun, Manajemen Peran, Pengaturan, Log Aktivitas, Email Gagal |
 
@@ -189,7 +190,7 @@ Menu yang tampil dengan izin bawaan:
 
 | Peran | Kelompok yang tampil |
 |---|---|
-| Operator | Kesiswaan, Absensi murid (semua kelas) dan hari libur, Absensi pegawai (koreksi), Rapor (lihat), Komunikasi, Situs web |
+| Operator | Kesiswaan, Absensi murid (semua kelas) dan hari libur, Absensi pegawai (koreksi), Kepegawaian (Profil Pegawai), Rapor (lihat), Komunikasi, Situs web |
 | Kepala RA | Laporan keuangan dan menu keuangan lain untuk dilihat, Absensi, Rapor (persetujuan), Pengumuman, Surat (lihat), Log aktivitas |
 | Bendahara | Murid (lihat), Keuangan |
 | Guru | Murid kelas sendiri, Absensi murid kelas sendiri, Pengajuan izin murid (wali kelas), Setoran tabungan (wali kelas), Rapor dan pengukuran kelas sendiri, Pengumuman kelas (wali kelas) |

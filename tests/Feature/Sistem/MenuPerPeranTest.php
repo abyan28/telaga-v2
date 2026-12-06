@@ -78,6 +78,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/ppdb/periode' => [$ppdb, false],
             '/staf/ppdb/jenis-dokumen' => [$ppdb, false],
             '/staf/ppdb' => [$ppdb, true],
+            '/staf/profil-pegawai' => [[PeranBawaan::Admin, PeranBawaan::Operator], true],
         ];
     }
 

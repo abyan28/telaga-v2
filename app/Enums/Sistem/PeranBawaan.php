@@ -74,6 +74,7 @@ enum PeranBawaan: string
                 Izin::AbsensiPegawaiKoreksi,
                 Izin::SuratLihat,
                 Izin::SuratKelola,
+                Izin::PegawaiKelola,
                 Izin::SitusKelola,
             ],
             self::KepalaRa => [

@@ -22,6 +22,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ use Illuminate\Support\Str;
 #[Table('akun')]
 #[UseFactory(AkunFactory::class)]
 #[Fillable([
-    'nama', 'email', 'username', 'no_hp', 'password', 'status', 'nip', 'jabatan', 'wajib_absen',
+    'nama', 'email', 'username', 'no_hp', 'password', 'status', 'wajib_absen',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class Akun extends Authenticatable implements FilamentUser, HasName
@@ -192,6 +193,16 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public function peran(): BelongsToMany
     {
         return $this->belongsToMany(Peran::class, 'akun_peran', 'akun_id', 'peran_id');
+    }
+
+    /**
+     * Profil kepegawaian akun guru atau staf. Kosong jika belum pernah diisi, dan selalu kosong untuk akun wali.
+     *
+     * @return HasOne<ProfilPegawai, $this>
+     */
+    public function profilPegawai(): HasOne
+    {
+        return $this->hasOne(ProfilPegawai::class, 'akun_id');
     }
 
     /**

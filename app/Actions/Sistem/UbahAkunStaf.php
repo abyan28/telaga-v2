@@ -16,7 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Admin mengubah akun guru atau staf: nama, nomor HP, email, dan peran (alur 3).
- * Username diubah pemiliknya sendiri, dan NIP, jabatan, serta tanda wajib absen menunggu task absensi pegawai.
+ * Username diubah pemiliknya sendiri. NIP dan jabatan ada di profil pegawai (SimpanProfilPegawai), dan tanda wajib absen menunggu task absensi pegawai.
  */
 class UbahAkunStaf
 {

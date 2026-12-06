@@ -28,4 +28,39 @@
             </div>
         </dl>
     </x-filament::section>
+
+    @php($profil = $akun->profilPegawai)
+    @if ($profil !== null)
+        <x-filament::section icon="lucide-briefcase">
+            <x-slot name="heading">Data Kepegawaian</x-slot>
+            <x-slot name="description">Diubah oleh Operator atau Admin. Anda hanya dapat melihatnya.</x-slot>
+
+            <dl class="grid gap-4 text-sm sm:grid-cols-2">
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Jabatan</dt>
+                    <dd class="font-medium">{{ $profil->jabatan ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">NIP</dt>
+                    <dd class="font-medium">{{ $profil->nip ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Gelar</dt>
+                    <dd class="font-medium">{{ $profil->gelar ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Status Kepegawaian</dt>
+                    <dd class="font-medium">{{ $profil->status_kepegawaian?->label() ?? '-' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Pendidikan Terakhir</dt>
+                    <dd class="font-medium">{{ $profil->pendidikan_terakhir?->label() ?? '-' }}{{ filled($profil->jurusan) ? ', '.$profil->jurusan : '' }}</dd>
+                </div>
+                <div>
+                    <dt class="text-gray-500 dark:text-gray-400">Mulai Mengajar</dt>
+                    <dd class="font-medium">{{ $profil->mulai_mengajar?->format('d/m/Y') ?? '-' }}</dd>
+                </div>
+            </dl>
+        </x-filament::section>
+    @endif
 </x-filament-panels::page>

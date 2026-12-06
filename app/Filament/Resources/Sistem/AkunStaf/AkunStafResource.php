@@ -9,6 +9,7 @@ use App\Actions\Sistem\SalinTautanAktivasiStaf;
 use App\Actions\Sistem\UbahAkunStaf;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
+use App\Filament\Resources\Sistem\ProfilPegawai\ProfilPegawaiResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
@@ -63,7 +64,7 @@ class AkunStafResource extends Resource
      */
     public static function hanyaStaf(Builder $query): Builder
     {
-        return $query->staf()->with('peran');
+        return $query->staf()->with(['peran', 'profilPegawai']);
     }
 
     /**
@@ -144,6 +145,8 @@ class AkunStafResource extends Resource
                     TextColumn::make('nama')->label('Nama')->searchable()->weight('bold')->sortable(),
                     TextColumn::make('username')->label('Username')->searchable()->toggleable()->sortable(),
                     TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable()->sortable(),
+                    TextColumn::make('profilPegawai.jabatan')->label('Jabatan')->placeholder('-')->toggleable()->sortable(),
+                    TextColumn::make('profilPegawai.nip')->label('NIP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray')
                         // Menurut nama peran pertama secara abjad.
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('akun_peran')
@@ -185,6 +188,8 @@ class AkunStafResource extends Resource
                         fn () => app(UbahAkunStaf::class)->handle(JalankanAksi::pelaku(), $record, $data),
                     ))
                     ->successNotificationTitle('Akun staf disimpan.'),
+                // Lengkapi Profil muncul untuk akun yang belum punya profil pegawai, Ubah Profil untuk yang sudah (alur 10).
+                ProfilPegawaiResource::aksiProfil(),
                 Action::make('kirimUlangTautan')
                     ->label('Kirim Ulang Tautan')
                     ->icon('lucide-mail')

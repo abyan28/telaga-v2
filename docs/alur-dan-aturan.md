@@ -72,6 +72,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
 | | Memproses pengajuan ketidakhadiran pegawai | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
+| Pegawai | Melihat dan mengubah profil pegawai (NIP, jabatan, data kepegawaian) | ✓ | | | |
 | Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
 Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
@@ -830,7 +831,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru dan Kepala RA wajib absen.
 - Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
 - NIP dan jabatan guru dan staf disimpan di profil pegawai, bukan di akun. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
-- Profil pegawai juga menyimpan data lain: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Operator dan Admin dapat mengubahnya; pegawai hanya melihat. NIK dan NUPTK tidak tampil di halaman lain.
+- Profil pegawai juga menyimpan data lain: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Pemegang izin `pegawai.kelola` (bawaan Operator dan Admin) dapat melihat dan mengubahnya dari halaman Profil Pegawai, atau dari aksi Lengkapi Profil di Manajemen Akun. Pegawai hanya melihat data kepegawaiannya sendiri di halaman Profil, tanpa NIK dan NUPTK. NIK dan NUPTK tidak tampil di halaman lain.
 
 ### Hari dan jam kerja
 - Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).
