@@ -191,6 +191,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Pindah | Pindah ke sekolah lain. Dicatat tanggal, sekolah tujuan, dan alasannya. |
 | Keluar | Berhenti tanpa pindah sekolah, misalnya karena tidak melanjutkan atau meninggal dunia. Dicatat tanggal dan keterangannya. |
 
+- Murid Pindah dan Keluar dicatat dengan alasan berpilihan (Kendala ekonomi, Kendala akademik, Sakit, Ikut pindah orang tua, Kurang perhatian orang tua, Pengaruh teman atau lingkungan, Hilang atau tidak ada kabar, Lainnya), ditambah keterangan bebas. Daftar ini mengikuti EMIS tanpa pilihan Menikah dan Pelanggaran disiplin (keputusan pemilik projek, 2026-12-06).
 - Tidak ada status khusus untuk murid yang meninggal dunia. Murid tersebut berstatus Keluar, dan alasannya ditulis di keterangan.
 - Murid lama (yang sudah bersekolah sebelum sistem dipakai) ditambah Operator langsung berstatus Aktif dengan tanggal aktif, atau lewat impor Excel. Calon hanya dibuat oleh PPDB.
 - Tanggal keluar (tanggal Lulus, Pindah, atau Keluar berlaku, sejak itu tagihan baru berhenti) tidak harus sama dengan hari terakhir murid di kelas. Keduanya dicatat terpisah. Jika salah satunya tidak diisi atau tidak diketahui, ia mengikuti yang lain.
@@ -221,6 +222,10 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Setelah penugasan selesai, guru masih dapat melihat (hanya baca) data kelas itu dari masa penugasannya, misalnya rapor lama.
 - Tugas yang khusus untuk wali kelas ada di bagian 7 (tabungan), bagian 8 (pengumuman), dan bagian 9 (rapor).
 
+### Papan data sekolah dan kelengkapan data
+- **Excel papan data sekolah** berisi dua tabel yang sama dengan banner sekolah: data pendidik dan tenaga kependidikan (dari profil pegawai, bagian 10) dan rekap murid per tahun ajaran (Kelompok A dan B, laki-laki dan perempuan, jumlah, jumlah rombel, dan jumlah anak). Rekap hanya mencakup tahun ajaran yang ada di sistem. Tahun yang lebih lama diketik di Excel oleh Operator. Kepala berkas memuat nama yayasan, akta notaris, nama RA, NSM, dan NPSN dari pengaturan.
+- **Panel Kelengkapan Data** menampilkan jumlah murid Aktif yang sudah mengisi setiap isian EMIS (misalnya NIK, NISN, Nomor KK, kebutuhan khusus, data tambahan) dan daftar murid yang masih kosong, dengan saringan kelas. Isian yang wajib untuk EMIS ditandai berbeda dari yang opsional. Panel ini hanya melihat, tanpa mengubah data.
+
 ## 5. PPDB
 
 Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal biaya, dan batas waktu bayar diatur di bagian 6.
@@ -243,8 +248,11 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
 - Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan, yaitu umur genap 4, 5, atau 6 tahun (sampai 6 tahun 11 bulan). Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027, sehingga anak lahir 2 Juli 2020 sampai 1 Juli 2023. Formulir tidak dapat dikirim jika usia di luar batas.
 - Saat dikirim, semua isian yang ada di formulir kertas wajib diisi, ditambah NIK anak. Pengecualiannya kelainan jasmani atau penyakit, dan isian yang bergantung jawaban sebelumnya (tempat dan metode mengaji, nama PAUD atau tempat les). Untuk ayah atau ibu yang meninggal, cukup keadaan dan namanya. Untuk yang tidak diketahui, cukup keadaannya. Alamat orang tua yang tidak diisi berarti sama dengan alamat anak. Isian yang dapat dipilih memakai pilihan, bukan diketik (keputusan pemilik projek, 2026-12-04).
+- Formulir juga memuat dua isian pilihan untuk EMIS: Kebutuhan khusus (Tidak Ada, Lamban Belajar, Kesulitan Belajar spesifik, Gangguan komunikasi, Berbakat atau kemampuan dan kecerdasan luar biasa, Lainnya) dan Disabilitas (Tidak Ada, Tuna Netra, Tuna Rungu, Tuna Wicara, Tuna Daksa, Tuna Grahita, Tuna Laras, Lainnya). Bawaannya Tidak Ada, dan keduanya tidak wajib diubah. Kelainan jasmani atau penyakit (teks bebas, untuk guru) tetap isian terpisah (keputusan pemilik projek, 2026-12-06).
+- Pilihan pendidikan, pekerjaan, dan penghasilan orang tua di formulir mengikuti EMIS (keputusan pemilik projek, 2026-12-06), sehingga lebih panjang daripada pilihan di formulir kertas lama. Formulir kertas diperbarui menyesuaikan.
 - Tingkat tujuan (Kelompok A atau B) diusulkan sistem dari usia anak (lihat bagian 4), dan dapat diubah Operator. Anak boleh langsung masuk Kelompok B.
 - NIK anak yang sama dalam satu periode ditandai sebagai kemungkinan ganda. Ini peringatan untuk Operator, bukan penolakan otomatis.
+- Saat NIK diketik, formulir memeriksa NIK itu lewat AJAX. Di panel Operator, NIK yang sudah dipakai menampilkan nama anaknya. Di formulir wali, pesan hanya muncul jika NIK itu milik anak yang sudah tertaut ke akun wali itu sendiri (misalnya pendaftaran adik atau daftar ulang), sehingga wali tidak dapat mengetahui anak orang lain terdaftar. Hasilnya tetap hanya peringatan.
 - Operator dapat mengisi formulir atas nama orang tua yang datang langsung ke sekolah. Akun tetap dibuat dari email orang tua.
 - Saat Operator membuat pendaftaran (atas nama orang tua, pindahan, atau peralihan), email baru mendapat tautan aktivasi, sedangkan email yang sudah milik akun Aktif mendapat email dan notifikasi bahwa sekolah membuatkan pendaftaran, beserta tautan ke formulirnya (keputusan pemilik projek, 2026-12-04). Status akun lain mengikuti pembuatan akun wali (bagian 3).
 
@@ -296,6 +304,16 @@ Proses ini tidak boleh menghasilkan data ganda jika dijalankan ulang. Data penda
 Satu anak hanya punya satu data murid, dikenali dari NIK-nya:
 - Jika NIK anak sudah ada di data murid berstatus Lulus, Pindah, atau Keluar, misalnya anak yang pernah keluar lalu mendaftar lagi, sistem memakai data murid itu. Biodatanya diperbarui dari formulir, dan statusnya kembali menjadi Calon. Riwayat bayar, tabungan, dan rapor lamanya tetap tersambung.
 - Jika NIK anak sudah dipakai murid berstatus Calon atau Aktif, pendaftaran tidak dapat diterima otomatis. Pendaftaran tetap Dikirim, dan Operator diberi tahu untuk memeriksa apakah NIK salah ketik atau anak yang sama didaftarkan dua kali.
+
+### Data tambahan untuk EMIS
+Data ini melengkapi biodata murid agar dapat dipakai mengisi EMIS (keputusan pemilik projek, 2026-12-06). Formulir pendaftaran tetap mengikuti formulir kertas.
+- Setelah pendaftaran Diterima, wali melihat banner pengingat di beranda portal sampai data tambahan lengkap. Banner tidak memblokir halaman lain dan bukan syarat menjadi Aktif. Operator melihat murid yang datanya belum lengkap di panel Kelengkapan Data.
+- Wali mengisi lewat portal. Operator juga dapat mengisinya atas nama wali.
+- **Wajib diisi untuk menandai lengkap:** yang membiayai sekolah, status tempat tinggal, transportasi ke sekolah, jarak tempat tinggal ke sekolah, waktu tempuh, dan koordinat rumah. Koordinat diambil dengan tombol "Gunakan lokasi saya" atau pin di peta.
+- **Opsional:** nomor KIP, nomor KKS, nomor PKH, cita-cita, hobi, imunisasi, nama kepala keluarga, serta kewarganegaraan dan domisili (dalam atau luar negeri) ayah dan ibu. Domisili bawaannya dalam negeri.
+- Koordinat rumah adalah data sensitif: hanya terlihat oleh staf yang berizin melihat data murid, dan tidak tampil di halaman publik.
+- **Wali:** bagian wali hanya muncul jika ayah dan ibu sama-sama berstatus Sudah meninggal atau Tidak diketahui. Isinya nama, NIK, tempat dan tanggal lahir, pendidikan, pekerjaan, penghasilan, dan nomor HP. Jika tidak, wali dianggap orang tua yang masih hidup (ayah lebih dulu), dan ekspor EMIS mengisi kolom wali dari orang tua itu.
+- Tanggal masuk dan tingkat kelas murid tidak diisi wali: sekolah yang menentukan (tanggal aktif dan penempatan kelas, bagian 4).
 
 ### Biaya penerimaan
 - Biaya penerimaan adalah biaya sekali bayar untuk anak yang diterima lewat PPDB atau sebagai murid pindahan. Isinya lima komponen: biaya pendaftaran Rp100.000 (sudah ditagih saat formulir dikirim), lalu empat tagihan yang dibuat saat anak diterima: uang pangkal Rp1.300.000, baju seragam 4 stel Rp850.000, mutu pendidikan Rp840.000, dan SPP Juli Rp160.000 (SPP bulan pertama tahun ajaran tujuan). Totalnya Rp3.250.000, sesuai formulir PPDB 2027/2028. Istilah "daftar ulang" hanya dipakai untuk biaya kenaikan dari Kelompok A ke Kelompok B (lihat bagian 6).
@@ -812,6 +830,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru dan Kepala RA wajib absen.
 - Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
 - Profil akun guru dan staf memuat NIP dan jabatan. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
+- Data pegawai lainnya disimpan di profil pegawai: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Operator dan Admin dapat mengubahnya; pegawai hanya melihat. NIK dan NUPTK tidak tampil di halaman lain.
 
 ### Hari dan jam kerja
 - Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).

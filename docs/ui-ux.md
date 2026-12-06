@@ -175,7 +175,7 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Kelompok | Menu |
 |---|---|
 | (tanpa kelompok) | Beranda, Absen Saya |
-| Kesiswaan | Murid, Akun Wali, Impor Murid, Tahun Ajaran dan Kelas, PPDB |
+| Kesiswaan | Murid, Kelengkapan Data, Akun Wali, Impor Murid, Tahun Ajaran dan Kelas, PPDB |
 | Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan Keuangan |
 | Absensi | Absensi Murid, Pengajuan Izin Murid, Hari Libur, Absensi Pegawai, Pengajuan Ketidakhadiran |
 | Rapor | Rapor, Pengukuran Tumbuh Kembang, Foto Kegiatan |
@@ -241,6 +241,7 @@ Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00
 | Tabungan | Saldo dan mutasi anak terpilih, terbaru di atas, 20 baris per tahap (`/portal/tabungan`, dibuka dari kartu saldo di Beranda) |
 | Pengumuman | Daftar dan isi pengumuman |
 | Notifikasi | Daftar notifikasi |
+| Data tambahan | Formulir data tambahan untuk EMIS (alur 5), dibuka dari banner pengingat di Beranda. Tombol Gunakan Lokasi Saya dan pin di peta OpenStreetMap untuk koordinat. Bagian wali muncul hanya jika ayah dan ibu sama-sama meninggal atau tidak diketahui. Dapat disimpan sebagian, dan banner hilang setelah semua isian wajib terisi |
 | Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat |
 | Pendaftaran | Daftar pendaftaran PPDB milik akun (`/portal/pendaftaran`) dengan tombol Daftarkan Anak saat periode Dibuka. Rinciannya (`/portal/pendaftaran/{id}`, hanya pemilik): ringkasan dengan tombol Lanjutkan Mengisi atau Lihat Formulir, catatan perbaikan, status setiap berkas beserta alasan tolak, tagihan pendaftaran dengan tombol Bayar Tagihan Ini, riwayat bayar dengan kuitansi, dan riwayat status. Unggah bukti biaya pendaftaran memakai halaman unggah bukti Tagihan, lalu kembali ke rincian |
 
@@ -251,6 +252,7 @@ Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel st
 |---|---|
 | Verifikasi pembayaran | Foto bukti transfer di samping rincian, tombol Sahkan dan Tolak dengan alasan |
 | Periksa pendaftaran | Ringkasan (termasuk Dibuat Oleh dan jatuh tempo biaya penerimaan pindahan) dan peringatan NIK ganda, dokumen wajib dengan pratinjau dan tombol Terima atau Tolak per dokumen, isian formulir per bagian (baca saja), riwayat status, dan tagihan pendaftaran. Setelah diterima, ringkasan biaya penerimaan (dasar, terbayar, syarat Aktif, atau potongan dan kelebihan setelah mundur). Tombol Isi Formulir (Operator, selama formulir masih dapat diubah), Minta Perbaikan, Proses Penerimaan, Pilih dari Daftar Tunggu, Ubah Tingkat, Tolak, Batalkan, Pengunduran Diri, dan Buka Kembali tampil sesuai status dan izin |
+| Kelengkapan data | Jumlah murid Aktif yang sudah mengisi setiap isian EMIS, dengan penanda wajib dan opsional, saringan kelas, dan daftar murid yang masih kosong beserta tautan ke halaman Murid (alur 4). Hanya melihat |
 | Absensi kelas | Daftar murid satu kelas pada satu tanggal, diisi dari ponsel |
 | Absen saya | Tombol absen masuk dan pulang dengan cek lokasi |
 | Pengisian rapor | Butir capaian per murid, foto lampiran, pengajuan ke Kepala RA |

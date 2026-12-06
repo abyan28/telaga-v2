@@ -104,7 +104,7 @@ Semua butir bagian 1–10 yang tidak disebut di bawah tetap berlaku sebagai usul
 | 14 | Bagian wali hanya muncul jika ayah dan ibu sama-sama berstatus meninggal atau tidak diketahui. Jika tidak, wali dianggap orang tua yang masih hidup dan ekspor EMIS mengisi Nama Wali dari orang tua itu. Kolom wali: nama, NIK, tempat dan tanggal lahir, pendidikan, pekerjaan, penghasilan, no. HP. |
 
 ## 12. Dampak ke dokumen dan usulan task
-Belum dikerjakan. Dokumen inti diubah hanya setelah usulan ini disetujui.
+Sudah dimasukkan ke dokumen inti (2026-12-06): `docs/prd.md`, `docs/alur-dan-aturan.md` (bagian 4, 5, 10), `docs/database.md`, `docs/ui-ux.md`, `docs/arsitektur.md`, dan `docs/tasks.md` (Tahap 4A, Task 5.4–5.7). Pembagian task di bawah diganti nomor di `docs/tasks.md`: usulan 1–3 menjadi Task 4A.1–4A.3, usulan 5 menjadi 4A.4, usulan 4 menjadi 4A.5, usulan 6 menjadi 5.5, dan usulan 7 dipecah menjadi 5.4 dan 5.6.
 
 | Dokumen | Perubahan |
 |---|---|

@@ -137,6 +137,30 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 - Pembanding email dan username tidak membedakan huruf besar dan kecil.
 - Akun tidak pernah dihapus (lihat Menghapus data di atas).
 
+### profil_pegawai
+Data pegawai di luar akun, satu baris untuk satu akun guru atau staf. `nip` dan `jabatan` tetap di `akun`.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `akun_id` | BIGINT UNSIGNED | ya | Unik. Rujukan ke `akun` |
+| `gelar` | VARCHAR(50) | tidak | Gelar di belakang nama, misalnya S.Pd |
+| `nik` | CHAR(16) | tidak | Unik |
+| `nuptk` | VARCHAR(20) | tidak | |
+| `jenis_kelamin` | CHAR(1) | tidak | `L` atau `P` |
+| `tempat_lahir` | VARCHAR(100) | tidak | |
+| `tanggal_lahir` | DATE | tidak | |
+| `pendidikan_terakhir` | VARCHAR(20) | tidak | Kode dari daftar pilihan pendidikan (sama dengan pilihan orang tua) |
+| `jurusan` | VARCHAR(100) | tidak | |
+| `status_kepegawaian` | VARCHAR(10) | tidak | `gty`, `gtt`, `pns`, `pppk`, `lainnya` |
+| `mulai_mengajar` | DATE | tidak | |
+| `sertifikasi_pendidik` | BOOLEAN | tidak | |
+| `alamat` | VARCHAR(255) | tidak | |
+| `created_at`, `updated_at` | | | |
+
+- Dibuat saat pertama kali diisi, bukan otomatis untuk setiap akun. Akun wali tidak punya baris di sini.
+- NIK dan NUPTK tidak dienkripsi per kolom (sama dengan NIK murid, bagian 4 `docs/arsitektur.md`) dan hanya terlihat lewat izin pegawai.
+
 ### token_akun
 Tautan aktivasi, aktivasi ulang, dan konfirmasi ganti email. Lupa kata sandi memakai tabel bawaan Laravel, `password_reset_tokens`.
 
@@ -248,6 +272,11 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
 | `npsn` | Teks | kosong | 13 (kaki landing page) |
+| `nama_yayasan` | Teks | kosong | 4 (papan data sekolah) |
+| `akta_notaris` | Nomor dan tanggal akta | kosong | 4 (papan data sekolah) |
+| `akreditasi` | Peringkat, nomor SK, dan tanggal berlaku sampai | kosong | 13 (profil) |
+| `sk_izin_operasional` | Nomor dan tanggal SK | kosong | 11 (kop surat bila diperlukan) |
+| `tahun_berdiri` | Tahun | kosong | 13 (fakta di landing page) |
 | `situs_judul` | Teks, dengan penanda `{kata}` untuk kata yang berganti | Tempat anak `{kata}` dengan gembira | 13 |
 | `situs_kata_berganti` | Daftar kata | belajar, bermain, mengaji, bertumbuh | 13 |
 | `situs_pengantar` | Teks | kosong | 13 |
@@ -391,6 +420,8 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `ayah_penghasilan` | VARCHAR(20) | tidak | Kode dari daftar pilihan |
 | `ayah_alamat` | VARCHAR(255) | tidak | Kosong berarti sama dengan alamat anak |
 | `ayah_no_hp` | VARCHAR(20) | tidak | |
+| `ayah_kewarganegaraan` | VARCHAR(50) | tidak | Bawaan `WNI` |
+| `ayah_domisili` | VARCHAR(15) | tidak | `dalam_negeri` (bawaan) atau `luar_negeri` |
 
 **Keterangan lain**
 
@@ -403,6 +434,30 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `riwayat_belajar` | VARCHAR(10) | tidak | `paud`, `les`, atau `belum` |
 | `tempat_belajar` | VARCHAR(100) | tidak | Nama PAUD atau tempat les |
 | `ukuran_baju` | VARCHAR(10) | tidak | `S`, `M`, `L`, `XL`, `XXL`, `jumbo` |
+| `kebutuhan_khusus` | VARCHAR(30) | tidak | Kode dari daftar pilihan EMIS, bawaan `tidak_ada`. Diisi di formulir pendaftaran (bagian 5). |
+| `disabilitas` | VARCHAR(30) | tidak | Kode dari daftar pilihan EMIS, bawaan `tidak_ada`. Diisi di formulir pendaftaran. |
+
+**Data tambahan untuk EMIS** (bagian 5 `docs/alur-dan-aturan.md`). Diisi wali setelah anak diterima, bukan di formulir pendaftaran.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `yang_membiayai` | VARCHAR(20) | tidak | `orang_tua`, `wali`, `sendiri`, `lainnya` |
+| `status_tempat_tinggal` | VARCHAR(30) | tidak | Kode dari 10 pilihan EMIS |
+| `transportasi` | VARCHAR(30) | tidak | Kode dari 12 pilihan EMIS |
+| `jarak_ke_sekolah` | VARCHAR(20) | tidak | Kode dari 5 rentang EMIS |
+| `waktu_tempuh` | VARCHAR(20) | tidak | Kode dari 6 rentang EMIS |
+| `lintang` | DECIMAL(10,7) | tidak | Koordinat rumah, data sensitif |
+| `bujur` | DECIMAL(10,7) | tidak | |
+| `nama_kepala_keluarga` | VARCHAR(100) | tidak | |
+| `nomor_kip` | VARCHAR(30) | tidak | |
+| `nomor_kks` | VARCHAR(30) | tidak | |
+| `nomor_pkh` | VARCHAR(30) | tidak | |
+| `cita_cita` | VARCHAR(20) | tidak | Kode dari 10 pilihan EMIS |
+| `hobi` | VARCHAR(20) | tidak | Kode dari 6 pilihan EMIS |
+| `imunisasi` | JSON | tidak | Daftar jenis yang sudah: `hepatitis_b`, `polio`, `bcg`, `campak`, `dpt`, `covid` |
+| `data_tambahan_lengkap_pada` | DATETIME | tidak | Diisi saat semua isian wajib data tambahan terisi, dikosongkan jika ada yang dikosongkan lagi. Kosong berarti banner pengingat tampil ke wali. |
+
+**Wali** (hanya terisi jika ayah dan ibu sama-sama `meninggal` atau `tidak_diketahui`): `wali_nama`, `wali_nik`, `wali_tempat_lahir`, `wali_tanggal_lahir`, `wali_pendidikan`, `wali_pekerjaan`, `wali_penghasilan`, `wali_no_hp`. Jenis dan panjangnya sama dengan kolom `ayah_` yang bernama sama, dan semuanya tidak wajib.
 
 **Status**
 
@@ -412,10 +467,13 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `tanggal_aktif` | DATE | tidak | Tanggal menjadi Aktif. Dipakai untuk menentukan bulan awal tagihan SPP (bagian 6). |
 | `tanggal_keluar` | DATE | tidak | Tanggal status Lulus, Pindah, atau Keluar berlaku. Tagihan baru tidak dibuat sejak tanggal ini. |
 | `sekolah_tujuan` | VARCHAR(150) | tidak | Khusus Pindah |
-| `keterangan_keluar` | TEXT | tidak | Alasan pindah atau keluar |
+| `alasan_keluar` | VARCHAR(30) | tidak | Kode dari 8 alasan di bagian 4 `docs/alur-dan-aturan.md`. Khusus Pindah dan Keluar. |
+| `keterangan_keluar` | TEXT | tidak | Keterangan bebas tentang pindah atau keluar |
 | `created_at`, `updated_at` | | | |
 
-- Daftar pilihan agama, pendidikan, pekerjaan, penghasilan, dan kewarganegaraan ditulis di kode dan disamakan dengan pilihan di EMIS, agar ekspor dapat langsung disalin. Daftar kolom dan pilihannya dicocokkan dulu dengan layar isian siswa di EMIS.
+- Daftar pilihan ditulis di kode dan sama persis dengan pilihan di EMIS (laporan penjelajahan EMIS, 2026-12-06), agar ekspor dapat langsung disalin: agama (6), pendidikan (11, termasuk Tidak Bersekolah dan Lainnya), pekerjaan (18), penghasilan (10 rentang), kewarganegaraan, status orang tua, kebutuhan khusus, disabilitas, dan semua pilihan data tambahan.
+- Kolom `ibu_` mengikuti kolom `ayah_` di atas, termasuk `ibu_kewarganegaraan` dan `ibu_domisili`. Isian ayah dan ibu pada tabel `pendaftaran` (`data_formulir`) memakai nama kolom yang sama.
+- Isian data tambahan, wali, dan `alasan_keluar` tidak ada di `data_formulir` pendaftaran, kecuali `kebutuhan_khusus` dan `disabilitas`, yang ikut tersalin saat diterima.
 - Formulir pendaftaran adik dapat diisi otomatis dari data orang tua kakaknya yang tertaut ke akun yang sama.
 
 ### wilayah

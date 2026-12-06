@@ -41,10 +41,10 @@ Semua fitur di bawah masuk versi pertama. Tidak ada yang ditunda.
 | Kelompok | Fitur |
 |---|---|
 | Dasar sistem | Login, akun dan peran, pengaturan sekolah, tahun ajaran, kelas, notifikasi di sistem |
-| Kesiswaan | PPDB; data murid dan wali (biodata, pindah kelas, impor data murid lama dari Excel); absensi murid; rapor |
+| Kesiswaan | PPDB; data murid dan wali (biodata, pindah kelas, impor data murid lama dari Excel); data tambahan untuk EMIS yang dilengkapi wali setelah anak diterima; absensi murid; rapor |
 | Keuangan | Tagihan SPP dan biaya lain; pencatatan pembayaran dan pencocokan dengan transfer; riwayat bayar dan tunggakan yang dapat dilihat wali; rekap tunggakan dan laporan keuangan; kas sekolah (uang masuk/keluar di luar SPP); tabungan siswa |
-| Kepegawaian | Absensi pegawai |
-| Administrasi | Surat-menyurat; pengumuman ke wali; ekspor data murid ke Excel untuk EMIS |
+| Kepegawaian | Profil pegawai (untuk Excel EMIS GTK dan papan data sekolah); absensi pegawai |
+| Administrasi | Surat-menyurat; pengumuman ke wali; ekspor data murid ke Excel untuk EMIS; panel kelengkapan data murid; Excel papan data sekolah (data pendidik dan rekap murid per tahun ajaran) |
 | Situs web | Landing page sekolah untuk umum: profil, visi dan misi, info PPDB, berita, galeri kegiatan, kontak, dan peta lokasi. Isinya diatur Operator dari dalam sistem. |
 
 Fitur di luar daftar ini belum direncanakan. Usulan fitur baru dibahas dulu sebelum masuk.
