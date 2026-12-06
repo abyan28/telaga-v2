@@ -56,7 +56,7 @@ class PengaturanTest extends TestCase
             $this->assertArrayHasKey('', $kunci->aturan(), $kunci->value);
         }
 
-        $this->assertCount(41, KunciPengaturan::cases());
+        $this->assertCount(46, KunciPengaturan::cases());
     }
 
     public function test_nilai_tersimpan_menggantikan_bawaan_dan_kosong_kembali_ke_bawaan(): void
@@ -109,6 +109,9 @@ class PengaturanTest extends TestCase
             'bulan 13' => [['bulan_pembagian_tabungan' => 13], 'bulan_pembagian_tabungan'],
             'email kontak salah' => [['kontak_email' => 'bukan-email'], 'kontak_email'],
             'NPSN bukan 8 digit' => [['npsn' => '1234'], 'npsn'],
+            'tahun berdiri sebelum 1900' => [['tahun_berdiri' => 1800], 'tahun_berdiri'],
+            'tahun berdiri di masa depan' => [['tahun_berdiri' => 2999], 'tahun_berdiri'],
+            'akta terlalu panjang' => [['akta_notaris' => str_repeat('a', 256)], 'akta_notaris'],
             'NSM bukan angka' => [['nsm' => 'abc'], 'nsm'],
             'telepon berisi huruf' => [['kontak_telepon' => 'abc123'], 'kontak_telepon'],
             'hari sekolah tidak dikenal' => [['hari_sekolah' => ['senin', 'bukanhari']], 'hari_sekolah.1'],
@@ -149,6 +152,30 @@ class PengaturanTest extends TestCase
 
         $this->assertSame(['senin', 'selasa'], $this->pembaca()->ambil(KunciPengaturan::HariSekolah));
         $this->assertSame(-8.65, $this->pembaca()->ambil(KunciPengaturan::TitikPeta)['lintang']);
+    }
+
+    public function test_identitas_sekolah_tambahan_tersimpan_dan_terbaca(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(HalamanPengaturan::class)
+            ->fillForm([
+                'nama_aplikasi' => 'TELAGA',
+                'nama_yayasan' => 'Yayasan Al Kautsar',
+                'akta_notaris' => 'No. 12, 3 Maret 2002',
+                'akreditasi' => 'B, SK 123, berlaku sampai 2028',
+                'sk_izin_operasional' => 'No. 45, 1 Januari 2003',
+                'tahun_berdiri' => 2002,
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame('Yayasan Al Kautsar', $this->pembaca()->ambil(KunciPengaturan::NamaYayasan));
+        $this->assertSame('No. 12, 3 Maret 2002', $this->pembaca()->ambil(KunciPengaturan::AktaNotaris));
+        $this->assertSame('B, SK 123, berlaku sampai 2028', $this->pembaca()->ambil(KunciPengaturan::Akreditasi));
+        $this->assertSame('No. 45, 1 Januari 2003', $this->pembaca()->ambil(KunciPengaturan::SkIzinOperasional));
+        $this->assertSame(2002, (int) $this->pembaca()->ambil(KunciPengaturan::TahunBerdiri));
+        $this->assertTrue(LogAktivitas::where('keterangan', 'mengubah pengaturan nama yayasan')->exists());
     }
 
     /**

@@ -16,6 +16,11 @@ enum KunciPengaturan: string
     case NamaSekolah = 'nama_sekolah';
     case Nsm = 'nsm';
     case Npsn = 'npsn';
+    case NamaYayasan = 'nama_yayasan';
+    case AktaNotaris = 'akta_notaris';
+    case Akreditasi = 'akreditasi';
+    case SkIzinOperasional = 'sk_izin_operasional';
+    case TahunBerdiri = 'tahun_berdiri';
     case Logo = 'logo';
     case Alamat = 'alamat';
     case Kota = 'kota';
@@ -67,6 +72,11 @@ enum KunciPengaturan: string
             self::NamaSekolah => 'Nama sekolah',
             self::Nsm => 'NSM',
             self::Npsn => 'NPSN',
+            self::NamaYayasan => 'Nama yayasan',
+            self::AktaNotaris => 'Akta notaris',
+            self::Akreditasi => 'Akreditasi',
+            self::SkIzinOperasional => 'SK izin operasional',
+            self::TahunBerdiri => 'Tahun berdiri',
             self::Logo => 'Logo sekolah',
             self::Alamat => 'Alamat sekolah',
             self::Kota => 'Kota',
@@ -144,6 +154,9 @@ enum KunciPengaturan: string
             self::KepanjanganAplikasi, self::NamaSekolah, self::KontakEmail, self::SitusJudul => ['' => ['nullable', 'string', 'max:150', ...($this === self::KontakEmail ? ['email'] : [])]],
             self::Nsm => ['' => ['nullable', 'string', 'regex:/^[0-9]{1,20}$/']],
             self::Npsn => ['' => ['nullable', 'string', 'regex:/^[0-9]{8}$/']],
+            self::NamaYayasan => ['' => ['nullable', 'string', 'max:150']],
+            self::AktaNotaris, self::Akreditasi, self::SkIzinOperasional => ['' => ['nullable', 'string', 'max:255']],
+            self::TahunBerdiri => ['' => ['nullable', 'integer', 'between:1900,'.now()->year]],
             self::Logo, self::SitusFotoPembuka => ['' => ['nullable', 'string', 'max:255']],
             self::Alamat => ['' => ['nullable', 'string', 'max:500']],
             self::Kota, self::KontakJamLayanan, self::SitusPpdbBerikutnya => ['' => ['nullable', 'string', 'max:100']],

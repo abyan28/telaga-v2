@@ -52,6 +52,10 @@ class Pengaturan extends Page
         KunciPengaturan::NamaSekolah,
         KunciPengaturan::Nsm,
         KunciPengaturan::Npsn,
+        KunciPengaturan::NamaYayasan,
+        KunciPengaturan::AktaNotaris,
+        KunciPengaturan::Akreditasi,
+        KunciPengaturan::SkIzinOperasional,
         KunciPengaturan::Alamat,
         KunciPengaturan::Kota,
         KunciPengaturan::KontakTelepon,
@@ -87,6 +91,7 @@ class Pengaturan extends Page
         }
 
         $isi[KunciPengaturan::KodeWilayahSekolah->value] = $pembaca->tersimpan(KunciPengaturan::KodeWilayahSekolah);
+        $isi[KunciPengaturan::TahunBerdiri->value] = $pembaca->tersimpan(KunciPengaturan::TahunBerdiri);
         $isi[KunciPengaturan::TanggalBuatSpp->value] = $pembaca->tersimpan(KunciPengaturan::TanggalBuatSpp);
         $isi[KunciPengaturan::AkunKasTunaiBawaanId->value] = $pembaca->tersimpan(KunciPengaturan::AkunKasTunaiBawaanId);
         $isi[KunciPengaturan::AkunKasTabunganBawaanId->value] = $pembaca->tersimpan(KunciPengaturan::AkunKasTabunganBawaanId);
@@ -141,6 +146,32 @@ class Pengaturan extends Page
                                 'pattern' => '[0-9]{8}',
                                 'title' => 'NPSN berisi tepat 8 angka.',
                             ])),
+                        TextInput::make(KunciPengaturan::NamaYayasan->value)
+                            ->label('Nama Yayasan')
+                            ->maxLength(150)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::TahunBerdiri->value)
+                            ->label('Tahun Berdiri')
+                            ->numeric()
+                            ->minValue(1900)
+                            ->maxValue((int) now()->year)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::AktaNotaris->value)
+                            ->label('Akta Notaris')
+                            ->helperText('Nomor dan tanggal akta.')
+                            ->maxLength(255)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::SkIzinOperasional->value)
+                            ->label('SK Izin Operasional')
+                            ->helperText('Nomor dan tanggal SK.')
+                            ->maxLength(255)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make(KunciPengaturan::Akreditasi->value)
+                            ->label('Akreditasi')
+                            ->helperText('Peringkat, nomor SK, dan tanggal berlaku sampai.')
+                            ->maxLength(255)
+                            ->columnSpanFull()
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
                         Select::make(KunciPengaturan::KodeWilayahSekolah->value)
                             ->label('Wilayah Sekolah')
                             ->helperText('Kabupaten atau kota sekolah. Menjadi pilihan awal alamat di formulir pendaftaran dan data murid.')
