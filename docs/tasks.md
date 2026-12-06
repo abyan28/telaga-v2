@@ -504,9 +504,13 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Hasil: Pint dan Larastan bersih. Belum dicek di browser: kedua halaman laporan (ikut Task 5.7).
 - [ ] Task 5.3 - Ekspor Excel laporan `[Mudah]` · Rujukan: arsi 6 · Model: Sonnet medium
   - Selesai bila: angka tersimpan sebagai angka, dan judul serta saringan tertulis di atas tabel.
-- [ ] Task 5.4 - Ekspor EMIS murid `[Sedang]` · Rujukan: arsi 6, arsi 8 · Model: Sonnet high
+- [✓] ✅ Task 5.4 - Ekspor EMIS murid `[Sedang]` · Rujukan: arsi 6, arsi 8 · Model: Sonnet high (Selesai)
   - Dua lembar: urutan layar isian EMIS dan ringkas seperti ekspor daftar siswa EMIS (arsi 6).
   - Selesai bila: urutan dan nama kolom sama dengan layar isian EMIS dan ekspor daftar siswa EMIS (`referensi/emis/laporan.md`), dan kolom wali terisi dari orang tua jika wali tidak dicatat.
+  - Spec: `docs/spec/5.4-ekspor-emis-murid.md`. Keputusan: isian EMIS yang tidak disimpan TELAGA tidak dibuat kolom kosong, tombol ada di halaman Murid dengan pilihan cakupan status dan kelas, nomor telepon anak diambil dari ayah, ibu, lalu wali.
+  - Menambah: `App\Support\Ekspor\BukuEmisMurid`, `App\Actions\Kesiswaan\EksporEmisMurid`, tes `EksporEmisMuridTest`.
+  - Mengubah: `DaftarMurid` (tombol Ekspor EMIS).
+  - Hasil: Pint dan Larastan bersih. Belum dicek di browser dan di Excel: jendela Ekspor EMIS dan isi berkas dibandingkan dengan layar EMIS (ikut Task 5.7).
 - [ ] Task 5.5 - Panel Kelengkapan Data murid `[Sedang]` · Rujukan: alur 4, ui 7 · Model: Sonnet high
   - Selesai bila: hitungan terisi per isian sama dengan hitungan manual dari data contoh, murid yang kosong dapat dibuka dari daftar, dan panel tidak mengubah data.
 - [ ] Task 5.6 - Excel Daftar GTK dan Excel papan data sekolah `[Sedang]` · Rujukan: alur 4, alur 10, arsi 6 · Model: Sonnet high
