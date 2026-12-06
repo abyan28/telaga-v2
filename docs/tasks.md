@@ -496,8 +496,12 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Menambah: cluster `app/Filament/Clusters/MenuLaporanKeuangan.php`, `App\Support\Keuangan\RekapTunggakan`, halaman `App\Filament\Pages\Keuangan\RekapTunggakan`, tampilan `resources/views/filament/keuangan/rekap-tunggakan.blade.php` dan `rincian-tunggakan.blade.php`, tes `RekapTunggakanTest`.
   - Mengubah: `MenuPerPeranTest` dan `UrutKolomTabelTest`.
   - Hasil: Pint dan Larastan bersih. Belum dicek di browser: kartu ringkasan, rekap per kelas, dan jendela Rincian (ikut Task 5.7).
-- [ ] Task 5.2 - Laporan keuangan `[Sedang]` · Rujukan: alur 7 · Model: Sonnet high
+- [✓] ✅ Task 5.2 - Laporan keuangan `[Sedang]` · Rujukan: alur 7 · Model: Sonnet high (Selesai)
   - Selesai bila: laporan bulanan per akun dan semua akun sesuai isi yang tertulis di alur 7.
+  - Spec: `docs/spec/5.2-laporan-keuangan.md`. Keputusan: laporan tabungan berisi rekap periode dan saldo per kelas (saldo per murid dan pembagian akhir tahun sudah ada di menu Tabungan), dan PDF laporan tidak dikerjakan karena tidak ada task Tahap 5 yang memuatnya (ditanyakan ke pemilik projek).
+  - Menambah: `App\Support\Keuangan\LaporanKas`, `LaporanTabungan`, halaman `App\Filament\Pages\Keuangan\LaporanKas` dan `LaporanTabungan`, tampilan `resources/views/filament/keuangan/laporan-kas.blade.php` dan `laporan-tabungan.blade.php`, tes `LaporanKasTest` dan `LaporanTabunganTest`.
+  - Mengubah: `MenuPerPeranTest`.
+  - Hasil: Pint dan Larastan bersih. Belum dicek di browser: kedua halaman laporan (ikut Task 5.7).
 - [ ] Task 5.3 - Ekspor Excel laporan `[Mudah]` · Rujukan: arsi 6 · Model: Sonnet medium
   - Selesai bila: angka tersimpan sebagai angka, dan judul serta saringan tertulis di atas tabel.
 - [ ] Task 5.4 - Ekspor EMIS murid `[Sedang]` · Rujukan: arsi 6, arsi 8 · Model: Sonnet high

@@ -1,0 +1,118 @@
+{{-- Laporan kas satu bulan (spec 5.2): saldo awal, uang masuk dan keluar per kategori, titipan, pindah dana, saldo akhir. --}}
+@php
+    $rupiah = fn (?int $n): string => \App\Support\Rupiah::format($n);
+    $judul = ($laporan['akun']?->nama ?? 'Semua akun').' · '.$laporan['bulan']->locale('id')->translatedFormat('F Y');
+@endphp
+<div class="space-y-4" data-laporan="kas">
+    <x-filament::section icon="lucide-landmark">
+        <x-slot name="heading">{{ $judul }}</x-slot>
+        <x-slot name="description">
+            Buku bulan ini {{ $laporan['ditutup'] ? 'sudah ditutup.' : 'belum ditutup.' }}
+            Pembatalan dihitung di bulan pembatalannya, sehingga laporan bulan yang sudah ditutup tidak berubah.
+        </x-slot>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm">
+                <tbody>
+                    <tr class="border-b border-gray-200 font-semibold dark:border-white/10">
+                        <td class="py-2 pe-3">Saldo awal</td>
+                        <td class="py-2 text-end tabular-nums" data-baris="saldo-awal">{{ $rupiah($laporan['saldoAwal']) }}</td>
+                    </tr>
+                    @if ($laporan['saldoAwalBaru'] > 0)
+                        <tr class="border-b border-gray-100 dark:border-white/5">
+                            <td class="py-2 pe-3">Saldo awal akun yang dibuat bulan ini</td>
+                            <td class="py-2 text-end tabular-nums">{{ $rupiah($laporan['saldoAwalBaru']) }}</td>
+                        </tr>
+                    @endif
+
+                    <tr><td class="pt-4 pb-1 text-xs font-medium uppercase text-gray-500 dark:text-gray-400" colspan="2">Uang masuk</td></tr>
+                    @forelse ($laporan['masuk'] as $baris)
+                        <tr class="border-b border-gray-100 dark:border-white/5">
+                            <td class="py-2 ps-3 pe-3">{{ $baris['kategori'] }}</td>
+                            <td class="py-2 text-end tabular-nums">{{ $rupiah($baris['jumlah']) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td class="py-2 ps-3 text-gray-500 dark:text-gray-400" colspan="2">Tidak ada uang masuk.</td></tr>
+                    @endforelse
+                    <tr class="border-b border-gray-200 font-medium dark:border-white/10">
+                        <td class="py-2 pe-3">Total uang masuk</td>
+                        <td class="py-2 text-end tabular-nums" data-baris="total-masuk">{{ $rupiah($laporan['totalMasuk']) }}</td>
+                    </tr>
+
+                    <tr><td class="pt-4 pb-1 text-xs font-medium uppercase text-gray-500 dark:text-gray-400" colspan="2">Uang keluar</td></tr>
+                    @forelse ($laporan['keluar'] as $baris)
+                        <tr class="border-b border-gray-100 dark:border-white/5">
+                            <td class="py-2 ps-3 pe-3">{{ $baris['kategori'] }}</td>
+                            <td class="py-2 text-end tabular-nums">{{ $rupiah($baris['jumlah']) }}</td>
+                        </tr>
+                    @empty
+                        <tr><td class="py-2 ps-3 text-gray-500 dark:text-gray-400" colspan="2">Tidak ada uang keluar.</td></tr>
+                    @endforelse
+                    <tr class="border-b border-gray-200 font-medium dark:border-white/10">
+                        <td class="py-2 pe-3">Total uang keluar</td>
+                        <td class="py-2 text-end tabular-nums" data-baris="total-keluar">{{ $rupiah($laporan['totalKeluar']) }}</td>
+                    </tr>
+
+                    <tr><td class="pt-4 pb-1 text-xs font-medium uppercase text-gray-500 dark:text-gray-400" colspan="2">Titipan tabungan (bukan pemasukan atau pengeluaran sekolah)</td></tr>
+                    <tr class="border-b border-gray-100 dark:border-white/5">
+                        <td class="py-2 ps-3 pe-3">Titipan tabungan masuk</td>
+                        <td class="py-2 text-end tabular-nums" data-baris="titipan-masuk">{{ $rupiah($laporan['titipanMasuk']) }}</td>
+                    </tr>
+                    <tr class="border-b border-gray-100 dark:border-white/5">
+                        <td class="py-2 ps-3 pe-3">Titipan tabungan keluar</td>
+                        <td class="py-2 text-end tabular-nums" data-baris="titipan-keluar">{{ $rupiah($laporan['titipanKeluar']) }}</td>
+                    </tr>
+
+                    @if ($laporan['akun'] !== null)
+                        <tr><td class="pt-4 pb-1 text-xs font-medium uppercase text-gray-500 dark:text-gray-400" colspan="2">Pindah dana</td></tr>
+                        <tr class="border-b border-gray-100 dark:border-white/5">
+                            <td class="py-2 ps-3 pe-3">Pindah dana masuk</td>
+                            <td class="py-2 text-end tabular-nums" data-baris="pindah-masuk">{{ $rupiah($laporan['pindahMasuk']) }}</td>
+                        </tr>
+                        <tr class="border-b border-gray-100 dark:border-white/5">
+                            <td class="py-2 ps-3 pe-3">Pindah dana keluar</td>
+                            <td class="py-2 text-end tabular-nums" data-baris="pindah-keluar">{{ $rupiah($laporan['pindahKeluar']) }}</td>
+                        </tr>
+                    @endif
+
+                    <tr class="text-base font-semibold">
+                        <td class="pt-4 pe-3">Saldo akhir</td>
+                        <td class="pt-4 text-end tabular-nums" data-baris="saldo-akhir">{{ $rupiah($laporan['saldoAkhir']) }}</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </x-filament::section>
+
+    @if ($laporan['akun'] === null)
+        <x-filament::section icon="lucide-wallet" :compact="true">
+            <x-slot name="heading">Saldo Akhir per Akun</x-slot>
+            <x-slot name="description">Uang milik sekolah adalah total saldo semua akun dikurangi total saldo tabungan semua murid.</x-slot>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <tbody>
+                        @foreach ($laporan['perAkun'] as $baris)
+                            <tr class="border-b border-gray-100 dark:border-white/5" wire:key="akun-{{ $loop->index }}">
+                                <td class="py-2 pe-3">{{ $baris['nama'] }}</td>
+                                <td class="py-2 text-end tabular-nums">{{ $rupiah($baris['saldoAkhir']) }}</td>
+                            </tr>
+                        @endforeach
+                        <tr class="border-b border-gray-200 font-medium dark:border-white/10">
+                            <td class="py-2 pe-3">Total saldo semua akun</td>
+                            <td class="py-2 text-end tabular-nums">{{ $rupiah($laporan['saldoAkhir']) }}</td>
+                        </tr>
+                        <tr class="border-b border-gray-100 dark:border-white/5">
+                            <td class="py-2 pe-3">Total saldo tabungan semua murid</td>
+                            <td class="py-2 text-end tabular-nums" data-baris="saldo-tabungan">{{ $rupiah($laporan['saldoTabungan']) }}</td>
+                        </tr>
+                        <tr class="font-semibold">
+                            <td class="py-2 pe-3">Uang milik sekolah</td>
+                            <td class="py-2 text-end tabular-nums" data-baris="uang-sekolah">{{ $rupiah($laporan['uangSekolah']) }}</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </x-filament::section>
+    @endif
+</div>
