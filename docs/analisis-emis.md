@@ -51,7 +51,7 @@ EMIS GTK menyimpan: NIK, NUPTK, NIP, jenis kelamin, tempat dan tanggal lahir, st
 Usulan tabel `profil_pegawai` (satu baris per akun pegawai, di luar `akun` agar akun wali tidak terbebani):
 `akun_id`, `gelar`, `nik`, `nuptk`, `jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `pendidikan_terakhir`, `jurusan`, `status_kepegawaian` (GTY, GTT, PNS, PPPK), `mulai_mengajar` (tanggal), `sertifikasi_pendidik` (ya/tidak), `alamat`.
 
-Kegunaan: ekspor `Daftar GTK` untuk membantu pengisian EMIS GTK, tabel data pendidik untuk banner, dan isian kop surat. `nip` dan `jabatan` yang sudah ada di `akun` dipindah ke tabel ini atau dibiarkan. Ini fitur baru di luar PRD, jadi perlu persetujuan pemilik projek lebih dulu.
+Kegunaan: ekspor `Daftar GTK` untuk membantu pengisian EMIS GTK, tabel data pendidik untuk banner, dan isian kop surat. `nip` dan `jabatan` dipindah dari `akun` ke tabel ini (keputusan 2026-12-06: `akun` dipakai semua pengguna termasuk wali, dan EMIS GTK, Odoo, serta Moodle juga memisahkan data kepegawaian dari akun login). Ini fitur baru di luar PRD, jadi perlu persetujuan pemilik projek lebih dulu.
 
 ## 7. Absensi pegawai
 EMIS GTK dan EMIS meminta rekap absensi bulanan dengan kolom: No, Nama, Libur Daerah, Masuk, Izin, Cuti, Dinas Luar, Alfa. Operator mengunggah bukti rekap setiap bulan ke EMIS. Usulan: tambah ekspor Excel rekap bulanan pada modul absensi pegawai dengan kolom itu, sehingga hasil absensi TELAGA dapat langsung dipakai sebagai bukti. Perlu dicek apakah `jenis_ketidakhadiran` TELAGA memetakan ke Izin, Cuti, dan Dinas Luar (EMIS GTK memakai 12 jenis cuti, seperti Cuti Tahunan, Cuti Sakit, Dinas Luar). Perubahan kecil dan masih dalam lingkup fitur Absensi pegawai.

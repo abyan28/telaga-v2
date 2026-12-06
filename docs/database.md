@@ -128,8 +128,6 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 | `dinonaktifkan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun`. Kosong untuk nonaktif otomatis. |
 | `dinonaktifkan_pada` | DATETIME | tidak | |
 | `tanggal_calon_nonaktif` | DATE | tidak | Khusus akun wali. Diisi tugas harian saat syarat 1 dan 2 nonaktif otomatis terpenuhi, dan dikosongkan lagi jika syarat tidak terpenuhi. Akun dinonaktifkan 30 hari setelah tanggal ini. |
-| `nip` | VARCHAR(30) | tidak | Profil pegawai |
-| `jabatan` | VARCHAR(100) | tidak | Profil pegawai |
 | `wajib_absen` | BOOLEAN | ya | Bawaan `false` |
 | `terakhir_login_pada` | DATETIME | tidak | |
 | `created_at`, `updated_at` | | | |
@@ -138,12 +136,14 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 - Akun tidak pernah dihapus (lihat Menghapus data di atas).
 
 ### profil_pegawai
-Data pegawai di luar akun, satu baris untuk satu akun guru atau staf. `nip` dan `jabatan` tetap di `akun`.
+Data kepegawaian di luar `akun`, satu baris untuk satu akun guru atau staf. Tabel `akun` dipakai semua pengguna termasuk wali, jadi NIP dan jabatan ada di sini, bukan di `akun`. `wajib_absen` tetap di `akun`, karena pengaturan perilaku akun.
 
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
 | `akun_id` | BIGINT UNSIGNED | ya | Unik. Rujukan ke `akun` |
+| `nip` | VARCHAR(30) | tidak | Dipakai di surat (bagian 11) |
+| `jabatan` | VARCHAR(100) | tidak | Teks bebas, misalnya Kepala RA atau Guru. Dipakai di surat dan papan data sekolah. |
 | `gelar` | VARCHAR(50) | tidak | Gelar di belakang nama, misalnya S.Pd |
 | `nik` | CHAR(16) | tidak | Unik |
 | `nuptk` | VARCHAR(20) | tidak | |
@@ -158,7 +158,7 @@ Data pegawai di luar akun, satu baris untuk satu akun guru atau staf. `nip` dan 
 | `alamat` | VARCHAR(255) | tidak | |
 | `created_at`, `updated_at` | | | |
 
-- Dibuat saat pertama kali diisi, bukan otomatis untuk setiap akun. Akun wali tidak punya baris di sini.
+- Dibuat saat pertama kali diisi, bukan otomatis untuk setiap akun. Akun wali tidak punya baris di sini. Pembaca yang membutuhkan NIP atau jabatan (surat, papan data) menampilkan "-" jika profil belum ada.
 - NIK dan NUPTK tidak dienkripsi per kolom (sama dengan NIK murid, bagian 4 `docs/arsitektur.md`) dan hanya terlihat lewat izin pegawai.
 
 ### token_akun

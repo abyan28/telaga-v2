@@ -829,8 +829,8 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Pegawai yang absen
 - Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru dan Kepala RA wajib absen.
 - Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
-- Profil akun guru dan staf memuat NIP dan jabatan. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
-- Data pegawai lainnya disimpan di profil pegawai: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Operator dan Admin dapat mengubahnya; pegawai hanya melihat. NIK dan NUPTK tidak tampil di halaman lain.
+- NIP dan jabatan guru dan staf disimpan di profil pegawai, bukan di akun. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
+- Profil pegawai juga menyimpan data lain: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Operator dan Admin dapat mengubahnya; pegawai hanya melihat. NIK dan NUPTK tidak tampil di halaman lain.
 
 ### Hari dan jam kerja
 - Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).
@@ -912,7 +912,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Jenis surat dan template
 - Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas bawaan (A4 atau F4).
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
-- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dan NIP-nya diambil dari profil akun itu. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
+- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari profil pegawainya. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan.
 - Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.

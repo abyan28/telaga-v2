@@ -468,8 +468,8 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Kunci baru: `nama_yayasan`, `akta_notaris`, `akreditasi`, `sk_izin_operasional`, `tahun_berdiri`, beserta isiannya di halaman Pengaturan.
   - Selesai bila: kunci dapat diubah Admin, dicatat di log aktivitas, dan terbaca lewat `App\Support\Pengaturan`.
 - [ ] Task 4A.5 - Profil pegawai `[Sedang]` · Rujukan: alur 10, db · Model: Sonnet high
-  - Tabel `profil_pegawai`, halaman Profil Pegawai untuk Operator dan Admin, dan tampil di rincian akun pegawai.
-  - Selesai bila: profil dapat dibuat dan diubah oleh pemegang izin, NIK unik, dan akun wali tidak punya profil pegawai.
+  - Tabel `profil_pegawai` memuat `nip` dan `jabatan` (dipindah dari `akun`: migrasi baru menghapus kedua kolom dari `akun`, dan `$fillable` model `Akun` serta catatan di `UbahAkunStaf` disesuaikan; belum ada halaman yang memakainya). Halaman Profil Pegawai untuk Operator dan Admin, tombol Lengkapi Profil di rincian akun pegawai yang belum punya profil, dan tampil di rincian akun pegawai.
+  - Selesai bila: profil dapat dibuat dan diubah oleh pemegang izin, NIK unik, akun wali tidak punya profil pegawai, dan kolom `nip` dan `jabatan` tidak ada lagi di `akun`.
 
 ## Tahap 5 — Laporan dan EMIS
 
