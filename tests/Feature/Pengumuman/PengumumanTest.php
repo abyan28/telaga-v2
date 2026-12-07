@@ -537,7 +537,7 @@ class PengumumanTest extends TestCase
         $this->assertSame(StatusPengumuman::Ditarik, $pengumuman->fresh()->status);
     }
 
-    public function test_pembaca_menampilkan_yang_belum_membaca(): void
+    public function test_pembaca_menampilkan_yang_sudah_dan_belum_membaca(): void
     {
         $pengumuman = $this->terbit();
         app(BacaPengumuman::class)->handle($this->waliAisyah, $pengumuman);
@@ -545,7 +545,7 @@ class PengumumanTest extends TestCase
 
         Livewire::test(ManagePengumuman::class)
             ->mountAction(TestAction::make('pembaca')->table($pengumuman))
-            ->assertSeeInOrder(['Pembaca Libur Maulid', 'penerima sudah membaca', 'Belum membaca (1)']);
+            ->assertSeeInOrder(['Pembaca Libur Maulid', 'penerima sudah membaca', 'Sudah membaca (1)', $this->waliAisyah->nama, 'Belum membaca (1)']);
     }
 
     public function test_guru_tanpa_izin_kirim_tidak_melihat_pengumuman_orang_lain(): void
