@@ -81,9 +81,7 @@ class BerandaTest extends TestCase
     public static function perananTanpaPenyedia(): array
     {
         return [
-            'Operator' => [PeranBawaan::Operator],
             'Kepala RA' => [PeranBawaan::KepalaRa],
-            'Guru' => [PeranBawaan::Guru],
         ];
     }
 
@@ -102,7 +100,7 @@ class BerandaTest extends TestCase
 
     public function test_akun_berperan_ganda_mendapat_bagian_perannya_yang_punya_penyedia(): void
     {
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin, PeranBawaan::Guru)->create());
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin, PeranBawaan::KepalaRa)->create());
 
         $bagian = app(SusunBeranda::class)->handle(auth()->user());
 

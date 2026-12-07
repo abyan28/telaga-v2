@@ -2,6 +2,7 @@
 
 namespace App\Support\Absensi;
 
+use App\Enums\Absensi\StatusAbsensi;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\Izin;
@@ -138,6 +139,47 @@ class RekapAbsensi
     }
 
     /**
+     * Rekap satu murid dalam satu bulan untuk portal wali (alur 8, Absensi yang dilihat wali): hitungan per status dan
+     * tanggal murid tidak hadir (Sakit, Izin, Alpa) yang absensi kelasnya sudah disimpan, terlama dulu. Hari yang belum
+     * disimpan tidak masuk daftar tanggal, hanya hitungan Belum diisi.
+     *
+     * @return array{hariEfektif: int, hitungan: Hitungan, tidakHadir: list<array{tanggal: Carbon, status: StatusAbsensi, keterangan: string|null, dariPengajuan: bool}>}
+     */
+    public function perMuridBulan(Murid $murid, CarbonInterface $bulan): array
+    {
+        $hari = $this->hariEfektif($bulan->copy()->startOfMonth(), $bulan->copy()->endOfMonth());
+        $hitungan = $this->kosong();
+
+        if ($hari === []) {
+            return ['hariEfektif' => 0, 'hitungan' => $hitungan, 'tidakHadir' => []];
+        }
+
+        $penempatan = PenempatanKelas::query()->where('murid_id', $murid->id)->bertumpuk($hari[0], $hari[array_key_last($hari)])->get();
+        $disimpan = $this->absensiKelasDisimpan($penempatan->pluck('kelas_id')->unique()->all(), $hari);
+        $catatan = $this->catatan([$murid->id], $hari);
+        $tidakHadir = [];
+        $jumlahHari = 0;
+
+        foreach ($hari as $tanggal) {
+            $p = $penempatan->first(fn (PenempatanKelas $p): bool => $this->berlaku($p, $tanggal));
+
+            if ($p === null) {
+                continue;
+            }
+
+            $jumlahHari++;
+            $this->tambah($hitungan, $p->kelas_id, $tanggal, $murid->id, $disimpan, $catatan);
+            $baris = $catatan[$murid->id.'|'.$tanggal->toDateString()] ?? null;
+
+            if ($baris !== null && isset($disimpan[$p->kelas_id.'|'.$tanggal->toDateString()]) && $baris->status !== StatusAbsensi::Hadir) {
+                $tidakHadir[] = ['tanggal' => $tanggal, 'status' => $baris->status, 'keterangan' => $baris->keterangan, 'dariPengajuan' => $baris->pengajuan_izin_id !== null];
+            }
+        }
+
+        return ['hariEfektif' => $jumlahHari, 'hitungan' => $hitungan, 'tidakHadir' => $tidakHadir];
+    }
+
+    /**
      * Kelas dan tanggal hari efektif yang absensinya belum disimpan, terbaru dulu. Hanya kelas di tahun ajaran yang belum
      * Selesai, dan hanya tanggal yang kelasnya punya murid Aktif. `$idKelas` kosong berarti semua kelas.
      *
@@ -175,6 +217,30 @@ class RekapAbsensi
         usort($hasil, fn (array $a, array $b): int => [$b['tanggal']->timestamp, $a['kelas']->nama] <=> [$a['tanggal']->timestamp, $b['kelas']->nama]);
 
         return $hasil;
+    }
+
+    /**
+     * Kelas yang absensinya belum disimpan pada satu tanggal, untuk beranda. Kosong jika tanggal itu bukan hari efektif.
+     * Hanya kelas di tahun ajaran yang belum Selesai dan yang punya murid Aktif berpenempatan pada tanggal itu.
+     * `$idKelas` kosong berarti semua kelas.
+     *
+     * @param  list<int>|null  $idKelas
+     * @return list<Kelas>
+     */
+    public function kelasBelumDiisiPada(CarbonInterface $tanggal, ?array $idKelas = null): array
+    {
+        if ($this->hariEfektif($tanggal, $tanggal) === []) {
+            return [];
+        }
+
+        $hari = Carbon::instance($tanggal)->startOfDay();
+
+        return Kelas::query()
+            ->whereHas('tahunAjaran', fn ($t) => $t->where('status', '!=', StatusTahunAjaran::Selesai)->whereDate('tanggal_mulai', '<=', $hari)->whereDate('tanggal_selesai', '>=', $hari))
+            ->when($idKelas !== null, fn ($q) => $q->whereKey($idKelas))
+            ->whereNotIn('kelas.id', AbsensiKelas::query()->whereDate('tanggal', $hari)->select('kelas_id'))
+            ->whereHas('penempatan', fn ($p) => $p->berlakuPada($hari)->whereHas('murid', fn ($m) => $m->where('status', StatusMurid::Aktif)))
+            ->orderBy('nama')->get()->all();
     }
 
     /**

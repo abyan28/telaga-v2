@@ -100,7 +100,7 @@ class KerangkaTampilanTest extends TestCase
 
     public function test_akun_aktif_membuka_beranda_panel_staf(): void
     {
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create());
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::KepalaRa)->create());
 
         $this->get('/staf')
             ->assertOk()
