@@ -1,5 +1,7 @@
 <?php
 
+use App\Livewire\Pengumuman\DaftarPengumumanWali;
+use App\Livewire\Pengumuman\IsiPengumumanWali;
 use App\Livewire\Wali\DataTambahanMurid;
 use Illuminate\Support\Facades\Route;
 
@@ -19,6 +21,8 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     Route::view('/tabungan', 'portal.tabungan')->name('tabungan');
     Route::view('/absensi', 'portal.segera', ['judul' => 'Absensi', 'task' => '6.4'])->name('absensi');
     Route::view('/rapor', 'portal.segera', ['judul' => 'Rapor', 'task' => '7.7'])->name('rapor');
+    Route::livewire('/pengumuman', DaftarPengumumanWali::class)->name('pengumuman');
+    Route::livewire('/pengumuman/{pengumuman}', IsiPengumumanWali::class)->whereNumber('pengumuman')->name('pengumuman.detail');
     Route::view('/akun', 'portal.akun')->name('akun');
     Route::view('/notifikasi', 'portal.notifikasi')->name('notifikasi');
     Route::livewire('/data-tambahan/{murid}', DataTambahanMurid::class)->whereNumber('murid')->name('data-tambahan');

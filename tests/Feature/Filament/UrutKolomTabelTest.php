@@ -35,6 +35,7 @@ use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
 use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
 use App\Filament\Resources\Keuangan\TutupBuku\Pages\ManageTutupBuku;
+use App\Filament\Resources\Pengumuman\Pengumuman\Pages\ManagePengumuman;
 use App\Filament\Resources\Ppdb\CalonMurid\Pages\ManageCalonMurid;
 use App\Filament\Resources\Ppdb\JenisDokumen\Pages\ManageJenisDokumen;
 use App\Filament\Resources\Ppdb\Pendaftaran\Pages\ManagePendaftaran;
@@ -126,6 +127,7 @@ class UrutKolomTabelTest extends TestCase
             'Calon Murid' => [ManageCalonMurid::class, []],
             'Hari Libur' => [ManageHariLibur::class, []],
             'Pengajuan Izin' => [ManagePengajuanIzin::class, []],
+            'Pengumuman' => [ManagePengumuman::class, []],
         ];
     }
 

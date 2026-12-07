@@ -102,6 +102,10 @@ enum AksiLog: string
     case PengajuanIzinBatal = 'pengajuan_izin.batal';
     case PengajuanIzinTerima = 'pengajuan_izin.terima';
     case PengajuanIzinTolak = 'pengajuan_izin.tolak';
+    case PengumumanSimpan = 'pengumuman.simpan';
+    case PengumumanTerbit = 'pengumuman.terbit';
+    case PengumumanTarik = 'pengumuman.tarik';
+    case PengumumanHapus = 'pengumuman.hapus';
 
     /**
      * Nama yang tampil di halaman log.
@@ -202,6 +206,10 @@ enum AksiLog: string
             self::PengajuanIzinBatal => 'Batalkan pengajuan izin atau sakit',
             self::PengajuanIzinTerima => 'Terima pengajuan izin atau sakit',
             self::PengajuanIzinTolak => 'Tolak pengajuan izin atau sakit',
+            self::PengumumanSimpan => 'Simpan pengumuman',
+            self::PengumumanTerbit => 'Terbitkan pengumuman',
+            self::PengumumanTarik => 'Tarik pengumuman',
+            self::PengumumanHapus => 'Hapus draf pengumuman',
         };
     }
 

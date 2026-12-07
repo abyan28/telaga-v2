@@ -9,6 +9,7 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\BukuTabungan;
+use App\Support\Pengumuman\PengumumanWali;
 use App\Support\Portal\AnakWali;
 use App\Support\Portal\KeuanganWali;
 use Illuminate\Contracts\View\View;
@@ -20,7 +21,7 @@ use Livewire\Component;
  * Beranda portal wali: pemilih anak, ringkasan anak yang dipilih (spec 2.7), sisa tagihan dengan tombol unggah bukti,
  * dan saldo tabungan (spec 3.9). Kartu Pendaftaran PPDB tampil selama ada pendaftaran yang belum selesai, dan menjadi isi
  * Beranda calon wali (spec 4.6). Banner pengingat Data Tambahan tampil per anak yang diterima lewat PPDB sampai datanya
- * lengkap (spec 4A.3). Isi lain (kehadiran, rapor, pengumuman) ditambahkan task modulnya.
+ * lengkap (spec 4A.3). Kartu Pengumuman menampilkan tiga pengumuman terbaru (spec 6.5). Isi lain (kehadiran, rapor) ditambahkan task modulnya.
  */
 class BerandaWali extends Component
 {
@@ -35,7 +36,7 @@ class BerandaWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali, KeuanganWali $keuangan, BukuTabungan $tabungan): View
+    public function render(AnakWali $anakWali, KeuanganWali $keuangan, BukuTabungan $tabungan, PengumumanWali $pengumuman): View
     {
         $akun = $this->akun();
         $terpilih = $anakWali->terpilih($akun);
@@ -46,6 +47,8 @@ class BerandaWali extends Component
 
         return view('livewire.beranda.beranda-wali', [
             'calon' => $calon,
+            'pengumuman' => $pengumuman->untuk($akun)->limit(3)->get(),
+            'pengumumanBelumDibaca' => $pengumuman->belumDibaca($akun),
             'pendaftaran' => $this->pendaftaran($akun, $calon),
             'perluDataTambahan' => $this->perluDataTambahan($akun),
             'periodeDibuka' => $periode !== null,
