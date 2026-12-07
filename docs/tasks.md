@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 79%** (151 dari 192 poin selesai)
+**Progress: 75%** (151 dari 202 poin selesai)
 **Terakhir diperbarui:** 2026-12-07
 
 ## Titik lanjut
@@ -642,6 +642,20 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
 - [ ] Task 7.10 - Gerbang tahap 7 `[Mudah]` · Model: Sonnet medium
   - Skenario uji (tambahan): rapor hafalan dari isi sampai terbit, buku induk satu sisi dan bolak-balik, dan butir cek tampilan PDF rapor (font, kaki halaman `{nomor} | LCPA`, latar, halaman Tampilan Rapor, tambah dan hapus bagian, izin Operator dan Kepala RA). Kepala RA ikut melihat tata letak PDF.
   - Skenario uji: satu kelas berjalan dari isi, ajukan, kembalikan, setujui, sampai terbit, dan wali melihat rapor mulai tanggal pembagian.
+
+## Tahap 7A — Dashboard dan grafik
+Ditambah 2026-12-08. Daftar grafik, pemirsa, dan saringannya ada di bagian Grafik beranda `docs/ui-ux.md`.
+
+- [ ] Task 7A.1 - Komponen grafik dan grafik tumbuh kembang di panel dan portal `[Sedang]` · Rujukan: ui-ux 7 (Grafik beranda), alur 9 (Pengukuran tumbuh kembang) · Model: Sonnet high
+  - Selesai bila: tren tinggi, berat, dan lingkar kepala seorang anak tampil dengan garis acuan, untuk staf yang berhak dan walinya.
+- [ ] Task 7A.2 - Dashboard Kepala RA dan Admin: murid, kehadiran, keuangan, tunggakan, PPDB `[Sulit]` · Rujukan: ui-ux 7 · Model: Sonnet high
+  - Selesai bila: setiap grafik dapat disaring dan angkanya sama dengan laporan yang sudah ada.
+- [ ] Task 7A.3 - Dashboard Bendahara, Operator, dan Guru `[Sedang]` · Rujukan: ui-ux 7 · Model: Sonnet high
+  - Selesai bila: tiap peran hanya melihat data yang memang boleh dilihatnya.
+- [ ] Task 7A.4 - Grafik portal wali: kehadiran, tabungan, tagihan `[Sedang]` · Rujukan: ui-ux 7 · Model: Sonnet high
+  - Selesai bila: wali hanya melihat data anaknya, dan grafik terbaca di ponsel.
+- [ ] Task 7A.5 - Gerbang tahap 7A `[Mudah]` · Model: Sonnet medium
+  - Skenario uji: setiap peran membuka berandanya di ponsel dan laptop, terang dan gelap, lalu mengubah saringan.
 
 ## Tahap 8 — Absensi pegawai dan surat
 

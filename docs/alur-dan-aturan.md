@@ -846,9 +846,11 @@ Lembar profil dan rapor per anak, dicetak untuk semua murid RA pada satu tahun a
 - "NO. URUT" di pojok lembar adalah nomor urut anak di dalam buku induk itu. Kode kecamatan, kabupaten/kota, dan provinsi diambil dari alamat sekolah.
 - No. Ijazah diketik manual (Operator). "Tamat belajar" diisi tanggal ijazah, yang sama dengan tanggal kelulusan.
 - Status yatim atau piatu dihitung otomatis dari status ayah dan ibu `meninggal` di data murid, tidak diisi terpisah.
-- Jumlah saudara, bahasa sehari-hari, dan imunisasi sudah ada di formulir PPDB. Yang ditambahkan ke formulir Data Tambahan wali hanyalah rincian saudara (kandung, tiri, angkat) dan ciri khusus.
-- Pemeriksaan kesehatan diisi wali kelas per semester dari pengukuran tumbuh kembang.
-- Hak akses dan tahap pengerjaannya ditetapkan saat task buku induk disusun.
+- Jumlah saudara, bahasa sehari-hari, dan imunisasi sudah ada di formulir PPDB. Yang ditambahkan ke formulir Data Tambahan wali: rincian saudara (kandung, tiri, angkat), ciri khusus, dan golongan darah.
+- Golongan darah juga dapat diisi Operator (data murid) atau wali kelas (halaman pemeriksaan kesehatan). Asal RA/TK dan sekolah lanjutan diisi Operator. Wali kelas tidak diberi hak ubah data murid selain itu.
+- **Pemeriksaan kesehatan** diisi wali kelas kelasnya sekali per anak per semester: mata, telinga, mulut, gigi, hidung, kulit, dan anggota badan, masing-masing Baik, Cukup, atau Kurang, serta catatan khusus. Baris berat dan tinggi badan di buku induk mencetak angka pengukuran terakhir semester itu.
+- Buku induk dibuat dan diunduh Operator dan Kepala RA. Hasilnya satu berkas utuh untuk semua murid, dengan pilihan cetak satu sisi atau bolak-balik.
+- Murid yang pindah atau keluar di tengah tahun ajaran ikut dicetak. Hanya rapor dan rapor hafalan yang sudah Terbit yang dimasukkan. Gambar latar hias rapor tidak dicetak di buku induk (keputusan pemilik projek, 2026-12-08).
 
 ## 10. Absensi pegawai
 

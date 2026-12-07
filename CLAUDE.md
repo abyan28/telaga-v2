@@ -54,6 +54,7 @@ Folder `referensi/` hanya ada di komputer pengembang dan tidak masuk git.
 - `referensi/Formulir PPDB.pdf` adalah acuan utama isian formulir PPDB dan biodata murid.
 - Template rapor, lampiran 8 Dimensi, ATP, serta visi dan misi sekolah juga ada di `referensi/`.
 - Pengecualian larangan data asli: `referensi/emis/` dan `referensi/emis-gtk/` boleh berisi tangkapan layar dan ekspor EMIS tanpa disamarkan (keputusan pemilik projek, 2026-12-06). Isinya hanya dibaca untuk mencocokkan struktur, tidak disalin ke kode, tes, seeder, atau dokumen di git.
+- Pengecualian yang sama, dengan syarat yang sama, berlaku hanya untuk foto contoh `referensi/rapor/rapor hafalan 1.jpeg` sampai `3.jpeg` serta `referensi/ppdb/profil buku induk 1.jpeg` dan `2.jpeg`, bukan file lain di kedua folder itu (keputusan pemilik projek, 2026-12-08).
 
 Projek lain di bawah ini hanya pembanding, bukan acuan keputusan. Cukup dibaca, jangan diubah, dan jangan membuka `.env`, `password.md`, kredensial, atau data pribadi di dalamnya.
 

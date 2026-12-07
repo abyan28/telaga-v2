@@ -222,6 +222,27 @@ Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00
 | Guru | Absensi kelas hari ini, tombol absen pegawai, pengajuan izin dari wali dan setoran tabungan (wali kelas), keadaan draf rapor |
 | Admin | Email gagal, akun staf yang belum aktif |
 
+### Grafik beranda
+Keputusan pemilik projek, 2026-12-08: data yang berupa tren dibuat grafik garis; perbandingan kategori dibuat grafik batang. Setiap grafik hanya memuat data yang memang boleh dilihat peran itu, diperiksa di server.
+
+| Grafik | Bentuk | Dilihat | Saringan |
+|---|---|---|---|
+| Tumbuh kembang (tinggi, berat, lingkar kepala) per anak, dengan garis acuan standar antropometri | Garis | Guru (kelasnya), Operator, Kepala RA, Admin, Wali (anaknya) | Ukuran, rentang waktu |
+| Jumlah murid per tahun ajaran | Garis | Admin, Operator, Kepala RA | Kelompok, jenis kelamin |
+| Pemasukan dan pengeluaran | Garis | Admin, Bendahara, Kepala RA | Per bulan dalam satu tahun ajaran, atau total per tahun ajaran; akun kas |
+| Saldo akun kas pada akhir bulan | Garis | Admin, Bendahara, Kepala RA | Tahun ajaran, akun kas |
+| Tunggakan per bulan tagihan | Batang | Admin, Bendahara, Kepala RA | Tahun ajaran, jenis tagihan |
+| Kehadiran murid per bulan (persen) | Garis | Admin, Operator, Kepala RA, Guru (kelasnya), Wali (anaknya) | Tahun ajaran, kelas |
+| Pendaftar PPDB per tahun ajaran | Garis | Admin, Operator, Kepala RA | Jalur |
+| Pendaftar PPDB per status | Batang | Admin, Operator, Kepala RA | Periode |
+| Kelengkapan data EMIS | Batang | Admin, Operator | Kelas |
+| Kemajuan pengisian rapor per kelas | Batang | Guru (kelasnya), Kepala RA | Semester |
+| Saldo tabungan anak | Garis | Wali | Anak, tahun ajaran |
+| Tagihan terbayar dan belum | Batang | Wali | Anak, tahun ajaran |
+
+- Saringan tahun ajaran bawaannya tahun yang Aktif.
+- Grafik antartahun baru bermakna setelah ada dua tahun ajaran di sistem. Data tahun lama tidak diketik susulan.
+
 ## 8. Daftar halaman
 
 ### Halaman publik
