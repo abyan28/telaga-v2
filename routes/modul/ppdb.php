@@ -14,6 +14,7 @@ Route::livewire('/ppdb/daftar', DaftarAkunPpdb::class)->name('ppdb.daftar');
 Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('ppdb/formulir')->name('ppdb.formulir')->group(function () {
     Route::livewire('/baru', FormulirPendaftaran::class)->name('.baru');
     Route::livewire('/{pendaftaran}', FormulirPendaftaran::class)->whereNumber('pendaftaran')->name('.ubah');
+    Route::livewire('/{pendaftaran}/betulkan', FormulirPendaftaran::class)->whereNumber('pendaftaran')->defaults('betulkan', true)->name('.betulkan');
 });
 
 // Alamat lama daftar pendaftaran (spec 4.2), masih ada di email yang sudah terkirim.

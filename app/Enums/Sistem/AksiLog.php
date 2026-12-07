@@ -80,6 +80,7 @@ enum AksiLog: string
     case PpdbPeriodeTutup = 'ppdb.periode_tutup';
     case PpdbBuat = 'ppdb.buat';
     case PpdbKirim = 'ppdb.kirim';
+    case PpdbBetulkanIsian = 'ppdb.betulkan_isian';
     case PpdbDokumenUnggah = 'ppdb.dokumen_unggah';
     case PpdbPeriksaDokumen = 'ppdb.periksa_dokumen';
     case PpdbMintaPerbaikan = 'ppdb.minta_perbaikan';
@@ -172,6 +173,7 @@ enum AksiLog: string
             self::PpdbPeriodeTutup => 'Tutup periode PPDB',
             self::PpdbBuat => 'Buat pendaftaran oleh sekolah',
             self::PpdbKirim => 'Kirim formulir PPDB',
+            self::PpdbBetulkanIsian => 'Betulkan isian formulir PPDB',
             self::PpdbDokumenUnggah => 'Unggah dokumen PPDB',
             self::PpdbPeriksaDokumen => 'Periksa dokumen PPDB',
             self::PpdbMintaPerbaikan => 'Minta perbaikan formulir PPDB',

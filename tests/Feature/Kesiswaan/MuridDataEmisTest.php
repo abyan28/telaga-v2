@@ -239,7 +239,7 @@ class MuridDataEmisTest extends TestCase
         $this->assertNull(app(PeriksaNikAnak::class)->handle($this->operator(), '3215010101200001', $murid->id));
     }
 
-    public function test_periksa_nik_wali_hanya_diberi_pesan_untuk_anaknya_sendiri(): void
+    public function test_periksa_nik_wali_hanya_disebut_namanya_untuk_anaknya_sendiri(): void
     {
         $wali = Akun::factory()->create();
         $anakSaya = $this->buatMurid(['nama_lengkap' => 'Anak Saya', 'nik' => '3215010101200001']);
@@ -251,6 +251,8 @@ class MuridDataEmisTest extends TestCase
 
         $this->assertNotNull($pesan);
         $this->assertStringContainsString('Anak Saya', $pesan);
-        $this->assertNull($periksa->handle($wali, '3215010101200002'), 'Wali tidak boleh tahu anak orang lain sudah terdaftar.');
+        $lain = $periksa->handle($wali, '3215010101200002');
+        $this->assertSame(PeriksaNikAnak::PESAN_UMUM, $lain, 'NIK anak orang lain hanya mendapat pesan umum.');
+        $this->assertStringNotContainsString('Anak Orang Lain', (string) $lain);
     }
 }

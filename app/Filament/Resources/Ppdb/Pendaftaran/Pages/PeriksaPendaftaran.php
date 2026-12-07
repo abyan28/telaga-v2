@@ -200,6 +200,12 @@ class PeriksaPendaftaran extends Page
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('ppdb.daftarkan') && Gate::allows('update', $this->pendaftaran()))
                 ->url(fn (): string => route('ppdb.formulir.ubah', ['pendaftaran' => $this->pendaftaran()->id])),
+            Action::make('betulkanIsian')
+                ->label('Betulkan Isian')
+                ->icon('lucide-pencil-line')
+                ->color('gray')
+                ->visible(fn (): bool => Gate::allows('betulkan', $this->pendaftaran()))
+                ->url(fn (): string => route('ppdb.formulir.betulkan', ['pendaftaran' => $this->pendaftaran()->id])),
             $this->aksiAlasan('mintaPerbaikan', 'Minta Perbaikan', 'lucide-message-square-warning', 'warning', 'catatan', 'Catatan untuk Wali')
                 ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
                 ->modalDescription('Status menjadi Perlu perbaikan. Wali menerima email berisi catatan ini dan dokumen yang ditolak, lalu mengirim ulang formulirnya.')

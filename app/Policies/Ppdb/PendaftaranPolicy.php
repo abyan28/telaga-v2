@@ -57,6 +57,16 @@ class PendaftaranPolicy
     }
 
     /**
+     * Operator membetulkan isian formulir langsung (keputusan pemilik projek, 2026-12-07): hanya pemegang izin daftarkan,
+     * dan hanya saat Dikirim atau Perlu perbaikan. Setelah Diterima, pembetulan dilakukan di data murid.
+     */
+    public function betulkan(Akun $akun, Pendaftaran $pendaftaran): bool
+    {
+        return $akun->can('ppdb.daftarkan')
+            && in_array($pendaftaran->status, [StatusPendaftaran::Dikirim, StatusPendaftaran::PerluPerbaikan], true);
+    }
+
+    /**
      * Menghapus draf PPDB yang belum pernah dikirim, oleh pendaftar sendiri.
      */
     public function delete(Akun $akun, Pendaftaran $pendaftaran): bool

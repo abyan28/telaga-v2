@@ -23,7 +23,11 @@
         {{ $atasNama ? 'Kembali ke Periksa Pendaftaran' : 'Kembali ke Daftar Pendaftaran' }}
     </a>
 
-    @if ($atasNama)
+    @if ($betulkan)
+        <p class="rounded-kontrol bg-utama-muda px-3 py-2 text-sm font-medium text-utama-teks" role="status">
+            Anda membetulkan isian formulir ini langsung. Dokumen dan status pendaftaran tidak berubah. Wali dikabari isian mana yang dibetulkan beserta alasannya, tanpa nilainya.
+        </p>
+    @elseif ($atasNama)
         <p class="rounded-kontrol bg-utama-muda px-3 py-2 text-sm font-medium text-utama-teks" role="status">
             Anda mengisi formulir ini atas nama {{ $atasNama->nama }} ({{ $atasNama->email }}). Wali juga dapat melengkapinya dari akunnya.
         </p>
@@ -61,7 +65,7 @@
         </p>
     @endif
 
-    @if ($dapatDiubah)
+    @if ($dapatDiubah && ! $betulkan)
         <p class="text-sm text-redup">
             Isian bertanda <span class="text-bahaya">*</span> wajib diisi sebelum formulir dikirim. Draf boleh disimpan walau belum lengkap.
             Kelompok tujuan diusulkan dari usia anak. {{ $syaratUsia }}
@@ -78,7 +82,7 @@
         @endforeach
     </datalist>
 
-    <form wire:submit="kirim" class="space-y-5">
+    <form wire:submit="{{ $betulkan ? 'simpanPembetulan' : 'kirim' }}" class="space-y-5">
         <fieldset @disabled(! $dapatDiubah) class="space-y-5">
             <x-kartu judul="A. Identitas Anak">
                 <div class="grid gap-4 sm:grid-cols-2">
@@ -304,6 +308,7 @@
             </x-kartu>
         </fieldset>
 
+        @unless ($betulkan)
         <x-kartu judul="E. Dokumen">
             @if ($pendaftaran === null)
                 <p class="text-sm text-redup">Isi nama anak, lalu tekan Simpan Draf untuk mulai mengunggah dokumen.</p>
@@ -354,8 +359,18 @@
                 <p class="mt-3 rounded-kontrol bg-bahaya-muda px-3 py-2 text-sm font-medium text-bahaya" role="alert">{{ $message }}</p>
             @enderror
         </x-kartu>
+        @endunless
 
-        @if ($dapatDiubah)
+        @if ($betulkan)
+            <x-kartu judul="Alasan Pembetulan">
+                <x-isian nama="alasan" label="Alasan" wire:model="alasan" :panjang-max="255" wajib petunjuk="Contoh: NIK salah ketik, sudah dicocokkan dengan kartu keluarga. Alasan ikut diberitahukan ke wali." />
+            </x-kartu>
+
+            <div class="flex flex-wrap items-center justify-end gap-2">
+                <x-tombol jenis="kedua" :href="$halamanKembali">Batal</x-tombol>
+                <x-tombol type="submit" target="simpanPembetulan" teks-memuat="Menyimpan...">Simpan Pembetulan</x-tombol>
+            </div>
+        @elseif ($dapatDiubah)
             <div class="flex flex-wrap items-center justify-end gap-2">
                 @if ($dapatDihapus)
                     <x-tombol jenis="teks" x-on:click="$dispatch('buka-dialog', 'hapus-draf')" class="mr-auto">Hapus Draf</x-tombol>

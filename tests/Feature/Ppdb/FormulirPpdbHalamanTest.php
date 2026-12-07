@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Ppdb;
 
+use App\Actions\Ppdb\PeriksaNikAnak;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
@@ -107,7 +108,8 @@ class FormulirPpdbHalamanTest extends TestCase
             ->set('isian.nik', '3215010101200001')
             ->assertSet('peringatanNik', fn (?string $pesan): bool => $pesan !== null && str_contains($pesan, 'Anak Saya'))
             ->set('isian.nik', '3215010101200002')
-            ->assertSet('peringatanNik', null)
+            ->assertSet('peringatanNik', fn (?string $pesan): bool => $pesan === PeriksaNikAnak::PESAN_UMUM)
+            ->assertSee('NIK ini sudah terdaftar di sekolah')
             ->assertDontSee('Anak Orang Lain');
     }
 

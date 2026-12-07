@@ -3,6 +3,7 @@
 namespace App\Livewire\Ppdb;
 
 use App\Actions\Ppdb\AturanFormulirPpdb;
+use App\Actions\Ppdb\BetulkanIsianPendaftaran;
 use App\Actions\Ppdb\HapusDrafPendaftaran;
 use App\Actions\Ppdb\KirimPendaftaran;
 use App\Actions\Ppdb\PeriksaNikAnak;
@@ -60,6 +61,16 @@ class FormulirPendaftaran extends Component
     #[Locked]
     public ?int $pendaftaranId = null;
 
+    /**
+     * Mode pembetulan oleh Operator (alur 5): formulir yang sudah Dikirim atau Perlu perbaikan diubah langsung dengan
+     * alasan, tanpa dokumen, draf, dan kirim. Dikunci agar tidak dapat dinyalakan dari peramban.
+     */
+    #[Locked]
+    public bool $betulkan = false;
+
+    /** Alasan pembetulan, hanya di mode pembetulan. */
+    public string $alasan = '';
+
     /** @var array<string, string> Isian dengan nama kolom `murid`. */
     public array $isian = [];
 
@@ -91,9 +102,15 @@ class FormulirPendaftaran extends Component
     /**
      * Membuka pendaftaran yang boleh dilihat, atau formulir baru saat ada periode Dibuka (terisi awal dari kakak).
      */
-    public function mount(?Pendaftaran $pendaftaran = null): void
+    public function mount(?Pendaftaran $pendaftaran = null, bool $betulkan = false): void
     {
         $isian = [];
+
+        if ($betulkan) {
+            abort_if($pendaftaran === null, 404);
+            Gate::authorize('betulkan', $pendaftaran);
+            $this->betulkan = true;
+        }
 
         if ($pendaftaran !== null) {
             Gate::authorize('view', $pendaftaran);
@@ -188,6 +205,37 @@ class FormulirPendaftaran extends Component
     }
 
     /**
+     * Menyimpan pembetulan Operator lewat action, lalu kembali ke halaman Periksa Pendaftaran. Galat ditampilkan di
+     * bawah isiannya.
+     */
+    public function simpanPembetulan(): void
+    {
+        $pendaftaran = $this->pendaftaran();
+
+        if (! $this->betulkan || $pendaftaran === null) {
+            return;
+        }
+
+        $this->resetErrorBag();
+
+        try {
+            app(BetulkanIsianPendaftaran::class)->handle($this->akun(), $pendaftaran, $this->data(), $this->alasan);
+        } catch (ValidationException $galat) {
+            $this->tampilkanGalat($galat);
+
+            return;
+        } catch (AuthorizationException) {
+            session()->flash('toast', ['pesan' => 'Pendaftaran ini sudah tidak dapat dibetulkan.', 'jenis' => 'galat']);
+            $this->redirect($this->halamanKembali($pendaftaran));
+
+            return;
+        }
+
+        session()->flash('toast', ['pesan' => 'Isian dibetulkan dan wali dikabari.', 'jenis' => 'sukses']);
+        $this->redirect($this->halamanKembali($pendaftaran));
+    }
+
+    /**
      * Menyimpan draf. Formulir baru pindah ke alamatnya sendiri agar dokumen dapat diunggah.
      */
     public function simpanDraf(): void
@@ -267,18 +315,22 @@ class FormulirPendaftaran extends Component
             Gate::authorize('view', $pendaftaran);
         }
 
+        if ($this->betulkan && $pendaftaran !== null) {
+            Gate::authorize('betulkan', $pendaftaran);
+        }
+
         $pendaftaran?->load(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'dokumen', 'riwayat' => fn ($kueri) => $kueri->latest('id')]);
         $periode = $pendaftaran->periode ?? PeriodePpdb::dibuka()?->load(['tahunAjaran', 'dokumenWajib']);
 
         return view('livewire.ppdb.formulir-pendaftaran', [
             'pendaftaran' => $pendaftaran,
             'periode' => $periode,
-            'dapatDiubah' => $pendaftaran === null || Gate::allows('update', $pendaftaran),
-            'dapatDihapus' => $pendaftaran !== null && Gate::allows('delete', $pendaftaran),
+            'dapatDiubah' => $this->betulkan || $pendaftaran === null || Gate::allows('update', $pendaftaran),
+            'dapatDihapus' => ! $this->betulkan && $pendaftaran !== null && Gate::allows('delete', $pendaftaran),
             'syaratUsia' => $periode === null ? null : SyaratUsiaPpdb::kalimat($periode->tahunAjaran),
             'dokumen' => $pendaftaran?->dokumen->keyBy('jenis_dokumen_id') ?? collect(),
             'catatanPerbaikan' => $pendaftaran?->status === StatusPendaftaran::PerluPerbaikan ? $pendaftaran->riwayat->first()?->catatan : null,
-            'masukDaftarTunggu' => $this->masukDaftarTunggu($pendaftaran, $periode),
+            'masukDaftarTunggu' => ! $this->betulkan && $this->masukDaftarTunggu($pendaftaran, $periode),
             'pilihanProvinsi' => Wilayah::pilihan(TingkatWilayah::Provinsi),
             'pilihanKabupaten' => Wilayah::pilihan(TingkatWilayah::Kabupaten, $this->provinsi ?: null),
             'pilihanKecamatan' => Wilayah::pilihan(TingkatWilayah::Kecamatan, $this->kabupaten ?: null),

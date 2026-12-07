@@ -8,6 +8,7 @@ use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Notifications\Ppdb\DataTambahanDiminta;
+use App\Notifications\Ppdb\IsianPendaftaranDibetulkan;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
 use App\Notifications\Sistem\NotifikasiSistem;
 use App\Support\PenerimaNotifikasi;
@@ -46,6 +47,24 @@ class KabariPendaftaran
             $catatan,
             $rincian,
         ));
+    }
+
+    /**
+     * Mengabari akun pendaftar bahwa Operator membetulkan isian formulir anaknya (alur 5). Hanya nama isian dan alasan
+     * yang disampaikan, tanpa nilainya.
+     *
+     * @param  list<string>  $isian  nama isian yang berubah
+     */
+    public function isianDibetulkan(Pendaftaran $pendaftaran, string $alasan, array $isian): void
+    {
+        $pendaftaran->loadMissing('akun');
+        $akun = $pendaftaran->akun;
+
+        if (! in_array($akun->status, [Akun::STATUS_AKTIF, Akun::STATUS_BELUM_AKTIF], true)) {
+            return;
+        }
+
+        Notification::send($akun, new IsianPendaftaranDibetulkan($pendaftaran->id, $pendaftaran->nama_lengkap, $alasan, $isian));
     }
 
     /**

@@ -122,7 +122,7 @@ class SimpanFormulirPendaftaran
      *
      * @param  array<string, mixed>  $isian
      */
-    private function isi(Pendaftaran $pendaftaran, array $isian): void
+    public function isi(Pendaftaran $pendaftaran, array $isian): void
     {
         foreach (['anak_ke', 'jumlah_saudara'] as $kolom) {
             if (isset($isian[$kolom])) {
