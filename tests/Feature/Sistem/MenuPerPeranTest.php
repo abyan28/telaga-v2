@@ -92,6 +92,10 @@ class MenuPerPeranTest extends TestCase
             '/staf/pengumuman' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
             '/staf/template-rapor' => [[PeranBawaan::Admin], true],
             '/staf/daftar-isian-rapor' => [[PeranBawaan::Admin], true],
+            '/staf/pengisian-rapor' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
+            '/staf/kokurikuler-kelas' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
+            '/staf/foto-kegiatan' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
+            '/staf/jadwal-rapor' => [[PeranBawaan::Admin, PeranBawaan::Operator], true],
         ];
     }
 

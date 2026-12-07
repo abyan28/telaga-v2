@@ -3,17 +3,20 @@
 namespace App\Support\Beranda;
 
 use App\Enums\Keuangan\StatusSetoran;
+use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Absensi\AbsensiKelasHarian;
+use App\Filament\Pages\Rapor\PengisianRapor;
 use App\Filament\Resources\Absensi\PengajuanIzin\PengajuanIzinResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\SetoranTabunganResource;
 use App\Models\Kesiswaan\Kelas;
+use App\Models\Rapor\Rapor;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\RekapAbsensi;
 
 /**
  * Beranda Guru (ui 7): absensi kelas hari ini, pengajuan izin dari wali (wali kelas), dan setoran tabungan kelas yang
- * belum diposting (wali kelas). Butir absen pegawai dan draf rapor menyusul bersama modulnya (Tahap 7 dan 8).
+ * belum diposting (wali kelas). Draf rapor kelas yang diampu ikut tampil (Task 7.3). Butir absen pegawai menyusul bersama modulnya (Tahap 8).
  */
 class BerandaGuru implements PenyediaBeranda
 {
@@ -36,6 +39,7 @@ class BerandaGuru implements PenyediaBeranda
             AbsensiKelasHarian::canAccess() ? $this->absensiHariIni($akun) : null,
             PengajuanIzinResource::canViewAny() ? $this->pengajuanMenunggu() : null,
             SetoranTabunganResource::canViewAny() ? $this->setoranBelumDiposting() : null,
+            PengisianRapor::canAccess() ? $this->drafRapor($akun) : null,
         ]));
 
         return $butir === [] ? null : new BagianBeranda('Guru', $butir);
@@ -91,6 +95,28 @@ class BerandaGuru implements PenyediaBeranda
             SetoranTabunganResource::getEloquentQuery()->where('setoran_tabungan.status', StatusSetoran::Dicatat)->count(),
             SetoranTabunganResource::getUrl(parameters: ['tab' => StatusSetoran::Dicatat->value]),
             'Setoran kelas Anda yang menunggu diposting Bendahara.',
+        );
+    }
+
+    /**
+     * Draf rapor yang masih dikerjakan (Draf atau Dikembalikan) di kelas yang sedang diampu akun, dengan tautan ke
+     * halaman Pengisian Rapor kelas pertama yang masih punya draf. Kosong jika akun tidak mengampu kelas.
+     */
+    private function drafRapor(Akun $akun): ?ButirBeranda
+    {
+        $idKelas = Kelas::query()->diampuOleh($akun, today())->pluck('kelas.id')->all();
+
+        if ($idKelas === []) {
+            return null;
+        }
+
+        $draf = Rapor::query()->whereIn('kelas_id', $idKelas)->whereIn('status', [StatusRapor::Draf, StatusRapor::Dikembalikan])->orderBy('kelas_id')->get();
+
+        return new ButirBeranda(
+            'Draf rapor',
+            $draf->count(),
+            PengisianRapor::getUrl($draf->isEmpty() ? ['kelas' => $idKelas[0]] : ['kelas' => $draf->first()->kelas_id, 'semester' => $draf->first()->semester_id]),
+            $draf->isEmpty() ? 'Belum ada draf rapor. Buka Pengisian Rapor untuk membuatnya.' : 'Rapor kelas Anda yang masih Draf atau Dikembalikan.',
         );
     }
 }

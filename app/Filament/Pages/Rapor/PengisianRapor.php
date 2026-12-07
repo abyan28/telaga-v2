@@ -1,0 +1,182 @@
+<?php
+
+namespace App\Filament\Pages\Rapor;
+
+use App\Actions\Rapor\BuatDrafRapor;
+use App\Enums\Sistem\Izin;
+use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\PilihanKelasRapor;
+use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\Semester;
+use App\Models\Rapor\Rapor;
+use App\Models\Sistem\Akun;
+use App\Support\Rapor\AturanRapor;
+use App\Support\Rapor\KelengkapanRapor;
+use BackedEnum;
+use Filament\Pages\Page;
+use Filament\Schemas\Components\EmbeddedSchema;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
+use Filament\Schemas\Schema;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
+use UnitEnum;
+
+/**
+ * Halaman Pengisian Rapor (alur 9, Penyusunan; spec 7.3): pilih kelas dan semester, lalu buka draf rapor setiap murid.
+ * Draf dibuat otomatis untuk kelas yang diampu akun. Pemegang `rapor.lihat` dan guru kelas lama hanya melihat.
+ *
+ * @property-read Schema $form
+ */
+class PengisianRapor extends Page
+{
+    use PilihanKelasRapor;
+
+    protected static string|UnitEnum|null $navigationGroup = 'Rapor';
+
+    protected static ?string $title = 'Pengisian Rapor';
+
+    protected static ?string $navigationLabel = 'Pengisian Rapor';
+
+    protected static ?string $slug = 'pengisian-rapor';
+
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-notebook-pen';
+
+    protected static ?int $navigationSort = 3;
+
+    /** @var array<string, mixed> */
+    public ?array $data = [];
+
+    /**
+     * Terbuka untuk pemegang `rapor.isi_kelas` atau `rapor.lihat`.
+     */
+    public static function canAccess(): bool
+    {
+        $akun = Auth::user();
+
+        return $akun instanceof Akun && ($akun->punyaIzin(Izin::RaporIsiKelas) || $akun->punyaIzin(Izin::RaporLihat));
+    }
+
+    /**
+     * Rute lengkap dengan Beranda di awal.
+     *
+     * @return array<string|int, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return [Beranda::getUrl() => 'Beranda'] + parent::getBreadcrumbs();
+    }
+
+    /**
+     * Mengisi kelas dan semester awal, lalu menyiapkan draf bila kelas itu diampu akun.
+     */
+    public function mount(): void
+    {
+        $this->form->fill($this->pilihanAwal());
+        $this->siapkanDraf();
+    }
+
+    /**
+     * Isian halaman: kelas, semester, lalu daftar murid.
+     */
+    public function form(Schema $schema): Schema
+    {
+        return $schema
+            ->statePath('data')
+            ->components([
+                ...$this->isianKelasSemester(fn (Get $get) => $this->siapkanDraf()),
+                View::make('filament.rapor.daftar-murid')->viewData(fn (): array => $this->ringkasan()),
+            ]);
+    }
+
+    /**
+     * Susunan halaman: hanya isian pilihan dan daftar murid.
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema->components([EmbeddedSchema::make('form')]);
+    }
+
+    /**
+     * Membuat draf yang belum ada untuk kelas dan semester terpilih. Kelas yang tidak diampu, atau tahun ajaran yang
+     * Selesai, dibiarkan: halaman hanya menampilkan draf yang sudah ada.
+     */
+    public function siapkanDraf(): void
+    {
+        $pilihan = $this->terpilih();
+        $akun = Auth::user();
+
+        if ($pilihan === null || ! $akun instanceof Akun) {
+            return;
+        }
+
+        try {
+            app(BuatDrafRapor::class)->handle($akun, $pilihan[0], $pilihan[1]);
+        } catch (AuthorizationException|ValidationException) {
+            // Hanya membaca: akun tidak mengampu kelas ini atau tahun ajarannya terkunci.
+        }
+    }
+
+    /**
+     * Data tampilan: pesan, serta baris rapor setiap murid dengan status dan kemajuannya.
+     *
+     * @return array{kelas: Kelas|null, semester: Semester|null, pesan: string|null, baris: list<array<string, mixed>>, bisaMengisi: bool, tautan: array<string, string>}
+     */
+    public function ringkasan(): array
+    {
+        $pilihan = $this->terpilih();
+        $akun = Auth::user();
+
+        if ($pilihan === null || ! $akun instanceof Akun) {
+            return ['kelas' => null, 'semester' => null, 'pesan' => null, 'baris' => [], 'bisaMengisi' => false, 'tautan' => []];
+        }
+
+        [$kelas, $semester] = $pilihan;
+        $bisaMengisi = AturanRapor::mengampu($akun, $kelas) && ! $kelas->tahunAjaran->terkunci();
+
+        $rapor = Rapor::query()->with('murid')->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)
+            ->orderByDesc('versi')->get()->unique('murid_id')->sortBy(fn (Rapor $r): string => $r->murid->nama_lengkap)->values();
+
+        $baris = $rapor->map(function (Rapor $r) use ($bisaMengisi): array {
+            $kemajuan = KelengkapanRapor::kemajuan($r);
+
+            return [
+                'id' => $r->id,
+                'nama' => $r->murid->nama_lengkap,
+                'status' => $r->status,
+                'terisi' => $kemajuan['terisi'],
+                'total' => $kemajuan['total'],
+                'url' => IsiRapor::getUrl(['rapor' => $r->id]),
+                'dapatDiisi' => $bisaMengisi && $r->dapatDiubah(),
+            ];
+        })->all();
+
+        $pesan = null;
+
+        if ($kelas->tahunAjaran->terkunci()) {
+            $pesan = 'Tahun ajaran kelas ini sudah Selesai, jadi rapornya hanya dapat dilihat.';
+        } elseif (! $bisaMengisi) {
+            $pesan = 'Anda tidak sedang mengampu kelas ini, jadi rapornya hanya dapat dilihat.';
+        } elseif ($baris === []) {
+            $pesan = 'Belum ada murid di kelas ini pada tanggal akhir hitung '.AturanRapor::akhirHitung($semester)->format('d/m/Y').'.';
+        }
+
+        return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $this->tautan()];
+    }
+
+    /**
+     * Tautan ke halaman kokurikuler dan foto kegiatan untuk kelas dan semester terpilih.
+     *
+     * @return array{kokurikuler: string, foto: string}
+     */
+    public function tautan(): array
+    {
+        $parameter = ['kelas' => $this->data['kelas_id'] ?? null, 'semester' => $this->data['semester_id'] ?? null];
+
+        return [
+            'kokurikuler' => KokurikulerKelas::getUrl($parameter),
+            'foto' => FotoKegiatan::getUrl($parameter),
+        ];
+    }
+}

@@ -2,6 +2,7 @@
 
 use App\Support\Berkas\BuktiTransferBerkas;
 use App\Support\Berkas\DokumenPendaftaranBerkas;
+use App\Support\Berkas\FotoKegiatanBerkas;
 use App\Support\Berkas\FotoMuridBerkas;
 use App\Support\Berkas\LampiranIzinBerkas;
 use App\Support\Berkas\LampiranPengumumanBerkas;
@@ -20,6 +21,7 @@ return [
         DokumenPendaftaranBerkas::class,
         LampiranIzinBerkas::class,
         LampiranPengumumanBerkas::class,
+        FotoKegiatanBerkas::class,
     ],
 
 ];

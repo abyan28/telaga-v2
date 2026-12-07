@@ -2,6 +2,7 @@
 
 namespace App\Filament\Resources\Rapor\ButirCapaian;
 
+use App\Actions\Rapor\HapusButirCapaian;
 use App\Actions\Rapor\SimpanBagianCapaian;
 use App\Actions\Rapor\SimpanButirCapaian;
 use App\Filament\Resources\Rapor\ButirCapaian\Pages\ManageButirCapaian;
@@ -199,6 +200,17 @@ class ButirCapaianResource extends Resource
                             'urutan' => $record->urutan,
                             'aktif' => ! $record->aktif,
                         ], $record));
+                    }),
+                Action::make('hapus')
+                    ->label('Hapus')
+                    ->icon('lucide-trash-2')
+                    ->color('danger')
+                    ->visible(fn (?ButirCapaian $record): bool => $record !== null && Gate::allows('update', $record))
+                    ->requiresConfirmation()
+                    ->modalHeading('Hapus butir ini?')
+                    ->modalDescription('Hanya butir yang belum pernah dinilai di rapor mana pun yang dapat dihapus. Butir yang sudah dinilai cukup dinonaktifkan.')
+                    ->action(function (ButirCapaian $record): void {
+                        JalankanAksi::coba(fn () => app(HapusButirCapaian::class)->handle(JalankanAksi::pelaku(), $record));
                     }),
             ],
         ), Datatable::MODE_CARI_TAMBAH)

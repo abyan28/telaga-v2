@@ -108,6 +108,12 @@ enum AksiLog: string
     case PengumumanHapus = 'pengumuman.hapus';
     case TemplateRaporSimpan = 'template_rapor.simpan';
     case DaftarRaporSimpan = 'daftar_rapor.simpan';
+    case ButirCapaianHapus = 'butir_capaian.hapus';
+    case RaporBuatDraf = 'rapor.buat_draf';
+    case KokurikulerSimpan = 'kokurikuler.simpan';
+    case FotoKegiatanUnggah = 'foto_kegiatan.unggah';
+    case FotoKegiatanHapus = 'foto_kegiatan.hapus';
+    case JadwalRaporSimpan = 'jadwal_rapor.simpan';
 
     /**
      * Nama yang tampil di halaman log.
@@ -214,6 +220,12 @@ enum AksiLog: string
             self::PengumumanHapus => 'Hapus draf pengumuman',
             self::TemplateRaporSimpan => 'Simpan butir capaian rapor',
             self::DaftarRaporSimpan => 'Simpan daftar isian rapor',
+            self::ButirCapaianHapus => 'Hapus butir capaian rapor',
+            self::RaporBuatDraf => 'Buat draf rapor',
+            self::KokurikulerSimpan => 'Simpan uraian kokurikuler kelas',
+            self::FotoKegiatanUnggah => 'Unggah foto kegiatan',
+            self::FotoKegiatanHapus => 'Hapus foto kegiatan',
+            self::JadwalRaporSimpan => 'Atur jadwal rapor',
         };
     }
 

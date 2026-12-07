@@ -1,0 +1,118 @@
+<?php
+
+namespace App\Models\Rapor;
+
+use App\Enums\Rapor\StatusRapor;
+use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\Semester;
+use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
+
+/**
+ * Satu versi rapor satu murid pada satu semester (alur 9, db rapor). Task 7.3 mengisi draf; pengajuan, penerbitan, dan
+ * revisi ada di Task 7.4.
+ *
+ * @property int $id
+ * @property int $murid_id
+ * @property int $semester_id
+ * @property int $kelas_id
+ * @property int $versi
+ * @property StatusRapor $status
+ * @property string|null $capaian_kokurikuler
+ * @property string|null $refleksi_guru
+ * @property Carbon|null $terbit_pada
+ * @property array<string, mixed>|null $isi_terbit
+ */
+#[Table('rapor')]
+#[Fillable(['murid_id', 'semester_id', 'kelas_id', 'versi', 'status', 'capaian_kokurikuler', 'refleksi_guru', 'diajukan_oleh_id', 'diajukan_pada', 'catatan_pengembalian', 'disetujui_oleh_id', 'terbit_pada', 'alasan_revisi', 'dibuka_oleh_id', 'isi_terbit', 'email_dikirim_pada'])]
+class Rapor extends Model
+{
+    /**
+     * Pengubah tipe kolom.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'status' => StatusRapor::class,
+            'diajukan_pada' => 'datetime',
+            'terbit_pada' => 'datetime',
+            'email_dikirim_pada' => 'datetime',
+            'isi_terbit' => 'array',
+        ];
+    }
+
+    /**
+     * Murid pemilik rapor.
+     *
+     * @return BelongsTo<Murid, $this>
+     */
+    public function murid(): BelongsTo
+    {
+        return $this->belongsTo(Murid::class, 'murid_id');
+    }
+
+    /**
+     * Semester rapor.
+     *
+     * @return BelongsTo<Semester, $this>
+     */
+    public function semester(): BelongsTo
+    {
+        return $this->belongsTo(Semester::class, 'semester_id');
+    }
+
+    /**
+     * Kelas tempat murid berada pada tanggal akhir hitung.
+     *
+     * @return BelongsTo<Kelas, $this>
+     */
+    public function kelas(): BelongsTo
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
+
+    /**
+     * Tingkat ketercapaian yang sudah diisi per butir.
+     *
+     * @return HasMany<RaporCapaian, $this>
+     */
+    public function capaian(): HasMany
+    {
+        return $this->hasMany(RaporCapaian::class, 'rapor_id');
+    }
+
+    /**
+     * Predikat dan deskripsi Panca Cinta yang sudah diisi per aspek.
+     *
+     * @return HasMany<RaporPancaCinta, $this>
+     */
+    public function pancaCinta(): HasMany
+    {
+        return $this->hasMany(RaporPancaCinta::class, 'rapor_id');
+    }
+
+    /**
+     * Capaian dan foto lampiran per dimensi.
+     *
+     * @return HasMany<RaporLampiran, $this>
+     */
+    public function lampiran(): HasMany
+    {
+        return $this->hasMany(RaporLampiran::class, 'rapor_id');
+    }
+
+    /**
+     * Apakah isiannya masih boleh diubah guru (Draf atau Dikembalikan).
+     */
+    public function dapatDiubah(): bool
+    {
+        return $this->status->dapatDiubah();
+    }
+}
