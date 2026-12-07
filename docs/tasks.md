@@ -613,7 +613,7 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Hasil: Pint dan Larastan bersih, `php artisan test` 1955 lulus.
 - [✓] ✅ Task 7.5 - PDF rapor per murid, dan per kelas lewat antrean `[Sedang]` · Rujukan: arsi 6 · Model: Sonnet high (Selesai)
   - Selesai bila: PDF satu kelas siap diunduh lalu terhapus setelah 24 jam.
-  - Spec: `docs/spec/7.5-pdf-rapor.md`. Paket baru `setasign/fpdi-fpdf`.
+  - Spec: `docs/spec/7.5-pdf-rapor.md`. Paket baru `setasign/fpdi` dengan `setasign/fpdf`.
   - Menambah: `IsiCetakRapor`, `GabungPdf`, `PdfKelas`, `MintaPdfRaporKelas`, `BuatPdfRaporKelas`, `UnduhRapor`, `UnduhRaporKelas`, `routes/modul/rapor.php`, `telaga:hapus-pdf-rapor`, `PdfRaporTest` (16), trait `DataRaporUji`.
   - Mengubah: `RaporPdf` (tanda pratinjau), tampilan `cetak/rapor` dan `daftar-murid`, halaman Pengisian, Isi, dan Persetujuan Rapor, `routes/console.php` (antrean `cetak`), `config/queue.php` (`retry_after` 660), `AppServiceProvider`, `PengajuanRaporTest`, `EmailAntreanTest`, `docs/arsitektur.md`.
   - Hasil: Pint dan Larastan bersih, `php artisan test` 1971 lulus.
