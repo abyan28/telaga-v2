@@ -2,6 +2,7 @@
 
 namespace App\Actions\Kesiswaan;
 
+use App\Actions\Rapor\SiapkanTemplateRapor;
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
@@ -18,10 +19,11 @@ use Illuminate\Validation\ValidationException;
 /**
  * Menambah atau mengubah tahun ajaran beserta dua semesternya (alur 4).
  * Status tidak diubah di sini: tahun baru selalu Disiapkan, dan aktivasi punya action sendiri.
+ * Tahun baru juga langsung mendapat template rapor (`SiapkanTemplateRapor`).
  */
 class SimpanTahunAjaran
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private SiapkanTemplateRapor $siapkanTemplateRapor) {}
 
     /**
      * Menyimpan tahun ajaran dari isian: nama, tanggal tahun, dan tanggal Ganjil serta Genap
@@ -64,6 +66,8 @@ class SimpanTahunAjaran
 
             if ($lama === null) {
                 $this->catat->handle(AksiLog::Tambah, "menambah tahun ajaran {$tahun->nama}", $tahun, nilaiBaru: $baru, pelaku: $pelaku);
+                // Template rapor tahun baru: salinan tahun sebelumnya, atau isi bawaan (alur 9).
+                $this->siapkanTemplateRapor->handle($tahun);
             } else {
                 [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $baru);
 

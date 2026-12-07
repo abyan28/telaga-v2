@@ -6,6 +6,7 @@ use App\Actions\Sistem\CatatLog;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Rapor\ButirCapaian;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -50,6 +51,10 @@ class HapusTahunAjaran
                 pelaku: $pelaku,
             );
 
+            // Template rapor tahun ini ikut dihapus: tahun tanpa kelas pasti belum punya rapor.
+            ButirCapaian::query()->whereIn('bagian_capaian_id', $tahun->bagianCapaian()->select('id'))->delete();
+            $tahun->bagianCapaian()->delete();
+            $tahun->daftarRapor()->delete();
             $tahun->semester()->delete();
             $tahun->delete();
         });

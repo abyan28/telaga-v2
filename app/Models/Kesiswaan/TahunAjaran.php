@@ -5,6 +5,8 @@ namespace App\Models\Kesiswaan;
 use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Models\Ppdb\PeriodePpdb;
+use App\Models\Rapor\BagianCapaian;
+use App\Models\Rapor\DaftarRapor;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -58,6 +60,26 @@ class TahunAjaran extends Model
     public function kelas(): HasMany
     {
         return $this->hasMany(Kelas::class, 'tahun_ajaran_id');
+    }
+
+    /**
+     * Bagian A, B, dan C template rapor tahun ini (alur 9).
+     *
+     * @return HasMany<BagianCapaian, $this>
+     */
+    public function bagianCapaian(): HasMany
+    {
+        return $this->hasMany(BagianCapaian::class, 'tahun_ajaran_id')->orderBy('urutan');
+    }
+
+    /**
+     * Aspek Panca Cinta, predikat, dan dimensi profil rapor tahun ini (alur 9).
+     *
+     * @return HasMany<DaftarRapor, $this>
+     */
+    public function daftarRapor(): HasMany
+    {
+        return $this->hasMany(DaftarRapor::class, 'tahun_ajaran_id');
     }
 
     /**

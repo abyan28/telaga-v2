@@ -40,6 +40,8 @@ use App\Filament\Resources\Ppdb\CalonMurid\Pages\ManageCalonMurid;
 use App\Filament\Resources\Ppdb\JenisDokumen\Pages\ManageJenisDokumen;
 use App\Filament\Resources\Ppdb\Pendaftaran\Pages\ManagePendaftaran;
 use App\Filament\Resources\Ppdb\PeriodePpdb\Pages\ManagePeriodePpdb;
+use App\Filament\Resources\Rapor\ButirCapaian\Pages\ManageButirCapaian;
+use App\Filament\Resources\Rapor\DaftarRapor\Pages\ManageDaftarRapor;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
@@ -128,6 +130,8 @@ class UrutKolomTabelTest extends TestCase
             'Hari Libur' => [ManageHariLibur::class, []],
             'Pengajuan Izin' => [ManagePengajuanIzin::class, []],
             'Pengumuman' => [ManagePengumuman::class, []],
+            'Template Rapor' => [ManageButirCapaian::class, []],
+            'Daftar Isian Rapor' => [ManageDaftarRapor::class, []],
         ];
     }
 

@@ -106,6 +106,8 @@ enum AksiLog: string
     case PengumumanTerbit = 'pengumuman.terbit';
     case PengumumanTarik = 'pengumuman.tarik';
     case PengumumanHapus = 'pengumuman.hapus';
+    case TemplateRaporSimpan = 'template_rapor.simpan';
+    case DaftarRaporSimpan = 'daftar_rapor.simpan';
 
     /**
      * Nama yang tampil di halaman log.
@@ -210,6 +212,8 @@ enum AksiLog: string
             self::PengumumanTerbit => 'Terbitkan pengumuman',
             self::PengumumanTarik => 'Tarik pengumuman',
             self::PengumumanHapus => 'Hapus draf pengumuman',
+            self::TemplateRaporSimpan => 'Simpan butir capaian rapor',
+            self::DaftarRaporSimpan => 'Simpan daftar isian rapor',
         };
     }
 
