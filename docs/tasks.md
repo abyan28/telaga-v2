@@ -528,6 +528,7 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Mengubah: `ManageProfilPegawai` (dua tombol unduh).
   - Hasil: Pint dan Larastan bersih. Belum dicek di Excel dan di browser (ikut Task 5.7).
 - [ ] Task 5.7 - Gerbang tahap 5 `[Mudah]` · Model: Sonnet medium
+  - Prompt pemeriksaan browser: `docs/prompt/5.7-gerbang-tahap-5.md` (laporan keuangan A, ekspor EMIS B, Kelengkapan Data C, Excel GTK dan papan data D, butir Tahap 4A E, tampilan umum F). Menunggu laporan `docs/prompt/laporan-5.7.md` dari Gemini. Task dicentang setelah temuan diperbaiki dan cek ulang bersih.
   - Skenario uji: laporan bulan contoh cocok dengan hitungan manual dari data contoh, dan ekspor EMIS dibandingkan dengan layar EMIS. Pemeriksaan browser Tahap 4A ikut di sini: dropdown pilihan EMIS di formulir PPDB, formulir murid, dan template impor; peringatan NIK di formulir PPDB dan formulir murid (muncul setelah kolom NIK ditinggalkan); tab Data Tambahan dan tab Wali bersyarat di formulir murid (tab Wali muncul saat status ayah dan ibu diubah); jendela Ubah Status dengan alasan keluar; halaman Data Tambahan wali (peta OpenStreetMap berpusat di sekolah, ketuk dan geser pin, Gunakan Lokasi Saya termasuk pesan izin ditolak, pin mengikuti isian lintang dan bujur, tampilan ponsel); banner di Beranda wali; email ajakan melengkapi data tambahan; Profil Pegawai, jendela Lengkapi Profil, dan bagian Data Kepegawaian di halaman Profil. Tombol lokasi meminta izin peramban, jadi langkah itu dikerjakan pemilik projek.
 
 ## Tahap 6 — Absensi murid dan pengumuman
