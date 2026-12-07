@@ -229,6 +229,10 @@
             <tr><td>Mengetahui<br>Kepala {{ $isi['sekolah']['nama'] }}</td></tr>
             <tr><td class="ruang-ttd" style="vertical-align: bottom;">{{ $isi['pengesahan']['kepala_ra'] }}</td></tr>
         </table>
+        {{-- Hanya di unduhan wali (spec 7.7): berkas digital tidak memuat tanda tangan dan stempel. --}}
+        @isset($isi['catatan_salinan'])
+            <p style="margin-top: 6mm; font-size: 9pt; font-style: italic; text-align: center; color: #444;">{{ $isi['catatan_salinan'] }}</p>
+        @endisset
     </div>
 
     {{-- Lampiran dokumentasi kegiatan 8 dimensi profil lulusan: 4 dimensi per halaman, foto di kotak tetap --}}

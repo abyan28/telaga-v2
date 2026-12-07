@@ -16,18 +16,21 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
+use Throwable;
 
 /**
  * Kepala RA menyetujui rapor satu kelas sekaligus, dan rapor yang disetujui langsung Terbit (alur 9, Persetujuan dan
  * penerbitan; spec 7.4). Saat terbit, seluruh isi rapor disalin ke `isi_terbit`, sehingga perubahan data sumber
  * sesudahnya tidak mengubah rapor itu.
  *
+ * Jika tanggal pembagian sudah tiba, wali langsung dikabari (KabariRaporTerbit, spec 7.7).
+ *
  * Syarat (keputusan pemilik projek, 2026-12-07): hari ini sudah mencapai tanggal akhir hitung, tanggal pembagian rapor
  * dan penanda tangan Kepala RA sudah diatur, dan setiap rapor masih lengkap saat diperiksa ulang.
  */
 class SetujuiRapor
 {
-    public function __construct(private CatatLog $catat, private Pengaturan $pengaturan, private SusunIsiRapor $susun) {}
+    public function __construct(private CatatLog $catat, private Pengaturan $pengaturan, private SusunIsiRapor $susun, private KabariRaporTerbit $kabari) {}
 
     /**
      * Menyetujui dan menerbitkan rapor-rapor itu, lalu mengembalikan jumlahnya.
@@ -45,7 +48,7 @@ class SetujuiRapor
             throw ValidationException::withMessages(['rapor' => 'Tidak ada rapor yang dipilih untuk disetujui.']);
         }
 
-        return DB::transaction(function () use ($pelaku, $id): int {
+        $jumlah = DB::transaction(function () use ($pelaku, $id): int {
             $rapor = Rapor::query()->with(['kelas.tahunAjaran', 'semester', 'murid'])->whereKey($id)->lockForUpdate()->get();
             $pertama = $rapor->first();
 
@@ -83,6 +86,16 @@ class SetujuiRapor
 
             return $rapor->count();
         });
+
+        // Terbit sesudah tanggal pembagian langsung dikabarkan. Kegagalannya tidak membatalkan penerbitan (alur 9),
+        // dan tugas harian mencoba lagi.
+        try {
+            $this->kabari->handle($id);
+        } catch (Throwable $galat) {
+            report($galat);
+        }
+
+        return $jumlah;
     }
 
     /**

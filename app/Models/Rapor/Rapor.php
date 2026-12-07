@@ -34,6 +34,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $alasan_revisi
  * @property int|null $dibuka_oleh_id
  * @property array<string, mixed>|null $isi_terbit
+ * @property Carbon|null $email_dikirim_pada
  */
 #[Table('rapor')]
 #[Fillable(['murid_id', 'semester_id', 'kelas_id', 'versi', 'status', 'capaian_kokurikuler', 'refleksi_guru', 'diajukan_oleh_id', 'diajukan_pada', 'catatan_pengembalian', 'disetujui_oleh_id', 'terbit_pada', 'alasan_revisi', 'dibuka_oleh_id', 'isi_terbit', 'email_dikirim_pada'])]
@@ -124,6 +125,22 @@ class Rapor extends Model
     public function scopeVersiTerbaru(Builder $query): Builder
     {
         return $query->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id)');
+    }
+
+    /**
+     * Rapor yang boleh dilihat wali (alur 9, Yang dilihat wali): versi Terbit terbesar setiap murid dan semester, mulai
+     * tanggal pembagian rapor semester itu. Selama revisi berjalan, versi Terbit sebelumnya yang terpakai.
+     *
+     * @param  Builder<Rapor>  $query
+     * @return Builder<Rapor>
+     */
+    public function scopeDilihatWali(Builder $query): Builder
+    {
+        $terbit = StatusRapor::Terbit->value;
+
+        return $query->where('rapor.status', $terbit)
+            ->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id AND r2.status = ?)', [$terbit])
+            ->whereHas('semester', fn (Builder $semester) => $semester->whereDate('tanggal_pembagian_rapor', '<=', today()->toDateString()));
     }
 
     /**

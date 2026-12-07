@@ -133,6 +133,16 @@
             @endif
         </a>
 
+        @if ($rapor)
+            <a href="{{ route('portal.rapor') }}" data-kartu="rapor" class="transisi-warna flex min-h-16 items-center justify-between gap-3 rounded-kartu border border-garis bg-permukaan p-5 hover:bg-permukaan-2">
+                <span>
+                    <span class="block text-sm font-semibold text-redup">Rapor Terbit</span>
+                    <span class="block font-semibold text-tinta">Semester {{ $rapor->semester->jenis->label() }} {{ $rapor->semester->tahunAjaran->nama }}</span>
+                </span>
+                <x-heroicon-o-chevron-right class="size-5 shrink-0 text-redup" aria-hidden="true" />
+            </a>
+        @endif
+
         @if ($murid)
             <x-kartu judul="Data Anak">
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
