@@ -39,7 +39,7 @@
                     </fieldset>
 
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <x-isian nama="tanggal_mulai" label="Tanggal Mulai" jenis="date" wajib wire:model.live="tanggal_mulai" :min="$paling_awal"
+                        <x-isian nama="tanggal_mulai" label="Tanggal Mulai" jenis="date" wajib wire:model.live="tanggal_mulai"
                             petunjuk="Paling lama 7 hari sebelum hari ini." />
                         <x-isian nama="tanggal_selesai" label="Tanggal Selesai" jenis="date" wajib wire:model="tanggal_selesai" :min="$tanggal_mulai !== '' ? $tanggal_mulai : $paling_awal"
                             petunjuk="Hari libur dan hari di luar sekolah dilewati otomatis." />
