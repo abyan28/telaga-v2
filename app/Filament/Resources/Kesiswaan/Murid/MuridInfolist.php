@@ -102,6 +102,17 @@ class MuridInfolist
                 self::teks('imunisasi', 'Imunisasi')->state(fn (Murid $murid): ?string => $murid->imunisasi === null ? null : implode(', ', array_map(fn (string $kode): string => JenisImunisasi::tryFrom($kode)?->label() ?? $kode, $murid->imunisasi)))->columnSpan(2),
                 self::tanggal('data_tambahan_lengkap_pada', 'Dilengkapi Pada'),
             ]),
+            Section::make('Buku Induk')->icon('lucide-book-marked')->columns(3)->columnSpanFull()->schema([
+                self::teks('golongan_darah', 'Golongan Darah')->state(fn (Murid $murid): ?string => $murid->golongan_darah?->label()),
+                self::teks('saudara_kandung', 'Saudara Kandung'),
+                self::teks('saudara_tiri', 'Saudara Tiri'),
+                self::teks('saudara_angkat', 'Saudara Angkat'),
+                self::teks('ciri_khusus', 'Ciri-ciri Khusus')->columnSpan(2),
+                self::teks('asal_ra_tk', 'Berasal dari RA atau TK'),
+                self::teks('sekolah_lanjutan', 'Melanjutkan ke Sekolah'),
+                self::teks('no_ijazah', 'Nomor Ijazah'),
+                self::teks('tanggal_ijazah', 'Tanggal Ijazah')->state(fn (Murid $murid): ?string => $murid->tanggal_ijazah?->format('d/m/Y')),
+            ]),
             Section::make('Identitas Wali')
                 ->visible(fn (Murid $murid): bool => $denganStatus && AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]))
                 ->icon('lucide-shield-user')->columns(3)->columnSpanFull()->schema([

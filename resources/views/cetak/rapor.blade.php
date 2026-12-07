@@ -8,6 +8,8 @@
     $latar = app(\App\Support\Rapor\LatarRapor::class);
     $latarRapor = $latar->rapor();
     $latarDokumentasi = $latar->dokumentasi();
+    // Buku induk tidak mencetak latar hias; judul lampiran yang menjadi bagian gambarnya diganti teks.
+    $tanpaLatar = (bool) ($isi['tanpa_latar'] ?? false);
     // Pratinjau draf dapat belum punya tanggal pembagian rapor.
     $tanggal = $isi['pengesahan']['tanggal'] === null ? '....................' : CarbonImmutable::parse($isi['pengesahan']['tanggal'])->locale('id')->translatedFormat('j F Y');
     $baris = fn (string $teks): array => array_values(array_filter(array_map('trim', preg_split('/\R/', $teks) ?: [])));
@@ -82,7 +84,11 @@
         .ruang-ttd { height: 22mm; }
 
         /* Halaman lampiran: tepat satu halaman penuh dengan latar sendiri (gambar sudah memuat judul), isi di dalam panel putih. */
-        .lampiran-halaman { margin: -20mm 0 0 -25.4mm; width: 210mm; height: 296mm; padding: 31mm 27mm 0 27mm; background-image: url('{{ $latarDokumentasi }}'); background-size: 210mm 296mm; background-repeat: no-repeat; }
+        .lampiran-halaman { margin: -20mm 0 0 -25.4mm; width: 210mm; height: 296mm; padding: 31mm 27mm 0 27mm; }
+        @unless ($tanpaLatar)
+        .lampiran-halaman { background-image: url('{{ $latarDokumentasi }}'); background-size: 210mm 296mm; background-repeat: no-repeat; }
+        @endunless
+        .judul-lampiran { margin: -14mm 0 6mm; text-align: center; font-weight: bold; font-size: 14pt; }
         table.lampiran { width: 156mm; }
         table.lampiran th { background: #fff; border: 0.75pt solid #444; padding: 1.5mm 2mm; font-size: 12pt; }
         table.lampiran td { border: 0.75pt solid #444; padding: 1.5mm 2mm; vertical-align: top; }
@@ -95,7 +101,9 @@
     </style>
 </head>
 <body>
-    <img class="latar-halaman" src="{{ $latarRapor }}" alt="">
+    @unless ($tanpaLatar)
+        <img class="latar-halaman" src="{{ $latarRapor }}" alt="">
+    @endunless
 
     {{-- Kepala rapor --}}
     <table class="kepala">
@@ -238,6 +246,9 @@
     {{-- Lampiran dokumentasi kegiatan 8 dimensi profil lulusan: 4 dimensi per halaman, foto di kotak tetap --}}
     @foreach (array_chunk($isi['lampiran'], 4, true) as $halaman => $kelompok)
         <div class="halaman-baru lampiran-halaman">
+            @if ($tanpaLatar)
+                <div class="judul-lampiran">DOKUMENTASI KEGIATAN PEMBELAJARAN</div>
+            @endif
             <table class="lampiran">
                 <thead>
                     <tr><th class="no" style="width: 8mm;">NO</th><th class="dimensi" style="width: 60mm;">Dokumentasi Kegiatan Pembelajaran</th><th style="width: 72mm;">Capaian Pembelajaran</th></tr>

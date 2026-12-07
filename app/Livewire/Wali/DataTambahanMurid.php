@@ -143,7 +143,7 @@ class DataTambahanMurid extends Component
     {
         $tersimpan = $murid->ringkasan();
 
-        foreach ([...Murid::KOLOM_DATA_TAMBAHAN, ...Murid::KOLOM_ORANG_TUA_TAMBAHAN, ...Murid::KOLOM_WALI] as $kolom) {
+        foreach ([...Murid::KOLOM_DATA_TAMBAHAN, ...Murid::KOLOM_ORANG_TUA_TAMBAHAN, ...Murid::KOLOM_WALI, ...Murid::KOLOM_BUKU_INDUK_WALI] as $kolom) {
             $nilai = $tersimpan[$kolom] ?? null;
             $this->isian[$kolom] = $kolom === 'imunisasi' ? (is_array($nilai) ? $nilai : []) : (string) ($nilai ?? '');
         }

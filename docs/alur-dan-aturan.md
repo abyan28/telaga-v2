@@ -67,6 +67,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Tanggal akhir hitung dan tanggal pembagian rapor | ✓ | | | |
 | | Melihat dan mengunduh rapor semua kelas | ✓ | ✓ | | |
 | | Mengatur template rapor (butir dan bagian capaian, daftar isian) dan tampilan rapor (gambar latar) | ✓ | ✓ | | |
+| | Membuat dan mengunduh buku induk | ✓ | ✓ | | |
 | Pengukuran tumbuh kembang | Mencatat pengukuran kelas sendiri | | | | ✓ |
 | | Melihat pengukuran semua kelas | ✓ | ✓ | | |
 | Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |

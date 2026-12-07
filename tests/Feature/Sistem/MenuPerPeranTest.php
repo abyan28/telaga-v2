@@ -102,6 +102,8 @@ class MenuPerPeranTest extends TestCase
             '/staf/jadwal-rapor' => [[PeranBawaan::Admin, PeranBawaan::Operator], true],
             '/staf/persetujuan-rapor' => [[PeranBawaan::Admin, PeranBawaan::KepalaRa], true],
             '/staf/pengukuran' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
+            '/staf/pemeriksaan-kesehatan' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
+            '/staf/buku-induk' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa], true],
         ];
     }
 

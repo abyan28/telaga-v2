@@ -6,6 +6,7 @@ use App\Enums\Kesiswaan\Agama;
 use App\Enums\Kesiswaan\CitaCita;
 use App\Enums\Kesiswaan\Disabilitas;
 use App\Enums\Kesiswaan\DomisiliOrangTua;
+use App\Enums\Kesiswaan\GolonganDarah;
 use App\Enums\Kesiswaan\Hobi;
 use App\Enums\Kesiswaan\JarakKeSekolah;
 use App\Enums\Kesiswaan\JenisImunisasi;
@@ -104,6 +105,15 @@ class AturanIsianMurid
             'nomor_pkh' => ['nullable', 'string', 'max:30'],
             'cita_cita' => ['nullable', Rule::enum(CitaCita::class)],
             'hobi' => ['nullable', Rule::enum(Hobi::class)],
+            'golongan_darah' => ['nullable', Rule::enum(GolonganDarah::class)],
+            'saudara_kandung' => ['nullable', 'integer', 'between:0,30'],
+            'saudara_tiri' => ['nullable', 'integer', 'between:0,30'],
+            'saudara_angkat' => ['nullable', 'integer', 'between:0,30'],
+            'ciri_khusus' => ['nullable', 'string', 'max:255'],
+            'asal_ra_tk' => ['nullable', 'string', 'max:150'],
+            'sekolah_lanjutan' => ['nullable', 'string', 'max:150'],
+            'no_ijazah' => ['nullable', 'string', 'max:50'],
+            'tanggal_ijazah' => ['nullable', 'date'],
             'imunisasi' => ['nullable', 'array'],
             'imunisasi.*' => ['string', Rule::enum(JenisImunisasi::class)],
             'wali_nama' => ['nullable', 'string', 'max:100'],
@@ -217,6 +227,15 @@ class AturanIsianMurid
             'cita_cita' => 'cita-cita',
             'hobi' => 'hobi',
             'imunisasi' => 'imunisasi',
+            'golongan_darah' => 'golongan darah',
+            'saudara_kandung' => 'jumlah saudara kandung',
+            'saudara_tiri' => 'jumlah saudara tiri',
+            'saudara_angkat' => 'jumlah saudara angkat',
+            'ciri_khusus' => 'ciri-ciri khusus',
+            'asal_ra_tk' => 'asal RA atau TK',
+            'sekolah_lanjutan' => 'sekolah lanjutan',
+            'no_ijazah' => 'nomor ijazah',
+            'tanggal_ijazah' => 'tanggal ijazah',
             'ayah_kewarganegaraan' => 'kewarganegaraan ayah',
             'ibu_kewarganegaraan' => 'kewarganegaraan ibu',
             'ayah_domisili' => 'domisili ayah',

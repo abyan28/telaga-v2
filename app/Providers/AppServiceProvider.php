@@ -41,6 +41,9 @@ class AppServiceProvider extends ServiceProvider
         // Identitas sekolah (nama aplikasi, nama sekolah, logo) tersedia di semua tampilan sebagai $pengaturan.
         View::share('pengaturan', $this->app->make(Pengaturan::class));
 
+        // `composer dev` di lokal: server dibuka ke jaringan lokal, agar bisa diuji dari HP.
+        DevCommands::artisan('serve --host=0.0.0.0', 'server');
+
         // `composer dev` di lokal: pekerja antrean membaca antrean penting lebih dulu (arsi 3).
         DevCommands::artisan('queue:listen --queue=penting,cetak,massal,default --tries=1 --timeout=0', 'queue');
     }

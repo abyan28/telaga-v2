@@ -46,9 +46,10 @@ class BuatPdfRaporKelas implements ShouldQueue
         $gabung = new GabungPdf;
         $pratinjau = 0;
 
-        foreach ($daftar as $rapor) {
+        foreach ($daftar as $nomor => $rapor) {
             $gabung->tambah((string) RaporPdf::buat($isiCetak->untuk($rapor))->output());
             $pratinjau += $rapor->status === StatusRapor::Terbit ? 0 : 1;
+            $pdfKelas->maju(PdfKelas::kunci($this->kelasId, $this->semesterId, $this->jenis), $this->token, $nomor + 1);
         }
 
         $berkas = PdfKelas::FOLDER.'/'.Str::random(40).'.pdf';

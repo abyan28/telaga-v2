@@ -178,7 +178,7 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Kesiswaan | Murid, Kelengkapan Data, Akun Wali, Impor Murid, Tahun Ajaran dan Kelas, PPDB |
 | Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan Keuangan |
 | Absensi | Absensi Murid, Pengajuan Izin Murid, Hari Libur, Absensi Pegawai, Pengajuan Ketidakhadiran |
-| Rapor | Pengisian Rapor, Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Tampilan Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA) |
+| Rapor | Pengisian Rapor, Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Tampilan Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA), Pemeriksaan Kesehatan (diisi wali kelas), Buku Induk (Admin, Operator, Kepala RA) |
 | Komunikasi | Pengumuman, Surat |
 | Kepegawaian | Profil Pegawai |
 | Situs Web | Isi Halaman, Berita, Galeri |

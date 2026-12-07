@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Rapor\UnduhBukuInduk;
 use App\Http\Controllers\Rapor\UnduhRapor;
 use App\Http\Controllers\Rapor\UnduhRaporKelas;
 use Illuminate\Support\Facades\Route;
@@ -9,4 +10,5 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->group(function () {
     Route::get('/unduh/rapor/{rapor}', UnduhRapor::class)->whereNumber('rapor')->name('rapor.unduh');
     Route::get('/unduh/rapor-kelas/{kelas}/{semester}', UnduhRaporKelas::class)
         ->whereNumber(['kelas', 'semester'])->name('rapor-kelas.unduh');
+    Route::get('/unduh/buku-induk/{tahun}', UnduhBukuInduk::class)->whereNumber('tahun')->name('buku-induk.unduh');
 });

@@ -76,6 +76,7 @@ class IzinPeranTest extends TestCase
         'rapor.jadwal' => 'O',
         'rapor.lihat' => 'OK',
         'rapor.atur' => 'OK',
+        'rapor.buku_induk' => 'OK',
         'pengukuran.catat_kelas' => 'G',
         'pengukuran.lihat' => 'OK',
         'absensi_pegawai.lihat' => 'K',

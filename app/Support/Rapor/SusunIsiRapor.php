@@ -83,7 +83,7 @@ class SusunIsiRapor
      * @param  array<string, mixed>  $isi
      * @return array<string, mixed>
      */
-    public function siapCetak(array $isi): array
+    public function siapCetak(array $isi, ?int $sisiFoto = null): array
     {
         $isi['sekolah']['logo'] = self::logo($this->pengaturan);
 
@@ -93,12 +93,13 @@ class SusunIsiRapor
             return $isi;
         }
 
-        $isi['lampiran'] = array_map(function (array $lampiran): array {
+        $isi['lampiran'] = array_map(function (array $lampiran) use ($sisiFoto): array {
             $foto = $lampiran['foto'] ?? null;
             $disk = Storage::disk('local');
 
             $lampiran['foto'] = is_array($foto) && is_string($foto['berkas'] ?? null) && $disk->exists($foto['berkas'])
-                ? ['uri' => 'data:'.($disk->mimeType($foto['berkas']) ?: 'image/jpeg').';base64,'.base64_encode((string) $disk->get($foto['berkas'])), 'lebar' => (int) $foto['lebar'], 'tinggi' => (int) $foto['tinggi']]
+                ? ['uri' => ($sisiFoto === null ? null : GambarKecil::uri((string) $disk->get($foto['berkas']), $sisiFoto))
+                    ?? 'data:'.($disk->mimeType($foto['berkas']) ?: 'image/jpeg').';base64,'.base64_encode((string) $disk->get($foto['berkas'])), 'lebar' => (int) $foto['lebar'], 'tinggi' => (int) $foto['tinggi']]
                 : null;
 
             return $lampiran;

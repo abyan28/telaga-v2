@@ -7,6 +7,7 @@ use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\CitaCita;
 use App\Enums\Kesiswaan\Disabilitas;
 use App\Enums\Kesiswaan\DomisiliOrangTua;
+use App\Enums\Kesiswaan\GolonganDarah;
 use App\Enums\Kesiswaan\Hobi;
 use App\Enums\Kesiswaan\JarakKeSekolah;
 use App\Enums\Kesiswaan\JenisKelamin;
@@ -134,9 +135,18 @@ use Illuminate\Support\Carbon;
  * @property PenghasilanOrangTua|null $ibu_penghasilan
  * @property string|null $ibu_alamat
  * @property string|null $ibu_no_hp
+ * @property GolonganDarah|null $golongan_darah
+ * @property int|null $saudara_kandung
+ * @property int|null $saudara_tiri
+ * @property int|null $saudara_angkat
+ * @property string|null $ciri_khusus
+ * @property string|null $asal_ra_tk
+ * @property string|null $sekolah_lanjutan
+ * @property string|null $no_ijazah
+ * @property Carbon|null $tanggal_ijazah
  */
 #[Table('murid')]
-#[Fillable(['nis', 'nisn', 'nik', 'no_kk', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'riwayat_penyakit', 'foto', 'alamat_jalan', 'alamat_rt', 'alamat_rw', 'kode_wilayah', 'kode_pos', 'ayah_status', 'ayah_nama', 'ayah_nik', 'ayah_tempat_lahir', 'ayah_tanggal_lahir', 'ayah_agama', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_pekerjaan_lainnya', 'ayah_penghasilan', 'ayah_alamat', 'ayah_no_hp', 'ibu_status', 'ibu_nama', 'ibu_nik', 'ibu_tempat_lahir', 'ibu_tanggal_lahir', 'ibu_agama', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_pekerjaan_lainnya', 'ibu_penghasilan', 'ibu_alamat', 'ibu_no_hp', 'sudah_mengaji', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'riwayat_belajar', 'tempat_belajar', 'ukuran_baju', 'kebutuhan_khusus', 'disabilitas', 'yang_membiayai', 'status_tempat_tinggal', 'transportasi', 'jarak_ke_sekolah', 'waktu_tempuh', 'lintang', 'bujur', 'nama_kepala_keluarga', 'nomor_kip', 'nomor_kks', 'nomor_pkh', 'cita_cita', 'hobi', 'imunisasi', 'data_tambahan_lengkap_pada', 'ayah_kewarganegaraan', 'ayah_domisili', 'ibu_kewarganegaraan', 'ibu_domisili', 'wali_nama', 'wali_nik', 'wali_tempat_lahir', 'wali_tanggal_lahir', 'wali_pendidikan', 'wali_pekerjaan', 'wali_penghasilan', 'wali_no_hp', 'status', 'tanggal_aktif', 'tanggal_keluar', 'sekolah_tujuan', 'alasan_keluar', 'keterangan_keluar'])]
+#[Fillable(['nis', 'nisn', 'nik', 'no_kk', 'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'riwayat_penyakit', 'foto', 'alamat_jalan', 'alamat_rt', 'alamat_rw', 'kode_wilayah', 'kode_pos', 'ayah_status', 'ayah_nama', 'ayah_nik', 'ayah_tempat_lahir', 'ayah_tanggal_lahir', 'ayah_agama', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_pekerjaan_lainnya', 'ayah_penghasilan', 'ayah_alamat', 'ayah_no_hp', 'ibu_status', 'ibu_nama', 'ibu_nik', 'ibu_tempat_lahir', 'ibu_tanggal_lahir', 'ibu_agama', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_pekerjaan_lainnya', 'ibu_penghasilan', 'ibu_alamat', 'ibu_no_hp', 'sudah_mengaji', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'riwayat_belajar', 'tempat_belajar', 'ukuran_baju', 'kebutuhan_khusus', 'disabilitas', 'yang_membiayai', 'status_tempat_tinggal', 'transportasi', 'jarak_ke_sekolah', 'waktu_tempuh', 'lintang', 'bujur', 'nama_kepala_keluarga', 'nomor_kip', 'nomor_kks', 'nomor_pkh', 'cita_cita', 'hobi', 'imunisasi', 'data_tambahan_lengkap_pada', 'ayah_kewarganegaraan', 'ayah_domisili', 'ibu_kewarganegaraan', 'ibu_domisili', 'wali_nama', 'wali_nik', 'wali_tempat_lahir', 'wali_tanggal_lahir', 'wali_pendidikan', 'wali_pekerjaan', 'wali_penghasilan', 'wali_no_hp', 'status', 'tanggal_aktif', 'tanggal_keluar', 'sekolah_tujuan', 'alasan_keluar', 'keterangan_keluar', 'golongan_darah', 'saudara_kandung', 'saudara_tiri', 'saudara_angkat', 'ciri_khusus', 'asal_ra_tk', 'sekolah_lanjutan', 'no_ijazah', 'tanggal_ijazah'])]
 class Murid extends Model
 {
     /** @use HasFactory<MuridFactory> */
@@ -156,6 +166,12 @@ class Murid extends Model
 
     /** Wali, terisi hanya jika ayah dan ibu sama-sama meninggal atau tidak diketahui (alur 5). */
     public const KOLOM_WALI = ['wali_nama', 'wali_nik', 'wali_tempat_lahir', 'wali_tanggal_lahir', 'wali_pendidikan', 'wali_pekerjaan', 'wali_penghasilan', 'wali_no_hp'];
+
+    /** Isian lembar buku induk yang boleh diisi wali dari halaman Data Tambahan (alur 9, Buku induk). */
+    public const KOLOM_BUKU_INDUK_WALI = ['golongan_darah', 'saudara_kandung', 'saudara_tiri', 'saudara_angkat', 'ciri_khusus'];
+
+    /** Isian lembar buku induk yang hanya diisi staf. Tidak ada di formulir PPDB. */
+    public const KOLOM_BUKU_INDUK_STAF = ['asal_ra_tk', 'sekolah_lanjutan', 'no_ijazah', 'tanggal_ijazah'];
 
     /**
      * Pengubah tipe kolom.
@@ -184,6 +200,11 @@ class Murid extends Model
             'cita_cita' => CitaCita::class,
             'hobi' => Hobi::class,
             'imunisasi' => 'array',
+            'golongan_darah' => GolonganDarah::class,
+            'saudara_kandung' => 'integer',
+            'saudara_tiri' => 'integer',
+            'saudara_angkat' => 'integer',
+            'tanggal_ijazah' => 'date',
             'data_tambahan_lengkap_pada' => 'datetime',
             'wali_tanggal_lahir' => 'date',
             'wali_pendidikan' => PendidikanOrangTua::class,
@@ -217,7 +238,7 @@ class Murid extends Model
      */
     public static function kolomIsian(): array
     {
-        return [...self::KOLOM_BIODATA, ...self::KOLOM_ORANG_TUA_TAMBAHAN, ...self::KOLOM_DATA_TAMBAHAN, ...self::KOLOM_WALI];
+        return [...self::KOLOM_BIODATA, ...self::KOLOM_ORANG_TUA_TAMBAHAN, ...self::KOLOM_DATA_TAMBAHAN, ...self::KOLOM_WALI, ...self::KOLOM_BUKU_INDUK_WALI, ...self::KOLOM_BUKU_INDUK_STAF];
     }
 
     /**

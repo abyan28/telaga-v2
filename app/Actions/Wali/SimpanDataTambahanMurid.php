@@ -39,7 +39,7 @@ class SimpanDataTambahanMurid
     {
         Gate::forUser($pelaku)->authorize('isiDataTambahan', $murid);
 
-        $kolom = [...Murid::KOLOM_DATA_TAMBAHAN, ...Murid::KOLOM_ORANG_TUA_TAMBAHAN, ...Murid::KOLOM_WALI];
+        $kolom = [...Murid::KOLOM_DATA_TAMBAHAN, ...Murid::KOLOM_ORANG_TUA_TAMBAHAN, ...Murid::KOLOM_WALI, ...Murid::KOLOM_BUKU_INDUK_WALI];
         $diubah = AturanIsianMurid::bakukan(Arr::only($data, $kolom));
 
         // Keadaan ayah dan ibu dibaca dari data murid dan tidak dapat diubah dari halaman ini.

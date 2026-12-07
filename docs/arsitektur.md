@@ -139,7 +139,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 | Menonaktifkan akun wali otomatis (syarat di bagian 3 `docs/alur-dan-aturan.md`) | Setiap hari pukul 01.00 |
 | Menghapus tautan aktivasi dan atur ulang kata sandi yang kedaluwarsa | Setiap hari |
 | Menghapus notifikasi yang lebih dari 12 bulan | Setiap hari |
-| Menghapus PDF rapor satu kelas dan Excel impor yang lebih dari 24 jam | Setiap jam |
+| Menghapus PDF rapor satu kelas, buku induk, dan Excel impor yang lebih dari 24 jam | Setiap jam |
 | Email dan notifikasi rapor pada tanggal pembagian | Setiap hari pukul 06.00 |
 | Memeriksa waktu cadangan terakhir yang berhasil (bagian 9) | Setiap hari pukul 08.00 |
 
@@ -210,7 +210,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 - Pengecualian: logo sekolah dan berkas situs web (foto pembuka, karya anak, foto berita, dan foto galeri) disimpan di folder publik, karena tampil di landing page untuk siapa saja.
 - Kode memakai `Storage` Laravel, sehingga pindah ke penyimpanan awan (misalnya Cloudflare R2) cukup dengan mengubah pengaturan.
 - Nama berkas di disk dibuat acak. Nama asli dari pengguna hanya disimpan di database untuk ditampilkan.
-- PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas disimpan sementara 24 jam (bagian 6).
+- PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas dan buku induk disimpan sementara 24 jam (bagian 6).
 
 ### Format dan batas ukuran unggah
 
@@ -304,6 +304,8 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 - PDF satu murid dibuat langsung saat diunduh.
 - PDF satu kelas dibuat di antrean, karena dapat melewati batas waktu halaman di shared hosting. Guru menekan tombol buat, lalu tombol unduh muncul setelah PDF siap. Berkasnya disimpan sementara 24 jam, lalu dihapus. Setiap rapor dirender sendiri lalu digabung, agar memori tidak membengkak dan nomor halaman mulai dari 1 di setiap murid.
 - Rapor yang belum Terbit tetap dapat dicetak staf, dengan tanda pratinjau di setiap halaman.
+- Buku induk dibuat di antrean `cetak` secara bertahap (10 anak per pekerjaan), lalu digabung dengan menulis langsung ke berkas sehingga memori tidak membengkak. Foto kegiatan diperkecil ke 800 px dan latar hias tidak dicetak. Berkasnya terhapus setelah 24 jam. Ukuran 130 murid sekitar 80–100 MB dan pembuatannya belasan menit (diukur 2026-12-08 dengan foto buatan).
+- Berkas yang dibuat di antrean menampilkan bilah kemajuan (`App\Support\Cetak\KeadaanBerkas` dan `resources/views/filament/kemajuan-berkas.blade.php`). Fitur antrean baru yang ditunggu pengguna memakai keduanya.
 - Sebelum coding fitur rapor, dibuat contoh PDF dari data contoh untuk dicocokkan dengan template.
 
 ### PDF lain

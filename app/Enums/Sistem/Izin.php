@@ -92,6 +92,7 @@ enum Izin: string
     case RaporJadwal = 'rapor.jadwal';
     case RaporLihat = 'rapor.lihat';
     case RaporAtur = 'rapor.atur';
+    case RaporBukuInduk = 'rapor.buku_induk';
 
     // Pengukuran tumbuh kembang
     case PengukuranCatatKelas = 'pengukuran.catat_kelas';
@@ -204,6 +205,7 @@ enum Izin: string
             self::RaporJadwal => 'Mengatur tanggal akhir hitung dan tanggal pembagian rapor',
             self::RaporLihat => 'Melihat dan mengunduh rapor semua kelas',
             self::RaporAtur => 'Mengatur butir capaian dan daftar isian rapor',
+            self::RaporBukuInduk => 'Membuat dan mengunduh buku induk',
             self::PengukuranCatatKelas => 'Mencatat pengukuran tumbuh kembang kelas sendiri',
             self::PengukuranLihat => 'Melihat pengukuran tumbuh kembang semua kelas',
             self::AbsensiPegawaiLihat => 'Melihat absensi semua pegawai dan rekapnya',

@@ -9,6 +9,7 @@ use App\Enums\Kesiswaan\Agama;
 use App\Enums\Kesiswaan\CitaCita;
 use App\Enums\Kesiswaan\Disabilitas;
 use App\Enums\Kesiswaan\DomisiliOrangTua;
+use App\Enums\Kesiswaan\GolonganDarah;
 use App\Enums\Kesiswaan\Hobi;
 use App\Enums\Kesiswaan\JarakKeSekolah;
 use App\Enums\Kesiswaan\JenisImunisasi;
@@ -65,6 +66,7 @@ class MuridForm
                 Tab::make('Ibu')->icon('lucide-user-round')->schema(self::orangTua('ibu', 'Ibu')),
                 Tab::make('Keterangan Lain')->icon('lucide-notebook-pen')->schema(self::keteranganLain()),
                 Tab::make('Data Tambahan')->icon('lucide-clipboard-list')->schema(self::dataTambahan()),
+                Tab::make('Buku Induk')->icon('lucide-book-marked')->schema(self::bukuInduk()),
                 Tab::make('Wali')
                     ->icon('lucide-shield-user')
                     ->visible(fn (Get $get): bool => AturanIsianMurid::perluWali(['ayah_status' => $get('ayah_status'), 'ibu_status' => $get('ibu_status')]))
@@ -183,6 +185,32 @@ class MuridForm
                     ->helperText('Kosongkan jika sama dengan alamat anak.')
                     ->maxLength(255)
                     ->columnSpanFull(),
+            ]),
+        ];
+    }
+
+    /**
+     * Isian lembar buku induk (alur 9, Buku induk).
+     *
+     * @return array<int, mixed>
+     */
+    private static function bukuInduk(): array
+    {
+        $saudara = fn (string $kolom, string $label): TextInput => TextInput::make($kolom)->label($label)->integer()->minValue(0)->maxValue(30);
+
+        return [
+            Section::make('Keterangan Anak')->icon('lucide-baby')->columns(3)->schema([
+                self::pilih('golongan_darah', 'Golongan Darah', GolonganDarah::class),
+                TextInput::make('ciri_khusus')->label('Ciri-ciri Khusus')->maxLength(255)->columnSpan(2),
+                $saudara('saudara_kandung', 'Saudara Kandung'),
+                $saudara('saudara_tiri', 'Saudara Tiri'),
+                $saudara('saudara_angkat', 'Saudara Angkat'),
+            ]),
+            Section::make('Mutasi dan Kelulusan')->icon('lucide-graduation-cap')->columns(2)->schema([
+                TextInput::make('asal_ra_tk')->label('Berasal dari RA atau TK')->maxLength(150),
+                TextInput::make('sekolah_lanjutan')->label('Melanjutkan ke Sekolah')->maxLength(150),
+                TextInput::make('no_ijazah')->label('Nomor Ijazah')->maxLength(50),
+                DatePicker::make('tanggal_ijazah')->label('Tanggal Ijazah'),
             ]),
         ];
     }

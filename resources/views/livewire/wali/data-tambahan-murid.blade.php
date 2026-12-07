@@ -145,6 +145,21 @@
             </div>
         </x-kartu>
 
+        <x-kartu judul="Buku Induk">
+            <p class="mb-3 text-sm text-redup">Dicetak di lembar buku induk sekolah. Boleh dikosongkan.</p>
+            <div class="grid gap-4 sm:grid-cols-2">
+                <x-isian.pilihan nama="isian.golongan_darah" label="Golongan darah" wire:model="isian.golongan_darah" kosong="Belum tahu">
+                    @foreach (\App\Enums\Kesiswaan\GolonganDarah::cases() as $pilihan)
+                        <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
+                    @endforeach
+                </x-isian.pilihan>
+                <x-isian nama="isian.saudara_kandung" label="Jumlah saudara kandung" wire:model="isian.saudara_kandung" angka :panjang-max="2" />
+                <x-isian nama="isian.saudara_tiri" label="Jumlah saudara tiri" wire:model="isian.saudara_tiri" angka :panjang-max="2" />
+                <x-isian nama="isian.saudara_angkat" label="Jumlah saudara angkat" wire:model="isian.saudara_angkat" angka :panjang-max="2" />
+                <x-isian nama="isian.ciri_khusus" label="Ciri-ciri khusus" wire:model="isian.ciri_khusus" :panjang-max="255" petunjuk="Misalnya tanda lahir di lengan kiri." />
+            </div>
+        </x-kartu>
+
         <x-kartu judul="Kewarganegaraan dan Domisili Orang Tua">
             <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian.pilihan nama="isian.ayah_kewarganegaraan" label="Kewarganegaraan ayah" wire:model="isian.ayah_kewarganegaraan" kosong="Pilih salah satu">

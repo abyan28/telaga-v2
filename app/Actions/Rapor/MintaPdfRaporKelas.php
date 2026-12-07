@@ -33,7 +33,9 @@ class MintaPdfRaporKelas
             throw new AuthorizationException('Anda tidak berhak mengunduh rapor kelas ini.');
         }
 
-        if (! Rapor::query()->jenis($jenis)->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)->exists()) {
+        $jumlah = Rapor::query()->jenis($jenis)->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)->distinct()->count('murid_id');
+
+        if ($jumlah === 0) {
             throw ValidationException::withMessages(['rapor' => 'Belum ada rapor di kelas ini pada semester itu.']);
         }
 
@@ -42,7 +44,7 @@ class MintaPdfRaporKelas
         }
 
         $token = Str::random(32);
-        $this->pdfKelas->antre($kelas->id, $semester->id, $token, $jenis);
+        $this->pdfKelas->antre($kelas->id, $semester->id, $token, $jenis, $jumlah);
 
         BuatPdfRaporKelas::dispatch($kelas->id, $semester->id, $token, $jenis);
     }

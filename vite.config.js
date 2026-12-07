@@ -1,6 +1,18 @@
 import { defineConfig } from 'vite';
 import laravel from 'laravel-vite-plugin';
 import tailwindcss from '@tailwindcss/vite';
+import { networkInterfaces } from 'node:os';
+
+// Alamat IP komputer ini di jaringan lokal, dipakai perangkat lain untuk memuat CSS dan JS
+// dari server Vite. Adapter virtual dilewati; VITE_DEV_HOST menimpanya jika salah pilih.
+function alamatLan() {
+    const kandidat = Object.entries(networkInterfaces())
+        .filter(([nama]) => !/vethernet|virtual|vmware|wsl|docker|loopback/i.test(nama))
+        .flatMap(([, daftar]) => daftar)
+        .filter((a) => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.'));
+
+    return process.env.VITE_DEV_HOST ?? kandidat[0]?.address ?? 'localhost';
+}
 
 // Huruf Plus Jakarta Sans dimuat dari paket npm dan ikut dibangun ke public/build,
 // jadi tidak ada permintaan ke Google Fonts atau CDN lain.
@@ -13,6 +25,12 @@ export default defineConfig({
         tailwindcss(),
     ],
     server: {
+        host: '0.0.0.0',
+        hmr: { host: alamatLan() },
+        // Halaman dari port 8000 boleh memuat aset hanya jika asalnya komputer ini atau jaringan lokal.
+        cors: {
+            origin: /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})(:\d+)?$/,
+        },
         watch: {
             ignored: ['**/storage/framework/views/**'],
         },

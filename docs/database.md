@@ -470,6 +470,12 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `sekolah_tujuan` | VARCHAR(150) | tidak | Khusus Pindah |
 | `alasan_keluar` | VARCHAR(30) | tidak | Kode dari 8 alasan di bagian 4 `docs/alur-dan-aturan.md`. Khusus Pindah dan Keluar. |
 | `keterangan_keluar` | TEXT | tidak | Keterangan bebas tentang pindah atau keluar |
+| `golongan_darah` | VARCHAR(2) | tidak | `A`, `B`, `O`, `AB`. Diisi wali, Operator, atau wali kelas. |
+| `saudara_kandung`, `saudara_tiri`, `saudara_angkat` | TINYINT UNSIGNED | tidak | Lembar buku induk |
+| `ciri_khusus` | VARCHAR(255) | tidak | Lembar buku induk |
+| `asal_ra_tk`, `sekolah_lanjutan` | VARCHAR(150) | tidak | Diisi staf. Mutasi masuk dan sekolah sesudah tamat. |
+| `no_ijazah` | VARCHAR(50) | tidak | Diisi staf |
+| `tanggal_ijazah` | DATE | tidak | Diisi staf |
 | `created_at`, `updated_at` | | | |
 
 - Daftar pilihan ditulis di kode dan sama persis dengan pilihan di EMIS (laporan penjelajahan EMIS, 2026-12-06), agar ekspor dapat langsung disalin: agama (6), pendidikan (11, termasuk Tidak Bersekolah dan Lainnya), pekerjaan (18), penghasilan (10 rentang), kewarganegaraan, status orang tua, kebutuhan khusus, disabilitas, dan semua pilihan data tambahan.
@@ -1154,6 +1160,8 @@ erDiagram
     foto_kegiatan |o--o{ rapor_lampiran : dipakai
     murid ||--o{ pengukuran : diukur
     kelas ||--o{ pengukuran : tercatat_di
+    murid ||--o{ pemeriksaan_kesehatan : diperiksa
+    semester ||--o{ pemeriksaan_kesehatan : pada
     standar_antropometri }o..o{ pengukuran : acuan
 ```
 
@@ -1344,6 +1352,21 @@ Butir rapor hafalan per tahun ajaran dan kelompok, serta penilaiannya (bagian 9 
 - Unik: (`murid_id`, `bulan`).
 - Indeks: (`kelas_id`, `bulan`).
 - Saat ukuran atau tanggal ukur diubah, hasil hitung sistem dihitung ulang. Keterangan yang sudah diubah guru tetap dipertahankan, dan guru melihat tanda jika berbeda dari hasil hitung baru.
+
+### pemeriksaan_kesehatan
+Pemeriksaan jasmani untuk buku induk, satu baris per anak per semester.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id`, `semester_id`, `kelas_id` | BIGINT UNSIGNED | ya | Rujukan; `kelas_id` kelas saat diperiksa |
+| `mata`, `telinga`, `mulut`, `gigi`, `hidung`, `kulit`, `anggota_badan` | VARCHAR(10) | ya | `baik`, `cukup`, `kurang` |
+| `catatan` | VARCHAR(255) | tidak | Catatan khusus pertumbuhan badan atau jasmani |
+| `diperiksa_oleh` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `semester_id`).
+- Berat dan tinggi badan tidak disimpan di sini; diambil dari `pengukuran`.
 
 ### standar_antropometri
 Tabel acuan untuk menghitung keterangan pengukuran. Diisi sekali dari data resmi, tidak diubah dari aplikasi.
@@ -1612,7 +1635,7 @@ erDiagram
 | Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian` |
 | Kas dan tabungan | `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
 | Absensi murid dan pengumuman | `hari_libur`, `absensi_kelas`, `absensi_murid`, `pengajuan_izin`, `pengumuman`, `lampiran_pengumuman`, `penerima_pengumuman` |
-| Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `bagian_hafalan`, `butir_hafalan`, `rapor_hafalan_nilai`, `pengukuran`, `standar_antropometri` |
+| Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `bagian_hafalan`, `butir_hafalan`, `rapor_hafalan_nilai`, `pengukuran`, `pemeriksaan_kesehatan`, `standar_antropometri` |
 | Absensi pegawai | `titik_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
 | Surat | `jenis_surat`, `surat` |
 | Situs web | `berita`, `foto_galeri` |

@@ -14,10 +14,10 @@
 
     @if ($pdfKelas)
         {{-- Halaman memuat ulang keadaan sendiri selama PDF dibuat di antrean. --}}
-        <div @if ($pdfKelas['status'] === 'antre') wire:poll.5s @endif class="rounded-lg border border-gray-200 text-sm dark:border-white/10" style="padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem;" role="status" data-keadaan="pdf-kelas" data-status="{{ $pdfKelas['status'] }}">
-            @if ($pdfKelas['status'] === 'antre')
-                <x-filament::loading-indicator style="width: 1.1rem; height: 1.1rem;" />
-                <span>PDF kelas sedang dibuat. Halaman ini memperbarui sendiri.</span>
+        @php($dibuat = in_array($pdfKelas['status'], ['antre', 'proses'], true))
+        <div @if ($dibuat) wire:poll.3s @endif class="rounded-lg border border-gray-200 text-sm dark:border-white/10" style="padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem;" role="status" data-keadaan="pdf-kelas" data-status="{{ $pdfKelas['status'] }}">
+            @if ($dibuat)
+                @include('filament.kemajuan-berkas', ['keadaan' => $pdfKelas, 'apa' => 'PDF kelas', 'satuan' => 'rapor'])
             @elseif ($pdfKelas['status'] === 'siap')
                 <span>PDF kelas siap diunduh: {{ $pdfKelas['jumlah'] }} rapor{{ $pdfKelas['pratinjau'] > 0 ? ", {$pdfKelas['pratinjau']} di antaranya pratinjau (belum Terbit)" : '' }}. Dibuat {{ \Carbon\CarbonImmutable::parse($pdfKelas['pada'])->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}, tersimpan 24 jam.</span>
             @else
