@@ -14,6 +14,7 @@ use App\Filament\Pages\Absensi\AbsensiKelasHarian;
 use App\Filament\Pages\Absensi\RekapAbsensiKelas;
 use App\Models\Absensi\AbsensiKelas;
 use App\Models\Absensi\AbsensiMurid;
+use App\Models\Absensi\PengajuanIzin;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -247,10 +248,14 @@ class AbsensiKelasTest extends TestCase
     public function test_hubungan_pengajuan_dipertahankan_jika_status_sama_dan_dilepas_jika_diubah(): void
     {
         $this->simpan($this->wali, baris: $this->baris(StatusAbsensi::Sakit));
-        AbsensiMurid::query()->where('murid_id', $this->aisyah->id)->update(['pengajuan_izin_id' => 99]);
+        $pengajuan = PengajuanIzin::query()->create([
+            'murid_id' => $this->aisyah->id, 'akun_id' => $this->wali->id, 'kelas_id' => $this->kelas->id, 'jenis' => 'sakit',
+            'tanggal_mulai' => '2027-08-18', 'tanggal_selesai' => '2027-08-18', 'keterangan' => 'demam', 'status' => 'diterima',
+        ]);
+        AbsensiMurid::query()->where('murid_id', $this->aisyah->id)->update(['pengajuan_izin_id' => $pengajuan->id]);
 
         $this->simpan($this->wali, baris: $this->baris(StatusAbsensi::Sakit, ket: 'flu'));
-        $this->assertSame(99, AbsensiMurid::query()->where('murid_id', $this->aisyah->id)->value('pengajuan_izin_id'));
+        $this->assertSame($pengajuan->id, AbsensiMurid::query()->where('murid_id', $this->aisyah->id)->value('pengajuan_izin_id'));
 
         $this->simpan($this->wali, baris: $this->baris(StatusAbsensi::Alpa));
         $this->assertNull(AbsensiMurid::query()->where('murid_id', $this->aisyah->id)->value('pengajuan_izin_id'));

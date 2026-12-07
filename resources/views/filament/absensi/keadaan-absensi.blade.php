@@ -1,4 +1,10 @@
 {{-- Keadaan pilihan di halaman Absensi Kelas (spec 6.2): alasan tidak dapat diisi, atau tanda absensi yang sudah tersimpan. --}}
+@if ($menunggu > 0)
+    <div class="rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300" data-keadaan="pengajuan-menunggu">
+        {{ $menunggu }} pengajuan izin atau sakit dari wali menunggu diproses.
+        <a href="{{ $urlPengajuan }}" class="font-medium underline">Buka Pengajuan Izin</a>
+    </div>
+@endif
 @if ($keadaan['pesan'])
     <div class="rounded-lg border border-warning-300 bg-warning-50 p-3 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300" data-keadaan="tidak-bisa">
         {{ $keadaan['pesan'] }}

@@ -16,6 +16,7 @@ use App\Filament\Pages\Kesiswaan\KenaikanKelas;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
 use App\Filament\Pages\Keuangan\RekapTunggakan;
 use App\Filament\Resources\Absensi\HariLibur\Pages\ManageHariLibur;
+use App\Filament\Resources\Absensi\PengajuanIzin\Pages\ManagePengajuanIzin;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
@@ -124,6 +125,7 @@ class UrutKolomTabelTest extends TestCase
             'Pendaftaran PPDB' => [ManagePendaftaran::class, []],
             'Calon Murid' => [ManageCalonMurid::class, []],
             'Hari Libur' => [ManageHariLibur::class, []],
+            'Pengajuan Izin' => [ManagePengajuanIzin::class, []],
         ];
     }
 

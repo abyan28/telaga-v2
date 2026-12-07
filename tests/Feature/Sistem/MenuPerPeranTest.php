@@ -88,6 +88,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/absensi-kelas' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::Guru], true],
             '/staf/absensi-belum-diisi' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
             '/staf/rekap-absensi' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
+            '/staf/pengajuan-izin' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
         ];
     }
 

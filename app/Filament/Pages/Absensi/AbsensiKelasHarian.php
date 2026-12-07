@@ -5,9 +5,11 @@ namespace App\Filament\Pages\Absensi;
 use App\Actions\Absensi\SimpanAbsensiKelas;
 use App\Enums\Absensi\StatusAbsensi;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Resources\Absensi\PengajuanIzin\PengajuanIzinResource;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Absensi\AbsensiKelas;
 use App\Models\Absensi\AbsensiMurid;
+use App\Models\Absensi\PengajuanIzin;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -33,6 +35,7 @@ use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use Throwable;
 use UnitEnum;
 
@@ -169,7 +172,7 @@ class AbsensiKelasHarian extends Page
 
                         $muat($get, $set);
                     }),
-                View::make('filament.absensi.keadaan-absensi')->viewData(fn (): array => ['keadaan' => $this->keadaan()]),
+                View::make('filament.absensi.keadaan-absensi')->viewData(fn (): array => ['keadaan' => $this->keadaan(), 'menunggu' => $this->pengajuanMenunggu(), 'urlPengajuan' => PengajuanIzinResource::getUrl()]),
                 Repeater::make('baris')
                     ->label('Murid')
                     ->addable(false)
@@ -235,6 +238,21 @@ class AbsensiKelasHarian extends Page
             'tersimpan' => $penanda === null ? null : 'Absensi tanggal ini sudah disimpan oleh '.$penanda->penyimpan->nama.'. Perubahan akan dicatat di log sebagai koreksi.',
             'jumlahMurid' => $jumlah,
         ];
+    }
+
+    /**
+     * Banyak pengajuan izin atau sakit yang menunggu untuk kelas terpilih, jika akun boleh melihat daftarnya (alur 8:
+     * pengajuan yang belum diproses ditampilkan di halaman absensi kelas).
+     */
+    public function pengajuanMenunggu(): int
+    {
+        $kelas = (int) ($this->data['kelas_id'] ?? 0);
+
+        if ($kelas === 0 || ! Gate::allows('viewAny', PengajuanIzin::class)) {
+            return 0;
+        }
+
+        return PengajuanIzinResource::getEloquentQuery()->menunggu()->where('kelas_id', $kelas)->count();
     }
 
     /**

@@ -29,16 +29,17 @@ class RekapAbsensi
     public function __construct(private KalenderSekolah $kalender) {}
 
     /**
-     * Hari efektif dalam rentang, dipotong sampai hari ini. Semester dan hari libur dibaca sekali untuk seluruh rentang.
+     * Hari efektif dalam rentang, dipotong sampai hari ini kecuali `$sampaiHariIni` false (untuk pengajuan yang
+     * tanggalnya ke depan). Semester dan hari libur dibaca sekali untuk seluruh rentang.
      *
      * @return list<Carbon>
      */
-    public function hariEfektif(CarbonInterface $dari, CarbonInterface $sampai): array
+    public function hariEfektif(CarbonInterface $dari, CarbonInterface $sampai, bool $sampaiHariIni = true): array
     {
         $awal = Carbon::instance($dari)->startOfDay();
         $akhir = Carbon::instance($sampai)->startOfDay();
 
-        if ($akhir->gt(today())) {
+        if ($sampaiHariIni && $akhir->gt(today())) {
             $akhir = today();
         }
 

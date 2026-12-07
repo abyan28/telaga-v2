@@ -98,6 +98,10 @@ enum AksiLog: string
     case HariLiburSimpan = 'hari_libur.simpan';
     case HariLiburHapus = 'hari_libur.hapus';
     case AbsensiSimpan = 'absensi.simpan';
+    case PengajuanIzinAjukan = 'pengajuan_izin.ajukan';
+    case PengajuanIzinBatal = 'pengajuan_izin.batal';
+    case PengajuanIzinTerima = 'pengajuan_izin.terima';
+    case PengajuanIzinTolak = 'pengajuan_izin.tolak';
 
     /**
      * Nama yang tampil di halaman log.
@@ -194,6 +198,10 @@ enum AksiLog: string
             self::HariLiburSimpan => 'Simpan hari libur',
             self::HariLiburHapus => 'Hapus hari libur',
             self::AbsensiSimpan => 'Simpan absensi kelas',
+            self::PengajuanIzinAjukan => 'Ajukan izin atau sakit',
+            self::PengajuanIzinBatal => 'Batalkan pengajuan izin atau sakit',
+            self::PengajuanIzinTerima => 'Terima pengajuan izin atau sakit',
+            self::PengajuanIzinTolak => 'Tolak pengajuan izin atau sakit',
         };
     }
 

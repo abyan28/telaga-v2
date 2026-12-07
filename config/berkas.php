@@ -3,6 +3,7 @@
 use App\Support\Berkas\BuktiTransferBerkas;
 use App\Support\Berkas\DokumenPendaftaranBerkas;
 use App\Support\Berkas\FotoMuridBerkas;
+use App\Support\Berkas\LampiranIzinBerkas;
 use App\Support\Berkas\NotaKasBerkas;
 
 return [
@@ -16,6 +17,7 @@ return [
         BuktiTransferBerkas::class,
         NotaKasBerkas::class,
         DokumenPendaftaranBerkas::class,
+        LampiranIzinBerkas::class,
     ],
 
 ];
