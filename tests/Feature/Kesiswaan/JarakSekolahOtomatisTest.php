@@ -13,6 +13,7 @@ use App\Livewire\Wali\DataTambahanMurid;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Support\Pengaturan;
 use App\Support\Peta\HitungJarakSekolah;
 use Filament\Actions\Testing\TestAction;
@@ -121,6 +122,18 @@ class JarakSekolahOtomatisTest extends TestCase
         Http::assertSent(fn (Request $r): bool => $r->url() === "https://ors.uji.test/openrouteservice/v2/directions/{$profil}");
     }
 
+    public function test_titik_bawaan_dipakai_jika_pengaturan_belum_diisi(): void
+    {
+        $this->palsukanRute(3000, 600);
+        BarisPengaturan::query()->where('kunci', 'titik_peta')->delete();
+        app(Pengaturan::class)->lupakan();
+
+        $hasil = app(HitungJarakSekolah::class)->usulkan($this->wali, '-6.2', '107.1', null);
+
+        $this->assertTrue($hasil->berhasilDihitung());
+        Http::assertSent(fn (Request $r): bool => $r->data()['coordinates'][1] === [107.378227, -6.3629569]);
+    }
+
     public function test_hanya_dua_titik_dan_kunci_yang_dikirim(): void
     {
         $this->palsukanRute(3000, 600);
@@ -140,7 +153,7 @@ class JarakSekolahOtomatisTest extends TestCase
         });
     }
 
-    public function test_tanpa_kunci_atau_titik_sekolah_atau_koordinat_tidak_memanggil_layanan(): void
+    public function test_tanpa_kunci_atau_koordinat_tidak_memanggil_layanan(): void
     {
         Http::fake();
         $hitung = app(HitungJarakSekolah::class);
@@ -152,10 +165,6 @@ class JarakSekolahOtomatisTest extends TestCase
         config(['services.openrouteservice.key' => self::KUNCI]);
         $this->assertStringContainsString('lokasi rumah', (string) $hitung->usulkan($this->wali, '', '107.1', null)->pesan);
         $this->assertStringContainsString('lokasi rumah', (string) $hitung->usulkan($this->wali, '-6.2', 'abc', null)->pesan);
-
-        \App\Models\Sistem\Pengaturan::query()->where('kunci', 'titik_peta')->delete();
-        app(Pengaturan::class)->lupakan();
-        $this->assertStringContainsString('Titik sekolah belum diisi', (string) app(HitungJarakSekolah::class)->usulkan($this->wali, '-6.2', '107.1', null)->pesan);
 
         Http::assertNothingSent();
     }

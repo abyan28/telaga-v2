@@ -42,7 +42,7 @@ class HitungJarakSekolah
     }
 
     /**
-     * Menghitung usulan dari titik rumah ke titik sekolah di Pengaturan. Moda mengikuti transportasi: jalan kaki, sepeda,
+     * Menghitung usulan dari titik rumah ke titik sekolah (Pengaturan, atau titik bawaan). Moda mengikuti transportasi: jalan kaki, sepeda,
      * atau kendaraan bermotor untuk selainnya.
      */
     public function usulkan(Akun $pelaku, mixed $lintang, mixed $bujur, ?Transportasi $transportasi): HasilJarak
@@ -55,11 +55,8 @@ class HitungJarakSekolah
             return HasilJarak::gagal('Isi lokasi rumah di peta lebih dulu.');
         }
 
-        $sekolah = $this->pengaturan->tersimpan(KunciPengaturan::TitikPeta);
-
-        if (! is_array($sekolah) || ! isset($sekolah['lintang'], $sekolah['bujur'])) {
-            return HasilJarak::gagal('Titik sekolah belum diisi di Pengaturan. Pilih jarak sendiri.');
-        }
+        // Titik sekolah dari pengaturan, atau titik bawaan sekolah jika belum diisi (sama dengan pusat peta di halaman wali).
+        $sekolah = $this->pengaturan->ambil(KunciPengaturan::TitikPeta);
 
         if (! $this->izinkanPanggilan($pelaku)) {
             return HasilJarak::gagal(self::PESAN_BATAS);
