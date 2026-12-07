@@ -35,14 +35,6 @@ class LatarRapor
     }
 
     /**
-     * Gambar maskot di kaki halaman rapor (bawaan, tidak dapat diganti).
-     */
-    public function maskot(): string
-    {
-        return self::bawaan('maskot-kaki.jpg');
-    }
-
-    /**
      * Apakah latar jenis ini sudah diganti Operator.
      */
     public function diganti(string $jenis): bool

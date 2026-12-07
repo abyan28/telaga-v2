@@ -66,7 +66,7 @@ class TampilanDanBagianRaporTest extends TestCase
 
     // --- Tampilan PDF ---
 
-    public function test_tampilan_memakai_font_template_latar_dan_maskot(): void
+    public function test_tampilan_memakai_font_template_latar(): void
     {
         $html = View::make('cetak.rapor', ['isi' => ContohRapor::isi(app(Pengaturan::class))])->render();
 
@@ -75,7 +75,7 @@ class TampilanDanBagianRaporTest extends TestCase
         $this->assertStringContainsString('Carlito-Regular.ttf', $html);
         $this->assertStringContainsString('class="latar-halaman"', $html);
         $this->assertStringContainsString('latar-rapor.jpg', $html);
-        $this->assertStringContainsString('maskot-kaki.jpg', $html);
+        $this->assertStringNotContainsString('maskot', $html);
         $this->assertStringContainsString('latar-dokumentasi.jpg', $html);
         $this->assertSame(2, substr_count($html, 'lampiran-halaman"'));
         $this->assertStringNotContainsString('banner-lampiran', $html);
@@ -98,7 +98,6 @@ class TampilanDanBagianRaporTest extends TestCase
         $this->assertFalse($latar->diganti('rapor'));
         $this->assertStringEndsWith('resources/img/rapor/latar-rapor.jpg', $latar->rapor());
         $this->assertStringEndsWith('resources/img/rapor/latar-dokumentasi.jpg', $latar->dokumentasi());
-        $this->assertFileExists($latar->maskot());
     }
 
     public function test_operator_mengganti_latar_dikecilkan_privat_dan_tercatat(): void

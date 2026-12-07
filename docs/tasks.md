@@ -586,8 +586,8 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
 
 ## Tahap 7 — Rapor
 
-- [~] Task 7.1 - Contoh PDF rapor dari data contoh, dicocokkan dengan template sebelum coding fitur `[Sedang]` · Rujukan: arsi 6 · Model: Sonnet high
-  - Selesai bila: pemilik projek dan Kepala RA menyetujui tata letak contoh PDF.
+- [✓] ✅ Task 7.1 - Contoh PDF rapor dari data contoh, dicocokkan dengan template sebelum coding fitur `[Sedang]` · Rujukan: arsi 6 · Model: Sonnet high (Selesai)
+  - Selesai bila: pemilik projek dan Kepala RA menyetujui tata letak contoh PDF. Pemilik projek sudah menyetujui pada 2026-12-07 setelah gambar maskot di kaki halaman dihapus dan kepala rapor digeser ke kiri; Kepala RA ikut melihat saat gerbang 7.8.
   - Kondisi 2026-12-07: contoh sudah dibuat (9 halaman, urutan bagian sama dengan template), tinggal menunggu persetujuan. Spec: `docs/spec/7.1-contoh-pdf-rapor.md`. Dibuat ulang dengan `php artisan telaga:contoh-rapor` (bawaan ke `storage/app/contoh/rapor-contoh.pdf`).
   - Menambah: `resources/views/cetak/rapor.blade.php`, `App\Support\Rapor\{RaporPdf, KotakFoto, ContohRapor}`, perintah `telaga:contoh-rapor`, `tests/Feature/Rapor/ContohRaporTest.php` (5). Latar bergambar template sengaja tidak dipakai (keputusan teknis di spec).
   - Revisi 2026-12-07 (permintaan pemilik projek): tampilan mengikuti template Word (font Arimo/Tinos/Carlito, kaki halaman `{nomor} | LCPA`, latar dan maskot, latar Dokumentasi Kegiatan sendiri). Latar dapat diganti Operator dan Kepala RA di halaman Tampilan Rapor (`LatarRapor`, `SimpanLatarRapor`, `TampilanRapor`), bagian capaian dinamis A sampai Z (`TambahBagianCapaian`, `HapusBagianCapaian`), dan izin `rapor.atur` kini dipegang Admin, Operator, Kepala RA (migrasi `2026_12_08_000003`). Tes: `TampilanDanBagianRaporTest` (20).

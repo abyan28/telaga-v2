@@ -8,7 +8,6 @@
     $latar = app(\App\Support\Rapor\LatarRapor::class);
     $latarRapor = $latar->rapor();
     $latarDokumentasi = $latar->dokumentasi();
-    $maskot = $latar->maskot();
     $tanggal = CarbonImmutable::parse($isi['pengesahan']['tanggal'])->locale('id')->translatedFormat('j F Y');
     $baris = fn (string $teks): array => array_values(array_filter(array_map('trim', preg_split('/\R/', $teks) ?: [])));
     // Kotak foto lampiran: tetap, supaya baris tabel seragam dan foto tidak terpotong (arsi 6).
@@ -37,12 +36,11 @@
 
         /* Latar dan gambar anak-anak di kaki halaman: dipasang tetap di setiap halaman, di belakang isi (letak mengikuti template). */
         .latar-halaman { position: fixed; left: -40.6mm; top: -19.3mm; width: 224.7mm; height: 297.7mm; z-index: -1; }
-        .maskot-kaki { position: fixed; left: 60mm; top: 252.7mm; width: 51.5mm; height: 20.1mm; z-index: -1; }
 
         .kepala td { vertical-align: middle; }
-        .kepala .logo { width: 30mm; }
+        .kepala .logo { width: 20mm; }
         .kepala .logo img { width: 16mm; height: 20mm; }
-        .kepala .judul { font-family: 'Tinos', 'Times New Roman', serif; font-size: 14pt; font-weight: bold; line-height: 1.25; }
+        .kepala .judul { font-family: 'Tinos', 'Times New Roman', serif; font-size: 14pt; font-weight: bold; line-height: 1.25; padding-right: 12mm; }
         .garis { border-bottom: 0.75pt solid #999; margin: 3mm 0 4mm; }
         .identitas { margin-left: 10mm; width: auto; }
         .identitas td { padding: 0.6mm 0; }
@@ -97,7 +95,6 @@
 </head>
 <body>
     <img class="latar-halaman" src="{{ $latarRapor }}" alt="">
-    <img class="maskot-kaki" src="{{ $maskot }}" alt="">
 
     {{-- Kepala rapor --}}
     <table class="kepala">
