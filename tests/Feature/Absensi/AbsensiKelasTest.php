@@ -375,6 +375,14 @@ class AbsensiKelasTest extends TestCase
         $this->get(route('rekap-absensi.unduh', ['format' => 'pdf', 'kelas' => $this->kelas->id, 'periode' => 'semester-'.$semester->id]))->assertOk();
     }
 
+    public function test_unduhan_excel_per_semester_berhasil_walau_nama_semester_memuat_garis_miring(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::KepalaRa)->create());
+        $semester = $this->tahun->semester->first();
+
+        $this->get(route('rekap-absensi.unduh', ['format' => 'xlsx', 'kelas' => $this->kelas->id, 'periode' => 'semester-'.$semester->id]))->assertOk();
+    }
+
     public function test_wali_murid_tidak_dapat_mengunduh_rekap(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create());

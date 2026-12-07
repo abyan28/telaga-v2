@@ -33,7 +33,8 @@ class BukuLaporan
 
         foreach ($laporan['bagian'] as $bagian) {
             $lembar = $buku->createSheet();
-            $lembar->setTitle(mb_substr($bagian['judul'], 0, 31));
+            // Excel melarang \ / ? * [ ] : di nama lembar (mis. "2026/2027"), jadi diganti garis sambung.
+            $lembar->setTitle(mb_substr(str_replace(['\\', '/', '?', '*', '[', ']', ':'], '-', $bagian['judul']), 0, 31));
 
             $barisJudul = LembarExcel::kepala($lembar, [
                 $laporan['judul'].' - '.$bagian['judul'],
