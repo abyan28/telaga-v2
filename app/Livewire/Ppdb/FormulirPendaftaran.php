@@ -25,6 +25,7 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
+use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -225,14 +226,12 @@ class FormulirPendaftaran extends Component
 
             return;
         } catch (AuthorizationException) {
-            session()->flash('toast', ['pesan' => 'Pendaftaran ini sudah tidak dapat dibetulkan.', 'jenis' => 'galat']);
-            $this->redirect($this->halamanKembali($pendaftaran));
+            $this->kembaliDenganPesan($pendaftaran, 'Pendaftaran ini sudah tidak dapat dibetulkan.', 'galat');
 
             return;
         }
 
-        session()->flash('toast', ['pesan' => 'Isian dibetulkan dan wali dikabari.', 'jenis' => 'sukses']);
-        $this->redirect($this->halamanKembali($pendaftaran));
+        $this->kembaliDenganPesan($pendaftaran, 'Isian dibetulkan dan wali dikabari.', 'sukses');
     }
 
     /**
@@ -283,8 +282,7 @@ class FormulirPendaftaran extends Component
             ? "Formulir terkirim dengan nomor {$pendaftaran->nomor}. Kuota sudah penuh, jadi pendaftaran masuk daftar tunggu."
             : "Formulir terkirim dengan nomor {$pendaftaran->nomor}. Sekolah akan memeriksanya.";
 
-        session()->flash('toast', ['pesan' => $pesan, 'jenis' => 'sukses']);
-        $this->redirect($this->halamanKembali($pendaftaran));
+        $this->kembaliDenganPesan($pendaftaran, $pesan, 'sukses');
     }
 
     /**
@@ -388,7 +386,9 @@ class FormulirPendaftaran extends Component
             $this->addError(in_array($kunci, $kolom, true) ? "isian.{$kunci}" : $kunci, (string) $pesan[0]);
         }
 
-        $this->dispatch('toast', pesan: 'Formulir belum dapat disimpan. Periksa isian yang ditandai merah.', jenis: 'galat');
+        // Galat umum (misalnya "Tidak ada isian yang berubah.") ditampilkan apa adanya, karena tidak ada isian yang ditandai merah.
+        $umum = $galat->errors()['formulir'][0] ?? null;
+        $this->dispatch('toast', pesan: $umum ?? 'Formulir belum dapat disimpan. Periksa isian yang ditandai merah.', jenis: 'galat');
     }
 
     /**
@@ -510,6 +510,24 @@ class FormulirPendaftaran extends Component
         }
 
         return $pendaftaran === null ? route('portal.pendaftaran') : route('portal.pendaftaran.rincian', $pendaftaran);
+    }
+
+    /**
+     * Pindah ke halaman tujuan dengan satu pesan. Halaman Periksa Pendaftaran milik panel staf membaca notifikasi
+     * Filament, sedangkan portal membaca toast sesi, sehingga pesannya dikirim lewat saluran yang sesuai tujuan.
+     */
+    private function kembaliDenganPesan(Pendaftaran $pendaftaran, string $pesan, string $jenis): void
+    {
+        $tujuan = $this->halamanKembali($pendaftaran);
+
+        if ($pendaftaran->akun_id !== $this->akun()->id) {
+            $notifikasi = Notification::make()->title($pesan);
+            ($jenis === 'sukses' ? $notifikasi->success() : $notifikasi->danger())->send();
+        } else {
+            session()->flash('toast', ['pesan' => $pesan, 'jenis' => $jenis]);
+        }
+
+        $this->redirect($tujuan);
     }
 
     /**

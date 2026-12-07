@@ -64,7 +64,8 @@ class BetulkanIsianPendaftaran
             $this->simpan->isi($pendaftaran, $isian);
             $pendaftaran->save();
 
-            [, $nilaiBaru] = $this->catat->bandingkan($lama, AturanFormulirPpdb::isianDari($pendaftaran));
+            // Isian kosong yang hanya berganti dari null ke teks kosong tidak dihitung sebagai perubahan.
+            [, $nilaiBaru] = $this->catat->bandingkan(self::tanpaKosong($lama), self::tanpaKosong(AturanFormulirPpdb::isianDari($pendaftaran)));
             $kolom = array_keys($nilaiBaru);
 
             if ($kolom === []) {
@@ -84,6 +85,17 @@ class BetulkanIsianPendaftaran
 
             return $nama;
         });
+    }
+
+    /**
+     * Isian tanpa nilai yang kosong (null atau teks kosong), agar keduanya dianggap sama saat dibandingkan.
+     *
+     * @param  array<string, mixed>  $isian
+     * @return array<string, mixed>
+     */
+    private static function tanpaKosong(array $isian): array
+    {
+        return array_filter($isian, fn (mixed $nilai): bool => $nilai !== null && $nilai !== '');
     }
 
     /**

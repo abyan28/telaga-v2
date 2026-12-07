@@ -17,6 +17,10 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Notifications\Ppdb\IsianPendaftaranDibetulkan;
+use Filament\Actions\Action;
+use Filament\Notifications\Livewire\Notifications;
+use Filament\Notifications\Notification as NotifikasiPanel;
+use Filament\Notifications\NotificationMailbox;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -38,6 +42,9 @@ class BetulkanIsianPendaftaranTest extends TestCase
     use DataAkademikUji;
     use DataPpdbUji;
     use RefreshDatabase;
+
+    /** Pilihan EMIS yang selalu terisi saat formulir tersimpan lewat halaman (bawaan Tidak Ada). */
+    private const BAWAAN_EMIS = ['kebutuhan_khusus' => 'tidak_ada', 'disabilitas' => 'tidak_ada'];
 
     private Akun $operator;
 
@@ -65,7 +72,7 @@ class BetulkanIsianPendaftaranTest extends TestCase
     private function terkirim(array $ubah = [], ?Akun $wali = null): Pendaftaran
     {
         $wali ??= $this->wali;
-        $draf = app(SimpanFormulirPendaftaran::class)->handle($wali, $this->isianFormulirLengkap($ubah));
+        $draf = app(SimpanFormulirPendaftaran::class)->handle($wali, $this->isianFormulirLengkap($ubah + self::BAWAAN_EMIS));
         $this->unggahSemuaDokumen($draf->refresh());
 
         return app(KirimPendaftaran::class)->handle($wali, $draf->refresh())->refresh();
@@ -79,7 +86,7 @@ class BetulkanIsianPendaftaranTest extends TestCase
      */
     private function isianBaru(array $ubah): array
     {
-        return $this->isianFormulirLengkap($ubah);
+        return $this->isianFormulirLengkap($ubah + self::BAWAAN_EMIS);
     }
 
     /**
@@ -356,5 +363,55 @@ class BetulkanIsianPendaftaranTest extends TestCase
         Murid::factory()->create(['nik' => '3215010101229999']);
         $this->assertSame(PeriksaNikAnak::PESAN_TERLALU_SERING, $periksa->handle($this->wali, '3215010101229999'));
         $this->assertSame(PeriksaNikAnak::PESAN_UMUM, $periksa->handle($lain, '3215010101229999'));
+    }
+
+    public function test_isian_opsional_yang_hanya_berganti_dari_null_ke_kosong_tidak_dilaporkan(): void
+    {
+        $pendaftaran = $this->terkirim();
+        $pendaftaran->update(['data_formulir' => array_diff_key($pendaftaran->data_formulir, ['no_kk' => 1])]);
+
+        $nama = app(BetulkanIsianPendaftaran::class)->handle($this->operator, $pendaftaran->refresh(), $this->isianBaru(['nama_panggilan' => 'Ubah']), 'Uji.');
+
+        $this->assertSame(['nama panggilan'], $nama);
+    }
+
+    public function test_pembetulan_tanpa_perubahan_menampilkan_pesan_apa_adanya_di_notifikasi_dan_dekat_tombol(): void
+    {
+        $pendaftaran = $this->terkirim();
+        $this->actingAs($this->operator);
+
+        // Pembetulan pertama menyeragamkan isian yang tersimpan dengan isian formulir, lalu yang kedua tidak mengubah apa pun.
+        app(BetulkanIsianPendaftaran::class)->handle($this->operator, $pendaftaran, $this->isianBaru(['nama_panggilan' => 'Pertama']), 'Uji.');
+
+        Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $pendaftaran->refresh(), 'betulkan' => true])
+            ->set('alasan', 'Tidak ada yang berubah.')
+            ->call('simpanPembetulan')
+            ->assertHasErrors(['formulir'])
+            ->assertDispatched('toast', pesan: 'Tidak ada isian yang berubah.', jenis: 'galat')
+            ->assertSee('Tidak ada isian yang berubah.');
+    }
+
+    public function test_pembetulan_berhasil_mengirim_notifikasi_panel_untuk_halaman_periksa(): void
+    {
+        $pendaftaran = $this->terkirim();
+        $this->actingAs($this->operator);
+
+        Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $pendaftaran, 'betulkan' => true])
+            ->set('isian.nama_panggilan', 'Dibetulkan')
+            ->set('alasan', 'Nama panggilan keliru.')
+            ->call('simpanPembetulan');
+
+        app(NotificationMailbox::class)->flush();
+        $komponen = new Notifications;
+        $komponen->mount();
+        $komponen->pullNotifications();
+        $judul = $komponen->notifications->map(fn (NotifikasiPanel $n): ?string => $n->getTitle())->all();
+        $this->assertContains('Isian dibetulkan dan wali dikabari.', $judul);
+    }
+
+    public function test_jendela_konfirmasi_memakai_kata_kerja_aksinya_sebagai_tombol(): void
+    {
+        $this->assertSame('Nonaktifkan', Action::make('a')->label('Nonaktifkan')->requiresConfirmation()->getModalSubmitActionLabel());
+        $this->assertSame('Ya, Hapus', Action::make('b')->label('Hapus')->requiresConfirmation()->modalSubmitActionLabel('Ya, Hapus')->getModalSubmitActionLabel());
     }
 }

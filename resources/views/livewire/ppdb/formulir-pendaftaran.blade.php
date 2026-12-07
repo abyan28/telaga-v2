@@ -88,7 +88,7 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian nama="isian.nama_lengkap" label="Nama lengkap" wire:model="isian.nama_lengkap" :panjang-max="100" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.nama_panggilan" label="Nama panggilan" wire:model="isian.nama_panggilan" :panjang-max="50" wajib />
-                    <x-isian.nik nama="isian.nik" label="NIK anak" wire:model.blur="isian.nik" wajib />
+                    <x-isian.nik nama="isian.nik" label="NIK anak" wire:model.live.blur="isian.nik" wajib />
                     <x-isian.nik nama="isian.no_kk" label="Nomor KK" wire:model="isian.no_kk" petunjuk="Tepat 16 digit angka, sesuai kartu keluarga. Boleh dikosongkan." />
 
                     @if ($peringatanNik)
@@ -365,6 +365,10 @@
             <x-kartu judul="Alasan Pembetulan">
                 <x-isian nama="alasan" label="Alasan" wire:model="alasan" :panjang-max="255" wajib petunjuk="Contoh: NIK salah ketik, sudah dicocokkan dengan kartu keluarga. Alasan ikut diberitahukan ke wali." />
             </x-kartu>
+
+            @error('formulir')
+                <p class="rounded-kontrol bg-bahaya-muda px-3 py-2 text-sm font-medium text-bahaya" role="alert">{{ $message }}</p>
+            @enderror
 
             <div class="flex flex-wrap items-center justify-end gap-2">
                 <x-tombol jenis="kedua" :href="$halamanKembali">Batal</x-tombol>

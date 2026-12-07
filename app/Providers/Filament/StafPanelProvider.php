@@ -52,6 +52,8 @@ class StafPanelProvider extends PanelProvider
     {
         Action::configureUsing(function (Action $aksi): void {
             $aksi->modalSubmitAction(fn (Action $action): Action => $aksi->getColor() === 'success' ? $action->color('primary') : $action);
+            // Tombol jendela konfirmasi memakai kata kerja aksinya (Hapus, Nonaktifkan), bukan "Konfirmasi" bawaan.
+            $aksi->modalSubmitActionLabel(fn (): ?string => $aksi->isConfirmationRequired() ? $aksi->getLabel() : null);
             $aksi->modalWidth(fn (): Width => $aksi->isConfirmationRequired() ? Width::Medium : Width::Large);
         });
     }
