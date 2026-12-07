@@ -86,7 +86,7 @@ class LaporanTabunganTest extends TestCase
 
         $this->assertSame(80_000, $laporan['saldoAwal']);
         $this->assertSame(
-            ['Saldo awal' => 0, 'Setoran' => 60_000, 'Bayar tagihan' => 0, 'Penarikan tunai' => -15_000],
+            ['Saldo awal murid yang dicatat di periode' => 0, 'Setoran' => 60_000, 'Bayar tagihan' => 0, 'Penarikan tunai' => -15_000],
             collect($laporan['perJenis'])->pluck('jumlah', 'jenis')->all(),
         );
         $this->assertSame(125_000, $laporan['saldoAkhir']);

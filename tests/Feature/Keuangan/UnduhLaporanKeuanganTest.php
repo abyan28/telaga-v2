@@ -16,6 +16,7 @@ use App\Models\Keuangan\KategoriKas;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Support\Ekspor\BukuLaporan;
+use App\Support\Keuangan\BentukLaporan;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -133,7 +134,7 @@ class UnduhLaporanKeuanganTest extends TestCase
         $this->assertSame('Periode: 01/03/2027 sampai 10/03/2027', $buku->getSheetByName('Rekap Periode')->getCell('A2')->getValue());
         $rekap = $buku->getSheetByName('Rekap Periode');
         $uraian = collect(range(6, 12))->map(fn (int $b): mixed => $rekap->getCell("A{$b}")->getValue())->all();
-        $this->assertSame('Saldo awal', $uraian[0]);
+        $this->assertSame('Saldo awal periode', $uraian[0]);
         $this->assertContains('Saldo akhir', $uraian);
     }
 
@@ -237,5 +238,25 @@ class UnduhLaporanKeuanganTest extends TestCase
 
         Livewire::test(LaporanTabungan::class)->assertActionExists('unduhExcel')->assertActionExists('unduhPdf');
         Livewire::test(RekapTunggakan::class)->assertActionExists('unduhExcel')->assertActionExists('unduhPdf');
+    }
+
+    public function test_ringkasan_tunggakan_memuat_total_dan_tabungan_tidak_punya_label_ganda(): void
+    {
+        $tunggakan = (new BentukLaporan)->tunggakan();
+        $this->assertSame(['Tagihan bertunggakan', 'Anak bertunggakan', 'Total tunggakan'], $tunggakan['bagian'][0]['kolom']);
+
+        $tabungan = (new BentukLaporan)->tabungan(today()->startOfMonth(), today());
+        $label = array_column($tabungan['bagian'][0]['baris'], 0);
+        $this->assertSame($label, array_unique($label));
+    }
+
+    public function test_tombol_tabungan_memakai_periode_yang_dipakai_laporan_bila_terbalik(): void
+    {
+        $this->actingAs($this->bendahara);
+
+        Livewire::test(LaporanTabungan::class)
+            ->set('data.dari', '2027-03-10')
+            ->set('data.sampai', '2027-03-01')
+            ->assertActionHasUrl('unduhExcel', route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => 'xlsx', 'dari' => '2027-03-01', 'sampai' => '2027-03-10']));
     }
 }

@@ -86,7 +86,7 @@ class BentukLaporan
         $laporan = (new Tabungan)->handle($dari, $sampai);
         $uraian = ['teks', 'rupiah'];
 
-        $baris = [['Saldo awal', $laporan['saldoAwal']]];
+        $baris = [['Saldo awal periode', $laporan['saldoAwal']]];
 
         foreach ($laporan['perJenis'] as $jenis) {
             $baris[] = [$jenis['jenis'], $jenis['jumlah']];
@@ -143,9 +143,9 @@ class BentukLaporan
             'bagian' => [
                 [
                     'judul' => 'Ringkasan',
-                    'kolom' => ['Uraian', 'Nilai'],
-                    'jenis' => ['teks', 'angka'],
-                    'baris' => [['Tagihan bertunggakan', $ringkasan['tagihan']], ['Anak bertunggakan', $ringkasan['anak']]],
+                    'kolom' => ['Tagihan bertunggakan', 'Anak bertunggakan', 'Total tunggakan'],
+                    'jenis' => ['angka', 'angka', 'rupiah'],
+                    'baris' => [[$ringkasan['tagihan'], $ringkasan['anak'], $ringkasan['total']]],
                     'jumlah' => null,
                 ],
                 [

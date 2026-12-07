@@ -31,7 +31,7 @@ class LaporanTabungan
         $perJenis = [];
 
         foreach (JenisMutasiTabungan::cases() as $jenis) {
-            $perJenis[] = ['jenis' => $jenis->label(), 'jumlah' => $this->jumlahJenis($jenis, $dari, $sampai)];
+            $perJenis[] = ['jenis' => $jenis === JenisMutasiTabungan::SaldoAwal ? 'Saldo awal murid yang dicatat di periode' : $jenis->label(), 'jumlah' => $this->jumlahJenis($jenis, $dari, $sampai)];
         }
 
         return [

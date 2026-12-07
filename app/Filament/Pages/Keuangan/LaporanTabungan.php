@@ -61,7 +61,7 @@ class LaporanTabungan extends Page
      */
     protected function getHeaderActions(): array
     {
-        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => $format] + array_filter(['dari' => $this->data['dari'] ?? null, 'sampai' => $this->data['sampai'] ?? null], fn (mixed $n): bool => filled($n)));
+        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => $format] + ['dari' => $this->laporan()['dari']->toDateString(), 'sampai' => $this->laporan()['sampai']->toDateString()]);
 
         return [
             Action::make('unduhExcel')->label('Excel')->icon('lucide-file-spreadsheet')->color('gray')->url(fn (): string => $alamat('xlsx'), shouldOpenInNewTab: true),

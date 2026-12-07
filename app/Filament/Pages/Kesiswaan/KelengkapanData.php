@@ -131,8 +131,7 @@ class KelengkapanData extends Page implements HasTable
                         ))
                         ->badge()
                         ->color(fn (mixed $state): string => str_ends_with((string) $state, '(wajib)') ? 'danger' : 'gray')
-                        ->limitList(4)
-                        ->expandableLimitedList()
+                        ->wrap()
                         ->sortable(query: UrutKolom::menurutRumus("({$rumusWajib} + {$rumusOpsional})")),
                 ])
                 ->filters([
