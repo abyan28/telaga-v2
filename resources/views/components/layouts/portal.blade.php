@@ -8,7 +8,7 @@
         ? [
             ['nama' => 'Beranda', 'rute' => 'portal.beranda', 'pola' => 'portal.beranda', 'ikon' => 'home'],
             ['nama' => 'Tagihan', 'rute' => 'portal.tagihan', 'pola' => 'portal.tagihan', 'ikon' => 'banknotes'],
-            ['nama' => 'Absensi', 'rute' => 'portal.absensi', 'pola' => 'portal.absensi', 'ikon' => 'calendar-days'],
+            ['nama' => 'Absensi', 'rute' => 'portal.absensi', 'pola' => 'portal.absensi*', 'ikon' => 'calendar-days'],
             ['nama' => 'Rapor', 'rute' => 'portal.rapor', 'pola' => 'portal.rapor', 'ikon' => 'document-text'],
             ['nama' => 'Akun', 'rute' => 'portal.akun', 'pola' => 'portal.akun', 'ikon' => 'user-circle'],
         ]

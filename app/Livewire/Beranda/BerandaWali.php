@@ -8,6 +8,7 @@ use App\Models\Kesiswaan\Murid;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
+use App\Support\Absensi\RekapAbsensi;
 use App\Support\Keuangan\BukuTabungan;
 use App\Support\Pengumuman\PengumumanWali;
 use App\Support\Portal\AnakWali;
@@ -21,7 +22,7 @@ use Livewire\Component;
  * Beranda portal wali: pemilih anak, ringkasan anak yang dipilih (spec 2.7), sisa tagihan dengan tombol unggah bukti,
  * dan saldo tabungan (spec 3.9). Kartu Pendaftaran PPDB tampil selama ada pendaftaran yang belum selesai, dan menjadi isi
  * Beranda calon wali (spec 4.6). Banner pengingat Data Tambahan tampil per anak yang diterima lewat PPDB sampai datanya
- * lengkap (spec 4A.3). Kartu Pengumuman menampilkan tiga pengumuman terbaru (spec 6.5). Isi lain (kehadiran, rapor) ditambahkan task modulnya.
+ * lengkap (spec 4A.3). Kartu Pengumuman menampilkan tiga pengumuman terbaru (spec 6.5). Kartu Kehadiran menampilkan rekap bulan ini (Task 6.4). Isi lain (rapor) ditambahkan task modulnya.
  */
 class BerandaWali extends Component
 {
@@ -36,7 +37,7 @@ class BerandaWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali, KeuanganWali $keuangan, BukuTabungan $tabungan, PengumumanWali $pengumuman): View
+    public function render(AnakWali $anakWali, KeuanganWali $keuangan, BukuTabungan $tabungan, PengumumanWali $pengumuman, RekapAbsensi $rekap): View
     {
         $akun = $this->akun();
         $terpilih = $anakWali->terpilih($akun);
@@ -57,6 +58,7 @@ class BerandaWali extends Component
             'murid' => $murid instanceof Murid ? $murid : null,
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),
             'saldo' => $murid instanceof Murid ? $tabungan->saldo($murid) : null,
+            'kehadiran' => $murid instanceof Murid ? $rekap->perMuridBulan($murid, today()) : null,
         ]);
     }
 

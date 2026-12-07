@@ -114,6 +114,25 @@
             <x-heroicon-o-chevron-right class="size-5 shrink-0 text-redup" aria-hidden="true" />
         </a>
 
+        <a href="{{ route('portal.absensi') }}" data-kartu="kehadiran" class="transisi-warna block rounded-kartu border border-garis bg-permukaan p-5 hover:bg-permukaan-2">
+            <span class="flex items-center justify-between gap-3">
+                <span class="text-sm font-semibold text-redup">Kehadiran {{ today()->translatedFormat('F Y') }}</span>
+                <x-heroicon-o-chevron-right class="size-5 shrink-0 text-redup" aria-hidden="true" />
+            </span>
+            @if ($kehadiran['hariEfektif'] === 0)
+                <span class="mt-1 block text-sm text-redup">Belum ada hari sekolah bulan ini.</span>
+            @else
+                <span class="mt-2 grid grid-cols-5 gap-2 text-center">
+                    @foreach (['hadir' => 'Hadir', 'sakit' => 'Sakit', 'izin' => 'Izin', 'alpa' => 'Alpa', 'belum' => 'Belum'] as $kunci => $nama)
+                        <span>
+                            <span class="angka block text-xl font-bold text-tinta" data-hitungan="{{ $kunci }}">{{ $kehadiran['hitungan'][$kunci] }}</span>
+                            <span class="block text-xs text-redup">{{ $nama }}</span>
+                        </span>
+                    @endforeach
+                </span>
+            @endif
+        </a>
+
         @if ($murid)
             <x-kartu judul="Data Anak">
                 <dl class="grid grid-cols-2 gap-x-4 gap-y-3 text-sm">
