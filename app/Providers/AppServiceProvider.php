@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
         View::share('pengaturan', $this->app->make(Pengaturan::class));
 
         // `composer dev` di lokal: pekerja antrean membaca antrean penting lebih dulu (arsi 3).
-        DevCommands::artisan('queue:listen --queue=penting,massal,default --tries=1 --timeout=0', 'queue');
+        DevCommands::artisan('queue:listen --queue=penting,cetak,massal,default --tries=1 --timeout=0', 'queue');
     }
 
     /**

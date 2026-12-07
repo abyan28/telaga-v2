@@ -222,7 +222,7 @@ class EmailAntreanTest extends TestCase
         $this->assertSame('* * * * *', $acara->expression);
         $this->assertTrue($acara->withoutOverlapping);
         $this->assertTrue($acara->runInBackground);
-        $this->assertStringContainsString('--queue=penting,massal', $acara->command);
+        $this->assertStringContainsString('--queue=penting,cetak,massal', $acara->command);
         $this->assertStringContainsString('--stop-when-empty', $acara->command);
         $this->assertStringContainsString('--max-time=50', $acara->command);
     }

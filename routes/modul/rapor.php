@@ -1,0 +1,12 @@
+<?php
+
+use App\Http\Controllers\Rapor\UnduhRapor;
+use App\Http\Controllers\Rapor\UnduhRaporKelas;
+use Illuminate\Support\Facades\Route;
+
+// Unduhan PDF rapor untuk staf (spec 7.5). Jangkauan kelas diperiksa di controller.
+Route::middleware(['auth', 'auth.session', 'akun.aktif'])->group(function () {
+    Route::get('/unduh/rapor/{rapor}', UnduhRapor::class)->whereNumber('rapor')->name('rapor.unduh');
+    Route::get('/unduh/rapor-kelas/{kelas}/{semester}', UnduhRaporKelas::class)
+        ->whereNumber(['kelas', 'semester'])->name('rapor-kelas.unduh');
+});

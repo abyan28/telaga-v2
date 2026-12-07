@@ -36,8 +36,29 @@ class RaporPdf
         $pdf->render();
         $halamanLampiran = (int) ceil(count((array) ($isi['lampiran'] ?? [])) / self::DIMENSI_PER_HALAMAN);
         self::tambahKaki($pdf, (string) ($isi['murid']['nama'] ?? ''), $halamanLampiran);
+        self::tambahTanda($pdf, (string) ($isi['tanda'] ?? ''));
 
         return $pdf;
+    }
+
+    /**
+     * Menulis tanda (misalnya pratinjau rapor yang belum Terbit) dengan huruf merah di tepi atas setiap halaman,
+     * termasuk halaman lampiran.
+     */
+    private static function tambahTanda(PdfDompdf $pdf, string $tanda): void
+    {
+        if ($tanda === '') {
+            return;
+        }
+
+        $dompdf = $pdf->getDomPDF();
+        $metrik = $dompdf->getFontMetrics();
+        $huruf = $metrik->getFont('Arimo', 'bold') ?: $metrik->getFont('helvetica', 'bold');
+
+        $dompdf->getCanvas()->page_script(function (int $nomor, int $jumlah, Canvas $kanvas) use ($tanda, $huruf, $metrik): void {
+            $lebar = $metrik->getTextWidth($tanda, $huruf, 11);
+            $kanvas->text(($kanvas->get_width() - $lebar) / 2, 14.0, $tanda, $huruf, 11, [0.8, 0.1, 0.1]);
+        });
     }
 
     /**

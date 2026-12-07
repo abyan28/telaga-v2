@@ -8,7 +8,8 @@
     $latar = app(\App\Support\Rapor\LatarRapor::class);
     $latarRapor = $latar->rapor();
     $latarDokumentasi = $latar->dokumentasi();
-    $tanggal = CarbonImmutable::parse($isi['pengesahan']['tanggal'])->locale('id')->translatedFormat('j F Y');
+    // Pratinjau draf dapat belum punya tanggal pembagian rapor.
+    $tanggal = $isi['pengesahan']['tanggal'] === null ? '....................' : CarbonImmutable::parse($isi['pengesahan']['tanggal'])->locale('id')->translatedFormat('j F Y');
     $baris = fn (string $teks): array => array_values(array_filter(array_map('trim', preg_split('/\R/', $teks) ?: [])));
     // Kotak foto lampiran: tetap, supaya baris tabel seragam dan foto tidak terpotong (arsi 6).
     $kotakLebar = 56.0;

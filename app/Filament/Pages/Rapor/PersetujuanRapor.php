@@ -133,7 +133,7 @@ class PersetujuanRapor extends Page implements HasTable
                         ->default(StatusRapor::Diajukan->value)
                         ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null) ? $query : $query->where('rapor.status', $data['value'])),
                 ]),
-            [$this->aksiLihat(), $this->aksiSetujui(), $this->aksiKembalikan(), $this->aksiBukaRevisi()],
+            [$this->aksiLihat(), $this->aksiPdf(), $this->aksiSetujui(), $this->aksiKembalikan(), $this->aksiBukaRevisi()],
         ), Datatable::MODE_IKON)
             ->checkIfRecordIsSelectableUsing(fn (Rapor $record): bool => $record->status === StatusRapor::Diajukan)
             ->pushToolbarActions([$this->aksiSetujuiMassal()])
@@ -150,6 +150,17 @@ class PersetujuanRapor extends Page implements HasTable
             ->label('Lihat')
             ->icon('lucide-eye')
             ->url(fn (Rapor $record): string => IsiRapor::getUrl(['rapor' => $record->id]));
+    }
+
+    /**
+     * Membuka PDF rapor di tab baru.
+     */
+    private function aksiPdf(): Action
+    {
+        return Action::make('pdf')
+            ->label('PDF')
+            ->icon('lucide-file-down')
+            ->url(fn (Rapor $record): string => route('rapor.unduh', $record), shouldOpenInNewTab: true);
     }
 
     /**

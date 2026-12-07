@@ -12,6 +12,20 @@
         </div>
     @endif
 
+    @if ($pdfKelas)
+        {{-- Halaman memuat ulang keadaan sendiri selama PDF dibuat di antrean. --}}
+        <div @if ($pdfKelas['status'] === 'antre') wire:poll.5s @endif class="rounded-lg border border-gray-200 text-sm dark:border-white/10" style="padding: 0.75rem 1rem; display: flex; align-items: center; gap: 0.5rem;" role="status" data-keadaan="pdf-kelas" data-status="{{ $pdfKelas['status'] }}">
+            @if ($pdfKelas['status'] === 'antre')
+                <x-filament::loading-indicator style="width: 1.1rem; height: 1.1rem;" />
+                <span>PDF kelas sedang dibuat. Halaman ini memperbarui sendiri.</span>
+            @elseif ($pdfKelas['status'] === 'siap')
+                <span>PDF kelas siap diunduh: {{ $pdfKelas['jumlah'] }} rapor{{ $pdfKelas['pratinjau'] > 0 ? ", {$pdfKelas['pratinjau']} di antaranya pratinjau (belum Terbit)" : '' }}. Dibuat {{ \Carbon\CarbonImmutable::parse($pdfKelas['pada'])->setTimezone(config('app.timezone'))->format('d/m/Y H:i') }}, tersimpan 24 jam.</span>
+            @else
+                <span class="text-danger-600 dark:text-danger-400">PDF kelas gagal dibuat. Tekan Buat Ulang PDF Kelas.</span>
+            @endif
+        </div>
+    @endif
+
     @if ($baris !== [])
         <div class="rounded-lg border border-gray-200 dark:border-white/10" style="overflow-x: auto;">
             <table class="w-full text-sm" style="border-collapse: collapse;">
@@ -38,6 +52,7 @@
                             </td>
                             <td style="padding: 0.6rem 0.9rem; text-align: right;">
                                 <a href="{{ $b['url'] }}" class="font-medium text-primary-600 underline dark:text-primary-400">{{ $b['dapatDiisi'] ? 'Isi' : 'Lihat' }}</a>
+                                <a href="{{ $b['pdf'] }}" target="_blank" rel="noopener" class="font-medium text-primary-600 underline dark:text-primary-400" style="margin-left: 0.75rem;" aria-label="PDF rapor {{ $b['nama'] }}">PDF</a>
                             </td>
                         </tr>
                     @endforeach

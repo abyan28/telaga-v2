@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Rapor;
 
 use App\Actions\Rapor\AjukanRapor;
 use App\Actions\Rapor\BuatDrafRapor;
+use App\Actions\Rapor\MintaPdfRaporKelas;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
@@ -15,6 +16,7 @@ use App\Models\Rapor\Rapor;
 use App\Models\Sistem\Akun;
 use App\Support\Rapor\AturanRapor;
 use App\Support\Rapor\KelengkapanRapor;
+use App\Support\Rapor\PdfKelas;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -126,7 +128,7 @@ class PengisianRapor extends Page
     /**
      * Data tampilan: pesan, serta baris rapor setiap murid dengan status dan kemajuannya.
      *
-     * @return array{kelas: Kelas|null, semester: Semester|null, pesan: string|null, baris: list<array<string, mixed>>, bisaMengisi: bool, tautan: array<string, string>}
+     * @return array{kelas: Kelas|null, semester: Semester|null, pesan: string|null, baris: list<array<string, mixed>>, bisaMengisi: bool, tautan: array<string, string>, pdfKelas: array<string, mixed>|null}
      */
     public function ringkasan(): array
     {
@@ -134,7 +136,7 @@ class PengisianRapor extends Page
         $akun = Auth::user();
 
         if ($pilihan === null || ! $akun instanceof Akun) {
-            return ['kelas' => null, 'semester' => null, 'pesan' => null, 'baris' => [], 'bisaMengisi' => false, 'tautan' => []];
+            return ['kelas' => null, 'semester' => null, 'pesan' => null, 'baris' => [], 'bisaMengisi' => false, 'tautan' => [], 'pdfKelas' => null];
         }
 
         [$kelas, $semester] = $pilihan;
@@ -153,6 +155,7 @@ class PengisianRapor extends Page
                 'terisi' => $kemajuan['terisi'],
                 'total' => $kemajuan['total'],
                 'url' => IsiRapor::getUrl(['rapor' => $r->id]),
+                'pdf' => route('rapor.unduh', $r),
                 'dapatDiisi' => $bisaMengisi && $r->dapatDiubah(),
             ];
         })->all();
@@ -167,17 +170,38 @@ class PengisianRapor extends Page
             $pesan = 'Belum ada murid di kelas ini pada tanggal akhir hitung '.AturanRapor::akhirHitung($semester)->format('d/m/Y').'.';
         }
 
-        return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $this->tautan()];
+        return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $this->tautan(), 'pdfKelas' => app(PdfKelas::class)->keadaan($kelas->id, $semester->id)];
     }
 
     /**
-     * Tombol kepala halaman: wali kelas mengajukan sekaligus semua rapor Draf dan Dikembalikan yang sudah lengkap.
+     * Tombol kepala halaman: buat dan unduh PDF kelas, serta pengajuan sekaligus oleh wali kelas.
      *
      * @return array<int, Action>
      */
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('buatPdfKelas')
+                ->label(fn (): string => $this->pdfKelas() === null ? 'Buat PDF Kelas' : 'Buat Ulang PDF Kelas')
+                ->icon('lucide-printer')
+                ->color('gray')
+                ->visible(fn (): bool => $this->bolehMencetakKelas() && ! $this->pdfSedangDibuat())
+                ->action(function (): void {
+                    $pilihan = $this->terpilih();
+                    assert($pilihan !== null);
+
+                    JalankanAksi::coba(fn () => app(MintaPdfRaporKelas::class)->handle(JalankanAksi::pelaku(), $pilihan[0], $pilihan[1]));
+                    Notification::make()->success()->title('PDF kelas sedang dibuat. Tombol Unduh muncul setelah siap, biasanya dalam beberapa menit.')->send();
+                }),
+            Action::make('unduhPdfKelas')
+                ->label('Unduh PDF Kelas')
+                ->icon('lucide-file-down')
+                ->visible(fn (): bool => $this->bolehMencetakKelas() && ($this->pdfKelas()['status'] ?? null) === 'siap')
+                ->url(function (): ?string {
+                    $pilihan = $this->terpilih();
+
+                    return $pilihan === null ? null : route('rapor-kelas.unduh', ['kelas' => $pilihan[0]->id, 'semester' => $pilihan[1]->id]);
+                }, shouldOpenInNewTab: true),
             Action::make('ajukanSemua')
                 ->label('Ajukan Semua yang Lengkap')
                 ->icon('lucide-send')
@@ -203,6 +227,39 @@ class PengisianRapor extends Page
                     Notification::make()->success()->title("{$jumlah} rapor diajukan ke Kepala RA.")->send();
                 }),
         ];
+    }
+
+    /**
+     * Apakah akun boleh membuat dan mengunduh PDF kelas terpilih, dan kelas itu sudah punya rapor.
+     */
+    private function bolehMencetakKelas(): bool
+    {
+        $pilihan = $this->terpilih();
+
+        return $pilihan !== null && AturanRapor::bolehMelihat(JalankanAksi::pelaku(), $pilihan[0])
+            && Rapor::query()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)->exists();
+    }
+
+    /**
+     * Keadaan PDF kelas terpilih.
+     *
+     * @return array<string, mixed>|null
+     */
+    private function pdfKelas(): ?array
+    {
+        $pilihan = $this->terpilih();
+
+        return $pilihan === null ? null : app(PdfKelas::class)->keadaan($pilihan[0]->id, $pilihan[1]->id);
+    }
+
+    /**
+     * Apakah PDF kelas terpilih sedang dibuat.
+     */
+    private function pdfSedangDibuat(): bool
+    {
+        $pilihan = $this->terpilih();
+
+        return $pilihan !== null && app(PdfKelas::class)->sedangDibuat($pilihan[0]->id, $pilihan[1]->id);
     }
 
     /**

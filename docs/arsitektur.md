@@ -114,6 +114,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 ### Antrean
 - Antrean disimpan di database (tabel bawaan `jobs`).
 - Shared hosting tidak dapat menjalankan proses terus-menerus. Satu cron di hosting, `* * * * * php artisan schedule:run`, menjalankan antrean setiap menit sampai kosong. Prosesnya dibatasi kurang dari satu menit dan tidak boleh tumpang tindih. Email terkirim paling lambat sekitar satu menit setelah kejadian.
+- Pekerjaan berat yang ditunggu pengguna, misalnya PDF rapor satu kelas, memakai antrean `cetak` yang dikerjakan setelah antrean penting dan sebelum antrean massal.
 - Email dibagi ke dua antrean:
   - **Penting:** tautan aktivasi, aktivasi ulang, atur ulang kata sandi, dan konfirmasi ganti email. Selalu dikirim saat itu juga.
   - **Massal:** semua email lain. Dibatasi 170 per hari agar kuota harian menyisakan ruang untuk email penting. Sisanya dikirim keesokan harinya. Batas ini disimpan di pengaturan.
@@ -279,6 +280,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 | Kebutuhan | Alat | Keterangan |
 |---|---|---|
 | PDF | `barryvdh/laravel-dompdf` 3.1.2 ke atas | Versi pertama yang mendukung Laravel 13. Halaman disusun dengan HTML dan CSS sederhana. |
+| Gabung PDF | `setasign/fpdi-fpdf` | Menyatukan PDF per murid menjadi PDF satu kelas |
 | Word | PhpWord 1.4 ke atas | Mengubah HTML menjadi `.docx` |
 | Excel | PhpSpreadsheet, tanpa paket pembungkus | Data TELAGA kecil, sekitar 200 baris |
 | Unduh Data di kartu datatable panel staf | OpenSpout (sudah terpasang sebagai dependensi Filament) | Berkas `.xlsx` sederhana: satu baris judul tebal lalu isi tabel, paling banyak 5.000 baris. Ekspor berformat khusus (EMIS, laporan) tetap memakai PhpSpreadsheet |
@@ -300,7 +302,8 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 - Kaki halaman (selain halaman lampiran) memuat garis tipis, nama murid di kiri, dan "{nomor} | LCPA" di kanan (Carlito 11 pt, mengikuti template Word), agar cetakan satu kelas mudah disusun.
 - Foto lampiran ditaruh di kotak berukuran tetap, diperkecil tanpa dipotong, dan dirata tengah.
 - PDF satu murid dibuat langsung saat diunduh.
-- PDF satu kelas dibuat di antrean, karena dapat melewati batas waktu halaman di shared hosting. Guru menekan tombol buat, lalu tombol unduh muncul setelah PDF siap. Berkasnya disimpan sementara 24 jam, lalu dihapus.
+- PDF satu kelas dibuat di antrean, karena dapat melewati batas waktu halaman di shared hosting. Guru menekan tombol buat, lalu tombol unduh muncul setelah PDF siap. Berkasnya disimpan sementara 24 jam, lalu dihapus. Setiap rapor dirender sendiri lalu digabung, agar memori tidak membengkak dan nomor halaman mulai dari 1 di setiap murid.
+- Rapor yang belum Terbit tetap dapat dicetak staf, dengan tanda pratinjau di setiap halaman.
 - Sebelum coding fitur rapor, dibuat contoh PDF dari data contoh untuk dicocokkan dengan template.
 
 ### PDF lain

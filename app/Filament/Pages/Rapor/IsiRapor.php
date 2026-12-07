@@ -216,13 +216,18 @@ class IsiRapor extends Page
     }
 
     /**
-     * Tombol kepala halaman: Ajukan untuk wali kelas; Setujui, Kembalikan, dan Buka Revisi untuk Kepala RA.
+     * Tombol kepala halaman: Unduh PDF; Ajukan untuk wali kelas; Setujui, Kembalikan, dan Buka Revisi untuk Kepala RA.
      *
      * @return array<int, Action>
      */
     protected function getHeaderActions(): array
     {
         return [
+            Action::make('pdf')
+                ->label('Unduh PDF')
+                ->icon('lucide-file-down')
+                ->color('gray')
+                ->url(fn (): string => route('rapor.unduh', $this->rapor), shouldOpenInNewTab: true),
             Action::make('ajukan')
                 ->label('Ajukan ke Kepala RA')
                 ->icon('lucide-send')
