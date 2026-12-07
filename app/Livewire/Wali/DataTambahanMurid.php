@@ -4,11 +4,13 @@ namespace App\Livewire\Wali;
 
 use App\Actions\Kesiswaan\AturanIsianMurid;
 use App\Actions\Wali\SimpanDataTambahanMurid;
+use App\Enums\Kesiswaan\Transportasi;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Support\Kesiswaan\KelengkapanDataTambahan;
 use App\Support\Pengaturan;
+use App\Support\Peta\HitungJarakSekolah;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\Auth;
@@ -33,6 +35,12 @@ class DataTambahanMurid extends Component
      * @var array<string, mixed>
      */
     public array $isian = [];
+
+    /** Pesan hasil tombol Hitung Jarak dan Waktu, berhasil atau gagal. Kosong sebelum tombol ditekan. */
+    public ?string $pesanJarak = null;
+
+    /** Apakah pilihan jarak dan waktu tempuh terakhir diisi oleh perhitungan otomatis, untuk label "perkiraan". */
+    public bool $jarakOtomatis = false;
 
     /**
      * Membuka halaman untuk anak yang tertaut ke akun ini. Selain itu 404.
@@ -67,9 +75,38 @@ class DataTambahanMurid extends Component
         }
 
         $this->muatIsian($this->murid());
+        $this->jarakOtomatis = false;
         $this->dispatch('toast', pesan: $kosong === []
             ? 'Data tambahan lengkap dan tersimpan. Terima kasih.'
             : 'Tersimpan. Masih perlu diisi: '.implode(', ', $kosong).'.', jenis: 'sukses');
+    }
+
+    /**
+     * Mengisi pilihan jarak dan waktu tempuh dari titik rumah yang sedang diisi (spec 5.9). Hanya mengisi dua pilihan di
+     * halaman, tidak menyimpan apa pun. Jika gagal, pilihan tidak diubah dan wali memilih sendiri.
+     */
+    public function hitungJarak(HitungJarakSekolah $hitung): void
+    {
+        $this->murid();
+
+        $hasil = $hitung->usulkan(
+            $this->akun(),
+            $this->isian['lintang'] ?? null,
+            $this->isian['bujur'] ?? null,
+            Transportasi::tryFrom((string) ($this->isian['transportasi'] ?? '')),
+        );
+
+        if (! $hasil->berhasilDihitung()) {
+            $this->jarakOtomatis = false;
+            $this->pesanJarak = $hasil->pesan;
+
+            return;
+        }
+
+        $this->isian['jarak_ke_sekolah'] = $hasil->jarak?->value;
+        $this->isian['waktu_tempuh'] = $hasil->waktu?->value;
+        $this->jarakOtomatis = true;
+        $this->pesanJarak = 'Jarak dan waktu tempuh terisi sebagai perkiraan. Periksa, lalu ubah jika perlu.';
     }
 
     /**
@@ -84,6 +121,7 @@ class DataTambahanMurid extends Component
             'perluWali' => AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]),
             'kosong' => KelengkapanDataTambahan::yangKosong($murid),
             'titikSekolah' => $pengaturan->ambil(KunciPengaturan::TitikPeta),
+            'jarakOtomatisTersedia' => app(HitungJarakSekolah::class)->tersedia(),
         ])->layout('components.layouts.portal', ['judul' => 'Data Tambahan']);
     }
 

@@ -28,16 +28,21 @@ use App\Enums\Kesiswaan\YangMembiayai;
 use App\Filament\Forms\AlamatBertingkat;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Sistem\Akun;
+use App\Support\Peta\HitungJarakSekolah;
+use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
@@ -220,7 +225,9 @@ class MuridForm
                 self::pilih('yang_membiayai', 'Yang Membiayai Sekolah', YangMembiayai::class),
                 self::pilih('status_tempat_tinggal', 'Status Tempat Tinggal', StatusTempatTinggal::class),
                 self::pilih('transportasi', 'Transportasi ke Sekolah', Transportasi::class),
-                self::pilih('jarak_ke_sekolah', 'Jarak ke Sekolah', JarakKeSekolah::class),
+                self::pilih('jarak_ke_sekolah', 'Jarak ke Sekolah', JarakKeSekolah::class)
+                    ->hintAction(self::aksiHitungJarak())
+                    ->helperText('Tombol Hitung Otomatis mengirim lokasi rumah ke layanan peta OpenRouteService untuk memperkirakan jarak dan waktu tempuh, boleh diubah. © openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors'),
                 self::pilih('waktu_tempuh', 'Waktu Tempuh', WaktuTempuh::class),
                 TextInput::make('nama_kepala_keluarga')->label('Nama Kepala Keluarga')->maxLength(100),
                 TextInput::make('lintang')
@@ -245,6 +252,34 @@ class MuridForm
                 CheckboxList::make('imunisasi')->label('Imunisasi yang Sudah Didapat')->options(JenisImunisasi::pilihan())->columns(3)->columnSpanFull(),
             ]),
         ];
+    }
+
+    /**
+     * Tombol Hitung Otomatis di isian jarak (spec 5.9): mengisi jarak dan waktu tempuh dari lintang, bujur, dan
+     * transportasi yang sedang diisi. Tidak menyimpan apa pun, dan jika gagal pilihan tidak diubah.
+     */
+    private static function aksiHitungJarak(): Action
+    {
+        return Action::make('hitungJarak')
+            ->label('Hitung Otomatis')
+            ->icon('lucide-route')
+            ->visible(fn (): bool => app(HitungJarakSekolah::class)->tersedia())
+            ->action(function (Get $get, Set $set): void {
+                $akun = Auth::user();
+                assert($akun instanceof Akun);
+
+                $hasil = app(HitungJarakSekolah::class)->usulkan($akun, $get('lintang'), $get('bujur'), Transportasi::tryFrom((string) $get('transportasi')));
+
+                if (! $hasil->berhasilDihitung()) {
+                    Notification::make()->warning()->title((string) $hasil->pesan)->send();
+
+                    return;
+                }
+
+                $set('jarak_ke_sekolah', $hasil->jarak?->value);
+                $set('waktu_tempuh', $hasil->waktu?->value);
+                Notification::make()->success()->title('Jarak dan waktu tempuh terisi sebagai perkiraan. Periksa, lalu simpan.')->send();
+            });
     }
 
     /**

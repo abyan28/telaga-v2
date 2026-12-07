@@ -89,6 +89,24 @@
                 <x-isian nama="isian.lintang" label="Lintang" wire:model="isian.lintang" inputmode="decimal" petunjuk="Antara -11 dan 6. Terisi otomatis dari peta." />
                 <x-isian nama="isian.bujur" label="Bujur" wire:model="isian.bujur" inputmode="decimal" petunjuk="Antara 95 dan 141. Terisi otomatis dari peta." />
             </div>
+
+            @if ($jarakOtomatisTersedia)
+                <div class="mt-4 space-y-2">
+                    <x-tombol jenis="kedua" wire:click="hitungJarak" target="hitungJarak" teks-memuat="Menghitung...">
+                        <x-heroicon-o-map class="size-5" aria-hidden="true" />
+                        Hitung Jarak dan Waktu
+                    </x-tombol>
+                    @if ($pesanJarak)
+                        <p class="text-sm {{ $jarakOtomatis ? 'text-sukses-teks' : 'text-peringatan-teks' }}" role="status">{{ $pesanJarak }}</p>
+                    @endif
+                    <p class="text-sm text-redup">
+                        Tombol ini mengirim lokasi rumah ke layanan peta OpenRouteService untuk menghitung jarak dan waktu tempuh ke sekolah. Hasilnya perkiraan dan boleh diubah.
+                        @if ($jarakOtomatis)
+                            © openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors
+                        @endif
+                    </p>
+                </div>
+            @endif
         </x-kartu>
 
         <x-kartu judul="Bantuan Pemerintah">
