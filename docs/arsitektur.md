@@ -176,6 +176,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 - Akun tidak pernah dikunci permanen karena salah kata sandi. Penguncian permanen dapat dipakai orang lain untuk sengaja mengunci akun wali.
 - Batas login tidak dihitung per IP saja, karena banyak wali dapat memakai jaringan yang sama, misalnya wifi sekolah.
 - Formulir publik yang mengirim email adalah pendaftaran akun PPDB, lupa kata sandi, dan permintaan aktivasi ulang. Ketiganya juga dilindungi Cloudflare Turnstile, agar bot tidak menghabiskan kuota email.
+- **Layanan luar OpenRouteService** menghitung jarak dan waktu tempuh rumah ke sekolah (alur 5, Data tambahan untuk EMIS; Task 5.9). Dipanggil dari server dengan kunci API di `.env` (`ORS_API_KEY`, tidak masuk repository), dibatasi jumlah panggilannya, dengan batas waktu pendek, dan kegagalannya tidak menghalangi penyimpanan. Hanya dua koordinat yang dikirim. Kuota dan syarat gratisnya diperiksa ulang saat Task 5.9 dikerjakan.
 - Pesan formulir publik tetap sama seperti aturan di bagian 3 `docs/alur-dan-aturan.md`, termasuk saat batas terlampaui.
 
 ### Sesi
@@ -485,7 +486,7 @@ Agar sekolah tidak bergantung pada satu orang:
 |---|---|
 | Hosting cPanel dengan SSH, server Indonesia, disk 10 GB ke atas | Rp400.000–1.000.000, dihitung dari harga perpanjangan, bukan harga promo |
 | Domain `.sch.id` | Rp50.000–100.000 |
-| Mailjet, Cloudflare Turnstile, UptimeRobot, GitHub, Google Drive 15 GB | Gratis |
+| Mailjet, Cloudflare Turnstile, UptimeRobot, GitHub, Google Drive 15 GB, OpenRouteService (kuota gratis, Task 5.9) | Gratis |
 | Total | Rp0,5–1,1 juta |
 
 Angka ini perkiraan dari hasil pencarian per Desember 2026. Angka pastinya diisi setelah penyedia menjawab pertanyaan di bawah.
