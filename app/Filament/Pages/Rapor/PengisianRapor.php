@@ -2,9 +2,12 @@
 
 namespace App\Filament\Pages\Rapor;
 
+use App\Actions\Rapor\AjukanRapor;
 use App\Actions\Rapor\BuatDrafRapor;
+use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\PilihanKelasRapor;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Semester;
@@ -13,6 +16,8 @@ use App\Models\Sistem\Akun;
 use App\Support\Rapor\AturanRapor;
 use App\Support\Rapor\KelengkapanRapor;
 use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Utilities\Get;
@@ -163,6 +168,59 @@ class PengisianRapor extends Page
         }
 
         return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $this->tautan()];
+    }
+
+    /**
+     * Tombol kepala halaman: wali kelas mengajukan sekaligus semua rapor Draf dan Dikembalikan yang sudah lengkap.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('ajukanSemua')
+                ->label('Ajukan Semua yang Lengkap')
+                ->icon('lucide-send')
+                ->visible(function (): bool {
+                    $pilihan = $this->terpilih();
+
+                    return $pilihan !== null && AturanRapor::waliKelas(JalankanAksi::pelaku(), $pilihan[0]) && ! $pilihan[0]->tahunAjaran->terkunci();
+                })
+                ->requiresConfirmation()
+                ->modalHeading('Ajukan rapor yang sudah lengkap?')
+                ->modalDescription('Rapor Draf dan Dikembalikan yang semua isiannya lengkap diajukan ke Kepala RA. Rapor yang belum lengkap tetap Draf.')
+                ->modalSubmitActionLabel('Ajukan')
+                ->action(function (): void {
+                    $siap = $this->raporSiapDiajukan();
+
+                    if ($siap === []) {
+                        Notification::make()->warning()->title('Belum ada rapor lengkap yang dapat diajukan.')->send();
+
+                        return;
+                    }
+
+                    $jumlah = JalankanAksi::coba(fn () => app(AjukanRapor::class)->handle(JalankanAksi::pelaku(), $siap));
+                    Notification::make()->success()->title("{$jumlah} rapor diajukan ke Kepala RA.")->send();
+                }),
+        ];
+    }
+
+    /**
+     * Versi terbaru rapor kelas dan semester terpilih yang masih dapat diubah dan sudah lengkap.
+     *
+     * @return list<Rapor>
+     */
+    private function raporSiapDiajukan(): array
+    {
+        $pilihan = $this->terpilih();
+
+        if ($pilihan === null) {
+            return [];
+        }
+
+        return Rapor::query()->versiTerbaru()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)
+            ->whereIn('status', [StatusRapor::Draf->value, StatusRapor::Dikembalikan->value])->get()
+            ->filter(fn (Rapor $r): bool => KelengkapanRapor::kekurangan($r) === [])->values()->all();
     }
 
     /**

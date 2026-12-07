@@ -418,11 +418,12 @@ class PengisianRaporTest extends TestCase
 
         $this->simpanIsi($rapor, ['capaian' => $capaian, 'capaian_kokurikuler' => 'Aktif.', 'refleksi_guru' => 'Baik.', 'panca_cinta' => $panca, 'lampiran' => $lampiran]);
 
+        // Isian guru lengkap; yang tersisa hanya kehadiran dan pengukuran (syarat spec 7.4, dites di PengajuanRaporTest).
         $segar = $rapor->fresh();
-        $this->assertSame([], KelengkapanRapor::kekurangan($segar));
+        $this->assertSame(['Absensi: 28 hari Belum diisi sampai 18/08/2027.', 'Pengukuran tumbuh kembang semester ini belum dicatat.'], KelengkapanRapor::kekurangan($segar));
         $kemajuan = KelengkapanRapor::kemajuan($segar);
-        $this->assertSame($kemajuan['total'], $kemajuan['terisi']);
-        $this->assertSame(20 + 5 + 8 + 2, $kemajuan['total']);
+        $this->assertSame($kemajuan['total'] - 2, $kemajuan['terisi']);
+        $this->assertSame(20 + 5 + 8 + 4, $kemajuan['total']);
     }
 
     public function test_butir_nonaktif_tidak_dihitung_kekurangan(): void

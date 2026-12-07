@@ -35,6 +35,36 @@ class AturanRapor
     }
 
     /**
+     * Apakah akun sedang menjadi wali kelas kelas itu dengan izin mengisi rapor. Hanya wali kelas yang dapat mengajukan
+     * rapor ke Kepala RA (alur 9, Penyusunan).
+     */
+    public static function waliKelas(Akun $akun, Kelas $kelas): bool
+    {
+        return $akun->punyaIzin(Izin::RaporIsiKelas)
+            && Kelas::query()->whereKey($kelas->id)->diampuOleh($akun, null, true)->exists();
+    }
+
+    /**
+     * Memastikan akun memegang izin menyetujui, mengembalikan, dan membuka kembali rapor, dan tahun ajaran kelas belum
+     * Selesai (alur 9, Persetujuan dan penerbitan, Revisi).
+     *
+     * @throws AuthorizationException jika akun tidak memegang `rapor.setujui`
+     * @throws ValidationException jika tahun ajaran sudah Selesai
+     */
+    public static function periksaMenyetujui(Akun $akun, Kelas $kelas): void
+    {
+        if (! $akun->punyaIzin(Izin::RaporSetujui)) {
+            throw new AuthorizationException('Anda tidak berizin menyetujui atau membuka kembali rapor.');
+        }
+
+        $kelas->loadMissing('tahunAjaran');
+
+        if ($kelas->tahunAjaran->terkunci()) {
+            throw ValidationException::withMessages(['rapor' => "Tahun ajaran {$kelas->tahunAjaran->nama} sudah Selesai dan rapornya dikunci."]);
+        }
+    }
+
+    /**
      * Apakah akun boleh membuka rapor dan isiannya untuk kelas itu: pemegang `rapor.lihat`, atau guru yang pernah
      * atau sedang mengampu kelas itu.
      */

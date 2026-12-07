@@ -2,9 +2,15 @@
 
 namespace App\Filament\Pages\Rapor;
 
+use App\Actions\Rapor\AjukanRapor;
+use App\Actions\Rapor\BukaRevisiRapor;
+use App\Actions\Rapor\KembalikanRapor;
+use App\Actions\Rapor\SetujuiRapor;
 use App\Actions\Rapor\SimpanIsiRapor;
 use App\Enums\Rapor\JenisDaftarRapor;
+use App\Enums\Rapor\StatusRapor;
 use App\Enums\Rapor\TingkatCapaian;
+use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
@@ -187,9 +193,10 @@ class IsiRapor extends Page
     }
 
     /**
-     * Data tampilan kelengkapan: status, kemajuan, dan isian yang masih kosong, dari isian yang sudah tersimpan.
+     * Data tampilan kelengkapan: status, versi, kemajuan, isian yang masih kosong, catatan pengembalian, dan alasan
+     * revisi, dari isian yang sudah tersimpan.
      *
-     * @return array{status: string, terisi: int, total: int, kekurangan: list<string>, dapatDiubah: bool}
+     * @return array{status: string, versi: int, terisi: int, total: int, kekurangan: list<string>, dapatDiubah: bool, catatan: string|null, alasanRevisi: string|null}
      */
     public function kelengkapan(): array
     {
@@ -198,11 +205,86 @@ class IsiRapor extends Page
 
         return [
             'status' => $rapor->status->label(),
+            'versi' => $rapor->versi,
             'terisi' => $kemajuan['terisi'],
             'total' => $kemajuan['total'],
             'kekurangan' => KelengkapanRapor::kekurangan($rapor),
             'dapatDiubah' => $this->dapatDiubah(),
+            'catatan' => $rapor->status === StatusRapor::Dikembalikan ? $rapor->catatan_pengembalian : null,
+            'alasanRevisi' => $rapor->alasan_revisi,
         ];
+    }
+
+    /**
+     * Tombol kepala halaman: Ajukan untuk wali kelas; Setujui, Kembalikan, dan Buka Revisi untuk Kepala RA.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('ajukan')
+                ->label('Ajukan ke Kepala RA')
+                ->icon('lucide-send')
+                ->visible(fn (): bool => $this->dapatDiubah() && AturanRapor::waliKelas(JalankanAksi::pelaku(), $this->rapor->kelas))
+                ->requiresConfirmation()
+                ->modalHeading('Ajukan rapor ini ke Kepala RA?')
+                ->modalDescription('Setelah diajukan, rapor tidak dapat diubah sampai Kepala RA menyetujui atau mengembalikannya. Simpan draf lebih dulu jika ada isian yang belum disimpan.')
+                ->modalSubmitActionLabel('Ajukan')
+                ->action(function (): void {
+                    JalankanAksi::coba(fn () => app(AjukanRapor::class)->handle(JalankanAksi::pelaku(), [$this->rapor]));
+                    $this->muatUlang('Rapor diajukan ke Kepala RA.');
+                }),
+            Action::make('setujui')
+                ->label('Setujui')
+                ->icon('lucide-badge-check')
+                ->color('success')
+                ->visible(fn (): bool => $this->rapor->status === StatusRapor::Diajukan && JalankanAksi::pelaku()->punyaIzin(Izin::RaporSetujui))
+                ->requiresConfirmation()
+                ->modalHeading('Setujui rapor ini?')
+                ->modalDescription('Rapor langsung Terbit dan isinya tidak dapat diubah lagi.')
+                ->modalSubmitActionLabel('Setujui dan Terbitkan')
+                ->action(function (): void {
+                    JalankanAksi::coba(fn () => app(SetujuiRapor::class)->handle(JalankanAksi::pelaku(), [$this->rapor]));
+                    $this->muatUlang('Rapor terbit.');
+                }),
+            Action::make('kembalikan')
+                ->label('Kembalikan')
+                ->icon('lucide-undo-2')
+                ->color('warning')
+                ->visible(fn (): bool => $this->rapor->status === StatusRapor::Diajukan && JalankanAksi::pelaku()->punyaIzin(Izin::RaporSetujui))
+                ->modalHeading('Kembalikan rapor ke wali kelas')
+                ->modalSubmitActionLabel('Kembalikan')
+                ->schema([PersetujuanRapor::isianCatatan()])
+                ->action(function (array $data): void {
+                    JalankanAksi::coba(fn () => app(KembalikanRapor::class)->handle(JalankanAksi::pelaku(), $this->rapor, $data['catatan'] ?? null));
+                    $this->muatUlang('Rapor dikembalikan ke wali kelas.');
+                }),
+            Action::make('bukaRevisi')
+                ->label('Buka Revisi')
+                ->icon('lucide-file-pen-line')
+                ->visible(fn (): bool => $this->rapor->status === StatusRapor::Terbit && JalankanAksi::pelaku()->punyaIzin(Izin::RaporSetujui)
+                    && $this->rapor->versiTerbaru() && ! $this->rapor->kelas->tahunAjaran->terkunci())
+                ->modalHeading('Buka kembali rapor ini')
+                ->modalDescription('Versi baru berstatus Draf dibuat dari isi rapor ini. Wali tetap melihat versi yang sudah Terbit sampai versi baru terbit.')
+                ->modalSubmitActionLabel('Buka Revisi')
+                ->schema([PersetujuanRapor::isianAlasan()])
+                ->action(function (array $data): void {
+                    $baru = JalankanAksi::coba(fn () => app(BukaRevisiRapor::class)->handle(JalankanAksi::pelaku(), $this->rapor, $data['alasan'] ?? null));
+                    Notification::make()->success()->title("Versi {$baru->versi} dibuat sebagai Draf.")->send();
+                    $this->redirect(self::getUrl(['rapor' => $baru->id]), navigate: true);
+                }),
+        ];
+    }
+
+    /**
+     * Memuat ulang rapor, isian, dan kelengkapan setelah status berubah, lalu memberi kabar.
+     */
+    private function muatUlang(string $pesan): void
+    {
+        $this->rapor = $this->rapor->fresh(['murid', 'kelas.tahunAjaran', 'semester']) ?? $this->rapor;
+        $this->form->fill($this->isianTersimpan());
+        Notification::make()->success()->title($pesan)->send();
     }
 
     /**

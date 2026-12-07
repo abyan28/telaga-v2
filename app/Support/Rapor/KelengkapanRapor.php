@@ -5,13 +5,18 @@ namespace App\Support\Rapor;
 use App\Enums\Rapor\JenisDaftarRapor;
 use App\Models\Rapor\BagianCapaian;
 use App\Models\Rapor\DaftarRapor;
+use App\Models\Rapor\Pengukuran;
 use App\Models\Rapor\Rapor;
+use App\Support\Absensi\RekapAbsensi;
+use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Collection;
 
 /**
  * Kelengkapan isian draf rapor (alur 9, Penyusunan). Rapor tidak dapat diajukan selama masih ada isian kosong: tingkat
  * setiap butir, capaian kokurikuler anak, predikat dan deskripsi setiap aspek Panca Cinta, refleksi guru, dan teks capaian
- * setiap dimensi di lampiran. Foto lampiran tidak wajib. Kehadiran dan pengukuran diperiksa Task 7.4 dan 7.6.
+ * setiap dimensi di lampiran. Foto lampiran tidak wajib. Ditambah (spec 7.4): tidak ada hari Belum diisi dari awal
+ * semester sampai tanggal akhir hitung (atau hari ini, mana yang lebih dulu), dan anak sudah punya pengukuran tumbuh
+ * kembang semester itu (alur 9, Kehadiran di rapor dan Pengukuran tumbuh kembang).
  * Yang dihitung hanya butir dan isian yang aktif di tahun ajaran rapor.
  */
 class KelengkapanRapor
@@ -33,7 +38,7 @@ class KelengkapanRapor
      */
     private static function periksa(Rapor $rapor): array
     {
-        $rapor->loadMissing('semester');
+        $rapor->loadMissing(['semester', 'murid']);
         $tahunId = $rapor->semester->tahun_ajaran_id;
         $sudahDinilai = $rapor->capaian()->pluck('butir_capaian_id')->all();
         $kurang = [];
@@ -72,12 +77,23 @@ class KelengkapanRapor
             }
         }
 
+        $sampai = min(AturanRapor::akhirHitung($rapor->semester), CarbonImmutable::today());
+        $belum = app(RekapAbsensi::class)->perMuridSemester($rapor->murid, $rapor->semester, $sampai)['belum'];
+
+        if ($belum > 0) {
+            $kurang[] = ['kalimat' => "Absensi: {$belum} hari Belum diisi sampai {$sampai->format('d/m/Y')}.", 'bobot' => 1];
+        }
+
+        if (Pengukuran::untukRapor($rapor->murid, $rapor->semester) === null) {
+            $kurang[] = ['kalimat' => 'Pengukuran tumbuh kembang semester ini belum dicatat.', 'bobot' => 1];
+        }
+
         return $kurang;
     }
 
     /**
      * Kemajuan pengisian: jumlah isian wajib yang sudah terisi dari seluruhnya. Satu butir, satu aspek Panca Cinta, satu
-     * dimensi, kokurikuler, dan refleksi masing-masing dihitung satu.
+     * dimensi, kokurikuler, refleksi, kehadiran, dan pengukuran masing-masing dihitung satu.
      *
      * @return array{terisi: int, total: int}
      */
@@ -88,7 +104,7 @@ class KelengkapanRapor
 
         $butir = BagianCapaian::query()->where('tahun_ajaran_id', $tahunId)->get()
             ->sum(fn (BagianCapaian $b): int => $b->butir()->where('aktif', true)->count());
-        $total = $butir + self::daftar($tahunId, JenisDaftarRapor::AspekPancaCinta)->count() + self::daftar($tahunId, JenisDaftarRapor::DimensiProfil)->count() + 2;
+        $total = $butir + self::daftar($tahunId, JenisDaftarRapor::AspekPancaCinta)->count() + self::daftar($tahunId, JenisDaftarRapor::DimensiProfil)->count() + 4;
         $belum = array_sum(array_column(self::periksa($rapor), 'bobot'));
 
         return ['terisi' => max($total - $belum, 0), 'total' => $total];

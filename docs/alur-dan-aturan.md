@@ -802,6 +802,8 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Persetujuan dan penerbitan
 - Kepala RA dapat menyetujui banyak rapor dalam satu kelas sekaligus, dan dapat mengembalikan rapor tertentu dengan catatan wajib.
+- Wali kelas boleh mengajukan kapan saja setelah rapor lengkap. Kepala RA baru dapat menyetujui mulai tanggal akhir hitung, dan saat itu kelengkapan, termasuk absensi dan pengukuran, diperiksa ulang. Rapor yang menjadi tidak lengkap sejak diajukan harus dikembalikan dulu (keputusan pemilik projek, 2026-12-07).
+- Rapor baru dapat disetujui jika tanggal pembagian rapor semester itu dan penanda tangan Kepala RA sudah diatur (keputusan pemilik projek, 2026-12-07).
 - Rapor yang disetujui langsung Terbit. Saat terbit, sistem menyimpan salinan seluruh isi rapor, termasuk kepala rapor, butir capaian, deskripsi, kehadiran, pengukuran, lampiran beserta fotonya, serta nama penanda tangan. Perubahan data sumber sesudahnya tidak mengubah rapor yang sudah terbit.
 - Absensi tidak dikunci setelah rapor terbit. Koreksi absensi sesudahnya tidak mengubah angka di rapor yang sudah terbit.
 

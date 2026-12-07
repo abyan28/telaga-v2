@@ -110,13 +110,15 @@ class RekapAbsensi
     }
 
     /**
-     * Rekap satu murid dalam satu semester, memakai kelas tempat murid ditempatkan pada setiap harinya.
+     * Rekap satu murid dalam satu semester, memakai kelas tempat murid ditempatkan pada setiap harinya. `$sampai`
+     * memotong rentang lebih awal, misalnya tanggal akhir hitung rapor (alur 9, Kehadiran di rapor).
      *
      * @return Hitungan
      */
-    public function perMuridSemester(Murid $murid, Semester $semester): array
+    public function perMuridSemester(Murid $murid, Semester $semester, ?CarbonInterface $sampai = null): array
     {
-        $hari = $this->hariEfektif($semester->tanggal_mulai, $semester->tanggal_selesai);
+        $akhir = $sampai !== null && $sampai->lt($semester->tanggal_selesai) ? $sampai : $semester->tanggal_selesai;
+        $hari = $this->hariEfektif($semester->tanggal_mulai, $akhir);
         $hitungan = $this->kosong();
 
         if ($hari === []) {

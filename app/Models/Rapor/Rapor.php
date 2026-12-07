@@ -8,6 +8,7 @@ use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\Semester;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -15,7 +16,7 @@ use Illuminate\Support\Carbon;
 
 /**
  * Satu versi rapor satu murid pada satu semester (alur 9, db rapor). Task 7.3 mengisi draf; pengajuan, penerbitan, dan
- * revisi ada di Task 7.4.
+ * revisi ada di Task 7.4 (AjukanRapor, SetujuiRapor, KembalikanRapor, BukaRevisiRapor).
  *
  * @property int $id
  * @property int $murid_id
@@ -25,7 +26,13 @@ use Illuminate\Support\Carbon;
  * @property StatusRapor $status
  * @property string|null $capaian_kokurikuler
  * @property string|null $refleksi_guru
+ * @property int|null $diajukan_oleh_id
+ * @property Carbon|null $diajukan_pada
+ * @property string|null $catatan_pengembalian
+ * @property int|null $disetujui_oleh_id
  * @property Carbon|null $terbit_pada
+ * @property string|null $alasan_revisi
+ * @property int|null $dibuka_oleh_id
  * @property array<string, mixed>|null $isi_terbit
  */
 #[Table('rapor')]
@@ -106,6 +113,25 @@ class Rapor extends Model
     public function lampiran(): HasMany
     {
         return $this->hasMany(RaporLampiran::class, 'rapor_id');
+    }
+
+    /**
+     * Hanya versi terbaru setiap rapor murid per semester.
+     *
+     * @param  Builder<Rapor>  $query
+     * @return Builder<Rapor>
+     */
+    public function scopeVersiTerbaru(Builder $query): Builder
+    {
+        return $query->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id)');
+    }
+
+    /**
+     * Apakah ini versi terbaru rapor murid itu pada semester itu.
+     */
+    public function versiTerbaru(): bool
+    {
+        return ! self::query()->where('murid_id', $this->murid_id)->where('semester_id', $this->semester_id)->where('versi', '>', $this->versi)->exists();
     }
 
     /**

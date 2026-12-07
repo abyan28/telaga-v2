@@ -5,7 +5,6 @@ namespace App\Support\Rapor;
 use App\Enums\Rapor\TingkatCapaian;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Support\Pengaturan;
-use Illuminate\Support\Facades\Storage;
 
 /**
  * Data contoh karangan untuk contoh PDF rapor (spec 7.1). Isinya bukan data anak asli. Butir capaian disalin dari
@@ -26,7 +25,7 @@ class ContohRapor
             'sekolah' => [
                 'nama' => $pengaturan->namaSekolah() !== '' ? $pengaturan->namaSekolah() : 'RA Al-Kautsar Klari',
                 'kota' => is_string($kota) && $kota !== '' ? $kota : 'Karawang',
-                'logo' => self::logo($pengaturan),
+                'logo' => SusunIsiRapor::logo($pengaturan),
             ],
             'tahun_pelajaran' => '2026/2027',
             'semester' => 'Ganjil',
@@ -118,20 +117,5 @@ class ContohRapor
         $isi = (string) ob_get_clean();
 
         return ['uri' => 'data:image/jpeg;base64,'.base64_encode($isi), 'lebar' => $lebar, 'tinggi' => $tinggi];
-    }
-
-    /**
-     * Logo sekolah dari pengaturan, atau logo bawaan, sebagai data URI.
-     */
-    private static function logo(Pengaturan $pengaturan): ?string
-    {
-        $lokasi = $pengaturan->ambil(KunciPengaturan::Logo);
-        $berkas = is_string($lokasi) && $lokasi !== '' && Storage::disk('public')->exists($lokasi)
-            ? Storage::disk('public')->path($lokasi)
-            : public_path('images/logo-ra.png');
-
-        return is_file($berkas)
-            ? 'data:'.(mime_content_type($berkas) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents($berkas))
-            : null;
     }
 }
