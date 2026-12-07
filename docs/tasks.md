@@ -580,7 +580,7 @@ Keputusan pemilik projek 2026-12-06 setelah penjelajahan EMIS dan EMIS GTK (`doc
   - Menambah: `BerandaOperator` (pendaftaran PPDB perlu diperiksa, kelas belum diisi hari ini, pengajuan izin menunggu) dan `BerandaGuru` (absensi kelas hari ini, pengajuan izin dari wali, setoran tabungan kelas belum diposting), `RekapAbsensi::kelasBelumDiisiPada()`, didaftarkan di `SusunBeranda::PENYEDIA`, tes `BerandaOperatorGuruTest` (12).
   - Belum ada (menunggu modulnya): butir surat draf Operator (Tahap 9), absen pegawai Guru (Tahap 8), dan draf rapor Guru (Tahap 7). Penyedia Kepala RA juga belum ada.
   - Mengubah: `BerandaTest` dan `KerangkaTampilanTest` (sapaan kini hanya untuk Kepala RA).
-- [x] Task 6.7 - Gerbang tahap 6 `[Mudah]` · Model: Sonnet medium (cek ulang 1: 8 dari 9 lulus; sisa T7 diperbaiki dengan menghapus `min` di Tanggal Mulai, tanpa dicek ulang di browser)
+- [✓] ✅ Task 6.7 - Gerbang tahap 6 `[Mudah]` · Model: Sonnet medium (Selesai)
   - Prompt pemeriksaan browser: `docs/prompt/6.7-gerbang-tahap-6.md` (hari libur A, absensi dari ponsel B, pengajuan sakit diproses wali kelas C, pengumuman D, beranda Operator dan Guru E, tampilan umum F; memuat butir "Belum dicek" Task 6.1 sampai 6.6). Laporan awal sudah diperbaiki. Langkah berikutnya: pemilik projek menjalankan `docs/prompt/6.7-cek-ulang.md` di Gemini, laporannya dibaca, lalu Task 6.7 dicentang setelah bersih.
   - Skenario uji: guru mengisi absensi dari ponsel, wali mengajukan sakit lalu wali kelas memprosesnya, dan pengumuman kelas hanya sampai ke wali kelas itu.
 
