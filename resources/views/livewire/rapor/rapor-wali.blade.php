@@ -14,7 +14,7 @@
                     @foreach ($rapor as $item)
                         <li wire:key="rapor-{{ $item->id }}" class="space-y-3 px-4 py-4">
                             <div>
-                                <p class="font-semibold text-tinta">Semester {{ $item->semester->jenis->label() }} {{ $item->semester->tahunAjaran->nama }}</p>
+                                <p class="font-semibold text-tinta">{{ $item->jenis->label() }} Semester {{ $item->semester->jenis->label() }} {{ $item->semester->tahunAjaran->nama }}</p>
                                 <p class="text-sm text-redup">Kelas {{ $item->kelas->nama }}, dibagikan {{ $item->semester->tanggal_pembagian_rapor->format('d/m/Y') }}{{ $item->versi > 1 ? ' (diperbarui)' : '' }}</p>
                             </div>
                             <div class="flex flex-wrap gap-2">

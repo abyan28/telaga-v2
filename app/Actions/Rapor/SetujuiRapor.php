@@ -52,7 +52,7 @@ class SetujuiRapor
             $rapor = Rapor::query()->with(['kelas.tahunAjaran', 'semester', 'murid'])->whereKey($id)->lockForUpdate()->get();
             $pertama = $rapor->first();
 
-            if ($pertama === null || $rapor->pluck('kelas_id')->unique()->count() > 1 || $rapor->pluck('semester_id')->unique()->count() > 1) {
+            if ($pertama === null || $rapor->pluck('kelas_id')->unique()->count() > 1 || $rapor->pluck('semester_id')->unique()->count() > 1 || $rapor->pluck('jenis')->unique()->count() > 1) {
                 throw ValidationException::withMessages(['rapor' => 'Rapor yang disetujui sekaligus harus dari satu kelas dan satu semester.']);
             }
 
@@ -67,9 +67,10 @@ class SetujuiRapor
             $this->periksaSyaratWaktu($pertama);
 
             $belumLengkap = $rapor->filter(fn (Rapor $r): bool => KelengkapanRapor::kekurangan($r) !== []);
+            $pengaju = $pertama->jenis->pengaju();
 
             if ($belumLengkap->isNotEmpty()) {
-                throw ValidationException::withMessages(['rapor' => 'Rapor ini menjadi belum lengkap sejak diajukan, kembalikan ke wali kelas: '.$belumLengkap->map(fn (Rapor $r): string => $r->murid->nama_lengkap)->implode(', ').'.']);
+                throw ValidationException::withMessages(['rapor' => "Rapor ini menjadi belum lengkap sejak diajukan, kembalikan ke {$pengaju}: ".$belumLengkap->map(fn (Rapor $r): string => $r->murid->nama_lengkap)->implode(', ').'.']);
             }
 
             $kelompok = (string) Str::uuid();
@@ -81,7 +82,7 @@ class SetujuiRapor
                     'terbit_pada' => now(),
                     'isi_terbit' => $this->susun->dari($r),
                 ]);
-                $this->catat->handle(AksiLog::RaporTerbitkan, "menyetujui dan menerbitkan rapor {$r->murid->nama_lengkap} kelas {$r->kelas->nama} semester {$r->semester->jenis->label()}", $r, nilaiLama: ['status' => StatusRapor::Diajukan->value], nilaiBaru: ['status' => StatusRapor::Terbit->value, 'versi' => $r->versi], pelaku: $pelaku, kodeKelompok: $kelompok);
+                $this->catat->handle(AksiLog::RaporTerbitkan, "menyetujui dan menerbitkan {$r->jenis->sebutan()} {$r->murid->nama_lengkap} kelas {$r->kelas->nama} semester {$r->semester->jenis->label()}", $r, nilaiLama: ['status' => StatusRapor::Diajukan->value], nilaiBaru: ['status' => StatusRapor::Terbit->value, 'versi' => $r->versi], pelaku: $pelaku, kodeKelompok: $kelompok);
             }
 
             return $rapor->count();

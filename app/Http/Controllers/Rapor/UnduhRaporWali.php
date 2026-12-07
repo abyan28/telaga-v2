@@ -34,7 +34,7 @@ class UnduhRaporWali extends Controller
             ->with(['murid', 'semester'])->find($rapor);
         abort_if($data === null || $data->isi_terbit === null, 404);
 
-        $catat->handle(AksiLog::Ekspor, "mengunduh PDF rapor {$data->murid->nama_lengkap} semester {$data->semester->jenis->label()} dari portal wali", $data, null, null, ['jenis' => 'rapor', 'versi' => $data->versi]);
+        $catat->handle(AksiLog::Ekspor, "mengunduh PDF {$data->jenis->sebutan()} {$data->murid->nama_lengkap} semester {$data->semester->jenis->label()} dari portal wali", $data, null, null, ['jenis' => 'rapor', 'versi' => $data->versi]);
 
         $pdf = RaporPdf::buat([...$susun->siapCetak($data->isi_terbit), 'catatan_salinan' => self::CATATAN_SALINAN]);
         $nama = UnduhRapor::namaBerkas($data);

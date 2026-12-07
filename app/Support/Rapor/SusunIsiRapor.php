@@ -3,8 +3,10 @@
 namespace App\Support\Rapor;
 
 use App\Enums\Rapor\JenisDaftarRapor;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Rapor\BagianCapaian;
+use App\Models\Rapor\BagianHafalan;
 use App\Models\Rapor\DaftarRapor;
 use App\Models\Rapor\FotoKegiatan;
 use App\Models\Rapor\KokurikulerKelas;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Storage;
  * Menyusun isi satu rapor dari data tersimpan, dalam bentuk `$isi` spec 7.1. Bentuk ini disimpan sebagai salinan
  * `rapor.isi_terbit` saat terbit (alur 9, Persetujuan dan penerbitan; spec 7.4), dan dipakai tampilan `cetak/rapor`.
  * Logo dan gambar latar tidak disalin karena termasuk tampilan; keduanya dipasang `siapCetak()` saat PDF dibuat.
+ * Rapor hafalan punya bentuk isi sendiri (spec 7.8), ditandai `jenis` = `hafalan`.
  */
 class SusunIsiRapor
 {
@@ -31,6 +34,10 @@ class SusunIsiRapor
      */
     public function dari(Rapor $rapor): array
     {
+        if ($rapor->jenis === JenisRapor::Hafalan) {
+            return $this->hafalan($rapor);
+        }
+
         $rapor->loadMissing(['murid', 'semester.tahunAjaran', 'kelas.tingkat', 'capaian', 'pancaCinta', 'lampiran']);
         $semester = $rapor->semester;
         $tahunId = $semester->tahun_ajaran_id;
@@ -79,6 +86,13 @@ class SusunIsiRapor
     public function siapCetak(array $isi): array
     {
         $isi['sekolah']['logo'] = self::logo($this->pengaturan);
+
+        if (($isi['jenis'] ?? null) === JenisRapor::Hafalan->value) {
+            $isi['sekolah']['logo_qiroati'] = app(LatarRapor::class)->logoQiroati();
+
+            return $isi;
+        }
+
         $isi['lampiran'] = array_map(function (array $lampiran): array {
             $foto = $lampiran['foto'] ?? null;
             $disk = Storage::disk('local');
@@ -91,6 +105,47 @@ class SusunIsiRapor
         }, (array) ($isi['lampiran'] ?? []));
 
         return $isi;
+    }
+
+    /**
+     * Isi rapor hafalan saat ini: identitas, butir aktif kelompoknya beserta tingkat, Qiraati, catatan, dan penanda
+     * tangan.
+     *
+     * @return array<string, mixed>
+     */
+    private function hafalan(Rapor $rapor): array
+    {
+        $rapor->loadMissing(['murid', 'semester.tahunAjaran', 'kelas.tingkat', 'nilaiHafalan']);
+        $semester = $rapor->semester;
+        $kota = $this->teks(KunciPengaturan::Kota);
+        $nilai = $rapor->nilaiHafalan->keyBy('butir_hafalan_id');
+        $penandaTangan = $this->pengaturan->ambil(KunciPengaturan::AkunPenandaTanganId);
+
+        $bagian = BagianHafalan::query()->where('tahun_ajaran_id', $semester->tahun_ajaran_id)->where('tingkat_id', $rapor->kelas->tingkat_id)
+            ->with(['butir' => fn ($b) => $b->where('aktif', true)])->orderBy('urutan')->get();
+
+        return [
+            'jenis' => JenisRapor::Hafalan->value,
+            'sekolah' => ['nama' => $this->pengaturan->namaSekolah(), 'kota' => $kota, 'logo' => null],
+            'tahun_pelajaran' => $semester->tahunAjaran->nama,
+            'semester' => $semester->jenis->label(),
+            'murid' => ['nama' => $rapor->murid->nama_lengkap, 'nis' => (string) $rapor->murid->nis, 'nisn' => (string) $rapor->murid->nisn],
+            'kelompok' => $rapor->kelas->tingkat->kode,
+            'kelas' => $rapor->kelas->nama,
+            'bagian' => $bagian->map(fn (BagianHafalan $satu): array => [
+                'kode' => $satu->kode,
+                'nama' => $satu->nama,
+                'butir' => $satu->butir->map(fn ($butir): array => ['teks' => $butir->teks, 'tingkat' => $nilai->get($butir->id)?->tingkat->value ?? ''])->values()->all(),
+            ])->values()->all(),
+            'qiraati' => (string) $rapor->qiraati,
+            'catatan' => (string) $rapor->catatan_hafalan,
+            'pengesahan' => [
+                'tempat' => $kota,
+                'tanggal' => $semester->tanggal_pembagian_rapor?->toDateString(),
+                'guru_qiraati' => self::namaPenandaTangan($rapor->kelas->guruQiraatiPada(AturanRapor::akhirHitung($semester))),
+                'kepala_ra' => self::namaPenandaTangan(is_numeric($penandaTangan) ? Akun::query()->find((int) $penandaTangan) : null),
+            ],
+        ];
     }
 
     /**

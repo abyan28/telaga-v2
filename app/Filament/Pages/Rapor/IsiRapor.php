@@ -6,8 +6,10 @@ use App\Actions\Rapor\AjukanRapor;
 use App\Actions\Rapor\BukaRevisiRapor;
 use App\Actions\Rapor\KembalikanRapor;
 use App\Actions\Rapor\SetujuiRapor;
+use App\Actions\Rapor\SimpanIsiHafalan;
 use App\Actions\Rapor\SimpanIsiRapor;
 use App\Enums\Rapor\JenisDaftarRapor;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Rapor\TingkatCapaian;
 use App\Enums\Sistem\Izin;
@@ -15,6 +17,7 @@ use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Rapor\BagianCapaian;
+use App\Models\Rapor\BagianHafalan;
 use App\Models\Rapor\DaftarRapor;
 use App\Models\Rapor\FotoKegiatan as FotoKegiatanModel;
 use App\Models\Rapor\KokurikulerKelas as KokurikulerKelasModel;
@@ -25,6 +28,7 @@ use App\Support\Rapor\KelengkapanRapor;
 use Filament\Actions\Action;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -41,7 +45,8 @@ use Illuminate\Support\HtmlString;
 /**
  * Halaman isi satu draf rapor murid (alur 9, Penyusunan; spec 7.3): tingkat setiap butir, capaian kokurikuler anak,
  * predikat dan deskripsi Panca Cinta, refleksi guru, serta capaian dan foto lampiran. Dibuka dari Pengisian Rapor, tidak
- * tampil di menu. Aturannya ada di App\Actions\Rapor\SimpanIsiRapor; halaman hanya menyusun isian.
+ * tampil di menu. Aturannya ada di App\Actions\Rapor\SimpanIsiRapor; halaman hanya menyusun isian. Rapor hafalan memakai
+ * halaman yang sama dengan isiannya sendiri (spec 7.8).
  *
  * @property-read Schema $form
  */
@@ -77,7 +82,7 @@ class IsiRapor extends Page
      */
     public function getTitle(): string
     {
-        return 'Rapor '.$this->rapor->murid->nama_lengkap;
+        return $this->rapor->jenis->label().' '.$this->rapor->murid->nama_lengkap;
     }
 
     /**
@@ -87,9 +92,11 @@ class IsiRapor extends Page
      */
     public function getBreadcrumbs(): array
     {
+        $halaman = $this->rapor->jenis === JenisRapor::Hafalan ? PengisianRaporHafalan::class : PengisianRapor::class;
+
         return [
             Beranda::getUrl() => 'Beranda',
-            PengisianRapor::getUrl(['kelas' => $this->rapor->kelas_id, 'semester' => $this->rapor->semester_id]) => 'Pengisian Rapor',
+            $halaman::getUrl(['kelas' => $this->rapor->kelas_id, 'semester' => $this->rapor->semester_id]) => $halaman::getNavigationLabel(),
             '#' => $this->rapor->murid->nama_lengkap,
         ];
     }
@@ -103,7 +110,7 @@ class IsiRapor extends Page
 
         return $akun instanceof Akun
             && $this->rapor->dapatDiubah()
-            && AturanRapor::mengampu($akun, $this->rapor->kelas)
+            && AturanRapor::mengisi($akun, $this->rapor->kelas, $this->rapor->jenis)
             && ! $this->rapor->kelas->tahunAjaran->terkunci();
     }
 
@@ -114,7 +121,15 @@ class IsiRapor extends Page
      */
     private function isianTersimpan(): array
     {
-        $rapor = $this->rapor->fresh(['capaian', 'pancaCinta', 'lampiran']) ?? $this->rapor;
+        $rapor = $this->rapor->fresh(['capaian', 'pancaCinta', 'lampiran', 'nilaiHafalan']) ?? $this->rapor;
+
+        if ($rapor->jenis === JenisRapor::Hafalan) {
+            return [
+                'nilai' => $rapor->nilaiHafalan->mapWithKeys(fn ($n): array => [$n->butir_hafalan_id => $n->tingkat->value])->all(),
+                'qiraati' => $rapor->qiraati,
+                'catatan_hafalan' => $rapor->catatan_hafalan,
+            ];
+        }
 
         return [
             'capaian' => $rapor->capaian->mapWithKeys(fn ($c): array => [$c->butir_capaian_id => $c->tingkat->value])->all(),
@@ -133,6 +148,10 @@ class IsiRapor extends Page
         $ubah = $this->dapatDiubah();
         $tahunId = $this->rapor->semester->tahun_ajaran_id;
         $komponen = [View::make('filament.rapor.kelengkapan')->viewData(fn (): array => $this->kelengkapan())];
+
+        if ($this->rapor->jenis === JenisRapor::Hafalan) {
+            return $schema->statePath('data')->components([...$komponen, ...$this->isianHafalan($ubah)]);
+        }
 
         foreach (BagianCapaian::query()->where('tahun_ajaran_id', $tahunId)->orderBy('urutan')->get() as $bagian) {
             $butir = $bagian->butir()->where('aktif', true)->get();
@@ -177,6 +196,34 @@ class IsiRapor extends Page
             ]))->all());
 
         return $schema->statePath('data')->components($komponen);
+    }
+
+    /**
+     * Isian rapor hafalan: tingkat setiap butir per bagian, baris Qiraati, dan catatan guru.
+     *
+     * @return list<Section>
+     */
+    private function isianHafalan(bool $ubah): array
+    {
+        $komponen = BagianHafalan::query()->where('tahun_ajaran_id', $this->rapor->semester->tahun_ajaran_id)->where('tingkat_id', $this->rapor->kelas->tingkat_id)
+            ->orderBy('urutan')->get()
+            ->map(fn (BagianHafalan $bagian): Section => Section::make("{$bagian->kode}. {$bagian->nama}")
+                ->description('BB: Belum Berkembang · MB: Mulai Berkembang · BSH: Berkembang Sesuai Harapan · BSB: Berkembang Sangat Baik')
+                ->collapsible()
+                ->schema($bagian->butir()->where('aktif', true)->get()->map(fn ($b) => ToggleButtons::make("nilai.{$b->id}")
+                    ->label($b->teks)
+                    ->options(TingkatCapaian::pilihanSingkat())
+                    ->inline()
+                    ->colors(['bb' => 'danger', 'mb' => 'warning', 'bsh' => 'info', 'bsb' => 'success'])
+                    ->disabled(! $ubah))->all()))
+            ->all();
+
+        $komponen[] = Section::make('Qiraati dan Catatan Guru')->collapsible()->schema([
+            TextInput::make('qiraati')->label('Qiraati (jilid dan halaman)')->placeholder('Jilid 2. Hal 8.')->maxLength(SimpanIsiHafalan::MAKS_QIRAATI)->extraInputAttributes(ValidasiPeramban::atribut())->disabled(! $ubah),
+            Textarea::make('catatan_hafalan')->label('Catatan Guru')->helperText('Perkembangan hafalan dan Qiroati anak. Wajib diisi sebelum diajukan.')->rows(6)->maxLength(SimpanIsiHafalan::MAKS_CATATAN)->extraInputAttributes(ValidasiPeramban::atribut())->disabled(! $ubah),
+        ]);
+
+        return $komponen;
     }
 
     /**
@@ -231,7 +278,7 @@ class IsiRapor extends Page
             Action::make('ajukan')
                 ->label('Ajukan ke Kepala RA')
                 ->icon('lucide-send')
-                ->visible(fn (): bool => $this->dapatDiubah() && AturanRapor::waliKelas(JalankanAksi::pelaku(), $this->rapor->kelas))
+                ->visible(fn (): bool => $this->dapatDiubah() && AturanRapor::mengajukan(JalankanAksi::pelaku(), $this->rapor->kelas, $this->rapor->jenis))
                 ->requiresConfirmation()
                 ->modalHeading('Ajukan rapor ini ke Kepala RA?')
                 ->modalDescription('Setelah diajukan, rapor tidak dapat diubah sampai Kepala RA menyetujui atau mengembalikannya. Simpan draf lebih dulu jika ada isian yang belum disimpan.')
@@ -258,12 +305,12 @@ class IsiRapor extends Page
                 ->icon('lucide-undo-2')
                 ->color('warning')
                 ->visible(fn (): bool => $this->rapor->status === StatusRapor::Diajukan && JalankanAksi::pelaku()->punyaIzin(Izin::RaporSetujui))
-                ->modalHeading('Kembalikan rapor ke wali kelas')
+                ->modalHeading(fn (): string => 'Kembalikan rapor ke '.$this->rapor->jenis->pengaju())
                 ->modalSubmitActionLabel('Kembalikan')
-                ->schema([PersetujuanRapor::isianCatatan()])
+                ->schema(fn (): array => [($this->rapor->jenis === JenisRapor::Hafalan ? PersetujuanRaporHafalan::class : PersetujuanRapor::class)::isianCatatan()])
                 ->action(function (array $data): void {
                     JalankanAksi::coba(fn () => app(KembalikanRapor::class)->handle(JalankanAksi::pelaku(), $this->rapor, $data['catatan'] ?? null));
-                    $this->muatUlang('Rapor dikembalikan ke wali kelas.');
+                    $this->muatUlang('Rapor dikembalikan ke '.$this->rapor->jenis->pengaju().'.');
                 }),
             Action::make('bukaRevisi')
                 ->label('Buka Revisi')
@@ -315,6 +362,22 @@ class IsiRapor extends Page
     public function simpan(): void
     {
         $isi = $this->form->getState();
+
+        if ($this->rapor->jenis === JenisRapor::Hafalan) {
+            try {
+                JalankanAksi::coba(fn () => app(SimpanIsiHafalan::class)->handle(JalankanAksi::pelaku(), $this->rapor, [
+                    'nilai' => (array) ($isi['nilai'] ?? []),
+                    'qiraati' => $isi['qiraati'] ?? null,
+                    'catatan_hafalan' => $isi['catatan_hafalan'] ?? null,
+                ]));
+            } catch (Halt) {
+                return;
+            }
+
+            $this->muatUlang('Draf rapor hafalan disimpan.');
+
+            return;
+        }
 
         try {
             JalankanAksi::coba(fn () => app(SimpanIsiRapor::class)->handle(JalankanAksi::pelaku(), $this->rapor, [

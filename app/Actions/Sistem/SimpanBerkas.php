@@ -115,7 +115,7 @@ class SimpanBerkas
     }
 
     /**
-     * Memutar gambar tegak, mengecilkannya, dan menyimpan ulang sebagai JPG (atau PNG untuk karya anak),
+     * Memutar gambar tegak, mengecilkannya, dan menyimpan ulang sebagai JPG (atau PNG untuk karya anak dan logo),
      * yang sekaligus membuang semua data tambahan.
      *
      * @return array{0: string, 1: string, 2: string} isi baru, jenis isi, ekstensi

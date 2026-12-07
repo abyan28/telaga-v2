@@ -2,6 +2,7 @@
 
 namespace App\Support\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Storage;
@@ -29,9 +30,9 @@ class PdfKelas
      *
      * @return Keadaan|null
      */
-    public function keadaan(int $kelasId, int $semesterId): ?array
+    public function keadaan(int $kelasId, int $semesterId, JenisRapor $jenis = JenisRapor::Utama): ?array
     {
-        $keadaan = Cache::get($this->kunci($kelasId, $semesterId));
+        $keadaan = Cache::get($this->kunci($kelasId, $semesterId, $jenis));
 
         if (! is_array($keadaan)) {
             return null;
@@ -47,9 +48,9 @@ class PdfKelas
     /**
      * Apakah PDF sedang dibuat dan belum dianggap macet.
      */
-    public function sedangDibuat(int $kelasId, int $semesterId): bool
+    public function sedangDibuat(int $kelasId, int $semesterId, JenisRapor $jenis = JenisRapor::Utama): bool
     {
-        $keadaan = $this->keadaan($kelasId, $semesterId);
+        $keadaan = $this->keadaan($kelasId, $semesterId, $jenis);
 
         return $keadaan !== null && $keadaan['status'] === 'antre'
             && CarbonImmutable::parse($keadaan['pada'])->addMinutes(self::MENIT_MACET)->isFuture();
@@ -58,22 +59,22 @@ class PdfKelas
     /**
      * Mencatat permintaan baru. Berkas lama kelas itu dihapus karena akan diganti.
      */
-    public function antre(int $kelasId, int $semesterId, string $token): void
+    public function antre(int $kelasId, int $semesterId, string $token, JenisRapor $jenis = JenisRapor::Utama): void
     {
-        $this->hapusBerkas($kelasId, $semesterId);
-        $this->simpan($kelasId, $semesterId, ['status' => 'antre', 'token' => $token, 'pada' => now()->toIso8601String(), 'berkas' => null, 'jumlah' => 0, 'pratinjau' => 0]);
+        $this->hapusBerkas($kelasId, $semesterId, $jenis);
+        $this->simpan($kelasId, $semesterId, ['status' => 'antre', 'token' => $token, 'pada' => now()->toIso8601String(), 'berkas' => null, 'jumlah' => 0, 'pratinjau' => 0], $jenis);
     }
 
     /**
      * Mencatat berkas yang sudah siap. Mengembalikan false tanpa menyimpan jika permintaannya sudah diganti yang baru.
      */
-    public function selesai(int $kelasId, int $semesterId, string $token, string $berkas, int $jumlah, int $pratinjau): bool
+    public function selesai(int $kelasId, int $semesterId, string $token, string $berkas, int $jumlah, int $pratinjau, JenisRapor $jenis = JenisRapor::Utama): bool
     {
-        if (! $this->milik($kelasId, $semesterId, $token)) {
+        if (! $this->milik($kelasId, $semesterId, $token, $jenis)) {
             return false;
         }
 
-        $this->simpan($kelasId, $semesterId, ['status' => 'siap', 'token' => $token, 'pada' => now()->toIso8601String(), 'berkas' => $berkas, 'jumlah' => $jumlah, 'pratinjau' => $pratinjau]);
+        $this->simpan($kelasId, $semesterId, ['status' => 'siap', 'token' => $token, 'pada' => now()->toIso8601String(), 'berkas' => $berkas, 'jumlah' => $jumlah, 'pratinjau' => $pratinjau], $jenis);
 
         return true;
     }
@@ -81,10 +82,10 @@ class PdfKelas
     /**
      * Mencatat bahwa pembuatan PDF gagal.
      */
-    public function gagal(int $kelasId, int $semesterId, string $token): void
+    public function gagal(int $kelasId, int $semesterId, string $token, JenisRapor $jenis = JenisRapor::Utama): void
     {
-        if ($this->milik($kelasId, $semesterId, $token)) {
-            $this->simpan($kelasId, $semesterId, ['status' => 'gagal', 'token' => $token, 'pada' => now()->toIso8601String(), 'berkas' => null, 'jumlah' => 0, 'pratinjau' => 0]);
+        if ($this->milik($kelasId, $semesterId, $token, $jenis)) {
+            $this->simpan($kelasId, $semesterId, ['status' => 'gagal', 'token' => $token, 'pada' => now()->toIso8601String(), 'berkas' => null, 'jumlah' => 0, 'pratinjau' => 0], $jenis);
         }
     }
 
@@ -105,9 +106,9 @@ class PdfKelas
     /**
      * Apakah permintaan dengan token itu masih yang terbaru.
      */
-    private function milik(int $kelasId, int $semesterId, string $token): bool
+    private function milik(int $kelasId, int $semesterId, string $token, JenisRapor $jenis = JenisRapor::Utama): bool
     {
-        $keadaan = Cache::get($this->kunci($kelasId, $semesterId));
+        $keadaan = Cache::get($this->kunci($kelasId, $semesterId, $jenis));
 
         return is_array($keadaan) && $keadaan['token'] === $token;
     }
@@ -115,9 +116,9 @@ class PdfKelas
     /**
      * Menghapus berkas lama kelas itu dari disk, jika ada.
      */
-    private function hapusBerkas(int $kelasId, int $semesterId): void
+    private function hapusBerkas(int $kelasId, int $semesterId, JenisRapor $jenis = JenisRapor::Utama): void
     {
-        $berkas = Cache::get($this->kunci($kelasId, $semesterId))['berkas'] ?? null;
+        $berkas = Cache::get($this->kunci($kelasId, $semesterId, $jenis))['berkas'] ?? null;
 
         if (is_string($berkas)) {
             Storage::disk('local')->delete($berkas);
@@ -129,16 +130,16 @@ class PdfKelas
      *
      * @param  Keadaan  $keadaan
      */
-    private function simpan(int $kelasId, int $semesterId, array $keadaan): void
+    private function simpan(int $kelasId, int $semesterId, array $keadaan, JenisRapor $jenis): void
     {
-        Cache::put($this->kunci($kelasId, $semesterId), $keadaan, now()->addHours(self::JAM_SIMPAN));
+        Cache::put($this->kunci($kelasId, $semesterId, $jenis), $keadaan, now()->addHours(self::JAM_SIMPAN));
     }
 
     /**
      * Kunci cache satu kelas dan semester.
      */
-    private function kunci(int $kelasId, int $semesterId): string
+    private function kunci(int $kelasId, int $semesterId, JenisRapor $jenis = JenisRapor::Utama): string
     {
-        return "rapor-kelas:{$kelasId}:{$semesterId}";
+        return "rapor-kelas:{$kelasId}:{$semesterId}".($jenis === JenisRapor::Utama ? '' : ":{$jenis->value}");
     }
 }

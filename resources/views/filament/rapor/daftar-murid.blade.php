@@ -5,7 +5,7 @@
         <div class="rounded-lg border border-warning-300 bg-warning-50 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300" style="padding: 0.75rem 1rem;" data-keadaan="pesan">{{ $pesan }}</div>
     @endif
 
-    @if ($kelas)
+    @if ($kelas && $tautan !== [])
         <div class="text-sm text-gray-600 dark:text-gray-400" style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
             <a href="{{ $tautan['kokurikuler'] }}" class="font-medium underline">Uraian Kokurikuler Kelas</a>
             <a href="{{ $tautan['foto'] }}" class="font-medium underline">Foto Kegiatan Kelas</a>

@@ -19,6 +19,7 @@ enum JenisBerkas: string
     case FotoSitus = 'foto_situs';
     case KaryaAnak = 'karya_anak';
     case LatarRapor = 'latar_rapor';
+    case LogoRapor = 'logo_rapor';
 
     /**
      * Folder di disk, sama dengan kodenya.
@@ -88,6 +89,7 @@ enum JenisBerkas: string
             self::FotoKegiatan => 1280,
             self::FotoAnak, self::KaryaAnak => 800,
             self::LatarRapor => 1800,
+            self::LogoRapor => 600,
             self::FotoSitus => 1600,
             default => 2000,
         };
@@ -105,11 +107,11 @@ enum JenisBerkas: string
     }
 
     /**
-     * Apakah PNG tetap PNG setelah diolah (karya anak), bukan diubah menjadi JPG.
+     * Apakah PNG tetap PNG setelah diolah (karya anak dan logo, agar latar tembus pandang terjaga), bukan diubah menjadi JPG.
      */
     public function pertahankanPng(): bool
     {
-        return $this === self::KaryaAnak;
+        return $this === self::KaryaAnak || $this === self::LogoRapor;
     }
 
     /**
@@ -129,6 +131,7 @@ enum JenisBerkas: string
             self::FotoSitus => 'Foto situs web',
             self::KaryaAnak => 'Karya anak',
             self::LatarRapor => 'Latar rapor',
+            self::LogoRapor => 'Logo rapor',
         };
     }
 

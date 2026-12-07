@@ -54,6 +54,7 @@ class KabariRaporTerbit
                 $rapor->murid->nama_lengkap,
                 $rapor->semester->jenis->label().' '.$rapor->semester->tahunAjaran->nama,
                 $rapor->versi,
+                $rapor->jenis,
             ));
 
             return true;

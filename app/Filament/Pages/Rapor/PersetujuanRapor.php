@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Rapor;
 use App\Actions\Rapor\BukaRevisiRapor;
 use App\Actions\Rapor\KembalikanRapor;
 use App\Actions\Rapor\SetujuiRapor;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
@@ -58,6 +59,14 @@ class PersetujuanRapor extends Page implements HasTable
     protected static ?int $navigationSort = 3;
 
     /**
+     * Jenis rapor yang disetujui di halaman ini. Halaman Persetujuan Rapor Hafalan menggantinya.
+     */
+    public static function jenis(): JenisRapor
+    {
+        return JenisRapor::Utama;
+    }
+
+    /**
      * Terbuka untuk pemegang `rapor.setujui`.
      */
     public static function canAccess(): bool
@@ -93,7 +102,7 @@ class PersetujuanRapor extends Page implements HasTable
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->query(fn (): Builder => Rapor::query()->versiTerbaru()->with(['murid', 'kelas', 'semester.tahunAjaran']))
+                ->query(fn (): Builder => Rapor::query()->jenis(static::jenis())->versiTerbaru()->with(['murid', 'kelas', 'semester.tahunAjaran']))
                 ->defaultSort('diajukan_pada', 'desc')
                 ->paginated([25, 50, 100])
                 ->columns([
@@ -218,7 +227,7 @@ class PersetujuanRapor extends Page implements HasTable
             ->schema([self::isianCatatan()])
             ->action(function (array $data, Rapor $record): void {
                 JalankanAksi::coba(fn () => app(KembalikanRapor::class)->handle(JalankanAksi::pelaku(), $record, $data['catatan'] ?? null));
-                Notification::make()->success()->title("Rapor {$record->murid->nama_lengkap} dikembalikan ke wali kelas.")->send();
+                Notification::make()->success()->title("Rapor {$record->murid->nama_lengkap} dikembalikan ke {$record->jenis->pengaju()}.")->send();
             });
     }
 
@@ -247,7 +256,7 @@ class PersetujuanRapor extends Page implements HasTable
     public static function isianCatatan(): Textarea
     {
         return Textarea::make('catatan')
-            ->label('Catatan untuk wali kelas')
+            ->label('Catatan untuk '.static::jenis()->pengaju())
             ->required()
             ->rows(4)
             ->maxLength(KembalikanRapor::MAKS_CATATAN)

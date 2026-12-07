@@ -88,6 +88,16 @@ class Kelas extends Model
     }
 
     /**
+     * Guru Qiraati yang berlaku pada satu tanggal (bawaan hari ini), atau null jika belum ditandai.
+     */
+    public function guruQiraatiPada(?CarbonInterface $pada = null): ?Akun
+    {
+        $pada ??= now();
+
+        return $this->penugasan()->where('guru_qiraati', true)->berlakuPada($pada)->with('akun')->first()?->akun;
+    }
+
+    /**
      * Kelas yang sedang diampu akun: penugasannya berlaku pada tanggal itu (bawaan hari ini).
      * Dengan `$hanyaWaliKelas`, hanya kelas tempat akun menjadi wali kelas. Dipakai untuk batas data
      * "kelas sendiri" (alur 1 dan 4).

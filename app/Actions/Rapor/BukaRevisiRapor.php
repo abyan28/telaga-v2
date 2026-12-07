@@ -7,6 +7,7 @@ use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Rapor\Rapor;
 use App\Models\Rapor\RaporCapaian;
+use App\Models\Rapor\RaporHafalanNilai;
 use App\Models\Rapor\RaporLampiran;
 use App\Models\Rapor\RaporPancaCinta;
 use App\Models\Sistem\Akun;
@@ -44,7 +45,7 @@ class BukaRevisiRapor
         }
 
         return DB::transaction(function () use ($pelaku, $rapor, $alasan): Rapor {
-            $rapor = Rapor::query()->with(['kelas.tahunAjaran', 'semester', 'murid', 'capaian', 'pancaCinta', 'lampiran'])->lockForUpdate()->findOrFail($rapor->id);
+            $rapor = Rapor::query()->with(['kelas.tahunAjaran', 'semester', 'murid', 'capaian', 'pancaCinta', 'lampiran', 'nilaiHafalan'])->lockForUpdate()->findOrFail($rapor->id);
 
             AturanRapor::periksaMenyetujui($pelaku, $rapor->kelas);
 
@@ -52,7 +53,7 @@ class BukaRevisiRapor
                 throw ValidationException::withMessages(['rapor' => 'Hanya rapor yang sudah Terbit yang dapat dibuka kembali.']);
             }
 
-            $lebihBaru = Rapor::query()->where('murid_id', $rapor->murid_id)->where('semester_id', $rapor->semester_id)->where('versi', '>', $rapor->versi)->lockForUpdate()->exists();
+            $lebihBaru = Rapor::query()->jenis($rapor->jenis)->where('murid_id', $rapor->murid_id)->where('semester_id', $rapor->semester_id)->where('versi', '>', $rapor->versi)->lockForUpdate()->exists();
 
             if ($lebihBaru) {
                 throw ValidationException::withMessages(['rapor' => 'Rapor ini sudah punya versi yang lebih baru, sehingga tidak dapat dibuka kembali.']);
@@ -62,6 +63,9 @@ class BukaRevisiRapor
                 'murid_id' => $rapor->murid_id,
                 'semester_id' => $rapor->semester_id,
                 'kelas_id' => $rapor->kelas_id,
+                'jenis' => $rapor->jenis,
+                'qiraati' => $rapor->qiraati,
+                'catatan_hafalan' => $rapor->catatan_hafalan,
                 'versi' => $rapor->versi + 1,
                 'status' => StatusRapor::Draf,
                 'capaian_kokurikuler' => $rapor->capaian_kokurikuler,
@@ -82,7 +86,11 @@ class BukaRevisiRapor
                 RaporLampiran::query()->create(['rapor_id' => $baru->id, 'dimensi_id' => $l->dimensi_id, 'capaian' => $l->capaian, 'foto_kegiatan_id' => $l->foto_kegiatan_id]);
             }
 
-            $this->catat->handle(AksiLog::RaporBukaRevisi, "membuka kembali rapor {$rapor->murid->nama_lengkap} kelas {$rapor->kelas->nama} menjadi versi {$baru->versi}", $baru, nilaiBaru: ['versi' => $baru->versi, 'alasan_revisi' => $alasan], pelaku: $pelaku);
+            foreach ($rapor->nilaiHafalan as $n) {
+                RaporHafalanNilai::query()->create(['rapor_id' => $baru->id, 'butir_hafalan_id' => $n->butir_hafalan_id, 'tingkat' => $n->tingkat]);
+            }
+
+            $this->catat->handle(AksiLog::RaporBukaRevisi, "membuka kembali {$rapor->jenis->sebutan()} {$rapor->murid->nama_lengkap} kelas {$rapor->kelas->nama} menjadi versi {$baru->versi}", $baru, nilaiBaru: ['versi' => $baru->versi, 'alasan_revisi' => $alasan], pelaku: $pelaku);
 
             return $baru;
         });

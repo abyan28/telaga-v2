@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Rapor;
 use App\Actions\Rapor\AjukanRapor;
 use App\Actions\Rapor\BuatDrafRapor;
 use App\Actions\Rapor\MintaPdfRaporKelas;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
@@ -54,6 +55,14 @@ class PengisianRapor extends Page
 
     /** @var array<string, mixed> */
     public ?array $data = [];
+
+    /**
+     * Jenis rapor yang diisi di halaman ini. Halaman Rapor Hafalan menggantinya.
+     */
+    public static function jenis(): JenisRapor
+    {
+        return JenisRapor::Utama;
+    }
 
     /**
      * Terbuka untuk pemegang `rapor.isi_kelas` atau `rapor.lihat`.
@@ -119,7 +128,7 @@ class PengisianRapor extends Page
         }
 
         try {
-            app(BuatDrafRapor::class)->handle($akun, $pilihan[0], $pilihan[1]);
+            app(BuatDrafRapor::class)->handle($akun, $pilihan[0], $pilihan[1], static::jenis());
         } catch (AuthorizationException|ValidationException) {
             // Hanya membaca: akun tidak mengampu kelas ini atau tahun ajarannya terkunci.
         }
@@ -140,9 +149,10 @@ class PengisianRapor extends Page
         }
 
         [$kelas, $semester] = $pilihan;
-        $bisaMengisi = AturanRapor::mengampu($akun, $kelas) && ! $kelas->tahunAjaran->terkunci();
+        $jenis = static::jenis();
+        $bisaMengisi = AturanRapor::mengisi($akun, $kelas, $jenis) && ! $kelas->tahunAjaran->terkunci();
 
-        $rapor = Rapor::query()->with('murid')->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)
+        $rapor = Rapor::query()->jenis($jenis)->with('murid')->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)
             ->orderByDesc('versi')->get()->unique('murid_id')->sortBy(fn (Rapor $r): string => $r->murid->nama_lengkap)->values();
 
         $baris = $rapor->map(function (Rapor $r) use ($bisaMengisi): array {
@@ -164,13 +174,17 @@ class PengisianRapor extends Page
 
         if ($kelas->tahunAjaran->terkunci()) {
             $pesan = 'Tahun ajaran kelas ini sudah Selesai, jadi rapornya hanya dapat dilihat.';
+        } elseif ($jenis === JenisRapor::Hafalan && $kelas->guruQiraatiPada() === null) {
+            $pesan = 'Kelas ini belum punya Guru Qiraati. Tandai salah satu guru pendampingnya di Penugasan Guru.';
         } elseif (! $bisaMengisi) {
-            $pesan = 'Anda tidak sedang mengampu kelas ini, jadi rapornya hanya dapat dilihat.';
+            $pesan = $jenis === JenisRapor::Hafalan
+                ? 'Anda bukan Guru Qiraati kelas ini, jadi rapor hafalannya hanya dapat dilihat.'
+                : 'Anda tidak sedang mengampu kelas ini, jadi rapornya hanya dapat dilihat.';
         } elseif ($baris === []) {
             $pesan = 'Belum ada murid di kelas ini pada tanggal akhir hitung '.AturanRapor::akhirHitung($semester)->format('d/m/Y').'.';
         }
 
-        return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $this->tautan(), 'pdfKelas' => app(PdfKelas::class)->keadaan($kelas->id, $semester->id)];
+        return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $jenis === JenisRapor::Utama ? $this->tautan() : [], 'pdfKelas' => app(PdfKelas::class)->keadaan($kelas->id, $semester->id, $jenis)];
     }
 
     /**
@@ -190,7 +204,7 @@ class PengisianRapor extends Page
                     $pilihan = $this->terpilih();
                     assert($pilihan !== null);
 
-                    JalankanAksi::coba(fn () => app(MintaPdfRaporKelas::class)->handle(JalankanAksi::pelaku(), $pilihan[0], $pilihan[1]));
+                    JalankanAksi::coba(fn () => app(MintaPdfRaporKelas::class)->handle(JalankanAksi::pelaku(), $pilihan[0], $pilihan[1], static::jenis()));
                     Notification::make()->success()->title('PDF kelas sedang dibuat. Tombol Unduh muncul setelah siap, biasanya dalam beberapa menit.')->send();
                 }),
             Action::make('unduhPdfKelas')
@@ -200,7 +214,7 @@ class PengisianRapor extends Page
                 ->url(function (): ?string {
                     $pilihan = $this->terpilih();
 
-                    return $pilihan === null ? null : route('rapor-kelas.unduh', ['kelas' => $pilihan[0]->id, 'semester' => $pilihan[1]->id]);
+                    return $pilihan === null ? null : route('rapor-kelas.unduh', ['kelas' => $pilihan[0]->id, 'semester' => $pilihan[1]->id] + (static::jenis() === JenisRapor::Utama ? [] : ['jenis' => static::jenis()->value]));
                 }, shouldOpenInNewTab: true),
             Action::make('ajukanSemua')
                 ->label('Ajukan Semua yang Lengkap')
@@ -208,7 +222,7 @@ class PengisianRapor extends Page
                 ->visible(function (): bool {
                     $pilihan = $this->terpilih();
 
-                    return $pilihan !== null && AturanRapor::waliKelas(JalankanAksi::pelaku(), $pilihan[0]) && ! $pilihan[0]->tahunAjaran->terkunci();
+                    return $pilihan !== null && AturanRapor::mengajukan(JalankanAksi::pelaku(), $pilihan[0], static::jenis()) && ! $pilihan[0]->tahunAjaran->terkunci();
                 })
                 ->requiresConfirmation()
                 ->modalHeading('Ajukan rapor yang sudah lengkap?')
@@ -237,7 +251,7 @@ class PengisianRapor extends Page
         $pilihan = $this->terpilih();
 
         return $pilihan !== null && AturanRapor::bolehMelihat(JalankanAksi::pelaku(), $pilihan[0])
-            && Rapor::query()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)->exists();
+            && Rapor::query()->jenis(static::jenis())->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)->exists();
     }
 
     /**
@@ -249,7 +263,7 @@ class PengisianRapor extends Page
     {
         $pilihan = $this->terpilih();
 
-        return $pilihan === null ? null : app(PdfKelas::class)->keadaan($pilihan[0]->id, $pilihan[1]->id);
+        return $pilihan === null ? null : app(PdfKelas::class)->keadaan($pilihan[0]->id, $pilihan[1]->id, static::jenis());
     }
 
     /**
@@ -259,7 +273,7 @@ class PengisianRapor extends Page
     {
         $pilihan = $this->terpilih();
 
-        return $pilihan !== null && app(PdfKelas::class)->sedangDibuat($pilihan[0]->id, $pilihan[1]->id);
+        return $pilihan !== null && app(PdfKelas::class)->sedangDibuat($pilihan[0]->id, $pilihan[1]->id, static::jenis());
     }
 
     /**
@@ -275,7 +289,7 @@ class PengisianRapor extends Page
             return [];
         }
 
-        return Rapor::query()->versiTerbaru()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)
+        return Rapor::query()->jenis(static::jenis())->versiTerbaru()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)
             ->whereIn('status', [StatusRapor::Draf->value, StatusRapor::Dikembalikan->value])->get()
             ->filter(fn (Rapor $r): bool => KelengkapanRapor::kekurangan($r) === [])->values()->all();
     }

@@ -3,6 +3,7 @@
 namespace App\Support\Beranda;
 
 use App\Enums\Keuangan\StatusSetoran;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Absensi\AbsensiKelasHarian;
@@ -110,7 +111,7 @@ class BerandaGuru implements PenyediaBeranda
             return null;
         }
 
-        $draf = Rapor::query()->whereIn('kelas_id', $idKelas)->whereIn('status', [StatusRapor::Draf, StatusRapor::Dikembalikan])->orderBy('kelas_id')->get();
+        $draf = Rapor::query()->jenis(JenisRapor::Utama)->whereIn('kelas_id', $idKelas)->whereIn('status', [StatusRapor::Draf, StatusRapor::Dikembalikan])->orderBy('kelas_id')->get();
 
         return new ButirBeranda(
             'Draf rapor',

@@ -17,16 +17,16 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Mengganti atau mengembalikan gambar latar PDF rapor (alur 9, Cetak; halaman Tampilan Rapor). Hanya pemegang
+ * Mengganti atau mengembalikan gambar latar PDF rapor dan logo Qiroati (alur 9, Cetak; halaman Tampilan Rapor). Hanya pemegang
  * `rapor.atur`. Gambar dikecilkan dan dibersihkan lewat SimpanBerkas, disimpan privat, dan lokasinya dicatat di
- * pengaturan `latar_rapor` atau `latar_dokumentasi`. Gambar lama dihapus setelah yang baru tersimpan.
+ * pengaturan `latar_rapor`, `latar_dokumentasi`, atau `logo_qiroati`. Gambar lama dihapus setelah yang baru tersimpan.
  */
 class SimpanLatarRapor
 {
     public function __construct(private SimpanBerkas $simpan, private CatatLog $catat, private Pengaturan $pengaturan) {}
 
     /**
-     * Mengganti latar `$jenis` ('rapor' atau 'dokumentasi') dengan `$berkas`, atau mengembalikannya ke gambar bawaan
+     * Mengganti gambar `$jenis` ('rapor', 'dokumentasi', atau 'qiroati') dengan `$berkas`, atau mengembalikannya ke gambar bawaan
      * jika `$berkas` kosong.
      *
      * @throws ValidationException jika jenis tidak dikenal atau berkas bukan gambar yang sah
@@ -52,7 +52,7 @@ class SimpanLatarRapor
             return;
         }
 
-        $this->simpan->handle($berkas, JenisBerkas::LatarRapor, function (BerkasTersimpan $tersimpan) use ($kunci, $lama, $pelaku): void {
+        $this->simpan->handle($berkas, $jenis === 'qiroati' ? JenisBerkas::LogoRapor : JenisBerkas::LatarRapor, function (BerkasTersimpan $tersimpan) use ($kunci, $lama, $pelaku): void {
             $baris = BarisPengaturan::query()->updateOrCreate(['kunci' => $kunci->value], ['nilai' => $tersimpan->lokasi]);
             $this->catat->handle(AksiLog::LatarRaporSimpan, 'mengganti '.mb_strtolower($kunci->label()), $baris, nilaiLama: [$kunci->value => $lama], nilaiBaru: [$kunci->value => $tersimpan->lokasi], pelaku: $pelaku);
         }, $lama);

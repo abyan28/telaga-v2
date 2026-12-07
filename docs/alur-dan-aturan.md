@@ -831,11 +831,13 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Rapor hafalan
 Dokumen terpisah dari rapor utama, per murid per semester, tetap di menu Rapor (keputusan Kepala RA, 2026-12-07). Contohnya ada di `referensi/rapor/`.
 - Isinya bagian A sampai D berupa butir dengan penilaian BB/MB/BSH/BSB (butir dinamis seperti rapor utama), lalu bagian E Qiraati.
-- Bagian E hanya satu baris teks berformat jilid dan halaman, misalnya `Jilid 2. Hal 8.`, tanpa penilaian dan tanpa catatan.
+- Bagian E hanya satu baris teks berformat jilid dan halaman, misalnya `Jilid 2. Hal 8.`, tanpa penilaian.
+- Di bawahnya ada satu kotak catatan guru per murid tentang hafalan dan Qiraati, yang wajib diisi (keputusan pemilik projek, 2026-12-08).
+- Rapor hafalan tidak dapat diajukan sebelum semua butir dinilai, baris Qiraati terisi, dan catatan terisi.
 - Butir hafalan berbeda untuk Kelompok A dan Kelompok B. Yang menyusunnya setiap tahun ajaran adalah Kepala RA dan Operator.
-- Tidak ada kelompok mengaji tersendiri: kelompok mengaji sama dengan kelas. Setiap kelas punya satu Guru Qiraati, yaitu guru pendamping kelas itu, dan ia tidak mengajar di kelas lain. Ia mengisi rapor hafalan murid kelasnya dan menandatanganinya (tanda tangan basah di cetakan, PDF hanya memuat nama).
+- Tidak ada kelompok mengaji tersendiri: kelompok mengaji sama dengan kelas. Setiap kelas punya satu Guru Qiraati, yaitu guru pendamping kelas itu, dan ia tidak mengajar di kelas lain. Ia mengisi rapor hafalan murid kelasnya, mengajukannya ke Kepala RA, dan menandatanganinya (tanda tangan basah di cetakan, PDF hanya memuat nama).
 - Murid pindah kelas mengikuti kelas pada tanggal akhir hitung, sama seperti rapor utama.
-- Disetujui Kepala RA sebelum dilihat wali, dan dibagikan bersamaan dengan rapor utama.
+- Disetujui Kepala RA sebelum dilihat wali, dengan status, syarat terbit, revisi, dan penguncian yang sama seperti rapor utama. Tanggal pembagiannya sama. Jika baru salah satu dari rapor utama atau rapor hafalan yang Terbit, wali melihat yang sudah Terbit (keputusan pemilik projek, 2026-12-08).
 - Kop memuat logo RA di kiri dan logo Qiroati di kanan. Logo Qiroati diunggah lewat sistem.
 
 ### Buku induk

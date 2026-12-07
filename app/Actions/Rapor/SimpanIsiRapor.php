@@ -3,6 +3,7 @@
 namespace App\Actions\Rapor;
 
 use App\Enums\Rapor\JenisDaftarRapor;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\TingkatCapaian;
 use App\Models\Rapor\ButirCapaian;
 use App\Models\Rapor\DaftarRapor;
@@ -37,6 +38,10 @@ class SimpanIsiRapor
     {
         return DB::transaction(function () use ($pelaku, $rapor, $data): Rapor {
             $rapor = Rapor::query()->with(['kelas.tahunAjaran', 'semester'])->lockForUpdate()->findOrFail($rapor->id);
+
+            if ($rapor->jenis !== JenisRapor::Utama) {
+                throw ValidationException::withMessages(['status' => 'Rapor hafalan diisi lewat halaman rapor hafalan.']);
+            }
 
             AturanRapor::periksaMengisi($pelaku, $rapor->kelas, $rapor->semester);
 

@@ -2,8 +2,10 @@
 
 namespace App\Support\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Sistem\Izin;
 use App\Models\Kesiswaan\Kelas;
+use App\Models\Kesiswaan\PenugasanGuru;
 use App\Models\Kesiswaan\Semester;
 use App\Models\Sistem\Akun;
 use Carbon\CarbonImmutable;
@@ -13,7 +15,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Aturan siapa boleh mengisi dan melihat rapor sebuah kelas (alur 9, Penyusunan; alur 1, Batas data). Wali kelas dan
  * guru pendamping mengisi kelas yang diampunya selama penugasannya berlaku; Operator dan Kepala RA hanya melihat;
- * guru yang penugasannya sudah selesai hanya membaca. Tahun ajaran Selesai terkunci.
+ * guru yang penugasannya sudah selesai hanya membaca. Tahun ajaran Selesai terkunci. Rapor hafalan hanya diisi dan
+ * diajukan Guru Qiraati kelas itu (alur 9, Rapor hafalan).
  */
 class AturanRapor
 {
@@ -42,6 +45,34 @@ class AturanRapor
     {
         return $akun->punyaIzin(Izin::RaporIsiKelas)
             && Kelas::query()->whereKey($kelas->id)->diampuOleh($akun, null, true)->exists();
+    }
+
+    /**
+     * Apakah akun sedang menjadi Guru Qiraati kelas itu dengan izin mengisi rapor.
+     */
+    public static function guruQiraati(Akun $akun, Kelas $kelas): bool
+    {
+        return $akun->punyaIzin(Izin::RaporIsiKelas)
+            && PenugasanGuru::query()->where('kelas_id', $kelas->id)->where('akun_id', $akun->id)
+                ->where('guru_qiraati', true)->berlakuPada(today())->exists();
+    }
+
+    /**
+     * Apakah akun boleh mengisi rapor jenis itu di kelas itu saat ini: pengampu kelas untuk rapor utama, Guru Qiraati
+     * untuk rapor hafalan.
+     */
+    public static function mengisi(Akun $akun, Kelas $kelas, JenisRapor $jenis): bool
+    {
+        return $jenis === JenisRapor::Hafalan ? self::guruQiraati($akun, $kelas) : self::mengampu($akun, $kelas);
+    }
+
+    /**
+     * Apakah akun boleh mengajukan rapor jenis itu ke Kepala RA: wali kelas untuk rapor utama, Guru Qiraati untuk rapor
+     * hafalan.
+     */
+    public static function mengajukan(Akun $akun, Kelas $kelas, JenisRapor $jenis): bool
+    {
+        return $jenis === JenisRapor::Hafalan ? self::guruQiraati($akun, $kelas) : self::waliKelas($akun, $kelas);
     }
 
     /**
@@ -84,10 +115,12 @@ class AturanRapor
      * @throws AuthorizationException jika akun tidak mengampu kelas itu atau tidak berizin
      * @throws ValidationException jika tahun ajaran Selesai atau semester bukan milik tahun ajaran kelas
      */
-    public static function periksaMengisi(Akun $akun, Kelas $kelas, ?Semester $semester = null): void
+    public static function periksaMengisi(Akun $akun, Kelas $kelas, ?Semester $semester = null, JenisRapor $jenis = JenisRapor::Utama): void
     {
-        if (! self::mengampu($akun, $kelas)) {
-            throw new AuthorizationException('Anda tidak mengampu kelas ini, jadi tidak dapat mengisi rapornya.');
+        if (! self::mengisi($akun, $kelas, $jenis)) {
+            throw new AuthorizationException($jenis === JenisRapor::Hafalan
+                ? 'Hanya Guru Qiraati kelas ini yang dapat mengisi rapor hafalannya.'
+                : 'Anda tidak mengampu kelas ini, jadi tidak dapat mengisi rapornya.');
         }
 
         $kelas->loadMissing('tahunAjaran');

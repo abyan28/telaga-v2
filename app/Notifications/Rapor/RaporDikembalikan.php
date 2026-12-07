@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Filament\Pages\Rapor\IsiRapor;
 use App\Notifications\Sistem\NotifikasiSistem;
 
@@ -14,6 +15,7 @@ class RaporDikembalikan extends NotifikasiSistem
         public int $idRapor,
         public string $namaAnak,
         public string $catatan,
+        public JenisRapor $jenisRapor = JenisRapor::Utama,
     ) {
         parent::__construct();
     }
@@ -31,7 +33,7 @@ class RaporDikembalikan extends NotifikasiSistem
      */
     public function judul(): string
     {
-        return "Rapor {$this->namaAnak} dikembalikan";
+        return "{$this->jenisRapor->label()} {$this->namaAnak} dikembalikan";
     }
 
     /**

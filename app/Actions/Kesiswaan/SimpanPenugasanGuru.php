@@ -19,14 +19,15 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Menambah atau mengubah penugasan guru di satu kelas (alur 4): wali kelas (satu orang pada satu tanggal)
- * atau guru pendamping (boleh lebih dari satu). Kelas tidak dapat diganti setelah penugasan dibuat.
+ * atau guru pendamping (boleh lebih dari satu). Kelas tidak dapat diganti setelah penugasan dibuat. Satu guru pendamping
+ * per kelas dapat ditandai Guru Qiraati, dan ia tidak bertugas di kelas lain pada tahun ajaran itu (alur 9).
  */
 class SimpanPenugasanGuru
 {
     public function __construct(private CatatLog $catat) {}
 
     /**
-     * Menyimpan penugasan dari isian (kunci: kelas_id, akun_id, jenis, tanggal_mulai, tanggal_selesai).
+     * Menyimpan penugasan dari isian (kunci: kelas_id, akun_id, jenis, guru_qiraati, tanggal_mulai, tanggal_selesai).
      * Pada perubahan, `kelas_id` diabaikan. Tanggal selesai boleh kosong (masih berlaku).
      *
      * @param  array<string, mixed>  $data
@@ -39,6 +40,7 @@ class SimpanPenugasanGuru
             'kelas_id' => [$penugasan === null ? 'required' : 'nullable', 'integer', Rule::exists('kelas', 'id')],
             'akun_id' => ['required', 'integer', Rule::exists('akun', 'id')],
             'jenis' => ['required', Rule::enum(JenisPenugasan::class)],
+            'guru_qiraati' => ['nullable', 'boolean'],
             'tanggal_mulai' => ['required', 'date'],
             'tanggal_selesai' => ['nullable', 'date', 'after_or_equal:tanggal_mulai'],
         ], [
@@ -67,9 +69,16 @@ class SimpanPenugasanGuru
             $this->periksaGuru($guru);
             $this->periksaTumpangTindih($kelas, $guru, $jenis, $mulai, $selesai, $penugasan);
 
+            // Tanda yang tidak dikirim tidak berubah, tetapi gugur sendiri jika penugasannya bukan guru pendamping.
+            $qiraati = array_key_exists('guru_qiraati', $isian)
+                ? (bool) $isian['guru_qiraati']
+                : $jenis === JenisPenugasan::GuruPendamping && (bool) $penugasan?->guru_qiraati;
+            $this->periksaQiraati($kelas, $guru, $jenis, $qiraati, $mulai, $selesai, $penugasan);
+
             $nilai = [
                 'akun_id' => $guru->id,
                 'jenis' => $jenis,
+                'guru_qiraati' => $qiraati,
                 'tanggal_mulai' => $mulai,
                 'tanggal_selesai' => $selesai,
             ];
@@ -141,15 +150,52 @@ class SimpanPenugasanGuru
     }
 
     /**
+     * Aturan Guru Qiraati (alur 9): hanya guru pendamping, satu per kelas pada satu tanggal, dan guru itu tidak
+     * bertugas di kelas lain pada tahun ajaran yang sama. Berlaku juga saat guru yang sudah menjadi Guru Qiraati
+     * hendak diberi penugasan di kelas lain.
+     */
+    private function periksaQiraati(Kelas $kelas, Akun $guru, JenisPenugasan $jenis, bool $qiraati, Carbon $mulai, ?Carbon $selesai, ?PenugasanGuru $diubah): void
+    {
+        $bertumpuk = fn (): Builder => PenugasanGuru::query()
+            ->when($diubah !== null, fn (Builder $q) => $q->whereKeyNot($diubah?->id))
+            ->when($selesai !== null, fn (Builder $q) => $q->whereDate('tanggal_mulai', '<=', $selesai?->toDateString()))
+            ->where(fn (Builder $q) => $q->whereNull('tanggal_selesai')->orWhereDate('tanggal_selesai', '>=', $mulai->toDateString()));
+
+        $kelasLain = fn (): Builder => $bertumpuk()->where('akun_id', $guru->id)->where('kelas_id', '!=', $kelas->id)
+            ->whereHas('kelas', fn (Builder $q) => $q->where('tahun_ajaran_id', $kelas->tahun_ajaran_id));
+
+        if ($qiraati) {
+            if ($jenis !== JenisPenugasan::GuruPendamping) {
+                throw ValidationException::withMessages(['guru_qiraati' => 'Guru Qiraati harus guru pendamping kelas.']);
+            }
+
+            if ($bertumpuk()->where('kelas_id', $kelas->id)->where('guru_qiraati', true)->exists()) {
+                throw ValidationException::withMessages(['guru_qiraati' => "Kelas {$kelas->nama} sudah punya Guru Qiraati pada tanggal tersebut."]);
+            }
+
+            if ($kelasLain()->exists()) {
+                throw ValidationException::withMessages(['guru_qiraati' => "{$guru->nama} bertugas di kelas lain pada tanggal tersebut. Guru Qiraati hanya mengajar di satu kelas."]);
+            }
+
+            return;
+        }
+
+        if ($kelasLain()->where('guru_qiraati', true)->exists()) {
+            throw ValidationException::withMessages(['akun_id' => "{$guru->nama} adalah Guru Qiraati di kelas lain, jadi tidak dapat ditugaskan di kelas ini."]);
+        }
+    }
+
+    /**
      * Isi penugasan sebagai kolom datar untuk log.
      *
-     * @return array<string, string|int|null>
+     * @return array<string, string|int|bool|null>
      */
     private function rangkum(PenugasanGuru $penugasan): array
     {
         return [
             'akun_id' => $penugasan->akun_id,
             'jenis' => $penugasan->jenis->value,
+            'guru_qiraati' => $penugasan->guru_qiraati,
             'tanggal_mulai' => $penugasan->tanggal_mulai->toDateString(),
             'tanggal_selesai' => $penugasan->tanggal_selesai?->toDateString(),
         ];

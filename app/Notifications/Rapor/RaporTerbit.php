@@ -2,6 +2,7 @@
 
 namespace App\Notifications\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Notifications\Sistem\NotifikasiSistem;
 
 /**
@@ -15,6 +16,7 @@ class RaporTerbit extends NotifikasiSistem
         public string $namaAnak,
         public string $semester,
         public int $versi,
+        public JenisRapor $jenisRapor = JenisRapor::Utama,
     ) {
         parent::__construct();
     }
@@ -32,7 +34,9 @@ class RaporTerbit extends NotifikasiSistem
      */
     public function judul(): string
     {
-        return $this->versi > 1 ? "Rapor {$this->namaAnak} diperbarui" : "Rapor {$this->namaAnak} sudah dapat dilihat";
+        $rapor = $this->jenisRapor->label();
+
+        return $this->versi > 1 ? "{$rapor} {$this->namaAnak} diperbarui" : "{$rapor} {$this->namaAnak} sudah dapat dilihat";
     }
 
     /**
@@ -40,7 +44,7 @@ class RaporTerbit extends NotifikasiSistem
      */
     public function pesan(): string
     {
-        $awal = $this->versi > 1 ? 'Versi terbaru rapor' : 'Rapor';
+        $awal = $this->versi > 1 ? 'Versi terbaru '.$this->jenisRapor->sebutan() : $this->jenisRapor->label();
 
         return "{$awal} semester {$this->semester} untuk {$this->namaAnak} sudah dapat dilihat dan diunduh di menu Rapor.";
     }

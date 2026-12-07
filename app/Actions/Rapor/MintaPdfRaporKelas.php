@@ -2,6 +2,7 @@
 
 namespace App\Actions\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Jobs\Rapor\BuatPdfRaporKelas;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Semester;
@@ -26,23 +27,23 @@ class MintaPdfRaporKelas
      * @throws AuthorizationException jika pelaku tidak boleh melihat rapor kelas itu
      * @throws ValidationException jika belum ada rapor atau PDF masih dibuat
      */
-    public function handle(Akun $pelaku, Kelas $kelas, Semester $semester): void
+    public function handle(Akun $pelaku, Kelas $kelas, Semester $semester, JenisRapor $jenis = JenisRapor::Utama): void
     {
         if (! AturanRapor::bolehMelihat($pelaku, $kelas)) {
             throw new AuthorizationException('Anda tidak berhak mengunduh rapor kelas ini.');
         }
 
-        if (! Rapor::query()->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)->exists()) {
+        if (! Rapor::query()->jenis($jenis)->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)->exists()) {
             throw ValidationException::withMessages(['rapor' => 'Belum ada rapor di kelas ini pada semester itu.']);
         }
 
-        if ($this->pdfKelas->sedangDibuat($kelas->id, $semester->id)) {
+        if ($this->pdfKelas->sedangDibuat($kelas->id, $semester->id, $jenis)) {
             throw ValidationException::withMessages(['rapor' => 'PDF kelas ini sedang dibuat. Tunggu sampai tombol Unduh muncul.']);
         }
 
         $token = Str::random(32);
-        $this->pdfKelas->antre($kelas->id, $semester->id, $token);
+        $this->pdfKelas->antre($kelas->id, $semester->id, $token, $jenis);
 
-        BuatPdfRaporKelas::dispatch($kelas->id, $semester->id, $token);
+        BuatPdfRaporKelas::dispatch($kelas->id, $semester->id, $token, $jenis);
     }
 }

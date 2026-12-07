@@ -2,6 +2,7 @@
 
 namespace App\Models\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
@@ -22,10 +23,13 @@ use Illuminate\Support\Carbon;
  * @property int $murid_id
  * @property int $semester_id
  * @property int $kelas_id
+ * @property JenisRapor $jenis
  * @property int $versi
  * @property StatusRapor $status
  * @property string|null $capaian_kokurikuler
  * @property string|null $refleksi_guru
+ * @property string|null $qiraati
+ * @property string|null $catatan_hafalan
  * @property int|null $diajukan_oleh_id
  * @property Carbon|null $diajukan_pada
  * @property string|null $catatan_pengembalian
@@ -37,9 +41,12 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $email_dikirim_pada
  */
 #[Table('rapor')]
-#[Fillable(['murid_id', 'semester_id', 'kelas_id', 'versi', 'status', 'capaian_kokurikuler', 'refleksi_guru', 'diajukan_oleh_id', 'diajukan_pada', 'catatan_pengembalian', 'disetujui_oleh_id', 'terbit_pada', 'alasan_revisi', 'dibuka_oleh_id', 'isi_terbit', 'email_dikirim_pada'])]
+#[Fillable(['murid_id', 'semester_id', 'kelas_id', 'jenis', 'qiraati', 'catatan_hafalan', 'versi', 'status', 'capaian_kokurikuler', 'refleksi_guru', 'diajukan_oleh_id', 'diajukan_pada', 'catatan_pengembalian', 'disetujui_oleh_id', 'terbit_pada', 'alasan_revisi', 'dibuka_oleh_id', 'isi_terbit', 'email_dikirim_pada'])]
 class Rapor extends Model
 {
+    /** @var array<string, mixed> Bawaan kolom, agar rapor yang baru dibuat langsung punya jenis. */
+    protected $attributes = ['jenis' => 'utama'];
+
     /**
      * Pengubah tipe kolom.
      *
@@ -48,6 +55,7 @@ class Rapor extends Model
     protected function casts(): array
     {
         return [
+            'jenis' => JenisRapor::class,
             'status' => StatusRapor::class,
             'diajukan_pada' => 'datetime',
             'terbit_pada' => 'datetime',
@@ -117,6 +125,27 @@ class Rapor extends Model
     }
 
     /**
+     * Penilaian butir hafalan (rapor hafalan).
+     *
+     * @return HasMany<RaporHafalanNilai, $this>
+     */
+    public function nilaiHafalan(): HasMany
+    {
+        return $this->hasMany(RaporHafalanNilai::class, 'rapor_id');
+    }
+
+    /**
+     * Hanya rapor satu jenis: utama atau hafalan.
+     *
+     * @param  Builder<Rapor>  $query
+     * @return Builder<Rapor>
+     */
+    public function scopeJenis(Builder $query, JenisRapor $jenis): Builder
+    {
+        return $query->where('rapor.jenis', $jenis->value);
+    }
+
+    /**
      * Hanya versi terbaru setiap rapor murid per semester.
      *
      * @param  Builder<Rapor>  $query
@@ -124,7 +153,7 @@ class Rapor extends Model
      */
     public function scopeVersiTerbaru(Builder $query): Builder
     {
-        return $query->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id)');
+        return $query->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id AND r2.jenis = rapor.jenis)');
     }
 
     /**
@@ -139,7 +168,7 @@ class Rapor extends Model
         $terbit = StatusRapor::Terbit->value;
 
         return $query->where('rapor.status', $terbit)
-            ->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id AND r2.status = ?)', [$terbit])
+            ->whereRaw('rapor.versi = (SELECT MAX(r2.versi) FROM rapor r2 WHERE r2.murid_id = rapor.murid_id AND r2.semester_id = rapor.semester_id AND r2.jenis = rapor.jenis AND r2.status = ?)', [$terbit])
             ->whereHas('semester', fn (Builder $semester) => $semester->whereDate('tanggal_pembagian_rapor', '<=', today()->toDateString()));
     }
 
@@ -148,7 +177,7 @@ class Rapor extends Model
      */
     public function versiTerbaru(): bool
     {
-        return ! self::query()->where('murid_id', $this->murid_id)->where('semester_id', $this->semester_id)->where('versi', '>', $this->versi)->exists();
+        return ! self::query()->jenis($this->jenis)->where('murid_id', $this->murid_id)->where('semester_id', $this->semester_id)->where('versi', '>', $this->versi)->exists();
     }
 
     /**

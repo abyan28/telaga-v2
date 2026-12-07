@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Rapor\Pengukuran;
 use App\Models\Rapor\Rapor;
@@ -48,7 +49,8 @@ class RaporWali extends Component
     {
         return Rapor::query()->dilihatWali()->where('murid_id', $murid->id)
             ->with(['semester.tahunAjaran', 'kelas'])->get()
-            ->sortByDesc(fn (Rapor $rapor): string => $rapor->semester->tanggal_mulai->toDateString())->values();
+            // Semester terbaru di atas; di dalam satu semester rapor utama lebih dulu daripada rapor hafalan.
+            ->sortByDesc(fn (Rapor $rapor): string => $rapor->semester->tanggal_mulai->toDateString().($rapor->jenis === JenisRapor::Utama ? '1' : '0'))->values();
     }
 
     /**

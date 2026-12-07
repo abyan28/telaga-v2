@@ -22,7 +22,10 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -86,7 +89,12 @@ class PenugasanGuruResource extends Resource
                 ->label('Jenis Penugasan')
                 ->options(collect(JenisPenugasan::cases())->mapWithKeys(fn (JenisPenugasan $jenis) => [$jenis->value => $jenis->label()])->all())
                 ->default(JenisPenugasan::WaliKelas->value)
-                ->required(),
+                ->required()
+                ->live(),
+            Toggle::make('guru_qiraati')
+                ->label('Guru Qiraati')
+                ->helperText('Mengisi rapor hafalan kelas ini. Satu orang per kelas, dan tidak mengajar di kelas lain.')
+                ->visible(fn (Get $get): bool => in_array($get('jenis'), [JenisPenugasan::GuruPendamping->value, JenisPenugasan::GuruPendamping], true)),
             DatePicker::make('tanggal_mulai')
                 ->label('Tanggal Mulai')
                 ->native(false)
@@ -125,6 +133,7 @@ class PenugasanGuruResource extends Resource
                         ->badge()
                         ->formatStateUsing(fn (JenisPenugasan $state): string => $state->label())
                         ->color(fn (JenisPenugasan $state): string => $state === JenisPenugasan::WaliKelas ? 'primary' : 'gray'),
+                    IconColumn::make('guru_qiraati')->label('Qiraati')->boolean()->sortable()->toggleable(),
                     TextColumn::make('tanggal_mulai')->label('Mulai')->date('d/m/Y')->sortable(),
                     TextColumn::make('tanggal_selesai')->label('Selesai')->toggleable()->date('d/m/Y')->placeholder('Masih berlaku')->sortable(),
                     TextColumn::make('keadaan')

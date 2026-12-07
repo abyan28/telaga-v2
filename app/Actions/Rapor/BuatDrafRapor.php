@@ -4,6 +4,7 @@ namespace App\Actions\Rapor;
 
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\KunciPengaturan;
@@ -22,7 +23,7 @@ use Illuminate\Support\Facades\DB;
  * Membuat draf rapor satu semester untuk murid sebuah kelas (alur 9, Penyusunan; Murid pindah kelas, pindah sekolah,
  * atau keluar). Kelas murid ditentukan oleh penempatannya pada tanggal akhir hitung: murid yang pindah kelas mengikuti
  * kelas pada tanggal itu, dan murid yang sudah pindah sekolah atau keluar sebelum tanggal itu tidak dibuatkan rapor.
- * Aman dipanggil berulang.
+ * Aman dipanggil berulang. Rapor hafalan dibuat dengan cara yang sama oleh Guru Qiraati kelas itu.
  */
 class BuatDrafRapor
 {
@@ -32,23 +33,24 @@ class BuatDrafRapor
      * Membuat draf yang belum ada. Draf (atau rapor Dikembalikan) murid yang kini berada di kelas ini pada tanggal akhir
      * hitung, tetapi tercatat di kelas lain, dipindahkan ke kelas ini beserta isinya. Mengembalikan jumlah draf baru.
      */
-    public function handle(Akun $pelaku, Kelas $kelas, Semester $semester): int
+    public function handle(Akun $pelaku, Kelas $kelas, Semester $semester, JenisRapor $jenis = JenisRapor::Utama): int
     {
-        AturanRapor::periksaMengisi($pelaku, $kelas, $semester);
+        AturanRapor::periksaMengisi($pelaku, $kelas, $semester, $jenis);
 
-        return DB::transaction(function () use ($pelaku, $kelas, $semester): int {
+        return DB::transaction(function () use ($pelaku, $kelas, $semester, $jenis): int {
             $dibuat = 0;
             $dipindah = 0;
-            $refleksi = $this->pengaturan->ambil(KunciPengaturan::RefleksiGuruBawaan);
+            $refleksi = $jenis === JenisRapor::Utama ? $this->pengaturan->ambil(KunciPengaturan::RefleksiGuruBawaan) : null;
 
             foreach (self::muridKelas($kelas, $semester) as $murid) {
-                $ada = Rapor::query()->where('murid_id', $murid->id)->where('semester_id', $semester->id)->orderByDesc('versi')->lockForUpdate()->first();
+                $ada = Rapor::query()->jenis($jenis)->where('murid_id', $murid->id)->where('semester_id', $semester->id)->orderByDesc('versi')->lockForUpdate()->first();
 
                 if ($ada === null) {
                     Rapor::query()->create([
                         'murid_id' => $murid->id,
                         'semester_id' => $semester->id,
                         'kelas_id' => $kelas->id,
+                        'jenis' => $jenis,
                         'versi' => 1,
                         'status' => StatusRapor::Draf,
                         'refleksi_guru' => is_string($refleksi) && $refleksi !== '' ? $refleksi : null,
@@ -63,9 +65,9 @@ class BuatDrafRapor
             if ($dibuat > 0 || $dipindah > 0) {
                 $this->catat->handle(
                     AksiLog::RaporBuatDraf,
-                    "membuat {$dibuat} draf rapor kelas {$kelas->nama} semester {$semester->jenis->label()}".($dipindah > 0 ? " dan memindahkan {$dipindah} draf ke kelas ini" : ''),
+                    "membuat {$dibuat} draf {$jenis->sebutan()} kelas {$kelas->nama} semester {$semester->jenis->label()}".($dipindah > 0 ? " dan memindahkan {$dipindah} draf ke kelas ini" : ''),
                     $kelas,
-                    nilaiBaru: ['semester_id' => $semester->id, 'dibuat' => $dibuat, 'dipindah' => $dipindah],
+                    nilaiBaru: ['semester_id' => $semester->id, 'jenis' => $jenis->value, 'dibuat' => $dibuat, 'dipindah' => $dipindah],
                     pelaku: $pelaku,
                 );
             }

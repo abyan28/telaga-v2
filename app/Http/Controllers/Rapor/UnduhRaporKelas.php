@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Rapor;
 
 use App\Actions\Sistem\CatatLog;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Sistem\AksiLog;
 use App\Http\Controllers\Controller;
 use App\Models\Kesiswaan\Kelas;
@@ -30,11 +31,12 @@ class UnduhRaporKelas extends Controller
 
         abort_unless($akun instanceof Akun && AturanRapor::bolehMelihat($akun, $kelas), 404);
 
-        $keadaan = $pdfKelas->keadaan($kelas->id, $semester->id);
+        $jenis = JenisRapor::tryFrom($request->string('jenis')->toString()) ?? JenisRapor::Utama;
+        $keadaan = $pdfKelas->keadaan($kelas->id, $semester->id, $jenis);
         abort_if($keadaan === null || $keadaan['status'] !== 'siap', 404);
 
-        $catat->handle(AksiLog::Ekspor, "mengunduh PDF rapor kelas {$kelas->nama} semester {$semester->jenis->label()}", $kelas, null, null, ['jenis' => 'rapor_kelas', 'jumlah' => $keadaan['jumlah']]);
+        $catat->handle(AksiLog::Ekspor, "mengunduh PDF {$jenis->sebutan()} kelas {$kelas->nama} semester {$semester->jenis->label()}", $kelas, null, null, ['jenis' => 'rapor_kelas', 'jumlah' => $keadaan['jumlah']]);
 
-        return Storage::disk('local')->download((string) $keadaan['berkas'], 'rapor-kelas-'.Str::slug($kelas->nama).'-'.Str::slug($semester->jenis->label()).'.pdf');
+        return Storage::disk('local')->download((string) $keadaan['berkas'], Str::slug($jenis->sebutan()).'-kelas-'.Str::slug($kelas->nama).'-'.Str::slug($semester->jenis->label()).'.pdf');
     }
 }

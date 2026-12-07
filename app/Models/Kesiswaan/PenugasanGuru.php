@@ -20,13 +20,17 @@ use Illuminate\Support\Carbon;
  * @property int $kelas_id
  * @property int $akun_id
  * @property JenisPenugasan $jenis
+ * @property bool $guru_qiraati Guru Qiraati kelas itu; hanya guru pendamping (alur 9, Rapor hafalan)
  * @property Carbon $tanggal_mulai
  * @property Carbon|null $tanggal_selesai
  */
 #[Table('penugasan_guru')]
-#[Fillable(['kelas_id', 'akun_id', 'jenis', 'tanggal_mulai', 'tanggal_selesai'])]
+#[Fillable(['kelas_id', 'akun_id', 'jenis', 'guru_qiraati', 'tanggal_mulai', 'tanggal_selesai'])]
 class PenugasanGuru extends Model
 {
+    /** @var array<string, mixed> Bawaan kolom, agar penugasan yang baru dibuat langsung punya nilainya. */
+    protected $attributes = ['guru_qiraati' => false];
+
     /** Penugasan belum dimulai. */
     public const BELUM_MULAI = 'Belum mulai';
 
@@ -44,6 +48,7 @@ class PenugasanGuru extends Model
     protected function casts(): array
     {
         return [
+            'guru_qiraati' => 'boolean',
             'jenis' => JenisPenugasan::class,
             'tanggal_mulai' => 'date',
             'tanggal_selesai' => 'date',

@@ -30,7 +30,7 @@ class UnduhRapor extends Controller
 
         abort_unless($akun instanceof Akun && AturanRapor::bolehMelihat($akun, $rapor->kelas), 404);
 
-        $catat->handle(AksiLog::Ekspor, "mengunduh PDF rapor {$rapor->murid->nama_lengkap} semester {$rapor->semester->jenis->label()}", $rapor, null, null, ['jenis' => 'rapor', 'versi' => $rapor->versi]);
+        $catat->handle(AksiLog::Ekspor, "mengunduh PDF {$rapor->jenis->sebutan()} {$rapor->murid->nama_lengkap} semester {$rapor->semester->jenis->label()}", $rapor, null, null, ['jenis' => 'rapor', 'versi' => $rapor->versi]);
 
         $pdf = RaporPdf::buat($isiCetak->untuk($rapor));
         $nama = self::namaBerkas($rapor);
@@ -43,6 +43,6 @@ class UnduhRapor extends Controller
      */
     public static function namaBerkas(Rapor $rapor): string
     {
-        return 'rapor-'.Str::slug($rapor->murid->nama_lengkap).'-'.Str::slug($rapor->semester->jenis->label()).'.pdf';
+        return Str::slug($rapor->jenis->sebutan()).'-'.Str::slug($rapor->murid->nama_lengkap).'-'.Str::slug($rapor->semester->jenis->label()).'.pdf';
     }
 }

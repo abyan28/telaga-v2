@@ -3,6 +3,7 @@
 namespace App\Actions\Rapor;
 
 use App\Actions\Sistem\CatatLog;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Rapor\Rapor;
@@ -50,12 +51,12 @@ class KembalikanRapor
             }
 
             $rapor->update(['status' => StatusRapor::Dikembalikan, 'catatan_pengembalian' => $catatan]);
-            $this->catat->handle(AksiLog::RaporKembalikan, "mengembalikan rapor {$rapor->murid->nama_lengkap} kelas {$rapor->kelas->nama}", $rapor, nilaiLama: ['status' => StatusRapor::Diajukan->value], nilaiBaru: ['status' => StatusRapor::Dikembalikan->value, 'catatan_pengembalian' => $catatan], pelaku: $pelaku);
+            $this->catat->handle(AksiLog::RaporKembalikan, "mengembalikan {$rapor->jenis->sebutan()} {$rapor->murid->nama_lengkap} kelas {$rapor->kelas->nama}", $rapor, nilaiLama: ['status' => StatusRapor::Diajukan->value], nilaiBaru: ['status' => StatusRapor::Dikembalikan->value, 'catatan_pengembalian' => $catatan], pelaku: $pelaku);
 
-            $waliKelas = $rapor->kelas->waliKelasPada();
+            $pengaju = $rapor->jenis === JenisRapor::Hafalan ? $rapor->kelas->guruQiraatiPada() : $rapor->kelas->waliKelasPada();
 
-            if ($waliKelas !== null && $waliKelas->status === Akun::STATUS_AKTIF) {
-                $waliKelas->notify(new RaporDikembalikan($rapor->id, $rapor->murid->nama_lengkap, $catatan));
+            if ($pengaju !== null && $pengaju->status === Akun::STATUS_AKTIF) {
+                $pengaju->notify(new RaporDikembalikan($rapor->id, $rapor->murid->nama_lengkap, $catatan, $rapor->jenis));
             }
 
             return $rapor;

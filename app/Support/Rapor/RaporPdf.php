@@ -2,6 +2,7 @@
 
 namespace App\Support\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as PdfDompdf;
 use Dompdf\Canvas;
@@ -28,14 +29,21 @@ class RaporPdf
         // Cache huruf dompdf ditulis ke storage/fonts, yang belum tentu ada di pemasangan baru.
         File::ensureDirectoryExists(storage_path('fonts'));
 
-        $pdf = Pdf::loadView('cetak.rapor', ['isi' => $isi])
+        $hafalan = ($isi['jenis'] ?? null) === JenisRapor::Hafalan->value;
+
+        $pdf = Pdf::loadView($hafalan ? 'cetak.rapor-hafalan' : 'cetak.rapor', ['isi' => $isi])
             ->setPaper('a4', 'portrait')
             // Hanya huruf yang dipakai yang disertakan, agar PDF tetap kecil.
             ->setOption('isFontSubsettingEnabled', true);
 
         $pdf->render();
-        $halamanLampiran = (int) ceil(count((array) ($isi['lampiran'] ?? [])) / self::DIMENSI_PER_HALAMAN);
-        self::tambahKaki($pdf, (string) ($isi['murid']['nama'] ?? ''), $halamanLampiran);
+
+        // Kaki "LCPA" hanya milik rapor utama.
+        if (! $hafalan) {
+            $halamanLampiran = (int) ceil(count((array) ($isi['lampiran'] ?? [])) / self::DIMENSI_PER_HALAMAN);
+            self::tambahKaki($pdf, (string) ($isi['murid']['nama'] ?? ''), $halamanLampiran);
+        }
+
         self::tambahTanda($pdf, (string) ($isi['tanda'] ?? ''));
 
         return $pdf;

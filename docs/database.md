@@ -268,6 +268,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `bulan_pembagian_tabungan` | Angka 1–12 | 5 (Mei) | 7 |
 | `refleksi_guru_bawaan` | Teks | kosong | 9 |
 | `fase_rapor` | Teks | Fondasi | 9 (kepala rapor) |
+| `logo_qiroati` | Lokasi berkas | kosong | 9 (kop rapor hafalan) |
 | `jam_kerja` | Jam masuk dan pulang per hari | 07.00–12.00 setiap hari kerja | 10 |
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
@@ -534,6 +535,7 @@ Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran 
 | `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
 | `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` guru |
 | `jenis` | VARCHAR(20) | ya | `wali_kelas` atau `guru_pendamping` |
+| `guru_qiraati` | BOOLEAN | ya | Bawaan tidak. Hanya guru pendamping, satu per kelas pada satu tanggal, dan tidak bertugas di kelas lain pada tahun ajaran itu |
 | `tanggal_mulai` | DATE | ya | |
 | `tanggal_selesai` | DATE | tidak | Kosong berarti masih berlaku |
 | `created_at`, `updated_at` | | | |
@@ -1240,11 +1242,14 @@ Satu versi rapor satu murid pada satu semester.
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 | `semester_id` | BIGINT UNSIGNED | ya | Rujukan ke `semester` |
 | `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` tempat murid berada pada tanggal akhir hitung |
+| `jenis` | VARCHAR(10) | ya | `utama` (bawaan) atau `hafalan` |
 | `versi` | TINYINT UNSIGNED | ya | Bawaan 1. Bertambah setiap revisi. |
 | `status` | VARCHAR(15) | ya | `draf` (bawaan), `diajukan`, `dikembalikan`, atau `terbit` |
 | `capaian_kokurikuler` | TEXT | tidak | Capaian anak dalam kegiatan kokurikuler |
 | `refleksi_guru` | TEXT | tidak | Diisi awal dari pengaturan `refleksi_guru_bawaan` |
-| `diajukan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` wali kelas |
+| `qiraati` | VARCHAR(100) | tidak | Rapor hafalan: jilid dan halaman |
+| `catatan_hafalan` | TEXT | tidak | Rapor hafalan: catatan Guru Qiraati |
+| `diajukan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` wali kelas, atau Guru Qiraati untuk rapor hafalan |
 | `diajukan_pada` | DATETIME | tidak | |
 | `catatan_pengembalian` | TEXT | tidak | Catatan terakhir dari Kepala RA. Wajib saat dikembalikan. |
 | `disetujui_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` Kepala RA |
@@ -1255,13 +1260,25 @@ Satu versi rapor satu murid pada satu semester.
 | `email_dikirim_pada` | DATETIME | tidak | Waktu email pemberitahuan rapor dimasukkan ke antrean |
 | `created_at`, `updated_at` | | | |
 
-- Unik: (`murid_id`, `semester_id`, `versi`).
+- Unik: (`murid_id`, `semester_id`, `jenis`, `versi`). Versi rapor utama dan rapor hafalan berjalan sendiri-sendiri.
 - Indeks: (`kelas_id`, `semester_id`, `status`).
-- Satu murid hanya boleh punya satu versi yang belum Terbit pada satu semester. Aturan ini dijaga aplikasi.
+- Satu murid hanya boleh punya satu versi yang belum Terbit per jenis pada satu semester. Aturan ini dijaga aplikasi.
 - Wali melihat versi Terbit dengan `versi` terbesar, mulai `semester.tanggal_pembagian_rapor`.
 - PDF rapor yang sudah Terbit dibuat hanya dari `isi_terbit`. Fase pada kepala rapor diambil dari pengaturan `fase_rapor` saat rapor terbit, sehingga perubahan pengaturan tidak mengubah rapor yang sudah terbit.
 - Revisi membuat baris baru dengan `versi` berikutnya, lalu menyalin `rapor_capaian`, `rapor_panca_cinta`, dan `rapor_lampiran` dari versi sebelumnya.
 - Pengajuan, pengembalian, persetujuan, dan pembukaan revisi dicatat di log aktivitas.
+
+### bagian_hafalan, butir_hafalan, dan rapor_hafalan_nilai
+Butir rapor hafalan per tahun ajaran dan kelompok, serta penilaiannya (bagian 9 `docs/alur-dan-aturan.md`).
+
+| Tabel | Kolom | Keterangan |
+|---|---|---|
+| `bagian_hafalan` | `tahun_ajaran_id`, `tingkat_id`, `kode` VARCHAR(2), `nama` VARCHAR(100), `urutan` | Indeks (`tahun_ajaran_id`, `tingkat_id`) |
+| `butir_hafalan` | `bagian_hafalan_id`, `teks` VARCHAR(255), `urutan`, `aktif` | Butir yang sudah dinilai hanya dinonaktifkan |
+| `rapor_hafalan_nilai` | `rapor_id`, `butir_hafalan_id`, `tingkat` VARCHAR(3) | Unik (`rapor_id`, `butir_hafalan_id`) |
+
+- Tahun ajaran baru menyalin butir aktif tahun sebelumnya per kelompok. Jika belum ada, dipakai isi bawaan.
+- `isi_terbit` rapor hafalan memuat identitas, butir beserta tingkatnya, Qiraati, catatan, serta nama Guru Qiraati dan Kepala RA.
 
 ### rapor_capaian
 
@@ -1595,7 +1612,7 @@ erDiagram
 | Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian` |
 | Kas dan tabungan | `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
 | Absensi murid dan pengumuman | `hari_libur`, `absensi_kelas`, `absensi_murid`, `pengajuan_izin`, `pengumuman`, `lampiran_pengumuman`, `penerima_pengumuman` |
-| Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `pengukuran`, `standar_antropometri` |
+| Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `bagian_hafalan`, `butir_hafalan`, `rapor_hafalan_nilai`, `pengukuran`, `standar_antropometri` |
 | Absensi pegawai | `titik_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
 | Surat | `jenis_surat`, `surat` |
 | Situs web | `berita`, `foto_galeri` |

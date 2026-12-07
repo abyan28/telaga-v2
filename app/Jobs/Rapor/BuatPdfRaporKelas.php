@@ -2,6 +2,7 @@
 
 namespace App\Jobs\Rapor;
 
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Models\Rapor\Rapor;
 use App\Support\Rapor\GabungPdf;
@@ -28,7 +29,7 @@ class BuatPdfRaporKelas implements ShouldQueue
     /** Tidak dicoba ulang otomatis: pengguna menekan tombol buat lagi. */
     public int $tries = 1;
 
-    public function __construct(public int $kelasId, public int $semesterId, public string $token)
+    public function __construct(public int $kelasId, public int $semesterId, public string $token, public JenisRapor $jenis = JenisRapor::Utama)
     {
         $this->onQueue('cetak');
     }
@@ -38,7 +39,7 @@ class BuatPdfRaporKelas implements ShouldQueue
      */
     public function handle(IsiCetakRapor $isiCetak, PdfKelas $pdfKelas): void
     {
-        $daftar = Rapor::query()->versiTerbaru()->with('murid')
+        $daftar = Rapor::query()->jenis($this->jenis)->versiTerbaru()->with('murid')
             ->where('kelas_id', $this->kelasId)->where('semester_id', $this->semesterId)->get()
             ->sortBy(fn (Rapor $rapor): string => $rapor->murid->nama_lengkap)->values();
 
@@ -53,7 +54,7 @@ class BuatPdfRaporKelas implements ShouldQueue
         $berkas = PdfKelas::FOLDER.'/'.Str::random(40).'.pdf';
         Storage::disk('local')->put($berkas, $gabung->hasil());
 
-        if (! $pdfKelas->selesai($this->kelasId, $this->semesterId, $this->token, $berkas, $daftar->count(), $pratinjau)) {
+        if (! $pdfKelas->selesai($this->kelasId, $this->semesterId, $this->token, $berkas, $daftar->count(), $pratinjau, $this->jenis)) {
             Storage::disk('local')->delete($berkas);
         }
     }
@@ -63,6 +64,6 @@ class BuatPdfRaporKelas implements ShouldQueue
      */
     public function failed(?Throwable $galat): void
     {
-        app(PdfKelas::class)->gagal($this->kelasId, $this->semesterId, $this->token);
+        app(PdfKelas::class)->gagal($this->kelasId, $this->semesterId, $this->token, $this->jenis);
     }
 }

@@ -25,7 +25,7 @@ use UnitEnum;
 
 /**
  * Halaman Tampilan Rapor (alur 9, Cetak): mengganti gambar latar halaman rapor dan latar halaman Dokumentasi Kegiatan
- * di PDF tanpa bantuan pengembang. Hanya untuk pemegang `rapor.atur`. Belum diganti berarti memakai gambar bawaan.
+ * di PDF, serta logo Qiroati rapor hafalan, tanpa bantuan pengembang. Hanya untuk pemegang `rapor.atur`. Belum diganti berarti memakai gambar bawaan.
  *
  * @property-read Schema $form
  */
@@ -93,13 +93,15 @@ class TampilanRapor extends Page
                 View::make('filament.rapor.latar')->viewData(fn (): array => $this->pratinjau()),
                 $pengunggah('rapor', 'Latar Halaman Rapor Baru'),
                 $pengunggah('dokumentasi', 'Latar Halaman Dokumentasi Kegiatan Baru'),
+                $pengunggah('qiroati', 'Logo Qiroati (Rapor Hafalan)')
+                    ->helperText('JPG, PNG, atau WebP, paling besar 5 MB. Dicetak di kanan kop rapor hafalan. PNG berlatar tembus pandang paling rapi.'),
             ]);
     }
 
     /**
      * Data pratinjau: gambar yang dipakai sekarang dan apakah sudah diganti.
      *
-     * @return array{latar: list<array{jenis: string, nama: string, uri: string, diganti: bool}>}
+     * @return array{latar: list<array{jenis: string, nama: string, uri: string|null, diganti: bool}>}
      */
     public function pratinjau(): array
     {
@@ -108,6 +110,7 @@ class TampilanRapor extends Page
         return ['latar' => [
             ['jenis' => 'rapor', 'nama' => 'Latar halaman rapor', 'uri' => $latar->uriData('rapor'), 'diganti' => $latar->diganti('rapor')],
             ['jenis' => 'dokumentasi', 'nama' => 'Latar halaman Dokumentasi Kegiatan', 'uri' => $latar->uriData('dokumentasi'), 'diganti' => $latar->diganti('dokumentasi')],
+            ['jenis' => 'qiroati', 'nama' => 'Logo Qiroati', 'uri' => $latar->logoQiroati(), 'diganti' => $latar->diganti('qiroati')],
         ]];
     }
 
@@ -137,7 +140,7 @@ class TampilanRapor extends Page
         $diganti = 0;
 
         try {
-            foreach (['rapor', 'dokumentasi'] as $jenis) {
+            foreach (['rapor', 'dokumentasi', 'qiroati'] as $jenis) {
                 $berkas = array_values(array_filter((array) ($isi[$jenis] ?? []), fn (mixed $f): bool => $f instanceof UploadedFile))[0] ?? null;
 
                 if ($berkas !== null) {

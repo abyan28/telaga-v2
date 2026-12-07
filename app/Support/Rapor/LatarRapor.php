@@ -9,12 +9,13 @@ use Illuminate\Support\Facades\Storage;
 /**
  * Gambar latar PDF rapor (alur 9, Cetak): latar halaman rapor dan latar halaman Dokumentasi Kegiatan. Yang dipakai
  * adalah gambar yang diunggah Operator di halaman Tampilan Rapor (disimpan privat di disk `local`), atau gambar bawaan
- * dari `resources/img/rapor/` bila belum ada. Gambar bawaan berasal dari template Word 2026/2027.
+ * dari `resources/img/rapor/` bila belum ada. Gambar bawaan berasal dari template Word 2026/2027. Logo Qiroati rapor
+ * hafalan diunggah di tempat yang sama, tetapi tidak punya gambar bawaan.
  */
 class LatarRapor
 {
     /** Kunci jenis latar dan pengaturan yang menyimpan lokasinya. */
-    public const JENIS = ['rapor' => KunciPengaturan::LatarRapor, 'dokumentasi' => KunciPengaturan::LatarDokumentasi];
+    public const JENIS = ['rapor' => KunciPengaturan::LatarRapor, 'dokumentasi' => KunciPengaturan::LatarDokumentasi, 'qiroati' => KunciPengaturan::LogoQiroati];
 
     public function __construct(private Pengaturan $pengaturan) {}
 
@@ -32,6 +33,14 @@ class LatarRapor
     public function dokumentasi(): string
     {
         return $this->jalur('dokumentasi');
+    }
+
+    /**
+     * Logo Qiroati sebagai data URI, atau null jika belum diunggah.
+     */
+    public function logoQiroati(): ?string
+    {
+        return $this->diganti('qiroati') ? $this->uriData('qiroati') : null;
     }
 
     /**
