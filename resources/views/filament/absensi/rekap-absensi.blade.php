@@ -1,6 +1,7 @@
 {{-- Rekap absensi satu kelas per bulan atau semester (spec 6.2). --}}
 @if ($laporan === null)
     <x-filament::section icon="lucide-chart-no-axes-column" data-halaman="rekap-absensi">
+        <x-slot name="heading">Rekap Absensi</x-slot>
         <p class="text-sm text-gray-600 dark:text-gray-400" data-kosong>Pilih kelas untuk melihat rekapnya.</p>
     </x-filament::section>
 @else

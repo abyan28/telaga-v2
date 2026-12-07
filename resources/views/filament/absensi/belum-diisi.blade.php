@@ -22,7 +22,7 @@
                             <td class="py-2 pe-3">{{ $baris['tanggal']->locale('id')->translatedFormat('l, d/m/Y') }}</td>
                             @if ($bisaMengisi)
                                 <td class="py-2 text-end">
-                                    <a href="{{ \App\Filament\Pages\Absensi\AbsensiKelasHarian::getUrl(['kelas' => $baris['kelas']->id, 'tanggal' => $baris['tanggal']->toDateString()]) }}" class="text-primary-600 hover:underline dark:text-primary-400">Isi</a>
+                                    <a href="{{ \App\Filament\Pages\Absensi\AbsensiKelasHarian::getUrl(['kelas' => $baris['kelas']->id, 'tanggal' => $baris['tanggal']->toDateString()]) }}" class="text-primary-600 hover:underline dark:text-primary-400" style="display: inline-block; padding: 0.625rem 0.875rem; font-weight: 600;">Isi</a>
                                 </td>
                             @endif
                         </tr>
