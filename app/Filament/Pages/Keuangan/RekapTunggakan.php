@@ -61,6 +61,21 @@ class RekapTunggakan extends Page implements HasTable
     }
 
     /**
+     * Tombol unduh Excel dan PDF untuk pilihan yang sedang tampil (spec 5.3). Berkas dibuka di tab baru.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'tunggakan', 'format' => $format] + array_filter(['kelas' => $this->tableFilters['kelas']['value'] ?? null], fn (mixed $n): bool => filled($n)));
+
+        return [
+            Action::make('unduhExcel')->label('Excel')->icon('lucide-file-spreadsheet')->color('gray')->url(fn (): string => $alamat('xlsx'), shouldOpenInNewTab: true),
+            Action::make('unduhPdf')->label('PDF')->icon('lucide-file-text')->color('gray')->url(fn (): string => $alamat('pdf'), shouldOpenInNewTab: true),
+        ];
+    }
+
+    /**
      * Rute lengkap dengan Beranda di awal.
      *
      * @return array<string|int, string>

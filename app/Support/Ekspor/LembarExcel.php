@@ -44,13 +44,15 @@ class LembarExcel
 
     /**
      * Menulis tabel: baris judul di `$barisJudul` (tebal, berwarna, dibekukan), lalu isinya. `$kolomTeks` berisi nomor
-     * kolom berbasis nol yang ditulis sebagai teks. Nilai tanggal (Carbon) otomatis menjadi tanggal Excel.
+     * kolom berbasis nol yang ditulis sebagai teks. Nilai tanggal (Carbon) otomatis menjadi tanggal Excel. `$formatKolom`
+     * memberi kode format angka per kolom (misalnya rupiah), dan `$akhirTebal` menebalkan baris terakhir (baris Jumlah).
      *
      * @param  list<string>  $judul
      * @param  list<list<mixed>>  $baris
      * @param  list<int>  $kolomTeks
+     * @param  array<int, string>  $formatKolom
      */
-    public static function tabel(Worksheet $lembar, int $barisJudul, array $judul, array $baris, array $kolomTeks = []): void
+    public static function tabel(Worksheet $lembar, int $barisJudul, array $judul, array $baris, array $kolomTeks = [], array $formatKolom = [], bool $akhirTebal = false): void
     {
         $akhir = Coordinate::stringFromColumnIndex(max(count($judul), 1));
 
@@ -82,8 +84,17 @@ class LembarExcel
                     $lembar->getStyle($sel)->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
                 } else {
                     $lembar->setCellValue($sel, $nilai);
+
+                    if (isset($formatKolom[$k]) && is_numeric($nilai)) {
+                        $lembar->getStyle($sel)->getNumberFormat()->setFormatCode($formatKolom[$k]);
+                    }
                 }
             }
+        }
+
+        if ($akhirTebal && $baris !== []) {
+            $terakhir = $barisJudul + count($baris);
+            $lembar->getStyle("A{$terakhir}:{$akhir}{$terakhir}")->getFont()->setBold(true);
         }
     }
 

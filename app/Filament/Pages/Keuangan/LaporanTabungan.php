@@ -8,6 +8,7 @@ use App\Models\Sistem\Akun;
 use App\Support\Keuangan\LaporanTabungan as Laporan;
 use BackedEnum;
 use Carbon\Carbon;
+use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
@@ -51,6 +52,21 @@ class LaporanTabungan extends Page
         $akun = Auth::user();
 
         return $akun instanceof Akun && $akun->can('laporan_keuangan.lihat');
+    }
+
+    /**
+     * Tombol unduh Excel dan PDF untuk pilihan yang sedang tampil (spec 5.3). Berkas dibuka di tab baru.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => $format] + array_filter(['dari' => $this->data['dari'] ?? null, 'sampai' => $this->data['sampai'] ?? null], fn (mixed $n): bool => filled($n)));
+
+        return [
+            Action::make('unduhExcel')->label('Excel')->icon('lucide-file-spreadsheet')->color('gray')->url(fn (): string => $alamat('xlsx'), shouldOpenInNewTab: true),
+            Action::make('unduhPdf')->label('PDF')->icon('lucide-file-text')->color('gray')->url(fn (): string => $alamat('pdf'), shouldOpenInNewTab: true),
+        ];
     }
 
     /**
