@@ -53,6 +53,7 @@ class Profil extends Page
     {
         return [
             Action::make('gantiUsername')
+                ->modalSubmitActionLabel('Simpan')
                 ->label('Ganti Username')
                 ->icon('lucide-at-sign')
                 ->color('gray')
@@ -79,6 +80,7 @@ class Profil extends Page
                 })),
 
             Action::make('gantiKataSandi')
+                ->modalSubmitActionLabel('Ganti Kata Sandi')
                 ->label('Ganti Kata Sandi')
                 ->icon('lucide-key-round')
                 ->color('gray')
@@ -95,6 +97,7 @@ class Profil extends Page
                 })),
 
             Action::make('gantiEmail')
+                ->modalSubmitActionLabel('Kirim Konfirmasi')
                 ->label('Ganti Email')
                 ->icon('lucide-mail')
                 ->color('gray')
@@ -109,6 +112,7 @@ class Profil extends Page
                 })),
 
             Action::make('keluarSemuaPerangkat')
+                ->modalSubmitActionLabel('Keluarkan')
                 ->label('Keluar dari Semua Perangkat')
                 ->icon('lucide-log-out')
                 ->color('danger')

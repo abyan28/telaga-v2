@@ -233,6 +233,7 @@ class AkunWaliResource extends Resource
                     ))
                     ->successNotificationTitle('Akun wali disimpan.'),
                 Action::make('tautkanAnak')
+                    ->modalSubmitActionLabel('Tautkan')
                     ->label('Tautkan Anak')
                     ->icon('lucide-link-2')
                     ->visible($punyaIzin)
@@ -248,6 +249,7 @@ class AkunWaliResource extends Resource
                         Notification::make()->success()->title($baru > 0 ? "{$baru} anak ditautkan." : 'Anak itu sudah tertaut.')->send();
                     }),
                 Action::make('lepasAnak')
+                    ->modalSubmitActionLabel('Lepas')
                     ->label('Lepas Anak')
                     ->icon('lucide-unlink-2')
                     ->visible(fn (Akun $record): bool => $punyaIzin() && $record->anak->isNotEmpty())

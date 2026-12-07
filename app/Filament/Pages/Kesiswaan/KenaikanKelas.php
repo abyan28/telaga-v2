@@ -190,6 +190,7 @@ class KenaikanKelas extends Page implements HasTable
     private function aksiLihat(): Action
     {
         return Action::make('lihat')
+            ->modalSubmitActionLabel('Simpan Rencana')
             ->label('Lihat')
             ->icon('lucide-eye')
             ->visible(fn (): bool => ! $this->bolehMengatur() && TahunAjaran::tujuanKenaikan() !== null)

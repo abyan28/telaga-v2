@@ -19,11 +19,11 @@ enum Transportasi: string implements PilihanIsian
     case AntarJemput = 'antar_jemput';
     case AngkutanUmum = 'angkutan_umum';
     case Perahu = 'perahu';
-    case Lainnya = 'lainnya';
     case KendaraanPribadi = 'kendaraan_pribadi';
     case KeretaApi = 'kereta_api';
     case Ojek = 'ojek';
     case Andong = 'andong';
+    case Lainnya = 'lainnya';
 
     /**
      * Nama yang tampil di halaman.

@@ -53,8 +53,8 @@ class PilihanEmisTest extends TestCase
                 'Kontrak/Kost', 'Tinggal di Asrama Pesantren', 'Panti Asuhan', 'Rumah Singgah', 'Lainnya',
             ], 30],
             'transportasi' => [Transportasi::class, [
-                'Jalan Kaki', 'Sepeda', 'Sepeda Motor', 'Mobil Pribadi', 'Antar Jemput Sekolah', 'Angkutan Umum', 'Perahu/Sampan', 'Lainnya',
-                'Kendaraan Pribadi', 'Kereta Api', 'Ojek', 'Andong/Bendi/Sado/Dokar/Delman/Becak',
+                'Jalan Kaki', 'Sepeda', 'Sepeda Motor', 'Mobil Pribadi', 'Antar Jemput Sekolah', 'Angkutan Umum', 'Perahu/Sampan',
+                'Kendaraan Pribadi', 'Kereta Api', 'Ojek', 'Andong/Bendi/Sado/Dokar/Delman/Becak', 'Lainnya',
             ], 30],
             'jarak' => [JarakKeSekolah::class, ['Kurang dari 5 km', 'Antara 5 – 10 Km', 'Antara 11 – 20 Km', 'Antara 21 – 30 Km', 'Lebih dari 30 Km'], 20],
             'waktu tempuh' => [WaktuTempuh::class, ['1-10 menit', '10-19 menit', '20-29 menit', '30-39 menit', '1-2 jam', '> 2 jam'], 20],

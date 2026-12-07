@@ -144,6 +144,7 @@ class ProfilPegawaiResource extends Resource
     public static function aksiProfil(): Action
     {
         return Action::make('profil')
+            ->modalSubmitActionLabel('Simpan')
             ->label(fn (?Akun $record): string => $record?->profilPegawai === null ? 'Lengkapi Profil' : 'Ubah Profil')
             ->icon('lucide-id-card')
             ->visible(fn (?Akun $record): bool => $record !== null && static::canEdit($record))

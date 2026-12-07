@@ -74,6 +74,7 @@ class LihatMurid extends ViewRecord
     private function aksiGantiFoto(): Action
     {
         return Action::make('gantiFoto')
+            ->modalSubmitActionLabel('Simpan')
             ->label(fn (): string => filled($this->murid()->foto) ? 'Ganti Foto' : 'Unggah Foto')
             ->icon('lucide-camera')
             ->color('gray')
@@ -127,6 +128,7 @@ class LihatMurid extends ViewRecord
     private function aksiTempatkan(): Action
     {
         return Action::make('tempatkan')
+            ->modalSubmitActionLabel('Tempatkan')
             ->label('Tempatkan di Kelas')
             ->icon('lucide-school')
             ->color('gray')
@@ -173,6 +175,7 @@ class LihatMurid extends ViewRecord
     private function aksiUbahStatus(): Action
     {
         return Action::make('ubahStatus')
+            ->modalSubmitActionLabel('Ubah Status')
             ->label('Ubah Status')
             ->icon('lucide-log-out')
             ->color('gray')
