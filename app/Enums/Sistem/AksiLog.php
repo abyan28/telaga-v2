@@ -109,6 +109,9 @@ enum AksiLog: string
     case TemplateRaporSimpan = 'template_rapor.simpan';
     case DaftarRaporSimpan = 'daftar_rapor.simpan';
     case ButirCapaianHapus = 'butir_capaian.hapus';
+    case BagianCapaianTambah = 'bagian_capaian.tambah';
+    case BagianCapaianHapus = 'bagian_capaian.hapus';
+    case LatarRaporSimpan = 'latar_rapor.simpan';
     case RaporBuatDraf = 'rapor.buat_draf';
     case KokurikulerSimpan = 'kokurikuler.simpan';
     case FotoKegiatanUnggah = 'foto_kegiatan.unggah';
@@ -221,6 +224,9 @@ enum AksiLog: string
             self::TemplateRaporSimpan => 'Simpan butir capaian rapor',
             self::DaftarRaporSimpan => 'Simpan daftar isian rapor',
             self::ButirCapaianHapus => 'Hapus butir capaian rapor',
+            self::BagianCapaianTambah => 'Tambah bagian capaian rapor',
+            self::BagianCapaianHapus => 'Hapus bagian capaian rapor',
+            self::LatarRaporSimpan => 'Ganti latar rapor',
             self::RaporBuatDraf => 'Buat draf rapor',
             self::KokurikulerSimpan => 'Simpan uraian kokurikuler kelas',
             self::FotoKegiatanUnggah => 'Unggah foto kegiatan',

@@ -38,6 +38,8 @@ enum KunciPengaturan: string
     case BulanPembagianTabungan = 'bulan_pembagian_tabungan';
     case RefleksiGuruBawaan = 'refleksi_guru_bawaan';
     case FaseRapor = 'fase_rapor';
+    case LatarRapor = 'latar_rapor';
+    case LatarDokumentasi = 'latar_dokumentasi';
     case JamKerja = 'jam_kerja';
     case AkunPenandaTanganId = 'akun_penanda_tangan_id';
     case FormatNomorSurat = 'format_nomor_surat';
@@ -94,6 +96,8 @@ enum KunciPengaturan: string
             self::BulanPembagianTabungan => 'Bulan pembagian tabungan',
             self::RefleksiGuruBawaan => 'Refleksi guru bawaan',
             self::FaseRapor => 'Fase di kepala rapor',
+            self::LatarRapor => 'Latar halaman rapor',
+            self::LatarDokumentasi => 'Latar halaman dokumentasi kegiatan',
             self::JamKerja => 'Jam kerja',
             self::AkunPenandaTanganId => 'Penanda tangan',
             self::FormatNomorSurat => 'Format nomor surat',
@@ -157,7 +161,7 @@ enum KunciPengaturan: string
             self::NamaYayasan => ['' => ['nullable', 'string', 'max:150']],
             self::AktaNotaris, self::Akreditasi, self::SkIzinOperasional => ['' => ['nullable', 'string', 'max:255']],
             self::TahunBerdiri => ['' => ['nullable', 'integer', 'between:1900,'.now()->year]],
-            self::Logo, self::SitusFotoPembuka => ['' => ['nullable', 'string', 'max:255']],
+            self::Logo, self::SitusFotoPembuka, self::LatarRapor, self::LatarDokumentasi => ['' => ['nullable', 'string', 'max:255']],
             self::Alamat => ['' => ['nullable', 'string', 'max:500']],
             self::Kota, self::KontakJamLayanan, self::SitusPpdbBerikutnya => ['' => ['nullable', 'string', 'max:100']],
             self::KodeWilayahSekolah => ['' => ['nullable', 'string', 'max:13', Rule::exists('wilayah', 'kode')->where('tingkat', 'kabupaten')]],

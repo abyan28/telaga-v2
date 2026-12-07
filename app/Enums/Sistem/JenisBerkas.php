@@ -18,6 +18,7 @@ enum JenisBerkas: string
     case LampiranPengumuman = 'lampiran_pengumuman';
     case FotoSitus = 'foto_situs';
     case KaryaAnak = 'karya_anak';
+    case LatarRapor = 'latar_rapor';
 
     /**
      * Folder di disk, sama dengan kodenya.
@@ -86,6 +87,7 @@ enum JenisBerkas: string
         return match ($this) {
             self::FotoKegiatan => 1280,
             self::FotoAnak, self::KaryaAnak => 800,
+            self::LatarRapor => 1800,
             self::FotoSitus => 1600,
             default => 2000,
         };
@@ -126,6 +128,7 @@ enum JenisBerkas: string
             self::LampiranPengumuman => 'Lampiran pengumuman',
             self::FotoSitus => 'Foto situs web',
             self::KaryaAnak => 'Karya anak',
+            self::LatarRapor => 'Latar rapor',
         };
     }
 

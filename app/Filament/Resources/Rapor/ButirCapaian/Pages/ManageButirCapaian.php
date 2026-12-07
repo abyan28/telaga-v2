@@ -20,13 +20,15 @@ class ManageButirCapaian extends ManageRecords
     protected static string $resource = ButirCapaianResource::class;
 
     /**
-     * Tombol Ubah Bagian dan Tambah Butir.
+     * Tombol Tambah Bagian, Hapus Bagian, Ubah Bagian, dan Tambah Butir.
      *
      * @return array<int, mixed>
      */
     protected function getHeaderActions(): array
     {
         return [
+            ButirCapaianResource::aksiTambahBagian(),
+            ButirCapaianResource::aksiHapusBagian(),
             ButirCapaianResource::aksiUbahBagian(),
             CreateAction::make()
                 ->label('Tambah Butir')

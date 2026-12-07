@@ -60,7 +60,6 @@ class ContohRaporTest extends TestCase
             'DESKRIPSI KEGIATAN KOKURIKULER', 'DESKRIPSI PENILAIAN PANCA CINTA', 'Capaian Sangat Baik.',
             'REFLEKSI GURU', 'REFLEKSI ORANG TUA', 'PRESENSI DAN DDTK', 'Tanpa Keterangan', '105 Cm/Normal',
             'Orang Tua/Wali Murid', 'Wali kelas', 'Mengetahui', '19 Desember 2026',
-            'Dokumentasi Kegiatan 8 Dimensi Profil Lulusan',
         ] as $teks) {
             $this->assertStringContainsString($teks, $html, "Teks \"{$teks}\" tidak ada di rapor.");
         }

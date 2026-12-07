@@ -283,7 +283,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 | Excel | PhpSpreadsheet, tanpa paket pembungkus | Data TELAGA kecil, sekitar 200 baris |
 | Unduh Data di kartu datatable panel staf | OpenSpout (sudah terpasang sebagai dependensi Filament) | Berkas `.xlsx` sederhana: satu baris judul tebal lalu isi tabel, paling banyak 5.000 baris. Ekspor berformat khusus (EMIS, laporan) tetap memakai PhpSpreadsheet |
 
-- Huruf disertakan di aplikasi: Arimo sebagai pengganti Arial dan Tinos sebagai pengganti Times New Roman. Ukurannya sama persis dengan aslinya, sehingga tata letak tidak bergeser, dan lisensinya boleh disertakan.
+- Huruf disertakan di aplikasi: Arimo (biasa, tebal, miring, tebal miring) sebagai pengganti Arial, Tinos sebagai pengganti Times New Roman, dan Carlito sebagai pengganti Calibri. Semuanya berlisensi OFL. Ukurannya sama persis dengan aslinya, sehingga tata letak tidak bergeser, dan lisensinya boleh disertakan.
 - Template di `referensi/` tidak memuat tulisan Arab. Jika kelak dibutuhkan, alat PDF diganti ke mPDF, karena dompdf tidak dapat menyusun huruf Arab dengan benar.
 
 ### Template surat
@@ -295,9 +295,9 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 - Ukuran kertas (A4 atau F4) dipilih Operator per surat. Jenis surat hanya menentukan pilihan bawaannya.
 
 ### PDF rapor
-- Kertas A4 tegak. Margin mengikuti template rapor: atas 2 cm, kanan 2 cm, bawah 2,7 cm, kiri 2,54 cm. Huruf Arimo.
+- Kertas A4 tegak. Margin mengikuti template rapor: atas 2 cm, kanan 2 cm, bawah 2,7 cm, kiri 2,54 cm. Huruf Arimo 12 pt untuk isi, judul rapor Tinos (Times New Roman) tebal 14 pt, mengikuti template Word. Latar halaman rapor (ikon sekolah yang dipudarkan) dan gambar anak-anak di tengah kaki halaman dipasang di setiap halaman; halaman Dokumentasi Kegiatan memakai latar sendiri (confetti, judulnya sudah menyatu di gambar). Latar dapat diganti Operator di halaman Tampilan Rapor (disimpan privat, bawaannya di `resources/img/rapor/`).
 - Lampiran Dokumentasi 8 Dimensi memakai kertas dan huruf yang sama dengan rapor, karena berada di PDF yang sama. Template aslinya memakai kertas Letter dan huruf Century Gothic.
-- Kaki halaman memuat nama murid dan "Halaman x dari y", agar cetakan satu kelas mudah disusun.
+- Kaki halaman (selain halaman lampiran) memuat garis tipis, nama murid di kiri, dan "{nomor} | LCPA" di kanan (Carlito 11 pt, mengikuti template Word), agar cetakan satu kelas mudah disusun.
 - Foto lampiran ditaruh di kotak berukuran tetap, diperkecil tanpa dipotong, dan dirata tengah.
 - PDF satu murid dibuat langsung saat diunduh.
 - PDF satu kelas dibuat di antrean, karena dapat melewati batas waktu halaman di shared hosting. Guru menekan tombol buat, lalu tombol unduh muncul setelah PDF siap. Berkasnya disimpan sementara 24 jam, lalu dihapus.

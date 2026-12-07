@@ -66,6 +66,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Menyetujui, mengembalikan, dan membuka kembali rapor | | ✓ | | |
 | | Tanggal akhir hitung dan tanggal pembagian rapor | ✓ | | | |
 | | Melihat dan mengunduh rapor semua kelas | ✓ | ✓ | | |
+| | Mengatur template rapor (butir dan bagian capaian, daftar isian) dan tampilan rapor (gambar latar) | ✓ | ✓ | | |
 | Pengukuran tumbuh kembang | Mencatat pengukuran kelas sendiri | | | | ✓ |
 | | Melihat pengukuran semua kelas | ✓ | ✓ | | |
 | Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |
@@ -75,7 +76,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Pegawai | Melihat dan mengubah profil pegawai (NIP, jabatan, data kepegawaian) | ✓ | | | |
 | Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
-Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, butir capaian dan daftar isian rapor, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
+Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
 
 ## 2. Log aktivitas
 
@@ -750,8 +751,8 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Lampiran: Dokumentasi Kegiatan 8 Dimensi Profil Lulusan | Untuk setiap dimensi: foto kegiatan dan capaian pembelajaran anak | Diisi guru |
 
 ### Butir capaian dan daftar isian
-- Daftar berikut disimpan sebagai data, bukan ditulis di kode, dan diatur Admin per tahun ajaran. Saat tahun ajaran berikutnya dibuat, daftar tahun sebelumnya disalin.
-  - Butir capaian bagian A, B, dan C beserta kalimat capaian umumnya.
+- Daftar berikut disimpan sebagai data, bukan ditulis di kode, dan diatur Admin, Operator, dan Kepala RA (izin `rapor.atur`) per tahun ajaran. Saat tahun ajaran berikutnya dibuat, daftar tahun sebelumnya disalin.
+  - Bagian capaian (bawaannya A, B, dan C) beserta kalimat capaian umum dan butir capaiannya. Bagian dapat ditambah (D, E, dan seterusnya, paling banyak 26) dan dihapus selama belum punya butir. Kode bagian otomatis berurutan menurut urutannya, dan setiap bagian dicetak satu halaman di rapor.
   - Aspek Panca Cinta. Bawaannya Cinta Allah Swt. dan Rasul-Nya, Cinta Ilmu, Cinta Lingkungan, Cinta Diri dan Sesama Manusia, dan Cinta Tanah Air.
   - Dimensi profil lulusan untuk lampiran. Bawaannya Keimanan dan Ketaqwaan, Kewargaan, Penalaran Kritis, Kreativitas, Kolaborasi, Kemandirian, Kesehatan, dan Komunikasi.
   - Predikat Panca Cinta. Bawaannya Sangat Baik, Baik, dan Cukup Baik.

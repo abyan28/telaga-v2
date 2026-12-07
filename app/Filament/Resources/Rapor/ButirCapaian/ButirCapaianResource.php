@@ -2,9 +2,11 @@
 
 namespace App\Filament\Resources\Rapor\ButirCapaian;
 
+use App\Actions\Rapor\HapusBagianCapaian;
 use App\Actions\Rapor\HapusButirCapaian;
 use App\Actions\Rapor\SimpanBagianCapaian;
 use App\Actions\Rapor\SimpanButirCapaian;
+use App\Actions\Rapor\TambahBagianCapaian;
 use App\Filament\Resources\Rapor\ButirCapaian\Pages\ManageButirCapaian;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -32,7 +34,7 @@ use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 /**
- * Halaman Template Rapor (alur 9, Butir capaian dan daftar isian): butir capaian bagian A, B, dan C per tahun ajaran,
+ * Halaman Template Rapor (alur 9, Butir capaian dan daftar isian): butir capaian bagian (A, B, C, dan seterusnya) per tahun ajaran,
  * beserta nama dan kalimat capaian umum tiap bagian. Hanya untuk pemegang `rapor.atur`. Aturannya ada di
  * App\Actions\Rapor. Butir hanya dinonaktifkan, tidak dihapus.
  */
@@ -173,7 +175,7 @@ class ButirCapaianResource extends Resource
                             : $query),
                     SelectFilter::make('kode_bagian')
                         ->label('Bagian')
-                        ->options(['A' => 'A', 'B' => 'B', 'C' => 'C'])
+                        ->options(fn (): array => BagianCapaian::query()->orderBy('kode')->distinct()->pluck('kode', 'kode')->all())
                         ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
                             ? $query->whereHas('bagian', fn (Builder $b) => $b->where('kode', $data['value']))
                             : $query),
@@ -216,6 +218,65 @@ class ButirCapaianResource extends Resource
         ), Datatable::MODE_CARI_TAMBAH)
             ->emptyStateHeading('Belum ada butir capaian')
             ->emptyStateDescription('Template rapor tahun ajaran ini kosong. Pilih tahun ajaran lain atau tambahkan butir.');
+    }
+
+    /**
+     * Aksi Tambah Bagian untuk kepala halaman: bagian baru (D, E, dan seterusnya) di akhir template tahun ajaran.
+     */
+    public static function aksiTambahBagian(): Action
+    {
+        return Action::make('tambahBagian')
+            ->label('Tambah Bagian')
+            ->icon('lucide-plus')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('create', ButirCapaian::class))
+            ->modalHeading('Tambah Bagian Capaian')
+            ->modalDescription('Bagian baru ditaruh di akhir dan dicetak satu halaman di rapor. Butirnya ditambahkan sesudahnya lewat Tambah Butir.')
+            ->schema([
+                Select::make('tahun_ajaran_id')
+                    ->label('Tahun Ajaran')
+                    ->options(fn (): array => self::pilihanTahun())
+                    ->default(fn (): ?int => TahunAjaran::aktif()?->id)
+                    ->required(),
+                TextInput::make('nama')->label('Nama Bagian')->required()->maxLength(150)->extraInputAttributes(ValidasiPeramban::atribut()),
+                Textarea::make('kalimat_capaian_umum')->label('Kalimat Capaian Umum')->required()->rows(4)->maxLength(2000)->extraInputAttributes(ValidasiPeramban::atribut()),
+            ])
+            ->action(function (array $data): void {
+                JalankanAksi::coba(fn () => app(TambahBagianCapaian::class)->handle(JalankanAksi::pelaku(), $data));
+            })
+            ->successNotificationTitle('Bagian ditambahkan.');
+    }
+
+    /**
+     * Aksi Hapus Bagian untuk kepala halaman: hanya bagian yang sudah tidak punya butir.
+     */
+    public static function aksiHapusBagian(): Action
+    {
+        return Action::make('hapusBagian')
+            ->label('Hapus Bagian')
+            ->icon('lucide-trash-2')
+            ->color('danger')
+            ->visible(fn (): bool => Gate::allows('create', ButirCapaian::class))
+            ->modalHeading('Hapus Bagian Capaian')
+            ->modalDescription('Hanya bagian yang sudah tidak punya butir yang dapat dihapus. Kode bagian lain dirapikan otomatis.')
+            ->schema([
+                Select::make('tahun_ajaran_id')
+                    ->label('Tahun Ajaran')
+                    ->options(fn (): array => self::pilihanTahun())
+                    ->default(fn (): ?int => TahunAjaran::aktif()?->id)
+                    ->required()
+                    ->live()
+                    ->dehydrated(false),
+                Select::make('bagian_capaian_id')
+                    ->label('Bagian')
+                    ->options(fn (Get $get): array => self::pilihanBagian($get('tahun_ajaran_id')))
+                    ->required(),
+            ])
+            ->action(function (array $data): void {
+                $bagian = BagianCapaian::query()->findOrFail($data['bagian_capaian_id']);
+                JalankanAksi::coba(fn () => app(HapusBagianCapaian::class)->handle(JalankanAksi::pelaku(), $bagian));
+            })
+            ->successNotificationTitle('Bagian dihapus.');
     }
 
     /**

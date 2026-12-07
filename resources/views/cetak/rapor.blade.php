@@ -3,7 +3,12 @@
     use App\Support\Rapor\KotakFoto;
     use Carbon\CarbonImmutable;
 
-    $huruf = fn (string $berkas): string => str_replace('\\', '/', resource_path('fonts/arimo/'.$berkas));
+    $huruf = fn (string $berkas): string => str_replace('\\', '/', resource_path('fonts/'.$berkas));
+    // Latar bawaan dari template Word; Operator dapat menggantinya lewat halaman Tampilan Rapor (App\Support\Rapor\LatarRapor).
+    $latar = app(\App\Support\Rapor\LatarRapor::class);
+    $latarRapor = $latar->rapor();
+    $latarDokumentasi = $latar->dokumentasi();
+    $maskot = $latar->maskot();
     $tanggal = CarbonImmutable::parse($isi['pengesahan']['tanggal'])->locale('id')->translatedFormat('j F Y');
     $baris = fn (string $teks): array => array_values(array_filter(array_map('trim', preg_split('/\R/', $teks) ?: [])));
     // Kotak foto lampiran: tetap, supaya baris tabel seragam dan foto tidak terpotong (arsi 6).
@@ -16,36 +21,47 @@
     <meta charset="utf-8">
     <title>Rapor {{ $isi['murid']['nama'] }}</title>
     <style>
-        @font-face { font-family: 'Arimo'; font-style: normal; font-weight: normal; src: url('{{ $huruf('Arimo-Regular.ttf') }}') format('truetype'); }
-        @font-face { font-family: 'Arimo'; font-style: normal; font-weight: bold; src: url('{{ $huruf('Arimo-Bold.ttf') }}') format('truetype'); }
+        @font-face { font-family: 'Arimo'; font-style: normal; font-weight: normal; src: url('{{ $huruf('arimo/Arimo-Regular.ttf') }}') format('truetype'); }
+        @font-face { font-family: 'Arimo'; font-style: normal; font-weight: bold; src: url('{{ $huruf('arimo/Arimo-Bold.ttf') }}') format('truetype'); }
+        @font-face { font-family: 'Arimo'; font-style: italic; font-weight: normal; src: url('{{ $huruf('arimo/Arimo-Italic.ttf') }}') format('truetype'); }
+        @font-face { font-family: 'Arimo'; font-style: italic; font-weight: bold; src: url('{{ $huruf('arimo/Arimo-BoldItalic.ttf') }}') format('truetype'); }
+        @font-face { font-family: 'Tinos'; font-style: normal; font-weight: bold; src: url('{{ $huruf('tinos/Tinos-Bold.ttf') }}') format('truetype'); }
+        @font-face { font-family: 'Carlito'; font-style: normal; font-weight: normal; src: url('{{ $huruf('carlito/Carlito-Regular.ttf') }}') format('truetype'); }
         @page { margin: 20mm 20mm 27mm 25.4mm; }
         * { box-sizing: border-box; }
-        body { font-family: 'Arimo', sans-serif; font-size: 10pt; line-height: 1.25; color: #1a1a1a; margin: 0; }
+        /* Huruf, ukuran, dan format mengikuti template Word: Arial 12 pt (Arimo), judul Times New Roman 14 pt tebal (Tinos). */
+        body { font-family: 'Arimo', sans-serif; font-size: 12pt; line-height: 1.2; color: #000; margin: 0; }
         table { width: 100%; border-collapse: collapse; }
         .halaman-baru { page-break-before: always; }
         .tengah { text-align: center; }
 
+        /* Latar dan gambar anak-anak di kaki halaman: dipasang tetap di setiap halaman, di belakang isi (letak mengikuti template). */
+        .latar-halaman { position: fixed; left: -40.6mm; top: -19.3mm; width: 224.7mm; height: 297.7mm; z-index: -1; }
+        .maskot-kaki { position: fixed; left: 60mm; top: 252.7mm; width: 51.5mm; height: 20.1mm; z-index: -1; }
+
         .kepala td { vertical-align: middle; }
-        .kepala .logo { width: 26mm; }
-        .kepala .logo img { width: 22mm; height: 22mm; }
-        .kepala .judul { font-size: 13pt; font-weight: bold; line-height: 1.3; }
+        .kepala .logo { width: 30mm; }
+        .kepala .logo img { width: 16mm; height: 20mm; }
+        .kepala .judul { font-family: 'Tinos', 'Times New Roman', serif; font-size: 14pt; font-weight: bold; line-height: 1.25; }
         .garis { border-bottom: 0.75pt solid #999; margin: 3mm 0 4mm; }
         .identitas { margin-left: 10mm; width: auto; }
-        .identitas td { padding: 0.4mm 0; }
-        .identitas .label { width: 38mm; }
+        .identitas td { padding: 0.6mm 0; }
+        .identitas .label { width: 42mm; }
         .identitas .titik { width: 5mm; }
 
-        h2.bagian { font-size: 11pt; margin: 5mm 0 2.5mm; }
-        table.capaian { margin-top: 1mm; }
-        table.capaian th { background: #d9d2e9; border: 0.75pt solid #7e6ba3; padding: 1.8mm 2mm; font-size: 9.5pt; }
-        table.capaian td { border: 0.75pt solid #b8aed3; padding: 1.4mm 2mm; vertical-align: middle; }
+        h2.bagian { font-size: 12pt; margin: 5mm 0 2.5mm; }
+        /* Tabel capaian sedikit melebar ke luar margin, seperti di template. */
+        table.capaian { margin: 1mm 0 0 -7.8mm; width: 185.5mm; }
+        table.capaian th { background: #ccc0d9; border: 0.75pt solid #000; padding: 1.6mm 2mm; font-size: 12pt; }
+        table.capaian td { border: 0.75pt solid #000; padding: 1.4mm 2mm; vertical-align: middle; }
         table.capaian .no { width: 13mm; text-align: center; }
-        table.capaian .tingkat { width: 38mm; text-align: center; color: #2b4fa3; }
-        table.capaian .umum td { font-weight: bold; padding: 2mm; }
+        table.capaian .tingkat { width: 38mm; text-align: center; color: #215868; }
+        table.capaian .umum td { font-weight: bold; font-style: italic; padding: 2mm; }
         tr { page-break-inside: avoid; }
 
-        .banner { background: #2f9ad6; color: #fff; font-weight: bold; text-align: center; padding: 2.5mm 0; border-radius: 4pt; margin: 0 12mm 5mm; }
-        .kotak { border: 1.5pt solid #f4b400; border-radius: 16pt; padding: 7mm 8mm; text-align: justify; }
+        .banner { background: #47aac4; color: #fff; font-weight: bold; text-align: center; padding: 2.5mm 0; border: 0.75pt solid #47aac4; border-radius: 4pt; margin: 0 12mm 5mm; }
+        .banner-coklat { background: #994808; border-color: #001f61; }
+        .kotak { border: 2pt solid #ffc000; border-radius: 16pt; padding: 7mm 8mm; text-align: justify; background: #fff; }
         .kotak p { margin: 0 0 4mm; }
         .kotak ul { margin: 0; padding-left: 6mm; }
         .kotak li { margin-bottom: 2mm; }
@@ -56,28 +72,33 @@
         .refleksi-guru p { margin: 0 0 3mm; text-align: justify; }
         .titik-isi { border-bottom: 0.75pt dotted #666; height: 8mm; }
 
-        .bar { background: #b6d7a8; font-weight: bold; padding: 1.5mm 2mm; margin-bottom: 3mm; }
+        .bar { background: #c2d69b; font-weight: bold; padding: 1.5mm 2mm; margin-bottom: 3mm; }
         table.presensi { margin-bottom: 7mm; }
-        table.presensi th { padding: 1.8mm 2mm; text-align: center; }
+        table.presensi th { padding: 1.8mm 2mm; text-align: center; background: #263b66; color: #fff; }
         table.presensi td { padding: 1.8mm 2mm; text-align: center; }
-        table.presensi .kehadiran td { background: #f4dede; }
-        table.presensi .perkembangan td { background: #e8efdb; }
+        table.presensi .kehadiran td { background: #f2dbdb; }
+        table.presensi .perkembangan td { background: #ebf1dd; }
 
         table.pengesahan td { vertical-align: top; text-align: center; }
         .ruang-ttd { height: 22mm; }
 
-        .banner-lampiran { background: #f5a623; color: #fff; font-weight: bold; font-size: 14pt; text-align: center; padding: 3mm 0; border-radius: 12pt; margin-bottom: 3mm; }
-        table.lampiran th { background: #fff; border: 0.75pt solid #444; padding: 1.5mm 2mm; font-size: 10pt; }
+        /* Halaman lampiran: tepat satu halaman penuh dengan latar sendiri (gambar sudah memuat judul), isi di dalam panel putih. */
+        .lampiran-halaman { margin: -20mm 0 0 -25.4mm; width: 210mm; height: 296mm; padding: 31mm 27mm 0 27mm; background-image: url('{{ $latarDokumentasi }}'); background-size: 210mm 296mm; background-repeat: no-repeat; }
+        table.lampiran { width: 156mm; }
+        table.lampiran th { background: #fff; border: 0.75pt solid #444; padding: 1.5mm 2mm; font-size: 12pt; }
         table.lampiran td { border: 0.75pt solid #444; padding: 1.5mm 2mm; vertical-align: top; }
         table.lampiran .no { width: 10mm; text-align: center; }
-        table.lampiran .dimensi { width: 72mm; }
+        table.lampiran .dimensi { width: 66mm; }
         table.lampiran .nama-dimensi { margin-bottom: 1.5mm; }
-        .kotak-foto { width: 60mm; height: 42mm; border: 0.5pt solid #ccc; text-align: center; }
+        .kotak-foto { width: 56mm; height: 42mm; border: 0.5pt solid #ccc; text-align: center; }
         .kotak-foto img { display: block; margin: 0 auto; }
-        table.lampiran .capaian-teks { font-size: 9.5pt; }
+        table.lampiran .capaian-teks { font-size: 10pt; }
     </style>
 </head>
 <body>
+    <img class="latar-halaman" src="{{ $latarRapor }}" alt="">
+    <img class="maskot-kaki" src="{{ $maskot }}" alt="">
+
     {{-- Kepala rapor --}}
     <table class="kepala">
         <tr>
@@ -155,14 +176,14 @@
 
     {{-- Refleksi guru dan orang tua --}}
     <div class="halaman-baru">
-        <div class="banner">REFLEKSI GURU</div>
+        <div class="banner banner-coklat">REFLEKSI GURU</div>
         <div class="kotak refleksi-guru">
             @foreach ($baris($isi['refleksi_guru']) as $kalimat)
                 <p>{{ $kalimat }}</p>
             @endforeach
         </div>
 
-        <div class="banner" style="margin-top: 8mm;">REFLEKSI ORANG TUA</div>
+        <div class="banner banner-coklat" style="margin-top: 8mm;">REFLEKSI ORANG TUA</div>
         @for ($i = 0; $i < 9; $i++)
             <div class="titik-isi"></div>
         @endfor
@@ -214,11 +235,10 @@
 
     {{-- Lampiran dokumentasi kegiatan 8 dimensi profil lulusan: 4 dimensi per halaman, foto di kotak tetap --}}
     @foreach (array_chunk($isi['lampiran'], 4, true) as $halaman => $kelompok)
-        <div class="halaman-baru">
-            <div class="banner-lampiran">Dokumentasi Kegiatan 8 Dimensi Profil Lulusan</div>
+        <div class="halaman-baru lampiran-halaman">
             <table class="lampiran">
                 <thead>
-                    <tr><th class="no">NO</th><th>Dokumentasi Kegiatan Pembelajaran</th><th>Capaian Pembelajaran</th></tr>
+                    <tr><th class="no" style="width: 8mm;">NO</th><th class="dimensi" style="width: 60mm;">Dokumentasi Kegiatan Pembelajaran</th><th style="width: 72mm;">Capaian Pembelajaran</th></tr>
                 </thead>
                 <tbody>
                     @foreach ($kelompok as $nomor => $dimensi)
