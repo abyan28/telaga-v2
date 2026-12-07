@@ -95,6 +95,8 @@ enum AksiLog: string
     case PpdbPengunduranDiri = 'ppdb.pengunduran_diri';
     case PpdbNis = 'ppdb.nis';
     case PpdbJadikanAktif = 'ppdb.jadikan_aktif';
+    case HariLiburSimpan = 'hari_libur.simpan';
+    case HariLiburHapus = 'hari_libur.hapus';
 
     /**
      * Nama yang tampil di halaman log.
@@ -188,6 +190,8 @@ enum AksiLog: string
             self::PpdbPengunduranDiri => 'Catat pengunduran diri',
             self::PpdbNis => 'Buat NIS',
             self::PpdbJadikanAktif => 'Jadikan Calon Aktif',
+            self::HariLiburSimpan => 'Simpan hari libur',
+            self::HariLiburHapus => 'Hapus hari libur',
         };
     }
 
