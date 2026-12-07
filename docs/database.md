@@ -1362,9 +1362,11 @@ Tabel acuan untuk menghitung keterangan pengukuran. Diisi sekali dari data resmi
 | Indeks | Kategori | Sumber |
 |---|---|---|
 | `tb_u` | Z < −3: Sangat pendek. −3 ≤ Z < −2: Pendek. −2 ≤ Z ≤ +3: Normal. Z > +3: Tinggi. | Permenkes 2/2020, Pasal 4 ayat (3) dan Lampiran Bab II huruf B. Dipakai juga untuk umur di atas 60 bulan. |
-| `bb_u` | Z < −3: Berat badan sangat kurang. −3 ≤ Z < −2: Berat badan kurang. −2 ≤ Z ≤ +1: Berat badan normal. Z > +1: Risiko berat badan lebih. | Permenkes 2/2020, Pasal 4 ayat (2) dan Lampiran Bab II huruf B. Dipakai juga untuk umur di atas 60 bulan. |
+| `bb_u` | Z < −3: Sangat kurang. −3 ≤ Z < −2: Kurang. −2 ≤ Z ≤ +1: Normal. Z > +1: Risiko lebih. | Permenkes 2/2020, Pasal 4 ayat (2) dan Lampiran Bab II huruf B. Dipakai juga untuk umur di atas 60 bulan. |
 | `lk_u` | Z < −2: Mikrosefali. −2 ≤ Z ≤ +2: Normal. Z > +2: Makrosefali. | Bukan dari Permenkes. Batas ±2 SD lazim dipakai bersama standar WHO. |
 
+- Nama kategori ditulis singkat (Permenkes: "Berat badan sangat kurang", "Berat badan kurang", "Berat badan normal", "Risiko berat badan lebih"), karena baris rapor sudah menyebut ukurannya, misalnya "17 Kg/Normal" (keputusan pemilik projek, 2026-12-07).
+- Z dibaca dengan membandingkan ukuran langsung dengan nilai SD di baris umurnya, seperti membaca tabel Permenkes. Isi tabel dimuat dari `database/data/standar-antropometri.csv`, yang disalin dari Excel resmi WHO; angka 0–60 bulan sama dengan tabel Permenkes 2/2020 (spec 7.6).
 - Batas kategori `tb_u` dan `bb_u` sudah dicocokkan dengan teks Permenkes 2/2020 di peraturan.go.id. Angka tabel per umur diketik dari dokumen sumbernya saat data diisi, lalu diperiksa ulang.
 - Umur dihitung dalam bulan penuh, sesuai Lampiran Permenkes: 2 bulan 29 hari dihitung 2 bulan.
 

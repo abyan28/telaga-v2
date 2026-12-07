@@ -15,6 +15,7 @@ use App\Filament\Pages\Kesiswaan\KelengkapanData;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
 use App\Filament\Pages\Keuangan\RekapTunggakan;
+use App\Filament\Pages\Rapor\PengukuranKelas;
 use App\Filament\Resources\Absensi\HariLibur\Pages\ManageHariLibur;
 use App\Filament\Resources\Absensi\PengajuanIzin\Pages\ManagePengajuanIzin;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
@@ -132,6 +133,7 @@ class UrutKolomTabelTest extends TestCase
             'Pengumuman' => [ManagePengumuman::class, []],
             'Template Rapor' => [ManageButirCapaian::class, []],
             'Daftar Isian Rapor' => [ManageDaftarRapor::class, []],
+            'Pengukuran Tumbuh Kembang' => [PengukuranKelas::class, []],
         ];
     }
 

@@ -117,6 +117,11 @@ enum AksiLog: string
     case FotoKegiatanUnggah = 'foto_kegiatan.unggah';
     case FotoKegiatanHapus = 'foto_kegiatan.hapus';
     case JadwalRaporSimpan = 'jadwal_rapor.simpan';
+    case PengukuranSimpan = 'pengukuran.simpan';
+    case RaporAjukan = 'rapor.ajukan';
+    case RaporKembalikan = 'rapor.kembalikan';
+    case RaporTerbitkan = 'rapor.terbitkan';
+    case RaporBukaRevisi = 'rapor.buka_revisi';
 
     /**
      * Nama yang tampil di halaman log.
@@ -232,6 +237,11 @@ enum AksiLog: string
             self::FotoKegiatanUnggah => 'Unggah foto kegiatan',
             self::FotoKegiatanHapus => 'Hapus foto kegiatan',
             self::JadwalRaporSimpan => 'Atur jadwal rapor',
+            self::PengukuranSimpan => 'Simpan pengukuran tumbuh kembang',
+            self::RaporAjukan => 'Ajukan rapor',
+            self::RaporKembalikan => 'Kembalikan rapor',
+            self::RaporTerbitkan => 'Setujui dan terbitkan rapor',
+            self::RaporBukaRevisi => 'Buka revisi rapor',
         };
     }
 
