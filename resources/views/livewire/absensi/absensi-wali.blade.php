@@ -12,7 +12,7 @@
     @else
         <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />
 
-        <section class="space-y-3" aria-labelledby="judul-rekap">
+        <section class="transisi-warna space-y-3" aria-labelledby="judul-rekap" wire:loading.class="opacity-60 pointer-events-none" wire:target="bulanSebelumnya,bulanBerikutnya">
             <div class="flex items-center justify-between gap-2">
                 <button type="button" wire:click="bulanSebelumnya" @disabled(! $adaSebelumnya) aria-label="Bulan sebelumnya"
                     class="transisi-warna inline-flex size-11 items-center justify-center rounded-kontrol border border-garis bg-permukaan hover:bg-permukaan-2 disabled:cursor-not-allowed disabled:opacity-40">

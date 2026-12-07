@@ -4,7 +4,6 @@
         Kembali ke Absensi
     </a>
 
-    <h1 class="text-xl font-bold text-tinta">Ajukan Izin atau Sakit</h1>
 
     @if ($anak->isEmpty())
         <x-keadaan.kosong judul="Belum dapat mengajukan" keterangan="Pengajuan hanya untuk anak yang berstatus Aktif. Hubungi sekolah jika ini keliru." />

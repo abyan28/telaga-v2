@@ -167,7 +167,8 @@
         <p
             id="{{ $id }}-klien"
             x-cloak
-            x-show="disentuh && pesanKlien !== ''"
+            {{-- Jika server sudah menolak dengan pesannya sendiri, pesan peramban disembunyikan agar tidak tampil dua kali. --}}
+            x-show="disentuh && pesanKlien !== '' && {{ $pesan ? 'false' : 'true' }}"
             x-text="pesanKlien"
             role="alert"
             class="mt-1.5 text-sm font-medium text-bahaya"

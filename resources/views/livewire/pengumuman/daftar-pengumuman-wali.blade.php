@@ -1,5 +1,4 @@
 <div class="space-y-4">
-    <h1 class="text-xl font-bold text-tinta">Pengumuman</h1>
 
     @if ($daftar->isEmpty())
         <x-keadaan.kosong judul="Belum ada pengumuman" keterangan="Pengumuman dari sekolah akan tampil di sini." />
