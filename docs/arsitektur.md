@@ -290,7 +290,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 - Template diketik Admin di editor di dalam sistem, bukan diunggah sebagai berkas Word. Berkas Word tidak dapat diubah menjadi PDF yang rapi tanpa LibreOffice, dan isi surat Draf harus dapat diubah di sistem.
 - Editor memakai TipTap, dengan tombol tebal, miring, garis bawah, perataan, daftar, dan tabel. Tampilannya diatur di `docs/ui-ux.md`.
 - Isian otomatis disisipkan lewat tombol "Sisipkan isian" dan tampil sebagai label di editor, sehingga tidak dapat salah ketik. Daftar isian ditulis di kode.
-- Template disimpan sebagai HTML. Kop surat dan blok tanda tangan tidak ditulis di template, tetapi dibuat sistem dari pengaturan, agar semua surat seragam.
+- Template disimpan sebagai HTML. Kop surat dan blok tanda tangan tidak ditulis di template, tetapi dibuat sistem dari pengaturan, agar semua surat seragam. Blok tanda tangan memuat gambar tanda tangan Kepala RA dan gambar stempel dari Pengaturan (PNG privat, hanya dipakai di PDF surat).
 - Satu isi surat menghasilkan PDF dan Word. Word memakai format yang lebih sederhana dan dimaksudkan untuk diedit di luar sistem.
 - Ukuran kertas (A4 atau F4) dipilih Operator per surat. Jenis surat hanya menentukan pilihan bawaannya.
 

@@ -819,12 +819,32 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Cetak
 - Rapor dapat diunduh sebagai PDF per murid atau satu kelas sekaligus untuk dicetak. Lampiran ikut dalam PDF yang sama, setelah halaman pengesahan.
 - Tempat di pengesahan diambil dari pengaturan, misalnya Karawang. Tanggalnya adalah tanggal pembagian rapor.
-- PDF memuat nama wali kelas dan Kepala RA tanpa NIP dan tanpa gambar tanda tangan. Akun Kepala RA diambil dari pengaturan penanda tangan (lihat bagian 11). Tanda tangan dibubuhkan langsung di cetakan.
+- PDF memuat nama wali kelas dan Kepala RA tanpa NIP dan tanpa gambar tanda tangan. Akun Kepala RA diambil dari pengaturan penanda tangan (lihat bagian 11). Tanda tangan dan stempel dibubuhkan langsung di cetakan (keputusan Kepala RA, 2026-12-07).
 - PDF mengikuti urutan bagian, tabel, dan area foto pada template, tetapi tidak harus sama persis. Tampilannya ada di bagian 6 `docs/arsitektur.md`.
 
 ### Murid pindah kelas, pindah sekolah, atau keluar
 - Murid yang pindah kelas di tengah semester mendapat rapor dari wali kelas tempat ia berada pada tanggal akhir hitung.
 - Murid yang pindah sekolah atau keluar sebelum tanggal akhir hitung tidak dibuatkan rapor semester itu.
+
+### Rapor hafalan
+Dokumen terpisah dari rapor utama, per murid per semester, tetap di menu Rapor (keputusan Kepala RA, 2026-12-07). Contohnya ada di `referensi/rapor/`.
+- Isinya bagian A sampai D berupa butir dengan penilaian BB/MB/BSH/BSB (butir dinamis seperti rapor utama), lalu bagian E Qiraati.
+- Bagian E hanya satu baris teks berformat jilid dan halaman, misalnya `Jilid 2. Hal 8.`, tanpa penilaian dan tanpa catatan.
+- Butir hafalan berbeda untuk Kelompok A dan Kelompok B. Yang menyusunnya setiap tahun ajaran adalah Kepala RA dan Operator.
+- Tidak ada kelompok mengaji tersendiri: kelompok mengaji sama dengan kelas. Setiap kelas punya satu Guru Qiraati, yaitu guru pendamping kelas itu, dan ia tidak mengajar di kelas lain. Ia mengisi rapor hafalan murid kelasnya dan menandatanganinya (tanda tangan basah di cetakan, PDF hanya memuat nama).
+- Murid pindah kelas mengikuti kelas pada tanggal akhir hitung, sama seperti rapor utama.
+- Disetujui Kepala RA sebelum dilihat wali, dan dibagikan bersamaan dengan rapor utama.
+- Kop memuat logo RA di kiri dan logo Qiroati di kanan. Logo Qiroati diunggah lewat sistem.
+
+### Buku induk
+Lembar profil dan rapor per anak, dicetak untuk semua murid RA pada satu tahun ajaran dan diurutkan menurut NIS (keputusan Kepala RA, 2026-12-07). Contohnya ada di `referensi/ppdb/`.
+- Dapat dibuat kapan saja dengan isian seadanya. Isian lengkapnya baru ada setelah akhir tahun ajaran.
+- "NO. URUT" di pojok lembar adalah nomor urut anak di dalam buku induk itu. Kode kecamatan, kabupaten/kota, dan provinsi diambil dari alamat sekolah.
+- No. Ijazah diketik manual (Operator). "Tamat belajar" diisi tanggal ijazah, yang sama dengan tanggal kelulusan.
+- Status yatim atau piatu dihitung otomatis dari status ayah dan ibu `meninggal` di data murid, tidak diisi terpisah.
+- Jumlah saudara, bahasa sehari-hari, dan imunisasi sudah ada di formulir PPDB. Yang ditambahkan ke formulir Data Tambahan wali hanyalah rincian saudara (kandung, tiri, angkat) dan ciri khusus.
+- Pemeriksaan kesehatan diisi wali kelas per semester dari pengukuran tumbuh kembang.
+- Hak akses dan tahap pengerjaannya ditetapkan saat task buku induk disusun.
 
 ## 10. Absensi pegawai
 
@@ -948,7 +968,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Penerbitan dan pembatalan dicatat di log.
 
 ### Unduhan dan arsip
-- Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan tanpa gambar tanda tangan. NIP ditulis "-" jika kosong. Tanda tangan dibubuhkan langsung di cetakan.
+- Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan, ditambah gambar tanda tangan Kepala RA dan gambar stempel sekolah yang tercetak otomatis (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai untuk membuat PDF surat. Hanya tanda tangan Kepala RA yang berupa gambar. NIP ditulis "-" jika kosong.
 - Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
 - Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
 
