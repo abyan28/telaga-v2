@@ -4,6 +4,8 @@ namespace App\Actions\Absensi;
 
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Sistem\AksiLog;
+use App\Models\Absensi\AbsensiKelas;
+use App\Models\Absensi\AbsensiMurid;
 use App\Models\Absensi\HariLibur;
 use App\Models\Sistem\Akun;
 use Illuminate\Support\Carbon;
@@ -14,8 +16,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Menambah atau mengubah hari libur (alur 8). Jika rentang yang dijadikan libur sudah berisi absensi, sistem meminta
- * konfirmasi lalu menghapus absensi pada tanggal itu. Tabel absensi baru dibuat Task 6.2, jadi `jumlahAbsensi()` dan
- * `hapusAbsensi()` diisi di sana; sampai itu keduanya tidak melakukan apa-apa.
+ * konfirmasi lalu menghapus absensi pada tanggal itu. Penghitungan dan penghapusannya ada di `jumlahAbsensi()` dan `hapusAbsensi()`.
  */
 class SimpanHariLibur
 {
@@ -80,17 +81,26 @@ class SimpanHariLibur
     }
 
     /**
-     * Banyak catatan absensi murid pada rentang tanggal. Diisi Task 6.2.
+     * Banyak catatan absensi (murid dan penanda kelas) pada rentang tanggal.
      */
     public function jumlahAbsensi(Carbon $mulai, Carbon $selesai): int
     {
-        return 0;
+        $rentang = [$mulai->toDateString(), $selesai->toDateString()];
+
+        return AbsensiMurid::query()->whereBetween('tanggal', $rentang)->count()
+            + AbsensiKelas::query()->whereBetween('tanggal', $rentang)->count();
     }
 
     /**
-     * Menghapus absensi kelas dan murid pada rentang tanggal. Diisi Task 6.2.
+     * Menghapus absensi kelas dan murid pada rentang tanggal.
      */
-    private function hapusAbsensi(Carbon $mulai, Carbon $selesai): void {}
+    private function hapusAbsensi(Carbon $mulai, Carbon $selesai): void
+    {
+        $rentang = [$mulai->toDateString(), $selesai->toDateString()];
+
+        AbsensiMurid::query()->whereBetween('tanggal', $rentang)->delete();
+        AbsensiKelas::query()->whereBetween('tanggal', $rentang)->delete();
+    }
 
     /**
      * Keterangan tambahan log bila ada absensi yang ikut terhapus.
