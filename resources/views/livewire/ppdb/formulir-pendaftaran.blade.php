@@ -89,11 +89,12 @@
                     <x-isian nama="isian.nama_lengkap" label="Nama lengkap" wire:model="isian.nama_lengkap" :panjang-max="100" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.nama_panggilan" label="Nama panggilan" wire:model="isian.nama_panggilan" :panjang-max="50" wajib />
                     <x-isian.nik nama="isian.nik" label="NIK anak" wire:model.live.blur="isian.nik" wajib />
-                    <x-isian.nik nama="isian.no_kk" label="Nomor KK" wire:model="isian.no_kk" petunjuk="Tepat 16 digit angka, sesuai kartu keluarga. Boleh dikosongkan." />
 
                     @if ($peringatanNik)
                         <p class="rounded-kontrol bg-peringatan-muda px-3 py-2 text-sm font-medium text-peringatan-teks sm:col-span-2" role="status">{{ $peringatanNik }}</p>
                     @endif
+
+                    <x-isian.nik nama="isian.no_kk" label="Nomor KK" wire:model="isian.no_kk" petunjuk="Tepat 16 digit angka, sesuai kartu keluarga. Boleh dikosongkan." />
 
                     <x-isian.pilihan nama="isian.jenis_kelamin" label="Jenis kelamin" wire:model="isian.jenis_kelamin" kosong="Pilih jenis kelamin" wajib>
                         @foreach (JenisKelamin::cases() as $pilihan)
