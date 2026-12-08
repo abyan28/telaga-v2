@@ -1,23 +1,36 @@
-@props(['berita'])
-{{-- Berita: satu berita utama dan paling banyak tiga judul berikutnya. --}}
-<section id="berita" data-bagian="berita" aria-labelledby="judul-berita" class="bg-permukaan-2">
-    <div class="mx-auto max-w-6xl space-y-7 px-6 py-18">
-        <h2 id="judul-berita" class="muncul text-3xl font-extrabold text-utama-teks">Berita Sekolah</h2>
-        <div @class(['grid items-start gap-6', 'lg:grid-cols-[2fr_1fr]' => $berita->count() > 1])>
-            <x-beranda.kartu-berita :berita="$berita->first()" cuplikan class="muncul" />
-            @if ($berita->count() > 1)
-                <ul class="divide-y divide-garis border-y border-garis">
-                    @foreach ($berita->slice(1) as $satu)
-                        <li class="muncul">
-                            <a href="{{ route('berita.isi', $satu->slug) }}" class="transisi-warna block py-4 hover:text-utama-teks">
-                                <span class="block text-sm text-redup">{{ $satu->terbit_pada->translatedFormat('j F Y') }}</span>
-                                <span class="mt-1 block font-bold">{{ $satu->judul }}</span>
-                            </a>
-                        </li>
-                    @endforeach
-                </ul>
-            @endif
+@props(['berita', 'judul'])
+{{-- Berita (ui 9): satu berita utama dan paling banyak tiga judul berikutnya, lalu tombol Semua Berita. --}}
+@php($utama = $berita->first())
+<section id="berita" data-bagian="berita" aria-labelledby="judul-berita" class="band layar">
+    <div class="isi">
+        <x-landing.kepala :isi="$judul" id="judul-berita" kiri style="margin-bottom: 24px" />
+        <div class="berita-grid">
+            <a class="utama-berita m" data-m="naik" href="{{ route('berita.isi', $utama->slug) }}">
+                @if ($utama->urlSampul())
+                    <img class="sampul" src="{{ $utama->urlSampul() }}" alt="" loading="lazy">
+                @endif
+                <div>
+                    <time class="tgl" datetime="{{ $utama->terbit_pada->toDateString() }}">{{ $utama->terbit_pada->format('d/m/Y') }}</time>
+                    <h3>{{ $utama->judul }}</h3>
+                    <p>{{ $utama->cuplikan() }}</p>
+                </div>
+            </a>
+            <div class="daftar-berita" data-urut="kanan">
+                @foreach ($berita->slice(1) as $satu)
+                    <a class="kabar" href="{{ route('berita.isi', $satu->slug) }}">
+                        @if ($satu->urlSampul())
+                            <img class="sampul" src="{{ $satu->urlSampul() }}" alt="" loading="lazy">
+                        @else
+                            <span class="sampul" aria-hidden="true"></span>
+                        @endif
+                        <div>
+                            <time class="tgl" datetime="{{ $satu->terbit_pada->toDateString() }}">{{ $satu->terbit_pada->format('d/m/Y') }}</time>
+                            <b>{{ $satu->judul }}</b>
+                        </div>
+                    </a>
+                @endforeach
+                <a class="tombol garis kecil" href="{{ route('berita.daftar') }}">Semua Berita</a>
+            </div>
         </div>
-        <x-tombol jenis="teks" :href="route('berita.daftar')">Semua Berita</x-tombol>
     </div>
 </section>

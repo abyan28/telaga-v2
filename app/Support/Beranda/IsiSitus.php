@@ -3,6 +3,7 @@
 namespace App\Support\Beranda;
 
 use App\Actions\Ppdb\SyaratUsiaPpdb;
+use App\Enums\Beranda\BagianSitus;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Beranda\Berita;
@@ -10,6 +11,7 @@ use App\Models\Beranda\FotoGaleri;
 use App\Models\Keuangan\JenisTagihan;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Support\Pengaturan;
+use App\Support\Rupiah;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 
@@ -28,13 +30,15 @@ class IsiSitus
     /**
      * Isi bilah atas dan kaki halaman. Menunya hanya memuat bagian landing page yang sedang tampil.
      *
-     * @return array{menu: array<string, string>, yayasan: ?string, npsn: ?string}
+     * @return array{menu: array<string, string>, yayasan: ?string, npsn: ?string, kota: ?string, kontak: ?array<string, mixed>, medsos: list<array{jenis: string, nama: string, url: string}>, ajakan: string}
      */
     public function kerangka(): array
     {
         return [
             'menu' => array_filter([
                 'profil' => $this->profil() ? 'Profil' : null,
+                'program' => $this->programKelas() ? 'Program' : null,
+                'sehari' => $this->jadwalHarian() ? 'Keseharian' : null,
                 'ppdb' => 'PPDB',
                 'berita' => Berita::query()->terbit()->exists() ? 'Berita' : null,
                 'galeri' => FotoGaleri::query()->exists() ? 'Galeri' : null,
@@ -42,6 +46,123 @@ class IsiSitus
             ]),
             'yayasan' => $this->teks(KunciPengaturan::NamaYayasan),
             'npsn' => $this->teks(KunciPengaturan::Npsn),
+            'kota' => $this->teks(KunciPengaturan::Kota),
+            'kontak' => $this->kontak(),
+            'medsos' => $this->medsos(),
+            'ajakan' => $this->judulBagian()[BagianSitus::Ajakan->value]['judul'],
+        ];
+    }
+
+    /**
+     * Judul dan pengantar setiap bagian. Isian Operator yang kosong diganti bawaan.
+     *
+     * @return array<string, array{judul: string, pengantar: ?string}>
+     */
+    public function judulBagian(): array
+    {
+        $tersimpan = (array) $this->pengaturan->ambil(KunciPengaturan::SitusJudulBagian);
+        $hasil = [];
+
+        foreach (BagianSitus::cases() as $bagian) {
+            $isi = (array) ($tersimpan[$bagian->value] ?? []);
+            $hasil[$bagian->value] = [
+                'judul' => filled($isi['judul'] ?? null) ? (string) $isi['judul'] : $bagian->judulBawaan(),
+                'pengantar' => $bagian->punyaPengantar() ? (filled($isi['pengantar'] ?? null) ? (string) $isi['pengantar'] : $bagian->pengantarBawaan()) : null,
+            ];
+        }
+
+        return $hasil;
+    }
+
+    /**
+     * Kartu Program Kelas, paling banyak empat.
+     *
+     * @return list<array{usia: ?string, nama: string, keterangan: ?string, poin: list<string>}>
+     */
+    public function programKelas(): array
+    {
+        return array_map(fn (array $kelas): array => [
+            'usia' => $kelas['usia'] ?? null,
+            'nama' => (string) $kelas['nama'],
+            'keterangan' => $kelas['keterangan'] ?? null,
+            'poin' => array_values((array) ($kelas['poin'] ?? [])),
+        ], $this->daftar(KunciPengaturan::SitusProgramKelas));
+    }
+
+    /**
+     * Ubin Kegiatan Belajar.
+     *
+     * @return list<array{ikon: string, judul: string, keterangan: ?string}>
+     */
+    public function kegiatan(): array
+    {
+        return $this->daftar(KunciPengaturan::SitusKegiatan);
+    }
+
+    /**
+     * Jadwal sehari, urut jam.
+     *
+     * @return list<array{jam: string, kegiatan: string, keterangan: ?string}>
+     */
+    public function jadwalHarian(): array
+    {
+        $jadwal = $this->daftar(KunciPengaturan::SitusJadwalHarian);
+        usort($jadwal, fn (array $a, array $b): int => strcmp((string) $a['jam'], (string) $b['jam']));
+
+        return $jadwal;
+    }
+
+    /**
+     * Kartu Pembiasaan Islami.
+     *
+     * @return list<array{gambar: string, judul: string, keterangan: ?string}>
+     */
+    public function pembiasaan(): array
+    {
+        return $this->daftar(KunciPengaturan::SitusPembiasaan);
+    }
+
+    /**
+     * Kartu Fasilitas.
+     *
+     * @return list<array{gambar: string, nama: string, keterangan: ?string}>
+     */
+    public function fasilitas(): array
+    {
+        return $this->daftar(KunciPengaturan::SitusFasilitas);
+    }
+
+    /**
+     * Tombol media sosial berurutan WhatsApp, Instagram, Facebook, YouTube (ui 9). Yang alamatnya kosong tidak ada.
+     *
+     * @return list<array{jenis: string, nama: string, url: string}>
+     */
+    public function medsos(): array
+    {
+        $tombol = [
+            ['jenis' => 'whatsapp', 'nama' => 'WhatsApp', 'url' => $this->urlWhatsapp($this->teks(KunciPengaturan::KontakWhatsapp))],
+            ['jenis' => 'instagram', 'nama' => 'Instagram', 'url' => $this->teks(KunciPengaturan::MedsosInstagram)],
+            ['jenis' => 'facebook', 'nama' => 'Facebook', 'url' => $this->teks(KunciPengaturan::MedsosFacebook)],
+            ['jenis' => 'youtube', 'nama' => 'YouTube', 'url' => $this->teks(KunciPengaturan::MedsosYoutube)],
+        ];
+
+        return array_values(array_filter($tombol, fn (array $satu): bool => $satu['url'] !== null));
+    }
+
+    /**
+     * Langkah Mendaftar, mengikuti alur PPDB (alur 5). Nominal biaya pendaftaran diambil dari jenis tagihannya.
+     *
+     * @return list<array{judul: string, keterangan: string}>
+     */
+    public function langkahDaftar(): array
+    {
+        $biaya = $this->biayaPendaftaran();
+
+        return [
+            ['judul' => 'Isi formulir', 'keterangan' => 'Buat akun dengan email, lalu isi data anak dan unggah dokumen.'],
+            ['judul' => 'Bayar pendaftaran', 'keterangan' => ($biaya === null ? 'Transfer biaya pendaftaran' : 'Transfer '.Rupiah::format($biaya)).' dan unggah buktinya.'],
+            ['judul' => 'Berkas diperiksa', 'keterangan' => 'Sekolah memeriksa dokumen dan mengabari hasilnya lewat email.'],
+            ['judul' => 'Diterima', 'keterangan' => 'Lunasi biaya penerimaan, lalu anak siap masuk di tahun ajaran baru.'],
         ];
     }
 
@@ -177,10 +298,18 @@ class IsiSitus
             'urlTelepon' => $isi['telepon'] === null ? null : 'tel:'.preg_replace('/[^0-9+]/', '', $isi['telepon']),
             'urlWhatsapp' => $this->urlWhatsapp($isi['whatsapp']),
             'urlPeta' => "https://www.google.com/maps/search/?api=1&query={$lintang},{$bujur}",
-            'urlBingkaiPeta' => 'https://www.openstreetmap.org/export/embed.html?bbox='
-                .implode('%2C', [$bujur - 0.004, $lintang - 0.0025, $bujur + 0.004, $lintang + 0.0025])
-                ."&layer=mapnik&marker={$lintang}%2C{$bujur}",
+            'urlBingkaiPeta' => "https://maps.google.com/maps?q={$lintang},{$bujur}&z=17&hl=id&output=embed",
         ];
+    }
+
+    /**
+     * Daftar isian Operator yang tersimpan, dengan nomor urut ulang.
+     *
+     * @return list<array<string, mixed>>
+     */
+    private function daftar(KunciPengaturan $kunci): array
+    {
+        return array_values(array_filter((array) $this->pengaturan->ambil($kunci), 'is_array'));
     }
 
     /**

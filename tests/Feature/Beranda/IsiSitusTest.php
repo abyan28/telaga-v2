@@ -120,7 +120,7 @@ class IsiSitusTest extends TestCase
         // Perubahan langsung tampil.
         $this->get('/')->assertSee('Profil singkat.')->assertSee('Misi dua')->assertSee('Visi kami.')
             ->assertSee('Usia berapa?')->assertSee('https://wa.me/6281234567890')->assertSee('info@contoh.sch.id')
-            ->assertSee('Perkiraan dibuka: Oktober 2027')->assertSee('berdiri sejak');
+            ->assertSee('Perkiraan dibuka')->assertSee('Oktober 2027')->assertSee('berdiri sejak');
     }
 
     public function test_isian_dikosongkan_kembali_ke_bawaan(): void
@@ -156,18 +156,98 @@ class IsiSitusTest extends TestCase
 
     public function test_bagian_kosong_tidak_tampil(): void
     {
+        // Kontak tetap tampil karena nomor WhatsApp punya bawaan. Telepon yang kosong tidak tampil.
         $this->get('/')->assertOk()
             ->assertSee('data-bagian="pembuka"', false)
             ->assertSee('data-bagian="ppdb"', false)
             ->assertDontSee('data-bagian="profil"', false)
-            ->assertDontSee('data-bagian="kontak"', false)
-            ->assertDontSee('Peta lokasi sekolah');
+            ->assertSee('data-bagian="kontak"', false)
+            ->assertSee('0851-1950-0027')
+            ->assertDontSee('data-kontak="telepon"', false);
 
         $this->atur(KunciPengaturan::SitusVisi, 'Visi saja');
-        $this->atur(KunciPengaturan::Alamat, 'Jalan Contoh 1');
 
-        $this->get('/')->assertSee('data-bagian="profil"', false)->assertDontSee('Misi')
-            ->assertSee('data-bagian="kontak"', false)->assertSee('Peta lokasi sekolah')->assertDontSee('data-kontak="telepon"', false);
+        $this->get('/')->assertSee('data-bagian="profil"', false)->assertDontSee('Misi');
+    }
+
+    public function test_operator_mengisi_bagian_baru_dari_halaman(): void
+    {
+        $this->actingAs($this->operator);
+
+        Livewire::test(IsiHalaman::class)
+            ->fillForm([
+                'situs_judul_bagian' => ['program' => ['judul' => 'Kelas Kami', 'pengantar' => ''], 'ajakan' => ['judul' => 'Ayo bergabung']],
+                'situs_program_kelas' => [['nama' => 'Kelompok A', 'usia' => 'Usia 4–5 tahun', 'keterangan' => 'Kelas awal.', 'poin' => ['Mengaji', 'Bermain']]],
+                'situs_kegiatan' => [['ikon' => 'music', 'judul' => 'Bernyanyi', 'keterangan' => 'Lagu islami.']],
+                'situs_jadwal_harian' => [['jam' => '07:30', 'kegiatan' => 'Datang', 'keterangan' => '']],
+                'situs_pembiasaan' => [['gambar' => 'salam', 'judul' => 'Salam', 'keterangan' => '']],
+                'situs_fasilitas' => [['gambar' => 'kelas', 'nama' => 'Ruang kelas', 'keterangan' => 'Cerah.']],
+                'medsos_instagram' => 'https://www.instagram.com/akun_uji',
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $pembaca = app(Pengaturan::class);
+        $this->assertSame(['program' => ['judul' => 'Kelas Kami'], 'ajakan' => ['judul' => 'Ayo bergabung']], $pembaca->ambil(KunciPengaturan::SitusJudulBagian));
+        $this->assertSame(['Mengaji', 'Bermain'], $pembaca->ambil(KunciPengaturan::SitusProgramKelas)[0]['poin']);
+        $this->assertSame('07:30', $pembaca->ambil(KunciPengaturan::SitusJadwalHarian)[0]['jam']);
+        $this->assertSame('music', $pembaca->ambil(KunciPengaturan::SitusKegiatan)[0]['ikon']);
+        $this->assertSame('https://www.instagram.com/akun_uji', $pembaca->ambil(KunciPengaturan::MedsosInstagram));
+        $this->assertTrue(LogAktivitas::query()->where('akun_id', $this->operator->id)->where('keterangan', 'like', '%program kelas%')->exists());
+
+        $judul = app(IsiSitus::class)->judulBagian();
+        $this->assertSame('Kelas Kami', $judul['program']['judul']);
+        // Pengantar yang dikosongkan memakai bawaan.
+        $this->assertSame('Kelompok ditentukan dari usia anak saat tahun ajaran dimulai.', $judul['program']['pengantar']);
+    }
+
+    public function test_baris_dan_butir_kosong_dibuang_dan_judul_kosong_kembali_ke_bawaan(): void
+    {
+        $this->simpan([
+            'situs_program_kelas' => [['nama' => 'Kelompok A', 'poin' => ['Satu', '', null]], ['nama' => '', 'usia' => '', 'poin' => []]],
+            'situs_jadwal_harian' => [['jam' => '08:15:00', 'kegiatan' => 'Mengaji']],
+            'situs_judul_bagian' => ['program' => ['judul' => 'Kelas Kami']],
+        ]);
+
+        $pembaca = app(Pengaturan::class);
+        $this->assertCount(1, $pembaca->ambil(KunciPengaturan::SitusProgramKelas));
+        $this->assertSame(['Satu'], $pembaca->ambil(KunciPengaturan::SitusProgramKelas)[0]['poin']);
+        $this->assertSame('08:15', $pembaca->ambil(KunciPengaturan::SitusJadwalHarian)[0]['jam']);
+
+        $this->simpan(['situs_judul_bagian' => ['program' => ['judul' => ' ', 'pengantar' => null]]]);
+        $this->assertNull($pembaca->tersimpan(KunciPengaturan::SitusJudulBagian));
+        $this->assertSame('Dua kelompok, satu langkah menuju SD', app(IsiSitus::class)->judulBagian()['program']['judul']);
+    }
+
+    public function test_isian_bagian_baru_yang_tidak_sah_ditolak(): void
+    {
+        $kelas = fn (int $n): array => array_fill(0, $n, ['nama' => 'Kelompok']);
+
+        foreach ([
+            ['situs_program_kelas' => $kelas(5)],
+            ['situs_program_kelas' => [['nama' => 'A', 'poin' => array_fill(0, 7, 'poin')]]],
+            ['situs_program_kelas' => [['usia' => 'Tanpa nama']]],
+            ['situs_program_kelas' => [['nama' => str_repeat('a', 51)]]],
+            ['situs_kegiatan' => [['ikon' => 'bukan-ikon', 'judul' => 'A']]],
+            ['situs_kegiatan' => array_fill(0, 10, ['ikon' => 'star', 'judul' => 'A'])],
+            ['situs_jadwal_harian' => [['jam' => '25:00', 'kegiatan' => 'A']]],
+            ['situs_jadwal_harian' => [['jam' => '07:00']]],
+            ['situs_pembiasaan' => [['gambar' => 'bukan-gambar', 'judul' => 'A']]],
+            ['situs_fasilitas' => [['gambar' => 'kelas', 'nama' => '']]],
+            ['situs_fasilitas' => [['gambar' => 'kelas', 'nama' => 'A', 'lain' => 'x']]],
+            ['situs_judul_bagian' => ['bukan_bagian' => ['judul' => 'A']]],
+            ['situs_judul_bagian' => ['program' => ['judul' => str_repeat('a', 121)]]],
+            ['situs_judul_bagian' => ['ajakan' => ['judul' => 'A', 'pengantar' => 'Tidak dipakai']]],
+            ['medsos_youtube' => 'http://youtube.com/kanal'],
+            ['medsos_facebook' => 'bukan alamat'],
+        ] as $nilai) {
+            try {
+                $this->simpan($nilai);
+                $this->fail('Seharusnya ditolak: '.json_encode($nilai));
+            } catch (ValidationException) {
+                $this->addToAssertionCount(1);
+            }
+        }
     }
 
     public function test_judul_tanpa_penanda_kata_ditampilkan_apa_adanya(): void

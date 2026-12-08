@@ -1,7 +1,7 @@
 <x-layouts.situs :judul="$berita->judul" :kerangka="$kerangka">
-    <article class="mx-auto max-w-3xl space-y-5 px-6 py-10">
+    <article class="isi halaman-berita max-w-3xl space-y-5">
         <header class="space-y-2">
-            <h1 class="text-3xl font-bold leading-tight sm:text-4xl">{{ $berita->judul }}</h1>
+            <h1 class="text-3xl leading-tight text-utama-teks sm:text-4xl">{{ $berita->judul }}</h1>
             <p class="text-sm text-redup"><time datetime="{{ $berita->terbit_pada->toDateString() }}">{{ $berita->terbit_pada->translatedFormat('j F Y') }}</time></p>
         </header>
 

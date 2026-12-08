@@ -1,39 +1,32 @@
-@props(['profil'])
-{{-- Profil sekolah di pita hijau: profil dan visi di kiri, misi bernomor di kanan. --}}
-<section id="profil" data-bagian="profil" aria-labelledby="judul-profil" class="pita-hijau">
-    <div class="mx-auto max-w-6xl space-y-10 px-6 py-16">
-        <div class="muncul space-y-4">
-            <h2 id="judul-profil" class="text-3xl font-extrabold">Profil Sekolah</h2>
+@props(['profil', 'judul'])
+{{-- Profil (ui 9): judul, profil sekolah, visi, misi bertanda centang, akreditasi, dan ilustrasi maskot mengaji. --}}
+<section id="profil" data-bagian="profil" aria-labelledby="judul-profil" class="krem band layar">
+    <div class="isi dua">
+        <div>
+            <h2 id="judul-profil" class="pecah">{{ $judul['judul'] }}</h2>
             @if ($profil['profil'])
-                <p class="max-w-2xl whitespace-pre-line">{{ $profil['profil'] }}</p>
+                <p class="profil-teks m" data-m="naik">{{ $profil['profil'] }}</p>
+            @endif
+            @if ($profil['visi'])
+                <p class="visi m" data-m="naik"><span class="sr-only">Visi: </span>"{{ $profil['visi'] }}"</p>
+            @endif
+            @if ($profil['misi'])
+                <h3 class="sr-only">Misi</h3>
+                <ul class="misi" data-urut="kiri">
+                    @foreach ($profil['misi'] as $butir)
+                        <li>
+                            <svg viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19" fill="#F2B632"/><path d="m-8 0 5 6 11-12" stroke="#2A1D00" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                            <span>{{ $butir }}</span>
+                        </li>
+                    @endforeach
+                </ul>
             @endif
             @if ($profil['akreditasi'])
-                <p class="pita-label text-sm font-semibold">Akreditasi: {{ $profil['akreditasi'] }}</p>
+                <span class="lencana m" data-m="pop"><x-lucide-award aria-hidden="true" />Akreditasi: {{ $profil['akreditasi'] }}</span>
             @endif
         </div>
-
-        @if ($profil['visi'] || $profil['misi'])
-            <div @class(['grid gap-10', 'lg:grid-cols-2' => $profil['visi'] && $profil['misi']])>
-                @if ($profil['visi'])
-                    <div class="muncul space-y-3">
-                        <h3 class="pita-label text-sm font-bold">Visi</h3>
-                        <p class="max-w-2xl whitespace-pre-line text-2xl font-extrabold leading-snug sm:text-3xl">{{ $profil['visi'] }}</p>
-                    </div>
-                @endif
-                @if ($profil['misi'])
-                    <div class="space-y-3">
-                        <h3 class="pita-label muncul text-sm font-bold">Misi</h3>
-                        <ol>
-                            @foreach ($profil['misi'] as $butir)
-                                <li class="muncul flex gap-4 border-t border-white/25 py-3.5">
-                                    <span class="pita-label angka w-7 shrink-0 font-extrabold" aria-hidden="true">{{ $loop->iteration }}</span>
-                                    <span>{{ $butir }}</span>
-                                </li>
-                            @endforeach
-                        </ol>
-                    </div>
-                @endif
-            </div>
-        @endif
+        <div class="mengaji m" data-m="zoom" role="img" aria-label="Ilustrasi anak berpeci memegang Al-Qur'an dan anak berkerudung berdoa">
+            <x-landing.ilustrasi nama="mengaji" />
+        </div>
     </div>
 </section>

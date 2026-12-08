@@ -1,35 +1,64 @@
-@props(['ppdb'])
-{{-- Penerimaan murid baru: status dan data periode di kiri, tanya jawab di kanan. --}}
-<section id="ppdb" data-bagian="ppdb" aria-labelledby="judul-ppdb">
-    <div @class(['mx-auto grid max-w-6xl items-start gap-10 px-6 py-20', 'lg:grid-cols-[1fr_1.35fr]' => $ppdb['tanyaJawab']])>
-        <div class="muncul space-y-4">
-            <h2 id="judul-ppdb" class="text-3xl font-extrabold text-utama-teks sm:text-4xl">Penerimaan Murid Baru</h2>
-            @if ($periode = $ppdb['periode'])
-                <p class="text-lg">Pendaftaran tahun ajaran {{ $periode['tahun'] }} sedang dibuka{{ $periode['tutup'] ? ' sampai '.$periode['tutup'] : '' }}.</p>
-                <p class="text-redup">{{ $periode['syaratUsia'] }}</p>
-                @if ($periode['dokumen'])
-                    <p class="text-redup">Dokumen wajib: {{ implode(', ', $periode['dokumen']) }}.</p>
-                @endif
-                @if ($periode['biaya'] !== null)
-                    <p class="text-redup">Biaya pendaftaran: <span class="angka">{{ \App\Support\Rupiah::format($periode['biaya']) }}</span></p>
-                @endif
+@props(['ppdb', 'langkah', 'judul'])
+{{--
+    PPDB (ui 9, alur 13) di latar hijau: status, info periode dari data PPDB, tombol formulir, dan maskot menunjuk.
+    Lalu Langkah Mendaftar dan tanya jawab yang diisi Operator.
+--}}
+@php($periode = $ppdb['periode'])
+<section id="ppdb" data-bagian="ppdb" aria-labelledby="judul-ppdb" class="hijau band layar">
+    <div class="isi dua ppdb-info" style="--kolom: minmax(0, 1.3fr) minmax(0, 1fr)">
+        <div>
+            @if ($periode)
+                <span class="status m" data-m="pop"><i></i>{{ $periode['penuh'] ? 'Kuota penuh' : 'Pendaftaran dibuka' }}</span>
+                <h2 id="judul-ppdb" class="pecah">PPDB {{ $periode['tahun'] }} {{ $periode['tutup'] ? 'dibuka sampai '.$periode['tutup'] : 'sedang dibuka' }}</h2>
+                <p class="sub m" data-m="naik">Isi formulir dari rumah. Sekolah memeriksa berkas dan mengabari lewat email.</p>
+                <dl class="rincian" data-urut="naik">
+                    <div><dt>Syarat usia</dt><dd>{{ $periode['syaratUsia'] }}</dd></div>
+                    @if ($periode['biaya'] !== null)
+                        <div><dt>Biaya pendaftaran</dt><dd class="angka">{{ \App\Support\Rupiah::format($periode['biaya']) }}</dd></div>
+                    @endif
+                    @if ($periode['dokumen'])
+                        <div class="lebar"><dt>Dokumen wajib</dt><dd>{{ implode(', ', $periode['dokumen']) }}</dd></div>
+                    @endif
+                </dl>
                 @if ($periode['penuh'])
-                    <p class="font-semibold" data-ppdb="penuh">Kuota sudah penuh. Formulir yang dikirim masuk daftar tunggu.</p>
+                    <p class="catatan-penuh" data-ppdb="penuh">Kuota sudah penuh. Formulir yang dikirim masuk daftar tunggu.</p>
                 @endif
-                <x-tombol :href="route('ppdb.daftar')" class="min-h-12">Isi Formulir Pendaftaran</x-tombol>
+                <div class="m" data-m="naik"><a class="tombol emas" href="{{ route('ppdb.daftar') }}">Isi Formulir Pendaftaran</a></div>
             @else
-                <p class="text-lg" data-ppdb="tutup">Pendaftaran belum dibuka.</p>
+                <span class="status tutup m" data-m="pop"><i></i>Belum dibuka</span>
+                <h2 id="judul-ppdb" class="pecah">Penerimaan murid baru</h2>
+                <p class="sub m" data-m="naik" data-ppdb="tutup">Pendaftaran belum dibuka.</p>
                 @if ($ppdb['berikutnya'])
-                    <p class="text-redup">Perkiraan dibuka: {{ $ppdb['berikutnya'] }}</p>
+                    <dl class="rincian" data-urut="naik">
+                        <div class="lebar"><dt>Perkiraan dibuka</dt><dd>{{ $ppdb['berikutnya'] }}</dd></div>
+                    </dl>
                 @endif
             @endif
         </div>
-
-        @if ($ppdb['tanyaJawab'])
-            <div class="muncul divide-y divide-garis border-y border-garis">
-                @foreach ($ppdb['tanyaJawab'] as $butir)
-                    <x-tanya-jawab :pertanyaan="$butir['pertanyaan']"><span class="whitespace-pre-line">{{ $butir['jawaban'] }}</span></x-tanya-jawab>
+        <div class="ppdb-maskot m" data-m="kanan"><x-landing.maskot jenis="peci" pose="tunjuk-kiri" /></div>
+    </div>
+</section>
+<section class="hijau band" style="padding-top: 0" aria-labelledby="judul-langkah">
+    <div @class(['isi', 'dua' => $ppdb['tanyaJawab']]) @style(['align-items: start', 'max-width: 720px' => ! $ppdb['tanyaJawab']])>
+        <div>
+            <h2 id="judul-langkah" class="pecah sub-judul">{{ $judul['langkah']['judul'] }}</h2>
+            <ol class="langkah" data-urut="kiri">
+                @foreach ($langkah as $satu)
+                    <li><div><b>{{ $satu['judul'] }}</b><span>{{ $satu['keterangan'] }}</span></div></li>
                 @endforeach
+            </ol>
+        </div>
+        @if ($ppdb['tanyaJawab'])
+            <div>
+                <h2 class="pecah sub-judul">{{ $judul['tanya']['judul'] }}</h2>
+                <div class="tanya" data-urut="kanan">
+                    @foreach ($ppdb['tanyaJawab'] as $butir)
+                        <details>
+                            <summary>{{ $butir['pertanyaan'] }}</summary>
+                            <p>{{ $butir['jawaban'] }}</p>
+                        </details>
+                    @endforeach
+                </div>
             </div>
         @endif
     </div>

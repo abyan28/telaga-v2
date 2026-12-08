@@ -1,47 +1,119 @@
 @props(['kerangka', 'judul' => null])
 {{--
-    Kerangka situs sekolah (ui-ux bagian 9): bilah atas, isi selebar layar, dan kaki halaman.
-    Dipakai landing page dan halaman berita. $kerangka berasal dari IsiSitus::kerangka().
+    Kerangka situs sekolah (ui-ux bagian 9, spec 9.5): bilah atas yang menempel, isi, dan kaki halaman hijau tua
+    dengan ajakan dan dua maskot. Dipakai landing page dan halaman berita. $kerangka berasal dari IsiSitus::kerangka().
 --}}
-@php($namaSekolah = $pengaturan->namaSekolah() ?: $pengaturan->namaAplikasi())
+@php
+    $namaSekolah = $pengaturan->namaSekolah() ?: $pengaturan->namaAplikasi();
+    $diBeranda = request()->routeIs('beranda');
+    $awalan = $diBeranda ? '' : route('beranda');
+    $kontak = $kerangka['kontak'];
+@endphp
 <x-layouts.dasar :judul="$judul" tema="sekolah">
-    <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">
-        Lewati ke isi halaman
-    </a>
+    <x-landing.ilustrasi nama="pola-maskot" />
 
-    <header class="border-b border-garis bg-latar">
-        <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-1 px-6 py-3">
-            <a href="{{ route('beranda') }}" class="flex min-h-11 min-w-0 flex-1 items-center gap-2.5 font-extrabold text-tinta md:flex-none">
-                <x-logo class="size-9" />
-                <span class="truncate">{{ $namaSekolah }}</span>
-            </a>
+    <div class="situs">
+        <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">
+            Lewati ke isi halaman
+        </a>
 
-            <nav aria-label="Bagian halaman" class="order-last flex w-full flex-wrap md:order-none md:w-auto md:flex-1">
-                @foreach ($kerangka['menu'] as $bagian => $label)
-                    <a href="{{ request()->routeIs('beranda') ? '' : route('beranda') }}#{{ $bagian }}" class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol px-2.5 text-sm font-semibold text-tinta hover:bg-permukaan-2 hover:text-utama-teks">{{ $label }}</a>
-                @endforeach
-            </nav>
-
-            <div class="flex items-center gap-2">
+        <header class="bilah" x-data="{ laci: false }" x-on:tutup-laci="laci = false" x-on:keydown.escape="laci = false">
+            <div class="bilah-dalam">
+                <a class="merek" href="{{ route('beranda') }}">
+                    <x-logo />
+                    <span>{{ $namaSekolah }}@if ($kerangka['kota'])<small>Raudhatul Athfal · {{ $kerangka['kota'] }}</small>@endif</span>
+                </a>
+                <nav class="menu" aria-label="Bagian halaman">
+                    @foreach ($kerangka['menu'] as $bagian => $label)
+                        <a href="{{ $awalan }}#{{ $bagian }}">{{ $label }}</a>
+                    @endforeach
+                </nav>
                 <x-sakelar-mode-gelap bentuk="geser" />
                 <a
+                    class="tombol utama kecil"
                     href="{{ auth()->check() ? \App\Http\SesiAkun::halamanAwal(auth()->user()) : route('login') }}"
-                    class="transisi-warna inline-flex min-h-11 items-center rounded-kontrol border-2 border-utama px-4 text-sm font-bold text-utama-teks hover:bg-utama-muda"
+                    @if (auth()->check()) aria-label="Buka {{ $pengaturan->namaAplikasi() }}" @else aria-label="Masuk" @endif
                 >
-                    {{ auth()->check() ? 'Buka '.$pengaturan->namaAplikasi() : 'Masuk' }}
+                    <x-lucide-log-in aria-hidden="true" />
+                    <span class="masuk-teks">{{ auth()->check() ? 'Buka '.$pengaturan->namaAplikasi() : 'Masuk' }}</span>
                 </a>
+                <button
+                    type="button"
+                    class="ikon-tombol buka-menu"
+                    x-on:click="laci = ! laci"
+                    x-bind:aria-expanded="laci.toString()"
+                    aria-expanded="false"
+                    aria-controls="laci-menu"
+                    aria-label="Buka menu"
+                >
+                    <x-lucide-menu aria-hidden="true" />
+                </button>
             </div>
-        </div>
-    </header>
+            <nav id="laci-menu" class="laci" aria-label="Menu ponsel" x-show="laci" x-cloak x-on:click.outside="laci = false">
+                @foreach ($kerangka['menu'] as $bagian => $label)
+                    <a href="{{ $awalan }}#{{ $bagian }}" x-on:click="laci = false">{{ $label }}</a>
+                @endforeach
+            </nav>
+        </header>
 
-    <main id="isi">
-        {{ $slot }}
-    </main>
+        <main id="isi">
+            {{ $slot }}
+        </main>
 
-    <footer class="border-t border-garis">
-        <div class="mx-auto flex max-w-6xl flex-wrap justify-between gap-x-6 gap-y-2 px-6 py-7 text-sm text-redup">
-            <span>{{ collect([$namaSekolah, $kerangka['yayasan']])->filter()->implode(', ') }}@if ($kerangka['npsn']) · NPSN {{ $kerangka['npsn'] }}@endif</span>
-            <span>Sistem informasi sekolah: {{ $pengaturan->namaAplikasi() }}</span>
-        </div>
-    </footer>
+        <footer class="kaki">
+            <div class="ajak-wadah">
+                <div class="dua-maskot m" data-m="naik">
+                    <x-landing.maskot jenis="peci" pose="lambai" />
+                    <x-landing.maskot jenis="kerudung" pose="lambai" />
+                </div>
+                <p class="ajak pecah">{{ $kerangka['ajakan'] }}</p>
+                <div class="aksi m" data-m="naik"><a class="tombol emas" href="{{ $awalan }}#ppdb">Lihat Info Pendaftaran</a></div>
+            </div>
+            <div class="isi kaki-grid">
+                <div>
+                    <a class="merek" href="{{ route('beranda') }}">
+                        <x-logo class="size-10" />
+                        <span>{{ $namaSekolah }}@if ($kerangka['yayasan'])<small>{{ $kerangka['yayasan'] }}</small>@endif</span>
+                    </a>
+                    <x-landing.medsos :tombol="$kerangka['medsos']" />
+                </div>
+                <div>
+                    <h3>Jelajahi</h3>
+                    <ul>
+                        @foreach ($kerangka['menu'] as $bagian => $label)
+                            <li><a href="{{ $awalan }}#{{ $bagian }}">{{ $label }}</a></li>
+                        @endforeach
+                        <li><a href="{{ route('berita.daftar') }}">Semua Berita</a></li>
+                    </ul>
+                </div>
+                @if ($kontak)
+                    <div>
+                        <h3>Kontak</h3>
+                        <ul>
+                            @if ($kontak['alamat'])
+                                <li class="whitespace-pre-line">{{ $kontak['alamat'] }}</li>
+                            @endif
+                            @if ($kontak['whatsapp'])
+                                <li>WhatsApp {{ $kontak['whatsapp'] }}</li>
+                            @endif
+                            @if ($kontak['telepon'])
+                                <li>Telepon {{ $kontak['telepon'] }}</li>
+                            @endif
+                            @if ($kontak['jam'])
+                                <li>{{ $kontak['jam'] }}</li>
+                            @endif
+                        </ul>
+                    </div>
+                @endif
+            </div>
+            <div class="isi hak">
+                <span>© {{ now()->year }} {{ $namaSekolah }}. Hak cipta dilindungi.</span>
+                @if ($kerangka['npsn'])
+                    <span>NPSN {{ $kerangka['npsn'] }}</span>
+                @endif
+            </div>
+        </footer>
+    </div>
+
+    @vite('resources/js/landing.js')
 </x-layouts.dasar>

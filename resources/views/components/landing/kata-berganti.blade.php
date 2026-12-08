@@ -30,7 +30,7 @@
         <span class="sr-only">{{ $untukPembaca }}</span>
         <span aria-hidden="true">
             {{-- Semua kata ditumpuk di satu petak selebar kata terpanjang, supaya baris judul tidak melompat saat berganti. Kalimat sesudahnya pindah baris agar celahnya tidak terlihat. --}}
-            {{ $awal }}<span class="inline-grid align-bottom">
+            {{ $awal }}<span class="ganti-petak inline-grid align-bottom">
                 @foreach ($kata as $i => $satu)
                     <span
                         class="kata-ganti col-start-1 row-start-1 {{ $kelasKata }}"

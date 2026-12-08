@@ -119,7 +119,6 @@
         <section class="space-y-6" aria-labelledby="k-landing">
             <h2 id="k-landing" class="text-xl font-bold">Khusus Landing Page</h2>
             <x-landing.kata-berganti class="text-4xl font-bold sm:text-5xl" />
-            <x-landing.pola-motif />
             <x-landing.fakta :fakta="[['nilai' => '2002', 'keterangan' => 'mendidik anak usia dini sejak'], ['nilai' => '12', 'keterangan' => 'guru dan staf']]" />
             <x-landing.galeri-polaroid :foto="$foto" />
         </section>

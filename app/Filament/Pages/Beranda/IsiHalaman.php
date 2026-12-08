@@ -5,6 +5,10 @@ namespace App\Filament\Pages\Beranda;
 use App\Actions\Beranda\SimpanFotoPembuka;
 use App\Actions\Beranda\SimpanKaryaAnak;
 use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Beranda\BagianSitus;
+use App\Enums\Beranda\GambarFasilitas;
+use App\Enums\Beranda\GambarPembiasaan;
+use App\Enums\Beranda\IkonKegiatan;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Support\JalankanAksi;
@@ -16,14 +20,18 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Repeater;
+use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\TimePicker;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
+use Filament\Schemas\Components\Component;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
@@ -87,7 +95,11 @@ class IsiHalaman extends Page
             $isi[$kunci->value] = $pembaca->tersimpan($kunci);
         }
 
-        foreach ([KunciPengaturan::SitusKataBerganti, KunciPengaturan::SitusFakta, KunciPengaturan::SitusMisi, KunciPengaturan::SitusTanyaJawabPpdb] as $daftar) {
+        foreach ([
+            KunciPengaturan::SitusKataBerganti, KunciPengaturan::SitusFakta, KunciPengaturan::SitusMisi, KunciPengaturan::SitusTanyaJawabPpdb,
+            KunciPengaturan::SitusJudulBagian, KunciPengaturan::SitusProgramKelas, KunciPengaturan::SitusKegiatan,
+            KunciPengaturan::SitusJadwalHarian, KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas,
+        ] as $daftar) {
             $isi[$daftar->value] = (array) $isi[$daftar->value];
         }
 
@@ -157,6 +169,7 @@ class IsiHalaman extends Page
                 Section::make('Profil')->icon('lucide-school')
                     ->description('Bagian ini tidak tampil jika semuanya kosong. Akreditasi diambil dari Pengaturan.')
                     ->schema([
+                        $this->isianJudul(BagianSitus::Profil),
                         Textarea::make(KunciPengaturan::SitusProfil->value)->label('Profil Sekolah')->rows(5)->maxLength(5000)->extraInputAttributes(ValidasiPeramban::atribut()),
                         Textarea::make(KunciPengaturan::SitusVisi->value)->label('Visi')->rows(3)->maxLength(2000)->extraInputAttributes(ValidasiPeramban::atribut()),
                         Repeater::make(KunciPengaturan::SitusMisi->value)
@@ -166,9 +179,109 @@ class IsiHalaman extends Page
                             ->simple(TextInput::make('teks')->label('Butir Misi')->required()->maxLength(500)->extraInputAttributes(ValidasiPeramban::atribut())),
                     ]),
 
-                Section::make('Info PPDB')->icon('lucide-clipboard-list')
-                    ->description('Tanggal, syarat usia, dokumen, dan biaya diambil otomatis dari periode PPDB yang dibuka.')
+                Section::make('Program Kelas')->icon('lucide-users')
+                    ->description('Satu kartu untuk setiap kelompok, paling banyak 4. Bagian ini tidak tampil jika kosong.')
                     ->schema([
+                        $this->isianJudul(BagianSitus::Program),
+                        Repeater::make(KunciPengaturan::SitusProgramKelas->value)
+                            ->label('Kelompok')
+                            ->defaultItems(0)
+                            ->maxItems(4)
+                            ->addActionLabel('Tambah Kelompok')
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['nama'] ?? null)
+                            ->columns(2)
+                            ->schema([
+                                TextInput::make('nama')->label('Nama Kelompok')->placeholder('Kelompok A')->required()->maxLength(50)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                TextInput::make('usia')->label('Usia')->placeholder('Usia 4–5 tahun')->maxLength(50)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(300)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
+                                TagsInput::make('poin')->label('Butir Program')->placeholder('Ketik butir lalu tekan Enter')
+                                    ->helperText('Paling banyak 6 butir, masing-masing paling panjang 100 huruf.')
+                                    ->nestedRecursiveRules(['max:100'])->rules(['max:6'])->columnSpanFull(),
+                            ]),
+                    ]),
+
+                Section::make('Kegiatan Belajar')->icon('lucide-puzzle')
+                    ->description('Ubin kegiatan berikon, paling banyak 9. Bagian ini tidak tampil jika kosong.')
+                    ->schema([
+                        $this->isianJudul(BagianSitus::Kegiatan),
+                        Repeater::make(KunciPengaturan::SitusKegiatan->value)
+                            ->label('Kegiatan')
+                            ->defaultItems(0)
+                            ->maxItems(9)
+                            ->addActionLabel('Tambah Kegiatan')
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['judul'] ?? null)
+                            ->columns(2)
+                            ->schema([
+                                Select::make('ikon')->label('Ikon')->options(IkonKegiatan::pilihan())->required()->native(false),
+                                TextInput::make('judul')->label('Judul')->required()->maxLength(60)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(200)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
+                            ]),
+                    ]),
+
+                Section::make('Sehari di Sekolah')->icon('lucide-sun')
+                    ->description('Jadwal kegiatan sehari, paling banyak 10, ditampilkan urut jam. Bagian ini tidak tampil jika kosong.')
+                    ->schema([
+                        $this->isianJudul(BagianSitus::Sehari),
+                        Repeater::make(KunciPengaturan::SitusJadwalHarian->value)
+                            ->label('Jadwal')
+                            ->defaultItems(0)
+                            ->maxItems(10)
+                            ->addActionLabel('Tambah Jadwal')
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => trim(substr((string) ($state['jam'] ?? ''), 0, 5).' '.($state['kegiatan'] ?? '')) ?: null)
+                            ->columns(2)
+                            ->schema([
+                                TimePicker::make('jam')->label('Jam')->seconds(false)->required(),
+                                TextInput::make('kegiatan')->label('Kegiatan')->required()->maxLength(60)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(200)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
+                            ]),
+                    ]),
+
+                Section::make('Pembiasaan Islami')->icon('lucide-hand-heart')
+                    ->description('Kartu pembiasaan dengan ilustrasi pilihan, paling banyak 8. Bagian ini tidak tampil jika kosong.')
+                    ->schema([
+                        $this->isianJudul(BagianSitus::Pembiasaan),
+                        Repeater::make(KunciPengaturan::SitusPembiasaan->value)
+                            ->label('Pembiasaan')
+                            ->defaultItems(0)
+                            ->maxItems(8)
+                            ->addActionLabel('Tambah Pembiasaan')
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['judul'] ?? null)
+                            ->columns(2)
+                            ->schema([
+                                Select::make('gambar')->label('Ilustrasi')->options(GambarPembiasaan::pilihan())->required()->native(false),
+                                TextInput::make('judul')->label('Judul')->required()->maxLength(60)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(200)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
+                            ]),
+                    ]),
+
+                Section::make('Fasilitas')->icon('lucide-house')
+                    ->description('Kartu fasilitas dengan ilustrasi pilihan, paling banyak 8. Bagian ini tidak tampil jika kosong.')
+                    ->schema([
+                        $this->isianJudul(BagianSitus::Fasilitas),
+                        Repeater::make(KunciPengaturan::SitusFasilitas->value)
+                            ->label('Fasilitas')
+                            ->defaultItems(0)
+                            ->maxItems(8)
+                            ->addActionLabel('Tambah Fasilitas')
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['nama'] ?? null)
+                            ->columns(2)
+                            ->schema([
+                                Select::make('gambar')->label('Ilustrasi')->options(GambarFasilitas::pilihan())->required()->native(false),
+                                TextInput::make('nama')->label('Nama')->required()->maxLength(60)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(200)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
+                            ]),
+                    ]),
+
+                Section::make('Info PPDB')->icon('lucide-clipboard-list')
+                    ->description('Tanggal, syarat usia, dokumen, dan biaya diambil otomatis dari periode PPDB yang dibuka. Langkah mendaftar mengikuti alur PPDB.')
+                    ->schema([
+                        $this->isianJudul(BagianSitus::Langkah),
+                        $this->isianJudul(BagianSitus::Tanya),
                         TextInput::make(KunciPengaturan::SitusPpdbBerikutnya->value)
                             ->label('Perkiraan Dibuka Berikutnya')
                             ->placeholder('Oktober 2027')
@@ -186,9 +299,10 @@ class IsiHalaman extends Page
                     ]),
 
                 Section::make('Kontak')->icon('lucide-phone')
-                    ->description('Alamat diambil dari Pengaturan. Bagian ini tidak tampil jika alamat dan semua kontak kosong.')
+                    ->description('Alamat diambil dari Pengaturan. Bagian ini tidak tampil jika alamat dan semua kontak kosong. Nomor WhatsApp juga dipakai tombol WhatsApp.')
                     ->columns(2)
                     ->schema([
+                        $this->isianJudul(BagianSitus::Kontak)->columnSpanFull(),
                         TextInput::make(KunciPengaturan::KontakTelepon->value)->label('Telepon')->tel()->maxLength(30)
                             ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9+\-\s()]{6,30}', 'title' => 'Nomor telepon berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.'])),
                         TextInput::make(KunciPengaturan::KontakWhatsapp->value)->label('WhatsApp')->tel()->maxLength(30)
@@ -206,8 +320,50 @@ class IsiHalaman extends Page
                             ->placeholder((string) KunciPengaturan::TitikPeta->bawaan()['bujur'])
                             ->numeric()->minValue(-180)->maxValue(180)->requiredWith(KunciPengaturan::TitikPeta->value.'.lintang')
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
+                        ...array_map(fn (KunciPengaturan $kunci): TextInput => TextInput::make($kunci->value)
+                            ->label($kunci->label())
+                            ->url()
+                            ->maxLength(255)
+                            ->placeholder((string) $kunci->bawaan())
+                            ->helperText('Alamat lengkap berawalan https://. Kosongkan untuk memakai alamat bawaan.')
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
+                            [KunciPengaturan::MedsosInstagram, KunciPengaturan::MedsosFacebook, KunciPengaturan::MedsosYoutube]),
+                    ]),
+
+                Section::make('Judul Lain')->icon('lucide-heading')
+                    ->description('Judul bagian Berita dan Galeri, serta kalimat ajakan di kaki halaman.')
+                    ->schema([
+                        $this->isianJudul(BagianSitus::Berita),
+                        $this->isianJudul(BagianSitus::Galeri),
+                        $this->isianJudul(BagianSitus::Ajakan),
                     ]),
             ]);
+    }
+
+    /**
+     * Isian judul dan pengantar satu bagian. Bawaannya tampil sebagai petunjuk dan dipakai bila dikosongkan.
+     */
+    private function isianJudul(BagianSitus $bagian): Component
+    {
+        $jalur = KunciPengaturan::SitusJudulBagian->value.'.'.$bagian->value;
+        $isian = [
+            TextInput::make("{$jalur}.judul")
+                ->label($bagian === BagianSitus::Ajakan ? 'Kalimat Ajakan' : 'Judul '.$bagian->label())
+                ->placeholder($bagian->judulBawaan())
+                ->helperText('Kosongkan untuk memakai bawaan.')
+                ->maxLength(120)
+                ->extraInputAttributes(ValidasiPeramban::atribut()),
+        ];
+
+        if ($bagian->punyaPengantar()) {
+            $isian[] = TextInput::make("{$jalur}.pengantar")
+                ->label('Pengantar '.$bagian->label())
+                ->placeholder($bagian->pengantarBawaan() ?? 'Tanpa pengantar')
+                ->maxLength(300)
+                ->extraInputAttributes(ValidasiPeramban::atribut());
+        }
+
+        return Grid::make(2)->schema($isian);
     }
 
     /**

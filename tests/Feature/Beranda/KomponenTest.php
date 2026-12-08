@@ -18,7 +18,7 @@ class KomponenTest extends TestCase
             ->assertSee('Belum dibayar')
             ->assertSee('Belum ada tagihan')
             ->assertSee('Terjadi masalah')
-            ->assertSee('Jeda galeri')
+            ->assertSee('Galeri kegiatan')
             ->assertSee('Notifikasi');
     }
 
@@ -402,13 +402,13 @@ class KomponenTest extends TestCase
             ->assertDontSee('tidak tampil');
     }
 
-    public function test_galeri_polaroid_menyembunyikan_salinan_dari_pembaca_layar_dan_punya_tombol_jeda(): void
+    public function test_galeri_polaroid_menyembunyikan_salinan_dari_pembaca_layar_tanpa_tombol_jeda(): void
     {
         $foto = [['keterangan' => 'Belajar mewarnai'], ['keterangan' => 'Bermain pasir']];
 
         $respons = $this->blade('<x-landing.galeri-polaroid :foto="$foto" />', ['foto' => $foto]);
 
-        $respons->assertSee('Jeda galeri')
+        $respons->assertDontSee('Jeda galeri')
             ->assertSee('galeri-salinan', false)
             ->assertSee('aria-hidden="true" inert', false);
 
@@ -419,9 +419,10 @@ class KomponenTest extends TestCase
         $this->assertSame('', trim($this->blade('<x-landing.galeri-polaroid :foto="[]" />')->__toString()));
     }
 
-    public function test_pola_motif_hanya_hiasan(): void
+    public function test_ombak_dan_maskot_hanya_hiasan(): void
     {
-        $this->blade('<x-landing.pola-motif />')->assertSee('aria-hidden="true"', false);
+        $this->blade('<x-landing.ombak atas="latar" bawah="hijau" />')->assertSee('aria-hidden="true"', false)->assertSee('--bawah: var(--s-hijau-isi)', false);
+        $this->blade('<x-landing.maskot jenis="peci" pose="lambai" />')->assertSee('aria-hidden="true"', false)->assertDontSee('role="img"', false);
     }
 
     public function test_layout_memasang_toast_dan_mode_gelap_di_semua_halaman(): void

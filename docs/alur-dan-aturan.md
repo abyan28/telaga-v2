@@ -1031,6 +1031,9 @@ Izin bawaan untuk bagian ini ada di bagian 1. Susunan dan tampilan landing page 
 - Bagian yang belum ada isinya tidak ditampilkan.
 - Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
 - Perubahan isi landing page langsung tampil, tanpa persetujuan Kepala RA.
+- Program Kelas, Kegiatan Belajar, Sehari di sekolah (jadwal), Pembiasaan Islami, dan Fasilitas diisi Operator sebagai daftar. Daftar yang kosong membuat bagiannya tidak tampil (keputusan pemilik projek, 2026-12-08).
+- Judul dan kalimat pengantar setiap bagian, serta kalimat ajakan di kaki halaman, boleh diubah Operator. Isian yang dikosongkan memakai bawaan (keputusan pemilik projek, 2026-12-08).
+- Langkah Mendaftar tidak diisi Operator. Isinya mengikuti alur PPDB di bagian 5, dan nominal biaya pendaftaran diambil dari jenis tagihannya.
 
 ### Info PPDB
 - Saat ada periode Dibuka (bagian 5), landing page menampilkan tahun ajaran tujuan, tanggal tutup, syarat usia, dokumen wajib periode itu, nominal biaya pendaftaran, dan tombol formulir. Semuanya diambil dari data PPDB, bukan diketik ulang.

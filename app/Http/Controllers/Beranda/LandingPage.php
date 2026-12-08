@@ -17,10 +17,17 @@ class LandingPage
     {
         return view('beranda.landing', [
             'kerangka' => $situs->kerangka(),
+            'judul' => $situs->judulBagian(),
             'pembuka' => $situs->pembuka(),
             'fakta' => $situs->fakta(),
             'profil' => $situs->profil(),
+            'program' => $situs->programKelas(),
+            'kegiatan' => $situs->kegiatan(),
+            'jadwal' => $situs->jadwalHarian(),
+            'pembiasaan' => $situs->pembiasaan(),
+            'fasilitas' => $situs->fasilitas(),
             'ppdb' => $situs->ppdb(),
+            'langkah' => $situs->langkahDaftar(),
             'berita' => $situs->berita(),
             'galeri' => $situs->galeri(),
             'kontak' => $situs->kontak(),

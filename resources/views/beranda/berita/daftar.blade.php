@@ -1,6 +1,6 @@
 <x-layouts.situs judul="Berita" :kerangka="$kerangka">
-    <div class="mx-auto max-w-6xl space-y-6 px-6 py-10">
-        <h1 class="text-3xl font-bold">Berita</h1>
+    <div class="isi halaman-berita space-y-6">
+        <h1 class="text-4xl text-utama-teks">Berita</h1>
 
         @if ($berita->isEmpty())
             <x-keadaan.kosong judul="Belum ada berita" keterangan="Berita sekolah akan tampil di sini." />

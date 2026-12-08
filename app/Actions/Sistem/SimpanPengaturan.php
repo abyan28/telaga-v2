@@ -87,7 +87,11 @@ class SimpanPengaturan
             throw ValidationException::withMessages(['pengaturan' => 'Pengaturan "'.reset($asing).'" bukan bagian situs web.']);
         }
 
-        $this->simpan($pelaku, array_map($this->buangBarisKosong(...), $nilai));
+        foreach ($nilai as $kunci => $isi) {
+            $nilai[$kunci] = $this->buangBarisKosong(KunciPengaturan::from($kunci), $isi);
+        }
+
+        $this->simpan($pelaku, $nilai);
     }
 
     /**
@@ -101,21 +105,45 @@ class SimpanPengaturan
             KunciPengaturan::SitusJudul, KunciPengaturan::SitusKataBerganti, KunciPengaturan::SitusPengantar,
             KunciPengaturan::SitusFakta, KunciPengaturan::SitusProfil, KunciPengaturan::SitusVisi, KunciPengaturan::SitusMisi,
             KunciPengaturan::SitusTanyaJawabPpdb, KunciPengaturan::SitusPpdbBerikutnya,
+            KunciPengaturan::SitusJudulBagian, KunciPengaturan::SitusProgramKelas, KunciPengaturan::SitusKegiatan,
+            KunciPengaturan::SitusJadwalHarian, KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas,
             KunciPengaturan::KontakTelepon, KunciPengaturan::KontakWhatsapp, KunciPengaturan::KontakEmail,
-            KunciPengaturan::KontakJamLayanan, KunciPengaturan::TitikPeta,
+            KunciPengaturan::KontakJamLayanan, KunciPengaturan::MedsosInstagram, KunciPengaturan::MedsosFacebook,
+            KunciPengaturan::MedsosYoutube, KunciPengaturan::TitikPeta,
         ];
     }
 
     /**
-     * Membuang baris kosong dari daftar (kata, misi, fakta, tanya jawab) dan menomori ulang. Isian lain dibiarkan.
+     * Membuang baris kosong dari daftar (kata, misi, fakta, tanya jawab, dan daftar situs lain) lalu menomori ulang.
+     * Judul bagian hanya dibuang isian kosongnya, butir program kelas yang kosong ikut dibuang, dan jam jadwal
+     * dipotong menjadi jam dan menit. Isian lain dibiarkan.
      */
-    private function buangBarisKosong(mixed $isi): mixed
+    private function buangBarisKosong(KunciPengaturan $kunci, mixed $isi): mixed
     {
-        if (! is_array($isi) || array_key_exists('lintang', $isi)) {
+        if (! is_array($isi) || $kunci === KunciPengaturan::TitikPeta) {
             return $isi;
         }
 
-        return array_values(array_filter($isi, fn (mixed $baris): bool => $this->rapikan($baris) !== null));
+        if ($kunci === KunciPengaturan::SitusJudulBagian) {
+            return array_filter(array_map(
+                fn (mixed $bagian): mixed => is_array($bagian) ? array_filter($bagian, fn (mixed $teks): bool => $this->rapikan($teks) !== null) : $bagian,
+                $isi,
+            ), fn (mixed $bagian): bool => $this->rapikan($bagian) !== null);
+        }
+
+        $daftar = array_values(array_filter($isi, fn (mixed $baris): bool => $this->rapikan($baris) !== null));
+
+        return array_map(function (mixed $baris) use ($kunci): mixed {
+            if ($kunci === KunciPengaturan::SitusProgramKelas && is_array($baris) && is_array($baris['poin'] ?? null)) {
+                $baris['poin'] = array_values(array_filter($baris['poin'], fn (mixed $butir): bool => $this->rapikan($butir) !== null));
+            }
+
+            if ($kunci === KunciPengaturan::SitusJadwalHarian && is_array($baris) && is_string($baris['jam'] ?? null)) {
+                $baris['jam'] = substr(trim($baris['jam']), 0, 5);
+            }
+
+            return $baris;
+        }, $daftar);
     }
 
     /**

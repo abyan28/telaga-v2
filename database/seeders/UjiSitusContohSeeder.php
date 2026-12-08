@@ -5,16 +5,20 @@ namespace Database\Seeders;
 use App\Actions\Beranda\SimpanBerita;
 use App\Actions\Beranda\UbahStatusBerita;
 use App\Actions\Beranda\UnggahFotoGaleri;
+use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Beranda\StatusBerita;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Beranda\Berita;
 use App\Models\Beranda\FotoGaleri;
 use App\Models\Sistem\Akun;
+use App\Support\Pengaturan;
 use Illuminate\Database\Seeder;
 use Illuminate\Http\UploadedFile;
 use RuntimeException;
 
 /**
- * Data dummy situs web untuk pemeriksaan browser tahap 9: 10 berita terbit dan 6 foto galeri bergambar polos.
+ * Data dummy situs web untuk pemeriksaan browser tahap 9: 10 berita terbit, 6 foto galeri bergambar polos, dan isi
+ * Program Kelas, Kegiatan Belajar, jadwal sehari, Pembiasaan Islami, serta Fasilitas dari contoh desain (spec 9.5).
  * Tidak masuk DatabaseSeeder, karena pemeriksaan dimulai dari situs yang masih kosong.
  */
 class UjiSitusContohSeeder extends Seeder
@@ -39,6 +43,56 @@ class UjiSitusContohSeeder extends Seeder
 
         if (! FotoGaleri::query()->exists()) {
             $this->galeri($operator);
+        }
+
+        $this->isiBagian($operator);
+    }
+
+    /**
+     * Isi lima bagian landing page yang diisi Operator (spec 9.5). Bagian yang sudah diisi dibiarkan.
+     */
+    private function isiBagian(Akun $operator): void
+    {
+        $contoh = [
+            KunciPengaturan::SitusProgramKelas->value => [
+                ['usia' => 'Usia 4–5 tahun', 'nama' => 'Kelompok A', 'keterangan' => 'Tahun pertama: mengenal sekolah, teman, dan huruf hijaiyah.', 'poin' => ['Qiraati jilid awal', 'Doa harian dan surat pendek', 'Bermain peran dan motorik']],
+                ['usia' => 'Usia 5 tahun 2 bulan ke atas', 'nama' => 'Kelompok B', 'keterangan' => 'Tahun akhir: bersiap masuk SD atau MI dengan percaya diri.', 'poin' => ['Membaca dan berhitung permulaan', 'Hafalan surat pendek', 'Praktik wudhu dan sholat']],
+            ],
+            KunciPengaturan::SitusKegiatan->value => [
+                ['ikon' => 'book-open', 'judul' => 'Mengaji Qiraati', 'keterangan' => 'Mengenal huruf hijaiyah bertahap, dibimbing guru Qiraati.'],
+                ['ikon' => 'music', 'judul' => 'Hafalan dan nasyid', 'keterangan' => 'Surat pendek, doa harian, dan lagu islami yang mudah diingat.'],
+                ['ikon' => 'palette', 'judul' => 'Seni dan prakarya', 'keterangan' => 'Menggambar, mewarnai, menempel, dan membentuk.'],
+                ['ikon' => 'puzzle', 'judul' => 'Bermain sentra', 'keterangan' => 'Balok, peran, dan bahan alam untuk berpikir dan berbicara.'],
+                ['ikon' => 'footprints', 'judul' => 'Motorik dan olahraga', 'keterangan' => 'Senam pagi, lari, lompat, dan permainan di halaman.'],
+                ['ikon' => 'leaf', 'judul' => 'Mengenal alam', 'keterangan' => 'Menanam, mengamati hewan, dan menjaga kebersihan.'],
+            ],
+            KunciPengaturan::SitusJadwalHarian->value => [
+                ['jam' => '07:30', 'kegiatan' => 'Datang dan salim', 'keterangan' => 'Disambut guru di gerbang, merapikan sepatu dan tas.'],
+                ['jam' => '07:45', 'kegiatan' => 'Ikrar dan doa pagi', 'keterangan' => 'Asmaul husna, doa belajar, dan hafalan surat pendek.'],
+                ['jam' => '08:15', 'kegiatan' => 'Mengaji Qiraati', 'keterangan' => 'Kelompok kecil sesuai jilid masing-masing.'],
+                ['jam' => '09:00', 'kegiatan' => 'Main dan belajar', 'keterangan' => 'Kegiatan inti di sentra atau di halaman.'],
+                ['jam' => '09:45', 'kegiatan' => 'Makan bekal bersama', 'keterangan' => 'Cuci tangan, berdoa, dan berbagi cerita.'],
+                ['jam' => '10:30', 'kegiatan' => 'Doa pulang', 'keterangan' => 'Mengulang pelajaran hari ini, lalu dijemput.'],
+            ],
+            KunciPengaturan::SitusPembiasaan->value => [
+                ['gambar' => 'salam', 'judul' => 'Salam dan salim', 'keterangan' => 'Menyapa guru dan teman dengan salam.'],
+                ['gambar' => 'doa', 'judul' => 'Berdoa', 'keterangan' => 'Sebelum dan sesudah setiap kegiatan.'],
+                ['gambar' => 'wudhu', 'judul' => 'Wudhu dan sholat', 'keterangan' => 'Praktik wudhu dan sholat dhuha bersama.'],
+                ['gambar' => 'berbagi', 'judul' => 'Berbagi', 'keterangan' => 'Infak Jumat dan berbagi bekal.'],
+            ],
+            KunciPengaturan::SitusFasilitas->value => [
+                ['gambar' => 'kelas', 'nama' => 'Ruang kelas', 'keterangan' => 'Kelas cerah dengan sudut baca dan mainan edukatif.'],
+                ['gambar' => 'bermain', 'nama' => 'Area bermain', 'keterangan' => 'Perosotan dan ayunan di halaman yang teduh.'],
+                ['gambar' => 'mushola', 'nama' => 'Mushola', 'keterangan' => 'Tempat belajar wudhu, sholat, dan mengaji.'],
+                ['gambar' => 'kebun', 'nama' => 'Kebun kecil', 'keterangan' => 'Anak menanam dan menyiram tanamannya sendiri.'],
+            ],
+        ];
+
+        $pengaturan = app(Pengaturan::class);
+        $kosong = array_filter($contoh, fn (string $kunci): bool => $pengaturan->tersimpan(KunciPengaturan::from($kunci)) === null, ARRAY_FILTER_USE_KEY);
+
+        if ($kosong !== []) {
+            app(SimpanPengaturan::class)->isiSitus($operator, $kosong);
         }
     }
 

@@ -2,6 +2,10 @@
 
 namespace App\Enums\Sistem;
 
+use App\Enums\Beranda\BagianSitus;
+use App\Enums\Beranda\GambarFasilitas;
+use App\Enums\Beranda\GambarPembiasaan;
+use App\Enums\Beranda\IkonKegiatan;
 use Illuminate\Validation\Rule;
 
 /**
@@ -57,10 +61,19 @@ enum KunciPengaturan: string
     case SitusProfil = 'situs_profil';
     case SitusTanyaJawabPpdb = 'situs_tanya_jawab_ppdb';
     case SitusPpdbBerikutnya = 'situs_ppdb_berikutnya';
+    case SitusJudulBagian = 'situs_judul_bagian';
+    case SitusProgramKelas = 'situs_program_kelas';
+    case SitusKegiatan = 'situs_kegiatan';
+    case SitusJadwalHarian = 'situs_jadwal_harian';
+    case SitusPembiasaan = 'situs_pembiasaan';
+    case SitusFasilitas = 'situs_fasilitas';
     case KontakTelepon = 'kontak_telepon';
     case KontakWhatsapp = 'kontak_whatsapp';
     case KontakEmail = 'kontak_email';
     case KontakJamLayanan = 'kontak_jam_layanan';
+    case MedsosInstagram = 'medsos_instagram';
+    case MedsosFacebook = 'medsos_facebook';
+    case MedsosYoutube = 'medsos_youtube';
     case TitikPeta = 'titik_peta';
 
     /** Hari dalam seminggu, dipakai hari sekolah dan jam kerja. */
@@ -118,10 +131,19 @@ enum KunciPengaturan: string
             self::SitusProfil => 'Profil sekolah',
             self::SitusTanyaJawabPpdb => 'Tanya jawab PPDB',
             self::SitusPpdbBerikutnya => 'Perkiraan PPDB berikutnya',
+            self::SitusJudulBagian => 'Judul bagian',
+            self::SitusProgramKelas => 'Program kelas',
+            self::SitusKegiatan => 'Kegiatan belajar',
+            self::SitusJadwalHarian => 'Jadwal sehari',
+            self::SitusPembiasaan => 'Pembiasaan islami',
+            self::SitusFasilitas => 'Fasilitas',
             self::KontakTelepon => 'Telepon',
             self::KontakWhatsapp => 'WhatsApp',
             self::KontakEmail => 'Email sekolah',
             self::KontakJamLayanan => 'Jam layanan',
+            self::MedsosInstagram => 'Instagram',
+            self::MedsosFacebook => 'Facebook',
+            self::MedsosYoutube => 'YouTube',
             self::TitikPeta => 'Titik peta',
         };
     }
@@ -147,6 +169,10 @@ enum KunciPengaturan: string
             self::TitikPeta => ['lintang' => -6.3629569, 'bujur' => 107.3782270],
             self::SitusJudul => 'Tempat anak {kata} dengan gembira',
             self::SitusKataBerganti => ['belajar', 'bermain', 'mengaji', 'bertumbuh'],
+            self::KontakWhatsapp => '0851-1950-0027',
+            self::MedsosInstagram => 'https://www.instagram.com/alkautsarceria_',
+            self::MedsosFacebook => 'https://www.facebook.com/share/19sN6WQiit/',
+            self::MedsosYoutube => 'https://youtube.com/@al-kautsarceria',
             default => null,
         };
     }
@@ -195,6 +221,36 @@ enum KunciPengaturan: string
             self::SitusProfil => ['' => ['nullable', 'string', 'max:5000']],
             self::SitusTanyaJawabPpdb => ['' => ['array'], '*.pertanyaan' => ['required', 'string', 'max:300'], '*.jawaban' => ['required', 'string', 'max:2000']],
             self::KontakTelepon, self::KontakWhatsapp => ['' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{6,30}$/']],
+            self::SitusJudulBagian => array_merge(
+                ['' => ['array:'.implode(',', array_column(BagianSitus::cases(), 'value'))]],
+                ...array_map(fn (BagianSitus $bagian): array => [
+                    "{$bagian->value}" => ['array:judul,pengantar'],
+                    "{$bagian->value}.judul" => ['nullable', 'string', 'max:120'],
+                    "{$bagian->value}.pengantar" => $bagian->punyaPengantar() ? ['nullable', 'string', 'max:300'] : ['prohibited'],
+                ], BagianSitus::cases()),
+            ),
+            self::SitusProgramKelas => [
+                '' => ['array', 'max:4'], '*' => ['array:usia,nama,keterangan,poin'],
+                '*.usia' => ['nullable', 'string', 'max:50'], '*.nama' => ['required', 'string', 'max:50'],
+                '*.keterangan' => ['nullable', 'string', 'max:300'], '*.poin' => ['nullable', 'array', 'max:6'], '*.poin.*' => ['string', 'max:100'],
+            ],
+            self::SitusKegiatan => [
+                '' => ['array', 'max:9'], '*' => ['array:ikon,judul,keterangan'], '*.ikon' => ['required', Rule::enum(IkonKegiatan::class)],
+                '*.judul' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
+            ],
+            self::SitusJadwalHarian => [
+                '' => ['array', 'max:10'], '*' => ['array:jam,kegiatan,keterangan'], '*.jam' => ['required', 'date_format:H:i'],
+                '*.kegiatan' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
+            ],
+            self::SitusPembiasaan => [
+                '' => ['array', 'max:8'], '*' => ['array:gambar,judul,keterangan'], '*.gambar' => ['required', Rule::enum(GambarPembiasaan::class)],
+                '*.judul' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
+            ],
+            self::SitusFasilitas => [
+                '' => ['array', 'max:8'], '*' => ['array:gambar,nama,keterangan'], '*.gambar' => ['required', Rule::enum(GambarFasilitas::class)],
+                '*.nama' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
+            ],
+            self::MedsosInstagram, self::MedsosFacebook, self::MedsosYoutube => ['' => ['nullable', 'string', 'max:255', 'url:https']],
             self::TitikPeta => ['' => ['array'], 'lintang' => ['required', 'numeric', 'between:-90,90'], 'bujur' => ['required', 'numeric', 'between:-180,180']],
         };
     }

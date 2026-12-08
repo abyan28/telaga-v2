@@ -145,24 +145,29 @@ Berlaku untuk Masuk, Lupa Kata Sandi, Buat Kata Sandi Baru, Aktivasi Akun, dan K
 - Bila perangkat tidak sanggup menyimulasikan air, gradiennya saja yang mengalir tanpa riak. Bila WebGL2 tidak tersedia, gradien CSS di `.latar-masuk` tetap tampil. Gambar dibuat setengah resolusi, air disimulasikan di kisi kecil (lebar 256), dan semuanya berhenti saat tab tersembunyi.
 
 ### Landing page
-Delapan momen khas, ditambah dua permintaan pemilik projek:
+Mengikuti contoh desain yang disetujui pemilik projek pada 2026-12-08 (https://claude.ai/artifact/3dbZY2raaKcSKxYcueGdAs). Momen khasnya:
 
-1. **Pintu lengkung:** foto pembuka di bingkai lengkung terbuka dari tengah, sekali saat halaman dibuka, kurang dari 1 detik.
-2. **Karya anak:** gambar asli murid yang dipindai ditaruh di sekitar judul dan foto pembuka, bergoyang pelan.
-3. **Kata berganti di judul:** "Tempat anak *belajar / bermain / mengaji / bertumbuh* dengan gembira". Daftar katanya diisi Operator.
-4. **Langit gradasi:** gradasi krem, emas, dan hijau lembut di belakang pembuka, dibuat dari warna sekolah dan disimpan sebagai gambar atau CSS statis.
-5. **Galeri polaroid yang bergeser terus:** foto disusun miring seperti polaroid dan bergeser pelan tanpa henti. Syaratnya:
-   - berhenti saat disentuh, saat kursor di atasnya, atau saat salah satu foto mendapat fokus papan ketik;
-   - ada tombol Jeda yang terlihat, karena konten yang bergerak lebih dari 5 detik wajib dapat dihentikan (WCAG 2.2.2);
+1. **Dua maskot:** anak berpeci dan anak berkerudung berseragam batik, berganti pose di tiap bagian (melambai, hore, menunjuk, berdoa, memegang Al-Qur'an). Badannya bernapas pelan dan tangannya bergerak.
+2. **Gerbang lengkung:** foto pembuka di bingkai lengkung hijau dan emas dengan bintang berkerlip di puncaknya, membesar sekali saat halaman dibuka. Kedua maskot masuk dari kiri dan kanan. Selama foto pembuka belum diunggah, gerbang berisi ilustrasi tampak depan sekolah.
+3. **Karya anak:** gambar asli murid yang dipindai ditempel berselotip di sekitar gerbang, melayang pelan, dan membesar saat disorot. Selama belum ada unggahan, yang tampil empat gambar krayon contoh dari contoh desain (keputusan pemilik projek, 2026-12-08).
+4. **Kata berganti di judul:** "Tempat anak *belajar / bermain / mengaji / bertumbuh* dengan gembira". Daftar katanya diisi Operator.
+5. **Muncul saat digulir:** setiap blok memudar masuk sekali saat terlihat (naik, dari kiri, dari kanan, membesar, atau meletup), dan isi daftar muncul bergantian. Judul bagian naik per kata. Memakai sedikit JavaScript (IntersectionObserver). Tanpa JavaScript, semua isi tetap tampil.
+6. **Ombak** sebagai pembatas antarbagian yang warnanya berbeda.
+7. **Matahari di jadwal sehari:** matahari bergerak melengkung mengikuti jam kegiatan yang disorot, diketuk, atau difokus.
+8. **Galeri polaroid yang bergeser terus.** Syaratnya:
+   - berhenti saat disentuh, saat kursor di atasnya, atau saat salah satu foto mendapat fokus papan ketik. Tanpa tombol Jeda (keputusan pemilik projek, 2026-12-08), sehingga di ponsel galeri hanya berhenti selama disentuh;
    - salinan foto untuk efek berulang disembunyikan dari pembaca layar;
    - jika "kurangi gerakan" aktif, galeri menjadi deretan biasa yang dapat digeser dengan jari.
-6. **Muncul dan menghilang mengikuti gulir:** setiap blok bagian (judul, kartu berita, blok PPDB, foto galeri) memudar masuk saat digulir ke bawah, lalu memudar keluar saat digulir kembali ke atas. Animasinya per blok, tidak per kalimat. Memakai fitur bawaan peramban (CSS scroll-driven animation), sehingga peramban yang belum mendukung tetap menampilkan isinya tanpa animasi.
-7. **Pola motif lengkung dan bintang** dari logo sebagai pembatas bagian.
-8. **Fakta nyata** (tahun berdiri, jumlah guru, jumlah ruang kelas) diisi Operator. Angka naik dari nol satu kali. Bagian ini tidak tampil jika kosong.
+9. **Fakta nyata** (misalnya tahun berdiri dan jumlah guru) diisi Operator. Angka naik dari nol satu kali. Bagian ini tidak tampil jika kosong.
 
-Tambahan: tanya jawab PPDB yang membuka dan menutup, dan sakelar mode gelap bergaya matahari dan bulan.
+Lainnya:
+- Tombol tebal bergaya timbul: turun saat ditekan, naik sedikit saat disorot. Kartu terangkat atau sedikit miring saat disorot.
+- Bilah atas menempel di atas layar, bersembunyi saat digulir ke bawah, dan muncul lagi saat digulir ke atas atau mendapat fokus.
+- Tanya jawab PPDB membuka dan menutup. Sakelar mode gelap bergaya matahari dan bulan.
+- Di laptop, setiap bagian kira-kira setinggi layar. Di ponsel, kartu yang berderet (program, kegiatan, pembiasaan, fasilitas) digeser ke samping dengan petunjuk geser.
+- Jika "kurangi gerakan" aktif, semua animasi dan transisi dimatikan, dan isi langsung tampil.
 
-Batas beban landing page: JavaScript tambahan di luar Livewire dan Alpine paling banyak 10 KB. Tidak memakai GSAP, Lenis, WebGL, video latar, atau pustaka animasi React. WebGL hanya dipakai di halaman masuk dan sejenisnya, yang tidak memuat landing page.
+Batas beban landing page: JavaScript tambahan di luar Livewire dan Alpine paling banyak 10 KB. Tidak memakai GSAP, Lenis, WebGL, video latar, atau pustaka animasi React. Maskot dan ilustrasi berupa SVG di dalam halaman, tanpa berkas gambar tambahan. WebGL hanya dipakai di halaman masuk dan sejenisnya, yang tidak memuat landing page.
 
 ## 6. Menu
 
@@ -294,17 +299,22 @@ Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel st
 Isinya diatur Operator lewat menu Situs web. Aturannya ada di bagian 13 `docs/alur-dan-aturan.md`.
 
 Urutan bagian:
-1. Bilah atas: logo, nama sekolah, menu ke bagian halaman, sakelar mode gelap, tombol Masuk (bagi yang sudah masuk: Buka TELAGA). Dipakai juga di halaman berita.
-2. Pembuka: judul dengan kata berganti, kalimat pengantar, tombol "Lihat info pendaftaran" dan "Datang ke sekolah", foto pembuka berbingkai lengkung, karya anak, lalu fakta sekolah.
-3. Pola motif pembatas.
-4. Profil: profil sekolah, visi, misi, dan akreditasi.
-5. PPDB: status pendaftaran, tombol formulir, dan tanya jawab.
-6. Berita: satu berita utama dan tiga judul berikutnya.
-7. Galeri kegiatan: polaroid yang bergeser terus.
-8. Pola motif pembatas.
-9. Kontak: alamat, telepon, WhatsApp, email, jam layanan, tombol media sosial, tombol Google Maps, dan peta satu lokasi.
-10. Kaki halaman: nama sekolah dan yayasan, NPSN, tombol media sosial, dan baris hak cipta "© <tahun berjalan> RA Al Kautsar. Hak cipta dilindungi."
+1. Bilah atas: logo, nama sekolah, menu ke bagian halaman (di ponsel menjadi laci), sakelar mode gelap, tombol Masuk (bagi yang sudah masuk: Buka TELAGA). Dipakai juga di halaman berita.
+2. Pembuka: judul dengan kata berganti, foto pembuka di gerbang lengkung dengan dua maskot dan karya anak, kalimat pengantar, tombol "Lihat info pendaftaran" dan "Datang ke sekolah", lalu fakta sekolah.
+3. Profil: judul, profil sekolah, visi, misi, akreditasi, dan ilustrasi maskot mengaji.
+4. Program Kelas: kartu per kelompok berisi rentang usia, nama, keterangan, dan butir program, masing-masing dengan maskot.
+5. Kegiatan Belajar (latar hijau): ubin berisi ikon, judul, dan keterangan.
+6. Sehari di sekolah: jadwal jam dan kegiatan di samping ilustrasi langit dengan matahari yang bergerak.
+7. Pembiasaan Islami (latar krem): kartu berilustrasi berisi judul dan keterangan, dengan maskot berdoa.
+8. Fasilitas: kartu berilustrasi lengkung berisi nama dan keterangan.
+9. PPDB (latar hijau): status pendaftaran, info periode, tombol formulir, dan maskot menunjuk; lalu Langkah Mendaftar dan tanya jawab.
+10. Berita: satu berita utama dan tiga judul berikutnya, serta tombol Semua Berita.
+11. Galeri kegiatan (latar krem): polaroid yang bergeser terus.
+12. Kontak: alamat, telepon, WhatsApp, email, jam layanan, tombol media sosial, dan peta Google Maps satu lokasi dengan tombol Buka Google Maps. Peta terkunci sampai diklik, agar gulir halaman tidak berubah menjadi zoom peta, dan terkunci lagi saat kursor keluar.
+13. Kaki halaman (hijau tua): ajakan dengan dua maskot melambai dan tombol info pendaftaran; nama sekolah dan yayasan dengan tombol media sosial; tautan bagian; kontak; lalu baris hak cipta "© <tahun berjalan> RA Al Kautsar. Hak cipta dilindungi." dan NPSN.
 
+- Judul setiap bagian, kalimat pengantarnya, dan kalimat ajakan di kaki halaman diisi Operator, dengan bawaan dari contoh desain. Judul bagian PPDB dibuat dari data periode.
+- Gambar kartu Pembiasaan Islami dan Fasilitas dipilih Operator dari ilustrasi bawaan, dan ikon Kegiatan Belajar dari daftar ikon Lucide. Maskot di kartu Program Kelas bergantian otomatis.
 - Bagian yang belum ada isinya tidak ditampilkan.
 - Tombol media sosial berurutan WhatsApp, Instagram, Facebook, YouTube, berupa ikon bulat dengan label untuk pembaca layar, dan membuka akun sekolah. Tombol WhatsApp memakai nomor `kontak_whatsapp`. Tombol yang alamatnya kosong tidak ditampilkan.
 - Tidak ada testimoni, logo mitra, atau angka yang tidak dapat dibuktikan.

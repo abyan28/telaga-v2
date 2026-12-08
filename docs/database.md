@@ -292,6 +292,12 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `situs_profil` | Teks | kosong | 13 |
 | `situs_tanya_jawab_ppdb` | Daftar pertanyaan dan jawaban | kosong | 13 |
 | `situs_ppdb_berikutnya` | Teks, perkiraan waktu PPDB dibuka | kosong | 13 |
+| `situs_judul_bagian` | Judul dan pengantar per bagian landing page, ditambah kalimat ajakan kaki halaman. Bagian yang tidak diisi memakai bawaan dari kode | kosong | 13 |
+| `situs_program_kelas` | Daftar kelompok, paling banyak 4: usia, nama, keterangan, dan butir program (paling banyak 6) | kosong | 13 |
+| `situs_kegiatan` | Daftar kegiatan belajar, paling banyak 9: ikon, judul, dan keterangan | kosong | 13 |
+| `situs_jadwal_harian` | Daftar jadwal sehari, paling banyak 10: jam, kegiatan, dan keterangan. Ditampilkan urut jam | kosong | 13 |
+| `situs_pembiasaan` | Daftar pembiasaan islami, paling banyak 8: ilustrasi, judul, dan keterangan | kosong | 13 |
+| `situs_fasilitas` | Daftar fasilitas, paling banyak 8: ilustrasi, nama, dan keterangan | kosong | 13 |
 | `kontak_telepon` | Teks | kosong | 13 |
 | `kontak_whatsapp` | Teks | 0851-1950-0027 | 13 (juga tombol WhatsApp, lewat `https://wa.me/6285119500027`) |
 | `kontak_email` | Teks | kosong | 13 |
