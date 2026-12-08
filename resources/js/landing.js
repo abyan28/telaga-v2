@@ -45,7 +45,7 @@ function pasangJadwal() {
     const pilih = (i) => {
         butir.forEach((b, j) => b.classList.toggle('aktif', j === i));
         const t = butir.length > 1 ? i / (butir.length - 1) : 0.5;
-        const x = -150 + 300 * t;
+        const x = -120 + 240 * t;
         const y = -Math.sin(Math.PI * t) * 140 + 10;
         matahari.style.transform = `translate(${x}px, ${y}px)`;
     };

@@ -5,6 +5,7 @@ namespace App\Providers\Filament;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Pages\Sistem\Notifikasi;
 use App\Filament\Pages\Sistem\Profil;
+use App\Filament\Support\PesanJenisBerkas;
 use App\Http\Middleware\PastikanAkunAktif;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
@@ -12,6 +13,7 @@ use Filament\Actions\Action;
 use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -31,6 +33,7 @@ use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
+use Illuminate\Support\Js;
 use Illuminate\View\Middleware\ShareErrorsFromSession;
 
 /**
@@ -53,6 +56,13 @@ class StafPanelProvider extends PanelProvider
     {
         // Kalender menutup sendiri setelah tanggal dipilih, agar tidak menutupi tombol di bawahnya.
         DatePicker::configureUsing(fn (DatePicker $isian) => $isian->closeOnDateSelection());
+
+        // Pesan tolak jenis berkas bawaan FilePond menyebut jenis MIME, diganti nama berkas yang dikenal pengguna.
+        FileUpload::configureUsing(fn (FileUpload $isian) => $isian->extraAlpineAttributes(function (FileUpload $component): array {
+            $pesan = PesanJenisBerkas::untuk($component->getAcceptedFileTypes() ?? []);
+
+            return $pesan === null ? [] : ['x-effect' => 'pond && pond.setOptions({ fileValidateTypeLabelExpectedTypes: '.Js::from($pesan).' })'];
+        }));
 
         Action::configureUsing(function (Action $aksi): void {
             $aksi->modalSubmitAction(fn (Action $action): Action => $aksi->getColor() === 'success' ? $action->color('primary') : $action);

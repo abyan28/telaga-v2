@@ -112,9 +112,7 @@ class TandaTanganStempel extends Page
             ->modalHeading($label)
             ->modalDescription('PNG berlatar tembus pandang, paling besar 5 MB. Gambar lama diganti.')
             ->modalSubmitActionLabel('Unggah')
-            ->schema([FileUpload::make('berkas')->label('Gambar PNG')->image()->acceptedFileTypes(['image/png'])->maxSize(5120)->storeFiles(false)->required()
-                // FilePond menulis "Mengharapkan atau image/png" jika hanya satu jenis yang diterima.
-                ->extraAlpineAttributes(['x-effect' => "pond && pond.setOptions({ fileValidateTypeLabelExpectedTypes: 'Hanya menerima berkas PNG' })"])])
+            ->schema([FileUpload::make('berkas')->label('Gambar PNG')->image()->acceptedFileTypes(['image/png'])->maxSize(5120)->storeFiles(false)->required()])
             ->action(function (array $data) use ($jenis): void {
                 $berkas = is_array($data['berkas']) ? reset($data['berkas']) : $data['berkas'];
 

@@ -132,6 +132,8 @@
     border: 1px solid var(--c-garis);
     padding: 0.5rem 0.75rem;
     vertical-align: top;
+    /* Kata di sel tidak dipatah di tengah; tabel yang lebar digeser ke samping. */
+    overflow-wrap: normal;
 }
 
 /* Halaman masuk dan sejenisnya: gradien CSS sebagai cadangan, kanvas WebGL (gradien.js) di atasnya. */
