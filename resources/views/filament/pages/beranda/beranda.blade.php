@@ -13,8 +13,8 @@
                         <div class="rounded-xl border border-gray-200 p-4 dark:border-white/10">
                     @endif
                         <p class="text-sm font-medium text-gray-950 dark:text-white">{{ $butir->label }}</p>
-                        @if ($butir->jumlah !== null)
-                            <p class="mt-1 text-3xl font-semibold text-primary-600 dark:text-primary-400">{{ number_format($butir->jumlah, 0, ',', '.') }}</p>
+                        @if ($butir->jumlah !== null || $butir->nilai !== null)
+                            <p class="mt-1 break-words text-3xl font-semibold text-primary-600 dark:text-primary-400">{{ $butir->nilai ?? number_format($butir->jumlah, 0, ',', '.') }}</p>
                         @endif
                         @if ($butir->keterangan)
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $butir->keterangan }}</p>

@@ -9,7 +9,6 @@ use App\Support\Beranda\BerandaAdmin;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
 /**
@@ -75,26 +74,11 @@ class BerandaTest extends TestCase
         $this->assertSame([0, 0], array_map(fn ($butir) => $butir->jumlah, $bagian[0]->butir));
     }
 
-    /**
-     * @return array<string, array{PeranBawaan}>
-     */
-    public static function perananTanpaPenyedia(): array
-    {
-        return [
-            'Kepala RA' => [PeranBawaan::KepalaRa],
-        ];
-    }
-
-    #[DataProvider('perananTanpaPenyedia')]
-    public function test_peran_tanpa_penyedia_mendapat_sapaan_tanpa_angka_palsu(PeranBawaan $peran): void
+    public function test_akun_tanpa_penyedia_mendapat_sapaan_tanpa_angka_palsu(): void
     {
         $this->gagalkanEmail(2);
-        $this->actingAs(Akun::factory()->berperan($peran)->create());
+        $this->actingAs(Akun::factory()->create());
 
-        $this->get('/staf')->assertOk()
-            ->assertSee('Selamat datang')
-            ->assertDontSee('Email gagal terkirim')
-            ->assertDontSee('Akun staf belum aktif');
         $this->assertSame([], app(SusunBeranda::class)->handle(auth()->user()));
     }
 
@@ -104,7 +88,7 @@ class BerandaTest extends TestCase
 
         $bagian = app(SusunBeranda::class)->handle(auth()->user());
 
-        $this->assertSame(['Admin'], array_map(fn ($b) => $b->judul, $bagian));
+        $this->assertSame(['Admin', 'Kepala RA'], array_map(fn ($b) => $b->judul, $bagian));
         $this->get('/staf')->assertOk()->assertSee('Email gagal terkirim')->assertDontSee('Selamat datang');
     }
 

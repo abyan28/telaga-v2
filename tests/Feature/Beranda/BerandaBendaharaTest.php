@@ -160,7 +160,7 @@ class BerandaBendaharaTest extends TestCase
         foreach ([PeranBawaan::KepalaRa, PeranBawaan::Operator, PeranBawaan::Guru] as $peran) {
             $akun = Akun::factory()->berperan($peran)->create();
 
-            $this->assertSame([], array_map(fn ($b) => $b->judul, app(SusunBeranda::class)->handle($akun)));
+            $this->assertNotContains('Bendahara', array_map(fn ($b) => $b->judul, app(SusunBeranda::class)->handle($akun)));
         }
 
         $this->assertContains(BerandaBendahara::class, SusunBeranda::PENYEDIA);

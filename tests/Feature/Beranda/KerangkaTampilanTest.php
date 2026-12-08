@@ -105,7 +105,7 @@ class KerangkaTampilanTest extends TestCase
         $this->get('/staf')
             ->assertOk()
             ->assertSee('Beranda')
-            ->assertSee('Selamat datang di');
+            ->assertSee('Total tunggakan');
     }
 
     public function test_akun_belum_aktif_dan_nonaktif_dikeluarkan_dari_panel_staf(): void
