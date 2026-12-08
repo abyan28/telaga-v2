@@ -129,6 +129,7 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 | `dinonaktifkan_pada` | DATETIME | tidak | |
 | `tanggal_calon_nonaktif` | DATE | tidak | Khusus akun wali. Diisi tugas harian saat syarat 1 dan 2 nonaktif otomatis terpenuhi, dan dikosongkan lagi jika syarat tidak terpenuhi. Akun dinonaktifkan 30 hari setelah tanggal ini. |
 | `wajib_absen` | BOOLEAN | ya | Bawaan `false` |
+| `wajib_absen_sejak` | DATE | tidak | Tanggal tanda wajib absen dinyalakan. Kosong jika tidak wajib absen. Awal hitungan hari kerja di rekap pegawai. |
 | `terakhir_login_pada` | DATETIME | tidak | |
 | `created_at`, `updated_at` | | | |
 

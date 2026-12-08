@@ -23,6 +23,7 @@ use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
@@ -110,7 +111,12 @@ class ProfilPegawaiResource extends Resource
                 TextInput::make('nip')->label('NIP')->maxLength(30),
                 Select::make('status_kepegawaian')->label('Status Kepegawaian')->options(StatusKepegawaian::pilihan()),
                 DatePicker::make('mulai_mengajar')->label('Mulai Mengajar')->native(false)->displayFormat('d/m/Y'),
-                Toggle::make('sertifikasi_pendidik')->label('Sudah Sertifikasi Pendidik')->columnSpanFull(),
+                Toggle::make('sertifikasi_pendidik')->label('Sudah Sertifikasi Pendidik'),
+                Toggle::make('wajib_absen')
+                    ->label('Wajib Absen')
+                    ->helperText(fn (?Akun $record): string => $record?->selaluWajibAbsen() ? 'Guru dan Kepala RA selalu wajib absen.' : 'Nyalakan agar akun ini absen lewat menu Absen Saya.')
+                    ->disabled(fn (?Akun $record): bool => (bool) $record?->selaluWajibAbsen())
+                    ->dehydrated(),
             ]),
             Section::make('Identitas')->icon('lucide-user-round')->columns(2)->schema([
                 TextInput::make('gelar')->label('Gelar di Belakang Nama')->helperText('Misalnya S.Pd.')->maxLength(50),
@@ -129,13 +135,13 @@ class ProfilPegawaiResource extends Resource
     }
 
     /**
-     * Isian formulir dari profil yang sudah ada. Kosong jika akun belum punya profil.
+     * Isian formulir dari profil yang sudah ada (hanya tanda wajib absen jika akun belum punya profil).
      *
      * @return array<string, mixed>
      */
     public static function isian(Akun $akun): array
     {
-        return $akun->profilPegawai?->ringkasan() ?? [];
+        return ($akun->profilPegawai?->ringkasan() ?? []) + ['wajib_absen' => $akun->wajib_absen || $akun->selaluWajibAbsen()];
     }
 
     /**
@@ -185,6 +191,7 @@ class ProfilPegawaiResource extends Resource
                         ->toggleable(isToggledHiddenByDefault: true)
                         ->sortable(),
                     TextColumn::make('profilPegawai.mulai_mengajar')->label('Mulai Mengajar')->date('d/m/Y')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    IconColumn::make('wajib_absen')->label('Wajib Absen')->boolean()->toggleable()->sortable(),
                     TextColumn::make('profil')
                         ->label('Profil')
                         ->badge()

@@ -1477,3 +1477,28 @@
 .dark .fi-sc-section.telaga-log-teknis > .fi-section {
     background-color: color-mix(in srgb, var(--gray-800) 40%, transparent);
 }
+
+/* ---- Absen Saya (spec 8.1): tombol besar yang mengecil saat ditekan, ikonnya bergeser saat disorot ---- */
+.telaga-absen-tombol {
+    min-height: 3.5rem;
+    transition: background-color 150ms var(--telaga-ease), transform 150ms var(--telaga-ease);
+}
+
+.telaga-absen-tombol:not(:disabled):active {
+    transform: scale(0.97);
+}
+
+.telaga-absen-tombol .fi-icon {
+    transition: transform 200ms var(--telaga-ease);
+}
+
+.telaga-absen-tombol:not(:disabled):hover .fi-icon {
+    transform: translateX(3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .telaga-absen-tombol,
+    .telaga-absen-tombol .fi-icon {
+        transition: none;
+    }
+}

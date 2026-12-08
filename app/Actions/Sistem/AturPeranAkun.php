@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
  */
 class AturPeranAkun
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private AturWajibAbsen $wajibAbsen) {}
 
     /**
      * Menyimpan peran akun. Peran Wali tidak ikut diatur di sini karena diberikan
@@ -63,6 +63,7 @@ class AturPeranAkun
 
             $akun->peran()->sync($idBaru);
             $akun->lupakanIzin();
+            $this->wajibAbsen->sinkron($akun, $pelaku);
 
             $namaBaru = $akun->peran()->orderBy('peran.nama')->pluck('peran.nama')->all();
 

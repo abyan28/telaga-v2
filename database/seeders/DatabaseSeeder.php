@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
             KasContohSeeder::class,
             TabunganContohSeeder::class,
             PendaftaranContohSeeder::class,
+            TitikAbsenContohSeeder::class,
         ]);
     }
 }

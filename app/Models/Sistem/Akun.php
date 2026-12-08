@@ -33,6 +33,7 @@ use Illuminate\Support\Str;
  * Akun tidak pernah dihapus, hanya diubah statusnya (docs/database.md).
  *
  * @property Carbon|null $tanggal_calon_nonaktif
+ * @property Carbon|null $wajib_absen_sejak
  * @property Carbon|null $dinonaktifkan_pada
  */
 #[Table('akun')]
@@ -83,6 +84,7 @@ class Akun extends Authenticatable implements FilamentUser, HasName
         return [
             'password' => 'hashed',
             'wajib_absen' => 'boolean',
+            'wajib_absen_sejak' => 'date',
             'dinonaktifkan_pada' => 'datetime',
             'tanggal_calon_nonaktif' => 'date',
             'terakhir_login_pada' => 'datetime',
@@ -243,6 +245,14 @@ class Akun extends Authenticatable implements FilamentUser, HasName
         }
 
         return null;
+    }
+
+    /**
+     * Guru dan Kepala RA selalu wajib absen (alur 10), sehingga tandanya tidak dapat dimatikan.
+     */
+    public function selaluWajibAbsen(): bool
+    {
+        return $this->peran->contains(fn (Peran $peran) => in_array($peran->kode, [PeranBawaan::Guru, PeranBawaan::KepalaRa], true));
     }
 
     /**

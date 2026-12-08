@@ -6,22 +6,26 @@ use App\Enums\Keuangan\StatusSetoran;
 use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Absensi\AbsenSaya;
 use App\Filament\Pages\Absensi\AbsensiKelasHarian;
 use App\Filament\Pages\Rapor\PengisianRapor;
 use App\Filament\Resources\Absensi\PengajuanIzin\PengajuanIzinResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\SetoranTabunganResource;
+use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Rapor\Rapor;
 use App\Models\Sistem\Akun;
+use App\Support\Absensi\KalenderSekolah;
 use App\Support\Absensi\RekapAbsensi;
 
 /**
  * Beranda Guru (ui 7): absensi kelas hari ini, pengajuan izin dari wali (wali kelas), dan setoran tabungan kelas yang
- * belum diposting (wali kelas). Draf rapor kelas yang diampu ikut tampil (Task 7.3). Butir absen pegawai menyusul bersama modulnya (Tahap 8).
+ * belum diposting (wali kelas). Draf rapor kelas yang diampu ikut tampil (Task 7.3), dan
+ * absen pegawai hari ini (Task 8.1).
  */
 class BerandaGuru implements PenyediaBeranda
 {
-    public function __construct(private RekapAbsensi $rekap) {}
+    public function __construct(private RekapAbsensi $rekap, private KalenderSekolah $kalender) {}
 
     /**
      * Beranda ini untuk peran Guru.
@@ -37,6 +41,7 @@ class BerandaGuru implements PenyediaBeranda
     public function bagian(Akun $akun): ?BagianBeranda
     {
         $butir = array_values(array_filter([
+            AbsenSaya::canAccess() ? $this->absenHariIni($akun) : null,
             AbsensiKelasHarian::canAccess() ? $this->absensiHariIni($akun) : null,
             PengajuanIzinResource::canViewAny() ? $this->pengajuanMenunggu() : null,
             SetoranTabunganResource::canViewAny() ? $this->setoranBelumDiposting() : null,
@@ -44,6 +49,25 @@ class BerandaGuru implements PenyediaBeranda
         ]));
 
         return $butir === [] ? null : new BagianBeranda('Guru', $butir);
+    }
+
+    /**
+     * Absen pegawai hari ini: 1 jika masih ada tombol yang perlu ditekan, 0 jika sudah lengkap atau bukan hari kerja.
+     */
+    private function absenHariIni(Akun $akun): ButirBeranda
+    {
+        $catatan = AbsensiPegawai::query()->where('akun_id', $akun->id)->whereDate('tanggal', today())->first();
+        $hariKerja = $this->kalender->hariKerja(today());
+
+        [$jumlah, $keterangan] = match (true) {
+            ! $hariKerja => [0, 'Hari ini bukan hari kerja.'],
+            $catatan === null => [1, 'Anda belum absen masuk.'],
+            $catatan->jam_masuk === null => [0, 'Hari ini Anda tercatat tidak hadir dengan keterangan.'],
+            $catatan->jam_pulang === null => [1, 'Masuk pukul '.AbsensiPegawai::jam($catatan->jam_masuk).'. Jangan lupa absen pulang.'],
+            default => [0, 'Absen masuk dan pulang sudah tercatat.'],
+        };
+
+        return new ButirBeranda('Absen pegawai hari ini', $jumlah, AbsenSaya::getUrl(), $keterangan);
     }
 
     /**

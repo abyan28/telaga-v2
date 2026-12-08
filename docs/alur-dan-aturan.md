@@ -862,6 +862,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Pegawai yang absen
 - Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru dan Kepala RA wajib absen.
 - Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
+- Guru dan Kepala RA ditandai otomatis. Staf lain ditandai di Profil Pegawai. Hari kerja seorang pegawai dihitung sejak tanggal ia ditandai, sehingga hari sebelumnya tidak pernah berstatus Tanpa keterangan (keputusan pemilik projek, 2026-12-08).
 - NIP dan jabatan guru dan staf disimpan di profil pegawai, bukan di akun. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
 - Profil pegawai juga menyimpan data lain: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Pemegang izin `pegawai.kelola` (bawaan Operator dan Admin) dapat melihat dan mengubahnya dari halaman Profil Pegawai, atau dari aksi Lengkapi Profil di Manajemen Akun. Pegawai hanya melihat data kepegawaiannya sendiri di halaman Profil, tanpa NIK dan NUPTK. NIK dan NUPTK tidak tampil di halaman lain.
 

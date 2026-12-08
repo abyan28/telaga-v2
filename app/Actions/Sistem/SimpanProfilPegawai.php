@@ -15,11 +15,12 @@ use Illuminate\Validation\Rule;
 
 /**
  * Membuat atau mengubah profil pegawai satu akun guru atau staf (alur 10, db profil_pegawai). Semua isian tidak wajib.
- * Profil dibuat saat pertama kali disimpan, dan akun yang hanya berperan Wali ditolak.
+ * Profil dibuat saat pertama kali disimpan, dan akun yang hanya berperan Wali ditolak. Sakelar Wajib Absen (alur 10)
+ * ikut disimpan di sini, ke tabel `akun`.
  */
 class SimpanProfilPegawai
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private AturWajibAbsen $wajibAbsen) {}
 
     /**
      * Menyimpan profil dari isian. Isian yang tidak dikirim tetap memakai nilai yang tersimpan, dan teks kosong
@@ -36,7 +37,11 @@ class SimpanProfilPegawai
 
         $sah = Validator::make($isian, $this->aturan($profil), $this->pesan(), $this->namaIsian())->validate();
 
-        return DB::transaction(function () use ($pelaku, $pemilik, $profil, $sah) {
+        return DB::transaction(function () use ($pelaku, $pemilik, $profil, $sah, $data) {
+            if (array_key_exists('wajib_absen', $data)) {
+                $this->wajibAbsen->handle($pemilik, (bool) $data['wajib_absen'], $pelaku);
+            }
+
             if ($profil === null) {
                 $profil = ProfilPegawai::query()->create(['akun_id' => $pemilik->id] + $sah);
                 $this->catat->handle(

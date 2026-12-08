@@ -124,6 +124,11 @@ enum AksiLog: string
     case RaporKembalikan = 'rapor.kembalikan';
     case RaporTerbitkan = 'rapor.terbitkan';
     case RaporBukaRevisi = 'rapor.buka_revisi';
+    case WajibAbsenAtur = 'akun.wajib_absen';
+    case AbsenPegawaiMasuk = 'absensi_pegawai.masuk';
+    case AbsenPegawaiPulang = 'absensi_pegawai.pulang';
+    case TitikAbsenSimpan = 'titik_absen.simpan';
+    case TitikAbsenHapus = 'titik_absen.hapus';
 
     /**
      * Nama yang tampil di halaman log.
@@ -246,6 +251,11 @@ enum AksiLog: string
             self::RaporKembalikan => 'Kembalikan rapor',
             self::RaporTerbitkan => 'Setujui dan terbitkan rapor',
             self::RaporBukaRevisi => 'Buka revisi rapor',
+            self::WajibAbsenAtur => 'Atur wajib absen',
+            self::AbsenPegawaiMasuk => 'Absen masuk pegawai',
+            self::AbsenPegawaiPulang => 'Absen pulang pegawai',
+            self::TitikAbsenSimpan => 'Simpan titik lokasi absen',
+            self::TitikAbsenHapus => 'Hapus titik lokasi absen',
         };
     }
 

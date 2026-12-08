@@ -34,6 +34,50 @@ class SimpanPengaturan
     {
         Gate::forUser($pelaku)->authorize('pengaturan.ubah');
 
+        $this->simpan($pelaku, $nilai);
+    }
+
+    /**
+     * Menyimpan jam kerja pegawai per hari (alur 10). Izinnya terpisah dari pengaturan lain: `absensi_pegawai.atur`.
+     * Jam pulang harus sesudah jam masuk.
+     *
+     * @param  array<string, array{masuk?: string|null, pulang?: string|null}>  $jamPerHari
+     */
+    public function jamKerja(Akun $pelaku, array $jamPerHari): void
+    {
+        Gate::forUser($pelaku)->authorize('absensi_pegawai.atur');
+
+        $bersih = [];
+
+        foreach ($jamPerHari as $hari => $jam) {
+            if (! in_array($hari, KunciPengaturan::HARI, true)) {
+                throw ValidationException::withMessages(['jam_kerja' => "Hari \"{$hari}\" tidak dikenal."]);
+            }
+
+            $masuk = substr((string) ($jam['masuk'] ?? ''), 0, 5);
+            $pulang = substr((string) ($jam['pulang'] ?? ''), 0, 5);
+
+            if ($masuk === '' || $pulang === '') {
+                throw ValidationException::withMessages(['jam_kerja' => 'Jam masuk dan jam pulang '.ucfirst($hari).' wajib diisi.']);
+            }
+
+            if ($pulang <= $masuk) {
+                throw ValidationException::withMessages(['jam_kerja' => 'Jam pulang '.ucfirst($hari).' harus sesudah jam masuk.']);
+            }
+
+            $bersih[$hari] = ['masuk' => $masuk, 'pulang' => $pulang];
+        }
+
+        $this->simpan($pelaku, [KunciPengaturan::JamKerja->value => array_merge((array) $this->pengaturan->tersimpan(KunciPengaturan::JamKerja), $bersih)]);
+    }
+
+    /**
+     * Memeriksa, menyimpan, dan mencatat. Izin sudah diperiksa pemanggilnya.
+     *
+     * @param  array<string, mixed>  $nilai
+     */
+    private function simpan(Akun $pelaku, array $nilai): void
+    {
         $bersih = $this->periksa($nilai);
         $kodeKelompok = (string) Str::uuid();
         $logoLama = null;

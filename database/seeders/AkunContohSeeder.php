@@ -2,6 +2,7 @@
 
 namespace Database\Seeders;
 
+use App\Actions\Sistem\AturWajibAbsen;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
@@ -43,6 +44,8 @@ class AkunContohSeeder extends Seeder
             );
 
             $akun->peran()->syncWithoutDetaching([Peran::bawaan($kode)->id]);
+            $akun->lupakanIzin();
+            app(AturWajibAbsen::class)->sinkron($akun);
         }
     }
 }
