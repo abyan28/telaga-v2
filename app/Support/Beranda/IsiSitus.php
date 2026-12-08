@@ -26,6 +26,26 @@ class IsiSitus
     public function __construct(private Pengaturan $pengaturan) {}
 
     /**
+     * Isi bilah atas dan kaki halaman. Menunya hanya memuat bagian landing page yang sedang tampil.
+     *
+     * @return array{menu: array<string, string>, yayasan: ?string, npsn: ?string}
+     */
+    public function kerangka(): array
+    {
+        return [
+            'menu' => array_filter([
+                'profil' => $this->profil() ? 'Profil' : null,
+                'ppdb' => 'PPDB',
+                'berita' => Berita::query()->terbit()->exists() ? 'Berita' : null,
+                'galeri' => FotoGaleri::query()->exists() ? 'Galeri' : null,
+                'kontak' => $this->kontak() ? 'Kontak' : null,
+            ]),
+            'yayasan' => $this->teks(KunciPengaturan::NamaYayasan),
+            'npsn' => $this->teks(KunciPengaturan::Npsn),
+        ];
+    }
+
+    /**
      * Judul, kata yang berganti, kalimat pengantar, foto pembuka, dan gambar karya anak.
      *
      * @return array{judul: string, kata: list<string>, pengantar: ?string, foto: ?string, karya: list<array{lokasi: string, url: string}>}

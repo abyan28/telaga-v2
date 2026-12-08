@@ -1,5 +1,5 @@
 @props(['judul' => null, 'tema' => 'telaga'])
-{{-- Kerangka halaman publik: landing page, login, aktivasi, lupa kata sandi, formulir PPDB. --}}
+{{-- Kerangka halaman publik: login, aktivasi, lupa kata sandi, formulir PPDB. Situs sekolah memakai layouts.situs. --}}
 <x-layouts.dasar :judul="$judul" :tema="$tema">
     <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">
         Lewati ke isi halaman

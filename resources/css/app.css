@@ -3,6 +3,7 @@
 @import './telaga/tailwind.css';
 @import './telaga/gerak.css';
 @import './telaga/grafik.css';
+@import './telaga/landing.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 @source '../../storage/framework/views/*.php';
@@ -131,44 +132,6 @@
     border: 1px solid var(--c-garis);
     padding: 0.5rem 0.75rem;
     vertical-align: top;
-}
-
-/* Galeri polaroid: dua deret foto bergeser setengah lebar lalu mengulang tanpa terputus. */
-@keyframes geser {
-    to {
-        transform: translateX(-50%);
-    }
-}
-
-.galeri-jalur {
-    animation: geser 60s linear infinite;
-}
-
-.galeri:hover .galeri-jalur,
-.galeri:focus-within .galeri-jalur,
-.galeri[data-jeda='true'] .galeri-jalur {
-    animation-play-state: paused;
-}
-
-/* "Kurangi gerakan": galeri menjadi deretan biasa yang dapat digeser dengan jari. */
-@media (prefers-reduced-motion: reduce) {
-    .galeri-jalur {
-        animation: none !important;
-    }
-
-    .galeri-jendela {
-        overflow-x: auto;
-        scroll-snap-type: x mandatory;
-    }
-
-    .galeri-jalur > li {
-        scroll-snap-align: center;
-    }
-
-    .galeri-salinan,
-    .galeri-tombol {
-        display: none;
-    }
 }
 
 /* Halaman masuk dan sejenisnya: gradien CSS sebagai cadangan, kanvas WebGL (gradien.js) di atasnya. */

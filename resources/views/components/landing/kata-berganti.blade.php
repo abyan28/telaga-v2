@@ -1,6 +1,7 @@
 @props([
     'kalimat' => 'Tempat anak {kata} dengan gembira',   {{-- {kata} diganti kata yang berganti --}}
     'kata' => ['belajar', 'bermain', 'mengaji', 'bertumbuh'],
+    'kelasKata' => 'text-utama-teks',
 ])
 {{--
     Judul dengan kata yang berganti. Pembaca layar membaca satu kalimat tetap yang memuat semua kata,
@@ -18,25 +19,27 @@
     <h1
         {{ $attributes }}
         x-data="{
-            kata: @js($kata),
+            banyak: {{ count($kata) }},
             ke: 0,
-            tampil: true,
             init() {
-                if (this.kata.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-                setInterval(() => {
-                    this.tampil = false;
-                    setTimeout(() => { this.ke = (this.ke + 1) % this.kata.length; this.tampil = true; }, 200);
-                }, 2800);
+                if (this.banyak < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+                setInterval(() => this.ke = (this.ke + 1) % this.banyak, 2800);
             },
         }"
     >
         <span class="sr-only">{{ $untukPembaca }}</span>
         <span aria-hidden="true">
-            {{ $awal }}<span
-                class="inline-block text-utama-teks transition-all duration-200"
-                x-bind:class="tampil ? 'translate-y-0 opacity-100' : '-translate-y-1 opacity-0'"
-                x-text="kata[ke]"
-            >{{ $kata[0] }}</span>{{ $akhir }}
+            {{-- Semua kata ditumpuk di satu petak selebar kata terpanjang, supaya baris judul tidak melompat saat berganti. Kalimat sesudahnya pindah baris agar celahnya tidak terlihat. --}}
+            {{ $awal }}<span class="inline-grid align-bottom">
+                @foreach ($kata as $i => $satu)
+                    <span
+                        class="kata-ganti col-start-1 row-start-1 {{ $kelasKata }}"
+                        data-aktif="{{ $i === 0 ? 'true' : 'false' }}"
+                        x-bind:data-aktif="(ke === {{ $i }}).toString()"
+                    >{{ $satu }}</span>
+                @endforeach
+            </span>@if (str_starts_with($akhir, ' '))<br>{{ ltrim($akhir) }}@else{{ $akhir }}@endif
+
         </span>
     </h1>
 @endif

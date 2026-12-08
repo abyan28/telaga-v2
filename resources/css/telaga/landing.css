@@ -1,0 +1,179 @@
+/*
+ * Landing page dan halaman berita (docs/ui-ux.md bagian 5 dan 9). Animasinya CSS saja.
+ * "Kurangi gerakan" mematikan semuanya (bagian paling bawah).
+ */
+
+/* Langit gradasi di belakang pembuka: krem, emas, dan hijau muda dari warna sekolah. */
+.langit {
+    background:
+        radial-gradient(ellipse 60% 70% at 8% 18%, rgb(164 122 10 / 0.2), transparent 62%),
+        radial-gradient(ellipse 55% 60% at 92% 8%, rgb(10 77 55 / 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 60% at 70% 100%, #f6eccf, transparent 70%),
+        var(--c-latar);
+}
+
+.dark .langit {
+    background:
+        radial-gradient(ellipse 60% 70% at 8% 18%, rgb(217 174 63 / 0.16), transparent 62%),
+        radial-gradient(ellipse 55% 60% at 92% 8%, rgb(30 122 88 / 0.3), transparent 60%),
+        var(--c-latar);
+}
+
+@layer components {
+    /* Pita berlatar hijau kubah: profil, kontak, dan pembatas bermotif. */
+    .pita-hijau {
+        --c-pita-label: #f6eccf;
+        background-color: var(--c-utama);
+        color: #ffffff;
+    }
+
+    /* Di hijau mode gelap, krem kurang kontras untuk teks kecil, jadi labelnya putih. */
+    .dark .pita-hijau {
+        --c-pita-label: #ffffff;
+    }
+
+    .pita-label {
+        color: var(--c-pita-label);
+    }
+}
+
+.pita-hijau :focus-visible {
+    outline-color: #f6eccf;
+}
+
+/* Kata yang berganti di judul: yang aktif naik dan terlihat. */
+.kata-ganti {
+    opacity: 0;
+    translate: 0 0.25em;
+    transition:
+        opacity 350ms ease,
+        translate 350ms ease;
+}
+
+.kata-ganti[data-aktif='true'] {
+    opacity: 1;
+    translate: 0;
+}
+
+/* Pintu lengkung: foto pembuka terbuka dari tengah, satu kali. */
+.pintu {
+    animation: buka-pintu 800ms cubic-bezier(0.2, 0.7, 0.2, 1) 150ms both;
+}
+
+@keyframes buka-pintu {
+    from {
+        clip-path: inset(0 50% 0 50%);
+    }
+    to {
+        clip-path: inset(0 0 0 0);
+    }
+}
+
+/* Karya anak bergoyang pelan. */
+.goyang {
+    animation: goyang 6s ease-in-out infinite;
+    transform-origin: 50% 80%;
+}
+
+.goyang-lambat {
+    animation-duration: 8s;
+    animation-delay: -2s;
+}
+
+@keyframes goyang {
+    0%,
+    100% {
+        transform: rotate(-4deg);
+    }
+    50% {
+        transform: rotate(4deg);
+    }
+}
+
+/*
+ * Setiap blok muncul saat digulir ke bawah dan menghilang saat digulir kembali.
+ * Peramban tanpa dukungan menampilkan isi seperti biasa. Rentangnya selesai di dekat tepi bawah layar,
+ * supaya blok paling bawah halaman tetap sampai terang penuh.
+ */
+@supports (animation-timeline: view()) {
+    .muncul {
+        animation-name: muncul;
+        animation-timing-function: linear;
+        animation-fill-mode: both;
+        animation-timeline: view();
+        animation-range: entry 0% entry min(100%, 12rem);
+    }
+}
+
+@keyframes muncul {
+    from {
+        opacity: 0;
+        transform: translateY(28px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+/* Galeri polaroid: dua deret foto bergeser setengah lebar lalu mengulang tanpa terputus. */
+@keyframes geser {
+    to {
+        transform: translateX(-50%);
+    }
+}
+
+.galeri-jalur {
+    animation: geser 60s linear infinite;
+}
+
+.galeri:hover .galeri-jalur,
+.galeri:focus-within .galeri-jalur,
+.galeri[data-jeda='true'] .galeri-jalur {
+    animation-play-state: paused;
+}
+
+/* Foto yang disorot menjadi tegak dan terangkat. */
+.galeri figure {
+    transition:
+        rotate 250ms ease,
+        translate 250ms ease,
+        scale 250ms ease,
+        box-shadow 250ms ease;
+}
+
+.galeri li:hover figure {
+    rotate: 0deg;
+    translate: 0 -8px;
+    scale: 1.03;
+    box-shadow: 0 18px 36px rgb(31 42 36 / 0.18);
+}
+
+/* "Kurangi gerakan": semua diam, dan galeri menjadi deretan biasa yang dapat digeser dengan jari. */
+@media (prefers-reduced-motion: reduce) {
+    .pintu,
+    .goyang,
+    .muncul,
+    .galeri-jalur {
+        animation: none !important;
+    }
+
+    .galeri figure,
+    .kata-ganti {
+        transition: none;
+    }
+
+    .galeri-jendela {
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+    }
+
+    .galeri-jalur > li {
+        scroll-snap-align: center;
+    }
+
+    .galeri-salinan,
+    .galeri-tombol {
+        display: none;
+    }
+}

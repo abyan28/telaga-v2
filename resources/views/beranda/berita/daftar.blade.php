@@ -1,5 +1,5 @@
-<x-layouts.publik judul="Berita" tema="sekolah">
-    <div class="space-y-6">
+<x-layouts.situs judul="Berita" :kerangka="$kerangka">
+    <div class="mx-auto max-w-6xl space-y-6 px-6 py-10">
         <h1 class="text-3xl font-bold">Berita</h1>
 
         @if ($berita->isEmpty())
@@ -15,4 +15,4 @@
 
         <x-tombol jenis="teks" :href="route('beranda')">Kembali ke Beranda</x-tombol>
     </div>
-</x-layouts.publik>
+</x-layouts.situs>

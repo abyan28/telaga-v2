@@ -167,7 +167,7 @@ class IsiSitusTest extends TestCase
         $this->atur(KunciPengaturan::Alamat, 'Jalan Contoh 1');
 
         $this->get('/')->assertSee('data-bagian="profil"', false)->assertDontSee('Misi')
-            ->assertSee('data-bagian="kontak"', false)->assertSee('Peta lokasi sekolah')->assertDontSee('Telepon:');
+            ->assertSee('data-bagian="kontak"', false)->assertSee('Peta lokasi sekolah')->assertDontSee('data-kontak="telepon"', false);
     }
 
     public function test_judul_tanpa_penanda_kata_ditampilkan_apa_adanya(): void

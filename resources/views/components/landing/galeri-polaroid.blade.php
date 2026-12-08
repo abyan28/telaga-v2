@@ -42,13 +42,14 @@
                             @if ($separuh || $i >= count($foto)) class="galeri-salinan" aria-hidden="true" inert @endif
                             style="--miring: {{ ($i % 2 === 0 ? -1 : 1) * (2 + ($i % 3)) }}deg"
                         >
-                            <figure class="w-56 rotate-[var(--miring)] rounded-label bg-permukaan p-3 pb-4 shadow-lg ring-1 ring-garis">
+                            {{-- Bingkai polaroid tetap putih pada mode gelap, seperti foto cetak. --}}
+                            <figure class="w-56 rotate-[var(--miring)] rounded-label bg-white p-3 pb-4 shadow-lg ring-1 ring-black/10">
                                 @if (! empty($item['url']))
                                     <img src="{{ $item['url'] }}" alt="{{ $item['keterangan'] ?? '' }}" loading="lazy" class="aspect-square w-full rounded-[4px] object-cover">
                                 @else
                                     <div class="aspect-square w-full rounded-[4px] bg-utama-muda"></div>
                                 @endif
-                                <figcaption class="mt-3 truncate text-center text-sm font-medium text-tinta">{{ $item['keterangan'] ?? '' }}</figcaption>
+                                <figcaption class="mt-3 truncate text-center text-sm font-semibold text-[#1f2a24]">{{ $item['keterangan'] ?? '' }}</figcaption>
                             </figure>
                         </li>
                     @endforeach

@@ -6,10 +6,11 @@
     $fakta = collect($fakta)->filter(fn ($f) => filled($f['nilai'] ?? null))->take(3)->values();
 @endphp
 @if ($fakta->isNotEmpty())
-    <dl {{ $attributes->class('grid gap-6 sm:grid-cols-3') }}>
+    <dl {{ $attributes->class('grid gap-4 sm:grid-cols-3') }}>
         @foreach ($fakta as $f)
             @php($angka = ctype_digit((string) $f['nilai']))
             <div
+                class="flex flex-col-reverse justify-end gap-1 rounded-kartu border border-garis bg-permukaan px-5 py-4"
                 @if ($angka)
                     x-data="{
                         sasaran: {{ (int) $f['nilai'] }},
@@ -29,8 +30,8 @@
                     x-intersect.once="mulai()"
                 @endif
             >
-                <dd class="angka text-4xl font-bold text-aksen-teks" @if ($angka) x-text="sekarang" @endif>{{ $f['nilai'] }}</dd>
-                <dt class="mt-1 text-sm text-redup">{{ $f['keterangan'] ?? '' }}</dt>
+                <dt class="text-sm text-redup">{{ $f['keterangan'] ?? '' }}</dt>
+                <dd class="angka text-4xl font-extrabold text-utama-teks" @if ($angka) x-text="sekarang" @endif>{{ $f['nilai'] }}</dd>
             </div>
         @endforeach
     </dl>

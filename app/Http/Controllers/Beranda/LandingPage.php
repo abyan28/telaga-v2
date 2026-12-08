@@ -16,6 +16,7 @@ class LandingPage
     public function __invoke(IsiSitus $situs): View
     {
         return view('beranda.landing', [
+            'kerangka' => $situs->kerangka(),
             'pembuka' => $situs->pembuka(),
             'fakta' => $situs->fakta(),
             'profil' => $situs->profil(),

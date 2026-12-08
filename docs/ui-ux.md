@@ -294,10 +294,10 @@ Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel st
 Isinya diatur Operator lewat menu Situs web. Aturannya ada di bagian 13 `docs/alur-dan-aturan.md`.
 
 Urutan bagian:
-1. Bilah atas: logo, nama sekolah, menu ke bagian halaman, sakelar mode gelap, tombol Masuk.
+1. Bilah atas: logo, nama sekolah, menu ke bagian halaman, sakelar mode gelap, tombol Masuk (bagi yang sudah masuk: Buka TELAGA). Dipakai juga di halaman berita.
 2. Pembuka: judul dengan kata berganti, kalimat pengantar, tombol "Lihat info pendaftaran" dan "Datang ke sekolah", foto pembuka berbingkai lengkung, karya anak, lalu fakta sekolah.
 3. Pola motif pembatas.
-4. Profil: visi dan misi.
+4. Profil: profil sekolah, visi, misi, dan akreditasi.
 5. PPDB: status pendaftaran, tombol formulir, dan tanya jawab.
 6. Berita: satu berita utama dan tiga judul berikutnya.
 7. Galeri kegiatan: polaroid yang bergeser terus.
