@@ -8,7 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Tugas terjadwal (arsi 3). Satu cron di hosting menjalankan `php artisan schedule:run` setiap menit (dipasang di Task 10.3).
+// Tugas terjadwal (arsi 3). Satu cron di hosting menjalankan `php artisan schedule:run` setiap menit (dipasang di Task P.3).
 // Pekerja antrean: mengerjakan email penting lebih dulu, lalu PDF rapor kelas (`cetak`), berhenti saat antrean kosong atau setelah 50 detik,
 // tidak tumpang tindih dengan pekerja menit sebelumnya, dan berjalan di latar belakang agar tugas lain tidak menunggu.
 Schedule::command('queue:work --queue=penting,cetak,massal --stop-when-empty --max-time=50 --sleep=1')
