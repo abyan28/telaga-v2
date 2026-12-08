@@ -9,11 +9,15 @@ use App\Actions\Keuangan\SetoranLangsung;
 use App\Enums\Absensi\StatusAbsensi;
 use App\Enums\Beranda\JenisGrafik;
 use App\Enums\Kesiswaan\JenisKelamin;
+use App\Enums\Kesiswaan\JenisPenugasan;
+use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Keuangan\ArahKategori;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Ppdb\JenisPendaftaran;
 use App\Enums\Ppdb\StatusPendaftaran;
+use App\Enums\Rapor\JenisRapor;
+use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\PeranBawaan;
 use App\Livewire\Beranda\GrafikBeranda;
 use App\Models\Kesiswaan\Kelas;
@@ -21,8 +25,10 @@ use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\TransaksiKas;
+use App\Models\Rapor\Rapor;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\RekapAbsensi;
+use App\Support\Kesiswaan\KelengkapanMurid;
 use App\Support\Keuangan\LaporanKas;
 use App\Support\Keuangan\RekapTunggakan;
 use App\Support\Rupiah;
@@ -38,7 +44,7 @@ use Tests\Support\DataTagihanUji;
 use Tests\TestCase;
 
 /**
- * Grafik beranda Kepala RA dan Admin (spec 7A.2): angkanya sama dengan laporan, dan hanya tampil untuk yang berhak.
+ * Grafik beranda panel staf (spec 7A.2 dan 7A.3): angkanya sama dengan laporan, dan hanya tampil untuk yang berhak.
  * Waktu uji: 15/09/2027, tahun ajaran 2027/2028 (mulai 12/07/2027).
  */
 class GrafikBerandaTest extends TestCase
@@ -107,6 +113,25 @@ class GrafikBerandaTest extends TestCase
 
             foreach ([JenisGrafik::Murid, JenisGrafik::Kehadiran, JenisGrafik::ArusKas, JenisGrafik::SaldoKas, JenisGrafik::UangKas, JenisGrafik::Tunggakan, JenisGrafik::PpdbTahunan, JenisGrafik::PpdbPeriode] as $jenis) {
                 $this->assertContains($jenis, $kartu, "{$peran->value} {$jenis->value}");
+            }
+        }
+    }
+
+    public function test_bendahara_operator_dan_guru_hanya_melihat_grafiknya(): void
+    {
+        $harapan = [
+            PeranBawaan::Bendahara->value => ['arus-kas', 'saldo-kas', 'uang-kas', 'tunggakan'],
+            PeranBawaan::Operator->value => ['murid', 'kelengkapan-emis', 'kehadiran', 'ppdb-tahunan', 'ppdb-periode'],
+            PeranBawaan::Guru->value => ['kehadiran', 'kemajuan-rapor'],
+        ];
+
+        foreach ($harapan as $peran => $kartu) {
+            $akun = Akun::factory()->berperan(PeranBawaan::from($peran))->create();
+            $this->assertSame($kartu, array_map(fn (JenisGrafik $j): string => $j->value, JenisGrafik::untuk($akun)), $peran);
+
+            foreach (JenisGrafik::cases() as $jenis) {
+                $halaman = Livewire::actingAs($akun)->test(GrafikBeranda::class, ['jenis' => $jenis->value]);
+                in_array($jenis->value, $kartu, true) ? $halaman->assertOk() : $halaman->assertForbidden();
             }
         }
     }
@@ -258,6 +283,89 @@ class GrafikBerandaTest extends TestCase
         $this->assertSame([2], $this->nilaiSeri(JenisGrafik::Murid, $this->kepala, ['jk' => 'p'])['Murid']);
         $this->assertSame([2], $this->nilaiSeri(JenisGrafik::Murid, $this->kepala, ['kelompok' => 'a'])['Murid']);
         $this->assertSame([1], $this->nilaiSeri(JenisGrafik::Murid, $this->kepala, ['kelompok' => 'a', 'jk' => 'l'])['Murid']);
+    }
+
+    public function test_guru_hanya_melihat_kehadiran_kelasnya(): void
+    {
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $guru = $this->buatGuru();
+        $this->buatPenugasan($this->kelas, $guru, JenisPenugasan::WaliKelas, '2027-07-12');
+        $kelasLain = $this->buatKelas($this->tahun, 'B1', 'B');
+        $aisyah = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $citra = $this->buatMurid(['nama_lengkap' => 'Citra']);
+        $this->tempatkan($aisyah, $this->kelas, '2027-07-12');
+        $this->tempatkan($citra, $kelasLain, '2027-07-12');
+        app(SimpanAbsensiKelas::class)->handle($operator, $this->kelas->id, '2027-08-02', [['murid_id' => $aisyah->id, 'status' => StatusAbsensi::Hadir->value]]);
+        app(SimpanAbsensiKelas::class)->handle($operator, $kelasLain->id, '2027-08-02', [['murid_id' => $citra->id, 'status' => StatusAbsensi::Alpa->value]]);
+
+        $this->assertSame([null, 100.0, null], $this->nilaiSeri(JenisGrafik::Kehadiran, $guru)['Hadir']);
+
+        // Memaksa kelas lain lewat saringan tidak membuka datanya.
+        $this->assertSame([null, 100.0, null], $this->nilaiSeri(JenisGrafik::Kehadiran, $guru, ['kelas' => $kelasLain->id])['Hadir']);
+        Livewire::actingAs($guru)->test(GrafikBeranda::class, ['jenis' => 'kehadiran'])
+            ->set('saringan.kelas', (string) $kelasLain->id)
+            ->assertSet('saringan.kelas', 'semua')
+            ->assertDontSee('B1');
+
+        // Guru tanpa kelas melihat grafik kosong.
+        $tanpaKelas = $this->buatGuru('Bu Baru');
+        $this->assertTrue($this->panel(JenisGrafik::Kehadiran, $tanpaKelas)[0]->grafik->kosong());
+        $this->assertTrue($this->panel(JenisGrafik::KemajuanRapor, $tanpaKelas)[0]->grafik->kosong());
+    }
+
+    public function test_kemajuan_rapor_per_kelas_menurut_status(): void
+    {
+        $guru = $this->buatGuru();
+        $this->buatPenugasan($this->kelas, $guru, JenisPenugasan::WaliKelas, '2027-07-12');
+        $kelasLain = $this->buatKelas($this->tahun, 'B1', 'B');
+        $semester = $this->tahun->semester->firstWhere('jenis', JenisSemester::Ganjil);
+        $murid = [];
+
+        foreach (['Aisyah', 'Bima', 'Citra', 'Dani'] as $nama) {
+            $murid[$nama] = $this->buatMurid(['nama_lengkap' => $nama]);
+            $this->tempatkan($murid[$nama], $this->kelas, '2027-07-12');
+        }
+
+        $this->tempatkan($this->buatMurid(['nama_lengkap' => 'Eka']), $kelasLain, '2027-07-12');
+
+        $buat = fn (string $nama, StatusRapor $status, int $versi = 1, JenisRapor $jenis = JenisRapor::Utama) => Rapor::query()->create([
+            'murid_id' => $murid[$nama]->id, 'semester_id' => $semester->id, 'kelas_id' => $this->kelas->id, 'jenis' => $jenis, 'versi' => $versi, 'status' => $status,
+        ]);
+        $buat('Aisyah', StatusRapor::Terbit);
+        $buat('Bima', StatusRapor::Terbit);
+        $buat('Bima', StatusRapor::Draf, 2);
+        $buat('Citra', StatusRapor::Diajukan);
+        $buat('Dani', StatusRapor::Terbit, jenis: JenisRapor::Hafalan);
+
+        $milikGuru = $this->panel(JenisGrafik::KemajuanRapor, $guru)[0]->grafik;
+        $this->assertSame(['A1'], $milikGuru->kategori);
+        $this->assertSame(
+            ['Terbit' => [1], 'Diajukan' => [1], 'Draf atau dikembalikan' => [1], 'Belum dibuat' => [1]],
+            $this->nilaiSeri(JenisGrafik::KemajuanRapor, $guru),
+        );
+
+        $this->assertSame(['A1', 'B1'], $this->panel(JenisGrafik::KemajuanRapor, $this->kepala)[0]->grafik->kategori);
+        $this->assertSame([1, 1], $this->nilaiSeri(JenisGrafik::KemajuanRapor, $this->kepala)['Belum dibuat']);
+    }
+
+    public function test_kelengkapan_emis_sama_dengan_halaman_kelengkapan_data(): void
+    {
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $this->assertTrue($this->panel(JenisGrafik::KelengkapanEmis, $operator)[0]->grafik->kosong());
+
+        $this->tempatkan($this->buatMurid(['nik' => '3215010101220001']), $this->kelas, '2027-07-12');
+        $this->buatMurid(['nik' => null]);
+
+        $grafik = $this->panel(JenisGrafik::KelengkapanEmis, $operator)[0]->grafik;
+        $this->assertSame(50, array_combine($grafik->kategori, $grafik->seri[0]->nilai)['NIK']);
+        $this->assertSame(
+            array_column(array_filter(app(KelengkapanMurid::class)->hitungan(), fn (array $i): bool => $i['wajib']), 'persen'),
+            $grafik->seri[0]->nilai,
+        );
+
+        $kelas = $this->panel(JenisGrafik::KelengkapanEmis, $operator, ['kelas' => $this->kelas->id])[0]->grafik;
+        $this->assertSame(100, array_combine($kelas->kategori, $kelas->seri[0]->nilai)['NIK']);
+        $this->assertStringContainsString('dari 1 murid', (string) $kelas->catatan);
     }
 
     // ---- PPDB ----
