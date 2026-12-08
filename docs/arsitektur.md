@@ -105,7 +105,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 
 ### Layanan pengirim
 - Pengirim utama Brevo paket gratis lewat SMTP: 300 email per hari. Pengiriman dari komputer pengembang sudah dicoba dan sampai (2026-12-09).
-- Cadangan otomatis memakai email hosting, lewat mailer `failover` Laravel. Email hosting tidak dijadikan pengirim utama, karena IP-nya dipakai bersama banyak situs sehingga mudah masuk spam.
+- Cadangan otomatis memakai email hosting, lewat mailer `failover` Laravel. Susunan ini berlaku sampai hosting dibeli. Saat itu kuota email hosting dicek, dan jika memungkinkan email hosting dijadikan pengirim utama (keputusan pemilik projek, 2026-12-09). Yang perlu ikut dicek: IP email hosting dipakai bersama banyak situs, sehingga lebih mudah masuk spam.
 - Alamat pengirim memakai domain sekolah, misalnya `noreply@<domain-sekolah>`. Domain diberi catatan SPF, DKIM, dan DMARC.
 - Penyedia diatur di `.env`. Pindah penyedia atau naik ke paket berbayar tidak mengubah kode.
 - Isi email (nama murid, nominal tagihan) melewati server penyedia di luar negeri. Hal ini diberitahukan ke Kepala RA.
