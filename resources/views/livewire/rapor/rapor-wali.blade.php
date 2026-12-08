@@ -38,6 +38,10 @@
             @if ($pengukuran->isEmpty())
                 <x-keadaan.kosong judul="Belum ada pengukuran" keterangan="Pengukuran tinggi badan, berat badan, dan lingkar kepala {{ $terpilih['nama'] }} akan tampil di sini." />
             @else
+                <x-kartu wire:key="grafik-tumbuh-{{ $terpilih['id'] }}">
+                    <x-grafik-tumbuh-kembang :grafik="$grafikTumbuh" />
+                </x-kartu>
+
                 <ul class="divide-y divide-garis overflow-hidden rounded-kartu border border-garis bg-permukaan" data-daftar="pengukuran">
                     @foreach ($pengukuran as $item)
                         <li wire:key="pengukuran-{{ $item->id }}" class="px-4 py-3">

@@ -60,6 +60,21 @@ enum IndeksAntropometri: string
     }
 
     /**
+     * Kolom tabel standar yang membatasi kategori Normal, sesuai `golongkan()`: batas bawah dan batas atas. Dipakai
+     * sebagai garis acuan grafik tumbuh kembang (spec 7A.1).
+     *
+     * @return array{0: string, 1: string}
+     */
+    public function kolomBatasNormal(): array
+    {
+        return match ($this) {
+            self::TinggiBadan => ['min_2sd', 'plus_3sd'],
+            self::BeratBadan => ['min_2sd', 'plus_1sd'],
+            self::LingkarKepala => ['min_2sd', 'plus_2sd'],
+        };
+    }
+
+    /**
      * Semua kategori indeks ini, dari yang terendah.
      *
      * @return list<string>

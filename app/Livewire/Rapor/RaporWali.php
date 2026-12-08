@@ -7,6 +7,7 @@ use App\Models\Kesiswaan\Murid;
 use App\Models\Rapor\Pengukuran;
 use App\Models\Rapor\Rapor;
 use App\Models\Sistem\Akun;
+use App\Support\Grafik\GrafikTumbuhKembang;
 use App\Support\Portal\AnakWali;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
@@ -66,6 +67,7 @@ class RaporWali extends Component
             'terpilih' => $anakWali->terpilih($akun),
             'rapor' => $murid === null ? new Collection : self::daftarRapor($murid),
             'pengukuran' => $murid === null ? new Collection : Pengukuran::query()->riwayat($murid)->get(),
+            'grafikTumbuh' => $murid === null ? [] : app(GrafikTumbuhKembang::class)->susun($murid),
         ])->layout('components.layouts.portal', ['judul' => 'Rapor']);
     }
 

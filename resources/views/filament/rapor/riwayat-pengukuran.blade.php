@@ -5,7 +5,9 @@
     @if ($riwayat->isEmpty())
         <p class="text-sm text-gray-600 dark:text-gray-400">Belum ada catatan pengukuran.</p>
     @else
-        <div class="rounded-lg border border-gray-200 dark:border-white/10" style="overflow-x: auto;">
+        <x-grafik-tumbuh-kembang :grafik="$grafik" />
+
+        <div class="rounded-lg border border-gray-200 dark:border-white/10" style="overflow-x: auto; margin-top: 1rem;">
             <table class="w-full text-sm" style="border-collapse: collapse;">
                 <thead>
                     <tr class="bg-gray-50 text-left text-gray-600 dark:bg-white/5 dark:text-gray-300">

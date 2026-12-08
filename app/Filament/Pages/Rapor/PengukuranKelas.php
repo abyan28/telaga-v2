@@ -17,6 +17,7 @@ use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\PenempatanKelas;
 use App\Models\Rapor\Pengukuran;
 use App\Models\Sistem\Akun;
+use App\Support\Grafik\GrafikTumbuhKembang;
 use App\Support\Rapor\Antropometri;
 use App\Support\Rapor\AturanPengukuran;
 use BackedEnum;
@@ -456,6 +457,7 @@ class PengukuranKelas extends Page implements HasTable
             ->modalCancelActionLabel('Tutup')
             ->modalContent(fn (Murid $record) => view('filament.rapor.riwayat-pengukuran', [
                 'riwayat' => Pengukuran::query()->riwayat($record)->with('kelas')->get(),
+                'grafik' => app(GrafikTumbuhKembang::class)->susun($record),
             ]));
     }
 }

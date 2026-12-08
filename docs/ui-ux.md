@@ -132,6 +132,7 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 | Pesan berhasil atau gagal | Masuk dari pojok, hilang sendiri setelah beberapa detik | 200 ms |
 | Tanya jawab yang dibuka | Membuka dan menutup halus | 300 ms |
 | Isian yang salah | Bergetar singkat sekali | 300 ms |
+| Grafik | Garis terbuka dari kiri, batang tumbuh dari dasar, angka muncul pudar saat kolom disorot | 150 sampai 700 ms |
 
 - **Aturan berjalan:** setiap tombol atau aksi baru yang mungkin dianimasikan wajib diberi animasi, dengan acuan dashboard shadcn (`https://demos.shadcndashboard.dev/`). Gaya dan gerak ditiru, kodenya tidak disalin.
 - Tidak dipakai: elemen melayang, parallax, preloader, kursor khusus, dan animasi yang berulang tanpa henti di panel staf dan portal wali.
@@ -240,6 +241,7 @@ Keputusan pemilik projek, 2026-12-08: data yang berupa tren dibuat grafik garis;
 | Saldo tabungan anak | Garis | Wali | Anak, tahun ajaran |
 | Tagihan terbayar dan belum | Batang | Wali | Anak, tahun ajaran |
 
+- Semua grafik memakai komponen `x-grafik`. Angka tampil saat disorot atau diketuk dan lengkap di "Lihat Angka".
 - Saringan tahun ajaran bawaannya tahun yang Aktif.
 - Grafik antartahun baru bermakna setelah ada dua tahun ajaran di sistem. Data tahun lama tidak diketik susulan.
 
@@ -323,4 +325,5 @@ Dipakai di portal wali dan halaman publik, ditulis sebagai komponen Blade dengan
 | Tampilan kosong dan galat | |
 | Sakelar mode gelap | |
 | Tanya jawab (accordion) | |
+| Grafik (`x-grafik`) | Garis, batang, batang datar. Dipakai juga di panel staf |
 | Galeri polaroid, kata berganti, fakta sekolah, pola motif | Khusus landing page |
