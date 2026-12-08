@@ -1503,10 +1503,10 @@
     }
 }
 
-/* Bilah alat tabel di editor menempel tepi layar ponsel dan menimpa garis kotak editor (laporan 8.7, T5). */
+/* Di ponsel, posisi hitungan editor mendorong bilah alat tabel keluar kotaknya (laporan 8.7). Bilah dipaku di dalam kotak. */
 @media (max-width: 40rem) {
     .fi-fo-rich-editor .fi-fo-rich-editor-floating-toolbar {
-        margin-inline-start: 0.5rem;
+        left: 0.5rem !important;
         max-width: calc(100% - 1rem);
     }
 }
