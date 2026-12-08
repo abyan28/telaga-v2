@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Beranda\LandingPage;
 use App\Http\Controllers\Rapor\UnduhRaporWali;
 use App\Livewire\Absensi\AbsensiWali;
 use App\Livewire\Absensi\AjukanIzinWali;
@@ -10,7 +11,7 @@ use App\Livewire\Wali\DataTambahanMurid;
 use Illuminate\Support\Facades\Route;
 
 // Halaman publik.
-Route::view('/', 'beranda.landing')->name('beranda');
+Route::get('/', LandingPage::class)->name('beranda');
 
 // Halaman contoh semua komponen buatan sendiri, hanya untuk pengembangan.
 if (! app()->isProduction()) {

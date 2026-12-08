@@ -2,7 +2,7 @@
     'jenis' => 'utama',          {{-- utama | kedua | teks | bahaya --}}
     'href' => null,              {{-- jika diisi, tampil sebagai tautan --}}
     'type' => 'button',
-    'target' => null,            {{-- nama aksi Livewire yang ditunggu, kosong = semua aksi --}}
+    'target' => null,            {{-- pada tombol: nama aksi Livewire yang ditunggu (kosong = semua aksi); pada tautan: target HTML --}}
     'teksMemuat' => 'Memproses...',
 ])
 {{--
@@ -19,7 +19,8 @@
 @endphp
 
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->class($kelas) }}>{{ $slot }}</a>
+    {{-- Pada tautan, `target` berarti target HTML, misalnya `_blank`. --}}
+    <a href="{{ $href }}" @if ($target) target="{{ $target }}" @endif {{ $attributes->class($kelas) }}>{{ $slot }}</a>
 @else
     <button type="{{ $type }}" wire:loading.attr="disabled" @if ($target) wire:target="{{ $target }}" @endif {{ $attributes->class($kelas) }}>
         <span wire:loading.remove class="inline-flex items-center gap-2" @if ($target) wire:target="{{ $target }}" @endif>{{ $slot }}</span>

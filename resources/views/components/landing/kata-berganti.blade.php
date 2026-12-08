@@ -11,7 +11,10 @@
     [$awal, $akhir] = array_pad(explode('{kata}', $kalimat, 2), 2, '');
     $untukPembaca = $awal.implode(', ', $kata).$akhir;
 @endphp
-@if (count($kata) > 0)
+@if (count($kata) === 0)
+    {{-- Judul tanpa {kata} ditampilkan apa adanya. --}}
+    <h1 {{ $attributes }}>{{ str_replace('{kata}', '', $kalimat) }}</h1>
+@else
     <h1
         {{ $attributes }}
         x-data="{

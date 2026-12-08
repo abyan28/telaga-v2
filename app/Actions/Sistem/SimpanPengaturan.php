@@ -72,6 +72,53 @@ class SimpanPengaturan
     }
 
     /**
+     * Menyimpan isi landing page (alur 13). Izinnya `situs.kelola`, bukan `pengaturan.ubah`, dan hanya kunci
+     * milik situs web yang diterima. Baris daftar yang kosong dibuang sebelum diperiksa.
+     *
+     * @param  array<string, mixed>  $nilai
+     */
+    public function isiSitus(Akun $pelaku, array $nilai): void
+    {
+        Gate::forUser($pelaku)->authorize('situs.kelola');
+
+        $asing = array_diff(array_keys($nilai), array_column(self::kunciSitus(), 'value'));
+
+        if ($asing !== []) {
+            throw ValidationException::withMessages(['pengaturan' => 'Pengaturan "'.reset($asing).'" bukan bagian situs web.']);
+        }
+
+        $this->simpan($pelaku, array_map($this->buangBarisKosong(...), $nilai));
+    }
+
+    /**
+     * Pengaturan yang boleh diisi dari halaman Isi Halaman. Foto pembuka dan karya anak punya action sendiri.
+     *
+     * @return list<KunciPengaturan>
+     */
+    public static function kunciSitus(): array
+    {
+        return [
+            KunciPengaturan::SitusJudul, KunciPengaturan::SitusKataBerganti, KunciPengaturan::SitusPengantar,
+            KunciPengaturan::SitusFakta, KunciPengaturan::SitusProfil, KunciPengaturan::SitusVisi, KunciPengaturan::SitusMisi,
+            KunciPengaturan::SitusTanyaJawabPpdb, KunciPengaturan::SitusPpdbBerikutnya,
+            KunciPengaturan::KontakTelepon, KunciPengaturan::KontakWhatsapp, KunciPengaturan::KontakEmail,
+            KunciPengaturan::KontakJamLayanan, KunciPengaturan::TitikPeta,
+        ];
+    }
+
+    /**
+     * Membuang baris kosong dari daftar (kata, misi, fakta, tanya jawab) dan menomori ulang. Isian lain dibiarkan.
+     */
+    private function buangBarisKosong(mixed $isi): mixed
+    {
+        if (! is_array($isi) || array_key_exists('lintang', $isi)) {
+            return $isi;
+        }
+
+        return array_values(array_filter($isi, fn (mixed $baris): bool => $this->rapikan($baris) !== null));
+    }
+
+    /**
      * Memeriksa, menyimpan, dan mencatat. Izin sudah diperiksa pemanggilnya.
      *
      * @param  array<string, mixed>  $nilai
@@ -144,10 +191,10 @@ class SimpanPengaturan
                 continue;
             }
 
-            $nama[$kunciEnum->value] = mb_strtolower($kunciEnum->label());
-
             foreach ($kunciEnum->aturan() as $bagian => $daftar) {
-                $aturan[$bagian === '' ? $kunciEnum->value : "{$kunciEnum->value}.{$bagian}"] = $daftar;
+                $jalur = $bagian === '' ? $kunciEnum->value : "{$kunciEnum->value}.{$bagian}";
+                $aturan[$jalur] = $daftar;
+                $nama[$jalur] = trim(str_replace(['*.', '*'], '', $bagian).' '.mb_strtolower($kunciEnum->label()));
             }
         }
 

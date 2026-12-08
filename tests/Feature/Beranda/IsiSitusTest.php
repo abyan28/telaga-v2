@@ -1,0 +1,242 @@
+<?php
+
+namespace Tests\Feature\Beranda;
+
+use App\Actions\Beranda\SimpanFotoPembuka;
+use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Ppdb\StatusPendaftaran;
+use App\Enums\Ppdb\StatusPeriodePpdb;
+use App\Enums\Sistem\KunciPengaturan;
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Beranda\IsiHalaman;
+use App\Models\Keuangan\JenisTagihan;
+use App\Models\Sistem\Akun;
+use App\Models\Sistem\LogAktivitas;
+use App\Models\Sistem\Pengaturan as BarisPengaturan;
+use App\Support\Beranda\IsiSitus;
+use App\Support\Pengaturan;
+use Filament\Actions\Testing\TestAction;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\Support\DataAkademikUji;
+use Tests\Support\DataPpdbUji;
+use Tests\TestCase;
+
+/**
+ * Isi landing page yang diatur Operator (spec 9.1, alur 13).
+ */
+class IsiSitusTest extends TestCase
+{
+    use DataAkademikUji;
+    use DataPpdbUji;
+    use RefreshDatabase;
+
+    private Akun $operator;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Storage::fake('public');
+        $this->operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+    }
+
+    private function atur(KunciPengaturan $kunci, mixed $nilai): void
+    {
+        BarisPengaturan::query()->updateOrCreate(['kunci' => $kunci->value], ['nilai' => $nilai]);
+        app(Pengaturan::class)->lupakan();
+    }
+
+    /**
+     * @param  array<string, mixed>  $nilai
+     */
+    private function simpan(array $nilai): void
+    {
+        app(SimpanPengaturan::class)->isiSitus($this->operator, $nilai);
+    }
+
+    public function test_halaman_hanya_untuk_pemegang_izin_situs(): void
+    {
+        foreach ([PeranBawaan::Operator, PeranBawaan::Admin] as $peran) {
+            $this->actingAs(Akun::factory()->berperan($peran)->create())->get(IsiHalaman::getUrl())->assertOk();
+        }
+
+        foreach ([PeranBawaan::KepalaRa, PeranBawaan::Bendahara, PeranBawaan::Guru] as $peran) {
+            $this->actingAs(Akun::factory()->berperan($peran)->create())->get(IsiHalaman::getUrl())->assertForbidden();
+        }
+    }
+
+    public function test_peran_lain_tidak_dapat_menyimpan_lewat_action(): void
+    {
+        $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();
+
+        $this->expectException(AuthorizationException::class);
+        app(SimpanPengaturan::class)->isiSitus($guru, [KunciPengaturan::SitusVisi->value => 'Visi']);
+    }
+
+    public function test_kunci_di_luar_situs_ditolak(): void
+    {
+        $this->expectException(ValidationException::class);
+        $this->simpan([KunciPengaturan::NamaSekolah->value => 'Nama Lain']);
+    }
+
+    public function test_operator_mengisi_semua_bagian_dari_halaman(): void
+    {
+        $this->actingAs($this->operator);
+
+        Livewire::test(IsiHalaman::class)
+            ->fillForm([
+                'situs_judul' => 'Anak {kata} di sini',
+                'situs_kata_berganti' => ['tumbuh', 'ceria'],
+                'situs_pengantar' => 'Sekolah kami.',
+                'situs_fakta' => [['nilai' => '2002', 'keterangan' => 'berdiri sejak']],
+                'situs_profil' => 'Profil singkat.',
+                'situs_visi' => 'Visi kami.',
+                'situs_misi' => [['teks' => 'Misi satu'], ['teks' => 'Misi dua']],
+                'situs_ppdb_berikutnya' => 'Oktober 2027',
+                'situs_tanya_jawab_ppdb' => [['pertanyaan' => 'Usia berapa?', 'jawaban' => 'Empat tahun.']],
+                'kontak_telepon' => '0267 123456',
+                'kontak_whatsapp' => '0812-3456-7890',
+                'kontak_email' => 'info@contoh.sch.id',
+                'kontak_jam_layanan' => 'Senin–Jumat',
+                'titik_peta' => ['lintang' => '-6.3', 'bujur' => '107.3'],
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $pembaca = app(Pengaturan::class);
+        $this->assertSame(['tumbuh', 'ceria'], $pembaca->ambil(KunciPengaturan::SitusKataBerganti));
+        $this->assertSame(['Misi satu', 'Misi dua'], $pembaca->ambil(KunciPengaturan::SitusMisi));
+        $this->assertSame([['nilai' => '2002', 'keterangan' => 'berdiri sejak']], array_values($pembaca->ambil(KunciPengaturan::SitusFakta)));
+        $this->assertEqualsWithDelta(-6.3, $pembaca->ambil(KunciPengaturan::TitikPeta)['lintang'], 0.0001);
+        $this->assertTrue(LogAktivitas::query()->where('akun_id', $this->operator->id)->exists());
+
+        // Perubahan langsung tampil.
+        $this->get('/')->assertSee('Profil singkat.')->assertSee('Misi dua')->assertSee('Visi kami.')
+            ->assertSee('Usia berapa?')->assertSee('https://wa.me/6281234567890')->assertSee('info@contoh.sch.id')
+            ->assertSee('Perkiraan dibuka: Oktober 2027')->assertSee('berdiri sejak');
+    }
+
+    public function test_isian_dikosongkan_kembali_ke_bawaan(): void
+    {
+        $this->atur(KunciPengaturan::SitusMisi, ['Misi lama']);
+        $this->atur(KunciPengaturan::SitusJudul, 'Judul lama');
+
+        $this->simpan(['situs_misi' => [null, ''], 'situs_judul' => '  ', 'titik_peta' => ['lintang' => null, 'bujur' => null]]);
+
+        $pembaca = app(Pengaturan::class);
+        $this->assertNull($pembaca->tersimpan(KunciPengaturan::SitusMisi));
+        $this->assertSame(KunciPengaturan::SitusJudul->bawaan(), $pembaca->ambil(KunciPengaturan::SitusJudul));
+    }
+
+    public function test_isian_yang_tidak_sah_ditolak(): void
+    {
+        foreach ([
+            ['situs_fakta' => [['nilai' => '1', 'keterangan' => 'a'], ['nilai' => '2', 'keterangan' => 'b'], ['nilai' => '3', 'keterangan' => 'c'], ['nilai' => '4', 'keterangan' => 'd']]],
+            ['situs_fakta' => [['nilai' => '2002', 'keterangan' => '']]],
+            ['situs_tanya_jawab_ppdb' => [['pertanyaan' => 'Apa?', 'jawaban' => '']]],
+            ['kontak_email' => 'bukan-email'],
+            ['kontak_whatsapp' => 'abc'],
+            ['titik_peta' => ['lintang' => '100', 'bujur' => '0']],
+        ] as $nilai) {
+            try {
+                $this->simpan($nilai);
+                $this->fail('Seharusnya ditolak: '.json_encode($nilai));
+            } catch (ValidationException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
+    public function test_bagian_kosong_tidak_tampil(): void
+    {
+        $this->get('/')->assertOk()
+            ->assertSee('data-bagian="pembuka"', false)
+            ->assertSee('data-bagian="ppdb"', false)
+            ->assertDontSee('data-bagian="profil"', false)
+            ->assertDontSee('data-bagian="kontak"', false)
+            ->assertDontSee('Peta lokasi sekolah');
+
+        $this->atur(KunciPengaturan::SitusVisi, 'Visi saja');
+        $this->atur(KunciPengaturan::Alamat, 'Jalan Contoh 1');
+
+        $this->get('/')->assertSee('data-bagian="profil"', false)->assertDontSee('Misi')
+            ->assertSee('data-bagian="kontak"', false)->assertSee('Peta lokasi sekolah')->assertDontSee('Telepon:');
+    }
+
+    public function test_judul_tanpa_penanda_kata_ditampilkan_apa_adanya(): void
+    {
+        $this->atur(KunciPengaturan::SitusJudul, 'Selamat datang di sekolah kami');
+
+        $this->assertSame([], app(IsiSitus::class)->pembuka()['kata']);
+        $this->get('/')->assertSee('Selamat datang di sekolah kami')->assertDontSee('bertumbuh');
+    }
+
+    public function test_info_ppdb_saat_periode_dibuka_diambil_dari_data(): void
+    {
+        $periode = $this->buatPeriode($this->buatTahun(2027), StatusPeriodePpdb::Dibuka);
+        JenisTagihan::berkode(KodeJenisTagihan::BiayaPendaftaran)->update(['aktif' => true, 'nominal_bawaan' => 150000]);
+
+        $info = app(IsiSitus::class)->ppdb()['periode'];
+        $this->assertSame('2027/2028', $info['tahun']);
+        $this->assertSame(150000, $info['biaya']);
+        $this->assertSame($periode->dokumenWajib->pluck('nama')->all(), $info['dokumen']);
+        $this->assertFalse($info['penuh']);
+
+        $this->get('/')->assertSee('sedang dibuka')->assertSee('Rp150.000')->assertSee(route('ppdb.daftar'))
+            ->assertDontSee('data-ppdb="penuh"', false)->assertDontSee('Pendaftaran belum dibuka.');
+
+        $periode->update(['kuota' => 1]);
+        $this->buatPendaftaran($periode, StatusPendaftaran::Diterima);
+        $this->get('/')->assertSee('data-ppdb="penuh"', false)->assertSee('daftar tunggu');
+    }
+
+    public function test_tanpa_periode_dibuka_pendaftaran_disebut_belum_dibuka(): void
+    {
+        $this->buatPeriode($this->buatTahun(2027, StatusTahunAjaran::Disiapkan), StatusPeriodePpdb::Draf);
+
+        $this->get('/')->assertSee('Pendaftaran belum dibuka.')->assertDontSee(route('ppdb.daftar'));
+    }
+
+    public function test_foto_pembuka_disimpan_diganti_dan_dihapus(): void
+    {
+        $this->actingAs($this->operator);
+
+        Livewire::test(IsiHalaman::class)
+            ->callAction(TestAction::make('unggahFotoPembuka')->schemaComponent('foto', 'form'), ['berkas' => UploadedFile::fake()->image('a.jpg', 2400, 1200)])
+            ->assertHasNoActionErrors();
+
+        $pertama = app(Pengaturan::class)->ambil(KunciPengaturan::SitusFotoPembuka);
+        Storage::disk('public')->assertExists($pertama);
+        $this->assertSame(1600, getimagesizefromstring(Storage::disk('public')->get($pertama))[0]);
+        $this->get('/')->assertSee('/storage/'.$pertama, false);
+
+        app(SimpanFotoPembuka::class)->handle($this->operator, UploadedFile::fake()->image('b.png', 800, 800));
+        $kedua = app(Pengaturan::class)->ambil(KunciPengaturan::SitusFotoPembuka);
+        Storage::disk('public')->assertMissing($pertama);
+        Storage::disk('public')->assertExists($kedua);
+
+        Livewire::test(IsiHalaman::class)->callAction(TestAction::make('hapusFotoPembuka')->schemaComponent('foto', 'form'));
+        Storage::disk('public')->assertMissing($kedua);
+        $this->assertNull(app(Pengaturan::class)->ambil(KunciPengaturan::SitusFotoPembuka));
+    }
+
+    public function test_foto_pembuka_ditolak_untuk_peran_lain_dan_berkas_bukan_gambar(): void
+    {
+        try {
+            app(SimpanFotoPembuka::class)->handle($this->operator, UploadedFile::fake()->create('a.pdf', 10, 'application/pdf'));
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException) {
+            $this->addToAssertionCount(1);
+        }
+
+        $this->expectException(AuthorizationException::class);
+        app(SimpanFotoPembuka::class)->handle(Akun::factory()->berperan(PeranBawaan::Guru)->create(), UploadedFile::fake()->image('a.jpg'));
+    }
+}
