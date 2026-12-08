@@ -361,6 +361,9 @@
 
 /* ---- Jendela mengambang: pudar dan sedikit bergeser (ui-ux bagian 5) ---- */
 .fi-modal-window {
+    /* Isi yang lebar (tabel) digulir di dalam jendela, tidak melebarkan jendela melewati layar ponsel. */
+    min-width: 0;
+    max-width: 100%;
     border: 1px solid var(--telaga-garis);
     border-radius: 0.875rem;
     --tw-ring-shadow: 0 0 #0000;
