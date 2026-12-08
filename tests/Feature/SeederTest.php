@@ -7,6 +7,7 @@ use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusSetoran;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Ppdb\StatusPeriodePpdb;
+use App\Models\Absensi\AbsensiMurid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\Pembayaran;
@@ -15,9 +16,11 @@ use App\Models\Keuangan\Tagihan;
 use App\Models\Keuangan\TransaksiKas;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
+use App\Models\Rapor\Pengukuran;
 use App\Models\Sistem\Akun;
 use Database\Seeders\AkunContohSeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\UjiGrafikContohSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use RuntimeException;
@@ -97,6 +100,22 @@ class SeederTest extends TestCase
             $this->assertSame([$kode->value], $akun->peran->pluck('kode.value')->all());
             $this->assertTrue(Hash::check('password', $akun->password));
         }
+    }
+
+    /**
+     * Data bantu pemeriksaan grafik (tahap 7A) berisi tren pengukuran, ketidakhadiran, dan tunggakan, juga bila diulang.
+     */
+    public function test_seeder_uji_grafik_berjalan(): void
+    {
+        $this->travelTo('2026-12-08 09:00:00');
+        $this->seed(DatabaseSeeder::class);
+        $this->seed(UjiGrafikContohSeeder::class);
+        $this->seed(UjiGrafikContohSeeder::class);
+
+        // Juli sampai November untuk dua anak, ditambah Desember dari data bantu rapor.
+        $this->assertGreaterThanOrEqual(11, Pengukuran::query()->count());
+        $this->assertTrue(AbsensiMurid::query()->where('status', '!=', 'hadir')->exists());
+        $this->assertSame(4, Tagihan::query()->where('nama', 'like', 'Kegiatan Contoh%')->count());
     }
 
     /**

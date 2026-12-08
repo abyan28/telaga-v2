@@ -22,6 +22,7 @@ use App\Support\Grafik\Grafik;
 use App\Support\Portal\AnakWali;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Livewire\Component;
 use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Support\DataAkademikUji;
@@ -74,6 +75,7 @@ class GrafikWaliTest extends TestCase
     /**
      * Nilai grafik di halaman sebagai pasangan nama seri dan daftar nilai.
      *
+     * @param  Testable<Component>  $halaman
      * @return array<string, list<int|float|null>>
      */
     private function nilai(Testable $halaman, string $kunci): array
