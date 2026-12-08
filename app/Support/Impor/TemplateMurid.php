@@ -4,10 +4,10 @@ namespace App\Support\Impor;
 
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\TahunAjaran;
+use App\Support\Ekspor\PengikatNilaiAman;
 use PhpOffice\PhpSpreadsheet\Cell\Coordinate;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
 use PhpOffice\PhpSpreadsheet\Cell\DataValidation;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\Alignment;
 use PhpOffice\PhpSpreadsheet\Style\Fill;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
@@ -34,7 +34,7 @@ class TemplateMurid
      */
     public function buat(TahunAjaran $tahun): string
     {
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle('Template Impor Murid');
 
         $data = $buku->getActiveSheet()->setTitle(self::LEMBAR_DATA);

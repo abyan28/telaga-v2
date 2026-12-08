@@ -51,7 +51,7 @@ class BukuPapanData
      */
     public function susun(Collection $pegawai, array $rekap, array $kepala, CarbonInterface $waktu): Spreadsheet
     {
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle('Papan Data Sekolah')->setCreator('TELAGA');
         $pendidik = $buku->getActiveSheet();
         $pendidik->setTitle(self::LEMBAR_PENDIDIK);

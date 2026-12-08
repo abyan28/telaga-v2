@@ -67,7 +67,7 @@ class BukuDaftarGtk
      */
     public function susun(Collection $pegawai): Spreadsheet
     {
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle('Daftar GTK')->setCreator('TELAGA');
         $guru = $buku->getActiveSheet();
         $guru->setTitle(self::LEMBAR_GURU);

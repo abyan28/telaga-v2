@@ -5,8 +5,8 @@ namespace App\Support\Impor;
 use App\Enums\Keuangan\JenisMutasiTabungan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\MutasiTabungan;
+use App\Support\Ekspor\PengikatNilaiAman;
 use App\Support\Keuangan\BukuKas;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
 /**
@@ -29,7 +29,7 @@ class TemplateSaldoTabungan
      */
     public function buat(): string
     {
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle('Template Impor Saldo Awal Tabungan');
         $data = $buku->getActiveSheet()->setTitle(self::LEMBAR_DATA);
         $petunjuk = $buku->createSheet()->setTitle('Petunjuk');

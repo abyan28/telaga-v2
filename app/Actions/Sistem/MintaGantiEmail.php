@@ -7,7 +7,6 @@ use App\Enums\Sistem\JenisToken;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\TokenAkun;
 use App\Notifications\Sistem\TautanGantiEmail;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -18,7 +17,7 @@ use Illuminate\Validation\Rule;
  */
 class MintaGantiEmail
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private PeriksaKataSandiSaatIni $kataSandi) {}
 
     /**
      * Memeriksa kata sandi saat ini dan email baru, lalu mengirim tautan konfirmasi
@@ -33,8 +32,10 @@ class MintaGantiEmail
         $data = Validator::make($isian, [
             'email_baru' => ['required', 'email', 'max:255', Rule::notIn([$akun->email]), Rule::unique('akun', 'email')],
             'kata_sandi' => ['required', 'string', function (string $attribute, mixed $nilai, \Closure $gagal) use ($akun) {
-                if (! Hash::check((string) $nilai, (string) $akun->password)) {
-                    $gagal('Kata sandi salah.');
+                $pesan = $this->kataSandi->periksa($akun, (string) $nilai, 'Kata sandi salah.');
+
+                if ($pesan !== null) {
+                    $gagal($pesan);
                 }
             }],
         ], [

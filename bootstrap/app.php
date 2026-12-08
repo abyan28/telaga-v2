@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PastikanAkunAktif;
 use App\Http\SesiAkun;
 use App\Models\Sistem\Akun;
@@ -22,6 +23,9 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectUsersTo(fn (Request $request) => $request->user() instanceof Akun
             ? SesiAkun::halamanAwal($request->user())
             : route('portal.beranda'));
+
+        // Header keamanan dan HTTPS untuk semua respons, termasuk panel staf dan halaman galat (spec 10.1).
+        $middleware->prepend(HeaderKeamanan::class);
 
         $middleware->alias(['akun.aktif' => PastikanAkunAktif::class]);
 

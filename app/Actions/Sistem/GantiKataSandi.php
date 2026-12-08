@@ -4,7 +4,6 @@ namespace App\Actions\Sistem;
 
 use App\Enums\Sistem\AksiLog;
 use App\Models\Sistem\Akun;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 
 /**
@@ -12,7 +11,7 @@ use Illuminate\Support\Facades\Validator;
  */
 class GantiKataSandi
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private PeriksaKataSandiSaatIni $kataSandi) {}
 
     /**
      * Memeriksa kata sandi lama, mengganti kata sandi, lalu mengeluarkan akun dari
@@ -24,8 +23,10 @@ class GantiKataSandi
     {
         $data = Validator::make($isian, [
             'kata_sandi_lama' => ['required', 'string', function (string $attribute, mixed $nilai, \Closure $gagal) use ($akun) {
-                if (! Hash::check((string) $nilai, (string) $akun->password)) {
-                    $gagal('Kata sandi lama salah.');
+                $pesan = $this->kataSandi->periksa($akun, (string) $nilai, 'Kata sandi lama salah.');
+
+                if ($pesan !== null) {
+                    $gagal($pesan);
                 }
             }],
             'kata_sandi' => ['required', ...AturanIsianAkun::kataSandi($akun->email, $akun->username), 'confirmed', 'different:kata_sandi_lama'],

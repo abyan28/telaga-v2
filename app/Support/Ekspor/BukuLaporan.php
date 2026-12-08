@@ -27,7 +27,7 @@ class BukuLaporan
      */
     public function susun(array $laporan, CarbonInterface $waktu): Spreadsheet
     {
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle($laporan['judul'])->setCreator('TELAGA');
         $buku->removeSheetByIndex(0);
 

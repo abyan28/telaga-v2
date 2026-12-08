@@ -3,9 +3,9 @@
 namespace App\Support\Impor;
 
 use App\Models\Keuangan\JenisTagihan;
+use App\Support\Ekspor\PengikatNilaiAman;
 use App\Support\Keuangan\BukuKas;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Style\NumberFormat;
 use PhpOffice\PhpSpreadsheet\Worksheet\Worksheet;
 
@@ -36,7 +36,7 @@ class TemplateTunggakan
      */
     public function buat(): string
     {
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle('Template Impor Tunggakan');
         $data = $buku->getActiveSheet()->setTitle(self::LEMBAR_DATA);
         $petunjuk = $buku->createSheet()->setTitle('Petunjuk');

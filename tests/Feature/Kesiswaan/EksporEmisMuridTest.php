@@ -182,6 +182,18 @@ class EksporEmisMuridTest extends TestCase
         $this->assertSame('003', (string) $sel('RT'));
     }
 
+    public function test_isian_berawalan_sama_dengan_tetap_teks_bukan_rumus(): void
+    {
+        // Spec 10.1: isian dari wali tidak boleh berjalan sebagai rumus saat Excel dibuka staf.
+        $this->muridLengkap(['nama_lengkap' => '=HYPERLINK("http://contoh.test","klik")', 'ayah_nama' => '=1+1']);
+        $ringkas = $this->baca(app(EksporEmisMurid::class)->handle($this->operator)['isi'])->getSheetByName(BukuEmisMurid::LEMBAR_RINGKAS);
+
+        $this->assertSame('s', $ringkas->getCell('B2')->getDataType());
+        $this->assertSame('=HYPERLINK("http://contoh.test","klik")', $ringkas->getCell('B2')->getValue());
+        $this->assertSame('s', $ringkas->getCell('P2')->getDataType());
+        $this->assertSame('=1+1', $ringkas->getCell('P2')->getValue());
+    }
+
     public function test_wali_terisi_dari_orang_tua_yang_masih_hidup_atau_dari_kolom_wali(): void
     {
         $this->muridLengkap(['nama_lengkap' => 'A Ayah']);

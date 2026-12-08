@@ -54,7 +54,7 @@ class MasukAkun
 
         if ($detik > 0) {
             throw ValidationException::withMessages([
-                'identitas' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.$this->lamaTunggu($detik).'.',
+                'identitas' => 'Terlalu banyak percobaan masuk. Coba lagi dalam '.self::lamaTunggu($detik).'.',
             ]);
         }
 
@@ -107,7 +107,7 @@ class MasukAkun
     /**
      * Mengubah detik menjadi kalimat seperti "45 detik" atau "12 menit".
      */
-    private function lamaTunggu(int $detik): string
+    public static function lamaTunggu(int $detik): string
     {
         return $detik < 60 ? max($detik, 1).' detik' : (int) ceil($detik / 60).' menit';
     }

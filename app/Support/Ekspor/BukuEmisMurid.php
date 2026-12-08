@@ -76,7 +76,7 @@ class BukuEmisMurid
     {
         $this->muatNamaWilayah($murid);
 
-        $buku = new Spreadsheet;
+        $buku = PengikatNilaiAman::bukuBaru();
         $buku->getProperties()->setTitle('Ekspor EMIS Murid')->setCreator('TELAGA');
         $layar = $buku->getActiveSheet();
         $layar->setTitle(self::LEMBAR_LAYAR);

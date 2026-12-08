@@ -174,6 +174,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 | Formulir publik yang mengirim email, per alamat email | 5 kali per jam | Tunggu sampai jam berikutnya |
 | Formulir publik yang mengirim email, per alamat IP | 20 kali per jam | Tunggu sampai jam berikutnya |
 
+- Kata sandi saat ini yang diminta Ganti Kata Sandi, Ganti Email, dan Keluar dari Perangkat Lain dibatasi 10 kali salah per 15 menit per akun, dihitung bersama ketiganya (`PeriksaKataSandiSaatIni`, spec 10.1). Selama batas berlaku, kata sandi yang benar pun ditolak sampai waktunya habis.
 - Akun tidak pernah dikunci permanen karena salah kata sandi. Penguncian permanen dapat dipakai orang lain untuk sengaja mengunci akun wali.
 - Batas login tidak dihitung per IP saja, karena banyak wali dapat memakai jaringan yang sama, misalnya wifi sekolah.
 - Formulir publik yang mengirim email adalah pendaftaran akun PPDB, lupa kata sandi, dan permintaan aktivasi ulang. Ketiganya juga dilindungi Cloudflare Turnstile, agar bot tidak menghabiskan kuota email.
@@ -195,10 +196,12 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 - cadangan harian, sehingga perubahan log dapat dibandingkan dengan cadangan lama.
 
 ### Keamanan dasar
-- HTTPS wajib di semua halaman, dengan HSTS. Cookie diberi tanda `Secure` dan `HttpOnly`.
+- HTTPS wajib di semua halaman, dengan HSTS. Cookie diberi tanda `Secure` dan `HttpOnly`. Keduanya menyala otomatis jika `APP_URL` berawalan `https://`, sehingga `APP_URL` di hosting wajib memakai https: HTTP dialihkan ke HTTPS, HSTS satu tahun termasuk subdomain, dan cookie bertanda `Secure` (`SESSION_SECURE_COOKIE` tetap dapat menimpanya). Di lokal (`http://`) tidak ada yang berubah.
 - Perlindungan CSRF dan escape isian di tampilan memakai bawaan Laravel dan Blade.
 - `APP_DEBUG=false` di hosting.
-- Header keamanan: halaman tidak boleh dimuat di dalam frame situs lain (`X-Frame-Options`), jenis berkas tidak ditebak browser (`X-Content-Type-Options`), dan `Referrer-Policy` dibatasi.
+- Header keamanan, dipasang middleware `HeaderKeamanan` untuk semua respons: halaman hanya boleh dimuat di dalam frame situs sendiri (`X-Frame-Options: SAMEORIGIN`), jenis berkas tidak ditebak browser (`X-Content-Type-Options: nosniff`), dan `Referrer-Policy: strict-origin-when-cross-origin`, agar server peta OpenStreetMap tetap menerima asal situs tanpa alamat lengkap yang dapat memuat token.
+- Folder `public/storage` menolak berkas skrip (`.php`, `.phtml`, `.phar`) lewat `public/.htaccess`.
+- Excel buatan TELAGA dibuat lewat `PengikatNilaiAman::bukuBaru()`, sehingga isian berawalan `=` tetap teks dan tidak berjalan sebagai rumus saat dibuka.
 - Content-Security-Policy (CSP) tidak dipasang. Livewire, Alpine, dan Filament memakai skrip dan gaya inline, sehingga CSP ketat merusak halaman. Perlindungan dari skrip sisipan bersandar pada escape Blade dan penolakan SVG saat unggah (bagian 5).
 - `composer audit` dijalankan di CI, ditambah Dependabot.
 - NIK dan Nomor KK tidak dienkripsi per kolom, karena pengecekan NIK ganda dan pencarian menjadi rumit. Perlindungannya lewat izin, batas data, HTTPS, dan cadangan yang dienkripsi.
@@ -435,7 +438,7 @@ Aturan:
 - Migrasi ditulis agar kode rilis sebelumnya tetap berjalan, misalnya kolom baru dibuat boleh kosong dulu, dan kolom lama dihapus di rilis berikutnya.
 
 ### Pemasangan pertama
-1. Buat database produksi dan database uji, lalu isi `shared/.env` masing-masing. `APP_KEY` dibuat sekali dan tidak diganti, karena dipakai untuk sesi dan tautan bertanda tangan.
+1. Buat database produksi dan database uji, lalu isi `shared/.env` masing-masing. `APP_KEY` dibuat sekali dan tidak diganti, karena dipakai untuk sesi dan tautan bertanda tangan. `APP_URL` memakai `https://` (bagian 4, Keamanan dasar), `APP_ENV=production`, dan `APP_DEBUG=false`.
 2. Jalankan deploy pertama.
 3. Isi peran, izin, dan tingkat bawaan dengan `php artisan db:seed --class=DataBawaanSeeder --force`, lalu muat data wilayah dengan `php artisan telaga:muat-wilayah` (bagian 8).
 4. Buat akun Admin pertama dengan `php artisan telaga:buat-admin`.
