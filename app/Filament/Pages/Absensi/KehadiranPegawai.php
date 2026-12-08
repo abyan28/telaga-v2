@@ -98,7 +98,7 @@ class KehadiranPegawai extends Page implements HasTable
     public function mount(): void
     {
         $diminta = request()->query('tanggal');
-        $sah = is_string($diminta) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $diminta) === 1 && $diminta <= today()->toDateString();
+        $sah = is_string($diminta) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $diminta) === 1;
 
         $this->form->fill(['tanggal' => $sah ? $diminta : today()->toDateString()]);
     }
@@ -109,7 +109,7 @@ class KehadiranPegawai extends Page implements HasTable
     public function form(Schema $schema): Schema
     {
         return $schema->statePath('data')->columns(['default' => 1, 'sm' => 3])->components([
-            DatePicker::make('tanggal')->label('Tanggal')->native(false)->displayFormat('d/m/Y')->maxDate(today())->live()
+            DatePicker::make('tanggal')->label('Tanggal')->native(false)->displayFormat('d/m/Y')->live()
                 ->afterStateUpdated(function (): void {
                     $this->catatan = null;
                     $this->resetTable();
@@ -217,6 +217,10 @@ class KehadiranPegawai extends Page implements HasTable
 
                             if ($catatan === null && ! app(KalenderSekolah::class)->hariKerja($this->tanggal())) {
                                 return 'Libur';
+                            }
+
+                            if ($catatan === null && $this->tanggal()->isAfter(today())) {
+                                return 'Belum waktunya';
                             }
 
                             $status = RekapPegawai::status($catatan, $this->tanggal());

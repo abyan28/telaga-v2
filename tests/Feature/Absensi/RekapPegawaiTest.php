@@ -234,4 +234,19 @@ class RekapPegawaiTest extends TestCase
         Livewire::test(AbsenSaya::class)->assertOk()->assertSee('Absensi Saya per Bulan')->assertSee('Terlambat');
         Livewire::test(ManageJenisKetidakhadiran::class)->assertForbidden();
     }
+
+    public function test_kehadiran_harian_dapat_dibuka_untuk_tanggal_mendatang(): void
+    {
+        $this->actingAs($this->operator);
+        app(CatatKetidakhadiranPegawai::class)->handle($this->operator, [
+            'akun_id' => $this->guru->id, 'jenis_ketidakhadiran_id' => $this->jenis('Izin')->id,
+            'tanggal_mulai' => '2027-08-23', 'tanggal_selesai' => '2027-08-23', 'alasan' => 'acara keluarga',
+        ]);
+
+        $halaman = Livewire::withQueryParams(['tanggal' => '2027-08-23'])->test(KehadiranPegawai::class);
+        $halaman->assertSchemaStateSet(['tanggal' => '2027-08-23'], 'form')->assertSee('Izin');
+
+        Livewire::withQueryParams(['tanggal' => '2027-08-24'])->test(KehadiranPegawai::class)
+            ->assertSee('Belum waktunya')->assertDontSee('Belum absen');
+    }
 }
