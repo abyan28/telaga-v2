@@ -37,6 +37,8 @@
         .foto div { padding-top: 11mm; }
         table.sehat th, table.sehat td { border: 0.7pt solid #000; text-align: center; padding: 0.8mm 0.5mm; font-size: 8.5pt; }
         table.sehat td.uraian { text-align: left; padding-left: 1.5mm; }
+        /* Lebar tetap agar catatan panjang tidak melebarkan kolom semesternya. */
+        table.sehat div.catatan { width: 27mm; margin: 0 auto; word-wrap: break-word; }
         .halaman-baru { page-break-before: always; }
         .garis-titik { border-bottom: 0.6pt dotted #000; height: 7mm; }
     </style>
@@ -135,7 +137,7 @@
     </div>
 
     <div class="halaman-baru"></div>
-    <h2>Data Perkembangan Kesehatan</h2>
+    <h2>20. Data Perkembangan Kesehatan</h2>
     <table class="sehat">
         <tr>
             <th rowspan="3" colspan="2" style="width: 52mm;">Keadaan Jasmani dan Kesehatan</th>
@@ -160,7 +162,7 @@
                 <td>{{ 7 + $loop->iteration }}</td>
                 <td class="uraian">{{ $label }}</td>
                 @foreach ($kolom as $satu)
-                    <td colspan="3" @if ($bagian === 'catatan') style="height: 18mm; vertical-align: top; font-size: 7.5pt;" @endif>{{ $isi['kesehatan'][$satu][$bagian] ?? '' }}</td>
+                    <td colspan="3" @if ($bagian === 'catatan') style="height: 18mm; vertical-align: top; font-size: 7.5pt;" @endif>@if ($bagian === 'catatan')<div class="catatan">{{ $isi['kesehatan'][$satu][$bagian] ?? '' }}</div>@else{{ $isi['kesehatan'][$satu][$bagian] ?? '' }}@endif</td>
                 @endforeach
             </tr>
         @endforeach

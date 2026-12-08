@@ -231,6 +231,7 @@ class ButirCapaianResource extends Resource
             ->color('gray')
             ->visible(fn (): bool => Gate::allows('create', ButirCapaian::class))
             ->modalHeading('Tambah Bagian Capaian')
+            ->modalSubmitActionLabel('Tambah')
             ->modalDescription('Bagian baru ditaruh di akhir dan dicetak satu halaman di rapor. Butirnya ditambahkan sesudahnya lewat Tambah Butir.')
             ->schema([
                 Select::make('tahun_ajaran_id')
@@ -258,6 +259,7 @@ class ButirCapaianResource extends Resource
             ->color('danger')
             ->visible(fn (): bool => Gate::allows('create', ButirCapaian::class))
             ->modalHeading('Hapus Bagian Capaian')
+            ->modalSubmitActionLabel('Hapus')
             ->modalDescription('Hanya bagian yang sudah tidak punya butir yang dapat dihapus. Kode bagian lain dirapikan otomatis.')
             ->schema([
                 Select::make('tahun_ajaran_id')
@@ -290,6 +292,7 @@ class ButirCapaianResource extends Resource
             ->color('gray')
             ->visible(fn (): bool => Gate::allows('create', ButirCapaian::class))
             ->modalHeading('Ubah Nama dan Kalimat Capaian Umum Bagian')
+            ->modalSubmitActionLabel('Simpan')
             ->schema(self::formulirBagian())
             ->action(function (array $data): void {
                 $bagian = BagianCapaian::query()->findOrFail($data['bagian_capaian_id']);

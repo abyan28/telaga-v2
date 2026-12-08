@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Rapor;
 
 use App\Actions\Rapor\SimpanPengukuran;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Rapor\IndeksAntropometri;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
@@ -152,7 +153,7 @@ class PengukuranKelas extends Page implements HasTable
         }
 
         $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
-            ->select('kelas.*')->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
+            ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
 
         if (! $akun->punyaIzin(Izin::PengukuranLihat)) {
             $kelas->pernahDiampuOleh($akun);
@@ -361,6 +362,7 @@ class PengukuranKelas extends Page implements HasTable
                 && ($record->getAttribute('p_kelas_id') === null || (int) $record->getAttribute('p_kelas_id') === ($this->terpilih()[0]->id ?? 0)))
             ->modalHeading(fn (?Murid $record): string => 'Pengukuran '.$record?->nama_lengkap)
             ->modalWidth(Width::Large)
+            ->modalSubmitActionLabel('Simpan')
             ->fillForm(fn (Murid $record): array => $this->isianAwal($record))
             ->schema([Grid::make(['default' => 1, 'sm' => 3])->schema($kolom)])
             ->action(function (array $data, Murid $record): void {

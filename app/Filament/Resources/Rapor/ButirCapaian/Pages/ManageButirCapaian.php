@@ -20,7 +20,7 @@ class ManageButirCapaian extends ManageRecords
     protected static string $resource = ButirCapaianResource::class;
 
     /**
-     * Tombol Tambah Bagian, Hapus Bagian, Ubah Bagian, dan Tambah Butir.
+     * Tombol Tambah Bagian, Ubah Bagian, Hapus Bagian, dan Tambah Butir.
      *
      * @return array<int, mixed>
      */
@@ -28,8 +28,8 @@ class ManageButirCapaian extends ManageRecords
     {
         return [
             ButirCapaianResource::aksiTambahBagian(),
-            ButirCapaianResource::aksiHapusBagian(),
             ButirCapaianResource::aksiUbahBagian(),
+            ButirCapaianResource::aksiHapusBagian(),
             CreateAction::make()
                 ->label('Tambah Butir')
                 ->modalHeading('Tambah Butir Capaian')

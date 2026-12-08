@@ -145,8 +145,8 @@ class SusunBukuInduk
             'asal_ra_tk' => (string) $murid->asal_ra_tk,
             'meninggalkan' => $this->tanggal($murid->tanggal_keluar),
             'tamat' => $murid->status === StatusMurid::Lulus ? [
-                'tanggal' => $this->tanggal($murid->tanggal_keluar),
-                'tahun' => (string) $murid->tanggal_keluar?->year,
+                'tanggal' => $this->tanggal($murid->tanggal_ijazah ?? $murid->tanggal_keluar),
+                'tahun' => (string) ($murid->tanggal_ijazah ?? $murid->tanggal_keluar)?->year,
                 'ijazah' => trim($murid->no_ijazah.($murid->tanggal_ijazah === null ? '' : ' ('.$this->tanggal($murid->tanggal_ijazah).')')),
                 'lanjutan' => (string) $murid->sekolah_lanjutan,
             ] : null,

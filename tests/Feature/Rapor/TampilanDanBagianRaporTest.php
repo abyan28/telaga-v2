@@ -330,4 +330,15 @@ class TampilanDanBagianRaporTest extends TestCase
 
         $this->assertFalse(BagianCapaian::query()->whereKey($d->id)->exists());
     }
+
+    public function test_halaman_tampilan_rapor_menyimpan_satu_gambar_yang_dipilih(): void
+    {
+        Livewire::actingAs($this->operator())->test(TampilanRapor::class)
+            ->fillForm(['qiroati' => UploadedFile::fake()->image('logo.png', 200, 200)])
+            ->call('simpan')
+            ->assertHasNoFormErrors()
+            ->assertNotified('Latar rapor disimpan.');
+
+        $this->assertTrue(app(LatarRapor::class)->diganti('qiroati'));
+    }
 }

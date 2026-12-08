@@ -220,7 +220,7 @@ class IsiRapor extends Page
 
         $komponen[] = Section::make('Qiraati dan Catatan Guru')->collapsible()->schema([
             TextInput::make('qiraati')->label('Qiraati (jilid dan halaman)')->placeholder('Jilid 2. Hal 8.')->maxLength(SimpanIsiHafalan::MAKS_QIRAATI)->extraInputAttributes(ValidasiPeramban::atribut())->disabled(! $ubah),
-            Textarea::make('catatan_hafalan')->label('Catatan Guru')->helperText('Perkembangan hafalan dan Qiroati anak. Wajib diisi sebelum diajukan.')->rows(6)->maxLength(SimpanIsiHafalan::MAKS_CATATAN)->extraInputAttributes(ValidasiPeramban::atribut())->disabled(! $ubah),
+            Textarea::make('catatan_hafalan')->label('Catatan Guru')->helperText('Perkembangan hafalan dan Qiraati anak. Wajib diisi sebelum diajukan.')->rows(6)->maxLength(SimpanIsiHafalan::MAKS_CATATAN)->extraInputAttributes(ValidasiPeramban::atribut())->disabled(! $ubah),
         ]);
 
         return $komponen;

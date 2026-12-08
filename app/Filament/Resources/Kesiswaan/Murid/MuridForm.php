@@ -206,12 +206,14 @@ class MuridForm
                 $saudara('saudara_tiri', 'Saudara Tiri'),
                 $saudara('saudara_angkat', 'Saudara Angkat'),
             ]),
-            Section::make('Mutasi dan Kelulusan')->icon('lucide-graduation-cap')->columns(2)->schema([
-                TextInput::make('asal_ra_tk')->label('Berasal dari RA atau TK')->maxLength(150),
-                TextInput::make('sekolah_lanjutan')->label('Melanjutkan ke Sekolah')->maxLength(150),
-                TextInput::make('no_ijazah')->label('Nomor Ijazah')->maxLength(50),
-                DatePicker::make('tanggal_ijazah')->label('Tanggal Ijazah'),
-            ]),
+            Section::make('Mutasi dan Kelulusan')->icon('lucide-graduation-cap')->columns(2)
+                ->description('Sekolah lanjutan dan data ijazah baru tercetak di buku induk setelah status murid Lulus.')
+                ->schema([
+                    TextInput::make('asal_ra_tk')->label('Berasal dari RA atau TK')->maxLength(150),
+                    TextInput::make('sekolah_lanjutan')->label('Melanjutkan ke Sekolah')->maxLength(150),
+                    TextInput::make('no_ijazah')->label('Nomor Ijazah')->maxLength(50),
+                    DatePicker::make('tanggal_ijazah')->label('Tanggal Ijazah'),
+                ]),
         ];
     }
 

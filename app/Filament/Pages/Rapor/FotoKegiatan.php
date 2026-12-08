@@ -113,6 +113,9 @@ class FotoKegiatan extends Page
                     ->storeFiles(false)
                     ->visible(fn (): bool => $this->dapatDiubah()),
                 TextInput::make('keterangan')->label('Keterangan')->helperText('Tidak wajib. Dipakai untuk semua foto yang diunggah sekarang.')->maxLength(150)->visible(fn (): bool => $this->dapatDiubah()),
+                Actions::make([
+                    Action::make('unggah')->label('Unggah Foto')->icon('lucide-upload')->submit('unggah')->visible(fn (): bool => $this->dapatDiubah()),
+                ]),
                 View::make('filament.rapor.galeri-foto')->viewData(fn (): array => $this->galeri()),
             ]);
     }
@@ -142,19 +145,14 @@ class FotoKegiatan extends Page
     }
 
     /**
-     * Susunan halaman: form dengan tombol Unggah Foto.
+     * Susunan halaman: satu form, tombol Unggah Foto ada di atas galeri.
      */
     public function content(Schema $schema): Schema
     {
         return $schema->components([
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
-                ->livewireSubmitHandler('unggah')
-                ->footer([
-                    Actions::make([
-                        Action::make('unggah')->label('Unggah Foto')->icon('lucide-upload')->submit('unggah')->visible(fn (): bool => $this->dapatDiubah()),
-                    ]),
-                ]),
+                ->livewireSubmitHandler('unggah'),
         ]);
     }
 

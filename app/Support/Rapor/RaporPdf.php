@@ -65,7 +65,7 @@ class RaporPdf
 
         $dompdf->getCanvas()->page_script(function (int $nomor, int $jumlah, Canvas $kanvas) use ($tanda, $huruf, $metrik): void {
             $lebar = $metrik->getTextWidth($tanda, $huruf, 11);
-            $kanvas->text(($kanvas->get_width() - $lebar) / 2, 14.0, $tanda, $huruf, 11, [0.8, 0.1, 0.1]);
+            $kanvas->text(($kanvas->get_width() - $lebar) / 2, 5.0, $tanda, $huruf, 11, [0.8, 0.1, 0.1]);
         });
     }
 

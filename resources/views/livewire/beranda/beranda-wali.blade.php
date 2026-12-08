@@ -171,6 +171,9 @@
                         <dd class="font-medium text-tinta">{{ $murid->status->label() }}</dd>
                     </div>
                 </dl>
+                @can('isiDataTambahan', $murid)
+                    <x-tombol jenis="kedua" :href="route('portal.data-tambahan', $murid)" class="mt-4">Data Tambahan Anak</x-tombol>
+                @endcan
             </x-kartu>
         @endif
     @endif

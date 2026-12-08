@@ -117,7 +117,7 @@ class BerandaGuru implements PenyediaBeranda
             'Draf rapor',
             $draf->count(),
             PengisianRapor::getUrl($draf->isEmpty() ? ['kelas' => $idKelas[0]] : ['kelas' => $draf->first()->kelas_id, 'semester' => $draf->first()->semester_id]),
-            $draf->isEmpty() ? 'Belum ada draf rapor. Buka Pengisian Rapor untuk membuatnya.' : 'Rapor kelas Anda yang masih Draf atau Dikembalikan.',
+            $draf->isEmpty() ? 'Tidak ada rapor yang menunggu dikerjakan. Buka Pengisian Rapor untuk melihat statusnya.' : 'Rapor kelas Anda yang masih Draf atau Dikembalikan.',
         );
     }
 }

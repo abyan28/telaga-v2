@@ -20,6 +20,7 @@ use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
@@ -141,7 +142,7 @@ class TampilanRapor extends Page
 
         try {
             foreach (['rapor', 'dokumentasi', 'qiroati'] as $jenis) {
-                $berkas = array_values(array_filter((array) ($isi[$jenis] ?? []), fn (mixed $f): bool => $f instanceof UploadedFile))[0] ?? null;
+                $berkas = array_values(array_filter(Arr::wrap($isi[$jenis] ?? null), fn (mixed $f): bool => $f instanceof UploadedFile))[0] ?? null;
 
                 if ($berkas !== null) {
                     JalankanAksi::coba(fn () => app(SimpanLatarRapor::class)->handle(JalankanAksi::pelaku(), $jenis, $berkas));

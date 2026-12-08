@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Rapor;
 
 use App\Actions\Rapor\SimpanPemeriksaanKesehatan;
 use App\Enums\Kesiswaan\GolonganDarah;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Rapor\KondisiKesehatan;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
@@ -141,7 +142,7 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
         }
 
         $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
-            ->select('kelas.*')->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
+            ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
 
         if (! $akun->punyaIzin(Izin::PengukuranLihat)) {
             $kelas->pernahDiampuOleh($akun);

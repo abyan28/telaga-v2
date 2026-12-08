@@ -263,7 +263,7 @@ Keputusan pemilik projek, 2026-12-08: data yang berupa tren dibuat grafik garis;
 | Tabungan | Saldo dan mutasi anak terpilih, terbaru di atas, 20 baris per tahap (`/portal/tabungan`, dibuka dari kartu saldo di Beranda) |
 | Pengumuman | Daftar dan isi pengumuman |
 | Notifikasi | Daftar notifikasi |
-| Data tambahan | Formulir data tambahan untuk EMIS (alur 5), dibuka dari banner pengingat di Beranda. Tombol Gunakan Lokasi Saya dan pin di peta OpenStreetMap untuk koordinat. Bagian wali muncul hanya jika ayah dan ibu sama-sama meninggal atau tidak diketahui. Dapat disimpan sebagian, dan banner hilang setelah semua isian wajib terisi |
+| Data tambahan | Formulir data tambahan untuk EMIS (alur 5), dibuka dari banner pengingat di Beranda atau tombol Data Tambahan Anak di kartu Data Anak. Tombol Gunakan Lokasi Saya dan pin di peta OpenStreetMap untuk koordinat. Bagian wali muncul hanya jika ayah dan ibu sama-sama meninggal atau tidak diketahui. Dapat disimpan sebagian, dan banner hilang setelah semua isian wajib terisi |
 | Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat |
 | Pendaftaran | Daftar pendaftaran PPDB milik akun (`/portal/pendaftaran`) dengan tombol Daftarkan Anak saat periode Dibuka. Rinciannya (`/portal/pendaftaran/{id}`, hanya pemilik): ringkasan dengan tombol Lanjutkan Mengisi atau Lihat Formulir, catatan perbaikan, status setiap berkas beserta alasan tolak, tagihan pendaftaran dengan tombol Bayar Tagihan Ini, riwayat bayar dengan kuitansi, dan riwayat status. Unggah bukti biaya pendaftaran memakai halaman unggah bukti Tagihan, lalu kembali ke rincian |
 

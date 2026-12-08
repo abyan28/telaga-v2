@@ -400,4 +400,20 @@ class PengaturanTest extends TestCase
         app(SimpanPengaturan::class)->handle($admin, ['kode_wilayah_sekolah' => null]);
         $this->assertNull($this->pembaca()->ambil(KunciPengaturan::KodeWilayahSekolah));
     }
+
+    public function test_penanda_tangan_dipilih_dari_akun_kepala_ra_di_halaman(): void
+    {
+        $kepala = Akun::factory()->berperan(PeranBawaan::KepalaRa)->create();
+        $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();
+
+        Livewire::actingAs($this->admin())->test(HalamanPengaturan::class)
+            ->fillForm([KunciPengaturan::AkunPenandaTanganId->value => $guru->id])
+            ->call('simpan')
+            ->assertHasFormErrors([KunciPengaturan::AkunPenandaTanganId->value])
+            ->fillForm([KunciPengaturan::AkunPenandaTanganId->value => $kepala->id])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertSame($kepala->id, $this->pembaca()->ambil(KunciPengaturan::AkunPenandaTanganId));
+    }
 }

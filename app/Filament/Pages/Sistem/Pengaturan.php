@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Sistem;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Keuangan\JenisAkunKas;
 use App\Enums\Sistem\KunciPengaturan;
+use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Wilayah;
 use App\Models\Keuangan\AkunKas;
@@ -23,6 +24,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use UnitEnum;
@@ -92,6 +94,7 @@ class Pengaturan extends Page
 
         $isi[KunciPengaturan::KodeWilayahSekolah->value] = $pembaca->tersimpan(KunciPengaturan::KodeWilayahSekolah);
         $isi[KunciPengaturan::TahunBerdiri->value] = $pembaca->tersimpan(KunciPengaturan::TahunBerdiri);
+        $isi[KunciPengaturan::AkunPenandaTanganId->value] = $pembaca->tersimpan(KunciPengaturan::AkunPenandaTanganId);
         $isi[KunciPengaturan::TanggalBuatSpp->value] = $pembaca->tersimpan(KunciPengaturan::TanggalBuatSpp);
         $isi[KunciPengaturan::AkunKasTunaiBawaanId->value] = $pembaca->tersimpan(KunciPengaturan::AkunKasTunaiBawaanId);
         $isi[KunciPengaturan::AkunKasTabunganBawaanId->value] = $pembaca->tersimpan(KunciPengaturan::AkunKasTabunganBawaanId);
@@ -227,6 +230,17 @@ class Pengaturan extends Page
                             ->placeholder('Senin–Jumat, 07.00–12.00')
                             ->maxLength(100)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
+                    ]),
+
+                Section::make('Penanda Tangan')->icon('lucide-signature')
+                    ->description('Nama Kepala RA yang dicetak di rapor dan surat.')
+                    ->schema([
+                        Select::make(KunciPengaturan::AkunPenandaTanganId->value)
+                            ->label('Akun Kepala RA')
+                            ->helperText('Rapor belum dapat disetujui sebelum isian ini diisi. Pilihannya akun berperan Kepala RA yang tidak nonaktif.')
+                            ->options(fn (): array => Akun::query()->where('status', '!=', Akun::STATUS_NONAKTIF)
+                                ->whereHas('peran', fn (Builder $peran) => $peran->where('kode', PeranBawaan::KepalaRa->value))
+                                ->orderBy('nama')->pluck('nama', 'id')->all()),
                     ]),
 
                 Section::make('Keuangan')->icon('lucide-wallet')

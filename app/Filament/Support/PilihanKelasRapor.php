@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\Izin;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Semester;
@@ -33,7 +34,7 @@ trait PilihanKelasRapor
         }
 
         $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
-            ->select('kelas.*')->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
+            ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
 
         if (! $akun->punyaIzin(Izin::RaporLihat)) {
             $kelas->pernahDiampuOleh($akun);
