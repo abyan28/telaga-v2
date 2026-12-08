@@ -49,7 +49,7 @@ class UjiSitusContohSeeder extends Seeder
     }
 
     /**
-     * Isi bagian landing page yang diisi Operator dari contoh desain: visi dan misi di Profil, serta lima bagian
+     * Isi bagian landing page yang diisi Operator dari contoh desain: visi dan misi, tanya jawab PPDB, serta lima bagian
      * spec 9.5. Isian yang sudah ada dibiarkan.
      */
     private function isiBagian(Akun $operator): void
@@ -62,6 +62,12 @@ class UjiSitusContohSeeder extends Seeder
                 'Menanamkan pola hidup sehat',
                 'Pembelajaran dan bimbingan yang efektif, kreatif, dan inovatif',
                 'Mengembangkan kemandirian sosial dan emosional anak',
+            ],
+            KunciPengaturan::SitusTanyaJawabPpdb->value => [
+                ['pertanyaan' => 'Berapa usia anak untuk mendaftar?', 'jawaban' => 'Usia 4 sampai 6 tahun pada 1 Juli. Anak yang sudah 5 tahun 2 bulan diusulkan masuk Kelompok B.'],
+                ['pertanyaan' => 'Apakah bisa mendaftar tanpa datang ke sekolah?', 'jawaban' => 'Bisa. Formulir dan dokumen diisi dari ponsel atau laptop. Sekolah mengabari lewat email.'],
+                ['pertanyaan' => 'Bagaimana jika kuota sudah penuh?', 'jawaban' => 'Formulir tetap dapat dikirim dan masuk daftar tunggu sesuai urutan kirim.'],
+                ['pertanyaan' => 'Berapa biaya setelah anak diterima?', 'jawaban' => 'Rinciannya muncul di akun setelah anak diterima: uang pangkal, seragam, mutu pendidikan, dan SPP Juli. Boleh dicicil.'],
             ],
             KunciPengaturan::SitusProgramKelas->value => [
                 ['usia' => 'Usia 4–5 tahun', 'nama' => 'Kelompok A', 'keterangan' => 'Tahun pertama: mengenal sekolah, teman, dan huruf hijaiyah.', 'poin' => ['Qiraati jilid awal', 'Doa harian dan surat pendek', 'Bermain peran dan motorik']],
