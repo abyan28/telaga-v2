@@ -12,7 +12,7 @@
                         <span class="block">{{ $f['keterangan'] ?? 'Tanpa keterangan' }}</span>
                         <span class="block">Dipakai di {{ $f['dipakai'] }} rapor</span>
                         @if ($dapatDiubah)
-                            <button type="button" wire:click="hapus({{ $f['id'] }})" wire:confirm="Hapus foto ini dari galeri?" class="font-medium text-danger-600 underline dark:text-danger-400" style="margin-top: 0.2rem;">Hapus</button>
+                            <button type="button" wire:click="mountAction('hapusFoto', { id: {{ $f['id'] }} })" class="font-medium text-danger-600 underline dark:text-danger-400" style="margin-top: 0.2rem;">Hapus</button>
                         @endif
                     </figcaption>
                 </figure>

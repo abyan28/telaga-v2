@@ -340,5 +340,11 @@ class TampilanDanBagianRaporTest extends TestCase
             ->assertNotified('Latar rapor disimpan.');
 
         $this->assertTrue(app(LatarRapor::class)->diganti('qiroati'));
+
+        Livewire::actingAs($this->operator())->test(TampilanRapor::class)
+            ->callAction('kembalikanGambar', arguments: ['jenis' => 'qiroati']);
+
+        app(Pengaturan::class)->lupakan();
+        $this->assertFalse(app(LatarRapor::class)->diganti('qiroati'));
     }
 }

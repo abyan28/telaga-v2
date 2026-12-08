@@ -150,6 +150,10 @@
                         <dt class="text-redup">Nama lengkap</dt>
                         <dd class="font-semibold text-tinta">{{ $murid->nama_lengkap }}</dd>
                     </div>
+                    <div class="col-span-2">
+                        <dt class="text-redup">NIS</dt>
+                        <dd class="font-medium text-tinta">{{ $murid->nis ?? '-' }}</dd>
+                    </div>
                     <div>
                         <dt class="text-redup">Nama panggilan</dt>
                         <dd class="font-medium text-tinta">{{ $murid->nama_panggilan ?? '-' }}</dd>
@@ -157,10 +161,6 @@
                     <div>
                         <dt class="text-redup">Kelas</dt>
                         <dd class="font-medium text-tinta">{{ $terpilih['kelas'] }}</dd>
-                    </div>
-                    <div>
-                        <dt class="text-redup">NIS</dt>
-                        <dd class="font-medium text-tinta">{{ $murid->nis ?? '-' }}</dd>
                     </div>
                     <div>
                         <dt class="text-redup">Jenis kelamin</dt>

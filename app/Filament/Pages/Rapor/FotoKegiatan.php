@@ -184,6 +184,19 @@ class FotoKegiatan extends Page
     }
 
     /**
+     * Jendela konfirmasi untuk tombol Hapus di galeri.
+     */
+    public function hapusFotoAction(): Action
+    {
+        return Action::make('hapusFoto')
+            ->requiresConfirmation()
+            ->color('danger')
+            ->modalHeading('Hapus foto ini dari galeri?')
+            ->modalSubmitActionLabel('Hapus')
+            ->action(fn (array $arguments) => $this->hapus((int) ($arguments['id'] ?? 0)));
+    }
+
+    /**
      * Menghapus satu foto lewat HapusFotoKegiatan.
      */
     public function hapus(int $id): void

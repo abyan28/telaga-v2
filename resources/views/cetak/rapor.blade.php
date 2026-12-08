@@ -88,7 +88,7 @@
         @unless ($tanpaLatar)
         .lampiran-halaman { background-image: url('{{ $latarDokumentasi }}'); background-size: 210mm 296mm; background-repeat: no-repeat; }
         @endunless
-        .judul-lampiran { margin: -14mm 0 6mm; text-align: center; font-weight: bold; font-size: 14pt; }
+        .judul-lampiran { width: 161mm; margin: -14mm 0 6mm; text-align: center; font-weight: bold; font-size: 14pt; }
         table.lampiran { width: 156mm; }
         table.lampiran th { background: #fff; border: 0.75pt solid #444; padding: 1.5mm 2mm; font-size: 12pt; }
         table.lampiran td { border: 0.75pt solid #444; padding: 1.5mm 2mm; vertical-align: top; }

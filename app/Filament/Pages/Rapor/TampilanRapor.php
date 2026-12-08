@@ -164,6 +164,21 @@ class TampilanRapor extends Page
     }
 
     /**
+     * Jendela konfirmasi untuk tombol Kembalikan ke bawaan dan Hapus logo di pratinjau.
+     */
+    public function kembalikanGambarAction(): Action
+    {
+        $logo = fn (array $arguments): bool => ($arguments['jenis'] ?? null) === 'qiroati';
+
+        return Action::make('kembalikanGambar')
+            ->requiresConfirmation()
+            ->color('danger')
+            ->modalHeading(fn (array $arguments): string => $logo($arguments) ? 'Hapus logo ini?' : 'Kembalikan ke gambar bawaan?')
+            ->modalSubmitActionLabel(fn (array $arguments): string => $logo($arguments) ? 'Hapus' : 'Kembalikan')
+            ->action(fn (array $arguments) => $this->kembalikan((string) ($arguments['jenis'] ?? '')));
+    }
+
+    /**
      * Mengembalikan satu latar ke gambar bawaan.
      */
     public function kembalikan(string $jenis): void
