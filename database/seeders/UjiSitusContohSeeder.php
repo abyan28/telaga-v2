@@ -49,11 +49,20 @@ class UjiSitusContohSeeder extends Seeder
     }
 
     /**
-     * Isi lima bagian landing page yang diisi Operator (spec 9.5). Bagian yang sudah diisi dibiarkan.
+     * Isi bagian landing page yang diisi Operator dari contoh desain: visi dan misi di Profil, serta lima bagian
+     * spec 9.5. Isian yang sudah ada dibiarkan.
      */
     private function isiBagian(Akun $operator): void
     {
         $contoh = [
+            KunciPengaturan::SitusVisi->value => 'Terwujudnya anak yang beriman, berakhlak mulia, sehat, cerdas, dan mandiri.',
+            KunciPengaturan::SitusMisi->value => [
+                'Menumbuhkembangkan kegiatan yang bernuansa islami',
+                "Menanamkan kecintaan pada Al-Qur'an",
+                'Menanamkan pola hidup sehat',
+                'Pembelajaran dan bimbingan yang efektif, kreatif, dan inovatif',
+                'Mengembangkan kemandirian sosial dan emosional anak',
+            ],
             KunciPengaturan::SitusProgramKelas->value => [
                 ['usia' => 'Usia 4–5 tahun', 'nama' => 'Kelompok A', 'keterangan' => 'Tahun pertama: mengenal sekolah, teman, dan huruf hijaiyah.', 'poin' => ['Qiraati jilid awal', 'Doa harian dan surat pendek', 'Bermain peran dan motorik']],
                 ['usia' => 'Usia 5 tahun 2 bulan ke atas', 'nama' => 'Kelompok B', 'keterangan' => 'Tahun akhir: bersiap masuk SD atau MI dengan percaya diri.', 'poin' => ['Membaca dan berhitung permulaan', 'Hafalan surat pendek', 'Praktik wudhu dan sholat']],
