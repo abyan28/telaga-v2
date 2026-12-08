@@ -293,9 +293,12 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `situs_tanya_jawab_ppdb` | Daftar pertanyaan dan jawaban | kosong | 13 |
 | `situs_ppdb_berikutnya` | Teks, perkiraan waktu PPDB dibuka | kosong | 13 |
 | `kontak_telepon` | Teks | kosong | 13 |
-| `kontak_whatsapp` | Teks | kosong | 13 |
+| `kontak_whatsapp` | Teks | 0851-1950-0027 | 13 (juga tombol WhatsApp, lewat `https://wa.me/6285119500027`) |
 | `kontak_email` | Teks | kosong | 13 |
 | `kontak_jam_layanan` | Teks | kosong | 13 |
+| `medsos_instagram` | Alamat lengkap akun | https://www.instagram.com/alkautsarceria_ | 13 (tombol media sosial) |
+| `medsos_facebook` | Alamat lengkap akun | https://www.facebook.com/share/19sN6WQiit/ | 13 (tombol media sosial) |
+| `medsos_youtube` | Alamat lengkap kanal | https://youtube.com/@al-kautsarceria | 13 (tombol media sosial) |
 | `titik_peta` | Lintang dan bujur sekolah. Dipakai sebagai pusat awal peta pemilih lokasi rumah di portal wali (spec 4A.3) | -6,3629569 dan 107,3782270 | 13 |
 
 - Nilai yang merujuk data lain, misalnya `akun_penanda_tangan_id`, diperiksa aplikasi, bukan database. Data yang sedang dirujuk pengaturan tidak dapat dinonaktifkan sebelum pengaturannya diganti.

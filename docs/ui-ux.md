@@ -302,10 +302,11 @@ Urutan bagian:
 6. Berita: satu berita utama dan tiga judul berikutnya.
 7. Galeri kegiatan: polaroid yang bergeser terus.
 8. Pola motif pembatas.
-9. Kontak: alamat, telepon, WhatsApp, email, jam layanan, tombol Google Maps, dan peta satu lokasi.
-10. Kaki halaman: nama sekolah dan yayasan, NPSN.
+9. Kontak: alamat, telepon, WhatsApp, email, jam layanan, tombol media sosial, tombol Google Maps, dan peta satu lokasi.
+10. Kaki halaman: nama sekolah dan yayasan, NPSN, tombol media sosial, dan baris hak cipta "© <tahun berjalan> RA Al Kautsar. Hak cipta dilindungi."
 
 - Bagian yang belum ada isinya tidak ditampilkan.
+- Tombol media sosial berurutan WhatsApp, Instagram, Facebook, YouTube, berupa ikon bulat dengan label untuk pembaca layar, dan membuka akun sekolah. Tombol WhatsApp memakai nomor `kontak_whatsapp`. Tombol yang alamatnya kosong tidak ditampilkan.
 - Tidak ada testimoni, logo mitra, atau angka yang tidak dapat dibuktikan.
 
 ## 10. Komponen buatan sendiri
