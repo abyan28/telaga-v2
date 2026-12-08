@@ -31,15 +31,16 @@ class GrafikKemajuanRapor implements PenyusunGrafik
     {
         $semester = Semester::query()->with('tahunAjaran')
             ->when(! $akun->punyaIzin(Izin::RaporLihat), fn (Builder $q) => $q->whereIn('tahun_ajaran_id', $this->kelas($akun)->pluck('tahun_ajaran_id')))
-            ->orderByDesc('tanggal_mulai')->get()
-            ->sortBy(fn (Semester $s): bool => $s->tahunAjaran->status !== StatusTahunAjaran::Aktif);
+            ->orderByDesc('tanggal_mulai')->get();
+        $berjalan = $semester->first(fn (Semester $s): bool => $s->tanggal_mulai->lte(today()))?->id;
+        $semester = $semester->sortBy(fn (Semester $s): array => [$s->id !== $berjalan, $s->tahunAjaran->status !== StatusTahunAjaran::Aktif]);
 
         return [SaringanGrafik::buat(
             'semester',
             'Semester',
             $semester->mapWithKeys(fn (Semester $s): array => [$s->id => $s->jenis->label().' '.$s->tahunAjaran->nama])->all(),
             $diminta,
-            $semester->first(fn (Semester $s): bool => $s->tanggal_mulai->lte(today()))?->id,
+            $berjalan,
         )];
     }
 

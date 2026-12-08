@@ -425,7 +425,7 @@ class GrafikBerandaTest extends TestCase
         $this->assertSame([$this->tahun->id, $mendatang->id], array_keys($tahun->pilihan));
 
         $semester = JenisGrafik::KemajuanRapor->penyusun()->saringan($this->kepala, [])[0];
-        $this->assertStringContainsString($this->tahun->nama, array_values($semester->pilihan)[0]);
+        $this->assertSame('Ganjil '.$this->tahun->nama, array_values($semester->pilihan)[0]);
         $this->assertStringContainsString($this->tahun->nama, array_values($semester->pilihan)[1]);
     }
 }
