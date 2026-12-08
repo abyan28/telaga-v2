@@ -46,7 +46,7 @@ class ContohRapor
             ],
             'refleksi_guru' => "Alhamdulillah di semester ganjil ini Ananda Aisyah mampu mengikuti semua kegiatan pembelajaran dengan baik. Ananda menunjukkan antusiasme yang tinggi dan mampu memahami setiap instruksi yang diberikan dengan cepat. Namun dalam aspek perkembangan sosial emosional, Ananda masih memerlukan bimbingan untuk mengelola emosi serta belajar bersikap sabar dan mau mengalah saat berinteraksi dengan teman sebaya.\nKe depannya Bu Guru dan orang tua perlu bersinergi untuk melatih empati dan regulasi diri Ananda melalui berbagai kegiatan.",
             'kehadiran' => ['sakit' => 1, 'izin' => 2, 'tanpa_keterangan' => 0],
-            'pengukuran' => ['tb' => '105 Cm/Normal', 'bb' => '17 Kg/Normal', 'lk' => '50 Cm/Normal'],
+            'pengukuran' => ['tb' => '105 cm/Normal', 'bb' => '17 kg/Normal', 'lk' => '50 cm/Normal'],
             'pengesahan' => [
                 'tempat' => is_string($kota) && $kota !== '' ? $kota : 'Karawang',
                 'tanggal' => '2026-12-19',

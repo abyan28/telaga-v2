@@ -145,7 +145,7 @@ class RaporPortalTest extends TestCase
     {
         $this->lengkapi($this->aisyah);
 
-        Livewire::actingAs($this->ibu)->test(RaporWali::class)->assertSee('20/07/2027')->assertSee('105 Cm')->assertSee('49,5 Cm');
+        Livewire::actingAs($this->ibu)->test(RaporWali::class)->assertSee('20/07/2027')->assertSee('105 cm')->assertSee('49,5 cm');
     }
 
     public function test_catatan_salinan_digital_hanya_di_unduhan_wali(): void

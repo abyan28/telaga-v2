@@ -6,7 +6,7 @@ use App\Models\Rapor\StandarAntropometri;
 
 /**
  * Indeks pengukuran tumbuh kembang beserta kategorinya (alur 9, Pengukuran tumbuh kembang; db standar_antropometri).
- * Nama kategori ditulis singkat karena baris rapor sudah menyebut ukurannya, misalnya "17 Kg/Normal" (keputusan
+ * Nama kategori ditulis singkat karena baris rapor sudah menyebut ukurannya, misalnya "17 kg/Normal" (keputusan
  * pemilik projek, 2026-12-07). Batasnya mengikuti Permenkes 2/2020 untuk TB/U dan BB/U, serta ±2 SD untuk lingkar kepala.
  */
 enum IndeksAntropometri: string
@@ -56,7 +56,7 @@ enum IndeksAntropometri: string
      */
     public function satuan(): string
     {
-        return $this === self::BeratBadan ? 'Kg' : 'Cm';
+        return $this === self::BeratBadan ? 'kg' : 'cm';
     }
 
     /**

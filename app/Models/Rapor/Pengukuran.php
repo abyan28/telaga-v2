@@ -158,7 +158,7 @@ class Pengukuran extends Model
     }
 
     /**
-     * Teks pengukuran untuk rapor, misalnya `['tb' => '105 Cm/Normal', 'bb' => '17,5 Kg/Normal', 'lk' => '50 Cm/Normal']`.
+     * Teks pengukuran untuk rapor, misalnya `['tb' => '105 cm/Normal', 'bb' => '17,5 kg/Normal', 'lk' => '50 cm/Normal']`.
      *
      * @return array{tb: string, bb: string, lk: string}
      */
@@ -172,7 +172,7 @@ class Pengukuran extends Model
     }
 
     /**
-     * Teks satu ukuran untuk rapor, misalnya "105 Cm/Normal".
+     * Teks satu ukuran untuk rapor, misalnya "105 cm/Normal".
      */
     private function teksSatu(IndeksAntropometri $indeks): string
     {

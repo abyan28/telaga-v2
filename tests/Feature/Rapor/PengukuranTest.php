@@ -411,7 +411,7 @@ class PengukuranTest extends TestCase
         $catatan = Pengukuran::untukRapor($this->bima, $ganjil);
         $this->assertNotNull($catatan);
         $this->assertSame('2027-11-12', $catatan->tanggal_ukur->toDateString());
-        $this->assertSame(['tb' => '111 Cm/Normal', 'bb' => '17,5 Kg/Normal', 'lk' => '50,7 Cm/Normal'], $catatan->teksRapor());
+        $this->assertSame(['tb' => '111 cm/Normal', 'bb' => '17,5 kg/Normal', 'lk' => '50,7 cm/Normal'], $catatan->teksRapor());
     }
 
     // ---- Halaman ----

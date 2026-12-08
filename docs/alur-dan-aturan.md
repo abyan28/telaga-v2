@@ -782,7 +782,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Tabel acuan untuk umur sampai 60 bulan adalah Standar Antropometri Anak dari Permenkes Nomor 2 Tahun 2020. Untuk umur di atas 60 bulan, Permenkes hanya memakai IMT menurut umur, yang tidak sesuai dengan baris rapor. Karena itu, tinggi badan dan berat badan memakai rujukan WHO 2007, yaitu rujukan yang menjadi dasar Permenkes untuk umur 5–18 tahun, dengan kategori yang sama seperti balita.
 - Lingkar kepala tidak diatur di Permenkes. Sampai 60 bulan, keterangannya dihitung dari standar WHO 2006. Di atas 60 bulan, keterangannya diisi guru. Rinciannya ada di `docs/database.md`.
 - Jika umur anak di luar jangkauan tabel, keterangan diisi guru.
-- Rapor memakai pengukuran terakhir dalam semester itu sampai tanggal akhir hitung. Formatnya seperti "105 Cm/Normal".
+- Rapor memakai pengukuran terakhir dalam semester itu sampai tanggal akhir hitung. Formatnya seperti "105 cm/Normal".
 - Rapor tidak dapat diajukan jika anak belum punya pengukuran dalam semester itu.
 - Wali dapat melihat riwayat pengukuran anaknya.
 - Pengukuran dikunci saat tahun ajaran Selesai (lihat bagian 4).

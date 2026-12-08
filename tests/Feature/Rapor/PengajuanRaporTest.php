@@ -102,7 +102,7 @@ class PengajuanRaporTest extends TestCase
         $this->assertSame(['A', 'B', 'C'], array_column($isi['bagian'], 'kode'));
         $this->assertSame('Berkembang Sesuai Harapan', $isi['bagian'][0]['butir'][0]['tingkat']);
         $this->assertSame(['sakit' => 1, 'izin' => 1, 'tanpa_keterangan' => 2], $isi['kehadiran']);
-        $this->assertSame(['tb' => '105 Cm/Normal', 'bb' => '17 Kg/Normal', 'lk' => '49,5 Cm/Normal'], $isi['pengukuran']);
+        $this->assertSame(['tb' => '105 cm/Normal', 'bb' => '17 kg/Normal', 'lk' => '49,5 cm/Normal'], $isi['pengukuran']);
         $this->assertSame(['tempat' => 'Karawang', 'tanggal' => '2027-07-30', 'wali_kelas' => 'Bu Wali, S.Pd', 'kepala_ra' => 'Erni Kepala, S.Ag'], $isi['pengesahan']);
         $this->assertCount(8, $isi['lampiran']);
         $this->assertNull($isi['sekolah']['logo']);
