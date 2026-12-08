@@ -3,13 +3,14 @@
 namespace App\Filament\Pages\Beranda;
 
 use App\Actions\Beranda\SusunBeranda;
+use App\Enums\Beranda\JenisGrafik;
 use App\Models\Sistem\Akun;
 use Filament\Pages\Dashboard;
 use Illuminate\Support\Facades\Auth;
 
 /**
  * Beranda panel staf (ui 7): pekerjaan yang menunggu setiap peran yang dipegang akun.
- * Isinya dari penyedia beranda yang didaftarkan di SusunBeranda.
+ * Isinya dari penyedia beranda yang didaftarkan di SusunBeranda, diikuti kartu grafik menurut JenisGrafik.
  */
 class Beranda extends Dashboard
 {
@@ -39,6 +40,7 @@ class Beranda extends Dashboard
         return [
             'akun' => $akun,
             'bagianBeranda' => $akun instanceof Akun ? app(SusunBeranda::class)->handle($akun) : [],
+            'grafikBeranda' => $akun instanceof Akun ? JenisGrafik::untuk($akun) : [],
         ];
     }
 }

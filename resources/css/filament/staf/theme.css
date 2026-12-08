@@ -13,6 +13,8 @@
 @source '../../../../resources/views/components/logo.blade.php';
 @source '../../../../resources/views/components/grafik.blade.php';
 @source '../../../../resources/views/components/grafik-tumbuh-kembang.blade.php';
+@source '../../../../resources/views/livewire/beranda/grafik-beranda.blade.php';
+@source '../../../../resources/views/livewire/beranda/grafik-memuat.blade.php';
 
 /*
  * Warna utama (hijau telaga) dan abu-abu hangat (kertas) diatur di StafPanelProvider.

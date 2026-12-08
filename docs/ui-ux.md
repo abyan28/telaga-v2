@@ -232,10 +232,11 @@ Keputusan pemilik projek, 2026-12-08: data yang berupa tren dibuat grafik garis;
 | Jumlah murid per tahun ajaran | Garis | Admin, Operator, Kepala RA | Kelompok, jenis kelamin |
 | Pemasukan dan pengeluaran | Garis | Admin, Bendahara, Kepala RA | Per bulan dalam satu tahun ajaran, atau total per tahun ajaran; akun kas |
 | Saldo akun kas pada akhir bulan | Garis | Admin, Bendahara, Kepala RA | Tahun ajaran, akun kas |
+| Uang sekolah dan titipan tabungan pada akhir bulan, untuk memperlihatkan bahwa tabungan bukan pemasukan | Batang bertumpuk | Admin, Bendahara, Kepala RA | Tahun ajaran |
 | Tunggakan per bulan tagihan | Batang | Admin, Bendahara, Kepala RA | Tahun ajaran, jenis tagihan |
 | Kehadiran murid per bulan (persen) | Garis | Admin, Operator, Kepala RA, Guru (kelasnya), Wali (anaknya) | Tahun ajaran, kelas |
-| Pendaftar PPDB per tahun ajaran | Garis | Admin, Operator, Kepala RA | Jalur |
-| Pendaftar PPDB per status | Batang | Admin, Operator, Kepala RA | Periode |
+| Pendaftar dan yang diterima PPDB per tahun ajaran | Garis | Admin, Operator, Kepala RA | Jalur |
+| Rincian pendaftar satu periode: status, formulir masuk per bulan, kuota, biaya penerimaan, jalur, kelompok tujuan, jenis kelamin, usia, kecamatan, riwayat belajar, mengaji, ukuran baju, serta pekerjaan dan penghasilan ayah dan ibu | Batang (formulir masuk: garis) | Admin, Operator, Kepala RA | Periode, jalur |
 | Kelengkapan data EMIS | Batang | Admin, Operator | Kelas |
 | Kemajuan pengisian rapor per kelas | Batang | Guru (kelasnya), Kepala RA | Semester |
 | Saldo tabungan anak | Garis | Wali | Anak, tahun ajaran |

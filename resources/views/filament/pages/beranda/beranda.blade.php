@@ -36,4 +36,14 @@
             </p>
         </x-filament::section>
     @endforelse
+
+    @if ($grafikBeranda !== [])
+        <div class="grid items-start gap-4 xl:grid-cols-2" data-grafik-beranda>
+            @foreach ($grafikBeranda as $grafik)
+                <div @class(['min-w-0', 'xl:col-span-2' => $grafik->lebarPenuh()])>
+                    <livewire:beranda.grafik-beranda :jenis="$grafik->value" :key="'grafik-'.$grafik->value" lazy />
+                </div>
+            @endforeach
+        </div>
+    @endif
 </x-filament-panels::page>

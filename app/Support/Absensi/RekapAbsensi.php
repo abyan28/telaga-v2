@@ -110,6 +110,45 @@ class RekapAbsensi
     }
 
     /**
+     * Hitungan gabungan beberapa kelas per bulan, dengan aturan yang sama seperti `perKelasBulan()`, untuk grafik
+     * kehadiran. Data dibaca sekali untuk seluruh rentang.
+     *
+     * @param  list<int>  $idKelas
+     * @param  list<Carbon>  $bulan  awal setiap bulan, berurutan
+     * @return array<string, Hitungan> berkunci `Y-m`
+     */
+    public function perBulan(array $idKelas, array $bulan): array
+    {
+        if ($idKelas === [] || $bulan === []) {
+            return [];
+        }
+
+        $hari = $this->hariEfektif($bulan[0]->copy()->startOfMonth(), $bulan[array_key_last($bulan)]->copy()->endOfMonth());
+
+        if ($hari === []) {
+            return [];
+        }
+
+        $penempatan = PenempatanKelas::query()->whereIn('kelas_id', $idKelas)->bertumpuk($hari[0], $hari[array_key_last($hari)])->get();
+        $disimpan = $this->absensiKelasDisimpan($idKelas, $hari);
+        $catatan = $this->catatan($penempatan->pluck('murid_id')->unique()->values()->all(), $hari);
+        $hasil = [];
+
+        foreach ($hari as $tanggal) {
+            $kunci = $tanggal->format('Y-m');
+            $hasil[$kunci] ??= $this->kosong();
+
+            foreach ($penempatan as $p) {
+                if ($this->berlaku($p, $tanggal)) {
+                    $this->tambah($hasil[$kunci], $p->kelas_id, $tanggal, $p->murid_id, $disimpan, $catatan);
+                }
+            }
+        }
+
+        return $hasil;
+    }
+
+    /**
      * Rekap satu murid dalam satu semester, memakai kelas tempat murid ditempatkan pada setiap harinya. `$sampai`
      * memotong rentang lebih awal, misalnya tanggal akhir hitung rapor (alur 9, Kehadiran di rapor).
      *

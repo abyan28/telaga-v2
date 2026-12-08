@@ -430,6 +430,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Jatuh tempo dan tunggakan
 - Jatuh tempo SPP adalah hari terakhir bulan tagihan. Jatuh tempo jenis lain diisi saat tagihan dibuat.
 - **Tunggakan** adalah tagihan yang sudah lewat jatuh tempo dan belum lunas.
+- Di grafik, tagihan dikelompokkan per **bulan tagihan**: SPP menurut bulan SPP-nya, tagihan sekali bayar menurut bulan jatuh temponya (keputusan pemilik projek, 2026-12-08).
 
 ### Status tagihan
 
@@ -661,6 +662,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Rekap per kelas per bulan dan per murid per semester berisi jumlah Hadir, Sakit, Izin, Alpa, dan Belum diisi.
 - Rapor mencantumkan jumlah Sakit, Izin, dan Alpa (rentang hitungnya di bagian 9).
 - Rekap dapat diunduh sebagai Excel dan PDF.
+- **Persen kehadiran** di grafik adalah Hadir dibagi (Hadir + Sakit + Izin + Alpa). Hari Belum diisi tidak dihitung (keputusan pemilik projek, 2026-12-08).
 
 ### Absensi yang dilihat wali
 Wali dapat melihat rekap absensi anaknya per bulan, serta tanggal anaknya tidak hadir beserta statusnya. Tidak ada email untuk setiap ketidakhadiran.
