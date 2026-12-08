@@ -64,6 +64,7 @@ class Pengaturan extends Page
         KunciPengaturan::KontakWhatsapp,
         KunciPengaturan::KontakEmail,
         KunciPengaturan::KontakJamLayanan,
+        KunciPengaturan::FormatNomorSurat,
     ];
 
     /** @var array<string, mixed> */
@@ -232,9 +233,15 @@ class Pengaturan extends Page
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                     ]),
 
-                Section::make('Penanda Tangan')->icon('lucide-signature')
-                    ->description('Nama Kepala RA yang dicetak di rapor dan surat.')
+                Section::make('Surat dan Penanda Tangan')->icon('lucide-signature')
+                    ->description('Nama Kepala RA yang dicetak di rapor dan surat, serta susunan nomor surat.')
                     ->schema([
+                        TextInput::make(KunciPengaturan::FormatNomorSurat->value)
+                            ->label('Format Nomor Surat')
+                            ->placeholder((string) KunciPengaturan::FormatNomorSurat->bawaan())
+                            ->helperText('{urut} nomor urut, {kode} kode jenis, {bulan} bulan Romawi, {tahun} tahun. Wajib memuat {urut}, {bulan}, dan {tahun}. Nomor yang sudah terbit tidak berubah.')
+                            ->maxLength(60)
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '(?=.*\{urut\})(?=.*\{bulan\})(?=.*\{tahun\}).+', 'title' => 'Wajib memuat {urut}, {bulan}, dan {tahun}.'])),
                         Select::make(KunciPengaturan::AkunPenandaTanganId->value)
                             ->label('Akun Kepala RA')
                             ->helperText('Rapor belum dapat disetujui sebelum isian ini diisi. Pilihannya akun berperan Kepala RA yang tidak nonaktif.')

@@ -104,6 +104,20 @@ class MenuPerPeranTest extends TestCase
             '/staf/pengukuran' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
             '/staf/pemeriksaan-kesehatan' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],
             '/staf/buku-induk' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa], true],
+            // Absen Saya hanya untuk akun yang ditandai wajib absen, bukan menurut peran.
+            '/staf/absen-saya' => [[], false],
+            '/staf/absensi-pegawai/kehadiran' => [$akademik, false],
+            '/staf/absensi-pegawai/rekap' => [[PeranBawaan::Admin, PeranBawaan::KepalaRa], false],
+            '/staf/absensi-pegawai/titik-lokasi' => [[PeranBawaan::Admin], false],
+            '/staf/absensi-pegawai/jam-kerja' => [[PeranBawaan::Admin], false],
+            '/staf/absensi-pegawai/jenis-ketidakhadiran' => [[PeranBawaan::Admin], false],
+            '/staf/absensi-pegawai' => [$akademik, true],
+            '/staf/pengajuan-ketidakhadiran' => [[PeranBawaan::Admin, PeranBawaan::KepalaRa], true],
+            '/staf/surat/keluar' => [$akademik, false],
+            '/staf/surat/keluar/buat' => [[PeranBawaan::Admin, PeranBawaan::Operator], false],
+            '/staf/surat/jenis' => [[PeranBawaan::Admin], false],
+            '/staf/surat' => [$akademik, true],
+            '/staf/tanda-tangan' => [$akademik, true],
         ];
     }
 
@@ -127,7 +141,7 @@ class MenuPerPeranTest extends TestCase
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
         foreach (self::halaman() as $alamat => [$boleh]) {
-            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/laporan-keuangan', '/staf/ppdb'], true)) {
+            if (in_array($alamat, ['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/laporan-keuangan', '/staf/ppdb', '/staf/absensi-pegawai', '/staf/surat'], true)) {
                 continue;
             }
 
@@ -146,7 +160,7 @@ class MenuPerPeranTest extends TestCase
     {
         $this->actingAs(Akun::factory()->berperan($peran)->create());
 
-        foreach (['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/laporan-keuangan', '/staf/ppdb'] as $alamat) {
+        foreach (['/staf/tahun-ajaran-dan-kelas', '/staf/tagihan', '/staf/pembayaran', '/staf/kas', '/staf/tabungan', '/staf/laporan-keuangan', '/staf/ppdb', '/staf/absensi-pegawai', '/staf/surat'] as $alamat) {
             $boleh = in_array($peran, self::halaman()[$alamat][0], true);
 
             $this->assertSame($boleh ? 302 : 403, $this->get($alamat)->getStatusCode(), "{$peran->nama()} di {$alamat}");

@@ -141,6 +141,10 @@ enum AksiLog: string
     case JenisSuratSimpan = 'jenis_surat.simpan';
     case JenisSuratHapus = 'jenis_surat.hapus';
     case GambarSuratSimpan = 'surat.gambar';
+    case SuratTerbit = 'surat.terbit';
+    case SuratBatal = 'surat.batal';
+    case SuratHapus = 'surat.hapus';
+    case SuratPindaian = 'surat.pindaian';
 
     /**
      * Nama yang tampil di halaman log.
@@ -280,6 +284,10 @@ enum AksiLog: string
             self::JenisSuratSimpan => 'Simpan jenis surat',
             self::JenisSuratHapus => 'Hapus jenis surat',
             self::GambarSuratSimpan => 'Ubah tanda tangan atau stempel',
+            self::SuratTerbit => 'Terbitkan surat',
+            self::SuratBatal => 'Batalkan surat',
+            self::SuratHapus => 'Hapus draf surat',
+            self::SuratPindaian => 'Unggah pindaian surat',
         };
     }
 

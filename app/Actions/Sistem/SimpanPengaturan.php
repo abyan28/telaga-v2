@@ -151,7 +151,9 @@ class SimpanPengaturan
             }
         }
 
-        Validator::make($bersih, $aturan, [], $nama)->validate();
+        Validator::make($bersih, $aturan, [
+            KunciPengaturan::FormatNomorSurat->value.'.regex' => 'Format nomor surat wajib memuat {urut}, {bulan}, dan {tahun}, agar nomor tidak ganda.',
+        ], $nama)->validate();
 
         // Isian dari formulir berupa teks. Angka disimpan sebagai angka agar sama dengan nilai bawaannya.
         foreach ($bersih as $kunci => $isi) {

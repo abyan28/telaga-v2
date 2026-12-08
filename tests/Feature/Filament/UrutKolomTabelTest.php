@@ -11,6 +11,7 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Absensi\KehadiranPegawai;
 use App\Filament\Pages\Kesiswaan\KelengkapanData;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
@@ -18,7 +19,10 @@ use App\Filament\Pages\Keuangan\RekapTunggakan;
 use App\Filament\Pages\Rapor\PengukuranKelas;
 use App\Filament\Pages\Rapor\PersetujuanRapor;
 use App\Filament\Resources\Absensi\HariLibur\Pages\ManageHariLibur;
+use App\Filament\Resources\Absensi\JenisKetidakhadiran\Pages\ManageJenisKetidakhadiran;
 use App\Filament\Resources\Absensi\PengajuanIzin\Pages\ManagePengajuanIzin;
+use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\Pages\ManagePengajuanKetidakhadiran;
+use App\Filament\Resources\Absensi\TitikAbsen\Pages\ManageTitikAbsen;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
@@ -49,6 +53,8 @@ use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
 use App\Filament\Resources\Sistem\Peran\Pages\ManagePeran;
 use App\Filament\Resources\Sistem\ProfilPegawai\Pages\ManageProfilPegawai;
+use App\Filament\Resources\Surat\JenisSurat\Pages\DaftarJenisSurat;
+use App\Filament\Resources\Surat\Surat\Pages\DaftarSurat;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\RencanaKenaikan;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -136,6 +142,12 @@ class UrutKolomTabelTest extends TestCase
             'Daftar Isian Rapor' => [ManageDaftarRapor::class, []],
             'Pengukuran Tumbuh Kembang' => [PengukuranKelas::class, []],
             'Persetujuan Rapor' => [PersetujuanRapor::class, []],
+            'Titik Lokasi' => [ManageTitikAbsen::class, []],
+            'Jenis Ketidakhadiran' => [ManageJenisKetidakhadiran::class, []],
+            'Kehadiran Pegawai' => [KehadiranPegawai::class, []],
+            'Pengajuan Ketidakhadiran' => [ManagePengajuanKetidakhadiran::class, []],
+            'Surat Keluar' => [DaftarSurat::class, []],
+            'Jenis Surat' => [DaftarJenisSurat::class, []],
         ];
     }
 
@@ -147,6 +159,21 @@ class UrutKolomTabelTest extends TestCase
     public function test_setiap_kolom_dapat_diurutkan_kecuali_yang_disepakati(string $halaman, array $tanpaUrut): void
     {
         $this->assertKolomDapatDiurutkan(Livewire::test($halaman)->instance(), $tanpaUrut);
+    }
+
+    /** Kolom yang urutannya memakai SQL sendiri dijalankan, bukan hanya dicek bendera sortable-nya. */
+    public function test_urutan_kehadiran_pegawai_dan_surat_dapat_dijalankan(): void
+    {
+        $tabel = [
+            KehadiranPegawai::class => ['status_hari', 'jam_masuk', 'jam_pulang', 'tanda', 'keterangan_hari'],
+            DaftarSurat::class => ['jenis.nama', 'perihal', 'status'],
+        ];
+
+        foreach ($tabel as $halaman => $daftar) {
+            foreach ($daftar as $kolom) {
+                Livewire::test($halaman)->sortTable($kolom)->assertOk()->sortTable($kolom, 'desc')->assertOk();
+            }
+        }
     }
 
     public function test_setiap_kolom_riwayat_kelas_murid_dapat_diurutkan(): void

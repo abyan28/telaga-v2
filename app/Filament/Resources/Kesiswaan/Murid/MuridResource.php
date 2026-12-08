@@ -9,6 +9,7 @@ use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\UbahMurid;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\UrutKolom;
@@ -159,13 +160,13 @@ class MuridResource extends Resource
     }
 
     /**
-     * Riwayat kelas di halaman Lihat.
+     * Riwayat kelas dan surat di halaman Lihat.
      *
      * @return array<int, class-string>
      */
     public static function getRelations(): array
     {
-        return [PenempatanRelationManager::class];
+        return [PenempatanRelationManager::class, SuratRelationManager::class];
     }
 
     /**

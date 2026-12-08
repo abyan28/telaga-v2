@@ -8,9 +8,10 @@ use App\Models\Sistem\Akun;
 use App\Models\Surat\JenisSurat;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Menghapus jenis surat (db, Menghapus data). Izin `surat.atur`.
+ * Menghapus jenis surat yang belum pernah dipakai (db, Menghapus data). Izin `surat.atur`.
  */
 class HapusJenisSurat
 {
@@ -25,6 +26,11 @@ class HapusJenisSurat
 
         DB::transaction(function () use ($pelaku, $jenis): void {
             $jenis = JenisSurat::query()->lockForUpdate()->findOrFail($jenis->id);
+
+            if ($jenis->sudahDipakai()) {
+                throw ValidationException::withMessages(['jenis' => 'Jenis surat ini sudah dipakai. Nonaktifkan saja agar tidak dapat dipilih lagi.']);
+            }
+
             $this->catat->handle(AksiLog::JenisSuratHapus, "menghapus jenis surat {$jenis->nama}", $jenis, nilaiLama: ['nama' => $jenis->nama, 'kode' => $jenis->kode], pelaku: $pelaku);
             $jenis->delete();
         });

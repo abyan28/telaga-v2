@@ -186,7 +186,7 @@ enum KunciPengaturan: string
             self::RefleksiGuruBawaan, self::SitusPengantar => ['' => ['nullable', 'string', 'max:2000']],
             self::FaseRapor => ['' => ['nullable', 'string', 'max:50']],
             self::JamKerja => ['' => ['array'], '*.masuk' => ['required', 'date_format:H:i'], '*.pulang' => ['required', 'date_format:H:i']],
-            self::FormatNomorSurat => ['' => ['nullable', 'string', 'max:100', 'regex:/\{urut\}/']],
+            self::FormatNomorSurat => ['' => ['nullable', 'string', 'max:60', 'regex:/^(?=.*\{urut\})(?=.*\{bulan\})(?=.*\{tahun\}).+$/']],
             self::SitusKataBerganti => ['' => ['array', 'min:1'], '*' => ['string', 'max:30']],
             self::SitusKaryaAnak => ['' => ['array', 'max:4'], '*' => ['string', 'max:255']],
             self::SitusFakta => ['' => ['array', 'max:3'], '*.nilai' => ['required', 'string', 'max:20'], '*.keterangan' => ['required', 'string', 'max:100']],

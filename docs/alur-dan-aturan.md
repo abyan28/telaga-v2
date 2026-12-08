@@ -950,6 +950,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan.
 - Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
+- Jenis surat yang sudah dipakai tidak dapat dihapus dan sumber datanya tidak dapat diganti. Jenis yang tidak dipakai lagi dinonaktifkan.
 
 ### Pembuatan
 1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
@@ -970,7 +971,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
   - Nomor urut mulai dari 001 lagi setiap tanggal 1 Juli.
   - Kode jenis diambil dari jenis surat.
   - Bulan dan tahun diambil dari tanggal surat terbit. Tahun ditulis tahun kalender, sehingga surat bulan Januari memakai tahun baru meskipun nomor urutnya melanjutkan dari Juli.
-- Format nomor disimpan di pengaturan. Bagian tetap `RA.10.15.027` dan susunan bagiannya dapat diubah Admin. Perubahan format tidak mengubah nomor surat yang sudah terbit.
+- Format nomor disimpan di pengaturan. Bagian tetap `RA.10.15.027` dan susunan bagiannya dapat diubah Admin. Perubahan format tidak mengubah nomor surat yang sudah terbit. Format wajib memuat nomor urut, bulan, dan tahun, agar nomor tidak berulang setelah nomor urut mulai lagi.
 
 ### Terbit dan pembatalan
 - Saat terbit, sistem menyimpan salinan isi surat beserta nama dan NIP penanda tangan. Perubahan template atau data sumber sesudahnya tidak mengubah surat yang sudah terbit.
@@ -980,6 +981,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Unduhan dan arsip
 - Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan, ditambah gambar tanda tangan Kepala RA dan gambar stempel sekolah yang tercetak otomatis (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai untuk membuat PDF surat. Hanya tanda tangan Kepala RA yang berupa gambar. NIP ditulis "-" jika kosong.
 - Gambar tanda tangan dicatat sebagai milik penanda tangan saat diunggah, dan hanya dicetak pada surat yang penanda tangannya sama. Setelah Kepala RA berganti, gambar baru harus diunggah. Tanpa gambar yang cocok, PDF menyisakan ruang untuk tanda tangan basah.
+- Surat Draf dan surat yang dibatalkan hanya dapat diunduh sebagai PDF bercap DRAF atau DIBATALKAN, tanpa gambar tanda tangan dan stempel. Berkas Word tidak memuat kedua gambar itu.
 - Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
 - Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
 

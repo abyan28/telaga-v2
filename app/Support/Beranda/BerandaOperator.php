@@ -3,16 +3,19 @@
 namespace App\Support\Beranda;
 
 use App\Enums\Sistem\PeranBawaan;
+use App\Enums\Surat\StatusSurat;
 use App\Filament\Pages\Absensi\AbsensiBelumDiisi;
 use App\Filament\Resources\Absensi\PengajuanIzin\PengajuanIzinResource;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
+use App\Filament\Resources\Surat\Surat\SuratResource;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
+use App\Models\Surat\Surat;
 use App\Support\Absensi\RekapAbsensi;
 
 /**
- * Beranda Operator (ui 7): pendaftaran PPDB yang menunggu pemeriksaan, kelas yang absensinya belum diisi hari ini, dan
- * pengajuan izin murid yang menunggu. Butir surat draf menyusul bersama modul Surat (Tahap 9).
+ * Beranda Operator (ui 7): pendaftaran PPDB yang menunggu pemeriksaan, kelas yang absensinya belum diisi hari ini,
+ * pengajuan izin murid yang menunggu, dan surat Draf.
  */
 class BerandaOperator implements PenyediaBeranda
 {
@@ -27,7 +30,7 @@ class BerandaOperator implements PenyediaBeranda
     }
 
     /**
-     * Tiga butir untuk Operator. Butir yang halaman tujuannya tidak boleh dibuka akun disembunyikan.
+     * Butir untuk Operator. Butir yang halaman tujuannya tidak boleh dibuka akun disembunyikan.
      */
     public function bagian(Akun $akun): ?BagianBeranda
     {
@@ -35,6 +38,7 @@ class BerandaOperator implements PenyediaBeranda
             PendaftaranResource::canViewAny() ? $this->pendaftaranMenunggu() : null,
             AbsensiBelumDiisi::canAccess() ? $this->kelasBelumDiisi($akun) : null,
             PengajuanIzinResource::canViewAny() ? $this->pengajuanMenunggu() : null,
+            SuratResource::canViewAny() ? $this->suratDraf() : null,
         ]));
 
         return $butir === [] ? null : new BagianBeranda('Operator', $butir);
@@ -85,6 +89,19 @@ class BerandaOperator implements PenyediaBeranda
             PengajuanIzinResource::getEloquentQuery()->menunggu()->count(),
             PengajuanIzinResource::getUrl(parameters: ['tab' => 'menunggu']),
             'Pengajuan izin dan sakit dari wali yang belum diproses.',
+        );
+    }
+
+    /**
+     * Surat yang masih Draf (tab Draf di Surat Keluar).
+     */
+    private function suratDraf(): ButirBeranda
+    {
+        return new ButirBeranda(
+            'Surat draf',
+            Surat::query()->where('status', StatusSurat::Draf)->count(),
+            SuratResource::getUrl(parameters: ['tab' => 'draf']),
+            'Surat yang belum diterbitkan.',
         );
     }
 }

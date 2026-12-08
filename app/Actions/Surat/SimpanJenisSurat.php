@@ -76,6 +76,11 @@ class SimpanJenisSurat
             }
 
             $jenis = JenisSurat::query()->lockForUpdate()->findOrFail($jenis->id);
+
+            if ($kolom['sumber_data'] !== $jenis->sumber_data && $jenis->sudahDipakai()) {
+                throw ValidationException::withMessages(['sumber_data' => 'Sumber data tidak dapat diganti karena jenis ini sudah dipakai. Buat jenis surat baru.']);
+            }
+
             $lama = $this->ringkasan($jenis);
             $jenis->update($kolom);
             [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $this->ringkasan($jenis));

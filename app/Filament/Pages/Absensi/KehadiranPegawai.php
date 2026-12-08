@@ -10,6 +10,7 @@ use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\JenisKetidakhadiran;
@@ -17,6 +18,7 @@ use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
 use App\Support\Absensi\RekapPegawai;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
@@ -185,6 +187,17 @@ class KehadiranPegawai extends Page implements HasTable
     }
 
     /**
+     * Urutan menurut catatan tanggal terpilih. Pegawai tanpa nilai ditaruh paling akhir.
+     */
+    private function urutCatatan(string $rumus): Closure
+    {
+        return UrutKolom::menurutSubkueri(fn () => AbsensiPegawai::query()
+            ->selectRaw($rumus)
+            ->whereColumn('absensi_pegawai.akun_id', 'akun.id')
+            ->whereDate('tanggal', $this->tanggal()));
+    }
+
+    /**
      * Pegawai beserta status, jam, tanda, dan keterangannya.
      */
     public function table(Table $table): Table
@@ -210,9 +223,12 @@ class KehadiranPegawai extends Page implements HasTable
 
                             return $status === StatusAbsensiPegawai::TidakHadir ? (string) $catatan?->jenisKetidakhadiran?->nama : $status->label();
                         })
-                        ->color(fn (Akun $record): string => RekapPegawai::status($this->catatanDari($record), $this->tanggal())->warna()),
-                    TextColumn::make('jam_masuk')->label('Masuk')->state(fn (Akun $record): string => AbsensiPegawai::jam($this->catatanDari($record)?->jam_masuk)),
-                    TextColumn::make('jam_pulang')->label('Pulang')->state(fn (Akun $record): string => AbsensiPegawai::jam($this->catatanDari($record)?->jam_pulang)),
+                        ->color(fn (Akun $record): string => RekapPegawai::status($this->catatanDari($record), $this->tanggal())->warna())
+                        ->sortable(query: $this->urutCatatan("if(jam_masuk is not null, '1', concat('2', coalesce((select nama from jenis_ketidakhadiran where jenis_ketidakhadiran.id = absensi_pegawai.jenis_ketidakhadiran_id), '')))")),
+                    TextColumn::make('jam_masuk')->label('Masuk')->state(fn (Akun $record): string => AbsensiPegawai::jam($this->catatanDari($record)?->jam_masuk))
+                        ->sortable(query: $this->urutCatatan('jam_masuk')),
+                    TextColumn::make('jam_pulang')->label('Pulang')->state(fn (Akun $record): string => AbsensiPegawai::jam($this->catatanDari($record)?->jam_pulang))
+                        ->sortable(query: $this->urutCatatan('jam_pulang')),
                     TextColumn::make('tanda')
                         ->label('Tanda')
                         ->badge()
@@ -222,13 +238,16 @@ class KehadiranPegawai extends Page implements HasTable
 
                             return $catatan === null ? [] : RekapPegawai::tanda($catatan);
                         })
-                        ->placeholder('-'),
+                        ->placeholder('-')
+                        // Menurut banyaknya tanda. Tanpa tanda ditaruh di akhir.
+                        ->sortable(query: $this->urutCatatan('nullif(coalesce(jam_masuk > jam_masuk_resmi, 0) + coalesce(jam_pulang < jam_pulang_resmi, 0) + (jam_masuk is not null and jam_pulang is null and tanggal < curdate()), 0)')),
                     TextColumn::make('keterangan_hari')
                         ->label('Keterangan')
                         ->state(fn (Akun $record): ?string => $this->catatanDari($record)?->keterangan)
                         ->limit(40)
                         ->placeholder('-')
-                        ->toggleable(),
+                        ->toggleable()
+                        ->sortable(query: $this->urutCatatan('keterangan')),
                 ]),
             [$this->aksiKoreksi()],
         ), Datatable::MODE_IKON)

@@ -30,6 +30,7 @@ use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
+use App\Models\Surat\Surat;
 use Carbon\CarbonInterface;
 use Database\Factories\Kesiswaan\MuridFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -353,6 +354,12 @@ class Murid extends Model
     public function penempatanHariIni(): HasOne
     {
         return $this->hasOne(PenempatanKelas::class, 'murid_id')->berlakuPada(now())->latest('tanggal_mulai');
+    }
+
+    /** @return HasMany<Surat, $this> */
+    public function surat(): HasMany
+    {
+        return $this->hasMany(Surat::class, 'murid_id');
     }
 
     /**

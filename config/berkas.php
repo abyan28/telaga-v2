@@ -8,6 +8,7 @@ use App\Support\Berkas\LampiranIzinBerkas;
 use App\Support\Berkas\LampiranKetidakhadiranBerkas;
 use App\Support\Berkas\LampiranPengumumanBerkas;
 use App\Support\Berkas\NotaKasBerkas;
+use App\Support\Berkas\PindaianSuratBerkas;
 
 return [
 
@@ -24,6 +25,7 @@ return [
         LampiranKetidakhadiranBerkas::class,
         LampiranPengumumanBerkas::class,
         FotoKegiatanBerkas::class,
+        PindaianSuratBerkas::class,
     ],
 
 ];

@@ -33,7 +33,8 @@ class PengajuanKetidakhadiranPolicy
      */
     public function create(Akun $akun): bool
     {
-        return $akun->wajib_absen;
+        // Akun yang belum dibaca ulang dari database belum punya nilai bawaannya.
+        return (bool) $akun->wajib_absen;
     }
 
     /**
