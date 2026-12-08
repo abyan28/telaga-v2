@@ -9,10 +9,14 @@ use App\Support\Pengaturan;
 use App\Support\Wali\SyaratKeuanganWali;
 use App\Support\Wali\SyaratKeuanganWaliKeuangan;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
+use Filament\Support\Exceptions\Halt;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
+use Throwable;
+
+use function Livewire\on;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -37,6 +41,14 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->daftarkanIzin();
+
+        // `Halt` dari JalankanAksi di method Livewire biasa (bukan aksi Filament) cukup menghentikan method itu.
+        // Tanpa ini, penolakan aturan tampil sebagai galat server 500.
+        on('exception', function (mixed $komponen, Throwable $e, callable $hentikan): void {
+            if ($e instanceof Halt) {
+                $hentikan();
+            }
+        });
 
         // Identitas sekolah (nama aplikasi, nama sekolah, logo) tersedia di semua tampilan sebagai $pengaturan.
         View::share('pengaturan', $this->app->make(Pengaturan::class));

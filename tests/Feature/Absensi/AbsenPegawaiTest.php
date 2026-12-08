@@ -239,4 +239,14 @@ class AbsenPegawaiTest extends TestCase
         // `@js()` menelan baris baru sesudahnya, sehingga pernyataannya wajib ditutup titik koma.
         Livewire::test(AbsenSaya::class)->assertSeeHtml("di luar ruangan';");
     }
+
+    public function test_jam_kerja_yang_ditolak_tampil_sebagai_pemberitahuan_bukan_galat(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());
+
+        Livewire::test(JamKerjaPegawai::class)
+            ->fillForm(['senin' => ['masuk' => '12:00', 'pulang' => '07:00']])
+            ->call('simpan')
+            ->assertNotified('Tidak dapat diproses');
+    }
 }
