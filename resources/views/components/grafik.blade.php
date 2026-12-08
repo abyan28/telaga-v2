@@ -91,9 +91,10 @@
                         @endforeach
                     @endif
 
-                    <div class="grafik-kolom-deret">
+                    <div class="grafik-kolom-deret" x-data>
                         @foreach ($grafik->kategori as $i => $label)
                             <div class="grafik-kolom" tabindex="0" role="img"
+                                x-on:mouseenter="document.activeElement !== $el && document.activeElement.classList.contains('grafik-kolom') && document.activeElement.blur()"
                                 aria-label="{{ $label }}: {{ collect($grafik->seri)->map(fn ($s) => $s->nama.' '.$grafik->tulis($s->nilai[$i] ?? null))->implode(', ') }}">
                                 @if ($grafik->jenis === 'batang')
                                     @if ($grafik->susun)

@@ -258,6 +258,12 @@
     transform: translate(0, 0);
 }
 
+/* Fokus keyboard mengalahkan sorotan mouse yang diam, agar hanya satu kotak angka yang tampil. */
+.grafik-kolom-deret:has(.grafik-kolom:focus-visible) .grafik-kolom:hover:not(:focus-visible) .grafik-tip {
+    opacity: 0;
+    visibility: hidden;
+}
+
 .grafik-tip-baris {
     display: flex;
     align-items: center;
