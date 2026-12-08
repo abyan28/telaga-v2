@@ -104,12 +104,12 @@ database/migrations/     satu folder, bawaan Laravel
 Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, misalnya saat tagihan SPP terbit bersamaan dengan pengumuman. Pemakaian terbesar: aktivasi akun saat sistem mulai dipakai (~200 sekali), tagihan SPP (~180 per bulan), pembayaran Sah atau Ditolak, pengumuman yang dikirim lewat email, dan rapor terbit.
 
 ### Layanan pengirim
-- Pengirim utama Mailjet paket gratis: 200 email per hari, maksimal 6.000 per bulan. Brevo pernah dicoba dan gagal.
+- Pengirim utama Brevo paket gratis lewat SMTP: 300 email per hari. Pengiriman dari komputer pengembang sudah dicoba dan sampai (2026-12-09).
 - Cadangan otomatis memakai email hosting, lewat mailer `failover` Laravel. Email hosting tidak dijadikan pengirim utama, karena IP-nya dipakai bersama banyak situs sehingga mudah masuk spam.
 - Alamat pengirim memakai domain sekolah, misalnya `noreply@<domain-sekolah>`. Domain diberi catatan SPF, DKIM, dan DMARC.
 - Penyedia diatur di `.env`. Pindah penyedia atau naik ke paket berbayar tidak mengubah kode.
 - Isi email (nama murid, nominal tagihan) melewati server penyedia di luar negeri. Hal ini diberitahukan ke Kepala RA.
-- Saat mendaftar Mailjet, dicek apakah paket gratis menambahkan logo Mailjet di email.
+- Saat memasang di hosting, dicek apakah paket gratis menambahkan logo Brevo di email, dan apakah pembatasan alamat IP di Brevo menghalangi server.
 
 ### Antrean
 - Antrean disimpan di database (tabel bawaan `jobs`).
@@ -380,7 +380,7 @@ Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah
 |---|---|---|---|---|
 | Lokal | Komputer pengembang | Lokal | Ditulis ke log | Data contoh |
 | Uji | `uji.<domain>` | `telaga_uji` | Ditulis ke log, tidak ada yang terkirim | Data contoh dari seeder |
-| Produksi | `<domain>` | Produksi | Mailjet (bagian 3) | Data asli |
+| Produksi | `<domain>` | Produksi | Brevo (bagian 3) | Data asli |
 
 Situs uji:
 - Berada di akun hosting yang sama dengan produksi, di folder dan database terpisah. Subdomain tidak menambah biaya.
@@ -440,7 +440,7 @@ Aturan:
 3. Isi peran, izin, dan tingkat bawaan dengan `php artisan db:seed --class=DataBawaanSeeder --force`, lalu muat data wilayah dengan `php artisan telaga:muat-wilayah` (bagian 8).
 4. Buat akun Admin pertama dengan `php artisan telaga:buat-admin`.
 5. Atur folder web, cron `schedule:run` setiap menit untuk produksi dan uji, serta cron cadangan.
-6. Tambahkan catatan DNS SPF, DKIM, dan DMARC untuk Mailjet (bagian 3), lalu pasang kunci Cloudflare Turnstile (bagian 4).
+6. Tambahkan catatan DNS SPF, DKIM, dan DMARC untuk Brevo (bagian 3), lalu pasang kunci Cloudflare Turnstile (bagian 4).
 7. Pasang rclone dan hubungkan ke tempat cadangan.
 8. Jalankan cadangan pertama, lalu uji pemulihannya di situs uji.
 
@@ -491,7 +491,7 @@ Agar sekolah tidak bergantung pada satu orang:
 |---|---|
 | Hosting cPanel dengan SSH, server Indonesia, disk 10 GB ke atas | Rp400.000–1.000.000, dihitung dari harga perpanjangan, bukan harga promo |
 | Domain `.sch.id` | Rp50.000–100.000 |
-| Mailjet, Cloudflare Turnstile, UptimeRobot, GitHub, Google Drive 15 GB, OpenRouteService (kuota gratis, Task 5.9) | Gratis |
+| Brevo, Cloudflare Turnstile, UptimeRobot, GitHub, Google Drive 15 GB, OpenRouteService (kuota gratis, Task 5.9) | Gratis |
 | Total | Rp0,5–1,1 juta |
 
 Angka ini perkiraan dari hasil pencarian per Desember 2026. Angka pastinya diisi setelah penyedia menjawab pertanyaan di bawah.

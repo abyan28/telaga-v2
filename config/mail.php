@@ -79,19 +79,19 @@ return [
             'transport' => 'array',
         ],
 
-        // Pengirim utama: Mailjet (SMTP). Pengaturannya di .env (arsi 3, Layanan pengirim).
-        'mailjet' => [
+        // Pengirim utama: Brevo (SMTP). Pengaturannya di .env (arsi 3, Layanan pengirim).
+        'brevo' => [
             'transport' => 'smtp',
-            'scheme' => env('MAILJET_SCHEME'),
-            'host' => env('MAILJET_HOST', 'in-v3.mailjet.com'),
-            'port' => env('MAILJET_PORT', 587),
-            'username' => env('MAILJET_USERNAME'),
-            'password' => env('MAILJET_PASSWORD'),
+            'scheme' => env('BREVO_SCHEME'),
+            'host' => env('BREVO_HOST', 'smtp-relay.brevo.com'),
+            'port' => env('BREVO_PORT', 587),
+            'username' => env('BREVO_USERNAME'),
+            'password' => env('BREVO_PASSWORD'),
             'timeout' => 20,
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
-        // Cadangan: email hosting. Hanya dipakai jika Mailjet gagal.
+        // Cadangan: email hosting. Hanya dipakai jika Brevo gagal.
         'hosting' => [
             'transport' => 'smtp',
             'scheme' => env('MAIL_HOSTING_SCHEME'),
@@ -103,11 +103,11 @@ return [
             'local_domain' => env('MAIL_EHLO_DOMAIN', parse_url((string) env('APP_URL', 'http://localhost'), PHP_URL_HOST)),
         ],
 
-        // Produksi memakai MAIL_MAILER=failover: Mailjet lebih dulu, email hosting sebagai cadangan.
+        // Produksi memakai MAIL_MAILER=failover: Brevo lebih dulu, email hosting sebagai cadangan.
         'failover' => [
             'transport' => 'failover',
             'mailers' => [
-                'mailjet',
+                'brevo',
                 'hosting',
             ],
             'retry_after' => 60,

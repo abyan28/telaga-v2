@@ -234,10 +234,10 @@ class EmailAntreanTest extends TestCase
         $this->assertStringContainsString('telaga:hapus-tautan-kedaluwarsa', $perintah);
     }
 
-    public function test_pengirim_cadangan_mengikuti_mailjet_lalu_email_hosting(): void
+    public function test_pengirim_cadangan_mengikuti_brevo_lalu_email_hosting(): void
     {
-        $this->assertSame(['mailjet', 'hosting'], config('mail.mailers.failover.mailers'));
-        $this->assertSame('smtp', config('mail.mailers.mailjet.transport'));
+        $this->assertSame(['brevo', 'hosting'], config('mail.mailers.failover.mailers'));
+        $this->assertSame('smtp', config('mail.mailers.brevo.transport'));
         $this->assertSame('smtp', config('mail.mailers.hosting.transport'));
     }
 

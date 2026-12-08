@@ -802,7 +802,7 @@ Dikerjakan pemilik projek dan sekolah. Tidak diberi bobot dan tidak ikut dihitun
 | [ ] Data murid dan wali di template Excel, daftar akun staf, identitas sekolah | Pemasangan | Sebelum pemasangan |
 | [ ] Saldo awal per 1 Januari 2027: kas tunai, saldo rekening, tunggakan per murid, saldo tabungan per murid | Pemasangan | Awal Januari 2027 |
 | [ ] Paket hosting dipilih dari jawaban penyedia (arsi 9), lalu dibeli | Pemasangan | Saat tahap 0–10 siap |
-| [ ] Akun Mailjet beserta DNS, Cloudflare Turnstile, Google Drive cadangan, UptimeRobot | Pemasangan | Saat hosting dibeli |
+| [ ] Akun Brevo beserta DNS domain, Cloudflare Turnstile, Google Drive cadangan, UptimeRobot | Pemasangan | Saat hosting dibeli |
 | [ ] Koordinat titik absen di setiap gedung | Pemasangan | Saat hosting dibeli |
 | [ ] Data pendaftar PPDB berformulir kertas dan uang yang sudah dibayar | Pemasangan | Saat sistem mulai dipakai |
 
