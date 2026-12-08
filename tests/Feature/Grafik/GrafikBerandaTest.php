@@ -413,4 +413,19 @@ class GrafikBerandaTest extends TestCase
             ->assertDontSee('Menurut Jalur')
             ->assertSee('Belum ada formulir yang dikirim.');
     }
+
+    /**
+     * Pilihan tahun ajaran dan semester menaruh tahun yang Aktif di atas tahun mendatang (temuan T3 gerbang 7A).
+     */
+    public function test_pilihan_tahun_dan_semester_aktif_di_atas(): void
+    {
+        $mendatang = $this->buatTahun(2028, StatusTahunAjaran::Disiapkan);
+
+        $tahun = JenisGrafik::Tunggakan->penyusun()->saringan($this->kepala, [])[0];
+        $this->assertSame([$this->tahun->id, $mendatang->id], array_keys($tahun->pilihan));
+
+        $semester = JenisGrafik::KemajuanRapor->penyusun()->saringan($this->kepala, [])[0];
+        $this->assertStringContainsString($this->tahun->nama, array_values($semester->pilihan)[0]);
+        $this->assertStringContainsString($this->tahun->nama, array_values($semester->pilihan)[1]);
+    }
 }

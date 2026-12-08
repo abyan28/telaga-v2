@@ -3,6 +3,7 @@
 namespace App\Support\Grafik\Staf;
 
 use App\Actions\Rapor\BuatDrafRapor;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
@@ -30,7 +31,8 @@ class GrafikKemajuanRapor implements PenyusunGrafik
     {
         $semester = Semester::query()->with('tahunAjaran')
             ->when(! $akun->punyaIzin(Izin::RaporLihat), fn (Builder $q) => $q->whereIn('tahun_ajaran_id', $this->kelas($akun)->pluck('tahun_ajaran_id')))
-            ->orderByDesc('tanggal_mulai')->get();
+            ->orderByDesc('tanggal_mulai')->get()
+            ->sortBy(fn (Semester $s): bool => $s->tahunAjaran->status !== StatusTahunAjaran::Aktif);
 
         return [SaringanGrafik::buat(
             'semester',

@@ -24,7 +24,7 @@ final class PeriodeGrafik
     }
 
     /**
-     * Saringan tahun ajaran dengan bawaan tahun yang Aktif.
+     * Saringan tahun ajaran dengan bawaan tahun yang Aktif, yang juga ditaruh paling atas.
      *
      * @param  Collection<int, TahunAjaran>  $tahun
      * @param  array<string, mixed>  $diminta
@@ -34,7 +34,8 @@ final class PeriodeGrafik
         return SaringanGrafik::buat(
             'tahun',
             'Tahun Ajaran',
-            $tahun->mapWithKeys(fn (TahunAjaran $t): array => [$t->id => $t->nama])->all(),
+            $tahun->sortBy(fn (TahunAjaran $t): bool => $t->status !== StatusTahunAjaran::Aktif)
+                ->mapWithKeys(fn (TahunAjaran $t): array => [$t->id => $t->nama])->all(),
             $diminta,
             $tahun->first(fn (TahunAjaran $t): bool => $t->status === StatusTahunAjaran::Aktif)?->id,
         );
