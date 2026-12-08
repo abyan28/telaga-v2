@@ -1502,3 +1502,11 @@
         transition: none;
     }
 }
+
+/* Bilah alat tabel di editor menempel tepi layar ponsel dan menimpa garis kotak editor (laporan 8.7, T5). */
+@media (max-width: 40rem) {
+    .fi-fo-rich-editor .fi-fo-rich-editor-floating-toolbar {
+        margin-inline-start: 0.5rem;
+        max-width: calc(100% - 1rem);
+    }
+}
