@@ -189,6 +189,6 @@ class TampilanRapor extends Page
             return;
         }
 
-        Notification::make()->success()->title('Dikembalikan ke gambar bawaan.')->send();
+        Notification::make()->success()->title($jenis === 'qiroati' ? 'Logo Qiroati dihapus.' : 'Dikembalikan ke gambar bawaan.')->send();
     }
 }
