@@ -33,6 +33,10 @@
             <x-portal.daftar-tagihan :tagihan="$tagihan" :kosong="'Tagihan '.$terpilih['nama'].' akan tampil di sini.'" />
         </section>
 
+        @if ($grafikTagihan)
+            <x-portal.grafik-tahunan wire:key="grafik-tagihan-{{ $terpilih['id'] }}" judul="Tagihan per Bulan" :grafik="$grafikTagihan" :saringan="$saringanTahun" keterangan="SPP menurut bulannya, tagihan lain menurut bulan jatuh tempo." />
+        @endif
+
         <section aria-labelledby="judul-riwayat" class="space-y-2">
             <h2 id="judul-riwayat" class="font-semibold text-tinta">Riwayat Pembayaran</h2>
             <x-portal.riwayat-bayar :riwayat="$riwayat" />

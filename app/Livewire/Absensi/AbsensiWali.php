@@ -4,10 +4,12 @@ namespace App\Livewire\Absensi;
 
 use App\Actions\Absensi\BatalkanPengajuanIzin;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Livewire\Concerns\PilihTahunGrafik;
 use App\Models\Absensi\PengajuanIzin;
 use App\Models\Kesiswaan\Semester;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\RekapAbsensi;
+use App\Support\Grafik\GrafikWali;
 use App\Support\Portal\AnakWali;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -24,6 +26,8 @@ use Livewire\Component;
  */
 class AbsensiWali extends Component
 {
+    use PilihTahunGrafik;
+
     /** Jumlah pengajuan terbaru yang ditampilkan. */
     public const JUMLAH_PENGAJUAN = 10;
 
@@ -90,13 +94,16 @@ class AbsensiWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali, RekapAbsensi $rekap): View
+    public function render(AnakWali $anakWali, RekapAbsensi $rekap, GrafikWali $grafik): View
     {
         $akun = $this->akun();
         $murid = $anakWali->murid($akun);
         $bulan = $this->bulanTampil();
+        [$saringanTahun, $tahun] = $this->tahunGrafik();
 
         return view('livewire.absensi.absensi-wali', [
+            'saringanTahun' => $saringanTahun,
+            'grafikKehadiran' => $murid === null || $tahun === null ? null : $grafik->kehadiran($murid, $tahun),
             'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $anakWali->terpilih($akun),
             'bulanTampil' => $bulan,

@@ -2,7 +2,9 @@
 
 namespace App\Livewire\Keuangan;
 
+use App\Livewire\Concerns\PilihTahunGrafik;
 use App\Models\Sistem\Akun;
+use App\Support\Grafik\GrafikWali;
 use App\Support\Keuangan\BukuTabungan;
 use App\Support\Portal\AnakWali;
 use Illuminate\Contracts\View\View;
@@ -15,6 +17,8 @@ use Livewire\Component;
  */
 class TabunganWali extends Component
 {
+    use PilihTahunGrafik;
+
     /** Jumlah mutasi yang tampil per tahap. */
     public const PER_TAHAP = 20;
 
@@ -41,13 +45,16 @@ class TabunganWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali, BukuTabungan $buku): View
+    public function render(AnakWali $anakWali, BukuTabungan $buku, GrafikWali $grafik): View
     {
         $akun = $this->akun();
         $murid = $anakWali->murid($akun);
         $riwayat = $murid === null ? [] : $buku->riwayat($murid);
+        [$saringanTahun, $tahun] = $this->tahunGrafik();
 
         return view('livewire.keuangan.tabungan-wali', [
+            'saringanTahun' => $saringanTahun,
+            'grafikTabungan' => $riwayat === [] || $tahun === null ? null : $grafik->tabungan($riwayat, $tahun),
             'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $anakWali->terpilih($akun),
             'saldo' => $murid === null ? 0 : $buku->saldo($murid),

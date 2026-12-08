@@ -244,6 +244,7 @@ Keputusan pemilik projek, 2026-12-08: data yang berupa tren dibuat grafik garis;
 
 - Semua grafik memakai komponen `x-grafik`. Angka tampil saat disorot atau diketuk dan lengkap di "Lihat Angka".
 - Saringan tahun ajaran bawaannya tahun yang Aktif.
+- Di portal wali, grafik berada di halaman terkait, bukan di Beranda: kehadiran di menu Absensi, saldo tabungan di halaman Tabungan, tagihan di menu Tagihan, dan tumbuh kembang di menu Rapor (keputusan pemilik projek, 2026-12-08).
 - Grafik antartahun baru bermakna setelah ada dua tahun ajaran di sistem. Data tahun lama tidak diketik susulan.
 
 ## 8. Daftar halaman

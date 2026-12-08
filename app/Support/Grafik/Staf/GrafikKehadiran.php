@@ -57,12 +57,10 @@ class GrafikKehadiran implements PenyusunGrafik
             ->pluck('id')->all();
         $hitungan = $this->rekap->perBulan(array_values($idKelas), $bulan);
 
-        $persen = array_map(function (Carbon $b) use ($hitungan): ?float {
-            $h = $hitungan[$b->format('Y-m')] ?? null;
-            $dicatat = $h === null ? 0 : $h['hadir'] + $h['sakit'] + $h['izin'] + $h['alpa'];
-
-            return $dicatat === 0 ? null : round($h['hadir'] * 100 / $dicatat, 1);
-        }, $bulan);
+        $persen = array_map(
+            fn (Carbon $b): ?float => isset($hitungan[$b->format('Y-m')]) ? RekapAbsensi::persenHadir($hitungan[$b->format('Y-m')]) : null,
+            $bulan,
+        );
 
         return [new PanelGrafik(new Grafik(
             Grafik::GARIS,

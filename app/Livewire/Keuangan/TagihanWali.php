@@ -2,8 +2,10 @@
 
 namespace App\Livewire\Keuangan;
 
+use App\Livewire\Concerns\PilihTahunGrafik;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
+use App\Support\Grafik\GrafikWali;
 use App\Support\Portal\AnakWali;
 use App\Support\Portal\KeuanganWali;
 use Illuminate\Contracts\View\View;
@@ -16,6 +18,8 @@ use Livewire\Component;
  */
 class TagihanWali extends Component
 {
+    use PilihTahunGrafik;
+
     /**
      * Memilih anak yang ditampilkan. Id yang bukan anak akun ini ditolak oleh AnakWali.
      */
@@ -27,16 +31,20 @@ class TagihanWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali, KeuanganWali $keuangan): View
+    public function render(AnakWali $anakWali, KeuanganWali $keuangan, GrafikWali $grafik): View
     {
         $akun = $this->akun();
         $terpilih = $anakWali->terpilih($akun);
+        $tagihan = $terpilih === null ? collect() : $keuangan->tagihan($akun, $terpilih['id']);
+        [$saringanTahun, $tahun] = $this->tahunGrafik();
 
         return view('livewire.keuangan.tagihan-wali', [
             'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $terpilih,
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),
-            'tagihan' => $terpilih === null ? collect() : $keuangan->tagihan($akun, $terpilih['id']),
+            'tagihan' => $tagihan,
+            'saringanTahun' => $saringanTahun,
+            'grafikTagihan' => $tagihan->isEmpty() || $tahun === null ? null : $grafik->tagihan($tagihan->toBase(), $tahun),
             'riwayat' => $terpilih === null ? [] : $keuangan->riwayat($akun, $terpilih['id']),
             'punyaPendaftaran' => $terpilih === null && Pendaftaran::query()->where('akun_id', $akun->id)->exists(),
         ]);

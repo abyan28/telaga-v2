@@ -106,6 +106,10 @@
                 </ul>
             @endif
         </section>
+
+        @if ($grafikKehadiran)
+            <x-portal.grafik-tahunan wire:key="grafik-hadir-{{ $terpilih['id'] }}" judul="Kehadiran per Bulan" :grafik="$grafikKehadiran" :saringan="$saringanTahun" keterangan="Persen hadir dari hari yang sudah diisi guru." />
+        @endif
     @endif
 
     <x-dialog id="batal-pengajuan" judul="Batalkan pengajuan ini?">

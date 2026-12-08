@@ -10,6 +10,10 @@
             <p class="mt-1 text-sm text-redup">Setoran tampil setelah diterima Bendahara.</p>
         </section>
 
+        @if ($grafikTabungan)
+            <x-portal.grafik-tahunan wire:key="grafik-tabungan-{{ $terpilih['id'] }}" judul="Saldo per Bulan" :grafik="$grafikTabungan" :saringan="$saringanTahun" keterangan="Saldo tabungan pada akhir setiap bulan." />
+        @endif
+
         <section aria-labelledby="judul-mutasi" class="space-y-2">
             <h2 id="judul-mutasi" class="font-semibold text-tinta">Riwayat Tabungan</h2>
             @if ($mutasi === [])

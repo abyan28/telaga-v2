@@ -149,6 +149,18 @@ class RekapAbsensi
     }
 
     /**
+     * Persen kehadiran untuk grafik (alur 8): Hadir dibagi hari yang sudah diisi. Null jika belum ada yang diisi.
+     *
+     * @param  array{hadir: int, sakit: int, izin: int, alpa: int}  $hitungan
+     */
+    public static function persenHadir(array $hitungan): ?float
+    {
+        $diisi = $hitungan['hadir'] + $hitungan['sakit'] + $hitungan['izin'] + $hitungan['alpa'];
+
+        return $diisi === 0 ? null : round($hitungan['hadir'] * 100 / $diisi, 1);
+    }
+
+    /**
      * Rekap satu murid dalam satu semester, memakai kelas tempat murid ditempatkan pada setiap harinya. `$sampai`
      * memotong rentang lebih awal, misalnya tanggal akhir hitung rapor (alur 9, Kehadiran di rapor).
      *
