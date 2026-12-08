@@ -13,6 +13,7 @@ use App\Notifications\Sistem\TautanAktivasiMassal;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Livewire\Livewire;
 use Tests\Support\DataMuridUji;
 use Tests\TestCase;
@@ -36,7 +37,7 @@ class AkunWaliHalamanTest extends TestCase
 
     private function wali(string $nama, ?Murid $anak = null, string $keadaan = 'create'): Akun
     {
-        $factory = Akun::factory()->berperan(PeranBawaan::Wali)->state(['nama' => $nama]);
+        $factory = Akun::factory()->berperan(PeranBawaan::Wali)->state(['nama' => $nama, 'email' => Str::slug($nama).'@contoh.test']);
         $wali = $keadaan === 'create' ? $factory->create() : $factory->{$keadaan}()->create();
         $wali->anak()->attach(($anak ?? $this->buatMurid())->id);
 
