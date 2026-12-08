@@ -729,6 +729,7 @@ Ditambah 2026-12-08. Daftar grafik, pemirsa, dan saringannya ada di bagian Grafi
   - Selesai bila: cadangan database dan berkas terkirim terenkripsi ke Google Drive, dan Admin diberi tahu jika cadangan terlambat.
 - [ ] Task 10.3 - Pemasangan pertama di hosting `[Sedang]` · Rujukan: arsi 9 · Model: Sonnet high
   - Selesai bila: semua langkah pemasangan pertama di arsi 9 selesai, dan situs terbuka lewat HTTPS.
+  - Beritahukan ke pemilik projek saat dikerjakan (permintaannya, 2026-12-08): paket PHP baru, misalnya PhpWord (Task 8.4), harus terpasang lewat `composer install`. Menurut arsi 9, langkah itu dijalankan CI saat deploy. Jika deploy dilakukan manual, jalankan `composer install --no-dev --optimize-autoloader` sebelum memaketkan.
 - [ ] Task 10.4 - Uji pemulihan cadangan `[Mudah]` · Rujukan: arsi 9 · Model: Sonnet medium
   - Selesai bila: cadangan dipulihkan ke situs uji, dan hasilnya dicatat.
 - [ ] Task 10.5 - Uji absen pegawai di setiap gedung sekolah `[Mudah]` · Rujukan: arsi 7 · Model: Sonnet medium
