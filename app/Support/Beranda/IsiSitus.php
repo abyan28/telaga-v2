@@ -5,23 +5,30 @@ namespace App\Support\Beranda;
 use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Sistem\KunciPengaturan;
+use App\Models\Beranda\Berita;
+use App\Models\Beranda\FotoGaleri;
 use App\Models\Keuangan\JenisTagihan;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Support\Pengaturan;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 
 /**
- * Isi landing page (alur 13): isian Operator dari pengaturan dan info PPDB dari data periode. Setiap bagian yang
+ * Isi landing page (alur 13): isian Operator dari pengaturan, berita, galeri, dan info PPDB dari data periode. Setiap bagian yang
  * belum ada isinya dijawab kosong, sehingga tidak ditampilkan.
  */
 class IsiSitus
 {
+    private const JUMLAH_BERITA = 4;
+
+    private const JUMLAH_FOTO = 12;
+
     public function __construct(private Pengaturan $pengaturan) {}
 
     /**
-     * Judul, kata yang berganti, kalimat pengantar, dan foto pembuka.
+     * Judul, kata yang berganti, kalimat pengantar, foto pembuka, dan gambar karya anak.
      *
-     * @return array{judul: string, kata: list<string>, pengantar: ?string, foto: ?string}
+     * @return array{judul: string, kata: list<string>, pengantar: ?string, foto: ?string, karya: list<array{lokasi: string, url: string}>}
      */
     public function pembuka(): array
     {
@@ -33,7 +40,43 @@ class IsiSitus
             'kata' => str_contains($judul, '{kata}') ? array_values((array) $this->pengaturan->ambil(KunciPengaturan::SitusKataBerganti)) : [],
             'pengantar' => $this->teks(KunciPengaturan::SitusPengantar),
             'foto' => $this->urlBerkas($this->teks(KunciPengaturan::SitusFotoPembuka)),
+            'karya' => $this->karyaAnak(),
         ];
+    }
+
+    /**
+     * Gambar karya anak, paling banyak empat, tanpa nama anak.
+     *
+     * @return list<array{lokasi: string, url: string}>
+     */
+    public function karyaAnak(): array
+    {
+        return array_values(array_map(
+            fn (string $lokasi): array => ['lokasi' => $lokasi, 'url' => (string) $this->urlBerkas($lokasi)],
+            (array) $this->pengaturan->ambil(KunciPengaturan::SitusKaryaAnak),
+        ));
+    }
+
+    /**
+     * Berita terbit terbaru untuk landing page: satu utama dan tiga berikutnya.
+     *
+     * @return Collection<int, Berita>
+     */
+    public function berita(): Collection
+    {
+        return Berita::query()->terbit()->limit(self::JUMLAH_BERITA)->get();
+    }
+
+    /**
+     * Foto galeri terbaru menurut tanggal kegiatan.
+     *
+     * @return list<array{url: string, keterangan: string}>
+     */
+    public function galeri(): array
+    {
+        return array_values(FotoGaleri::query()->orderByDesc('tanggal_kegiatan')->orderByDesc('id')->limit(self::JUMLAH_FOTO)->get()
+            ->map(fn (FotoGaleri $foto): array => ['url' => (string) $this->urlBerkas($foto->berkas), 'keterangan' => $foto->nama_kegiatan])
+            ->all());
     }
 
     /**

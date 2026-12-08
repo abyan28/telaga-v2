@@ -20,6 +20,8 @@ class LandingPage
             'fakta' => $situs->fakta(),
             'profil' => $situs->profil(),
             'ppdb' => $situs->ppdb(),
+            'berita' => $situs->berita(),
+            'galeri' => $situs->galeri(),
             'kontak' => $situs->kontak(),
         ]);
     }

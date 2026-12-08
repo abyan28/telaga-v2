@@ -1,0 +1,17 @@
+<x-layouts.publik :judul="$berita->judul" tema="sekolah">
+    <article class="mx-auto max-w-3xl space-y-5">
+        <header class="space-y-2">
+            <h1 class="text-3xl font-bold leading-tight sm:text-4xl">{{ $berita->judul }}</h1>
+            <p class="text-sm text-redup"><time datetime="{{ $berita->terbit_pada->toDateString() }}">{{ $berita->terbit_pada->translatedFormat('j F Y') }}</time></p>
+        </header>
+
+        @if ($berita->urlSampul())
+            <img src="{{ $berita->urlSampul() }}" alt="" class="w-full rounded-kartu">
+        @endif
+
+        {{-- Isi sudah dibersihkan dengan daftar putih saat disimpan (SimpanBerita). --}}
+        <div class="isi-berita">{!! $berita->isi !!}</div>
+
+        <x-tombol jenis="teks" :href="route('berita.daftar')">Semua Berita</x-tombol>
+    </article>
+</x-layouts.publik>

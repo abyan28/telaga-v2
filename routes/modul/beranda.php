@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Beranda\HalamanBerita;
 use App\Http\Controllers\Beranda\LandingPage;
 use App\Http\Controllers\Rapor\UnduhRaporWali;
 use App\Livewire\Absensi\AbsensiWali;
@@ -12,6 +13,8 @@ use Illuminate\Support\Facades\Route;
 
 // Halaman publik.
 Route::get('/', LandingPage::class)->name('beranda');
+Route::get('/berita', [HalamanBerita::class, 'daftar'])->name('berita.daftar');
+Route::get('/berita/{slug}', [HalamanBerita::class, 'isi'])->name('berita.isi');
 
 // Halaman contoh semua komponen buatan sendiri, hanya untuk pengembangan.
 if (! app()->isProduction()) {

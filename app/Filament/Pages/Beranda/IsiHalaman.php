@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Beranda;
 
 use App\Actions\Beranda\SimpanFotoPembuka;
+use App\Actions\Beranda\SimpanKaryaAnak;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\KunciPengaturan;
@@ -130,6 +131,14 @@ class IsiHalaman extends Page
                         View::make('filament.situs.foto-pembuka')->viewData(fn (): array => ['url' => app(IsiSitus::class)->pembuka()['foto']]),
                     ]),
 
+                Section::make('Karya Anak')->icon('lucide-palette')
+                    ->key('karya')
+                    ->description('Paling banyak 4 gambar karya murid yang sudah dipindai, sebagai hiasan di bagian pembuka. PNG atau JPG, paling besar 5 MB. Nama anak tidak ditampilkan.')
+                    ->headerActions([$this->aksiUnggahKarya()])
+                    ->schema([
+                        View::make('filament.situs.karya-anak')->viewData(fn (): array => ['karya' => app(IsiSitus::class)->karyaAnak()]),
+                    ]),
+
                 Section::make('Fakta Sekolah')->icon('lucide-hash')
                     ->description('Paling banyak tiga, misalnya tahun berdiri atau jumlah guru. Isi hanya angka yang dapat dibuktikan. Bagian ini tidak tampil jika kosong.')
                     ->schema([
@@ -246,6 +255,50 @@ class IsiHalaman extends Page
         }
 
         Notification::make()->success()->title('Isi halaman disimpan.')->send();
+    }
+
+    /**
+     * Konfirmasi hapus satu gambar karya anak, dipanggil dari tombol di bawah gambarnya.
+     */
+    public function hapusKaryaAction(): Action
+    {
+        return Action::make('hapusKarya')
+            ->label('Hapus')
+            ->color('danger')
+            ->requiresConfirmation()
+            ->modalHeading('Hapus Gambar Karya Anak?')
+            ->modalDescription('Gambar ini tidak lagi tampil di situs.')
+            ->action(function (array $arguments): void {
+                JalankanAksi::coba(fn () => app(SimpanKaryaAnak::class)->hapus(JalankanAksi::pelaku(), (string) ($arguments['lokasi'] ?? '')));
+                Notification::make()->success()->title('Gambar dihapus.')->send();
+            });
+    }
+
+    /**
+     * Jendela unggah satu gambar karya anak. Hilang setelah sudah ada empat.
+     */
+    private function aksiUnggahKarya(): Action
+    {
+        return Action::make('unggahKarya')
+            ->label('Unggah Gambar')
+            ->icon('lucide-upload')
+            ->visible(fn (): bool => count(app(IsiSitus::class)->karyaAnak()) < SimpanKaryaAnak::MAKSIMAL)
+            ->modalHeading('Unggah Karya Anak')
+            ->modalSubmitActionLabel('Unggah')
+            ->schema([
+                FileUpload::make('berkas')->label('Gambar')->image()->acceptedFileTypes(['image/png', 'image/jpeg'])
+                    ->maxSize(5120)->storeFiles(false)->required(),
+            ])
+            ->action(function (array $data): void {
+                $berkas = is_array($data['berkas']) ? reset($data['berkas']) : $data['berkas'];
+
+                if (! $berkas instanceof UploadedFile) {
+                    return;
+                }
+
+                JalankanAksi::coba(fn () => app(SimpanKaryaAnak::class)->tambah(JalankanAksi::pelaku(), $berkas));
+                Notification::make()->success()->title('Gambar tersimpan.')->send();
+            });
     }
 
     /**

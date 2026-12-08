@@ -412,7 +412,10 @@ class KomponenTest extends TestCase
             ->assertSee('galeri-salinan', false)
             ->assertSee('aria-hidden="true" inert', false);
 
-        $this->assertSame(2, substr_count($respons->__toString(), 'Belajar mewarnai</figcaption>'));
+        // Dua foto diulang empat kali per separuh jalur agar tidak bercelah. Hanya dua kartu asli yang terbaca.
+        $html = $respons->__toString();
+        $this->assertSame(8, substr_count($html, 'Belajar mewarnai</figcaption>'));
+        $this->assertSame(16 - 2, substr_count($html, 'class="galeri-salinan" aria-hidden="true" inert'));
         $this->assertSame('', trim($this->blade('<x-landing.galeri-polaroid :foto="[]" />')->__toString()));
     }
 

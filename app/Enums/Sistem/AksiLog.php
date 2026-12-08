@@ -145,6 +145,13 @@ enum AksiLog: string
     case SuratBatal = 'surat.batal';
     case SuratHapus = 'surat.hapus';
     case SuratPindaian = 'surat.pindaian';
+    case BeritaSimpan = 'berita.simpan';
+    case BeritaTerbit = 'berita.terbit';
+    case BeritaDraf = 'berita.draf';
+    case BeritaHapus = 'berita.hapus';
+    case GaleriUnggah = 'galeri.unggah';
+    case GaleriHapus = 'galeri.hapus';
+    case KaryaAnakSimpan = 'karya_anak.simpan';
 
     /**
      * Nama yang tampil di halaman log.
@@ -288,6 +295,13 @@ enum AksiLog: string
             self::SuratBatal => 'Batalkan surat',
             self::SuratHapus => 'Hapus draf surat',
             self::SuratPindaian => 'Unggah pindaian surat',
+            self::BeritaSimpan => 'Simpan berita',
+            self::BeritaTerbit => 'Terbitkan berita',
+            self::BeritaDraf => 'Jadikan draf berita',
+            self::BeritaHapus => 'Hapus berita',
+            self::GaleriUnggah => 'Unggah foto galeri',
+            self::GaleriHapus => 'Hapus foto galeri',
+            self::KaryaAnakSimpan => 'Ubah karya anak di situs',
         };
     }
 

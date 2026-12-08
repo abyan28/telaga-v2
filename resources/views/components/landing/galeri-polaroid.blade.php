@@ -7,6 +7,11 @@
     disembunyikan dari pembaca layar. Jika "kurangi gerakan" aktif, galeri menjadi deretan yang dapat digeser.
 --}}
 @if (count($foto) > 0)
+    @php
+        // Foto yang sedikit diulang sampai satu putaran cukup lebar untuk layar, agar jalurnya tidak bercelah.
+        $putaran = max(1, (int) ceil(8 / count($foto)));
+        $satuPutaran = array_merge(...array_fill(0, $putaran, array_values($foto)));
+    @endphp
     <section
         {{ $attributes->class('galeri') }}
         aria-label="Galeri kegiatan"
@@ -29,11 +34,12 @@
         </div>
 
         <div class="galeri-jendela overflow-hidden py-6">
-            <ul class="galeri-jalur flex w-max gap-6 px-3">
-                @foreach ([false, true] as $salinan)
-                    @foreach ($foto as $i => $item)
+            <ul class="galeri-jalur flex w-max gap-6 px-3" style="animation-duration: {{ count($satuPutaran) * 6 }}s">
+                @foreach ([false, true] as $separuh)
+                    @foreach ($satuPutaran as $i => $item)
                         <li
-                            @if ($salinan) class="galeri-salinan" aria-hidden="true" inert @endif
+                            {{-- Hanya foto asli pertama yang dibaca pembaca layar dan tampil saat gerakan dikurangi. --}}
+                            @if ($separuh || $i >= count($foto)) class="galeri-salinan" aria-hidden="true" inert @endif
                             style="--miring: {{ ($i % 2 === 0 ? -1 : 1) * (2 + ($i % 3)) }}deg"
                         >
                             <figure class="w-56 rotate-[var(--miring)] rounded-label bg-permukaan p-3 pb-4 shadow-lg ring-1 ring-garis">

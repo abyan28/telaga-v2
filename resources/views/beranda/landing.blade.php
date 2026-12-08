@@ -9,6 +9,13 @@
             @if ($pembuka['foto'])
                 <img src="{{ $pembuka['foto'] }}" alt="Kegiatan di {{ $pengaturan->namaSekolah() ?: 'sekolah' }}" class="lengkung aspect-[4/5] w-full max-w-sm object-cover">
             @endif
+            @if ($pembuka['karya'])
+                <div class="flex flex-wrap gap-4" data-karya>
+                    @foreach ($pembuka['karya'] as $karya)
+                        <img src="{{ $karya['url'] }}" alt="Gambar karya murid" loading="lazy" class="h-28 w-auto">
+                    @endforeach
+                </div>
+            @endif
             <x-landing.fakta :fakta="$fakta" />
         </section>
 
@@ -66,6 +73,35 @@
                 </div>
             @endif
         </section>
+
+        @if ($berita->isNotEmpty())
+            <section id="berita" class="space-y-4" data-bagian="berita" aria-labelledby="judul-berita">
+                <h2 id="judul-berita" class="text-2xl font-bold">Berita</h2>
+                <div class="grid gap-6 md:grid-cols-2">
+                    <x-beranda.kartu-berita :berita="$berita->first()" cuplikan />
+                    @if ($berita->count() > 1)
+                        <ul class="divide-y divide-garis">
+                            @foreach ($berita->slice(1) as $satu)
+                                <li>
+                                    <a href="{{ route('berita.isi', $satu->slug) }}" class="transisi-warna block py-3 hover:text-utama-teks">
+                                        <span class="block font-semibold">{{ $satu->judul }}</span>
+                                        <span class="block text-sm text-redup">{{ $satu->terbit_pada->translatedFormat('j F Y') }}</span>
+                                    </a>
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+                </div>
+                <x-tombol jenis="teks" :href="route('berita.daftar')">Semua Berita</x-tombol>
+            </section>
+        @endif
+
+        @if ($galeri)
+            <div id="galeri" class="space-y-2" data-bagian="galeri">
+                <h2 class="text-2xl font-bold">Galeri kegiatan</h2>
+                <x-landing.galeri-polaroid :foto="$galeri" />
+            </div>
+        @endif
 
         @if ($kontak)
             <section id="kontak" class="space-y-3" data-bagian="kontak" aria-labelledby="judul-kontak">

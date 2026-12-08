@@ -93,6 +93,46 @@
     }
 }
 
+/* Isi berita dari editor teks: mengembalikan gaya daftar, tabel, dan jarak yang dibuang Tailwind. */
+.isi-berita {
+    overflow-wrap: anywhere;
+}
+
+.isi-berita p,
+.isi-berita ul,
+.isi-berita ol,
+.isi-berita table {
+    margin-block: 1rem;
+}
+
+.isi-berita p:empty {
+    min-height: 1em;
+}
+
+.isi-berita ul {
+    list-style: disc;
+    padding-inline-start: 1.5rem;
+}
+
+.isi-berita ol {
+    list-style: decimal;
+    padding-inline-start: 1.5rem;
+}
+
+.isi-berita table {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    border-collapse: collapse;
+}
+
+.isi-berita td,
+.isi-berita th {
+    border: 1px solid var(--c-garis);
+    padding: 0.5rem 0.75rem;
+    vertical-align: top;
+}
+
 /* Galeri polaroid: dua deret foto bergeser setengah lebar lalu mengulang tanpa terputus. */
 @keyframes geser {
     to {
