@@ -20,6 +20,8 @@ enum JenisBerkas: string
     case KaryaAnak = 'karya_anak';
     case LatarRapor = 'latar_rapor';
     case LogoRapor = 'logo_rapor';
+    case TandaTangan = 'tanda_tangan';
+    case Stempel = 'stempel';
 
     /**
      * Folder di disk, sama dengan kodenya.
@@ -57,6 +59,7 @@ enum JenisBerkas: string
     {
         return match ($this) {
             self::KaryaAnak => ['image/png', 'image/jpeg'],
+            self::TandaTangan, self::Stempel => ['image/png'],
             default => ['image/jpeg', 'image/png', 'image/webp'],
         };
     }
@@ -90,6 +93,7 @@ enum JenisBerkas: string
             self::FotoAnak, self::KaryaAnak => 800,
             self::LatarRapor => 1800,
             self::LogoRapor => 600,
+            self::TandaTangan, self::Stempel => 900,
             self::FotoSitus => 1600,
             default => 2000,
         };
@@ -107,11 +111,11 @@ enum JenisBerkas: string
     }
 
     /**
-     * Apakah PNG tetap PNG setelah diolah (karya anak dan logo, agar latar tembus pandang terjaga), bukan diubah menjadi JPG.
+     * Apakah PNG tetap PNG setelah diolah (karya anak, logo, tanda tangan, dan stempel, agar latar tembus pandang terjaga), bukan diubah menjadi JPG.
      */
     public function pertahankanPng(): bool
     {
-        return $this === self::KaryaAnak || $this === self::LogoRapor;
+        return in_array($this, [self::KaryaAnak, self::LogoRapor, self::TandaTangan, self::Stempel], true);
     }
 
     /**
@@ -121,6 +125,8 @@ enum JenisBerkas: string
     {
         return match ($this) {
             self::FotoKegiatan => 'Foto kegiatan',
+            self::TandaTangan => 'Gambar tanda tangan',
+            self::Stempel => 'Gambar stempel',
             self::FotoAnak => 'Foto anak',
             self::DokumenPpdb => 'Dokumen PPDB',
             self::BuktiTransfer => 'Bukti transfer',
@@ -140,6 +146,11 @@ enum JenisBerkas: string
      */
     public function formatDiterima(): string
     {
-        return $this->menerimaPdf() ? 'JPG, PNG, WebP, atau PDF' : ($this === self::KaryaAnak ? 'JPG atau PNG' : 'JPG, PNG, atau WebP');
+        return match (true) {
+            $this->menerimaPdf() => 'JPG, PNG, WebP, atau PDF',
+            $this === self::KaryaAnak => 'JPG atau PNG',
+            $this === self::TandaTangan, $this === self::Stempel => 'PNG',
+            default => 'JPG, PNG, atau WebP',
+        };
     }
 }

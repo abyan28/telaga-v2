@@ -273,6 +273,8 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `jam_kerja` | Jam masuk dan pulang per hari | 07.00–12.00 setiap hari kerja | 10 |
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
+| `gambar_tanda_tangan` | Lokasi berkas privat dan `akun_id` pemiliknya | kosong | 11 |
+| `gambar_stempel` | Lokasi berkas privat | kosong | 11 |
 | `npsn` | Teks | kosong | 13 (kaki landing page) |
 | `nama_yayasan` | Teks | kosong | 4 (papan data sekolah) |
 | `akta_notaris` | Nomor dan tanggal akta | kosong | 4 (papan data sekolah) |

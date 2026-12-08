@@ -56,7 +56,7 @@ class PengaturanTest extends TestCase
             $this->assertArrayHasKey('', $kunci->aturan(), $kunci->value);
         }
 
-        $this->assertCount(49, KunciPengaturan::cases());
+        $this->assertCount(51, KunciPengaturan::cases());
     }
 
     public function test_nilai_tersimpan_menggantikan_bawaan_dan_kosong_kembali_ke_bawaan(): void

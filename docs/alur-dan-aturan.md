@@ -949,7 +949,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari profil pegawainya. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan.
-- Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
+- Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
 
 ### Pembuatan
 1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
@@ -979,6 +979,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Unduhan dan arsip
 - Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan, ditambah gambar tanda tangan Kepala RA dan gambar stempel sekolah yang tercetak otomatis (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai untuk membuat PDF surat. Hanya tanda tangan Kepala RA yang berupa gambar. NIP ditulis "-" jika kosong.
+- Gambar tanda tangan dicatat sebagai milik penanda tangan saat diunggah, dan hanya dicetak pada surat yang penanda tangannya sama. Setelah Kepala RA berganti, gambar baru harus diunggah. Tanpa gambar yang cocok, PDF menyisakan ruang untuk tanda tangan basah.
 - Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
 - Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
 

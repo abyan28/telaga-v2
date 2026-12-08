@@ -138,6 +138,9 @@ enum AksiLog: string
     case PengajuanKetidakhadiranBatal = 'pengajuan_ketidakhadiran.batal';
     case PengajuanKetidakhadiranTerima = 'pengajuan_ketidakhadiran.terima';
     case PengajuanKetidakhadiranTolak = 'pengajuan_ketidakhadiran.tolak';
+    case JenisSuratSimpan = 'jenis_surat.simpan';
+    case JenisSuratHapus = 'jenis_surat.hapus';
+    case GambarSuratSimpan = 'surat.gambar';
 
     /**
      * Nama yang tampil di halaman log.
@@ -274,6 +277,9 @@ enum AksiLog: string
             self::PengajuanKetidakhadiranBatal => 'Batalkan pengajuan ketidakhadiran',
             self::PengajuanKetidakhadiranTerima => 'Terima pengajuan ketidakhadiran',
             self::PengajuanKetidakhadiranTolak => 'Tolak pengajuan ketidakhadiran',
+            self::JenisSuratSimpan => 'Simpan jenis surat',
+            self::JenisSuratHapus => 'Hapus jenis surat',
+            self::GambarSuratSimpan => 'Ubah tanda tangan atau stempel',
         };
     }
 

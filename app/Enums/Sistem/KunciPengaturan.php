@@ -44,6 +44,8 @@ enum KunciPengaturan: string
     case JamKerja = 'jam_kerja';
     case AkunPenandaTanganId = 'akun_penanda_tangan_id';
     case FormatNomorSurat = 'format_nomor_surat';
+    case GambarTandaTangan = 'gambar_tanda_tangan';
+    case GambarStempel = 'gambar_stempel';
     case SitusJudul = 'situs_judul';
     case SitusKataBerganti = 'situs_kata_berganti';
     case SitusPengantar = 'situs_pengantar';
@@ -103,6 +105,8 @@ enum KunciPengaturan: string
             self::JamKerja => 'Jam kerja',
             self::AkunPenandaTanganId => 'Penanda tangan',
             self::FormatNomorSurat => 'Format nomor surat',
+            self::GambarTandaTangan => 'Gambar tanda tangan Kepala RA',
+            self::GambarStempel => 'Gambar stempel sekolah',
             self::SitusJudul => 'Judul landing page',
             self::SitusKataBerganti => 'Kata yang berganti di judul',
             self::SitusPengantar => 'Pengantar landing page',
@@ -163,7 +167,8 @@ enum KunciPengaturan: string
             self::NamaYayasan => ['' => ['nullable', 'string', 'max:150']],
             self::AktaNotaris, self::Akreditasi, self::SkIzinOperasional => ['' => ['nullable', 'string', 'max:255']],
             self::TahunBerdiri => ['' => ['nullable', 'integer', 'between:1900,'.now()->year]],
-            self::Logo, self::SitusFotoPembuka, self::LatarRapor, self::LatarDokumentasi, self::LogoQiroati => ['' => ['nullable', 'string', 'max:255']],
+            self::Logo, self::SitusFotoPembuka, self::LatarRapor, self::LatarDokumentasi, self::LogoQiroati, self::GambarStempel => ['' => ['nullable', 'string', 'max:255']],
+            self::GambarTandaTangan => ['' => ['array'], 'lokasi' => ['required', 'string', 'max:255'], 'akun_id' => ['required', 'integer']],
             self::Alamat => ['' => ['nullable', 'string', 'max:500']],
             self::Kota, self::KontakJamLayanan, self::SitusPpdbBerikutnya => ['' => ['nullable', 'string', 'max:100']],
             self::KodeWilayahSekolah => ['' => ['nullable', 'string', 'max:13', Rule::exists('wilayah', 'kode')->where('tingkat', 'kabupaten')]],
