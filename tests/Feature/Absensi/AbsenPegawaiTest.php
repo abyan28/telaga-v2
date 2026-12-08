@@ -231,4 +231,12 @@ class AbsenPegawaiTest extends TestCase
         Livewire::test(AbsenSaya::class)->call('absen', 'masuk', self::LINTANG, self::BUJUR, 8);
         $this->assertSame(1, AbsensiPegawai::query()->count());
     }
+
+    public function test_skrip_tombol_absen_tidak_tersambung_menjadi_satu_baris(): void
+    {
+        $this->actingAs($this->guru);
+
+        // `@js()` menelan baris baru sesudahnya, sehingga pernyataannya wajib ditutup titik koma.
+        Livewire::test(AbsenSaya::class)->assertSeeHtml("di luar ruangan';");
+    }
 }

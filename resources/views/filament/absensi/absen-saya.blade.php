@@ -16,7 +16,7 @@
             navigator.geolocation.getCurrentPosition(
                 (posisi) => {
                     if (posisi.coords.accuracy > {{ \App\Actions\Absensi\CatatAbsenPegawai::BATAS_AKURASI }}) {
-                        this.pesan = @js(\App\Actions\Absensi\CatatAbsenPegawai::PESAN_TIDAK_AKURAT)
+                        this.pesan = @js(\App\Actions\Absensi\CatatAbsenPegawai::PESAN_TIDAK_AKURAT);
                         this.memproses = null
                         return
                     }
