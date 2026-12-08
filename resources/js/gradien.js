@@ -13,18 +13,18 @@
 const VERTEX = 'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}';
 
 /** Satu langkah persamaan gelombang: tinggi air di kanal r, kecepatannya di kanal g. */
-const LANGKAH = `precision highp float;uniform sampler2D uS;uniform vec2 uPx;
+const LANGKAH = `precision highp float;precision highp sampler2D;uniform sampler2D uS;uniform vec2 uPx;
 void main(){vec2 uv=gl_FragCoord.xy*uPx;vec4 s=texture2D(uS,uv);
   float avg=(texture2D(uS,uv-vec2(uPx.x,0.)).r+texture2D(uS,uv+vec2(uPx.x,0.)).r+texture2D(uS,uv-vec2(0.,uPx.y)).r+texture2D(uS,uv+vec2(0.,uPx.y)).r)*.25;
   s.g+=(avg-s.r)*2.;s.g*=.994;s.r+=s.g;s.r*=.999;gl_FragColor=s;}`;
 
 /** Menjatuhkan satu tetes berbentuk lekuk kosinus di titik uC. */
-const TETES = `precision highp float;uniform sampler2D uS;uniform vec2 uPx;uniform vec2 uC;uniform float uR,uKuat,uRasio;
+const TETES = `precision highp float;precision highp sampler2D;uniform sampler2D uS;uniform vec2 uPx;uniform vec2 uC;uniform float uR,uKuat,uRasio;
 void main(){vec2 uv=gl_FragCoord.xy*uPx;vec4 s=texture2D(uS,uv);
   vec2 d=(uv-uC)*vec2(uRasio,1.);float x=max(0.,1.-length(d)/uR);x=.5-cos(x*3.14159)*.5;s.r-=x*uKuat;gl_FragColor=s;}`;
 
 /** Menggambar permukaan: gradien dibiaskan menurut kemiringan air, ditambah kaustik tipis dan kilau. */
-const PERMUKAAN = `precision highp float;
+const PERMUKAAN = `precision highp float;precision highp sampler2D;
 uniform sampler2D uS;uniform vec2 uRes,uSimPx;uniform float uT,uGelap;uniform vec3 uBg,uA,uB,uC,uD;
 float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
 float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}
