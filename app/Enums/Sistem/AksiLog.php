@@ -129,6 +129,10 @@ enum AksiLog: string
     case AbsenPegawaiPulang = 'absensi_pegawai.pulang';
     case TitikAbsenSimpan = 'titik_absen.simpan';
     case TitikAbsenHapus = 'titik_absen.hapus';
+    case AbsensiPegawaiKoreksi = 'absensi_pegawai.koreksi';
+    case KetidakhadiranCatat = 'absensi_pegawai.ketidakhadiran';
+    case JenisKetidakhadiranSimpan = 'jenis_ketidakhadiran.simpan';
+    case JenisKetidakhadiranHapus = 'jenis_ketidakhadiran.hapus';
 
     /**
      * Nama yang tampil di halaman log.
@@ -256,6 +260,10 @@ enum AksiLog: string
             self::AbsenPegawaiPulang => 'Absen pulang pegawai',
             self::TitikAbsenSimpan => 'Simpan titik lokasi absen',
             self::TitikAbsenHapus => 'Hapus titik lokasi absen',
+            self::AbsensiPegawaiKoreksi => 'Koreksi absensi pegawai',
+            self::KetidakhadiranCatat => 'Catat ketidakhadiran pegawai',
+            self::JenisKetidakhadiranSimpan => 'Simpan jenis ketidakhadiran',
+            self::JenisKetidakhadiranHapus => 'Hapus jenis ketidakhadiran',
         };
     }
 

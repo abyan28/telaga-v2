@@ -6,14 +6,17 @@ use App\Actions\Absensi\CatatAbsenPegawai;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Absensi\AbsensiPegawai;
+use App\Models\Absensi\JenisKetidakhadiran;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
+use App\Support\Absensi\RekapPegawai;
 use BackedEnum;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -31,6 +34,17 @@ class AbsenSaya extends Page
     protected static string|BackedEnum|null $navigationIcon = 'lucide-map-pin-check';
 
     protected static ?int $navigationSort = 1;
+
+    /** Bulan rincian yang dilihat, "YYYY-MM". */
+    public string $bulan = '';
+
+    /**
+     * Mulai dari bulan ini.
+     */
+    public function mount(): void
+    {
+        $this->bulan = today()->format('Y-m');
+    }
 
     /**
      * Terbuka hanya untuk akun yang ditandai wajib absen.
@@ -59,6 +73,7 @@ class AbsenSaya extends Page
     {
         return $schema->components([
             View::make('filament.absensi.absen-saya')->viewData(fn (): array => $this->keadaan()),
+            View::make('filament.absensi.absensi-saya-bulanan')->viewData(fn (): array => $this->rincianBulan()),
         ]);
     }
 
@@ -81,6 +96,34 @@ class AbsenSaya extends Page
             'bolehMasuk' => $hariKerja && $catatan === null,
             'bolehPulang' => $hariKerja && $catatan?->jam_masuk !== null && $catatan->jam_pulang === null,
         ];
+    }
+
+    /**
+     * Rekap dan rincian satu bulan milik akun sendiri (alur 10, Yang dilihat pegawai).
+     *
+     * @return array<string, mixed>
+     */
+    public function rincianBulan(): array
+    {
+        $pilihan = RekapPegawaiBulanan::pilihanBulan((int) Auth::id());
+        $mulai = Carbon::parse((array_key_exists($this->bulan, $pilihan) ? $this->bulan : today()->format('Y-m')).'-01');
+        $hari = app(RekapPegawai::class)->hari(JalankanAksi::pelaku(), $mulai, $mulai->copy()->endOfMonth()->startOfDay());
+        $jumlah = RekapPegawai::jumlah($hari);
+        $namaJenis = JenisKetidakhadiran::query()->orderBy('urutan')->pluck('nama', 'id')->all();
+        $angka = [
+            'Hari kerja' => $jumlah['hari_kerja'],
+            'Hadir' => $jumlah['hadir'],
+            RekapPegawai::TERLAMBAT => $jumlah['terlambat'],
+            RekapPegawai::PULANG_CEPAT => $jumlah['pulang_cepat'],
+            RekapPegawai::TIDAK_PULANG => $jumlah['tidak_pulang'],
+            'Tanpa keterangan' => $jumlah['tanpa_keterangan'],
+        ];
+
+        foreach ($jumlah['jenis'] as $id => $n) {
+            $angka[$namaJenis[$id] ?? 'Lainnya'] = $n;
+        }
+
+        return ['pilihan' => $pilihan, 'hari' => array_reverse($hari), 'angka' => $angka];
     }
 
     /**

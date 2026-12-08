@@ -26,11 +26,12 @@ use Illuminate\Support\Carbon;
  * @property int|null $akurasi_pulang
  * @property string|null $jam_masuk_resmi
  * @property string|null $jam_pulang_resmi
+ * @property int|null $jenis_ketidakhadiran_id
  * @property string|null $keterangan
  * @property int|null $dikoreksi_oleh_id
  */
 #[Table('absensi_pegawai')]
-#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'keterangan', 'dikoreksi_oleh_id'])]
+#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'jenis_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
 class AbsensiPegawai extends Model
 {
     /**
@@ -51,6 +52,31 @@ class AbsensiPegawai extends Model
     public function akun(): BelongsTo
     {
         return $this->belongsTo(Akun::class, 'akun_id');
+    }
+
+    /**
+     * Jenis ketidakhadiran, jika pegawai tidak hadir dengan keterangan.
+     *
+     * @return BelongsTo<JenisKetidakhadiran, $this>
+     */
+    public function jenisKetidakhadiran(): BelongsTo
+    {
+        return $this->belongsTo(JenisKetidakhadiran::class, 'jenis_ketidakhadiran_id');
+    }
+
+    /**
+     * Isi catatan untuk nilai lama dan baru di log.
+     *
+     * @return array<string, mixed>
+     */
+    public function ringkasan(): array
+    {
+        return [
+            'jam_masuk' => $this->jam_masuk,
+            'jam_pulang' => $this->jam_pulang,
+            'jenis_ketidakhadiran' => $this->jenisKetidakhadiran()->value('nama'),
+            'keterangan' => $this->keterangan,
+        ];
     }
 
     /**

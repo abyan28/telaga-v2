@@ -6,7 +6,7 @@ use Illuminate\Database\Seeder;
 
 /**
  * Data bawaan yang wajib ada di setiap pemasangan: peran dan izin bawaan, tingkat, jenis tagihan, kategori kas
- * otomatis, jenis dokumen PPDB, dan template rapor tahun ajaran yang sudah ada. Aman diulang dan boleh dijalankan di produksi: php artisan db:seed --class=DataBawaanSeeder --force
+ * otomatis, jenis dokumen PPDB, jenis ketidakhadiran pegawai, dan template rapor tahun ajaran yang sudah ada. Aman diulang dan boleh dijalankan di produksi: php artisan db:seed --class=DataBawaanSeeder --force
  */
 class DataBawaanSeeder extends Seeder
 {
@@ -22,6 +22,7 @@ class DataBawaanSeeder extends Seeder
             KategoriKasBawaanSeeder::class,
             JenisDokumenBawaanSeeder::class,
             TemplateRaporBawaanSeeder::class,
+            JenisKetidakhadiranBawaanSeeder::class,
         ]);
     }
 }

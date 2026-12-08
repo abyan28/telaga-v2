@@ -1,0 +1,237 @@
+<?php
+
+namespace Tests\Feature\Absensi;
+
+use App\Actions\Absensi\CatatKetidakhadiranPegawai;
+use App\Actions\Absensi\HapusJenisKetidakhadiran;
+use App\Actions\Absensi\KoreksiAbsensiPegawai;
+use App\Actions\Absensi\SimpanJenisKetidakhadiran;
+use App\Enums\Absensi\StatusAbsensiPegawai;
+use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Pages\Absensi\AbsenSaya;
+use App\Filament\Pages\Absensi\KehadiranPegawai;
+use App\Filament\Pages\Absensi\RekapPegawaiBulanan;
+use App\Filament\Resources\Absensi\JenisKetidakhadiran\Pages\ManageJenisKetidakhadiran;
+use App\Models\Absensi\AbsensiPegawai;
+use App\Models\Absensi\HariLibur;
+use App\Models\Absensi\JenisKetidakhadiran;
+use App\Models\Sistem\Akun;
+use App\Models\Sistem\LogAktivitas;
+use App\Support\Absensi\RekapPegawai;
+use Filament\Actions\Testing\TestAction;
+use Illuminate\Auth\Access\AuthorizationException;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
+use Tests\Support\DataPegawaiUji;
+use Tests\TestCase;
+
+/**
+ * Status harian, koreksi, pencatatan ketidakhadiran, dan rekap pegawai (spec 8.2, alur 10).
+ * Waktu uji: Jumat 20/08/2027 pukul 15.00. Hari kerja 16–20 Agustus adalah Senin sampai Jumat.
+ */
+class RekapPegawaiTest extends TestCase
+{
+    use DataPegawaiUji;
+    use RefreshDatabase;
+
+    private Akun $guru;
+
+    private Akun $operator;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Carbon::setTestNow('2027-08-20 15:00:00');
+        $this->guru = $this->buatPegawai('Bu Guru', sejak: '2027-08-16');
+        $this->operator = Akun::factory()->berperan(PeranBawaan::Operator)->create(['nama' => 'Operator']);
+    }
+
+    protected function tearDown(): void
+    {
+        Carbon::setTestNow();
+        parent::tearDown();
+    }
+
+    private function jenis(string $nama): JenisKetidakhadiran
+    {
+        return JenisKetidakhadiran::query()->where('nama', $nama)->firstOrFail();
+    }
+
+    private function catat(string $tanggal, ?string $masuk, ?string $pulang = null): AbsensiPegawai
+    {
+        return AbsensiPegawai::query()->create([
+            'akun_id' => $this->guru->id, 'tanggal' => $tanggal, 'jam_masuk' => $masuk, 'jam_pulang' => $pulang,
+            'jam_masuk_resmi' => '07:00:00', 'jam_pulang_resmi' => '12:00:00',
+        ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function jumlahGuru(): array
+    {
+        return RekapPegawai::jumlah(app(RekapPegawai::class)->hari($this->guru, Carbon::parse('2027-08-01'), Carbon::parse('2027-08-31')));
+    }
+
+    public function test_jenis_bawaan_terpasang(): void
+    {
+        $this->assertSame(['Sakit', 'Izin', 'Cuti melahirkan', 'Cuti kematian'], JenisKetidakhadiran::query()->orderBy('urutan')->pluck('nama')->all());
+        $this->assertSame(3, $this->jenis('Sakit')->batas_hari_tanpa_bukti);
+        $this->assertNull($this->jenis('Izin')->batas_hari_tanpa_bukti);
+    }
+
+    public function test_tanda_dan_status_harian(): void
+    {
+        $terlambat = $this->catat('2027-08-16', '07:01:00', '11:59:00');
+        $tepat = $this->catat('2027-08-17', '07:00:00', '12:00:00');
+        $lupa = $this->catat('2027-08-18', '06:50:00');
+        $hariIni = $this->catat('2027-08-20', '06:50:00');
+
+        $this->assertSame([RekapPegawai::TERLAMBAT, RekapPegawai::PULANG_CEPAT], RekapPegawai::tanda($terlambat));
+        $this->assertSame([], RekapPegawai::tanda($tepat));
+        $this->assertSame([RekapPegawai::TIDAK_PULANG], RekapPegawai::tanda($lupa));
+        $this->assertSame([], RekapPegawai::tanda($hariIni), 'Hari ini belum berakhir.');
+        $this->assertSame(StatusAbsensiPegawai::TanpaKeterangan, RekapPegawai::status(null, Carbon::parse('2027-08-19')));
+        $this->assertSame(StatusAbsensiPegawai::BelumAbsen, RekapPegawai::status(null, Carbon::parse('2027-08-20')));
+    }
+
+    public function test_rekap_menghitung_sejak_wajib_absen_dan_melewati_libur(): void
+    {
+        $this->catat('2027-08-16', '07:05:00', '12:00:00');
+        $this->catat('2027-08-20', '06:55:00');
+        HariLibur::query()->create(['tanggal_mulai' => '2027-08-17', 'tanggal_selesai' => '2027-08-17', 'keterangan' => 'HUT RI', 'dibuat_oleh_id' => $this->operator->id]);
+
+        $jumlah = $this->jumlahGuru();
+
+        $this->assertSame(4, $jumlah['hari_kerja'], 'Senin, Rabu, Kamis, Jumat.');
+        $this->assertSame(2, $jumlah['hadir']);
+        $this->assertSame(1, $jumlah['terlambat']);
+        $this->assertSame(2, $jumlah['tanpa_keterangan']);
+    }
+
+    public function test_rekap_tidak_menghitung_hari_setelah_akun_dinonaktifkan(): void
+    {
+        $this->guru->forceFill(['status' => Akun::STATUS_NONAKTIF, 'dinonaktifkan_pada' => '2027-08-18 10:00:00'])->save();
+
+        $this->assertSame(2, $this->jumlahGuru()['tanpa_keterangan']);
+    }
+
+    public function test_pencatatan_ketidakhadiran_menimpa_absen_dan_dicatat_di_log(): void
+    {
+        $this->catat('2027-08-18', '07:00:00', '12:00:00');
+
+        $hari = app(CatatKetidakhadiranPegawai::class)->handle($this->operator, [
+            'akun_id' => $this->guru->id, 'jenis_ketidakhadiran_id' => $this->jenis('Sakit')->id,
+            'tanggal_mulai' => '2027-08-18', 'tanggal_selesai' => '2027-08-24', 'alasan' => 'rawat inap',
+        ]);
+
+        $this->assertSame(5, $hari, 'Rabu–Jumat, Senin, Selasa.');
+        $catatan = AbsensiPegawai::query()->whereDate('tanggal', '2027-08-18')->firstOrFail();
+        $this->assertNull($catatan->jam_masuk);
+        $this->assertSame('rawat inap', $catatan->keterangan);
+        $this->assertSame($this->operator->id, $catatan->dikoreksi_oleh_id);
+        $log = LogAktivitas::query()->where('aksi', 'absensi_pegawai.ketidakhadiran')->firstOrFail();
+        $this->assertSame('07:00:00', $log->nilai_lama['2027-08-18']['jam_masuk']);
+        $this->assertSame(3, $this->jumlahGuru()['jenis'][$this->jenis('Sakit')->id], 'Hari yang belum tiba tidak dihitung.');
+    }
+
+    public function test_koreksi_hadir_tidak_hadir_dan_hapus(): void
+    {
+        $koreksi = fn (array $data, string $tanggal = '2027-08-18') => app(KoreksiAbsensiPegawai::class)->handle($this->operator, $this->guru, Carbon::parse($tanggal), $data);
+
+        $koreksi(['keadaan' => 'hadir', 'jam_masuk' => '07:00', 'jam_pulang' => '12:00', 'alasan' => 'lupa absen']);
+        $this->assertSame('07:00:00', AbsensiPegawai::query()->firstOrFail()->jam_masuk);
+
+        $koreksi(['keadaan' => 'tidak_hadir', 'jenis_ketidakhadiran_id' => $this->jenis('Izin')->id, 'alasan' => 'salah']);
+        $this->assertNull(AbsensiPegawai::query()->firstOrFail()->jam_masuk);
+
+        $koreksi(['keadaan' => 'kosong', 'alasan' => 'salah lagi']);
+        $this->assertSame(0, AbsensiPegawai::query()->count());
+        $this->assertSame(3, LogAktivitas::query()->where('aksi', 'absensi_pegawai.koreksi')->count());
+
+        foreach ([
+            [['keadaan' => 'hadir', 'jam_masuk' => '07:00', 'alasan' => ''], '2027-08-18'],
+            [['keadaan' => 'hadir', 'jam_masuk' => '07:00', 'jam_pulang' => '06:00', 'alasan' => 'x'], '2027-08-18'],
+            [['keadaan' => 'hadir', 'jam_masuk' => '16:00', 'alasan' => 'x'], '2027-08-20'],
+            [['keadaan' => 'hadir', 'jam_masuk' => '07:00', 'alasan' => 'x'], '2027-08-21'],
+        ] as [$data, $tanggal]) {
+            try {
+                $koreksi($data, $tanggal);
+                $this->fail('Seharusnya ditolak.');
+            } catch (ValidationException) {
+                $this->assertSame(0, AbsensiPegawai::query()->count());
+            }
+        }
+    }
+
+    public function test_tidak_dapat_mengoreksi_diri_sendiri_atau_tanpa_izin(): void
+    {
+        $operator = $this->buatPegawai('Operator Wajib', PeranBawaan::Operator);
+        $data = ['keadaan' => 'hadir', 'jam_masuk' => '07:00', 'alasan' => 'x'];
+
+        foreach ([[$operator, $operator], [$this->guru, $operator]] as [$pelaku, $target]) {
+            try {
+                app(KoreksiAbsensiPegawai::class)->handle($pelaku, $target, Carbon::parse('2027-08-18'), $data);
+                $this->fail('Seharusnya ditolak.');
+            } catch (AuthorizationException) {
+                $this->assertSame(0, AbsensiPegawai::query()->count());
+            }
+        }
+
+        $this->expectException(AuthorizationException::class);
+        app(CatatKetidakhadiranPegawai::class)->handle($operator, [
+            'akun_id' => $operator->id, 'jenis_ketidakhadiran_id' => $this->jenis('Izin')->id,
+            'tanggal_mulai' => '2027-08-18', 'tanggal_selesai' => '2027-08-18', 'alasan' => 'x',
+        ]);
+    }
+
+    public function test_jenis_terpakai_tidak_dapat_dihapus_dan_hanya_admin_yang_mengatur(): void
+    {
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        $dinas = app(SimpanJenisKetidakhadiran::class)->handle($admin, ['nama' => 'Dinas luar', 'urutan' => 5]);
+        app(HapusJenisKetidakhadiran::class)->handle($admin, $dinas);
+        $this->assertModelMissing($dinas);
+
+        $this->catat('2027-08-18', null)->update(['jenis_ketidakhadiran_id' => $this->jenis('Izin')->id]);
+
+        try {
+            app(HapusJenisKetidakhadiran::class)->handle($admin, $this->jenis('Izin'));
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException) {
+            $this->assertTrue(JenisKetidakhadiran::query()->where('nama', 'Izin')->exists());
+        }
+
+        $this->expectException(AuthorizationException::class);
+        app(SimpanJenisKetidakhadiran::class)->handle($this->operator, ['nama' => 'X', 'urutan' => 9]);
+    }
+
+    public function test_halaman_dan_unduhan_sesuai_izin(): void
+    {
+        $kepala = $this->buatPegawai('Kepala', PeranBawaan::KepalaRa, '2027-08-16');
+        $this->catat('2027-08-18', '07:10:00', '12:00:00');
+
+        $this->actingAs($kepala);
+        Livewire::test(KehadiranPegawai::class)->assertOk()->assertSee('Bu Guru')
+            ->assertActionHidden('catatKetidakhadiran')->assertActionHidden(TestAction::make('koreksi')->table($this->guru));
+        Livewire::test(RekapPegawaiBulanan::class)->assertOk()->assertSee('Bu Guru')->assertSee('Cuti melahirkan');
+        $this->get(route('rekap-absensi-pegawai.unduh', ['format' => 'xlsx', 'bulan' => '2027-08']))->assertOk();
+        $this->get(route('rekap-absensi-pegawai.unduh', ['format' => 'pdf', 'bulan' => '2027-08']))->assertOk();
+        $this->get(route('rekap-absensi-pegawai.unduh', ['format' => 'pdf', 'bulan' => 'x']))->assertNotFound();
+
+        $this->actingAs($this->operator);
+        Livewire::test(KehadiranPegawai::class)->assertOk()->assertActionVisible('catatKetidakhadiran')
+            ->callAction(TestAction::make('koreksi')->table($this->guru), ['keadaan' => 'hadir', 'jam_masuk' => '07:00', 'jam_pulang' => '12:00', 'alasan' => 'perbaikan'])
+            ->assertHasNoActionErrors();
+        $this->assertSame('07:00:00', AbsensiPegawai::query()->whereDate('tanggal', today())->firstOrFail()->jam_masuk);
+        $this->get(RekapPegawaiBulanan::getUrl())->assertForbidden();
+        $this->get(route('rekap-absensi-pegawai.unduh', ['format' => 'xlsx', 'bulan' => '2027-08']))->assertForbidden();
+
+        $this->actingAs($this->guru);
+        $this->get(KehadiranPegawai::getUrl())->assertForbidden();
+        Livewire::test(AbsenSaya::class)->assertOk()->assertSee('Absensi Saya per Bulan')->assertSee('Terlambat');
+        Livewire::test(ManageJenisKetidakhadiran::class)->assertForbidden();
+    }
+}
