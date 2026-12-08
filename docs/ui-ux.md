@@ -194,10 +194,10 @@ Menu yang tampil dengan izin bawaan:
 | Operator | Kesiswaan, Absensi murid (semua kelas) dan hari libur, Absensi pegawai (koreksi), Kepegawaian (Profil Pegawai), Rapor (lihat), Komunikasi, Situs web |
 | Kepala RA | Laporan keuangan dan menu keuangan lain untuk dilihat, Absensi, Rapor (persetujuan), Pengumuman, Surat (lihat), Log aktivitas |
 | Bendahara | Murid (lihat), Keuangan |
-| Guru | Murid kelas sendiri, Absensi murid kelas sendiri, Pengajuan izin murid (wali kelas), Setoran tabungan (wali kelas), Rapor dan pengukuran kelas sendiri, Pengumuman kelas (wali kelas) |
+| Guru | Murid kelas sendiri, Absensi murid kelas sendiri, Pengajuan ketidakhadiran miliknya, Pengajuan izin murid (wali kelas), Setoran tabungan (wali kelas), Rapor dan pengukuran kelas sendiri, Pengumuman kelas (wali kelas) |
 | Admin | Semua menu |
 
-- "Absen saya" tampil untuk akun yang bertanda wajib absen (bagian 10 `docs/alur-dan-aturan.md`).
+- "Absen saya" dan "Pengajuan Ketidakhadiran" (milik sendiri) tampil untuk akun yang bertanda wajib absen (bagian 10 `docs/alur-dan-aturan.md`).
 - Lonceng notifikasi ada di bilah atas.
 
 ### Portal wali

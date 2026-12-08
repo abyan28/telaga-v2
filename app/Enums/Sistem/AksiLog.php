@@ -133,6 +133,11 @@ enum AksiLog: string
     case KetidakhadiranCatat = 'absensi_pegawai.ketidakhadiran';
     case JenisKetidakhadiranSimpan = 'jenis_ketidakhadiran.simpan';
     case JenisKetidakhadiranHapus = 'jenis_ketidakhadiran.hapus';
+    case PengajuanKetidakhadiranAjukan = 'pengajuan_ketidakhadiran.ajukan';
+    case PengajuanKetidakhadiranBukti = 'pengajuan_ketidakhadiran.bukti';
+    case PengajuanKetidakhadiranBatal = 'pengajuan_ketidakhadiran.batal';
+    case PengajuanKetidakhadiranTerima = 'pengajuan_ketidakhadiran.terima';
+    case PengajuanKetidakhadiranTolak = 'pengajuan_ketidakhadiran.tolak';
 
     /**
      * Nama yang tampil di halaman log.
@@ -264,6 +269,11 @@ enum AksiLog: string
             self::KetidakhadiranCatat => 'Catat ketidakhadiran pegawai',
             self::JenisKetidakhadiranSimpan => 'Simpan jenis ketidakhadiran',
             self::JenisKetidakhadiranHapus => 'Hapus jenis ketidakhadiran',
+            self::PengajuanKetidakhadiranAjukan => 'Ajukan ketidakhadiran',
+            self::PengajuanKetidakhadiranBukti => 'Unggah bukti ketidakhadiran',
+            self::PengajuanKetidakhadiranBatal => 'Batalkan pengajuan ketidakhadiran',
+            self::PengajuanKetidakhadiranTerima => 'Terima pengajuan ketidakhadiran',
+            self::PengajuanKetidakhadiranTolak => 'Tolak pengajuan ketidakhadiran',
         };
     }
 

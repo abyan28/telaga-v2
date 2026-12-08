@@ -37,6 +37,7 @@ class TulisKetidakhadiran
 
             $kolom = $tambahan + [
                 'jenis_ketidakhadiran_id' => $jenis->id,
+                'pengajuan_ketidakhadiran_id' => null,
                 'keterangan' => $keterangan,
                 'jam_masuk' => null,
                 'titik_masuk_id' => null,

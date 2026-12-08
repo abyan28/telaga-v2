@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Absensi;
 
 use App\Actions\Absensi\CatatAbsenPegawai;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\PengajuanKetidakhadiranResource;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\JenisKetidakhadiran;
@@ -11,6 +12,7 @@ use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
 use App\Support\Absensi\RekapPegawai;
 use BackedEnum;
+use Filament\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\View;
@@ -95,6 +97,22 @@ class AbsenSaya extends Page
             'catatan' => $catatan,
             'bolehMasuk' => $hariKerja && $catatan === null,
             'bolehPulang' => $hariKerja && $catatan?->jam_masuk !== null && $catatan->jam_pulang === null,
+        ];
+    }
+
+    /**
+     * Tombol ke halaman pengajuan ketidakhadiran.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [
+            Action::make('pengajuan')
+                ->label('Pengajuan Ketidakhadiran')
+                ->icon('lucide-calendar-clock')
+                ->color('gray')
+                ->url(fn (): string => PengajuanKetidakhadiranResource::getUrl()),
         ];
     }
 

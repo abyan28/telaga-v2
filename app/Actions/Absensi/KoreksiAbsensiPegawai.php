@@ -124,6 +124,7 @@ class KoreksiAbsensiPegawai
             'jam_masuk' => $masuk.':00',
             'jam_pulang' => $pulang === null ? null : $pulang.':00',
             'jenis_ketidakhadiran_id' => null,
+            'pengajuan_ketidakhadiran_id' => null,
             'keterangan' => $alasan,
             'dikoreksi_oleh_id' => $pelaku->id,
         ];

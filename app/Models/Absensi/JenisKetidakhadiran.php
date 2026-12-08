@@ -52,10 +52,11 @@ class JenisKetidakhadiran extends Model
     }
 
     /**
-     * Apakah jenis sudah dipakai catatan, sehingga tidak boleh dihapus.
+     * Apakah jenis sudah dipakai catatan atau pengajuan, sehingga tidak boleh dihapus.
      */
     public function sudahDipakai(): bool
     {
-        return AbsensiPegawai::query()->where('jenis_ketidakhadiran_id', $this->id)->exists();
+        return AbsensiPegawai::query()->where('jenis_ketidakhadiran_id', $this->id)->exists()
+            || PengajuanKetidakhadiran::query()->where('jenis_ketidakhadiran_id', $this->id)->exists();
     }
 }

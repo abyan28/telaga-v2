@@ -5,6 +5,7 @@ use App\Support\Berkas\DokumenPendaftaranBerkas;
 use App\Support\Berkas\FotoKegiatanBerkas;
 use App\Support\Berkas\FotoMuridBerkas;
 use App\Support\Berkas\LampiranIzinBerkas;
+use App\Support\Berkas\LampiranKetidakhadiranBerkas;
 use App\Support\Berkas\LampiranPengumumanBerkas;
 use App\Support\Berkas\NotaKasBerkas;
 
@@ -20,6 +21,7 @@ return [
         NotaKasBerkas::class,
         DokumenPendaftaranBerkas::class,
         LampiranIzinBerkas::class,
+        LampiranKetidakhadiranBerkas::class,
         LampiranPengumumanBerkas::class,
         FotoKegiatanBerkas::class,
     ],

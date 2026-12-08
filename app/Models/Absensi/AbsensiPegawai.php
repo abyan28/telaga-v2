@@ -27,11 +27,12 @@ use Illuminate\Support\Carbon;
  * @property string|null $jam_masuk_resmi
  * @property string|null $jam_pulang_resmi
  * @property int|null $jenis_ketidakhadiran_id
+ * @property int|null $pengajuan_ketidakhadiran_id
  * @property string|null $keterangan
  * @property int|null $dikoreksi_oleh_id
  */
 #[Table('absensi_pegawai')]
-#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'jenis_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
+#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'jenis_ketidakhadiran_id', 'pengajuan_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
 class AbsensiPegawai extends Model
 {
     /**
