@@ -33,7 +33,12 @@ class GrafikKemajuanRapor implements PenyusunGrafik
             ->when(! $akun->punyaIzin(Izin::RaporLihat), fn (Builder $q) => $q->whereIn('tahun_ajaran_id', $this->kelas($akun)->pluck('tahun_ajaran_id')))
             ->orderByDesc('tanggal_mulai')->get();
         $berjalan = $semester->first(fn (Semester $s): bool => $s->tanggal_mulai->lte(today()))?->id;
-        $semester = $semester->sortBy(fn (Semester $s): array => [$s->id !== $berjalan, $s->tahunAjaran->status !== StatusTahunAjaran::Aktif]);
+        $semester = $semester->sortBy(fn (Semester $s): array => [
+            $s->id !== $berjalan,
+            $s->tahunAjaran->status !== StatusTahunAjaran::Aktif,
+            -$s->tahunAjaran->tanggal_mulai->getTimestamp(),
+            $s->tanggal_mulai->getTimestamp(),
+        ]);
 
         return [SaringanGrafik::buat(
             'semester',
