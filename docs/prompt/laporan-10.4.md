@@ -238,3 +238,23 @@ Penguji: Gemini 4 Hydrogen (High). Mulai 2026-12-09. Sesi: 2.
 
 ## Belum dikerjakan (diisi jika berhenti sebelum selesai)
 (tidak ada — seluruh 45 butir skenario telah selesai dikerjakan)
+
+## Status perbaikan (Claude, 2026-12-09)
+Tes terkait ada di `tests/Feature/Beranda/PerbaikanUiKompatibilitasTest.php` kecuali disebut lain. Seluruh tes (2191), Larastan, dan Pint (kode aplikasi) bersih.
+
+| Temuan | Status | Catatan |
+|---|---|---|
+| T1 | Diperbaiki | Garis sorot dipindah ke tiap kata (`.kata-ganti::after`); dilihat di Chromium, garis pas selebar kata. Tanpa tes (murni CSS). |
+| T2 | Diperbaiki | Grid kartu memakai `minmax(0,1fr)` dan tautan gambar `block`; tes di `PembayaranHalamanTest`. Belum dilihat di browser, perlu cek ulang. |
+| T3 | Diperbaiki | Tombol utama dan bahaya berbingkai transparan, plus aturan `forced-colors` di tema panel staf. |
+| T4 | Diperbaiki | Warna placeholder tabel, angka pil aktif, teks Kelengkapan Data, dan paginasi berita. Kontras belum diukur ulang dengan axe. |
+| T5 | Diperbaiki | Label tombol Filter menjadi "Filter, N aktif". |
+| T6 | Diperbaiki | Paginasi berita memakai tampilan sendiri tanpa `aria-label` pada `span`. |
+| T7 | Sebagian | Logo halaman masuk dan nama landmark galeri diperbaiki. Kotak "Pencarian global" di sidebar ikut keputusan T14. |
+| T8 | Sebagian | Heading kaki situs jadi h2 dan `alt` galeri dikosongkan. `h4` callout Filament (Kenaikan Kelas, Pembagian Akhir Tahun) dibiarkan karena dibuat komponen Filament. |
+| T9 | Diperbaiki | Diukur ulang di 390 px: tautan kaki, kontak, dan tombol menu minimal 44 px. Tombol Google Maps yang terukur 36 px adalah ukuran di tengah animasi muncul, ukuran akhirnya 44 px. |
+| T10 | Bukan bug | Berkas `public/hot` sisa `composer dev` membuat aset dimuat dari IP LAN. Dihapus; dicek ulang di server sungguhan (Task 10.5, P.6). |
+| T11 | Diperbaiki | Meta description, Open Graph, dan judul tab beranda memuat nama sekolah. |
+| T12 | Sebagian | Logo dan sampul berita diberi `width` dan `height`. `livewire.js` di halaman publik dibiarkan (Alpine ikut paketnya). |
+| T13 | Sebagian | Alamat jalan diberi `autocomplete`. Nama lengkap dan panggilan sengaja tidak, karena itu nama anak, bukan nama pengisi. |
+| T14 | Menunggu keputusan | Menu dan kotak cari global vs `docs/ui-ux.md` bagian 6. |
