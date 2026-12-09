@@ -344,11 +344,16 @@
 
 .situs .ganti-petak {
     color: var(--s-hijau);
-    position: relative;
-    isolation: isolate;
 }
 
-.situs .ganti-petak::after {
+/* Garis sorot ikut lebar kata yang sedang tampil, bukan petak selebar kata terpanjang. */
+.situs .kata-ganti {
+    position: relative;
+    isolation: isolate;
+    justify-self: start;
+}
+
+.situs .kata-ganti::after {
     content: '';
     position: absolute;
     left: 2%;
