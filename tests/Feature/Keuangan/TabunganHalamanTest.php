@@ -329,6 +329,26 @@ class TabunganHalamanTest extends TestCase
     }
 
     /**
+     * Temuan 10.3 (T15): di jendela Serahkan massal, anak tanpa data ayah, ibu, dan akun wali harus tampil dengan
+     * isian ketik nama penerima.
+     */
+    public function test_jendela_serahkan_massal_menampilkan_isian_ketik_untuk_anak_tanpa_orang_tua(): void
+    {
+        $evi = $this->buatMurid(['nama_lengkap' => 'Evi', 'ayah_nama' => null, 'ibu_nama' => null]);
+        $this->tempatkan($evi, $this->kelas, '2026-07-12');
+        $this->setor($evi, 50_000);
+        $this->actingAs($this->bendahara);
+
+        Livewire::test(PembagianAkhirTahun::class)
+            ->mountTableBulkAction('serahkanMassal', [$evi])
+            ->tap(function ($uji): void {
+                $skema = (new \ReflectionMethod($uji->instance(), 'getMountedActionSchema'))->invoke($uji->instance());
+
+                $this->assertStringContainsString('Ketik nama penerima', (string) $skema->toHtml());
+            });
+    }
+
+    /**
      * Temuan gerbang 3.11 (T8): tagihan yang tidak boleh dicicil dan lebih besar dari saldo diberi keterangan di Atur
      * Potongan, dan pesan hasilnya menyebut tagihan yang tidak terpotong beserta alasannya.
      */

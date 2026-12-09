@@ -33,6 +33,7 @@ use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
 use Filament\Schemas\Components\EmbeddedTable;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
@@ -358,16 +359,20 @@ class PembagianAkhirTahun extends Page implements HasTable
                         Hidden::make('murid_id'),
                         TextInput::make('nama')->hiddenLabel()->disabled()->dehydrated(false),
                         TextInput::make('diterima')->hiddenLabel()->disabled()->dehydrated(false),
-                        Select::make('penerima')
-                            ->hiddenLabel()
-                            ->visible(fn (Get $get): bool => $this->pilihanPenerimaBaris($records, $get) !== [])
-                            ->options(fn (Get $get): array => array_combine($this->pilihanPenerimaBaris($records, $get), $this->pilihanPenerimaBaris($records, $get))),
-                        // Murid tanpa data ayah, ibu, dan akun wali: nama penerima diketik (alur 7, Penarikan tunai).
-                        TextInput::make('penerima_ketik')
-                            ->hiddenLabel()
-                            ->placeholder('Ketik nama penerima')
-                            ->maxLength(100)
-                            ->visible(fn (Get $get): bool => $this->pilihanPenerimaBaris($records, $get) === []),
+                        // Satu sel untuk kolom Penerima: tabel Repeater hanya merender komponen sebanyak kolomnya, jadi pilihan
+                        // dan isian ketik dibungkus satu kelompok.
+                        Group::make([
+                            Select::make('penerima')
+                                ->hiddenLabel()
+                                ->visible(fn (Get $get): bool => $this->pilihanPenerimaBaris($records, $get) !== [])
+                                ->options(fn (Get $get): array => array_combine($this->pilihanPenerimaBaris($records, $get), $this->pilihanPenerimaBaris($records, $get))),
+                            // Murid tanpa data ayah, ibu, dan akun wali: nama penerima diketik (alur 7, Penarikan tunai).
+                            TextInput::make('penerima_ketik')
+                                ->hiddenLabel()
+                                ->placeholder('Ketik nama penerima')
+                                ->maxLength(100)
+                                ->visible(fn (Get $get): bool => $this->pilihanPenerimaBaris($records, $get) === []),
+                        ]),
                     ]),
             ])
             ->fillForm(fn (Collection $records): array => [
