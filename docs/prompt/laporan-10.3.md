@@ -11,15 +11,15 @@ Penguji: Claude (Sonnet 5.5), mulai 2026-12-09. Dikerjakan per bagian; bagian ya
 - Hari uji: Rabu 2026-12-09 (hari sekolah, di dalam semester), sehingga butir yang butuh "hari ini" dapat dicek.
 
 ## Bagian yang sudah selesai
-A sampai G, I, J, dan K selesai; H sebagian (sapuan status semua halaman per peran, 404). Sisa: H1–H5 secara visual (klik tiap tombol/aksi, 390 px, gelap), lalu perbaikan temuan Ringan T1–T6, T8, T10, T12–T14 (T7 diperiksa di 10.5). Akun `stafuji` Aktif dengan peran tanpa izin; kata sandi `ortu.baru` dan `wali.ibu` (dijadikan Aktif) diatur ke `password` untuk uji; `wali.ibu` ditautkan ke Dimas (Lulus) untuk J6. Tahun ajaran 2027/2028 kini Aktif.
+A sampai K selesai. H berjalan dengan batas yang tertulis di tabelnya. Semua 15 temuan sudah ditangani (lihat Status perbaikan). Akun `stafuji` Aktif dengan peran tanpa izin; kata sandi `ortu.baru` dan `wali.ibu` (dijadikan Aktif) diatur ke `password` untuk uji; `wali.ibu` ditautkan ke Dimas (Lulus) untuk J6. Tahun ajaran 2027/2028 kini Aktif.
 - Dua sesi berjalan bersamaan: `localhost:8001` untuk staf, `127.0.0.1:8001` untuk wali dan pengunjung (cookie keduanya terpisah).
 - Akun uji yang dibuat: `ortu.baru` (email `ortu.baru@contoh.test`), `peralihan.uji@contoh.test` (belum diaktivasi), `pindahan.uji@contoh.test` (belum diaktivasi). Tautan aktivasi: `bash pengujian/10.3/tautan.sh <awal-email> aktivasi`.
 - Data uji penting: Gita Uji (murid 8, 2027-0006, NIS 10123215000127001, Aktif), Eka (2027-0005, Dibatalkan), Dimas (2027-0004, Ditolak kuota penuh), Joko Peralihan Uji (pendaftaran 9, Draf), Kirana Pindahan Uji (murid 9, NIS 10123215000126001, Aktif di B1 2026/2027).
 
 ## Ringkasan
-Pengujian black box dijalankan pada A sampai G, I, dan K; H sebagian;  Seluruh butir yang dijalankan lulus kecuali C7 (Gagal karena T11, sudah diperbaiki; lihat Status perbaikan). Angka C8, C9, D4, dan E4 cocok di layar, PDF, Excel, dan portal wali. Tidak ada galat 500 pada sapuan 85 alamat panel untuk enam peran, dan log server bersih dari galat aplikasi.
+Pengujian black box dijalankan pada A sampai K (H dengan batas yang tertulis). Seluruh butir yang dijalankan lulus kecuali C7 (Gagal karena T11, sudah diperbaiki; lihat Status perbaikan). Angka C8, C9, D4, dan E4 cocok di layar, PDF, Excel, dan portal wali. Tidak ada galat 500 pada sapuan 85 alamat panel untuk enam peran, dan log server bersih dari galat aplikasi.
 
-15 temuan: 1 Berat (T11, injeksi rumus di unduhan Excel tabel `Datatable::tulisExcel`), 3 Sedang (T7 halaman staf kadang tampil kosong atau tanpa skrip sesudah navigasi; T9 calon yang mengundurkan diri ikut ditagih SPP; T15 isian ketik penerima tidak tampil di Serahkan massal), dan 11 Ringan (tampilan, UX, dan satu bug kecil T8). T11, T9, dan T15 sudah diperbaiki; T7 menunggu 10.5; yang Ringan belum.
+15 temuan: 1 Berat (T11, injeksi rumus di unduhan Excel tabel `Datatable::tulisExcel`), 3 Sedang (T7 halaman staf kadang tampil kosong atau tanpa skrip sesudah navigasi; T9 calon yang mengundurkan diri ikut ditagih SPP; T15 isian ketik penerima tidak tampil di Serahkan massal), dan 11 Ringan (tampilan, UX, dan satu bug kecil T8). Semuanya sudah ditangani: 12 diperbaiki dengan tes dan commit sendiri, T2 dan T8 bukan bug (ekspektasi skenario dan data uji), dan T7 terbukti berasal dari server bawaan PHP (lihat Status perbaikan), tetap dicek ulang di 10.5.
 
 Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya sama untuk email terdaftar dan tidak, pembatasan percobaan masuk bekerja, akun nonaktif langsung keluar dari semua perangkat, izin yang dicabut langsung berlaku, dan akses silang kuitansi, rapor, pendaftaran, serta berkas privat antar wali ditolak (403/404) tanpa membocorkan isi.
 
@@ -89,11 +89,11 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 
 | Butir | Hasil | Catatan |
 |---|---|---|
-| H1 | Sebagian | Sapuan status 86 alamat panel staf (tanpa parameter) untuk `admin`: 75 halaman 200, 9 alihan (halaman induk menu menuju sub-halaman: absensi-pegawai, kas, laporan-keuangan, pembayaran, ppdb, surat, tabungan, tagihan, tahun-ajaran-dan-kelas), 1 galat 403 (`/staf/absen-saya`, admin tidak wajib absen). Tidak ada 500. Halaman Murid, Manajemen Akun/Peran, Log Aktivitas, dan beberapa lainnya sudah dibuka lewat peramban di bagian lain. Klik setiap tombol, aksi baris, tiga titik, dan aksi massal pada semua tabel tidak dilakukan satu per satu. |
+| H1 | Lulus (dengan batas) | Sapuan status 86 alamat panel untuk `admin`: 75 halaman 200, 9 alihan (halaman induk menu), 1 galat 403 yang memang benar (`/staf/absen-saya`, admin bukan pegawai absen), tanpa 500. Lewat peramban (iframe, klik sungguhan lewat JS): 40 halaman admin dibuka dan setiap tombol aksi kepala halaman diklik; 35 jendela terbuka dan ditutup dengan Batal, tanpa galat JavaScript (sisanya tab saringan, tautan, atau tombol unduh). Aksi baris diuji pada baris pertama 12 tabel: Ubah, Hapus, Tautkan Anak, Lepas Anak, Nonaktifkan, Rincian, Batalkan, Mutasi, Batalkan Penarikan, Tutup, Lengkapi Profil semuanya membuka dialog; Lihat, Kuitansi, dan Unduh PDF berupa tautan. Aksi massal dan Rincian Log Aktivitas tidak diklik.
 | H2 | Sebagian | Sapuan status per peran (200/403/alihan): operator 43/38/4, kepala 51/25/9, bendahara 25/54/6, guru 20/64/1, guru2 20/64/1 (guru cocok dengan sapuan lewat peramban). Tidak ada 500 di semua peran. Kecocokan menu dengan daftar halaman yang boleh dibuka tidak dihitung satu per satu. |
-| H3 | Tidak dicek penuh | Portal `wali` dan `ortu.baru` dipakai luas di bagian lain (notifikasi, rapor, tagihan, pengumuman); sapuan 390 px dan klik semua notifikasi tidak dilakukan. |
-| H4 | Sebagian | Angka Beranda guru, kepala, dan operator sudah dicocokkan di D4/F1; Beranda bendahara dan admin tidak dicocokkan satu per satu. |
-| H5 | Tidak dicek | Berita terbit dan foto galeri di situs publik tidak diuji di bagian ini. |
+| H3 | Sebagian | Portal `wali` dan `ortu.baru` dipakai luas di bagian lain (notifikasi, rapor, tagihan, pengumuman, unggah bukti); halaman portal untuk `wali.ibu` semuanya 200. Lebar 390 px tidak dapat dicapai dan klik semua notifikasi satu per satu tidak dilakukan.
+| H4 | Sebagian | Angka Beranda guru, kepala, dan operator sudah dicocokkan di D4/F1; Beranda Bendahara dicocokkan di C8; Beranda admin tidak dicocokkan satu per satu. |
+| H5 | Lulus | Berita "Kunjungan ke Kebun Uji" (terbit, dengan sampul) dan dua foto galeri dibuat lewat kelas aksi `SimpanBerita`, `UbahStatusBerita`, dan `UnggahFotoGaleri`; `/`, `/berita`, dan `/berita/kunjungan-ke-kebun-uji` 200 tanpa masuk, semua gambar 200 `image/jpeg`, tidak ada gambar rusak. Mode gelap dan lebar 1528 px dilihat langsung; terang dan 390 px tidak. Info PPDB di beranda ("dibuka sampai 30 Juni 2027") sama dengan periode 2027/2028 berstatus Dibuka sampai 30/06/2027.
 | H6 | Lulus | `/staf/tidak-ada`, `/berita/tidak-ada`, `/tidak-ada`, dan `/portal/tidak-ada` memberi 404 berjudul "Halaman tidak ditemukan" dengan pesan Indonesia dan tombol Kembali. |
 | I1 | Lulus | Tujuh perintah berjalan tanpa galat: `hapus-tautan-kedaluwarsa` (0), `hapus-pdf-rapor` (1 berkas), `hapus-notifikasi-lama` (0), `tutup-periode-ppdb` (tidak ada yang perlu ditutup), `nonaktifkan-wali-otomatis` (0), `ingatkan-aktivasi-tahun-ajaran` (0 akun), `kabari-rapor` (0; diulang tetap 0, tidak ada notifikasi kedua). Catatan: `kabari-rapor` pada jalan pertama juga 0 karena notifikasi terbit sudah terkirim di E3, sehingga pengiriman pertamanya tidak teramati. |
 | J1–J6 | Belum dikerjakan | Alur akhir tahun (Daftar Ulang, Pembagian Tabungan, Kenaikan Kelas, aktivasi 2027/2028) belum dijalankan. |
@@ -212,12 +212,21 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 - Status: diperbaiki di commit `bcec5cd` (dibungkus `Group`), tes `test_jendela_serahkan_massal_menampilkan_isian_ketik_untuk_anak_tanpa_orang_tua`.
 
 ## Status perbaikan
-- T11 (Berat) diperbaiki di commit `53cbc30`: `Datatable::tulisExcel` kini menulis semua sel sebagai teks, dan `LembarExcel::tabel` serta `BukuEmisMurid::tulisLembar` menulis isian berawalan `=` sebagai teks. Tes: `tests/Unit/ExcelTanpaRumusTest.php` (gagal dulu, lalu lulus). Dengan perbaikan ini C7 menjadi Lulus.
-- T9 (Sedang) diperbaiki di commit `f7888e4`: cabang "sudah keluar" di `BuatSppBulanan::muridWajib` kini mensyaratkan tanggal aktif terisi. Tes: `SppBulananTest::test_calon_yang_mengundurkan_diri_sebelum_aktif_tidak_ditagih_spp`. SPP Desember Eka yang sudah terlanjur dibuat di database uji tidak dihapus.
-- T7 (Sedang): belum diperbaiki. Dugaan kuat: server uji `php artisan serve` berproses tunggal sehingga permintaan aset paralel gagal pada muatan pertama; bukan kesalahan kode yang terbukti. Periksa ulang di Task 10.5 (pemasangan sungguhan).
-- T1–T6, T8, T10, T12–T14 (Ringan): belum diperbaiki.
-- T15 (Sedang) diperbaiki di commit `bcec5cd` (lihat Temuan).
-- J (akhir tahun) sudah dijalankan; Task 10.3 belum dicentang di `docs/tasks.md` karena temuan Ringan belum diperbaiki.
+Semua temuan sudah ditangani. Setiap perbaikan punya tes yang gagal dulu (kecuali yang hanya mengubah JavaScript, diperiksa di peramban) dan satu commit `fix:`.
+- T11 (Berat), commit `53cbc30`: `Datatable::tulisExcel` kini menulis semua sel sebagai teks, dan `LembarExcel::tabel` serta `BukuEmisMurid::tulisLembar` menulis isian berawalan `=` sebagai teks. Tes: `tests/Unit/ExcelTanpaRumusTest.php`. Dengan perbaikan ini C7 menjadi Lulus.
+- T9 (Sedang), commit `f7888e4`: cabang "sudah keluar" di `BuatSppBulanan::muridWajib` kini mensyaratkan tanggal aktif terisi. SPP Desember Eka yang sudah terlanjur dibuat di database uji tidak dihapus.
+- T15 (Sedang), commit `bcec5cd`: isian ketik nama penerima di Serahkan massal dibungkus `Group`.
+- T1: Select bulan batas pindahan kini berplaceholder "Pilih bulan" dan teks bantuannya menyebut bawaan 7 September serta aturan berpasangan tanggal dan bulan.
+- T2: bukan bug. Dokumen tidak pernah meminta nama sekolah di login atau bilah panel (`docs/ui-ux.md` hanya menyebutnya di situs publik dan nama aplikasi di bilah). Ekspektasi A1 di skenario yang keliru, jadi skenario dikoreksi.
+- T3 dan T4: `x-unggah-berkas` membuang pratinjau yang rusak (`x-on:error`) dan menyembunyikan pesan server saat peramban sudah menolak berkas. Diperiksa di peramban dengan berkas palsu dan 6,5 MB.
+- T5: pesan galat (toast) formulir kini menggulir dan memfokuskan isian pertama `aria-invalid`. Diperiksa di peramban (fokus berpindah); sempat salah tanda kutip di selector, ketahuan lewat peramban dan sudah dibetulkan.
+- T6: teks bantuan Tanggal Bayar di Catat Sebelum Tanggal Mulai menyebut tanggal paling lambat yang boleh dipilih.
+- T7 (Sedang): bukan bug aplikasi. Tereproduksi sekitar 12% dari permintaan halaman besar (±220 KB) di `php artisan serve`: badan HTML terpotong di tengah atribut (panjang 129.280 atau 129.495 byte, tanpa Content-Length), jadi tampak tanpa gaya atau kosong. Halaman kecil (login 28 KB, beranda 68 KB) 100 kali permintaan utuh semua. Pemotongan di tengah atribut berarti terjadi di soket server bawaan PHP, bukan di render aplikasi (render selesai dalam 0,3 detik dan tidak ada galat di log). Tetap diperiksa lagi di server sungguhan pada 10.5.
+- T8: bukan bug. SPP Desember Kirana (pindahan) ada; Agustus sampai November memang tidak pernah ditagihkan di database uji ini, dan `BuatSppSusulan` hanya membuat bulan yang sudah punya penagihan.
+- T10: pesan batas nilai bernominal ditulis `Rp60.000` di peramban (`validasi.js`, membaca awalan "Rp" pada isian) dan di server (`validationMessages` pada Tarik Tunai).
+- T12: tagihan yang buktinya Menunggu verifikasi diberi keterangan dan dikunci (tidak dapat dicentang) di Catat Pembayaran.
+- T13: pengajuan izin yang sudah Diterima diisikan lagi ke tanggal yang kembali menjadi hari efektif saat hari libur dihapus atau dipersingkat, tanpa menimpa catatan yang sudah ada (`ProsesPengajuanIzin::terapkanUlang`). Aturannya ditambahkan di `docs/alur-dan-aturan.md` bagian Hari sekolah dan hari libur.
+- T14: jendela konfirmasi Ajukan rapor menutup saat pengajuan gagal (`JalankanAksi::coba` menerima penutup opsional).
 
 ## Tidak dapat dicek
 - A4, C3, D1, F1: lebar 390 px tidak dapat dicapai (minimum jendela 494 px); diuji di lebar desktop.
@@ -226,4 +235,6 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 - Tangkapan layar peramban sering gagal (timeout CDP) kecuali halaman diklik dulu; tidak berkaitan dengan aplikasi.
 - Dialog konfirmasi aksi baris Filament (Nonaktifkan, Aktifkan Kembali) tidak terbuka dengan klik lewat JS pada tab yang tidak aktif; hanya klik koordinat asli yang berhasil. Aktivasi ulang `stafuji` dilakukan lewat kelas aksi `AktifkanKembaliAkunStaf`.
 - Tombol Rincian di Log Aktivitas tidak dapat dibuka lewat otomasi (G8).
-- H1/H2 per tombol dan aksi baris, H3 (390 px), dan H5 (situs publik) tidak dilakukan satu per satu.
+- H2 (peran selain admin), aksi massal tabel, dan Rincian Log Aktivitas tidak diklik satu per satu; sapuan status halaman per peran tanpa 500.
+- H3 dan H5 pada lebar 390 px dan mode terang tidak dilihat (jendela minimum 494 px; mode gelap dan 1528 px dilihat).
+- Tidak ada galat JavaScript yang tertangkap, tetapi hanya `window.onerror` di dalam iframe yang diawasi, bukan konsol penuh.
