@@ -15,7 +15,7 @@
     <div
         {{ $attributes->class('rel') }}
         role="region"
-        aria-label="Galeri kegiatan"
+        aria-label="Deretan foto kegiatan"
         x-data="{ sentuh: false, waktu: null }"
         x-bind:data-jeda="sentuh"
         x-on:touchstart.passive="sentuh = true; clearTimeout(waktu)"
@@ -29,7 +29,7 @@
                         {{-- Bingkai polaroid tetap putih pada mode gelap, seperti foto cetak. --}}
                         <figure class="polaroid">
                             @if (! empty($item['url']))
-                                <img src="{{ $item['url'] }}" alt="{{ $item['keterangan'] ?? '' }}" loading="lazy">
+                                <img src="{{ $item['url'] }}" alt="" loading="lazy">
                             @else
                                 <div class="kosong"></div>
                             @endif

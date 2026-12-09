@@ -18,7 +18,7 @@ class KomponenTest extends TestCase
             ->assertSee('Belum dibayar')
             ->assertSee('Belum ada tagihan')
             ->assertSee('Terjadi masalah')
-            ->assertSee('Galeri kegiatan')
+            ->assertSee('Deretan foto kegiatan')
             ->assertSee('Notifikasi');
     }
 

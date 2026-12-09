@@ -78,7 +78,7 @@
                     <x-landing.medsos :tombol="$kerangka['medsos']" />
                 </div>
                 <div>
-                    <h3>Jelajahi</h3>
+                    <h2>Jelajahi</h2>
                     <ul>
                         @foreach ($kerangka['menu'] as $bagian => $label)
                             <li><a href="{{ $awalan }}#{{ $bagian }}">{{ $label }}</a></li>
@@ -88,7 +88,7 @@
                 </div>
                 @if ($kontak)
                     <div>
-                        <h3>Kontak</h3>
+                        <h2>Kontak</h2>
                         <ul>
                             @if ($kontak['alamat'])
                                 <li class="whitespace-pre-line">{{ $kontak['alamat'] }}</li>

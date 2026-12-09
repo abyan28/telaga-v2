@@ -1505,7 +1505,8 @@
     padding-block: 44px;
 }
 
-.situs .kaki h3 {
+.situs .kaki h2 {
+    line-height: 1.25;
     font-size: 16px;
     color: #fff;
     margin-bottom: 12px;
