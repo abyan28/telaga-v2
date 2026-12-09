@@ -32,13 +32,18 @@ class JalankanAksi
      * @template TNilai
      *
      * @param  Closure(): TNilai  $kerja
+     * @param  Closure(): mixed|null  $saatGagal  dijalankan sebelum aksi dihentikan, misalnya menutup jendela konfirmasi yang tidak punya isian untuk diperbaiki
      * @return TNilai
      */
-    public static function coba(Closure $kerja): mixed
+    public static function coba(Closure $kerja, ?Closure $saatGagal = null): mixed
     {
         try {
             return $kerja();
         } catch (ValidationException $e) {
+            if ($saatGagal !== null) {
+                $saatGagal();
+            }
+
             Notification::make()
                 ->danger()
                 ->title('Tidak dapat diproses')

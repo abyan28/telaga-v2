@@ -284,7 +284,8 @@ class IsiRapor extends Page
                 ->modalDescription('Setelah diajukan, rapor tidak dapat diubah sampai Kepala RA menyetujui atau mengembalikannya. Simpan draf lebih dulu jika ada isian yang belum disimpan.')
                 ->modalSubmitActionLabel('Ajukan')
                 ->action(function (): void {
-                    JalankanAksi::coba(fn () => app(AjukanRapor::class)->handle(JalankanAksi::pelaku(), [$this->rapor]));
+                    // Jendela konfirmasi tidak punya isian yang dapat diperbaiki, jadi ditutup saat gagal (T14 Task 10.3).
+                    JalankanAksi::coba(fn () => app(AjukanRapor::class)->handle(JalankanAksi::pelaku(), [$this->rapor]), fn () => $this->unmountAction());
                     $this->muatUlang('Rapor diajukan ke Kepala RA.');
                 }),
             Action::make('setujui')

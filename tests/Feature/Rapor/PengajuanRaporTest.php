@@ -494,6 +494,17 @@ class PengajuanRaporTest extends TestCase
             ->assertSee('Periksa lagi bagian C');
     }
 
+    public function test_ajukan_rapor_belum_lengkap_menutup_jendela_konfirmasi_dan_menampilkan_galat(): void
+    {
+        $this->actingAs($this->wali);
+
+        Livewire::test(IsiRapor::class, ['rapor' => $this->rapor($this->aisyah)])
+            ->mountAction('ajukan')
+            ->callMountedAction()
+            ->assertNotified('Tidak dapat diproses')
+            ->assertActionNotMounted('ajukan');
+    }
+
     public function test_ajukan_semua_yang_lengkap_dari_halaman_pengisian(): void
     {
         $this->lengkapi($this->aisyah);
