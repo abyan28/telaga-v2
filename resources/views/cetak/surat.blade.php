@@ -29,6 +29,7 @@
         .isi table { border-collapse: collapse; margin: 0 0 3mm; }
         .isi td, .isi th { vertical-align: top; padding: 0.4mm 2.5mm 0.4mm 0; text-align: left; }
         .isi td p, .isi th p { margin: 0; }
+        .isi td.kolom-label { width: 48mm; }
         .isi table.bergaris { width: 100%; }
         .isi table.bergaris td, .isi table.bergaris th { border: 0.6pt solid #000; padding: 1mm 2mm; }
         table.ttd { width: 100%; border-collapse: collapse; margin-top: 6mm; page-break-inside: avoid; }
@@ -54,7 +55,7 @@
                     @if ($kop[$baris] !== '')<div class="kecil">{{ $kop[$baris] }}</div>@endif
                 @endforeach
             </td>
-            <td class="logo"></td>
+            <td class="logo" style="width: 8mm;"></td>
         </tr>
     </table>
     <div class="garis"></div>

@@ -121,6 +121,18 @@ class SuratKeluarTest extends TestCase
         }
     }
 
+    public function test_tabel_tanpa_garis_dua_kolom_memberi_kolom_label_tetap(): void
+    {
+        $html = '<table><tbody><tr><td>Nama</td><td>: Ani</td></tr></tbody></table>'
+            .'<table><tbody><tr><th>No</th><th>Nama</th></tr><tr><td>1</td><td>Ani</td></tr></tbody></table>'
+            .'<table><tbody><tr><td>a</td><td>b</td><td>c</td></tr></tbody></table>';
+
+        $hasil = HtmlSurat::untukCetak($html);
+
+        $this->assertSame(1, substr_count($hasil, 'kolom-label'), 'Hanya tabel tanpa garis dengan dua sel per baris yang ditandai.');
+        $this->assertStringContainsString('<td class="kolom-label">Nama</td>', $hasil);
+    }
+
     public function test_draf_diisi_data_dan_menyisakan_isian_terbit(): void
     {
         $surat = $this->draf();

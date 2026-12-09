@@ -37,10 +37,10 @@ class KopSurat
             'yayasan' => $teks(KunciPengaturan::NamaYayasan),
             'sekolah' => $teks(KunciPengaturan::NamaSekolah),
             'identitas' => $gabung([
-                $teks(KunciPengaturan::Nsm) === '' ? '' : 'NSM '.$teks(KunciPengaturan::Nsm),
-                $teks(KunciPengaturan::Npsn) === '' ? '' : 'NPSN '.$teks(KunciPengaturan::Npsn),
+                $teks(KunciPengaturan::Nsm) === '' ? '' : 'NSM : '.$teks(KunciPengaturan::Nsm),
+                $teks(KunciPengaturan::Npsn) === '' ? '' : 'NPSN : '.$teks(KunciPengaturan::Npsn),
             ]),
-            'alamat' => $teks(KunciPengaturan::Alamat),
+            'alamat' => $teks(KunciPengaturan::Alamat) === '' ? '' : 'Alamat : '.$teks(KunciPengaturan::Alamat),
             'kontak' => $gabung([
                 $teks(KunciPengaturan::KontakTelepon) === '' ? '' : 'Telp. '.$teks(KunciPengaturan::KontakTelepon),
                 $teks(KunciPengaturan::KontakEmail),

@@ -4,6 +4,7 @@ namespace App\Support\Surat;
 
 use App\Enums\Surat\UkuranKertas;
 use DOMDocument;
+use DOMElement;
 use PhpOffice\PhpWord\Element\Section;
 use PhpOffice\PhpWord\Element\Table;
 use PhpOffice\PhpWord\IOFactory;
@@ -20,6 +21,11 @@ use PhpOffice\PhpWord\Shared\Html;
  */
 class WordSurat
 {
+    /** Lebar kolom label dan kolom isian di tabel tanpa garis, dalam piksel (4,8 cm dan 12,2 cm). */
+    private const LEBAR_LABEL = 181;
+
+    private const LEBAR_ISIAN = 461;
+
     private const TENGAH = ['alignment' => 'center', 'spaceAfter' => 0];
 
     /**
@@ -81,7 +87,7 @@ class WordSurat
             }
         }
 
-        $tengah = $tabel->addCell((int) Converter::cmToTwip(11.4), ['valign' => 'center']);
+        $tengah = $tabel->addCell((int) Converter::cmToTwip(13.4), ['valign' => 'center']);
 
         foreach ([['yayasan', ['bold' => true, 'size' => 12]], ['sekolah', ['bold' => true, 'size' => 17]], ['identitas', ['size' => 9]], ['alamat', ['size' => 9]], ['kontak', ['size' => 9]]] as [$kunci, $huruf]) {
             if ($kop[$kunci] !== '') {
@@ -89,7 +95,7 @@ class WordSurat
             }
         }
 
-        $tabel->addCell((int) Converter::cmToTwip(2.8));
+        $tabel->addCell((int) Converter::cmToTwip(0.8));
         $bagian->addText('', [], ['borderBottomSize' => 18, 'borderBottomColor' => '000000', 'spaceAfter' => 240]);
     }
 
@@ -133,6 +139,29 @@ class WordSurat
     }
 
     /**
+     * PhpWord membaca lebar sel dari atribut `width` dalam piksel. Sel label (`kolom-label`) diberi lebar tetap dan sel
+     * isian di sebelahnya sisa lebar halaman, agar titik dua sejajar seperti di PDF.
+     */
+    private function lebarkanKolomLabel(DOMDocument $dokumen): void
+    {
+        foreach (iterator_to_array($dokumen->getElementsByTagName('td')) as $sel) {
+            if ($sel->getAttribute('class') !== 'kolom-label') {
+                continue;
+            }
+
+            $sel->setAttribute('width', (string) self::LEBAR_LABEL);
+
+            for ($sebelah = $sel->nextSibling; $sebelah !== null; $sebelah = $sebelah->nextSibling) {
+                if ($sebelah instanceof DOMElement) {
+                    $sebelah->setAttribute('width', (string) self::LEBAR_ISIAN);
+
+                    break;
+                }
+            }
+        }
+    }
+
+    /**
      * HTML isi untuk PhpWord: bersih, dan tabel berbaris judul diberi garis serta selebar halaman.
      */
     private function html(string $isi): string
@@ -147,6 +176,8 @@ class WordSurat
                 $tabel->setAttribute('width', '100%');
             }
         }
+
+        $this->lebarkanKolomLabel($dokumen);
 
         $hasil = '';
 

@@ -949,7 +949,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
 - Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari profil pegawainya. Jabatan yang dicetak di atas tanda tangan diambil dari pengaturan Jabatan Penanda Tangan (bawaan "Kepala RA", dapat diisi misalnya "Kepala RA Al Kautsar Klari"), bukan dari profil pegawai. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
-- Kop surat diambil dari identitas sekolah di pengaturan.
+- Kop surat diambil dari identitas sekolah di pengaturan, ditulis seperti surat asli sekolah: "NSM : …" dan "Alamat : …". Tabel tanpa garis berisi dua kolom di isi surat (label dan isian, misalnya Nama dan Jabatan) dicetak dengan kolom label selebar tetap, sehingga titik dua sejajar antartabel di PDF dan Word.
 - Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh surat sekolah (Surat Keterangan satu anak atau banyak anak, surat permohonan, dan undangan) sudah diterima dan dipakai sebagai acuan tata letak. Tanggal surat yang ditulis di kanan atas sejajar Nomor dibuat Admin di templatenya.
 - Jenis surat yang sudah dipakai tidak dapat dihapus dan sumber datanya tidak dapat diganti. Jenis yang tidak dipakai lagi dinonaktifkan.
 

@@ -87,10 +87,35 @@ class HtmlSurat
         foreach (iterator_to_array($dokumen->getElementsByTagName('table')) as $tabel) {
             if ($tabel->getElementsByTagName('th')->length > 0) {
                 $tabel->setAttribute('class', 'bergaris');
+
+                continue;
             }
+
+            self::tandaiKolomLabel($tabel);
         }
 
         return self::simpan($dokumen);
+    }
+
+    /**
+     * Baris tabel tanpa garis yang berisi dua sel (label dan isian) menandai sel pertamanya `kolom-label`, agar kolom
+     * label selebar tetap dan titik dua sejajar antartabel seperti di surat asli sekolah.
+     */
+    private static function tandaiKolomLabel(DOMElement $tabel): void
+    {
+        foreach ($tabel->getElementsByTagName('tr') as $baris) {
+            $sel = [];
+
+            foreach ($baris->childNodes as $anak) {
+                if ($anak instanceof DOMElement && $anak->nodeName === 'td') {
+                    $sel[] = $anak;
+                }
+            }
+
+            if (count($sel) === 2) {
+                $sel[0]->setAttribute('class', 'kolom-label');
+            }
+        }
     }
 
     /**
