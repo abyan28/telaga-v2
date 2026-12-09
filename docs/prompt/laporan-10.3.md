@@ -17,7 +17,7 @@ A sampai G, I, dan K selesai; H sebagian (sapuan status semua halaman per peran,
 - Data uji penting: Gita Uji (murid 8, 2027-0006, NIS 10123215000127001, Aktif), Eka (2027-0005, Dibatalkan), Dimas (2027-0004, Ditolak kuota penuh), Joko Peralihan Uji (pendaftaran 9, Draf), Kirana Pindahan Uji (murid 9, NIS 10123215000126001, Aktif di B1 2026/2027).
 
 ## Ringkasan
-Pengujian black box dijalankan pada A sampai G, I, dan K; H sebagian; J (akhir tahun) belum. Seluruh butir yang dijalankan lulus kecuali C7 (Gagal, karena T11). Angka C8, C9, D4, dan E4 cocok di layar, PDF, Excel, dan portal wali. Tidak ada galat 500 pada sapuan 85 alamat panel untuk enam peran, dan log server bersih dari galat aplikasi.
+Pengujian black box dijalankan pada A sampai G, I, dan K; H sebagian; J (akhir tahun) belum. Seluruh butir yang dijalankan lulus kecuali C7 (Gagal karena T11, sudah diperbaiki; lihat Status perbaikan). Angka C8, C9, D4, dan E4 cocok di layar, PDF, Excel, dan portal wali. Tidak ada galat 500 pada sapuan 85 alamat panel untuk enam peran, dan log server bersih dari galat aplikasi.
 
 14 temuan: 1 Berat (T11, injeksi rumus di unduhan Excel tabel `Datatable::tulisExcel`), 2 Sedang (T7 halaman staf kadang tampil kosong atau tanpa skrip sesudah navigasi, muncul lagi di Manajemen Peran; T9 calon yang mengundurkan diri ikut ditagih SPP), dan 11 Ringan (tampilan, UX, dan satu bug kecil T8). Urutan perbaikan: T11, T9, T7, lalu yang Ringan.
 
@@ -192,6 +192,13 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 - Harapan: dialog menutup dan pesan galat tampil (atau tetap terbuka dengan pesan di dalamnya).
 - Yang terjadi: notifikasi galat tampil di pojok, tetapi dialog konfirmasi tetap terbuka di atas halaman sehingga harus ditutup dengan Batal. Pesan galat juga tidak menyebut butir yang kurang, padahal halaman sudah memuat daftarnya.
 - Saran dari sisi pengguna: tutup dialog saat gagal, atau tombol Ajukan dinonaktifkan sampai 100%.
+
+## Status perbaikan
+- T11 (Berat) diperbaiki di commit `53cbc30`: `Datatable::tulisExcel` kini menulis semua sel sebagai teks, dan `LembarExcel::tabel` serta `BukuEmisMurid::tulisLembar` menulis isian berawalan `=` sebagai teks. Tes: `tests/Unit/ExcelTanpaRumusTest.php` (gagal dulu, lalu lulus). Dengan perbaikan ini C7 menjadi Lulus.
+- T9 (Sedang) diperbaiki di commit `f7888e4`: cabang "sudah keluar" di `BuatSppBulanan::muridWajib` kini mensyaratkan tanggal aktif terisi. Tes: `SppBulananTest::test_calon_yang_mengundurkan_diri_sebelum_aktif_tidak_ditagih_spp`. SPP Desember Eka yang sudah terlanjur dibuat di database uji tidak dihapus.
+- T7 (Sedang): belum diperbaiki. Dugaan kuat: server uji `php artisan serve` berproses tunggal sehingga permintaan aset paralel gagal pada muatan pertama; bukan kesalahan kode yang terbukti. Periksa ulang di Task 10.5 (pemasangan sungguhan).
+- T1–T6, T8, T10, T12–T14 (Ringan): belum diperbaiki.
+- J (akhir tahun) belum dijalankan; Task 10.3 belum dicentang di `docs/tasks.md`.
 
 ## Tidak dapat dicek
 - A4, C3, D1, F1: lebar 390 px tidak dapat dicapai (minimum jendela 494 px); diuji di lebar desktop.
