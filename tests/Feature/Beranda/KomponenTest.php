@@ -224,6 +224,14 @@ class KomponenTest extends TestCase
             ->assertSee('required', false);
     }
 
+    public function test_unggah_berkas_membuang_pratinjau_rusak_dan_tidak_menampilkan_dua_pesan(): void
+    {
+        $this->blade('<x-unggah-berkas nama="bukti" label="Bukti" galat="Dokumen tidak boleh lebih dari 5 MB." />')
+            ->assertSee('x-on:error="URL.revokeObjectURL(pratinjau); pratinjau = null; nama = null"', false)
+            ->assertSee('x-show="! galatLokal"', false)
+            ->assertSee('Dokumen tidak boleh lebih dari 5 MB.');
+    }
+
     public function test_isian_kata_sandi_punya_tombol_lihat(): void
     {
         $this->blade('<x-isian nama="password" label="Kata sandi" jenis="password" />')

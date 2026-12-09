@@ -76,7 +76,8 @@
         ])
     >
         <template x-if="pratinjau">
-            <img x-bind:src="pratinjau" alt="Pratinjau berkas yang dipilih" class="max-h-40 rounded-kontrol object-contain">
+            {{-- Berkas berekstensi gambar yang isinya bukan gambar tidak dapat ditampilkan: pratinjaunya dibuang, bukan dibiarkan rusak (T3). --}}
+            <img x-bind:src="pratinjau" x-on:error="URL.revokeObjectURL(pratinjau); pratinjau = null; nama = null" alt="Pratinjau berkas yang dipilih" class="max-h-40 rounded-kontrol object-contain">
         </template>
         <template x-if="! pratinjau">
             <x-heroicon-o-arrow-up-tray class="size-7 text-utama-teks" aria-hidden="true" />
@@ -104,5 +105,8 @@
     @endif
 
     <p x-show="galatLokal" x-cloak x-text="galatLokal" role="alert" class="mt-1.5 text-sm font-medium text-bahaya"></p>
-    <x-isian.galat :id="$id" :pesan="$pesan" />
+    {{-- Saat peramban sudah menolak berkas, pesan server yang sama maknanya disembunyikan agar tidak dobel (T4). --}}
+    <div x-show="! galatLokal" x-cloak>
+        <x-isian.galat :id="$id" :pesan="$pesan" />
+    </div>
 </div>
