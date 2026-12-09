@@ -124,6 +124,26 @@ class PendaftaranHalamanTest extends TestCase
         $halaman->assertActionHidden('terimaDokumen')->assertActionVisible('bukaKembali')->assertActionHidden('tolak');
     }
 
+    public function test_halaman_periksa_memakai_kerangka_profil_dengan_kepala_dan_tab(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        $this->get("/staf/ppdb/pendaftaran/{$pendaftaran->id}")
+            ->assertOk()
+            ->assertSee('telaga-profil-kepala', false)
+            ->assertSee($pendaftaran->nama_lengkap)
+            ->assertSee($pendaftaran->nomor)
+            ->assertSee('telaga-profil-tab', false)
+            ->assertSeeInOrder(['Ringkasan', 'Dokumen', 'Identitas Anak', 'Orang Tua dan Wali', 'Keterangan Lain', 'Buku Induk', 'Riwayat Status', 'Tagihan'])
+            // Tab diingat di alamat halaman (?tab=) lewat Alpine, dan semua isi tab dimuat sekali.
+            ->assertSee("tab === 'dokumen'", false)
+            ->assertSee("tab === 'tagihan'", false)
+            ->assertSee('URLSearchParams', false)
+            ->assertSee('Identitas Ayah')
+            ->assertDontSee('fi-header-heading', false);
+    }
+
     public function test_tombol_sesuai_status_dan_tolak_dengan_alasan(): void
     {
         $pendaftaran = $this->kirim(false);

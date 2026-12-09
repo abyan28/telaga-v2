@@ -5,135 +5,289 @@ namespace App\Filament\Resources\Kesiswaan\Murid;
 use App\Actions\Kesiswaan\AturanIsianMurid;
 use App\Enums\Kesiswaan\JenisImunisasi;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Filament\Support\KerangkaProfil;
 use App\Models\Kesiswaan\Murid;
+use App\Support\Kesiswaan\KelengkapanMurid;
 use BackedEnum;
-use Filament\Infolists\Components\ImageEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Rincian murid di halaman Lihat: status, identitas, alamat, ayah, ibu, dan keterangan lain. Dipakai juga halaman
- * Periksa Pendaftaran untuk isian formulir PPDB, tanpa bagian status (spec 4.3).
+ * Rincian murid sebagai tab berisi kartu kecil (kerangka profil, Task 11.7): Ringkasan, Orang Tua dan Wali,
+ * Keterangan Lain, Data Tambahan, dan Buku Induk. Dipakai halaman Lihat Murid dan halaman Periksa Pendaftaran
+ * (tanpa status, data tambahan, dan wali; spec 4.3).
  */
 class MuridInfolist
 {
+    /** Isian wajib kelengkapan yang menjadi lencana tiap tab (kunci tab ke kunci `KelengkapanMurid::isian()`). */
+    private const KUNCI_LENCANA = [
+        'ringkasan' => ['nisn', 'nik', 'tempat_lahir', 'tanggal_lahir', 'kewarganegaraan', 'agama'],
+        'orang-tua' => ['ayah_nik', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_no_hp', 'ibu_nik', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_no_hp', 'wali_nama', 'wali_nik', 'wali_no_hp'],
+        'data-tambahan' => ['yang_membiayai', 'status_tempat_tinggal', 'transportasi', 'jarak_ke_sekolah', 'waktu_tempuh', 'koordinat'],
+    ];
+
     /**
-     * Susunan rincian murid. `$denganStatus` false menyembunyikan bagian status dan NIS.
+     * Susunan rincian untuk satu infolist: pembungkus tab berisi tab-tab rincian. `$denganStatus` false menyembunyikan
+     * status, NIS, data tambahan, dan wali.
      */
     public static function skema(Schema $schema, bool $denganStatus = true): Schema
     {
-        return $schema->components([
-            Section::make('Status')->visible($denganStatus)->icon('lucide-activity')->columns(3)->columnSpanFull()->schema([
-                TextEntry::make('status')
-                    ->label('Status')
-                    ->badge()
-                    ->formatStateUsing(fn (StatusMurid $state): string => $state->label())
-                    ->color(fn (StatusMurid $state): string => $state->warna()),
-                self::teks('kelas_saat_ini', 'Kelas Saat Ini')->state(fn (Murid $murid): ?string => $murid->kelasSaatIni()?->nama),
-                self::tanggal('tanggal_aktif', 'Tanggal Aktif'),
-                self::tanggal('tanggal_keluar', 'Tanggal Keluar')->visible(fn (Murid $murid): bool => $murid->tanggal_keluar !== null),
-                self::teks('sekolah_tujuan', 'Sekolah Tujuan')->visible(fn (Murid $murid): bool => filled($murid->sekolah_tujuan)),
-                self::pilihan('alasan_keluar', 'Alasan')->visible(fn (Murid $murid): bool => $murid->alasan_keluar !== null),
-                self::teks('keterangan_keluar', 'Keterangan')->visible(fn (Murid $murid): bool => filled($murid->keterangan_keluar)),
-            ]),
-            Section::make('Identitas Anak')->icon('lucide-baby')->columns(3)->columnSpanFull()->schema([
+        return $schema->components([KerangkaProfil::tabs(self::tab($denganStatus))]);
+    }
+
+    /**
+     * Kepala profil murid: foto bulat (privat, lewat rute berkas), nama, lencana status, dan baris
+     * "NIS, NISN, kelas, usia, jenis kelamin". Bagian yang kosong dilewati.
+     */
+    public static function kepala(bool $denganStatus = true): View
+    {
+        return KerangkaProfil::kepala(function (mixed $murid) use ($denganStatus): array {
+            /** @var Murid $murid */
+            $usia = $murid->usiaPada();
+            $baris = array_values(array_filter([
+                $denganStatus && filled($murid->nis) ? 'NIS '.$murid->nis : null,
+                filled($murid->nisn) ? 'NISN '.$murid->nisn : null,
+                $denganStatus && $murid->kelasSaatIni() !== null ? 'Kelas '.$murid->kelasSaatIni()->nama : null,
+                $usia === null ? null : $usia.' tahun',
+                $murid->jenis_kelamin->label(),
+            ]));
+
+            return [
                 // Foto privat dibuka lewat rute /berkas yang memeriksa izin dan batas data di server.
-                ImageEntry::make('foto')
-                    ->label('Foto')
-                    ->state(fn (Murid $murid): ?string => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->id, 'v' => md5((string) $murid->foto)]) : null)
-                    ->circular()
-                    ->imageSize(96)
-                    ->visible(fn (Murid $murid): bool => filled($murid->foto))
-                    ->columnSpanFull(),
-                self::teks('nama_lengkap', 'Nama Lengkap'),
-                self::teks('nama_panggilan', 'Nama Panggilan'),
-                self::pilihan('jenis_kelamin', 'Jenis Kelamin'),
-                self::teks('nis', 'NIS')->visible($denganStatus),
-                self::teks('nisn', 'NISN'),
-                self::teks('nik', 'NIK'),
-                self::teks('no_kk', 'Nomor KK'),
-                self::pilihan('agama', 'Agama'),
-                self::teks('tempat_lahir', 'Tempat Lahir'),
-                self::tanggal('tanggal_lahir', 'Tanggal Lahir'),
-                self::teks('usia', 'Usia')->state(fn (Murid $murid): ?string => $murid->usiaPada() === null ? null : $murid->usiaPada().' tahun'),
-                self::teks('anak_ke', 'Anak Ke'),
-                self::teks('jumlah_saudara', 'Jumlah Saudara'),
-                self::pilihan('kewarganegaraan', 'Kewarganegaraan'),
-                self::teks('bahasa_sehari_hari', 'Bahasa Sehari-hari'),
-                self::teks('riwayat_penyakit', 'Kelainan Jasmani atau Penyakit')->columnSpan(2),
-            ]),
-            Section::make('Alamat Anak')->icon('lucide-map-pin')->columnSpanFull()->schema([
-                self::teks('alamat', 'Alamat')->state(fn (Murid $murid): ?string => $murid->alamatLengkap()),
-            ]),
-            self::orangTua('ayah', 'Ayah'),
-            self::orangTua('ibu', 'Ibu'),
-            Section::make('Keterangan Lain')->icon('lucide-notebook-pen')->columns(3)->columnSpanFull()->schema([
-                TextEntry::make('sudah_mengaji')
-                    ->label('Sudah Mengaji')
-                    ->formatStateUsing(fn (?bool $state): ?string => $state === null ? null : ($state ? 'Sudah' : 'Belum'))
-                    ->placeholder('-'),
-                self::teks('tempat_mengaji', 'Tempat Mengaji'),
-                self::teks('metode_mengaji', 'Metode'),
-                self::teks('jilid_mengaji', 'Jilid'),
-                self::pilihan('riwayat_belajar', 'Pernah Belajar di'),
-                self::teks('tempat_belajar', 'Tempat Belajar'),
-                self::pilihan('ukuran_baju', 'Ukuran Baju'),
-                self::pilihan('kebutuhan_khusus', 'Kebutuhan Khusus'),
-                self::pilihan('disabilitas', 'Disabilitas'),
-            ]),
-            Section::make('Data Tambahan')->visible($denganStatus)->icon('lucide-clipboard-list')->columns(3)->columnSpanFull()->schema([
-                self::pilihan('yang_membiayai', 'Yang Membiayai Sekolah'),
-                self::pilihan('status_tempat_tinggal', 'Status Tempat Tinggal'),
-                self::pilihan('transportasi', 'Transportasi'),
-                self::pilihan('jarak_ke_sekolah', 'Jarak ke Sekolah'),
-                self::pilihan('waktu_tempuh', 'Waktu Tempuh'),
-                self::teks('nama_kepala_keluarga', 'Nama Kepala Keluarga'),
-                // Koordinat rumah hanya untuk pemegang murid.lihat, tidak untuk wali kelas (murid.lihat_kelas).
-                self::teks('koordinat', 'Koordinat Rumah')
-                    ->state(fn (Murid $murid): ?string => filled($murid->lintang) && filled($murid->bujur) ? "{$murid->lintang}, {$murid->bujur}" : null)
-                    ->visible(fn (): bool => Gate::allows('murid.lihat')),
-                self::teks('nomor_kip', 'Nomor KIP'),
-                self::teks('nomor_kks', 'Nomor KKS'),
-                self::teks('nomor_pkh', 'Nomor PKH'),
-                self::pilihan('cita_cita', 'Cita-cita'),
-                self::pilihan('hobi', 'Hobi'),
-                self::teks('imunisasi', 'Imunisasi')->state(fn (Murid $murid): ?string => $murid->imunisasi === null ? null : implode(', ', array_map(fn (string $kode): string => JenisImunisasi::tryFrom($kode)?->label() ?? $kode, $murid->imunisasi)))->columnSpan(2),
-                self::tanggal('data_tambahan_lengkap_pada', 'Dilengkapi Pada'),
-            ]),
-            Section::make('Buku Induk')->icon('lucide-book-marked')->columns(3)->columnSpanFull()->schema([
-                self::teks('golongan_darah', 'Golongan Darah')->state(fn (Murid $murid): ?string => $murid->golongan_darah?->label()),
-                self::teks('saudara_kandung', 'Saudara Kandung'),
-                self::teks('saudara_tiri', 'Saudara Tiri'),
-                self::teks('saudara_angkat', 'Saudara Angkat'),
-                self::teks('ciri_khusus', 'Ciri-ciri Khusus')->columnSpan(2),
-                self::teks('asal_ra_tk', 'Berasal dari RA atau TK'),
-                self::teks('sekolah_lanjutan', 'Melanjutkan ke Sekolah'),
-                self::teks('no_ijazah', 'Nomor Ijazah'),
-                self::teks('tanggal_ijazah', 'Tanggal Ijazah')->state(fn (Murid $murid): ?string => $murid->tanggal_ijazah?->format('d/m/Y')),
-            ]),
-            Section::make('Identitas Wali')
-                ->visible(fn (Murid $murid): bool => $denganStatus && AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]))
-                ->icon('lucide-shield-user')->columns(3)->columnSpanFull()->schema([
-                    self::teks('wali_nama', 'Nama'),
-                    self::teks('wali_nik', 'NIK'),
-                    self::teks('wali_tempat_lahir', 'Tempat Lahir'),
-                    self::tanggal('wali_tanggal_lahir', 'Tanggal Lahir'),
-                    self::pilihan('wali_pendidikan', 'Pendidikan Akhir'),
-                    self::pilihan('wali_pekerjaan', 'Pekerjaan'),
-                    self::pilihan('wali_penghasilan', 'Penghasilan per Bulan'),
-                    self::teks('wali_no_hp', 'Nomor HP'),
-                ]),
+                'foto' => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->id, 'v' => md5((string) $murid->foto)]) : null,
+                'nama' => $murid->nama_lengkap,
+                'lencana' => $denganStatus ? ['label' => $murid->status->label(), 'warna' => $murid->status->warna()] : null,
+                'baris' => $baris,
+            ];
+        });
+    }
+
+    /**
+     * Tab-tab rincian murid, tanpa pembungkus agar halaman Lihat dapat menambah tab lain (Riwayat Kelas, Surat).
+     *
+     * @return array<int, Tab>
+     */
+    public static function tab(bool $denganStatus = true): array
+    {
+        return array_map(fn (array $bagian): Tab => KerangkaProfil::tab(...$bagian), self::bagian($denganStatus));
+    }
+
+    /**
+     * Satu schema berisi kartu-kartu satu bagian rincian (tanpa tab), untuk halaman yang menyusun tab sendiri seperti
+     * Periksa Pendaftaran (Task 11.8). `$kunci` adalah kunci bagian: ringkasan, orang-tua, keterangan-lain, data-tambahan, atau buku-induk.
+     */
+    public static function skemaBagian(Schema $schema, string $kunci, bool $denganStatus = true): Schema
+    {
+        $kartu = collect(self::bagian($denganStatus))->firstWhere('kunci', $kunci)['kartu'] ?? [];
+
+        return $schema->columns(1)->components([
+            Grid::make(['default' => 1, 'lg' => 2])->columnSpanFull()->schema($kartu),
         ]);
     }
 
     /**
-     * Bagian rincian ayah atau ibu.
+     * Bagian-bagian rincian murid: kunci, label, ikon, kartu, dan penghitung lencana kelengkapan.
+     *
+     * @return array<int, array{kunci: string, label: string, ikon: string, kartu: array<int, mixed>, lencana: ?\Closure}>
+     */
+    private static function bagian(bool $denganStatus): array
+    {
+        $bagian = [
+            self::bagianDari('ringkasan', 'Ringkasan', 'lucide-user-round', [
+                ...($denganStatus ? [self::kartuStatus()] : []),
+                KerangkaProfil::kartu('Identitas Dasar', 'lucide-baby', [
+                    self::teks('nama_lengkap', 'Nama Lengkap'),
+                    self::teks('nama_panggilan', 'Nama Panggilan'),
+                    self::pilihan('jenis_kelamin', 'Jenis Kelamin'),
+                    self::pilihan('agama', 'Agama'),
+                    self::pilihan('kewarganegaraan', 'Kewarganegaraan'),
+                    self::teks('bahasa_sehari_hari', 'Bahasa Sehari-hari'),
+                ]),
+                KerangkaProfil::kartu('Kelahiran', 'lucide-cake', [
+                    self::teks('tempat_lahir', 'Tempat Lahir'),
+                    self::tanggal('tanggal_lahir', 'Tanggal Lahir'),
+                    self::teks('usia', 'Usia')->state(fn (Murid $murid): ?string => $murid->usiaPada() === null ? null : $murid->usiaPada().' tahun'),
+                    self::teks('anak_ke', 'Anak Ke'),
+                    self::teks('jumlah_saudara', 'Jumlah Saudara'),
+                ]),
+                KerangkaProfil::kartu('Identitas Resmi', 'lucide-id-card', [
+                    ...($denganStatus ? [self::teks('nis', 'NIS')] : []),
+                    self::teks('nisn', 'NISN'),
+                    self::teks('nik', 'NIK'),
+                    self::teks('no_kk', 'Nomor KK'),
+                ]),
+                KerangkaProfil::kartu('Kesehatan', 'lucide-heart-pulse', [
+                    self::teks('riwayat_penyakit', 'Kelainan Jasmani atau Penyakit')->columnSpanFull(),
+                ], 1),
+                KerangkaProfil::kartu('Alamat Anak', 'lucide-map-pin', [
+                    self::teks('alamat', 'Alamat')->state(fn (Murid $murid): ?string => $murid->alamatLengkap()),
+                ], 1),
+            ], self::lencana('ringkasan')),
+            self::bagianDari('orang-tua', 'Orang Tua dan Wali', 'lucide-users', [
+                self::orangTua('ayah', 'Ayah'),
+                self::orangTua('ibu', 'Ibu'),
+                ...($denganStatus ? [self::kartuWali()] : []),
+            ], self::lencana('orang-tua')),
+            self::bagianDari('keterangan-lain', 'Keterangan Lain', 'lucide-notebook-pen', [
+                KerangkaProfil::kartu('Mengaji', 'lucide-book-open', [
+                    TextEntry::make('sudah_mengaji')
+                        ->label('Sudah Mengaji')
+                        ->formatStateUsing(fn (?bool $state): ?string => $state === null ? null : ($state ? 'Sudah' : 'Belum'))
+                        ->placeholder('-'),
+                    self::teks('tempat_mengaji', 'Tempat Mengaji'),
+                    self::teks('metode_mengaji', 'Metode'),
+                    self::teks('jilid_mengaji', 'Jilid'),
+                ]),
+                KerangkaProfil::kartu('Pendidikan Sebelumnya', 'lucide-school', [
+                    self::pilihan('riwayat_belajar', 'Pernah Belajar di'),
+                    self::teks('tempat_belajar', 'Tempat Belajar'),
+                ]),
+                KerangkaProfil::kartu('Kebutuhan Anak', 'lucide-shirt', [
+                    self::pilihan('ukuran_baju', 'Ukuran Baju'),
+                    self::pilihan('kebutuhan_khusus', 'Kebutuhan Khusus'),
+                    self::pilihan('disabilitas', 'Disabilitas'),
+                ]),
+            ]),
+        ];
+
+        if ($denganStatus) {
+            $bagian[] = self::bagianDari('data-tambahan', 'Data Tambahan', 'lucide-clipboard-list', self::kartuDataTambahan(), self::lencana('data-tambahan'));
+        }
+
+        $bagian[] = self::bagianDari('buku-induk', 'Buku Induk', 'lucide-book-marked', [
+            KerangkaProfil::kartu('Keluarga dan Kesehatan', 'lucide-droplets', [
+                self::teks('golongan_darah', 'Golongan Darah')->state(fn (Murid $murid): ?string => $murid->golongan_darah?->label()),
+                self::teks('saudara_kandung', 'Saudara Kandung'),
+                self::teks('saudara_tiri', 'Saudara Tiri'),
+                self::teks('saudara_angkat', 'Saudara Angkat'),
+                self::teks('ciri_khusus', 'Ciri-ciri Khusus')->columnSpanFull(),
+            ]),
+            KerangkaProfil::kartu('Asal dan Tujuan', 'lucide-route', [
+                self::teks('asal_ra_tk', 'Berasal dari RA atau TK'),
+                self::teks('sekolah_lanjutan', 'Melanjutkan ke Sekolah'),
+            ]),
+            KerangkaProfil::kartu('Ijazah', 'lucide-scroll-text', [
+                self::teks('no_ijazah', 'Nomor Ijazah'),
+                self::teks('tanggal_ijazah', 'Tanggal Ijazah')->state(fn (Murid $murid): ?string => $murid->tanggal_ijazah?->format('d/m/Y')),
+            ]),
+        ]);
+
+        return $bagian;
+    }
+
+    /**
+     * Satu bagian rincian sebagai larik bernama (kunci, label, ikon, kartu, lencana).
+     *
+     * @param  array<int, mixed>  $kartu
+     * @return array{kunci: string, label: string, ikon: string, kartu: array<int, mixed>, lencana: ?\Closure}
+     */
+    private static function bagianDari(string $kunci, string $label, string $ikon, array $kartu, ?\Closure $lencana = null): array
+    {
+        return compact('kunci', 'label', 'ikon', 'kartu', 'lencana');
+    }
+
+    /**
+     * Kartu Status di tab Ringkasan: status, kelas, dan keterangan keluar bila ada.
+     */
+    private static function kartuStatus(): Section
+    {
+        return KerangkaProfil::kartu('Status', 'lucide-activity', [
+            TextEntry::make('status')
+                ->label('Status')
+                ->badge()
+                ->formatStateUsing(fn (StatusMurid $state): string => $state->label())
+                ->color(fn (StatusMurid $state): string => $state->warna()),
+            self::teks('kelas_saat_ini', 'Kelas Saat Ini')->state(fn (Murid $murid): ?string => $murid->kelasSaatIni()?->nama),
+            self::tanggal('tanggal_aktif', 'Tanggal Aktif'),
+            self::tanggal('tanggal_keluar', 'Tanggal Keluar')->visible(fn (Murid $murid): bool => $murid->tanggal_keluar !== null),
+            self::teks('sekolah_tujuan', 'Sekolah Tujuan')->visible(fn (Murid $murid): bool => filled($murid->sekolah_tujuan)),
+            self::pilihan('alasan_keluar', 'Alasan')->visible(fn (Murid $murid): bool => $murid->alasan_keluar !== null),
+            self::teks('keterangan_keluar', 'Keterangan')->visible(fn (Murid $murid): bool => filled($murid->keterangan_keluar)),
+        ]);
+    }
+
+    /**
+     * Kartu Data Tambahan: keluarga dan biaya, perjalanan ke sekolah, bantuan, serta minat dan kesehatan.
+     *
+     * @return array<int, Section>
+     */
+    private static function kartuDataTambahan(): array
+    {
+        return [
+            KerangkaProfil::kartu('Keluarga dan Biaya', 'lucide-house', [
+                self::pilihan('yang_membiayai', 'Yang Membiayai Sekolah'),
+                self::pilihan('status_tempat_tinggal', 'Status Tempat Tinggal'),
+                self::teks('nama_kepala_keluarga', 'Nama Kepala Keluarga'),
+            ]),
+            KerangkaProfil::kartu('Perjalanan ke Sekolah', 'lucide-bus', [
+                self::pilihan('transportasi', 'Transportasi'),
+                self::pilihan('jarak_ke_sekolah', 'Jarak ke Sekolah'),
+                self::pilihan('waktu_tempuh', 'Waktu Tempuh'),
+                // Koordinat rumah hanya untuk pemegang murid.lihat, tidak untuk wali kelas (murid.lihat_kelas).
+                self::teks('koordinat', 'Koordinat Rumah')
+                    ->state(fn (Murid $murid): ?string => filled($murid->lintang) && filled($murid->bujur) ? "{$murid->lintang}, {$murid->bujur}" : null)
+                    ->visible(fn (): bool => Gate::allows('murid.lihat')),
+            ]),
+            KerangkaProfil::kartu('Bantuan Sosial', 'lucide-hand-heart', [
+                self::teks('nomor_kip', 'Nomor KIP'),
+                self::teks('nomor_kks', 'Nomor KKS'),
+                self::teks('nomor_pkh', 'Nomor PKH'),
+            ]),
+            KerangkaProfil::kartu('Minat dan Imunisasi', 'lucide-sparkles', [
+                self::pilihan('cita_cita', 'Cita-cita'),
+                self::pilihan('hobi', 'Hobi'),
+                self::teks('imunisasi', 'Imunisasi')->state(fn (Murid $murid): ?string => $murid->imunisasi === null ? null : implode(', ', array_map(fn (string $kode): string => JenisImunisasi::tryFrom($kode)?->label() ?? $kode, $murid->imunisasi)))->columnSpanFull(),
+                self::tanggal('data_tambahan_lengkap_pada', 'Dilengkapi Pada'),
+            ]),
+        ];
+    }
+
+    /**
+     * Kartu Identitas Wali di tab Orang Tua dan Wali, hanya jika ayah dan ibu sama-sama tidak ada (AturanIsianMurid).
+     */
+    private static function kartuWali(): Section
+    {
+        return KerangkaProfil::kartu('Identitas Wali', 'lucide-shield-user', [
+            self::teks('wali_nama', 'Nama'),
+            self::teks('wali_nik', 'NIK'),
+            self::teks('wali_tempat_lahir', 'Tempat Lahir'),
+            self::tanggal('wali_tanggal_lahir', 'Tanggal Lahir'),
+            self::pilihan('wali_pendidikan', 'Pendidikan Akhir'),
+            self::pilihan('wali_pekerjaan', 'Pekerjaan'),
+            self::pilihan('wali_penghasilan', 'Penghasilan per Bulan'),
+            self::teks('wali_no_hp', 'Nomor HP'),
+        ], 2)
+            ->visible(fn (Murid $murid): bool => AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]))
+            ->columnSpanFull();
+    }
+
+    /**
+     * Penghitung lencana tab: jumlah isian wajib yang masih kosong dan berlaku pada tab itu.
+     *
+     * @return \Closure(mixed): ?int
+     */
+    private static function lencana(string $kunciTab): \Closure
+    {
+        return function (mixed $murid) use ($kunciTab): ?int {
+            if (! $murid instanceof Murid) {
+                return null;
+            }
+
+            return count(array_intersect(app(KelengkapanMurid::class)->kunciWajibKosong($murid), self::KUNCI_LENCANA[$kunciTab]));
+        };
+    }
+
+    /**
+     * Kartu rincian ayah atau ibu.
      */
     private static function orangTua(string $awalan, string $nama): Section
     {
-        return Section::make("Identitas {$nama}")->icon('lucide-contact')->columns(3)->columnSpanFull()->schema([
+        return KerangkaProfil::kartu("Identitas {$nama}", 'lucide-contact', [
             self::pilihan("{$awalan}_status", 'Keadaan'),
             self::teks("{$awalan}_nama", 'Nama'),
             self::teks("{$awalan}_nik", 'NIK'),
@@ -151,7 +305,7 @@ class MuridInfolist
             }),
             self::pilihan("{$awalan}_penghasilan", 'Penghasilan per Bulan'),
             self::teks("{$awalan}_no_hp", 'Nomor HP'),
-            self::teks("{$awalan}_alamat", 'Alamat')->columnSpan(2),
+            self::teks("{$awalan}_alamat", 'Alamat')->columnSpanFull(),
         ]);
     }
 

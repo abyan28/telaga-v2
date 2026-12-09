@@ -110,6 +110,25 @@ class KelengkapanMurid
     }
 
     /**
+     * Kunci isian wajib yang masih kosong (dan berlaku) pada satu murid, berapa pun statusnya. Dipakai lencana
+     * kelengkapan pada tab profil murid (Task 11.7).
+     *
+     * @return list<string>
+     */
+    public function kunciWajibKosong(Murid $murid): array
+    {
+        $wajib = array_filter(self::isian(), fn (array $i): bool => $i['wajib']);
+        $daftar = implode(', ', array_map(
+            fn (array $i): string => 'CASE WHEN '.self::kosongEfektif($i)." THEN '{$i['kunci']}' END",
+            $wajib,
+        ));
+
+        $hasil = Murid::query()->whereKey($murid->id)->selectRaw("CONCAT_WS('|', {$daftar}) AS kosong_daftar")->value('kosong_daftar');
+
+        return blank($hasil) ? [] : explode('|', (string) $hasil);
+    }
+
+    /**
      * Kueri daftar murid dengan jumlah isian wajib kosong (`kosong_wajib`), jumlah isian opsional kosong
      * (`kosong_opsional`), dan kunci isian yang kosong dipisah `|` (`kosong_daftar`). Murid yang semua isiannya
      * terisi tetap ikut; pembatasan ke yang kosong dilakukan pemanggil.

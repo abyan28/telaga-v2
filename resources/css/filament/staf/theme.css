@@ -1615,6 +1615,47 @@
     --telaga-ikon-unggah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' x2='12' y1='3' y2='15'/%3E%3C/svg%3E");
 }
 
+/* ---- Kerangka profil (Task 11.7): kepala profil, tab yang dapat digeser, dan kartu kecil bersubjudul ---- */
+.telaga-profil-tab > .fi-tabs,
+.fi-tabs.telaga-profil-tab {
+    overflow-x: auto;
+    scrollbar-width: thin;
+    max-width: 100%;
+}
+
+.telaga-profil-tab > .fi-tabs .fi-tabs-item,
+.fi-tabs.telaga-profil-tab .fi-tabs-item {
+    flex-shrink: 0;
+    white-space: nowrap;
+}
+
+/* Label kecil redup di atas nilai tebal. Isian kosong tetap tampil "-". */
+.telaga-profil-kartu .fi-in-entry {
+    gap: 0.125rem;
+}
+
+.telaga-profil-kartu .fi-in-entry-label,
+.telaga-profil-kartu .fi-in-entry-label-ctn span {
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--gray-500);
+}
+
+.dark .telaga-profil-kartu .fi-in-entry-label,
+.dark .telaga-profil-kartu .fi-in-entry-label-ctn span {
+    color: var(--gray-400);
+}
+
+.telaga-profil-kartu .fi-in-text-item,
+.telaga-profil-kartu .fi-in-text-item * {
+    font-weight: 600;
+}
+
+.telaga-profil-kartu .fi-in-text-item .fi-badge,
+.telaga-profil-kartu .fi-in-text-item .fi-badge * {
+    font-weight: 500;
+}
+
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */
 :root {
     --telaga-css-lengkap: 1;

@@ -19,8 +19,51 @@
         </div>
     @endif
 
-    <div class="grid gap-4 lg:grid-cols-3">
-        <x-filament::section icon="lucide-clipboard-list" class="lg:col-span-1">
+    {{-- Kepala profil dan tab (Task 11.8): tab diingat di alamat halaman (?tab=), semua isi tab dimuat sekali. --}}
+    @include('filament.profil.kepala', $this->kepalaProfil())
+
+    @php
+        $dokumenMenunggu = $this->daftarDokumen()->filter(fn (array $baris): bool => $baris['dokumen']?->status === StatusDokumen::Menunggu)->count();
+        $tabPeriksa = [
+            ['ringkasan', 'Ringkasan', 'lucide-clipboard-list', null],
+            ['dokumen', 'Dokumen', 'lucide-files', $dokumenMenunggu ?: null],
+            ['identitas', 'Identitas Anak', 'lucide-baby', null],
+            ['orang-tua', 'Orang Tua dan Wali', 'lucide-users', null],
+            ['keterangan-lain', 'Keterangan Lain', 'lucide-notebook-pen', null],
+            ['buku-induk', 'Buku Induk', 'lucide-book-marked', null],
+            ['riwayat', 'Riwayat Status', 'lucide-history', null],
+            ['tagihan', 'Tagihan', 'lucide-receipt', null],
+        ];
+    @endphp
+
+    <div
+        class="telaga-profil-periksa grid gap-4"
+        x-data="{
+            tab: (new URLSearchParams(window.location.search).get('tab')) || 'ringkasan',
+            pilih(kunci) {
+                this.tab = kunci
+                const alamat = new URL(window.location.href)
+                alamat.searchParams.set('tab', kunci)
+                window.history.replaceState(window.history.state, '', alamat)
+            },
+        }"
+    >
+        <x-filament::tabs class="telaga-profil-tab" label="Bagian pendaftaran">
+            @foreach ($tabPeriksa as [$kunci, $label, $ikon, $lencana])
+                <x-filament::tabs.item
+                    :icon="$ikon"
+                    :badge="$lencana"
+                    badge-color="warning"
+                    alpine-active="tab === '{{ $kunci }}'"
+                    x-on:click="pilih('{{ $kunci }}')"
+                >
+                    {{ $label }}
+                </x-filament::tabs.item>
+            @endforeach
+        </x-filament::tabs>
+
+    <div x-show="tab === 'ringkasan'" x-cloak class="grid gap-4">
+        <x-filament::section icon="lucide-clipboard-list">
             <x-slot name="heading">Ringkasan</x-slot>
 
             <dl class="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2 text-sm">
@@ -81,8 +124,10 @@
                 </dl>
             @endif
         </x-filament::section>
+    </div>
 
-        <x-filament::section icon="lucide-files" class="lg:col-span-2">
+    <div x-show="tab === 'dokumen'" x-cloak class="grid gap-4">
+        <x-filament::section icon="lucide-files">
             <x-slot name="heading">Dokumen</x-slot>
             @if ($pendaftaran->status === \App\Enums\Ppdb\StatusPendaftaran::Dikirim && ! $pendaftaran->biayaPendaftaranLunas())
                 <x-slot name="description">Dokumen diperiksa setelah biaya pendaftaran Lunas.</x-slot>
@@ -138,9 +183,12 @@
         </x-filament::section>
     </div>
 
-    {{ $this->formulirInfolist }}
+    <div x-show="tab === 'identitas'" x-cloak>{{ $this->infolistAnak }}</div>
+    <div x-show="tab === 'orang-tua'" x-cloak>{{ $this->infolistOrangTua }}</div>
+    <div x-show="tab === 'keterangan-lain'" x-cloak>{{ $this->infolistKeterangan }}</div>
+    <div x-show="tab === 'buku-induk'" x-cloak>{{ $this->infolistBukuInduk }}</div>
 
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div x-show="tab === 'riwayat'" x-cloak class="grid gap-4">
         <x-filament::section icon="lucide-history">
             <x-slot name="heading">Riwayat Status</x-slot>
 
@@ -158,7 +206,9 @@
                 @endforelse
             </ol>
         </x-filament::section>
+    </div>
 
+    <div x-show="tab === 'tagihan'" x-cloak class="grid gap-4">
         <x-filament::section icon="lucide-receipt">
             <x-slot name="heading">Tagihan</x-slot>
 
@@ -186,6 +236,7 @@
                 </tbody>
             </table>
         </x-filament::section>
+    </div>
     </div>
 
     <x-filament-actions::modals />

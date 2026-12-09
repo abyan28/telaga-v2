@@ -8,8 +8,6 @@ use App\Filament\Resources\Kesiswaan\Murid\Pages\BuatMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\UbahMurid;
-use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
-use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\UrutKolom;
@@ -161,13 +159,14 @@ class MuridResource extends Resource
     }
 
     /**
-     * Riwayat kelas dan surat di halaman Lihat.
+     * Tanpa relation manager bawaan: Riwayat Kelas dan Surat dipasang LihatMurid sebagai tab profil (Task 11.7),
+     * dan halaman Ubah tidak menampilkannya di bawah formulir.
      *
      * @return array<int, class-string>
      */
     public static function getRelations(): array
     {
-        return [PenempatanRelationManager::class, SuratRelationManager::class];
+        return [];
     }
 
     /**

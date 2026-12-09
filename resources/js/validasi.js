@@ -110,3 +110,27 @@ document.addEventListener('click', (event) => {
         isian.dispatchEvent(new CustomEvent('periksa-ulang'));
     }
 }, true);
+
+/**
+ * Isian yang tidak lolos pemeriksaan peramban tetapi berada di tab yang sedang tersembunyi (Pengaturan, Isi Halaman,
+ * Task 11.8): tab itu dibuka lalu pesannya ditampilkan, supaya tombol Simpan tidak diam tanpa sebab.
+ */
+document.addEventListener(
+    'invalid',
+    (kejadian) => {
+        const isian = kejadian.target;
+        const panel = isian.closest?.('[role="tabpanel"]');
+
+        if (!panel || isian.offsetParent !== null) {
+            return;
+        }
+
+        const tombol = document.getElementById(panel.getAttribute('aria-labelledby') ?? '');
+
+        if (tombol) {
+            tombol.click();
+            setTimeout(() => isian.reportValidity?.(), 80);
+        }
+    },
+    true,
+);

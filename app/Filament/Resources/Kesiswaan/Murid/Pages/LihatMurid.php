@@ -9,8 +9,12 @@ use App\Actions\Kesiswaan\UbahStatusMurid;
 use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\KerangkaProfil;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use Carbon\Carbon;
@@ -23,8 +27,12 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Schema;
+use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Str;
 
 /**
  * Halaman Lihat Murid: rincian biodata, status, dan riwayat kelas, dengan tombol Ubah, Ubah Status,
@@ -49,6 +57,54 @@ class LihatMurid extends ViewRecord
     public function getTitle(): string
     {
         return $this->murid()->nama_lengkap;
+    }
+
+    /**
+     * Nama murid tampil di kepala profil, jadi judul halaman dikosongkan agar tidak ganda (judul peramban tetap nama).
+     */
+    public function getHeading(): string|Htmlable
+    {
+        return '';
+    }
+
+    /**
+     * Relation manager halaman Lihat: Riwayat Kelas dan Surat tampil sebagai tab profil, bukan di bawah rincian.
+     * Halaman Ubah tidak menampilkannya (MuridResource::getRelations() kosong).
+     *
+     * @return array<int, class-string>
+     */
+    protected function getAllRelationManagers(): array
+    {
+        return [PenempatanRelationManager::class, SuratRelationManager::class];
+    }
+
+    /**
+     * Isi halaman: kepala profil yang selalu terlihat, lalu tab rincian, Riwayat Kelas, dan Surat (tab diingat di
+     * alamat halaman lewat `?tab=`).
+     */
+    public function content(Schema $schema): Schema
+    {
+        return $schema
+            ->record($this->murid())
+            ->columns(1)
+            ->components([
+                MuridInfolist::kepala(),
+                KerangkaProfil::tabs([...MuridInfolist::tab(), ...$this->tabRelasi()]),
+            ]);
+    }
+
+    /**
+     * Tab Riwayat Kelas dan Surat dari relation manager, dengan kunci pendek (`riwayat-kelas`, `surat`) agar alamat
+     * halaman tetap rapi.
+     *
+     * @return array<int, Tab>
+     */
+    private function tabRelasi(): array
+    {
+        return array_values(array_map(
+            fn (Tab $tab): Tab => $tab->key(Str::slug((string) $tab->getLabel())),
+            $this->getRelationManagerTabComponents(),
+        ));
     }
 
     /**

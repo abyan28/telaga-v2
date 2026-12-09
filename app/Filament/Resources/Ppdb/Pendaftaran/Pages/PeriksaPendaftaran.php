@@ -176,14 +176,75 @@ class PeriksaPendaftaran extends Page
     }
 
     /**
-     * Isian formulir sebagai rincian seperti formulir kertas, memakai susunan rincian murid tanpa bagian status.
+     * Anak dari isian formulir, sebagai murid sementara (tidak disimpan) yang dibaca rincian murid.
      */
-    public function formulirInfolist(Schema $schema): Schema
+    private function anakDariFormulir(): Murid
     {
         $isian = AturanFormulirPpdb::isianDari($this->pendaftaran());
-        $anak = (new Murid)->forceFill(array_intersect_key($isian, array_flip(array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto']))));
 
-        return MuridInfolist::skema($schema->record($anak), denganStatus: false);
+        return (new Murid)->forceFill(array_intersect_key($isian, array_flip(array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto']))));
+    }
+
+    /**
+     * Identitas anak dari formulir (kartu Identitas Dasar, Kelahiran, Identitas Resmi, Kesehatan, dan Alamat).
+     */
+    public function infolistAnak(Schema $schema): Schema
+    {
+        return MuridInfolist::skemaBagian($schema->record($this->anakDariFormulir()), 'ringkasan', denganStatus: false);
+    }
+
+    /**
+     * Isian ayah dan ibu dari formulir.
+     */
+    public function infolistOrangTua(Schema $schema): Schema
+    {
+        return MuridInfolist::skemaBagian($schema->record($this->anakDariFormulir()), 'orang-tua', denganStatus: false);
+    }
+
+    /**
+     * Keterangan lain dari formulir (mengaji, pendidikan sebelumnya, kebutuhan anak).
+     */
+    public function infolistKeterangan(Schema $schema): Schema
+    {
+        return MuridInfolist::skemaBagian($schema->record($this->anakDariFormulir()), 'keterangan-lain', denganStatus: false);
+    }
+
+    /**
+     * Isian buku induk dari formulir.
+     */
+    public function infolistBukuInduk(Schema $schema): Schema
+    {
+        return MuridInfolist::skemaBagian($schema->record($this->anakDariFormulir()), 'buku-induk', denganStatus: false);
+    }
+
+    /**
+     * Data kepala profil: nama anak, lencana status pendaftaran, dan baris "Nomor, periode, jenis, tingkat".
+     *
+     * @return array{foto: null, nama: string, lencana: array{label: string, warna: string}, baris: list<string>}
+     */
+    public function kepalaProfil(): array
+    {
+        $pendaftaran = $this->pendaftaran();
+
+        return [
+            'foto' => null,
+            'nama' => $pendaftaran->nama_lengkap,
+            'lencana' => ['label' => $pendaftaran->status->label(), 'warna' => $pendaftaran->status->warna()],
+            'baris' => array_values(array_filter([
+                $pendaftaran->nomor,
+                $pendaftaran->periode->nama(),
+                $pendaftaran->jenis->label(),
+                $pendaftaran->tingkat?->nama === null ? null : 'Tingkat '.$pendaftaran->tingkat->nama,
+            ])),
+        ];
+    }
+
+    /**
+     * Judul halaman dikosongkan karena nama anak sudah tampil di kepala profil (judul peramban tetap nama anak).
+     */
+    public function getHeading(): string|Htmlable
+    {
+        return '';
     }
 
     /**
