@@ -114,6 +114,7 @@ class PengaturanTest extends TestCase
             'akta terlalu panjang' => [['akta_notaris' => str_repeat('a', 256)], 'akta_notaris'],
             'NSM bukan angka' => [['nsm' => 'abc'], 'nsm'],
             'telepon berisi huruf' => [['kontak_telepon' => 'abc123'], 'kontak_telepon'],
+            'batas pindahan pada tanggal yang tidak ada' => [['batas_pindahan_kelompok_b' => ['hari' => 31, 'bulan' => 2]], 'batas_pindahan_kelompok_b.hari'],
             'hari sekolah tidak dikenal' => [['hari_sekolah' => ['senin', 'bukanhari']], 'hari_sekolah.1'],
             'format nomor surat tanpa urut' => [['format_nomor_surat' => 'tanpa-penanda'], 'format_nomor_surat'],
             'karya anak lebih dari 4' => [['situs_karya_anak' => ['a', 'b', 'c', 'd', 'e']], 'situs_karya_anak'],
@@ -308,6 +309,53 @@ class PengaturanTest extends TestCase
         $this->assertSame('RA Al Kautsar', (new Pengaturan)->namaSekolah());
         $this->assertNotNull((new Pengaturan)->urlLogo());
         $this->assertCount(1, Storage::disk('public')->files('logo'));
+    }
+
+    public function test_halaman_menyimpan_aturan_yang_menurut_dokumen_diatur_di_pengaturan(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(HalamanPengaturan::class)
+            ->fillForm([
+                'batas_usia_kelompok_b' => '60',
+                'batas_bayar_biaya_pendaftaran' => '14',
+                'persen_syarat_aktif' => '40',
+                'persen_potongan_pengunduran_diri' => '0',
+                'batas_pindahan_kelompok_b' => ['hari' => '15', 'bulan' => 8],
+                'bulan_pembagian_tabungan' => 6,
+                'hari_sekolah' => ['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'],
+                'fase_rapor' => 'Pondasi',
+                'refleksi_guru_bawaan' => 'Terus semangat belajar.',
+                'batas_email_massal_harian' => '100',
+            ])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $pembaca = new Pengaturan;
+
+        $this->assertSame(60, $pembaca->ambil(KunciPengaturan::BatasUsiaKelompokB));
+        $this->assertSame(14, $pembaca->ambil(KunciPengaturan::BatasBayarBiayaPendaftaran));
+        $this->assertSame(40, $pembaca->ambil(KunciPengaturan::PersenSyaratAktif));
+        $this->assertSame(0, $pembaca->ambil(KunciPengaturan::PersenPotonganPengunduranDiri));
+        $this->assertEquals(['hari' => 15, 'bulan' => 8], $pembaca->ambil(KunciPengaturan::BatasPindahanKelompokB));
+        $this->assertSame(6, $pembaca->ambil(KunciPengaturan::BulanPembagianTabungan));
+        $this->assertSame(['senin', 'selasa', 'rabu', 'kamis', 'jumat', 'sabtu'], $pembaca->ambil(KunciPengaturan::HariSekolah));
+        $this->assertSame('Pondasi', $pembaca->ambil(KunciPengaturan::FaseRapor));
+        $this->assertSame('Terus semangat belajar.', $pembaca->ambil(KunciPengaturan::RefleksiGuruBawaan));
+        $this->assertSame(100, $pembaca->ambil(KunciPengaturan::BatasEmailMassalHarian));
+    }
+
+    public function test_menyimpan_tanpa_mengisi_aturan_membiarkan_nilai_bawaan(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(HalamanPengaturan::class)
+            ->assertSchemaStateSet(['hari_sekolah' => ['senin', 'selasa', 'rabu', 'kamis', 'jumat']])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        // Nama aplikasi selalu terisi di form, jadi hanya itu yang boleh tersimpan.
+        $this->assertSame(['nama_aplikasi'], BarisPengaturan::query()->whereNotNull('nilai')->pluck('kunci')->all());
     }
 
     public function test_halaman_menolak_isian_yang_salah(): void

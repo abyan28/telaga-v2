@@ -230,6 +230,13 @@ class SimpanPengaturan
             KunciPengaturan::FormatNomorSurat->value.'.regex' => 'Format nomor surat wajib memuat {urut}, {bulan}, dan {tahun}, agar nomor tidak ganda.',
         ], $nama)->validate();
 
+        $batas = $bersih[KunciPengaturan::BatasPindahanKelompokB->value] ?? null;
+
+        // Tahun biasa dipakai, agar 29 Februari juga ditolak: batas ini berulang setiap tahun.
+        if (is_array($batas) && ! checkdate((int) $batas['bulan'], (int) $batas['hari'], 2001)) {
+            throw ValidationException::withMessages([KunciPengaturan::BatasPindahanKelompokB->value.'.hari' => 'Tanggal itu tidak ada pada bulan yang dipilih.']);
+        }
+
         // Isian dari formulir berupa teks. Angka disimpan sebagai angka agar sama dengan nilai bawaannya.
         foreach ($bersih as $kunci => $isi) {
             if ($isi !== null) {
