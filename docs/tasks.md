@@ -828,12 +828,14 @@ Berasal dari catatan pemilik projek di `docs/notes.md`, dibahas dan disetujui 20
 - [ ] Task 11.9 - Pengingat absen pulang pegawai `[Mudah]` · Rujukan: alur 10, 12 · Model: Sonnet medium
   - Aturan sudah ditulis di `docs/alur-dan-aturan.md` (bagian Koreksi dan tabel Kejadian bagian 12): notifikasi di sistem satu jam setelah jam pulang resmi, sekali per hari, hanya untuk pegawai yang sudah Masuk dan belum Pulang dan hari itu tidak tercatat tidak hadir. Dijalankan lewat jadwal harian.
   - Selesai bila: pengingat dites untuk yang diingatkan, yang tidak, dan tidak terkirim dua kali.
-- [ ] Task 11.10 - Pemisahan alamat landing dan sistem `[Sedang]` · Rujukan: arsi 4, 9 · Model: Sonnet high
+- [✓] ✅ Task 11.10 - Pemisahan alamat landing dan sistem `[Sedang]` · Rujukan: arsi 4, 9 · Model: Sonnet high (Selesai)
   - Aturannya di `docs/arsitektur.md` bagian Alamat landing dan sistem. Rute dipisah per host lewat pengaturan lingkungan; kosong berarti satu alamat (lokal dan situs uji). Tautan lintas host, `APP_URL`, cookie, dan pengalihan alamat lama diatur.
   - Selesai bila: dites dengan dua host palsu (pengalihan, tautan, cookie tanpa domain) dan satu host.
+  - Hasil (2026-12-10): `PisahkanAlamatSitus` (middleware global), `AlamatSitus`, `config/telaga.php`, variabel `LANDING_URL` di `.env.example`. Tautan Masuk dan Daftar PPDB di landing, logo di kartu masuk dan formulir PPDB, serta tombol Lihat Situs di Isi Halaman memakai alamat lintas host. Tes: PemisahanAlamatTest (dua host) dan SatuAlamatTest (satu host). Yang masih di luar kode dan dikerjakan saat pemasangan (Task P.3): subdomain `telaga.` di cPanel, `LANDING_URL` dan `APP_URL` di `.env` produksi, serta kunci Turnstile untuk kedua host.
 - [ ] Task 11.11 - Gerbang tahap 11 dan skenario uji untuk pemilik projek `[Sedang]` · Model: Sonnet high
   - Claude menulis skenario uji berbahasa mudah dengan paragraf yang enak dibaca, mencakup setiap peran akun dan versi sukses serta gagal, di `docs/skenario-uji.md`. Pemilik projek mencobanya sendiri; temuannya ditulis ke `docs/notes.md`, dibahas, dan menjadi Tahap 12.
   - Selesai bila: Task 11.1–11.10 selesai, CI hijau, dan skenario diserahkan.
+  - Progres (2026-12-10): `docs/skenario-uji.md` sudah ditulis (bagian A–K per peran, versi sukses dan gagal). Skenario Task 11.1 dan 11.9 ditambahkan setelah keduanya selesai (Sonnet medium); task ini baru dicentang setelah itu dan CI hijau.
 
 ---
 

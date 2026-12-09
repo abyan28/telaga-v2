@@ -409,7 +409,7 @@ Rencana (2026-12-09, nama domain masih rencana): `alkautsarceria.sch.id` untuk l
 - Tombol Masuk dan Daftar PPDB di landing memakai alamat penuh ke `telaga.`, dan logo di kartu masuk memakai alamat penuh ke domain utama.
 - Cookie sesi tidak diberi `SESSION_DOMAIN`, jadi hanya berlaku di `telaga.`. Kunci Turnstile didaftarkan untuk kedua nama host. Alamat pengirim email tetap `noreply@<domain>`.
 - Di cPanel, `telaga.` dibuat sebagai subdomain yang folder webnya sama dengan domain utama (`~/telaga/current/public`). Pertanyaan 9 di Pertanyaan untuk penyedia hosting memastikannya.
-- Dikerjakan di Task 11.10.
+- Dikerjakan di Task 11.10: middleware `PisahkanAlamatSitus` (global, bekerja hanya jika `LANDING_URL` diisi; `config/telaga.php`, kunci `alamat_landing`), dan `App\Support\AlamatSitus` untuk tautan lintas host (`urlLanding()`, `urlSistem()`). Jalur landing: `/`, `/berita`, `/berita/*`. Jalur `up` dan `livewire*` hidup di kedua host. Pengalihan permanen (301) hanya untuk GET dan HEAD, dengan query dibawa; metode lain di host yang salah dijawab 404. Host lain (misalnya alamat sementara hosting) dibiarkan, tidak dialihkan.
 
 ### Susunan folder di hosting
 ```

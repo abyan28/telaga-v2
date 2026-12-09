@@ -15,6 +15,7 @@ use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Akun;
+use App\Support\AlamatSitus;
 use App\Support\Beranda\IsiSitus;
 use App\Support\Pengaturan;
 use BackedEnum;
@@ -374,7 +375,7 @@ class IsiHalaman extends Page
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('lihat')->label('Lihat Situs')->icon('lucide-external-link')->color('gray')->url(route('beranda'), shouldOpenInNewTab: true),
+            Action::make('lihat')->label('Lihat Situs')->icon('lucide-external-link')->color('gray')->url(AlamatSitus::urlLanding(), shouldOpenInNewTab: true),
         ];
     }
 

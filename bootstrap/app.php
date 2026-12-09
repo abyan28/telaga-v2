@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\HeaderKeamanan;
 use App\Http\Middleware\PastikanAkunAktif;
+use App\Http\Middleware\PisahkanAlamatSitus;
 use App\Http\SesiAkun;
 use App\Models\Sistem\Akun;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
@@ -26,6 +27,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Header keamanan dan HTTPS untuk semua respons, termasuk panel staf dan halaman galat (spec 10.1).
         $middleware->prepend(HeaderKeamanan::class);
+
+        // Landing page dan sistem di dua host bila LANDING_URL diisi (Task 11.10).
+        $middleware->prepend(PisahkanAlamatSitus::class);
 
         $middleware->alias(['akun.aktif' => PastikanAkunAktif::class]);
 

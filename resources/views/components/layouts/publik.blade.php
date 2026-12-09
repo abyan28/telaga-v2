@@ -7,7 +7,7 @@
 
     <header class="sticky top-0 z-40 border-b border-garis bg-latar/90 backdrop-blur">
         <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-            <a href="{{ url('/') }}" class="flex min-h-11 items-center gap-2 font-semibold text-tinta">
+            <a href="{{ \App\Support\AlamatSitus::urlLanding() }}" class="flex min-h-11 items-center gap-2 font-semibold text-tinta">
                 <x-logo />
                 <span>{{ $pengaturan->namaAplikasi() }}</span>
             </a>

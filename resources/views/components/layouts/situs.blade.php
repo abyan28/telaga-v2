@@ -35,7 +35,7 @@
                 <x-sakelar-mode-gelap bentuk="geser" />
                 <a
                     class="tombol utama kecil"
-                    href="{{ auth()->check() ? \App\Http\SesiAkun::halamanAwal(auth()->user()) : route('login') }}"
+                    href="{{ auth()->check() ? \App\Http\SesiAkun::halamanAwal(auth()->user()) : \App\Support\AlamatSitus::urlSistem('/login') }}"
                     @if (auth()->check()) aria-label="Buka {{ $pengaturan->namaAplikasi() }}" @else aria-label="Masuk" @endif
                 >
                     <x-lucide-log-in aria-hidden="true" />

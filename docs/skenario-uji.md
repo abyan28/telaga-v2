@@ -1,0 +1,538 @@
+# Skenario Uji TELAGA
+
+Dokumen ini untuk dicoba sendiri oleh pemilik projek. Tidak perlu paham kode. Cukup ikuti langkahnya, lalu cocokkan dengan bagian **Seharusnya**. Jika hasilnya berbeda, catat di `docs/notes.md` dengan format:
+
+> `[baru] <nomor skenario>: <apa yang terjadi>, <apa yang diharapkan>`
+
+Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
+
+---
+
+## Sebelum mulai
+
+**Alamat.** Di komputer pengembang: `http://localhost:8000`. Di situs uji: alamat yang diberikan saat pemasangan. Setelah pemasangan, landing page dan sistem punya dua alamat (lihat skenario K).
+
+**Akun contoh.** Satu akun untuk setiap peran. Kata sandi semuanya `password`. Hanya berlaku untuk data contoh, bukan data asli.
+
+| Peran | Username | Dipakai untuk |
+|---|---|---|
+| Admin | `admin` | Mengatur akun, peran, dan pengaturan |
+| Operator | `operator` | Murid, PPDB, wali, surat, isi landing page |
+| Kepala RA | `kepala` | Menyetujui rapor, melihat laporan |
+| Bendahara | `bendahara` | Tagihan, pembayaran, kas, tabungan |
+| Guru | `guru` | Absensi kelas, rapor, absen sendiri |
+| Wali | `wali` | Portal wali: tagihan, absensi, rapor |
+
+**Cara berpindah akun.** Keluar dulu (menu avatar di kanan atas, lalu Keluar), lalu masuk dengan akun berikutnya. Atau pakai jendela penyamaran browser agar akun tidak tercampur.
+
+**Ukuran layar.** Tandanya di setiap skenario:
+
+- 💻 dicoba di laptop
+- 📱 dicoba di ponsel (atau jendela browser dikecilkan sampai sekitar 360 px)
+
+**Cara membaca skenario.** Setiap skenario punya tiga bagian:
+
+- **Langkah:** yang Anda lakukan.
+- **Seharusnya:** hasil yang benar.
+- **Versi gagal:** langkah yang sengaja salah, untuk memastikan sistem menolak dengan pesan yang jelas dan tidak merusak data.
+
+---
+
+## A. Masuk, lupa kata sandi, dan keluar (semua peran)
+
+### A1. Masuk berhasil 💻 📱
+
+**Langkah**
+1. Buka halaman masuk.
+2. Isi username `admin` dan kata sandi `password`, lalu tekan Masuk.
+
+**Seharusnya**
+- Anda masuk ke Beranda panel staf dengan sapaan sesuai jam (pagi, siang, sore, atau malam).
+- Akun `wali` masuk ke portal wali, bukan panel staf.
+
+### A2. Masuk gagal
+
+**Langkah**
+1. Isi username `admin` dengan kata sandi yang salah, lalu tekan Masuk.
+2. Ulangi dengan username yang tidak ada.
+3. Kosongkan semua isian lalu tekan Masuk.
+
+**Seharusnya**
+- Pesan galat berbahasa Indonesia, tidak membocorkan apakah username itu ada.
+- Isian yang kosong diberi tahu sebelum dikirim.
+- Akun tidak terkunci selamanya. Setelah beberapa kali salah beruntun, Anda diminta menunggu sebentar.
+
+### A3. Lupa kata sandi
+
+**Langkah**
+1. Di halaman masuk, tekan Lupa kata sandi.
+2. Isi email akun contoh (misalnya `operator@contoh.test`), lalu kirim.
+3. Ulangi dengan email yang tidak terdaftar.
+
+**Seharusnya**
+- Kedua kali muncul pesan yang sama: "Silakan cek email Anda". Sistem sengaja tidak memberi tahu email mana yang terdaftar.
+- Email hanya terkirim untuk email yang terdaftar.
+
+### A4. Keluar
+
+**Langkah**
+1. Buka menu avatar di kanan atas, lalu pilih Keluar.
+2. Tekan tombol Kembali di browser.
+
+**Seharusnya**
+- Anda kembali ke halaman masuk.
+- Tombol Kembali tidak membuka halaman yang butuh login. Anda diminta masuk lagi.
+
+### A5. Mengganti kata sandi sendiri
+
+**Langkah**
+1. Masuk sebagai `guru`, buka Profil, lalu ganti kata sandi.
+2. Coba kata sandi baru yang kurang dari 8 karakter.
+3. Coba kata sandi yang sama dengan email atau username.
+
+**Seharusnya**
+- Kata sandi yang valid tersimpan dan sesi lain akun itu dikeluarkan.
+- Langkah 2 dan 3 ditolak dengan pesan yang menjelaskan alasannya.
+
+---
+
+## B. Admin
+
+### B1. Membuat akun staf baru 💻
+
+**Langkah**
+1. Masuk sebagai `admin`, buka Manajemen Akun, lalu tambah akun.
+2. Isi nama, email, dan peran (misalnya Guru), lalu simpan.
+
+**Seharusnya**
+- Akun muncul dengan status Belum aktif. Sistem mengirim tautan aktivasi ke email itu.
+- Jika email tidak sampai, ada tombol untuk mengirim ulang atau menyalin tautan.
+
+**Versi gagal**
+- Pakai email yang sudah dipakai akun lain: ditolak, karena satu email hanya untuk satu akun.
+- Kosongkan nama atau email: ditolak dengan pesan di isian yang kosong.
+
+### B2. Mengatur izin peran
+
+**Langkah**
+1. Buka Manajemen Peran, pilih Bendahara, lalu lihat daftar izin.
+2. Coba buka peran Admin dan peran Wali.
+
+**Seharusnya**
+- Izin Bendahara dapat dicentang atau dilepas.
+- Peran Admin dan Wali dikunci: izinnya tidak dapat diubah dan peran Admin tidak dapat dihapus.
+
+### B3. Menonaktifkan akun dan melihat Log Aktivitas
+
+**Langkah**
+1. Nonaktifkan satu akun guru contoh.
+2. Buka Log Aktivitas.
+3. Coba masuk dengan akun yang baru dinonaktifkan.
+
+**Seharusnya**
+- Log mencatat siapa menonaktifkan, kapan, dan akun mana.
+- Akun nonaktif tidak dapat masuk dan mendapat pesan yang jelas.
+
+**Versi gagal**
+- Coba nonaktifkan satu-satunya akun Admin aktif: ditolak, karena minimal harus ada satu Admin aktif.
+
+### B4. Pengaturan 💻
+
+**Langkah**
+1. Buka Pengaturan. Halaman ini dibagi menjadi tab (Identitas, Kontak, Surat, Keuangan, Kelas dan PPDB, Hari Sekolah dan Rapor, Email).
+2. Ganti nama sekolah di tab Identitas, lalu simpan.
+3. Kosongkan satu isian wajib di tab yang tidak sedang terbuka, lalu tekan Simpan.
+
+**Seharusnya**
+- Nama baru tampil di bilah atas, kaki halaman, dan surat.
+- Pada langkah 3, sistem otomatis membuka tab yang berisi isian bermasalah dan menandainya.
+- Alamat halaman memuat nama tab (`?tab=...`), jadi tab yang sama terbuka saat halaman dimuat ulang.
+
+---
+
+## C. Operator: murid dan PPDB
+
+### C1. Melihat profil murid 💻 📱
+
+**Langkah**
+1. Masuk sebagai `operator`, buka Murid, lalu buka satu murid.
+
+**Seharusnya**
+- Bagian atas berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, dan jenis kelamin.
+- Isi dibagi menjadi tab: Ringkasan, Orang Tua dan Wali, Keterangan Lain, Data Tambahan, Buku Induk, Riwayat Kelas, dan Surat.
+- Tab yang masih punya isian wajib kosong diberi angka merah.
+- Di ponsel, tab dapat digeser dan tidak ada tulisan yang terpotong.
+
+### C2. Mengubah data murid
+
+**Langkah**
+1. Di profil murid, tekan Ubah.
+2. Ganti satu isian lalu simpan.
+3. Hapus isian wajib (misalnya nama), lalu simpan.
+
+**Seharusnya**
+- Halaman Ubah tidak menampilkan Riwayat Kelas dan Surat.
+- Perubahan tersimpan dan tercatat di Log Aktivitas.
+- Langkah 3 ditolak dengan pesan di isian yang kosong.
+
+### C3. Daftar murid, saringan, dan unduh 💻
+
+**Langkah**
+1. Di daftar Murid, pakai kotak cari lalu saringan kelas.
+2. Tekan ikon unduh.
+
+**Seharusnya**
+- Tombol aksi di bilah atas tabel berjarak rapi. Saat ikon cari ditekan, kotak cari melebar ke kiri dan tidak mendorong tombol lain.
+- Menu unduh berisi "Unduh tabel ini" (sesuai saringan), "Unduh data lengkap", dan "Ekspor EMIS".
+- Berkas Excel terunduh dan dapat dibuka.
+
+**Versi gagal**
+- Masuk sebagai `guru`: menu "Unduh data lengkap" tidak muncul.
+
+### C4. Pendaftaran PPDB: memeriksa dan menerima 💻
+
+**Langkah**
+1. Buka PPDB, lalu pilih satu pendaftaran berstatus Dikirim.
+2. Pada tab Dokumen, terima atau tolak setiap dokumen.
+3. Kembali ke daftar, pilih pendaftaran lain, lalu minta perbaikan dengan catatan.
+
+**Seharusnya**
+- Halaman periksa memiliki bagian atas (nama anak, status, nomor) dan tab: Ringkasan, Dokumen, Identitas Anak, Orang Tua dan Wali, Keterangan Lain, Buku Induk, Riwayat Status, Tagihan.
+- Tab Dokumen memuat angka dokumen yang menunggu pemeriksaan.
+- Dokumen baru diperiksa setelah biaya pendaftaran Lunas. Jika semua dokumen Diterima, pendaftaran otomatis Diterima.
+- Pendaftaran yang diminta diperbaiki berstatus Perlu perbaikan dan wali melihat catatannya.
+
+**Versi gagal**
+- Tolak pendaftaran tanpa mengisi alasan: ditolak, alasan wajib.
+- Coba terima dokumen sebelum biaya pendaftaran Lunas: tidak dapat dilakukan.
+
+### C5. Isi landing page 💻
+
+**Langkah**
+1. Buka Isi Halaman. Setiap bagian landing page menjadi satu tab.
+2. Ubah judul bagian Pembuka, simpan, lalu buka landing page.
+3. Di tab Foto Pembuka, unggah gambar. Coba juga berkas yang bukan gambar.
+
+**Seharusnya**
+- Perubahan tampil di landing page.
+- Berkas yang bukan gambar atau terlalu besar ditolak dengan pesan yang jelas.
+
+---
+
+## D. Bendahara: keuangan
+
+### D1. Memverifikasi bukti transfer 💻
+
+**Langkah**
+1. Masuk sebagai `bendahara`. Di Beranda ada daftar bukti transfer yang menunggu.
+2. Buka satu bukti. Foto bukti tampil di samping rincian.
+3. Tekan Sahkan.
+
+**Seharusnya**
+- Pembayaran berstatus Sah, tagihan berkurang (menjadi Sebagian atau Lunas), dan wali menerima notifikasi.
+- Transaksi yang sudah Sah tidak dapat diubah atau dihapus. Kesalahan dikoreksi dengan pembatalan yang meninggalkan baris pembalik.
+
+**Versi gagal**
+- Tolak bukti tanpa alasan: ditolak, alasan wajib.
+- Masuk sebagai `guru` dan coba membuka menu Pembayaran: menu tidak tampil. Jika alamatnya diketik langsung, sistem menolak.
+
+### D2. Tagihan dan pembatalan
+
+**Langkah**
+1. Buka Tagihan, lalu cari satu tagihan Belum dibayar.
+2. Batalkan dengan alasan.
+3. Coba batalkan tagihan yang sudah ada pembayaran Sah.
+
+**Seharusnya**
+- Langkah 2 berhasil, tagihan berstatus Dibatalkan beserta alasannya, dan tidak pernah dihapus.
+- Langkah 3 ditolak: tagihan yang sudah dibayar tidak dapat dibatalkan begitu saja.
+
+### D3. Kas, tabungan, dan unduhan 💻
+
+**Langkah**
+1. Buka Kas, lalu catat satu pemasukan.
+2. Buka Tabungan dan lihat Saldo Tabungan.
+3. Unduh daftar Pembayaran lewat menu unduh.
+
+**Seharusnya**
+- Catatan kas muncul di daftar.
+- Menu unduh pada Pembayaran memuat "Unduh data lengkap" untuk Bendahara.
+
+---
+
+## E. Kepala RA
+
+### E1. Menyetujui rapor 💻
+
+**Langkah**
+1. Masuk sebagai `kepala`. Di Beranda ada kartu rapor yang menunggu persetujuan.
+2. Buka Persetujuan Rapor, pilih satu kelas, lalu tekan Setujui. Coba juga Kembalikan dengan catatan.
+
+**Seharusnya**
+- Rapor yang disetujui bisa terbit dan dilihat wali.
+- Rapor yang dikembalikan kembali ke guru dengan catatan.
+
+**Versi gagal**
+- Kembalikan tanpa catatan: ditolak.
+- Masuk sebagai `guru` dan coba membuka Persetujuan Rapor: tidak tersedia.
+
+### E2. Melihat laporan dan tunggakan
+
+**Langkah**
+1. Buka Laporan Keuangan lalu pilih periode.
+
+**Seharusnya**
+- Laporan tampil dan dapat diunduh. Kepala RA hanya melihat, tidak mengubah transaksi.
+
+---
+
+## F. Guru
+
+### F1. Absen masuk dan pulang 📱
+
+**Langkah**
+1. Masuk sebagai `guru` dari ponsel, lalu buka Absen Saya.
+2. Tekan Masuk, izinkan akses lokasi di browser.
+3. Nanti tekan Pulang.
+
+**Seharusnya**
+- Masuk dan Pulang masing-masing sekali per hari. Pulang hanya dapat ditekan setelah Masuk.
+- Absen diterima bila Anda berada di dalam radius salah satu titik lokasi sekolah.
+- Jam diambil dari server, bukan dari jam ponsel.
+
+**Versi gagal**
+- Tolak izin lokasi: absen tidak diproses dan muncul penjelasan.
+- Absen dari luar area sekolah: ditolak dan tidak tersimpan.
+- Tekan Masuk dua kali: kedua kalinya ditolak.
+
+> Aturan untuk guru yang lupa absen pulang menunggu Task 11.9. Skenarionya ditambahkan setelah task itu selesai.
+
+### F2. Mengisi absensi kelas 📱
+
+**Langkah**
+1. Buka Absensi Kelas, pilih kelas yang diampu, lalu tandai status setiap murid.
+2. Simpan.
+
+**Seharusnya**
+- Daftar murid hanya dari kelas yang diampu.
+- Setelah disimpan, status tampil kembali saat halaman dibuka ulang.
+
+**Versi gagal**
+- Coba membuka kelas lain lewat alamat langsung: ditolak.
+
+### F3. Mengisi rapor
+
+**Langkah**
+1. Buka Pengisian Rapor, pilih satu murid, isi beberapa butir lalu simpan.
+2. Ajukan ke Kepala RA.
+
+**Seharusnya**
+- Isian tersimpan. Setelah diajukan, rapor menunggu persetujuan dan tidak dapat diedit sampai dikembalikan.
+
+### F4. Mengajukan ketidakhadiran sendiri
+
+**Langkah**
+1. Buka Pengajuan Ketidakhadiran, lalu ajukan jenis Sakit satu hari.
+2. Ajukan Sakit lebih dari 3 hari kerja tanpa melampirkan surat dokter.
+
+**Seharusnya**
+- Langkah 1 berhasil dan menunggu keputusan Kepala RA.
+- Langkah 2 ditolak: sakit lebih dari 3 hari kerja wajib dilampiri surat dokter.
+
+---
+
+## G. Wali (portal)
+
+### G1. Beranda dan perpindahan anak 📱
+
+**Langkah**
+1. Masuk sebagai `wali` dari ponsel.
+2. Lihat Beranda, lalu telusuri menu bawah (Beranda, Tagihan, Absensi, Rapor, Akun).
+
+**Seharusnya**
+- Beranda menampilkan tagihan, kehadiran, tabungan, rapor, dan pengumuman anak.
+- Jika wali punya lebih dari satu anak, anak dipilih di bagian atas.
+- Tidak ada tulisan yang terpotong dan tombol cukup besar untuk jari.
+
+### G2. Mengunggah bukti transfer 📱
+
+**Langkah**
+1. Buka Tagihan, tekan Unggah Bukti, lalu centang tagihan.
+2. Pilih foto bukti, lalu kirim.
+
+**Seharusnya**
+- Pembayaran muncul dengan status Menunggu verifikasi.
+- Setelah Bendahara mengesahkan (skenario D1), status berubah menjadi Sah.
+
+**Versi gagal**
+- Kirim tanpa memilih foto: ditolak dengan pesan.
+- Pilih berkas yang bukan gambar atau PDF: ditolak.
+
+### G3. Mengajukan izin atau sakit anak
+
+**Langkah**
+1. Buka Absensi, lalu ajukan izin untuk satu hari.
+
+**Seharusnya**
+- Pengajuan masuk ke Operator dan wali kelas. Statusnya terlihat oleh wali.
+
+### G4. Mengunduh rapor
+
+**Langkah**
+1. Buka Rapor, lalu unduh PDF rapor yang sudah terbit.
+
+**Seharusnya**
+- PDF terunduh dan hanya rapor anak sendiri yang dapat dibuka.
+
+**Versi gagal**
+- Ubah angka di alamat unduhan menjadi nomor rapor anak lain: ditolak.
+
+### G5. Wali tidak dapat masuk panel staf
+
+**Langkah**
+1. Sebagai `wali`, ketik `/staf` di alamat browser.
+
+**Seharusnya**
+- Sistem menolak atau mengarahkan kembali ke portal. Panel staf tidak terbuka.
+
+---
+
+## H. Calon wali: mendaftar PPDB
+
+### H1. Mendaftar akun dan mengisi formulir 📱
+
+**Langkah**
+1. Dari landing page, tekan Isi Formulir Pendaftaran atau Daftar PPDB.
+2. Isi nama dan email, lalu kirim.
+3. Buka tautan aktivasi dari email, buat kata sandi, lalu isi formulir pendaftaran anak sampai kirim.
+
+**Seharusnya**
+- Setelah mendaftar muncul pesan "Silakan cek email Anda".
+- Setelah aktivasi, calon wali melihat tiga menu saja: Beranda, Pendaftaran, dan Akun.
+- Formulir dapat disimpan sebagai Draf dan dilanjutkan kemudian.
+
+**Versi gagal**
+- Daftar dengan email yang sama berulang kali: pesan tetap sama, tetapi tidak dibuat akun kedua.
+- Kirim formulir dengan isian wajib kosong: ditolak dengan pesan di isian itu.
+- Saat periode PPDB ditutup, tombol Daftarkan Anak tidak tersedia.
+
+---
+
+## I. Landing page dan halaman publik
+
+### I1. Landing page 💻 📱
+
+**Langkah**
+1. Tanpa masuk, buka alamat utama.
+2. Gulir dari atas sampai kaki halaman. Perhatikan bagian Adab, peta, dan footer.
+3. Tekan Buka Google Maps.
+
+**Seharusnya**
+- Semua bagian tampil rapi, gambar muncul, dan animasinya tidak tersendat.
+- Ilustrasi bagian Adab tidak ambigu.
+- Tombol Buka Google Maps tidak menutup peta.
+- Daftar tautan di footer tersusun dalam beberapa kolom, tidak memanjang ke bawah.
+- Mode gelap dapat dinyalakan dan semua teks tetap terbaca.
+
+### I2. Berita
+
+**Langkah**
+1. Buka daftar berita, lalu satu berita.
+2. Tekan Kembali ke Beranda.
+
+**Seharusnya**
+- Hanya berita yang sudah terbit tampil, yang terbaru di atas.
+
+### I3. Halaman tidak ada
+
+**Langkah**
+1. Ketik alamat yang tidak ada, misalnya `/halaman-ngawur`.
+
+**Seharusnya**
+- Muncul halaman galat berbahasa Indonesia dengan tautan kembali, bukan tulisan teknis.
+
+---
+
+## J. Tampilan dan kenyamanan (semua peran)
+
+### J1. Mode gelap dan terang 💻 📱
+
+**Langkah**
+1. Tekan tombol matahari atau bulan di bilah atas.
+2. Buka beberapa halaman (Beranda, Murid, Tagihan).
+
+**Seharusnya**
+- Warna berganti rapi. Teks, tabel, dan tombol tetap terbaca di kedua mode.
+
+### J2. Sidebar dan menu 💻 📱
+
+**Langkah**
+1. Ciutkan dan buka sidebar. Di ponsel, buka laci menu.
+
+**Seharusnya**
+- Jarak antarmenu cukup rapat tanpa harus menggulir jauh.
+- Saat diciutkan, nama menu tampil sebagai tooltip saat disorot.
+
+### J3. Tabel kosong dan pemuatan
+
+**Langkah**
+1. Cari kata yang pasti tidak ada di daftar Murid.
+2. Pindah antarhalaman beberapa kali, lalu muat ulang halaman.
+
+**Seharusnya**
+- Keadaan kosong memakai ikon yang jelas (bukan ikon tutup) dan teks yang ramah.
+- Ikon pemuatan hilang sendiri setelah halaman selesai dan tidak tertinggal berputar. Jika pernah tertinggal, catat halaman dan langkahnya di `docs/notes.md`.
+- Halaman tidak sempat tampil tanpa gaya (berantakan) lalu pulih sendiri hanya setelah dimuat ulang. Jika terjadi, catat halamannya.
+
+### J4. Kolom unggah berkas
+
+**Langkah**
+1. Buka kolom unggah berkas di mana saja (misalnya foto di Isi Halaman).
+
+**Seharusnya**
+- Kolom unggah memakai ikon, tidak hanya tulisan.
+
+---
+
+## K. Alamat landing page dan sistem (setelah pemasangan)
+
+Skenario ini hanya berlaku di produksi atau situs uji yang sudah memakai dua alamat: alamat utama untuk landing page dan alamat `telaga.` untuk sistem. Jika masih satu alamat, lewati bagian ini.
+
+### K1. Alamat yang benar 💻
+
+**Langkah**
+1. Buka alamat utama. Tombol Masuk dan Daftar PPDB harus menuju alamat `telaga.`.
+2. Buka alamat `telaga.` lalu halaman masuk. Tekan logo di kartu masuk.
+
+**Seharusnya**
+- Landing page hanya di alamat utama. Tombol Masuk dan Daftar PPDB membawa ke alamat `telaga.`.
+- Logo di kartu masuk membawa kembali ke landing page.
+
+### K2. Alamat yang salah dialihkan
+
+**Langkah**
+1. Ketik alamat utama diikuti `/login`.
+2. Ketik alamat `telaga.` diikuti `/berita`.
+3. Buka alamat `telaga.` tanpa tambahan apa pun, setelah keluar.
+
+**Seharusnya**
+- Langkah 1 dialihkan ke `telaga.<domain>/login`.
+- Langkah 2 dialihkan ke `<domain>/berita`.
+- Langkah 3 membuka halaman masuk. Jika sudah masuk, langsung ke Beranda.
+
+### K3. Sesi tidak bocor ke landing page
+
+**Langkah**
+1. Masuk sebagai `operator` di alamat `telaga.`.
+2. Buka alamat utama di tab lain.
+
+**Seharusnya**
+- Landing page tampil seperti pengunjung biasa. Sesi login hanya berlaku di alamat `telaga.`.
+
+---
+
+## Setelah selesai
+
+1. Tulis semua temuan di `docs/notes.md` dengan format di atas.
+2. Skenario untuk Task 11.1 (footer hak cipta dan kepanjangan TELAGA) dan Task 11.9 (guru lupa absen pulang) ditambahkan setelah kedua task itu selesai.
+3. Pemeriksaan akhir oleh Kepala RA dan 1–2 orang lain dilakukan di situs uji (Task P.6), memakai skenario yang sama.

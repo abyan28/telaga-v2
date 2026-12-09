@@ -10,7 +10,7 @@
                 <p class="text-sm text-redup">Pantau halaman depan sekolah untuk jadwal pendaftaran berikutnya.</p>
             </div>
 
-            <x-tombol jenis="kedua" :href="url('/')" class="mt-6 w-full">Kembali ke Halaman Depan</x-tombol>
+            <x-tombol jenis="kedua" :href="\App\Support\AlamatSitus::urlLanding()" class="mt-6 w-full">Kembali ke Halaman Depan</x-tombol>
         @elseif ($terkirim)
             <div class="mt-4 space-y-2" role="status">
                 <p class="font-semibold text-tinta">Silakan cek email Anda.</p>

@@ -23,7 +23,7 @@
                 @if ($periode['penuh'])
                     <p class="catatan-penuh" data-ppdb="penuh">Kuota sudah penuh. Formulir yang dikirim masuk daftar tunggu.</p>
                 @endif
-                <div class="m" data-m="naik"><a class="tombol emas" href="{{ route('ppdb.daftar') }}">Isi Formulir Pendaftaran</a></div>
+                <div class="m" data-m="naik"><a class="tombol emas" href="{{ \App\Support\AlamatSitus::urlSistem('/ppdb/daftar') }}">Isi Formulir Pendaftaran</a></div>
             @else
                 <span class="status tutup m" data-m="pop"><i></i>Belum dibuka</span>
                 <h2 id="judul-ppdb" class="pecah">Penerimaan murid baru</h2>
