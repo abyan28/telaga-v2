@@ -1157,6 +1157,8 @@
 /* ---- Sorotan menu sidebar yang meluncur (resources/js/sidebar-geser.js) ---- */
 .fi-sidebar-nav-groups {
     position: relative;
+    /* Jarak antar menu utama (grup) dirapatkan dari bawaan 1,75 rem; jarak antar sub menu tidak berubah (Task 11.4). */
+    row-gap: 0.75rem;
 }
 
 .telaga-sorotan-menu {
@@ -1530,4 +1532,74 @@
     .telaga-dt-pil-aktif {
         border: 1px solid ButtonText;
     }
+}
+
+/* ---- Kepala kartu berikon (Task 11.4): ikon sejajar judul, keterangan rata kiri di bawahnya, ikon tidak pudar ---- */
+.fi-section-header:has(> .fi-icon) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 0.625rem;
+    row-gap: 0.125rem;
+    align-items: center;
+}
+
+.fi-section-header:has(> .fi-icon) > .fi-section-header-content,
+.fi-section-header:has(> .fi-icon) .fi-section-header-text-ctn {
+    display: contents;
+}
+
+.fi-section-header:has(> .fi-icon) > .fi-icon {
+    grid-column: 1;
+    grid-row: 1;
+    color: var(--primary-600);
+}
+
+.dark .fi-section-header:has(> .fi-icon) > .fi-icon {
+    color: var(--primary-400);
+}
+
+.fi-section-header:has(> .fi-icon) .fi-section-header-heading {
+    grid-column: 2;
+    grid-row: 1;
+}
+
+.fi-section-header:has(> .fi-icon) .fi-section-header-description {
+    grid-column: 1 / -1;
+    grid-row: 2;
+}
+
+.fi-section-header:has(> .fi-icon) .fi-section-header-after-ctn {
+    grid-column: 3;
+    grid-row: 1;
+}
+
+.fi-section-header:has(> .fi-icon) > .fi-section-collapse-btn {
+    grid-column: 4;
+    grid-row: 1;
+}
+
+/* ---- Kotak unggah berkas panel (FilePond) diberi ikon unggah (Task 11.4) ---- */
+.fi-fo-file-upload .filepond--drop-label label::before {
+    content: '';
+    display: block;
+    width: 1.75rem;
+    height: 1.75rem;
+    margin: 0 auto 0.5rem;
+    background-color: var(--primary-600);
+    -webkit-mask: var(--telaga-ikon-unggah) center / contain no-repeat;
+    mask: var(--telaga-ikon-unggah) center / contain no-repeat;
+}
+
+.dark .fi-fo-file-upload .filepond--drop-label label::before {
+    background-color: var(--primary-400);
+}
+
+:root {
+    /* Ikon Lucide "upload". */
+    --telaga-ikon-unggah: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4'/%3E%3Cpolyline points='17 8 12 3 7 8'/%3E%3Cline x1='12' x2='12' y1='3' y2='15'/%3E%3C/svg%3E");
+}
+
+/* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */
+:root {
+    --telaga-css-lengkap: 1;
 }

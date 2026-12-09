@@ -23,6 +23,7 @@ use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
+use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
@@ -63,6 +64,9 @@ class StafPanelProvider extends PanelProvider
 
             return $pesan === null ? [] : ['x-effect' => 'pond && pond.setOptions({ fileValidateTypeLabelExpectedTypes: '.Js::from($pesan).' })'];
         }));
+
+        // Tabel kosong memakai ikon kotak masuk kosong, bukan silang dalam lingkaran yang tampak seperti tombol tutup.
+        Table::configureUsing(fn (Table $tabel) => $tabel->emptyStateIcon('lucide-inbox'));
 
         Action::configureUsing(function (Action $aksi): void {
             $aksi->modalSubmitAction(fn (Action $action): Action => $aksi->getColor() === 'success' ? $action->color('primary') : $action);
@@ -166,7 +170,7 @@ class StafPanelProvider extends PanelProvider
                     ->visible(fn () => Auth::user() instanceof Akun && Auth::user()->adalahWali()),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js']))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/pulih-css.js']))
             ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): Htmlable => view('filament.logo-ciut'))
             // Bilah atas dalam kartu isi: tombol sidebar, sakelar mode, dan lonceng notifikasi (alur 12).
             ->renderHook(PanelsRenderHook::CONTENT_BEFORE, fn (): string => Blade::render('@include("filament.bilah-atas", ["urlNotifikasi" => $url])', ['url' => Notifikasi::getUrl()]))

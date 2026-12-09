@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 92%** (204 dari 221 poin selesai)
+**Progress: 93%** (206 dari 221 poin selesai)
 **Terakhir diperbarui:** 2026-12-10
 
 ## Titik lanjut
@@ -794,13 +794,14 @@ Berasal dari catatan pemilik projek di `docs/notes.md`, dibahas dan disetujui 20
   - Footer: daftar Jelajahi tanpa "Semua Berita" (tersisa Profil, Program, Keseharian, PPDB, Berita, Galeri, Kontak), dibagi dua kolom 4 dan 3, jadi empat kolom bersama brand dan Kontak. Baris hak cipta: "© <tahun> <nama instansi>. All Rights Reserved." di kiri, NPSN di kanan, garis pemisahnya selebar isi; di layar sempit bertumpuk rata tengah. Cek tombol media sosial yang tampak naik dan biru di tangkapan layar (kemungkinan hover).
   - Selesai bila: ketiganya tampil benar di ponsel dan laptop, dengan tes.
   - Hasil (2026-12-10): judul bawaan Adab Baik yang Dibiasakan Sejak Dini; empat ilustrasi anak baru (salam, doa, wudhu dan sholat, kebersihan) menggantikan `berbagi` (enum `GambarPembiasaan::Kebersihan`, `PENGGANTI_LAMA`, migrasi data, dan pemetaan di `IsiSitus::pembiasaan()`); tombol Buka Google Maps di bawah peta; footer menu Jelajahi dua kolom 4 dan 3 tanpa Semua Berita, hak cipta 'All Rights Reserved.' selebar isi dan bertumpuk di layar sempit. Tombol media sosial yang tampak biru ternyata keadaan sorot (hover) facebook, bukan bug. Dilihat lewat Playwright (laptop dan ponsel). Tes: tests/Feature/Beranda lulus.
-- [ ] Task 11.4 - Perbaikan CSS hilang, ikon, dan jarak di panel staf `[Sedang]` · Rujukan: ui 2, 5 · Model: Sonnet high
+- [✓] ✅ Task 11.4 - Perbaikan CSS hilang, ikon, dan jarak di panel staf `[Sedang]` · Rujukan: ui 2, 5 · Model: Sonnet high (Selesai)
   - Ikon loading macet dan halaman tampil tanpa sebagian CSS setelah pindah halaman (`referensi/bug/localhost_8000_staf_murid*.png`; sembuh dengan refresh, terjadi di banyak halaman). Dugaan: aturan CSS yang menyembunyikan elemen (`x-cloak`, indikator loading Livewire) hilang saat perpindahan SPA, atau server bawaan PHP lokal (satu proses, tanpa `PHP_CLI_SERVER_WORKERS`) menggagalkan permintaan aset. Reproduksi lewat Playwright dengan dan tanpa pekerja server, lalu perbaiki akarnya.
   - Jarak antar menu utama sidebar dirapatkan (bukan sub menu).
   - Ikon "x" dalam lingkaran pada tabel kosong diganti ikon yang tidak mirip tombol tutup.
   - Kotak unggah berkas diberi ikon.
   - Tata letak ikon kartu "ikon, judul, keterangan" (contoh kartu Isian Terisi per Isian EMIS di Kelengkapan Data): ikon sejajar dengan judul, keterangan rata, warna ikon tidak pudar. Dibuat satu komponen dan dipakai di semua kartu serupa.
   - Selesai bila: tiap butir diperiksa di semua halaman terkait lewat Playwright, dengan tes untuk yang dapat dites.
+  - Hasil (2026-12-10): pemulihan CSS panel (`resources/js/pulih-css.js` dan penanda `--telaga-css-lengkap` di akhir tema); penyebab asli tidak berhasil direproduksi di 40 perpindahan halaman (server satu proses dan empat pekerja, build dan Vite dev), jadi ditangani lewat pemulihan otomatis dan dicek lagi di Task 11.11 dan P.6; jarak antar menu utama sidebar 0,75 rem; ikon tabel kosong lucide-inbox (semua tabel); ikon pada kotak unggah panel; kepala kartu berikon diseragamkan lewat satu aturan CSS untuk semua kartu Filament. Dilihat lewat Playwright. Tes: PerbaikanCssPanelTest, folder Filament lulus.
 - [ ] Task 11.5 - Bilah alat tabel `[Sedang]` · Rujukan: ui 2 · Model: Sonnet high
   - Jarak toolbar datatable ke tombol aksi (Ekspor EMIS di Murid) terlalu jauh: dirapikan di semua tabel.
   - Ikon cari melebar ke kiri saat diklik, tidak mendorong tombol di sebelah kanan ke bawah. Berlaku di semua tabel mode `ikon`.
