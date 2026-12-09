@@ -3,8 +3,11 @@
 namespace App\Filament\Support;
 
 use App\Actions\Sistem\CatatLog;
+use App\Actions\Sistem\UnduhDataLengkap;
 use App\Enums\Sistem\AksiLog;
+use App\Support\Ekspor\DataLengkap;
 use Filament\Actions\Action;
+use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\Column;
@@ -14,6 +17,7 @@ use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Gate;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
@@ -29,6 +33,9 @@ use Symfony\Component\HttpFoundation\StreamedResponse;
  * - MODE_IKON: lebih dari dua kebutuhan. Tab saringan (bila ada) di kiri, lalu ikon cari, saringan, atur kolom,
  *   unduh, dan tombol tambah di kanan.
  * - MODE_TAMBAH: hanya tombol tambah di pojok kanan.
+ *
+ * Ikon unduh berupa satu tombol "Unduh Data". Bila tabel punya data lengkap (`$lengkap`) atau aksi unduhan lain
+ * (`$aksiUnduhan`, misalnya Ekspor EMIS), ikon itu menjadi menu: "Unduh tabel ini", "Unduh data lengkap", lalu aksi lain.
  *
  * Tombol tambah adalah aksi header halaman yang dipindah tampilannya ke bilah alat, sehingga aksi, izin,
  * dan tes-nya tetap sama.
@@ -50,8 +57,10 @@ class Datatable
      * Memasang bilah alat pada tabel: penanda mode, tab saringan, tombol tambah, dan tombol unduh.
      *
      * @param  string|null  $namaBerkas  awal nama berkas unduhan; kosong berarti tabel tanpa tombol unduh
+     * @param  DataLengkap|null  $lengkap  isi "Unduh data lengkap" (hanya pemegang `ekspor.data_lengkap` yang melihatnya)
+     * @param  array<int, Action>  $aksiUnduhan  aksi unduhan tambahan di menu unduh, setelah dua pilihan bawaan
      */
-    public static function pada(Table $tabel, string $mode, ?string $namaBerkas = null): Table
+    public static function pada(Table $tabel, string $mode, ?string $namaBerkas = null, ?DataLengkap $lengkap = null, array $aksiUnduhan = []): Table
     {
         $livewire = $tabel->getLivewire();
 
@@ -80,7 +89,7 @@ class Datatable
             ->columnManagerTriggerAction(fn (Action $action): Action => $action->icon('lucide-columns-3')->tooltip('Atur Kolom'));
 
         if ($namaBerkas !== null) {
-            $tabel->toolbarActions([self::aksiUnduh($namaBerkas)]);
+            $tabel->toolbarActions([self::menuUnduh($namaBerkas, $lengkap, $aksiUnduhan)]);
         }
 
         return $tabel;
@@ -106,6 +115,80 @@ class Datatable
         }
 
         return $hasil;
+    }
+
+    /**
+     * Ikon unduh di bilah alat. Tanpa pilihan lain ia tetap satu tombol; dengan data lengkap atau aksi unduhan lain
+     * ia menjadi menu berisi "Unduh tabel ini (N baris)", "Unduh data lengkap (N baris)", dan aksi lain itu.
+     *
+     * @param  array<int, Action>  $aksiUnduhan
+     */
+    private static function menuUnduh(string $namaBerkas, ?DataLengkap $lengkap, array $aksiUnduhan): Action|ActionGroup
+    {
+        if ($lengkap === null && $aksiUnduhan === []) {
+            return self::aksiUnduh($namaBerkas);
+        }
+
+        $butir = [
+            Action::make('unduh')
+                ->label(fn (HasTable $livewire): string => 'Unduh tabel ini ('.self::jumlahBaris($livewire).' baris)')
+                ->icon('lucide-table')
+                ->action(fn (HasTable $livewire): ?StreamedResponse => self::unduh($livewire, $namaBerkas)),
+        ];
+
+        if ($lengkap !== null) {
+            $butir[] = self::aksiUnduhLengkap($lengkap);
+        }
+
+        return ActionGroup::make([...$butir, ...$aksiUnduhan])
+            ->label('Unduh Data')
+            ->icon('lucide-download')
+            ->iconButton()
+            ->tooltip('Unduh Data')
+            ->color('gray')
+            ->dropdownPlacement('bottom-end')
+            ->extraAttributes(['class' => 'telaga-aksi telaga-aksi-netral telaga-dt-unduh'], merge: true);
+    }
+
+    /**
+     * Jumlah baris yang akan terunduh (menurut cari, saringan, dan tab), dibatasi MAKS_BARIS_UNDUH, dalam format ribuan.
+     */
+    private static function jumlahBaris(HasTable $livewire): string
+    {
+        return number_format(min((clone $livewire->getTableQueryForExport())->count(), self::MAKS_BARIS_UNDUH), 0, ',', '.');
+    }
+
+    /**
+     * Butir "Unduh data lengkap": seluruh isi halaman rincian untuk baris yang tampil, hanya bagi pemegang izin
+     * `ekspor.data_lengkap`. Aturan dan batas ada di App\Actions\Sistem\UnduhDataLengkap.
+     */
+    private static function aksiUnduhLengkap(DataLengkap $lengkap): Action
+    {
+        return Action::make('unduhLengkap')
+            ->label(fn (HasTable $livewire): string => 'Unduh data lengkap ('.self::jumlahBaris($livewire).' baris)')
+            ->icon('lucide-file-spreadsheet')
+            ->visible(fn (): bool => Gate::allows('ekspor.data_lengkap'))
+            ->action(function (HasTable $livewire) use ($lengkap): ?StreamedResponse {
+                $hasil = JalankanAksi::coba(fn (): ?array => app(UnduhDataLengkap::class)->handle(JalankanAksi::pelaku(), $lengkap, $livewire->getTableQueryForExport()));
+
+                if ($hasil === null) {
+                    Notification::make()->warning()->title('Tidak ada data untuk diunduh.')->send();
+
+                    return null;
+                }
+
+                if ($hasil['terpotong']) {
+                    Notification::make()
+                        ->warning()
+                        ->title('Unduhan dibatasi '.number_format(UnduhDataLengkap::MAKS_BARIS, 0, ',', '.').' baris pertama.')
+                        ->body('Persempit data dengan cari atau saringan untuk mengunduh sisanya.')
+                        ->send();
+                }
+
+                return response()->streamDownload(function () use ($hasil): void {
+                    echo $hasil['isi'];
+                }, $hasil['berkas'], ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
+            });
     }
 
     /**

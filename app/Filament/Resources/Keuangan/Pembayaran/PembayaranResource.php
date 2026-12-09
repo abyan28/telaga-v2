@@ -23,6 +23,7 @@ use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
+use App\Support\Ekspor\DataLengkap\DataLengkapPembayaran;
 use App\Support\Keuangan\AturanPembayaran;
 use App\Support\Keuangan\BukuKas;
 use App\Support\Keuangan\PembagianPembayaran;
@@ -493,7 +494,7 @@ class PembayaranResource extends Resource
                         Notification::make()->success()->title('Pembayaran dibatalkan.')->send();
                     }),
             ],
-        ), Datatable::MODE_IKON, 'pembayaran')
+        ), Datatable::MODE_IKON, 'pembayaran', new DataLengkapPembayaran)
             ->emptyStateHeading('Belum ada pembayaran')
             ->emptyStateDescription('Pembayaran tunai dicatat lewat Catat Pembayaran. Bukti transfer dari wali muncul di sini untuk diperiksa.');
     }

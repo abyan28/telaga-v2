@@ -19,6 +19,7 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Support\Ekspor\BukuEmisMurid;
 use Carbon\Carbon;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -318,15 +319,32 @@ class EksporEmisMuridTest extends TestCase
         $this->actingAs($this->operator);
 
         Livewire::test(DaftarMurid::class)
-            ->assertActionVisible('eksporEmis')
-            ->callAction('eksporEmis', ['cakupan' => EksporEmisMurid::CAKUPAN_AKTIF])
+            ->assertActionVisible(TestAction::make('eksporEmis')->table())
+            ->callAction(TestAction::make('eksporEmis')->table(), ['cakupan' => EksporEmisMurid::CAKUPAN_AKTIF])
             ->assertFileDownloaded('ekspor-emis-murid-'.now()->format('Y-m-d').'.xlsx');
+    }
+
+    public function test_jendela_ekspor_emis_terisi_awal_dari_tab_dan_saringan_kelas(): void
+    {
+        $this->muridLengkap();
+        $this->actingAs($this->operator);
+
+        Livewire::test(DaftarMurid::class)
+            ->set('activeTab', StatusMurid::Calon->value)
+            ->mountAction(TestAction::make('eksporEmis')->table())
+            ->assertSchemaStateSet(['cakupan' => EksporEmisMurid::CAKUPAN_AKTIF_CALON, 'kelas_id' => null]);
+
+        Livewire::test(DaftarMurid::class)
+            ->set('activeTab', 'semua')
+            ->set('tableFilters.kelas.value', (string) $this->b1->id)
+            ->mountAction(TestAction::make('eksporEmis')->table())
+            ->assertSchemaStateSet(['cakupan' => EksporEmisMurid::CAKUPAN_SEMUA, 'kelas_id' => $this->b1->id]);
     }
 
     public function test_tombol_tidak_terlihat_bagi_bendahara(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
 
-        Livewire::test(DaftarMurid::class)->assertActionHidden('eksporEmis');
+        Livewire::test(DaftarMurid::class)->assertActionHidden(TestAction::make('eksporEmis')->table());
     }
 }

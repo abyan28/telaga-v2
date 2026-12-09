@@ -13,6 +13,7 @@ use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\ProfilPegawai;
+use App\Support\Ekspor\DataLengkap\DataLengkapPegawai;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
@@ -212,7 +213,7 @@ class ProfilPegawaiResource extends Resource
                         ),
                 ]),
             [self::aksiProfil()],
-        ), Datatable::MODE_IKON)
+        ), Datatable::MODE_IKON, 'profil-pegawai', new DataLengkapPegawai)
             ->emptyStateHeading('Belum ada akun guru atau staf')
             ->emptyStateDescription('Akun guru dan staf dibuat Admin di Manajemen Akun.');
     }

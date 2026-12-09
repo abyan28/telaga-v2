@@ -19,6 +19,7 @@ use App\Models\Kesiswaan\PenempatanKelas;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Sistem\Akun;
+use App\Support\Ekspor\DataLengkap\DataLengkapMurid;
 use BackedEnum;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
@@ -154,7 +155,7 @@ class MuridResource extends Resource
                 ViewAction::make(),
                 EditAction::make(),
             ],
-        ), Datatable::MODE_IKON, 'murid')
+        ), Datatable::MODE_IKON, 'murid', new DataLengkapMurid, [AksiEksporEmis::buat()])
             ->emptyStateHeading('Belum ada murid')
             ->emptyStateDescription('Tambahkan murid dengan tombol di kanan atas, atau impor dari Excel.');
     }

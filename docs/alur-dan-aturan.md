@@ -46,6 +46,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Murid | Melihat semua murid | ✓ | ✓ | ✓ | |
 | | Melihat murid kelas sendiri | | | | ✓ |
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
+| | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Profil Pegawai (keputusan pemilik projek, 2026-12-10) | ✓ | ✓ | ✓ | |
 | PPDB | Periode, pemeriksaan berkas, daftar tunggu, buka kembali keputusan, isi formulir atas nama wali, pendaftaran pindahan dan peralihan, pengunduran diri, pembuatan NIS | ✓ | L | L | |
 | Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | | L | ✓ | |
 | | Mengubah nominal tagihan (keringanan) | | | ✓ | |

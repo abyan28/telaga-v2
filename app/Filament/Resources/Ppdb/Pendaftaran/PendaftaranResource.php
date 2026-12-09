@@ -17,6 +17,7 @@ use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
+use App\Support\Ekspor\DataLengkap\DataLengkapPendaftaran;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Resources\Resource;
@@ -147,7 +148,7 @@ class PendaftaranResource extends Resource
                     ->icon('lucide-scan-search')
                     ->url(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record])),
             ],
-        ), Datatable::MODE_IKON, 'pendaftaran-ppdb')
+        ), Datatable::MODE_IKON, 'pendaftaran-ppdb', new DataLengkapPendaftaran)
             ->recordUrl(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record]))
             ->emptyStateHeading('Belum ada pendaftaran')
             ->emptyStateDescription('Pendaftaran tampil di sini setelah calon wali mengirim formulir, atau setelah sekolah membuatnya lewat Buat Pendaftaran.');

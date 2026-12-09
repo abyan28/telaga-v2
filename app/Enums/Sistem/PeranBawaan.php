@@ -78,6 +78,7 @@ enum PeranBawaan: string
                 Izin::SuratKelola,
                 Izin::PegawaiKelola,
                 Izin::SitusKelola,
+                Izin::EksporDataLengkap,
             ],
             self::KepalaRa => [
                 Izin::LogAktivitasLihat,
@@ -100,6 +101,7 @@ enum PeranBawaan: string
                 Izin::AbsensiPegawaiLihat,
                 Izin::AbsensiPegawaiProsesPengajuan,
                 Izin::SuratLihat,
+                Izin::EksporDataLengkap,
             ],
             self::Bendahara => [
                 Izin::MuridLihat,
@@ -125,6 +127,7 @@ enum PeranBawaan: string
                 Izin::TabunganBatal,
                 Izin::TabunganImporSaldoAwal,
                 Izin::LaporanKeuanganLihat,
+                Izin::EksporDataLengkap,
             ],
             self::Guru => [
                 Izin::MuridLihatKelas,
