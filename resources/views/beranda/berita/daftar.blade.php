@@ -1,4 +1,4 @@
-<x-layouts.situs judul="Berita" :kerangka="$kerangka">
+<x-layouts.situs judul="Berita" :kerangka="$kerangka" deskripsi="Berita dan kabar kegiatan terbaru dari sekolah.">
     <div class="isi halaman-berita space-y-6">
         <h1 class="text-4xl text-utama-teks">Berita</h1>
 

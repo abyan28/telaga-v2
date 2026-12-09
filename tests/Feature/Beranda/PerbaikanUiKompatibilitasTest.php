@@ -6,6 +6,7 @@ use App\Actions\Beranda\SimpanBerita;
 use App\Actions\Beranda\UbahStatusBerita;
 use App\Enums\Beranda\StatusBerita;
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Beranda\Berita;
 use App\Models\Sistem\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
@@ -61,5 +62,21 @@ class PerbaikanUiKompatibilitasTest extends TestCase
         $html = $this->get('/login')->assertOk()->getContent();
 
         $this->assertMatchesRegularExpression('/<header[^>]*>\s*<a href="[^"]*" class="absolute left-4 top-4/', $html);
+    }
+
+    // T11: halaman publik punya meta description dan Open Graph, dan judul tab beranda memuat nama sekolah.
+    public function test_halaman_publik_punya_meta_description_dan_open_graph(): void
+    {
+        $beranda = $this->get('/')->assertOk()->getContent();
+        $this->assertMatchesRegularExpression('/<meta name="description" content="[^"]{20,}"/', $beranda);
+        $this->assertStringContainsString('<meta property="og:title"', $beranda);
+        $this->assertStringContainsString('<meta property="og:image"', $beranda);
+
+        $this->banyakBeritaTerbit(1);
+        $isi = $this->get('/berita')->assertOk()->getContent();
+        $this->assertStringContainsString('<meta name="description"', $isi);
+
+        $slug = Berita::query()->value('slug');
+        $this->get('/berita/'.$slug)->assertOk()->assertSee('<meta property="og:title" content="Berita 1">', false);
     }
 }

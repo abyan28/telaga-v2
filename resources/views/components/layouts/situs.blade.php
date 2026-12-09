@@ -1,4 +1,4 @@
-@props(['kerangka', 'judul' => null])
+@props(['kerangka', 'judul' => null, 'deskripsi' => null, 'gambar' => null])
 {{--
     Kerangka situs sekolah (ui-ux bagian 9, spec 9.5): bilah atas yang menempel, isi, dan kaki halaman hijau tua
     dengan ajakan dan dua maskot. Dipakai landing page dan halaman berita. $kerangka berasal dari IsiSitus::kerangka().
@@ -8,8 +8,12 @@
     $diBeranda = request()->routeIs('beranda');
     $awalan = $diBeranda ? '' : route('beranda');
     $kontak = $kerangka['kontak'];
+    // Judul tab untuk beranda memuat nama sekolah, dan deskripsi bawaan dipakai bila halaman tidak memberi sendiri.
+    $judulTab = $judul ?: ($namaSekolah !== $pengaturan->namaAplikasi() ? $namaSekolah : null);
+    $deskripsiHalaman = $deskripsi ?: trim($namaSekolah.($kerangka['kota'] ? ', Raudhatul Athfal di '.$kerangka['kota'] : '').'. Profil sekolah, program, jadwal harian, pendaftaran murid baru, dan berita kegiatan.');
+    $gambarHalaman = $gambar ?: ($pengaturan->urlLogo() ?: asset('images/logo-ra.png'));
 @endphp
-<x-layouts.dasar :judul="$judul" tema="sekolah">
+<x-layouts.dasar :judul="$judulTab" tema="sekolah" :deskripsi="$deskripsiHalaman" :gambar="$gambarHalaman">
     <x-landing.ilustrasi nama="pola-maskot" />
 
     <div class="situs">

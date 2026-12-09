@@ -1,4 +1,4 @@
-<x-layouts.situs :judul="$berita->judul" :kerangka="$kerangka">
+<x-layouts.situs :judul="$berita->judul" :kerangka="$kerangka" :deskripsi="$berita->cuplikan(160)" :gambar="$berita->urlSampul()">
     <article class="isi halaman-berita max-w-3xl space-y-5">
         <header class="space-y-2">
             <h1 class="text-3xl leading-tight text-utama-teks sm:text-4xl">{{ $berita->judul }}</h1>

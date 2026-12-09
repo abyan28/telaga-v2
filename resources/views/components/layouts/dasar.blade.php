@@ -1,4 +1,4 @@
-@props(['judul' => null, 'tema' => 'telaga'])
+@props(['judul' => null, 'tema' => 'telaga', 'deskripsi' => null, 'gambar' => null])
 <!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
@@ -6,6 +6,19 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light dark">
     <x-ikon-situs />
+    @if ($deskripsi)
+        {{-- Deskripsi dan kartu pratinjau tautan (Open Graph) untuk halaman publik. --}}
+        <meta name="description" content="{{ $deskripsi }}">
+        <meta property="og:type" content="website">
+        <meta property="og:locale" content="id_ID">
+        <meta property="og:site_name" content="{{ $pengaturan->namaSekolah() ?: $pengaturan->namaAplikasi() }}">
+        <meta property="og:title" content="{{ $judul ?: ($pengaturan->namaSekolah() ?: $pengaturan->namaAplikasi()) }}">
+        <meta property="og:description" content="{{ $deskripsi }}">
+        <meta property="og:url" content="{{ url()->current() }}">
+        @if ($gambar)
+            <meta property="og:image" content="{{ $gambar }}">
+        @endif
+    @endif
     <title>{{ $judul ? $judul.' · ' : '' }}{{ $pengaturan->namaAplikasi() }}</title>
 
     {{-- Mode gelap dipasang sebelum halaman tampil agar tidak berkedip. Kunci `filament:theme:mode` sama dengan Filament. --}}
