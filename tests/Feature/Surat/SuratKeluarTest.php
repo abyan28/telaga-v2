@@ -268,9 +268,10 @@ class SuratKeluarTest extends TestCase
 
         $this->assertNotFalse(simplexml_load_string($xml), 'Berkas Word harus XML yang sah walau nama memuat & dan <.');
         $teks = html_entity_decode(strip_tags($xml));
-        foreach (['Ani & Adik <Contoh>', $surat->nomor, 'Ibu Kepala', 'NIP. -', 'Kepala'] as $cari) {
+        foreach (['Ani & Adik <Contoh>', $surat->nomor, 'Ibu Kepala', 'Kepala'] as $cari) {
             $this->assertStringContainsString((string) $cari, $teks);
         }
+        $this->assertStringNotContainsString('NIP.', $teks, 'Baris NIP tidak dicetak di blok tanda tangan.');
         $this->assertStringContainsString('w:w="12188" w:h="18708"', $xml, 'Kertas F4.');
         $this->assertStringNotContainsString('<w:noWrap/>', $xml);
 

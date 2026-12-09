@@ -156,6 +156,9 @@ class TemplateSuratTest extends TestCase
         $this->assertSame('NPSN 12345678', $kop['identitas']);
         $this->assertSame(['id' => $this->kepala->id, 'nama' => 'Ibu Kepala', 'jabatan' => 'Kepala RA', 'nip' => '-'], app(PenandaTangan::class)->sekarang());
 
+        $this->atur(KunciPengaturan::JabatanPenandaSurat, 'Kepala RA Al Kautsar Klari');
+        $this->assertSame('Kepala RA Al Kautsar Klari', app(PenandaTangan::class)->sekarang()['jabatan'], 'Jabatan dibaca dari pengaturan, bukan profil pegawai.');
+
         $respons = $this->actingAs($this->admin)->get(route('jenis-surat.pratinjau', $jenis));
         $respons->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringContainsString('/MediaBox [0.000 0.000 609.450 935.430]', (string) $respons->getContent());

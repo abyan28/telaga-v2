@@ -251,7 +251,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `nama_aplikasi` | Teks | TELAGA | `docs/prd.md` |
 | `kepanjangan_aplikasi` | Teks | kosong | `docs/prd.md` |
 | `nama_sekolah` | Teks | kosong | `docs/prd.md` |
-| `nsm` | Teks | kosong | 5 (NIS) |
+| `nsm` | 12 digit angka | kosong | 5 (NIS), kop surat |
 | `logo` | Lokasi berkas | kosong | 9, 11 |
 | `alamat` | Teks | kosong | 11 (kop surat) |
 | `kota` | Teks | kosong | 9 (tempat di pengesahan rapor) |
@@ -273,6 +273,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `jam_kerja` | Jam masuk dan pulang per hari | 07.00–12.00 setiap hari kerja | 10 |
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
+| `jabatan_penanda_surat` | Teks, paling banyak 100 | `Kepala RA` | 11 |
 | `gambar_tanda_tangan` | Lokasi berkas privat dan `akun_id` pemiliknya | kosong | 11 |
 | `gambar_stempel` | Lokasi berkas privat | kosong | 11 |
 | `npsn` | Teks | kosong | 13 (kaki landing page) |

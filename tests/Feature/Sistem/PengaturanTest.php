@@ -56,7 +56,7 @@ class PengaturanTest extends TestCase
             $this->assertArrayHasKey('', $kunci->aturan(), $kunci->value);
         }
 
-        $this->assertCount(60, KunciPengaturan::cases());
+        $this->assertCount(61, KunciPengaturan::cases());
     }
 
     public function test_nilai_tersimpan_menggantikan_bawaan_dan_kosong_kembali_ke_bawaan(): void
@@ -113,6 +113,9 @@ class PengaturanTest extends TestCase
             'tahun berdiri di masa depan' => [['tahun_berdiri' => 2999], 'tahun_berdiri'],
             'akta terlalu panjang' => [['akta_notaris' => str_repeat('a', 256)], 'akta_notaris'],
             'NSM bukan angka' => [['nsm' => 'abc'], 'nsm'],
+            'NSM kurang dari 12 digit' => [['nsm' => '1012321'], 'nsm'],
+            'NSM lebih dari 12 digit' => [['nsm' => '1012332150027'], 'nsm'],
+            'jabatan penanda tangan terlalu panjang' => [['jabatan_penanda_surat' => str_repeat('a', 101)], 'jabatan_penanda_surat'],
             'telepon berisi huruf' => [['kontak_telepon' => 'abc123'], 'kontak_telepon'],
             'batas pindahan pada tanggal yang tidak ada' => [['batas_pindahan_kelompok_b' => ['hari' => 31, 'bulan' => 2]], 'batas_pindahan_kelompok_b.hari'],
             'hari sekolah tidak dikenal' => [['hari_sekolah' => ['senin', 'bukanhari']], 'hari_sekolah.1'],

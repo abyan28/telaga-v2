@@ -111,8 +111,7 @@ class WordSurat
             $bagian->addText('', [], $geser);
         }
 
-        $bagian->addText($surat['penanda']['nama'] ?? '', ['bold' => true, 'underline' => 'single'], $geser);
-        $bagian->addText('NIP. '.($surat['penanda']['nip'] ?? '-'), [], $geser);
+        $bagian->addText($surat['penanda']['nama'] ?? '', [], $geser);
     }
 
     /**

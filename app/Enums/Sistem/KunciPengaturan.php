@@ -48,6 +48,7 @@ enum KunciPengaturan: string
     case JamKerja = 'jam_kerja';
     case AkunPenandaTanganId = 'akun_penanda_tangan_id';
     case FormatNomorSurat = 'format_nomor_surat';
+    case JabatanPenandaSurat = 'jabatan_penanda_surat';
     case GambarTandaTangan = 'gambar_tanda_tangan';
     case GambarStempel = 'gambar_stempel';
     case SitusJudul = 'situs_judul';
@@ -118,6 +119,7 @@ enum KunciPengaturan: string
             self::JamKerja => 'Jam kerja',
             self::AkunPenandaTanganId => 'Penanda tangan',
             self::FormatNomorSurat => 'Format nomor surat',
+            self::JabatanPenandaSurat => 'Jabatan penanda tangan surat',
             self::GambarTandaTangan => 'Gambar tanda tangan Kepala RA',
             self::GambarStempel => 'Gambar stempel sekolah',
             self::SitusJudul => 'Judul landing page',
@@ -166,6 +168,7 @@ enum KunciPengaturan: string
             self::FaseRapor => 'Fondasi',
             self::JamKerja => array_fill_keys(['senin', 'selasa', 'rabu', 'kamis', 'jumat'], ['masuk' => '07:00', 'pulang' => '12:00']),
             self::FormatNomorSurat => '{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}',
+            self::JabatanPenandaSurat => 'Kepala RA',
             self::TitikPeta => ['lintang' => -6.3629569, 'bujur' => 107.3782270],
             self::SitusJudul => 'Tempat anak {kata} dengan gembira',
             self::SitusKataBerganti => ['belajar', 'bermain', 'mengaji', 'bertumbuh'],
@@ -188,7 +191,7 @@ enum KunciPengaturan: string
         return match ($this) {
             self::NamaAplikasi => ['' => ['nullable', 'string', 'max:50']],
             self::KepanjanganAplikasi, self::NamaSekolah, self::KontakEmail, self::SitusJudul => ['' => ['nullable', 'string', 'max:150', ...($this === self::KontakEmail ? ['email'] : [])]],
-            self::Nsm => ['' => ['nullable', 'string', 'regex:/^[0-9]{1,20}$/']],
+            self::Nsm => ['' => ['nullable', 'string', 'regex:/^[0-9]{12}$/']],
             self::Npsn => ['' => ['nullable', 'string', 'regex:/^[0-9]{8}$/']],
             self::NamaYayasan => ['' => ['nullable', 'string', 'max:150']],
             self::AktaNotaris, self::Akreditasi, self::SkIzinOperasional => ['' => ['nullable', 'string', 'max:255']],
@@ -211,6 +214,7 @@ enum KunciPengaturan: string
             self::BulanPembagianTabungan => ['' => ['integer', 'between:1,12']],
             self::RefleksiGuruBawaan, self::SitusPengantar => ['' => ['nullable', 'string', 'max:2000']],
             self::FaseRapor => ['' => ['nullable', 'string', 'max:50']],
+            self::JabatanPenandaSurat => ['' => ['nullable', 'string', 'max:100']],
             self::JamKerja => ['' => ['array'], '*.masuk' => ['required', 'date_format:H:i'], '*.pulang' => ['required', 'date_format:H:i']],
             self::FormatNomorSurat => ['' => ['nullable', 'string', 'max:60', 'regex:/^(?=.*\{urut\})(?=.*\{bulan\})(?=.*\{tahun\}).+$/']],
             self::SitusKataBerganti => ['' => ['array', 'min:1'], '*' => ['string', 'max:30']],

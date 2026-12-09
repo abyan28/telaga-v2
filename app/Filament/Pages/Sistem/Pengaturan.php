@@ -68,6 +68,7 @@ class Pengaturan extends Page
         KunciPengaturan::KontakEmail,
         KunciPengaturan::KontakJamLayanan,
         KunciPengaturan::FormatNomorSurat,
+        KunciPengaturan::JabatanPenandaSurat,
         KunciPengaturan::BatasUsiaKelompokB,
         KunciPengaturan::BatasBayarBiayaPendaftaran,
         KunciPengaturan::PersenSyaratAktif,
@@ -150,11 +151,12 @@ class Pengaturan extends Page
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         TextInput::make(KunciPengaturan::Nsm->value)
                             ->label('NSM')
-                            ->maxLength(20)
+                            ->maxLength(12)
                             ->inputMode('numeric')
+                            ->helperText('12 digit angka. Dipakai sebagai awalan NIS.')
                             ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
-                                'pattern' => '[0-9]{1,20}',
-                                'title' => 'NSM hanya berisi angka, paling banyak 20 digit.',
+                                'pattern' => '[0-9]{12}',
+                                'title' => 'NSM berisi tepat 12 digit angka.',
                             ])),
                         TextInput::make(KunciPengaturan::Npsn->value)
                             ->label('NPSN')
@@ -256,6 +258,12 @@ class Pengaturan extends Page
                             ->helperText('{urut} nomor urut, {kode} kode jenis, {bulan} bulan Romawi, {tahun} tahun. Wajib memuat {urut}, {bulan}, dan {tahun}. Nomor yang sudah terbit tidak berubah.')
                             ->maxLength(60)
                             ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '(?=.*\{urut\})(?=.*\{bulan\})(?=.*\{tahun\}).+', 'title' => 'Wajib memuat {urut}, {bulan}, dan {tahun}.'])),
+                        TextInput::make(KunciPengaturan::JabatanPenandaSurat->value)
+                            ->label('Jabatan Penanda Tangan')
+                            ->placeholder((string) KunciPengaturan::JabatanPenandaSurat->bawaan())
+                            ->helperText('Ditulis di atas tanda tangan surat, misalnya "Kepala RA Al Kautsar Klari".')
+                            ->maxLength(100)
+                            ->extraInputAttributes(ValidasiPeramban::atribut()),
                         Select::make(KunciPengaturan::AkunPenandaTanganId->value)
                             ->label('Akun Kepala RA')
                             ->helperText('Rapor belum dapat disetujui sebelum isian ini diisi. Pilihannya akun berperan Kepala RA yang tidak nonaktif.')

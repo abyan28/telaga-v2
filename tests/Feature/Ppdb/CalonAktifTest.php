@@ -98,7 +98,7 @@ class CalonAktifTest extends TestCase
         $this->bendahara = Akun::factory()->berperan(PeranBawaan::Bendahara)->create();
 
         $this->tunai = AkunKas::factory()->create(['nama' => 'Kas Tunai', 'tanggal_saldo_awal' => '2026-01-01']);
-        app(SimpanPengaturan::class)->handle($this->admin, ['akun_kas_tunai_bawaan_id' => $this->tunai->id, 'nsm' => '1012321']);
+        app(SimpanPengaturan::class)->handle($this->admin, ['akun_kas_tunai_bawaan_id' => $this->tunai->id, 'nsm' => '101232150027']);
     }
 
     /**
@@ -411,13 +411,13 @@ class CalonAktifTest extends TestCase
         app(SimpanPengaturan::class)->handle($this->admin, ['nsm' => '']);
         $this->assertDitolak(fn () => app(BuatNisMassal::class)->handle($this->operator, $this->periode), 'NSM');
 
-        app(SimpanPengaturan::class)->handle($this->admin, ['nsm' => '1012321']);
-        $this->assertSame(['jumlah' => 3, 'contoh' => '101232127001'], app(BuatNisMassal::class)->pratinjau($this->periode));
+        app(SimpanPengaturan::class)->handle($this->admin, ['nsm' => '101232150027']);
+        $this->assertSame(['jumlah' => 3, 'contoh' => '10123215002727001'], app(BuatNisMassal::class)->pratinjau($this->periode));
         $this->assertSame(3, app(BuatNisMassal::class)->handle($this->operator, $this->periode));
 
-        $this->assertSame('101232127001', $ani->murid->refresh()->nis);
-        $this->assertSame('101232127002', $budi->murid->refresh()->nis);
-        $this->assertSame('101232127003', $citra->murid->refresh()->nis);
+        $this->assertSame('10123215002727001', $ani->murid->refresh()->nis);
+        $this->assertSame('10123215002727002', $budi->murid->refresh()->nis);
+        $this->assertSame('10123215002727003', $citra->murid->refresh()->nis);
         $this->assertNull($belum->murid->refresh()->nis);
         $this->assertSame('1012321200007', $lama->murid->refresh()->nis, 'NIS lama tetap.');
         $this->assertSame(3, LogAktivitas::query()->where('aksi', AksiLog::PpdbNis->value)->count());
@@ -426,8 +426,8 @@ class CalonAktifTest extends TestCase
         // Yang memenuhi syarat belakangan mendapat nomor lanjutan, NIS lama tidak berubah.
         app(BeriPengecualian::class)->handle($this->operator, $belum, 'Uji.');
         $this->assertSame(1, app(BuatNisMassal::class)->handle($this->operator, $this->periode));
-        $this->assertSame('101232127004', $belum->murid->refresh()->nis);
-        $this->assertSame('101232127001', $ani->murid->refresh()->nis);
+        $this->assertSame('10123215002727004', $belum->murid->refresh()->nis);
+        $this->assertSame('10123215002727001', $ani->murid->refresh()->nis);
     }
 
     public function test_aktivasi_tahun_ajaran_menerapkan_calon_dan_peringatannya(): void
@@ -451,7 +451,7 @@ class CalonAktifTest extends TestCase
         app(AktifkanTahunAjaran::class)->handle($this->admin, $this->tahun);
 
         $murid = $memenuhi->murid->refresh();
-        $this->assertSame([StatusMurid::Aktif, '2027-07-12', '101232127001'], [$murid->status, $murid->tanggal_aktif?->toDateString(), $murid->nis]);
+        $this->assertSame([StatusMurid::Aktif, '2027-07-12', '10123215002727001'], [$murid->status, $murid->tanggal_aktif?->toDateString(), $murid->nis]);
         $spp = Tagihan::query()->where('murid_id', $murid->id)->whereHas('jenis', fn ($q) => $q->where('kode', KodeJenisTagihan::Spp))->orderBy('id')->get();
         $this->assertSame(['SPP Juli 2027', 'SPP Agustus 2027'], $spp->pluck('nama')->all(), 'SPP Juli penerimaan tidak dibuat ulang, Agustus disusulkan.');
         Notification::assertSentTo($memenuhi->akun, TagihanBaru::class);
@@ -491,7 +491,7 @@ class CalonAktifTest extends TestCase
         app(BeriPengecualian::class)->handle($this->operator, $pendaftaran, 'Mencicil.');
         $murid = app(JadikanAktif::class)->handle($this->operator, $pendaftaran);
 
-        $this->assertSame([StatusMurid::Aktif, '2027-10-20', '101232127001'], [$murid->status, $murid->tanggal_aktif?->toDateString(), $murid->nis]);
+        $this->assertSame([StatusMurid::Aktif, '2027-10-20', '10123215002727001'], [$murid->status, $murid->tanggal_aktif?->toDateString(), $murid->nis]);
         $this->assertSame(
             ['SPP Juli 2027', 'SPP Agustus 2027', 'SPP September 2027'],
             Tagihan::query()->where('murid_id', $murid->id)->whereHas('jenis', fn ($q) => $q->where('kode', KodeJenisTagihan::Spp))->orderBy('bulan')->orderBy('id')->pluck('nama')->all(),

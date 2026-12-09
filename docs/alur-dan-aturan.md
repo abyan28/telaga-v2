@@ -947,10 +947,10 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Jenis surat dan template
 - Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas bawaan (A4 atau F4).
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
-- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari profil pegawainya. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
+- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari profil pegawainya. Jabatan yang dicetak di atas tanda tangan diambil dari pengaturan Jabatan Penanda Tangan (bawaan "Kepala RA", dapat diisi misalnya "Kepala RA Al Kautsar Klari"), bukan dari profil pegawai. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan.
-- Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh setiap jenis surat yang dipakai sekarang diminta ke Kepala RA saat template dibuat.
+- Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh surat sekolah (Surat Keterangan satu anak atau banyak anak, surat permohonan, dan undangan) sudah diterima dan dipakai sebagai acuan tata letak. Tanggal surat yang ditulis di kanan atas sejajar Nomor dibuat Admin di templatenya.
 - Jenis surat yang sudah dipakai tidak dapat dihapus dan sumber datanya tidak dapat diganti. Jenis yang tidak dipakai lagi dinonaktifkan.
 
 ### Pembuatan
@@ -980,7 +980,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Penerbitan dan pembatalan dicatat di log.
 
 ### Unduhan dan arsip
-- Surat yang terbit dapat diunduh sebagai PDF dan Word. Isinya memuat nama dan NIP penanda tangan, ditambah gambar tanda tangan Kepala RA dan gambar stempel sekolah yang tercetak otomatis (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai untuk membuat PDF surat. Hanya tanda tangan Kepala RA yang berupa gambar. NIP ditulis "-" jika kosong.
+- Surat yang terbit dapat diunduh sebagai PDF dan Word. Blok tanda tangan memuat kota dan tanggal, jabatan, ruang tanda tangan, dan nama penanda tangan (biasa, tanpa garis bawah) tanpa baris NIP, mengikuti surat asli sekolah (foto contoh surat, keputusan pemilik projek 2026-12-09). NIP tetap dapat dipakai di isi surat lewat isian NIP. Surat itu ditambah gambar tanda tangan Kepala RA dan gambar stempel sekolah yang tercetak otomatis (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai untuk membuat PDF surat. Hanya tanda tangan Kepala RA yang berupa gambar.
 - Gambar tanda tangan dicatat sebagai milik penanda tangan saat diunggah, dan hanya dicetak pada surat yang penanda tangannya sama. Setelah Kepala RA berganti, gambar baru harus diunggah. Tanpa gambar yang cocok, PDF menyisakan ruang untuk tanda tangan basah.
 - Surat Draf dan surat yang dibatalkan hanya dapat diunduh sebagai PDF bercap DRAF atau DIBATALKAN, tanpa gambar tanda tangan dan stempel. Berkas Word tidak memuat kedua gambar itu.
 - Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.

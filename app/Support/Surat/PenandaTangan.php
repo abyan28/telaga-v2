@@ -7,8 +7,8 @@ use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
 
 /**
- * Penanda tangan surat (alur 11): akun Kepala RA yang dipilih di pengaturan, dengan NIP dan jabatan dari profil
- * pegawainya.
+ * Penanda tangan surat (alur 11): akun Kepala RA yang dipilih di pengaturan, dengan NIP dari profil pegawainya dan
+ * jabatan dari pengaturan Jabatan Penanda Tangan.
  *
  * @phpstan-type Penanda array{id: int, nama: string, jabatan: string, nip: string}
  */
@@ -35,7 +35,7 @@ class PenandaTangan
         return [
             'id' => $akun->id,
             'nama' => $akun->nama,
-            'jabatan' => $akun->profilPegawai?->jabatan ?: self::JABATAN_BAWAAN,
+            'jabatan' => trim((string) $this->pengaturan->ambil(KunciPengaturan::JabatanPenandaSurat)) ?: self::JABATAN_BAWAAN,
             'nip' => $akun->profilPegawai?->nip ?: '-',
         ];
     }

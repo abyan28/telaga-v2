@@ -71,7 +71,7 @@ class CalonMuridHalamanTest extends TestCase
         $this->bendahara = Akun::factory()->berperan(PeranBawaan::Bendahara)->create();
 
         $this->tunai = AkunKas::factory()->create(['nama' => 'Kas Tunai', 'tanggal_saldo_awal' => '2026-01-01']);
-        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_kas_tunai_bawaan_id' => $this->tunai->id, 'nsm' => '1012321']);
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_kas_tunai_bawaan_id' => $this->tunai->id, 'nsm' => '101232150027']);
     }
 
     /**
@@ -149,7 +149,7 @@ class CalonMuridHalamanTest extends TestCase
         $this->actingAs($this->operator);
         $this->periode->update(['status' => StatusPeriodePpdb::Ditutup]);
 
-        $this->assertSame([$this->periode->id => "{$this->periode->nama()} · 1 anak, mulai 101232127001"], ManageCalonMurid::pilihanPeriode());
+        $this->assertSame([$this->periode->id => "{$this->periode->nama()} · 1 anak, mulai 10123215002727001"], ManageCalonMurid::pilihanPeriode());
 
         Livewire::test(ManageCalonMurid::class)
             ->assertActionHidden(TestAction::make('jadikanAktif')->table($ani))
@@ -162,7 +162,7 @@ class CalonMuridHalamanTest extends TestCase
             ->callAction(TestAction::make('pengunduranDiri')->table($budi), ['alasan' => 'Pindah kota.'])
             ->assertNotified('Pengunduran diri dicatat. Tagihan disesuaikan dan wali dikabari.');
 
-        $this->assertSame('101232127001', $ani->murid?->refresh()->nis);
+        $this->assertSame('10123215002727001', $ani->murid?->refresh()->nis);
         $this->assertSame(StatusPendaftaran::Dibatalkan, $budi->refresh()->status);
         $this->assertSame(StatusMurid::Keluar, $budi->murid?->status);
     }

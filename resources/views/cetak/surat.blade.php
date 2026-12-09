@@ -36,7 +36,6 @@
         .ruang { position: relative; height: 28mm; }
         .ruang .tanda { position: absolute; left: 6mm; top: 3mm; height: 22mm; }
         .ruang .stempel { position: absolute; left: -12mm; top: 1mm; height: 26mm; }
-        .nama { font-weight: bold; text-decoration: underline; }
         .cap { position: fixed; top: 38%; left: 0; width: 100%; text-align: center; font-size: 72pt; font-weight: bold; color: #d9d9d9; transform: rotate(-30deg); z-index: -1; }
     </style>
 </head>
@@ -72,8 +71,7 @@
                     @if ($surat['stempel'])<img class="stempel" src="{{ $surat['stempel'] }}" alt="">@endif
                     @if ($surat['tanda_tangan'])<img class="tanda" src="{{ $surat['tanda_tangan'] }}" alt="">@endif
                 </div>
-                <div class="nama">{{ $penanda['nama'] ?? '(penanda tangan belum dipilih)' }}</div>
-                <div>NIP. {{ $penanda['nip'] ?? '-' }}</div>
+                <div>{{ $penanda['nama'] ?? '(penanda tangan belum dipilih)' }}</div>
             </td>
         </tr>
     </table>
