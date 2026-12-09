@@ -7,7 +7,7 @@
         <div class="berita-grid">
             <a class="utama-berita m" data-m="naik" href="{{ route('berita.isi', $utama->slug) }}">
                 @if ($utama->urlSampul())
-                    <img class="sampul" src="{{ $utama->urlSampul() }}" alt="" loading="lazy">
+                    <img class="sampul" src="{{ $utama->urlSampul() }}" width="1600" height="900" alt="" loading="lazy">
                 @endif
                 <div>
                     <time class="tgl" datetime="{{ $utama->terbit_pada->toDateString() }}">{{ $utama->terbit_pada->format('d/m/Y') }}</time>
@@ -19,7 +19,7 @@
                 @foreach ($berita->slice(1) as $satu)
                     <a class="kabar" href="{{ route('berita.isi', $satu->slug) }}">
                         @if ($satu->urlSampul())
-                            <img class="sampul" src="{{ $satu->urlSampul() }}" alt="" loading="lazy">
+                            <img class="sampul" src="{{ $satu->urlSampul() }}" width="1600" height="900" alt="" loading="lazy">
                         @else
                             <span class="sampul" aria-hidden="true"></span>
                         @endif

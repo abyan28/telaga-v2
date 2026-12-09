@@ -6,7 +6,7 @@
         </header>
 
         @if ($berita->urlSampul())
-            <img src="{{ $berita->urlSampul() }}" alt="" class="w-full rounded-kartu">
+            <img src="{{ $berita->urlSampul() }}" width="1600" height="900" alt="" class="w-full rounded-kartu">
         @endif
 
         {{-- Isi sudah dibersihkan dengan daftar putih saat disimpan (SimpanBerita). --}}

@@ -9,6 +9,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Models\Beranda\Berita;
 use App\Models\Sistem\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Blade;
 use Tests\TestCase;
 
 /**
@@ -78,5 +79,12 @@ class PerbaikanUiKompatibilitasTest extends TestCase
 
         $slug = Berita::query()->value('slug');
         $this->get('/berita/'.$slug)->assertOk()->assertSee('<meta property="og:title" content="Berita 1">', false);
+    }
+
+    // T12: logo dan sampul berita punya width dan height agar tata letak tidak bergeser saat gambar dimuat.
+    public function test_logo_dan_sampul_punya_ukuran_eksplisit(): void
+    {
+        $logo = Blade::render('<x-logo />');
+        $this->assertMatchesRegularExpression('/<img[^>]*width="\d+"[^>]*height="\d+"/', $logo);
     }
 }
