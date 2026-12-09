@@ -8,14 +8,16 @@
     <div class="latar-masuk">
         <canvas data-gradien aria-hidden="true"></canvas>
 
-        <a href="{{ url('/') }}" class="absolute left-4 top-4 flex min-h-11 items-center gap-2 font-semibold text-tinta">
-            <x-logo />
-            <span>{{ $pengaturan->namaAplikasi() }}</span>
-        </a>
-
-        <div class="absolute right-4 top-4">
-            <x-sakelar-mode-gelap />
-        </div>
+        <header class="contents">
+            <a href="{{ url('/') }}" class="absolute left-4 top-4 flex min-h-11 items-center gap-2 font-semibold text-tinta">
+                <x-logo />
+                <span>{{ $pengaturan->namaAplikasi() }}</span>
+            </a>
+    
+            <div class="absolute right-4 top-4">
+                <x-sakelar-mode-gelap />
+            </div>
+        </header>
 
         <main id="isi" class="w-full">
             {{ $slot }}

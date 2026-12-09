@@ -54,4 +54,12 @@ class PerbaikanUiKompatibilitasTest extends TestCase
         $this->assertStringContainsString('<figcaption>Menanam sayur</figcaption>', $galeri);
         $this->assertStringNotContainsString('role="region" aria-label="Galeri kegiatan"', $galeri);
     }
+
+    // T7: logo di halaman masuk berada di dalam landmark <header>, bukan di luar landmark.
+    public function test_logo_halaman_masuk_berada_di_dalam_header(): void
+    {
+        $html = $this->get('/login')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<header[^>]*>\s*<a href="[^"]*" class="absolute left-4 top-4/', $html);
+    }
 }
