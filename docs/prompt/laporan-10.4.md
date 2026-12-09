@@ -250,11 +250,11 @@ Tes terkait ada di `tests/Feature/Beranda/PerbaikanUiKompatibilitasTest.php` kec
 | T4 | Diperbaiki | Warna placeholder tabel, angka pil aktif, teks Kelengkapan Data, dan paginasi berita. Kontras belum diukur ulang dengan axe. |
 | T5 | Diperbaiki | Label tombol Filter menjadi "Filter, N aktif". |
 | T6 | Diperbaiki | Paginasi berita memakai tampilan sendiri tanpa `aria-label` pada `span`. |
-| T7 | Sebagian | Logo halaman masuk dan nama landmark galeri diperbaiki. Kotak "Pencarian global" di sidebar ikut keputusan T14. |
+| T7 | Diperbaiki | Logo halaman masuk, landmark galeri, dan label pencarian global (kotak dimatikan, lihat T14). |
 | T8 | Sebagian | Heading kaki situs jadi h2 dan `alt` galeri dikosongkan. `h4` callout Filament (Kenaikan Kelas, Pembagian Akhir Tahun) dibiarkan karena dibuat komponen Filament. |
 | T9 | Diperbaiki | Diukur ulang di 390 px: tautan kaki, kontak, dan tombol menu minimal 44 px. Tombol Google Maps yang terukur 36 px adalah ukuran di tengah animasi muncul, ukuran akhirnya 44 px. |
 | T10 | Bukan bug | Berkas `public/hot` sisa `composer dev` membuat aset dimuat dari IP LAN. Dihapus; dicek ulang di server sungguhan (Task 10.5, P.6). |
 | T11 | Diperbaiki | Meta description, Open Graph, dan judul tab beranda memuat nama sekolah. |
 | T12 | Sebagian | Logo dan sampul berita diberi `width` dan `height`. `livewire.js` di halaman publik dibiarkan (Alpine ikut paketnya). |
 | T13 | Sebagian | Alamat jalan diberi `autocomplete`. Nama lengkap dan panggilan sengaja tidak, karena itu nama anak, bukan nama pengisi. |
-| T14 | Menunggu keputusan | Menu dan kotak cari global vs `docs/ui-ux.md` bagian 6. |
+| T14 | Diperbaiki | Kotak cari global dimatikan (`globalSearch(false)`), dan `docs/ui-ux.md` bagian 6 disesuaikan dengan menu sekarang. Bendahara dan Kepala RA memang boleh melihat PPDB (keputusan pemilik projek, 2026-12-09). Sisa T7 ikut selesai. |

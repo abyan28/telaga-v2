@@ -103,6 +103,8 @@ class StafPanelProvider extends PanelProvider
             ->userMenu(position: UserMenuPosition::Topbar)
             ->sidebarCollapsibleOnDesktop()
             ->sidebarWidth('16rem')
+            // Tidak ada kotak cari global (ui-ux bagian 6); murid dicari lewat kolom cari di halaman Murid.
+            ->globalSearch(false)
             ->collapsedSidebarWidth('3rem')
             // Pindah halaman tanpa muat ulang: hanya isi yang berganti, sidebar tetap (ui-ux bagian 5).
             ->spa()

@@ -109,4 +109,12 @@ class PerbaikanUiKompatibilitasTest extends TestCase
 
         $this->assertMatchesRegularExpression('/aria-label="Filter, \d+ aktif"/', $html);
     }
+
+    // T14: panel staf tidak menampilkan kotak cari global.
+    public function test_panel_staf_tanpa_kotak_cari_global(): void
+    {
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+
+        $this->actingAs($admin)->get('/staf')->assertOk()->assertDontSee('fi-global-search', false);
+    }
 }

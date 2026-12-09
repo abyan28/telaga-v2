@@ -181,10 +181,10 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Kelompok | Menu |
 |---|---|
 | (tanpa kelompok) | Beranda, Absen Saya |
-| Kesiswaan | Murid, Kelengkapan Data, Akun Wali, Impor Murid, Tahun Ajaran dan Kelas, PPDB |
+| Kesiswaan | Tahun Ajaran dan Kelas, Murid, Kelengkapan Data, Akun Wali, Impor Murid, PPDB |
 | Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan Keuangan |
-| Absensi | Absensi Murid, Pengajuan Izin Murid, Hari Libur, Absensi Pegawai, Pengajuan Ketidakhadiran |
-| Rapor | Pengisian Rapor, Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Tampilan Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA), Pemeriksaan Kesehatan (diisi wali kelas), Buku Induk (Admin, Operator, Kepala RA) |
+| Absensi | Absensi Kelas, Belum Diisi, Hari Libur, Pengajuan Izin (murid), Rekap Absensi, Absensi Pegawai, Pengajuan Ketidakhadiran |
+| Rapor | Pengisian Rapor, Persetujuan Rapor (Kepala RA), Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Tampilan Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA), Pemeriksaan Kesehatan (diisi wali kelas), Buku Induk (Admin, Operator, Kepala RA) |
 | Komunikasi | Pengumuman, Surat |
 | Kepegawaian | Profil Pegawai |
 | Situs Web | Isi Halaman, Berita, Galeri |
@@ -197,8 +197,8 @@ Menu yang tampil dengan izin bawaan:
 | Peran | Kelompok yang tampil |
 |---|---|
 | Operator | Kesiswaan, Absensi murid (semua kelas) dan hari libur, Absensi pegawai (koreksi), Kepegawaian (Profil Pegawai), Rapor (lihat), Komunikasi, Tanda Tangan & Stempel, Situs web |
-| Kepala RA | Laporan keuangan dan menu keuangan lain untuk dilihat, Absensi, Rapor (persetujuan), Pengumuman, Surat (lihat), Tanda Tangan & Stempel, Log aktivitas |
-| Bendahara | Murid (lihat), Keuangan |
+| Kepala RA | Kesiswaan (Tahun Ajaran dan Kelas, Murid, PPDB untuk dilihat), Laporan keuangan dan menu keuangan lain untuk dilihat, Absensi, Rapor (persetujuan), Pengumuman, Surat (lihat), Tanda Tangan & Stempel, Log aktivitas |
+| Bendahara | Murid (lihat), PPDB (lihat), Keuangan |
 | Guru | Murid kelas sendiri, Absensi murid kelas sendiri, Pengajuan ketidakhadiran miliknya, Pengajuan izin murid (wali kelas), Setoran tabungan (wali kelas), Rapor dan pengukuran kelas sendiri, Pengumuman kelas (wali kelas) |
 | Admin | Semua menu |
 
