@@ -96,6 +96,8 @@ class PembayaranResource extends Resource
                 ->label('Tagihan')
                 ->required()
                 ->options(fn (Get $get): array => filled($get('murid_id')) ? self::pilihanTagihan((string) $get('murid_id')) : [])
+                // Tagihan yang buktinya masih Menunggu verifikasi tidak dapat dicentang, sama seperti di Bayar dari Tabungan (T12 Task 10.3).
+                ->disableOptionWhen(fn (string $value): bool => in_array((int) $value, self::idTagihanMenunggu([(int) $value]), true))
                 ->visible(fn (Get $get): bool => filled($get('murid_id')))
                 ->live()
                 ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
@@ -336,9 +338,27 @@ class PembayaranResource extends Resource
             ? Tagihan::query()->whereNull('murid_id')->where('pendaftaran_id', (int) substr($pilihan, 2))->belumLunas()
             : AturanPembayaran::tagihanKeluarga((int) $pilihan);
         $tagihan = $kueri->with(['murid', 'pendaftaran', 'jenis'])->get();
+        $menunggu = self::idTagihanMenunggu($tagihan->modelKeys());
 
         return PembagianPembayaran::urutkan($tagihan)
-            ->mapWithKeys(fn (Tagihan $t): array => [$t->id => self::labelTagihan($t)])
+            ->mapWithKeys(fn (Tagihan $t): array => [$t->id => self::labelTagihan($t).(in_array($t->id, $menunggu, true) ? ', bukti menunggu verifikasi' : '')])
+            ->all();
+    }
+
+    /**
+     * Id tagihan di antara yang diberikan yang punya bukti transfer Menunggu verifikasi, jadi belum dapat dibayar
+     * langsung sebelum buktinya disahkan atau ditolak.
+     *
+     * @param  array<int, int|string>  $idTagihan
+     * @return array<int, int>
+     */
+    public static function idTagihanMenunggu(array $idTagihan): array
+    {
+        return Tagihan::query()
+            ->whereKey($idTagihan)
+            ->whereHas('pembagian.pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::MenungguVerifikasi))
+            ->pluck('id')
+            ->map(fn ($id): int => (int) $id)
             ->all();
     }
 

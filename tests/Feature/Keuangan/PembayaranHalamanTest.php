@@ -12,6 +12,7 @@ use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\VerifikasiPembayaran;
+use App\Filament\Resources\Keuangan\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Keuangan\Pengembalian\Pages\ManagePengembalian;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\AkunKas;
@@ -172,6 +173,20 @@ class PembayaranHalamanTest extends TestCase
 
         $this->assertSame(StatusTagihan::BelumDibayar, $this->statusTagihan($kegiatan));
         $this->assertSame(100_000, $pangkal->fresh()->terbayar);
+    }
+
+    public function test_pilihan_tagihan_catat_pembayaran_menandai_dan_mengunci_tagihan_yang_buktinya_menunggu(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $menunggu = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Rekreasi', 'nominal' => 75_000]);
+        $bebas = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Outbound', 'nominal' => 60_000]);
+        $this->unggah($this->wali($murid), [$menunggu], 75_000);
+
+        $pilihan = PembayaranResource::pilihanTagihan((string) $murid->id);
+
+        $this->assertStringContainsString('bukti menunggu verifikasi', $pilihan[$menunggu->id]);
+        $this->assertStringNotContainsString('menunggu verifikasi', $pilihan[$bebas->id]);
+        $this->assertSame([$menunggu->id], PembayaranResource::idTagihanMenunggu([$menunggu->id, $bebas->id]));
     }
 
     public function test_verifikasi_pembagian_salah_ditolak_dan_tolak_wajib_alasan(): void
