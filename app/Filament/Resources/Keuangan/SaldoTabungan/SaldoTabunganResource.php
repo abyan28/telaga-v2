@@ -312,6 +312,8 @@ class SaldoTabunganResource extends Resource
                     ->integer()
                     ->minValue(1)
                     ->maxValue((int) $record->getAttribute('saldo_tabungan'))
+                    // Angka batas ditulis sebagai Rupiah seperti di seluruh aplikasi (T10 Task 10.3).
+                    ->validationMessages(['max' => 'Nominal tidak boleh lebih dari '.Rupiah::format((int) $record->getAttribute('saldo_tabungan')).'.'])
                     ->default((int) $record->getAttribute('saldo_tabungan'))
                     ->required()
                     ->extraInputAttributes(ValidasiPeramban::atribut()),

@@ -14,6 +14,13 @@ function tanggalIndonesia(iso) {
     return bagian.length === 3 ? `${bagian[2]}/${bagian[1]}/${bagian[0]}` : iso;
 }
 
+/** Menulis angka batas sebagai Rupiah (Rp60.000) jika isiannya berawalan "Rp", selain itu angka biasa. */
+function angkaBatas(el, nilai) {
+    const awalan = el.closest('.fi-input-wrp')?.querySelector('.fi-input-wrp-label')?.textContent.trim();
+
+    return awalan === 'Rp' ? `Rp${Number(nilai).toLocaleString('id-ID')}` : nilai;
+}
+
 window.pesanBawaanPeramban = function (el) {
     const v = el.validity;
 
@@ -43,11 +50,11 @@ window.pesanBawaanPeramban = function (el) {
     if (v.tooLong) return `Maksimal ${el.maxLength} karakter.`;
 
     if (v.rangeUnderflow) {
-        return tanggal ? `Tanggal tidak boleh sebelum ${tanggalIndonesia(el.min)}.` : `Nilai tidak boleh kurang dari ${el.min}.`;
+        return tanggal ? `Tanggal tidak boleh sebelum ${tanggalIndonesia(el.min)}.` : `Nilai tidak boleh kurang dari ${angkaBatas(el, el.min)}.`;
     }
 
     if (v.rangeOverflow) {
-        return tanggal ? `Tanggal tidak boleh setelah ${tanggalIndonesia(el.max)}.` : `Nilai tidak boleh lebih dari ${el.max}.`;
+        return tanggal ? `Tanggal tidak boleh setelah ${tanggalIndonesia(el.max)}.` : `Nilai tidak boleh lebih dari ${angkaBatas(el, el.max)}.`;
     }
 
     if (v.stepMismatch) return 'Nilai tidak sesuai kelipatan yang diizinkan.';

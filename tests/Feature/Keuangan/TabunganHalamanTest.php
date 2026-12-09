@@ -29,6 +29,7 @@ use App\Models\Keuangan\Penagihan;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\BukuTabungan;
+use App\Support\Rupiah;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
 use Filament\Notifications\Notification as NotifikasiFilament;
@@ -420,6 +421,20 @@ class TabunganHalamanTest extends TestCase
 
         $this->assertStringContainsString('<div class="titik">(....................................)</div>', $isi);
         $this->assertStringNotContainsString('<div class="nama">(....', $isi);
+    }
+
+    public function test_penarikan_melebihi_saldo_ditolak_dengan_batas_dalam_rupiah(): void
+    {
+        $this->actingAs($this->bendahara);
+        $this->setor($this->aisyah, 70_000);
+        $saldo = $this->saldo($this->aisyah);
+        $this->assertSame(70_000, $saldo);
+
+        $uji = Livewire::test(ManageSaldoTabungan::class)
+            ->callAction(TestAction::make('tarik')->table($this->aisyah), ['tanggal' => '2027-05-20', 'akun_kas_id' => $this->tunai->id, 'nominal' => $saldo + 1, 'penerima' => 'Ibu Aisyah'])
+            ->assertHasActionErrors(['nominal']);
+
+        $this->assertSame(['Nominal tidak boleh lebih dari '.Rupiah::format($saldo).'.'], $uji->errors()->get('mountedActions.0.data.nominal'));
     }
 
     public function test_tarik_di_luar_bulan_pembagian_mewajibkan_keterangan(): void
