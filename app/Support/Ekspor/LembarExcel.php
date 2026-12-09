@@ -82,6 +82,9 @@ class LembarExcel
                 } elseif (in_array($k, $kolomTeks, true)) {
                     $lembar->setCellValueExplicit($sel, (string) $nilai, DataType::TYPE_STRING);
                     $lembar->getStyle($sel)->getNumberFormat()->setFormatCode(NumberFormat::FORMAT_TEXT);
+                } elseif (is_string($nilai) && str_starts_with($nilai, '=')) {
+                    // Isian pengguna berawalan `=` ditulis sebagai teks agar tidak menjadi rumus Excel (injeksi rumus).
+                    $lembar->setCellValueExplicit($sel, $nilai, DataType::TYPE_STRING);
                 } else {
                     $lembar->setCellValue($sel, $nilai);
 

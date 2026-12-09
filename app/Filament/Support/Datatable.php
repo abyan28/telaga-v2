@@ -14,6 +14,7 @@ use Filament\Tables\Table;
 use Filament\Tables\View\TablesRenderHook;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Collection;
+use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Writer;
@@ -181,7 +182,8 @@ class Datatable
     }
 
     /**
-     * Menulis berkas xlsx ke keluaran: baris judul tebal, lalu isi tabel.
+     * Menulis berkas xlsx ke keluaran: baris judul tebal, lalu isi tabel. Setiap nilai ditulis sebagai teks, sehingga
+     * isian pengguna yang berawalan `=` tidak menjadi rumus Excel (injeksi rumus).
      *
      * @param  array<int, string>  $judul
      * @param  Collection<int, array<int, string>>  $isi
@@ -190,12 +192,22 @@ class Datatable
     {
         $penulis = new Writer;
         $penulis->openToFile('php://output');
-        $penulis->addRow(Row::fromValues($judul, (new Style)->setFontBold()));
+        $penulis->addRow(self::barisTeks($judul, (new Style)->setFontBold()));
 
         foreach ($isi as $baris) {
-            $penulis->addRow(Row::fromValues($baris));
+            $penulis->addRow(self::barisTeks($baris));
         }
 
         $penulis->close();
+    }
+
+    /**
+     * Baris xlsx yang semua selnya bertipe teks, agar nilai berawalan `=` tidak dibaca sebagai rumus.
+     *
+     * @param  array<int, string>  $nilai
+     */
+    private static function barisTeks(array $nilai, ?Style $gaya = null): Row
+    {
+        return new Row(array_map(fn (string $teks): StringCell => new StringCell($teks, null), $nilai), $gaya);
     }
 }
