@@ -4,6 +4,7 @@ namespace Tests\Feature\Absensi;
 
 use App\Actions\Absensi\AjukanIzin;
 use App\Actions\Absensi\BatalkanPengajuanIzin;
+use App\Actions\Absensi\HapusHariLibur;
 use App\Actions\Absensi\ProsesPengajuanIzin;
 use App\Actions\Absensi\SimpanAbsensiKelas;
 use App\Actions\Absensi\SimpanHariLibur;
@@ -216,6 +217,43 @@ class PengajuanIzinTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
         app(BatalkanPengajuanIzin::class)->handle($lain, $pengajuan);
+    }
+
+    public function test_pengajuan_diterima_terisi_lagi_saat_hari_libur_dihapus_atau_dipersingkat(): void
+    {
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $pengajuan = $this->ajukan();
+        app(ProsesPengajuanIzin::class)->terima($this->waliKelas, $pengajuan);
+        $this->assertSame(3, AbsensiMurid::query()->count());
+
+        // Libur 19 dan 20 dengan penghapusan absensi: catatan dari pengajuan ikut terhapus.
+        $libur = app(SimpanHariLibur::class)->handle($operator, ['keterangan' => 'Libur', 'tanggal_mulai' => '2027-08-19', 'tanggal_selesai' => '2027-08-20'], null, true);
+        $this->assertSame(['2027-08-23'], AbsensiMurid::query()->get()->map(fn (AbsensiMurid $a): string => $a->tanggal->toDateString())->all());
+
+        // Dipersingkat menjadi 19 saja: tanggal 20 kembali Sakit dari pengajuan.
+        app(SimpanHariLibur::class)->handle($operator, ['keterangan' => 'Libur', 'tanggal_mulai' => '2027-08-19', 'tanggal_selesai' => '2027-08-19'], $libur);
+        $this->assertSame(['2027-08-20', '2027-08-23'], AbsensiMurid::query()->orderBy('tanggal')->get()->map(fn (AbsensiMurid $a): string => $a->tanggal->toDateString())->all());
+
+        // Dihapus: tanggal 19 juga kembali.
+        app(HapusHariLibur::class)->handle($operator, $libur->fresh());
+        $catatan = AbsensiMurid::query()->whereDate('tanggal', '2027-08-19')->firstOrFail();
+        $this->assertSame(StatusAbsensi::Sakit, $catatan->status);
+        $this->assertSame($pengajuan->id, $catatan->pengajuan_izin_id);
+        $this->assertSame(3, AbsensiMurid::query()->count());
+    }
+
+    public function test_menerapkan_ulang_pengajuan_tidak_menimpa_isian_guru(): void
+    {
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $pengajuan = $this->ajukan(['tanggal_selesai' => '2027-08-19']);
+        app(ProsesPengajuanIzin::class)->terima($this->waliKelas, $pengajuan);
+        AbsensiMurid::query()->update(['status' => StatusAbsensi::Hadir, 'pengajuan_izin_id' => null]);
+
+        $libur = app(SimpanHariLibur::class)->handle($operator, ['keterangan' => 'Libur', 'tanggal_mulai' => '2027-08-19', 'tanggal_selesai' => '2027-08-19'], null, true);
+        AbsensiMurid::query()->create(['murid_id' => $this->aisyah->id, 'kelas_id' => $this->kelas->id, 'tanggal' => '2027-08-19', 'status' => StatusAbsensi::Hadir, 'diubah_oleh_id' => $this->waliKelas->id]);
+        app(HapusHariLibur::class)->handle($operator, $libur);
+
+        $this->assertSame(StatusAbsensi::Hadir, AbsensiMurid::query()->whereDate('tanggal', '2027-08-19')->sole()->status);
     }
 
     public function test_menerima_mengisi_hari_efektif_saja_dan_hari_itu_tetap_belum_diisi_untuk_kelas(): void

@@ -643,6 +643,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Admin dan Operator mengisi daftar hari libur. Isinya tanggal atau rentang tanggal, beserta keterangan, misalnya libur semester, libur Ramadan, atau libur Idulfitri. Hari libur berlaku untuk semua kelas.
 - **Hari efektif** adalah hari sekolah di dalam tanggal semester (lihat bagian 4) yang bukan hari libur. Absensi hanya dapat diisi pada hari efektif.
 - Jika tanggal yang sudah berisi absensi dijadikan hari libur, sistem meminta konfirmasi, lalu menghapus absensi pada tanggal itu.
+- Jika hari libur dihapus atau dipersingkat, pengajuan izin dan sakit wali yang sudah Diterima diisikan lagi ke tanggal yang kembali menjadi hari efektif. Catatan absensi yang sudah ada pada tanggal itu tidak ditimpa.
 
 ### Pencatatan absensi
 - Satu catatan untuk satu murid pada satu tanggal. Statusnya **Hadir**, **Sakit**, **Izin**, atau **Alpa**. Keterangan boleh diisi, misalnya "demam".

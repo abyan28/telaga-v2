@@ -20,7 +20,7 @@ use Illuminate\Validation\ValidationException;
  */
 class SimpanHariLibur
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private ProsesPengajuanIzin $pengajuanIzin) {}
 
     /**
      * Menyimpan hari libur dari isian. `$hapusAbsensi` bernilai true setelah pengguna mengonfirmasi penghapusan absensi.
@@ -69,7 +69,10 @@ class SimpanHariLibur
 
             $hariLibur = HariLibur::query()->lockForUpdate()->findOrFail($hariLibur->id);
             $lama = $this->ringkas($hariLibur);
+            $rentangLama = [$hariLibur->tanggal_mulai->copy(), $hariLibur->tanggal_selesai->copy()];
             $hariLibur->update($kolom);
+            // Tanggal yang tidak lagi libur kembali menerima pengajuan izin yang sudah Diterima (T13 Task 10.3).
+            $this->pengajuanIzin->terapkanUlang($rentangLama[0], $rentangLama[1]);
             [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $this->ringkas($hariLibur->refresh()));
 
             if ($nilaiLama !== [] || $nilaiBaru !== [] || $terdampak > 0) {

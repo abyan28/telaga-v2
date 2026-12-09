@@ -148,6 +148,44 @@ class ProsesPengajuanIzin
     }
 
     /**
+     * Mengisi lagi absensi dari pengajuan yang sudah Diterima pada tanggal yang baru menjadi hari efektif, misalnya
+     * karena hari libur dihapus atau dipersingkat (absensi hari libur ikut terhapus saat libur dibuat). Hanya hari
+     * dalam `$mulai` sampai `$selesai` yang belum punya catatan absensi, supaya isian guru tidak tertimpa. Tahun
+     * ajaran yang sudah dikunci dilewati. Mengembalikan jumlah catatan yang diisi. Dipanggil di dalam transaksi pemanggil.
+     */
+    public function terapkanUlang(Carbon $mulai, Carbon $selesai): int
+    {
+        $diisi = 0;
+        $pengajuan = PengajuanIzin::query()->with('kelas.tahunAjaran')
+            ->where('status', StatusPengajuanIzin::Diterima)
+            ->whereDate('tanggal_mulai', '<=', $selesai->toDateString())
+            ->whereDate('tanggal_selesai', '>=', $mulai->toDateString())
+            ->get();
+
+        foreach ($pengajuan as $p) {
+            if ($p->kelas->tahunAjaran->terkunci()) {
+                continue;
+            }
+
+            foreach ($this->hariTerisi($p) as $h) {
+                $tanggal = $h['tanggal']->toDateString();
+
+                if ($tanggal < $mulai->toDateString() || $tanggal > $selesai->toDateString()) {
+                    continue;
+                }
+
+                $baru = AbsensiMurid::query()->firstOrCreate(
+                    ['murid_id' => $p->murid_id, 'tanggal' => $tanggal],
+                    ['kelas_id' => $h['kelas_id'], 'status' => $p->jenis->statusAbsensi(), 'keterangan' => $p->keterangan, 'pengajuan_izin_id' => $p->id, 'diubah_oleh_id' => $p->diproses_oleh_id],
+                );
+                $diisi += $baru->wasRecentlyCreated ? 1 : 0;
+            }
+        }
+
+        return $diisi;
+    }
+
+    /**
      * Hari efektif dalam rentang pengajuan (termasuk yang ke depan) beserta kelas murid pada hari itu. Hari tanpa
      * penempatan dilewati.
      *

@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class HapusHariLibur
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private ProsesPengajuanIzin $pengajuanIzin) {}
 
     /**
      * Menghapus hari libur dan mencatatnya di log beserta nilai lamanya.
@@ -40,6 +40,9 @@ class HapusHariLibur
             );
 
             $hariLibur->delete();
+
+            // Pengajuan izin yang sudah Diterima tidak boleh hilang hanya karena tanggalnya pernah libur (T13 Task 10.3).
+            $this->pengajuanIzin->terapkanUlang($hariLibur->tanggal_mulai, $hariLibur->tanggal_selesai);
         });
     }
 }
