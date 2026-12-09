@@ -204,7 +204,7 @@ class Akun extends Authenticatable implements FilamentUser, HasName
      */
     public function profilPegawai(): HasOne
     {
-        return $this->hasOne(ProfilPegawai::class, 'akun_id');
+        return $this->hasOne(ProfilPegawai::class, 'akun_id')->chaperone('akun');
     }
 
     /**

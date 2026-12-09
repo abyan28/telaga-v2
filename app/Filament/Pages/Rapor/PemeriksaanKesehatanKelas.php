@@ -135,20 +135,22 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
      */
     public function pilihanKelas(): array
     {
-        $akun = Auth::user();
+        return once(function (): array {
+            $akun = Auth::user();
 
-        if (! $akun instanceof Akun) {
-            return [];
-        }
+            if (! $akun instanceof Akun) {
+                return [];
+            }
 
-        $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
-            ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
+            $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
+                ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
 
-        if (! $akun->punyaIzin(Izin::PengukuranLihat)) {
-            $kelas->pernahDiampuOleh($akun);
-        }
+            if (! $akun->punyaIzin(Izin::PengukuranLihat)) {
+                $kelas->pernahDiampuOleh($akun);
+            }
 
-        return $kelas->get()->mapWithKeys(fn (Kelas $k): array => [$k->id => "{$k->nama} ({$k->tahunAjaran->nama})"])->all();
+            return $kelas->get()->mapWithKeys(fn (Kelas $k): array => [$k->id => "{$k->nama} ({$k->tahunAjaran->nama})"])->all();
+        });
     }
 
     /**
@@ -158,10 +160,12 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
      */
     public function pilihanSemester(mixed $kelasId): array
     {
-        $kelas = is_numeric($kelasId) ? Kelas::query()->find((int) $kelasId) : null;
+        return once(function () use ($kelasId): array {
+            $kelas = is_numeric($kelasId) ? Kelas::query()->find((int) $kelasId) : null;
 
-        return $kelas === null ? [] : Semester::query()->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->orderBy('tanggal_mulai')->get()
-            ->mapWithKeys(fn (Semester $s): array => [$s->id => $s->jenis->label()])->all();
+            return $kelas === null ? [] : Semester::query()->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->orderBy('tanggal_mulai')->get()
+                ->mapWithKeys(fn (Semester $s): array => [$s->id => $s->jenis->label()])->all();
+        });
     }
 
     /**
@@ -190,11 +194,13 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
         $kelasId = $this->data['kelas_id'] ?? null;
         $semesterId = $this->data['semester_id'] ?? null;
 
-        if (! is_numeric($kelasId) || ! is_numeric($semesterId) || ! isset($this->pilihanKelas()[(int) $kelasId], $this->pilihanSemester($kelasId)[(int) $semesterId])) {
-            return null;
-        }
+        return once(function () use ($kelasId, $semesterId): ?array {
+            if (! is_numeric($kelasId) || ! is_numeric($semesterId) || ! isset($this->pilihanKelas()[(int) $kelasId], $this->pilihanSemester($kelasId)[(int) $semesterId])) {
+                return null;
+            }
 
-        return [Kelas::query()->with('tahunAjaran')->findOrFail((int) $kelasId), Semester::query()->findOrFail((int) $semesterId)];
+            return [Kelas::query()->with('tahunAjaran')->findOrFail((int) $kelasId), Semester::query()->findOrFail((int) $semesterId)];
+        });
     }
 
     /**
@@ -205,7 +211,7 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
         $pilihan = $this->terpilih();
         $akun = Auth::user();
 
-        return $pilihan !== null && $akun instanceof Akun && SimpanPemeriksaanKesehatan::boleh($akun, $pilihan[0]);
+        return $pilihan !== null && $akun instanceof Akun && once(fn (): bool => SimpanPemeriksaanKesehatan::boleh($akun, $pilihan[0]));
     }
 
     /**
@@ -224,6 +230,7 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
                 [$kelas, $semester] = $pilihan;
 
                 return Murid::query()
+                    ->with(['pemeriksaanKesehatan' => fn ($q) => $q->where('semester_id', $semester->id)])
                     ->whereIn('id', PenempatanKelas::query()->select('murid_id')->where('kelas_id', $kelas->id)->bertumpuk($semester->tanggal_mulai, $semester->tanggal_selesai));
             })
             ->defaultSort('nama_lengkap')
@@ -300,7 +307,12 @@ class PemeriksaanKesehatanKelas extends Page implements HasTable
     {
         $semester = $this->data['semester_id'] ?? null;
 
-        return is_numeric($semester) ? PemeriksaanKesehatan::query()->where('murid_id', $murid->id)->where('semester_id', (int) $semester)->first() : null;
+        if (! is_numeric($semester)) {
+            return null;
+        }
+
+        return $murid->loadMissing(['pemeriksaanKesehatan' => fn ($q) => $q->where('semester_id', (int) $semester)])
+            ->pemeriksaanKesehatan->firstWhere('semester_id', (int) $semester);
     }
 
     /**

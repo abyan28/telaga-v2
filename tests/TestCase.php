@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use Closure;
 use Database\Seeders\DataBawaanSeeder;
 use DOMDocument;
 use Filament\Notifications\Livewire\Notifications;
@@ -9,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Notifications\NotificationMailbox;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Http\Client\Factory as HttpFactory;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 
 abstract class TestCase extends BaseTestCase
@@ -76,5 +78,20 @@ abstract class TestCase extends BaseTestCase
 
         $this->assertNotNull($klik, 'Tombol Salin Tautan tidak ditemukan.');
         $this->assertMatchesRegularExpression('#clipboard\.writeText\(\'http[^\']+/aktivasi/[^\']+\'\)#', str_replace('\/', '/', $klik));
+    }
+
+    /**
+     * Jumlah kueri database yang dijalankan sebuah pekerjaan. Dipakai memastikan halaman daftar tidak bertanya ke
+     * database sekali per baris (Task 10.2).
+     */
+    protected function jumlahKueri(Closure $pekerjaan): int
+    {
+        DB::flushQueryLog();
+        DB::enableQueryLog();
+        $pekerjaan();
+        $jumlah = count(DB::getQueryLog());
+        DB::disableQueryLog();
+
+        return $jumlah;
     }
 }

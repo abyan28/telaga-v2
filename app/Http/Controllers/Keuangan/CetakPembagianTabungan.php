@@ -9,7 +9,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
-use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\PembagianTabungan;
 use App\Support\Pengaturan;
@@ -77,7 +76,7 @@ class CetakPembagianTabungan extends Controller
                 ->whereRaw(SaldoTabunganResource::RUMUS_SALDO.' > 0')
                 ->select('murid.*')
                 ->selectRaw(SaldoTabunganResource::RUMUS_SALDO.' AS saldo_tabungan')
-                ->with('penempatanHariIni.kelas'),
+                ->with(['penempatanHariIni.kelas', 'tagihanDipotong.jenis']),
             $kelas,
         )->orderBy('nama_lengkap')->get();
 
@@ -93,7 +92,7 @@ class CetakPembagianTabungan extends Controller
                 'kelas' => $satu->penempatanHariIni->kelas->nama ?? $satu->status->label(),
                 'saldo' => $saldo,
                 'potongan' => array_sum($potongan),
-                'tagihan' => Tagihan::query()->whereKey(array_keys($potongan))->orderBy('jatuh_tempo')->pluck('nama')->implode(', '),
+                'tagihan' => $satu->tagihanDipotong->only(array_keys($potongan))->sortBy('jatuh_tempo')->pluck('nama')->implode(', '),
                 'diterima' => $saldo - array_sum($potongan),
             ];
         })->all();

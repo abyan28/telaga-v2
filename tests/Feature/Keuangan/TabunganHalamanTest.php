@@ -417,4 +417,21 @@ class TabunganHalamanTest extends TestCase
         $this->assertSame(10_000, app(BukuTabungan::class)->saldo($this->bima));
         $this->assertTrue(app(TarikTabungan::class)->perluKeterangan($this->bima, today()));
     }
+
+    public function test_jumlah_kueri_pembagian_akhir_tahun_tidak_bertambah_per_anak(): void
+    {
+        $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP April 2027', 'bulan' => '2027-04-01', 'jatuh_tempo' => '2027-04-10']);
+        $this->setor($this->aisyah, 200_000);
+        $this->actingAs($this->bendahara);
+        $buka = fn () => Livewire::test(PembagianAkhirTahun::class)->assertSee('SPP April 2027 Aisyah');
+        $buka();
+        $satuAnak = $this->jumlahKueri($buka);
+
+        foreach ([$this->bima, $this->citra] as $murid) {
+            $this->buatTagihanUji($murid, KodeJenisTagihan::Spp, ['nama' => 'SPP April 2027', 'bulan' => '2027-04-01', 'jatuh_tempo' => '2027-04-10']);
+            $this->setor($murid, 200_000);
+        }
+
+        $this->assertSame($satuAnak, $this->jumlahKueri($buka));
+    }
 }

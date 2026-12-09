@@ -184,7 +184,7 @@ class KasTest extends TestCase
 
         $pembayaran = $this->bayar([$spp, $kegiatanA, $kegiatanB], 260_000);
 
-        $baris = TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->with('kategori')->orderBy('nominal')->get();
+        $baris = TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->with('kategori.jenisTagihan')->orderBy('nominal')->get();
         $this->assertSame([100_000, 160_000], $baris->pluck('nominal')->all());
         $this->assertSame(['Biaya Kegiatan', 'SPP'], $baris->map(fn (TransaksiKas $b): string => (string) $b->kategori?->jenisTagihan?->nama)->sort()->values()->all());
         $this->assertTrue($baris->every(fn (TransaksiKas $b): bool => $b->jenis === JenisTransaksiKas::Masuk && $b->akun_kas_id === $this->tunai->id && $b->tanggal->toDateString() === '2027-03-09'));

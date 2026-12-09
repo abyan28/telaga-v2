@@ -42,8 +42,13 @@ class BuatDrafRapor
             $dipindah = 0;
             $refleksi = $jenis === JenisRapor::Utama ? $this->pengaturan->ambil(KunciPengaturan::RefleksiGuruBawaan) : null;
 
-            foreach (self::muridKelas($kelas, $semester) as $murid) {
-                $ada = Rapor::query()->jenis($jenis)->where('murid_id', $murid->id)->where('semester_id', $semester->id)->orderByDesc('versi')->lockForUpdate()->first();
+            $daftarMurid = self::muridKelas($kelas, $semester);
+            // Versi terbaru setiap murid, dikunci sekaligus dalam satu kueri.
+            $terbaru = Rapor::query()->jenis($jenis)->whereIn('murid_id', $daftarMurid->modelKeys())->where('semester_id', $semester->id)
+                ->orderByDesc('versi')->lockForUpdate()->get()->unique('murid_id')->keyBy('murid_id');
+
+            foreach ($daftarMurid as $murid) {
+                $ada = $terbaru->get($murid->id);
 
                 if ($ada === null) {
                     Rapor::query()->create([

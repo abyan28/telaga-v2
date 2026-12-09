@@ -17,6 +17,7 @@ use App\Models\Sistem\Akun;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use stdClass;
 
 /**
  * Pembaca rekap absensi murid (alur 8, Absensi yang belum diisi dan Rekap absensi). Hari dihitung hanya sampai hari
@@ -97,7 +98,7 @@ class RekapAbsensi
 
             foreach ($hari as $tanggal) {
                 if ($daftar->contains(fn (PenempatanKelas $p): bool => $this->berlaku($p, $tanggal))) {
-                    $this->tambah($hitungan, $kelas->id, $tanggal, (int) $idMurid, $disimpan, $catatan);
+                    $this->tambah($hitungan, $kelas->id, $tanggal->toDateString(), (int) $idMurid, $disimpan, $catatan);
                 }
             }
 
@@ -133,14 +134,17 @@ class RekapAbsensi
         $disimpan = $this->absensiKelasDisimpan($idKelas, $hari);
         $catatan = $this->catatan($penempatan->pluck('murid_id')->unique()->values()->all(), $hari);
         $hasil = [];
+        // Tanggal penempatan diubah ke teks sekali, karena dibandingkan untuk setiap hari dan setiap murid.
+        $rentang = $penempatan->map(fn (PenempatanKelas $p): array => [$p->tanggal_mulai->toDateString(), $p->tanggal_selesai?->toDateString(), $p->kelas_id, $p->murid_id])->all();
 
         foreach ($hari as $tanggal) {
             $kunci = $tanggal->format('Y-m');
+            $teks = $tanggal->toDateString();
             $hasil[$kunci] ??= $this->kosong();
 
-            foreach ($penempatan as $p) {
-                if ($this->berlaku($p, $tanggal)) {
-                    $this->tambah($hasil[$kunci], $p->kelas_id, $tanggal, $p->murid_id, $disimpan, $catatan);
+            foreach ($rentang as [$mulai, $selesai, $kelas, $murid]) {
+                if ($mulai <= $teks && ($selesai === null || $selesai >= $teks)) {
+                    $this->tambah($hasil[$kunci], $kelas, $teks, $murid, $disimpan, $catatan);
                 }
             }
         }
@@ -168,27 +172,41 @@ class RekapAbsensi
      */
     public function perMuridSemester(Murid $murid, Semester $semester, ?CarbonInterface $sampai = null): array
     {
+        return $this->banyakMuridSemester([$murid->id], $semester, $sampai)[$murid->id];
+    }
+
+    /**
+     * Rekap semester beberapa murid sekaligus dengan jumlah kueri yang tetap, untuk daftar satu kelas.
+     *
+     * @param  list<int>  $idMurid
+     * @return array<int, Hitungan> per id murid
+     */
+    public function banyakMuridSemester(array $idMurid, Semester $semester, ?CarbonInterface $sampai = null): array
+    {
         $akhir = $sampai !== null && $sampai->lt($semester->tanggal_selesai) ? $sampai : $semester->tanggal_selesai;
         $hari = $this->hariEfektif($semester->tanggal_mulai, $akhir);
-        $hitungan = $this->kosong();
+        $hasil = array_fill_keys($idMurid, $this->kosong());
 
-        if ($hari === []) {
-            return $hitungan;
+        if ($hari === [] || $idMurid === []) {
+            return $hasil;
         }
 
-        $penempatan = PenempatanKelas::query()->where('murid_id', $murid->id)->bertumpuk($hari[0], $hari[array_key_last($hari)])->get();
-        $disimpan = $this->absensiKelasDisimpan($penempatan->pluck('kelas_id')->unique()->all(), $hari);
-        $catatan = $this->catatan([$murid->id], $hari);
+        $penempatan = PenempatanKelas::query()->whereIn('murid_id', $idMurid)->bertumpuk($hari[0], $hari[array_key_last($hari)])->get();
+        $disimpan = $this->absensiKelasDisimpan($penempatan->pluck('kelas_id')->unique()->values()->all(), $hari);
+        $catatan = $this->catatan($idMurid, $hari);
+        $penempatan = $penempatan->groupBy('murid_id');
 
-        foreach ($hari as $tanggal) {
-            $p = $penempatan->first(fn (PenempatanKelas $p): bool => $this->berlaku($p, $tanggal));
+        foreach ($idMurid as $id) {
+            foreach ($hari as $tanggal) {
+                $p = $penempatan->get($id)?->first(fn (PenempatanKelas $p): bool => $this->berlaku($p, $tanggal));
 
-            if ($p !== null) {
-                $this->tambah($hitungan, $p->kelas_id, $tanggal, $murid->id, $disimpan, $catatan);
+                if ($p !== null) {
+                    $this->tambah($hasil[$id], $p->kelas_id, $tanggal->toDateString(), $id, $disimpan, $catatan);
+                }
             }
         }
 
-        return $hitungan;
+        return $hasil;
     }
 
     /**
@@ -221,11 +239,11 @@ class RekapAbsensi
             }
 
             $jumlahHari++;
-            $this->tambah($hitungan, $p->kelas_id, $tanggal, $murid->id, $disimpan, $catatan);
+            $this->tambah($hitungan, $p->kelas_id, $tanggal->toDateString(), $murid->id, $disimpan, $catatan);
             $baris = $catatan[$murid->id.'|'.$tanggal->toDateString()] ?? null;
 
-            if ($baris !== null && isset($disimpan[$p->kelas_id.'|'.$tanggal->toDateString()]) && $baris->status !== StatusAbsensi::Hadir) {
-                $tidakHadir[] = ['tanggal' => $tanggal, 'status' => $baris->status, 'keterangan' => $baris->keterangan, 'dariPengajuan' => $baris->pengajuan_izin_id !== null];
+            if ($baris !== null && isset($disimpan[$p->kelas_id.'|'.$tanggal->toDateString()]) && $baris->status !== StatusAbsensi::Hadir->value) {
+                $tidakHadir[] = ['tanggal' => $tanggal, 'status' => StatusAbsensi::from($baris->status), 'keterangan' => $baris->keterangan, 'dariPengajuan' => $baris->pengajuan_izin_id !== null];
             }
         }
 
@@ -347,20 +365,19 @@ class RekapAbsensi
      *
      * @param  Hitungan  $hitungan
      * @param  array<string, bool>  $disimpan
-     * @param  array<string, AbsensiMurid>  $catatan
+     * @param  array<string, stdClass>  $catatan
      */
-    private function tambah(array &$hitungan, int $idKelas, Carbon $tanggal, int $idMurid, array $disimpan, array $catatan): void
+    private function tambah(array &$hitungan, int $idKelas, string $tanggal, int $idMurid, array $disimpan, array $catatan): void
     {
-        $kunci = $tanggal->toDateString();
-        $baris = $catatan[$idMurid.'|'.$kunci] ?? null;
+        $baris = $catatan[$idMurid.'|'.$tanggal] ?? null;
 
-        if (! isset($disimpan[$idKelas.'|'.$kunci]) || $baris === null) {
+        if (! isset($disimpan[$idKelas.'|'.$tanggal]) || $baris === null) {
             $hitungan['belum']++;
 
             return;
         }
 
-        $hitungan[$baris->status->value]++;
+        $hitungan[StatusAbsensi::from($baris->status)->value]++;
     }
 
     /**
@@ -378,20 +395,22 @@ class RekapAbsensi
 
         return AbsensiKelas::query()->whereIn('kelas_id', $idKelas)
             ->whereBetween('tanggal', [$hari[0]->toDateString(), $hari[array_key_last($hari)]->toDateString()])
-            ->get()->mapWithKeys(fn (AbsensiKelas $a): array => [$a->kelas_id.'|'.$a->tanggal->toDateString() => true])->all();
+            ->toBase()->get(['kelas_id', 'tanggal'])->mapWithKeys(fn (stdClass $a): array => [$a->kelas_id.'|'.$a->tanggal => true])->all();
     }
 
     /**
-     * Catatan murid, berkunci "idmurid|tanggal".
+     * Catatan murid, berkunci "idmurid|tanggal". Dibaca sebagai baris mentah tanpa model, karena grafik setahun memuat
+     * puluhan ribu baris.
      *
      * @param  list<int>  $idMurid
      * @param  list<Carbon>  $hari
-     * @return array<string, AbsensiMurid>
+     * @return array<string, stdClass>
      */
     private function catatan(array $idMurid, array $hari): array
     {
         return AbsensiMurid::query()->whereIn('murid_id', $idMurid)
             ->whereBetween('tanggal', [$hari[0]->toDateString(), $hari[array_key_last($hari)]->toDateString()])
-            ->get()->mapWithKeys(fn (AbsensiMurid $a): array => [$a->murid_id.'|'.$a->tanggal->toDateString() => $a])->all();
+            ->toBase()->get(['murid_id', 'tanggal', 'status', 'keterangan', 'pengajuan_izin_id'])
+            ->mapWithKeys(fn (stdClass $a): array => [$a->murid_id.'|'.$a->tanggal => $a])->all();
     }
 }

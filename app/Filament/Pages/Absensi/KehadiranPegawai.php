@@ -138,7 +138,7 @@ class KehadiranPegawai extends Page implements HasTable
                 ->description('Tidak ada absensi yang diharapkan pada tanggal ini.')
                 ->icon('lucide-calendar-off')
                 ->warning()
-                ->visible(fn (): bool => ! app(KalenderSekolah::class)->hariKerja($this->tanggal())),
+                ->visible(fn (): bool => ! $this->hariKerja()),
             EmbeddedTable::make(),
         ]);
     }
@@ -174,6 +174,16 @@ class KehadiranPegawai extends Page implements HasTable
                     Notification::make()->success()->title("Ketidakhadiran dicatat pada {$hari} hari kerja.")->send();
                 }),
         ];
+    }
+
+    /**
+     * Apakah tanggal terpilih hari kerja pegawai. Dibaca sekali untuk semua baris.
+     */
+    private function hariKerja(): bool
+    {
+        $tanggal = $this->tanggal()->toDateString();
+
+        return once(fn (): bool => app(KalenderSekolah::class)->hariKerja(Carbon::parse($tanggal)));
     }
 
     /**
@@ -215,7 +225,7 @@ class KehadiranPegawai extends Page implements HasTable
                         ->state(function (Akun $record): string {
                             $catatan = $this->catatanDari($record);
 
-                            if ($catatan === null && ! app(KalenderSekolah::class)->hariKerja($this->tanggal())) {
+                            if ($catatan === null && ! $this->hariKerja()) {
                                 return 'Libur';
                             }
 
@@ -269,7 +279,7 @@ class KehadiranPegawai extends Page implements HasTable
             ->icon('lucide-pen-line')
             ->visible(fn (Akun $record): bool => (Auth::user()?->can('absensi_pegawai.koreksi') ?? false)
                 && $record->id !== Auth::id()
-                && app(KalenderSekolah::class)->hariKerja($this->tanggal()))
+                && $this->hariKerja())
             ->modalHeading(fn (Akun $record): string => "Koreksi {$record->nama}, ".$this->tanggal()->format('d/m/Y'))
             ->modalDescription('Nilai lama dan baru dicatat di log aktivitas.')
             ->modalSubmitActionLabel('Simpan Koreksi')

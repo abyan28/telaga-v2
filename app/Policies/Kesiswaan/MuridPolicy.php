@@ -3,6 +3,8 @@
 namespace App\Policies\Kesiswaan;
 
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Sistem\Izin;
+use App\Enums\Sistem\LingkupData;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 
@@ -25,7 +27,9 @@ class MuridPolicy
      */
     public function view(Akun $akun, Murid $murid): bool
     {
-        return Murid::query()->dapatDilihatOleh($akun)->whereKey($murid->id)->exists();
+        // Akun yang menjangkau semua murid tidak perlu ditanyakan ke database untuk setiap baris daftar.
+        return $akun->lingkupIzin(Izin::MuridLihatKelas) === LingkupData::Semua
+            || Murid::query()->dapatDilihatOleh($akun)->whereKey($murid->id)->exists();
     }
 
     /**

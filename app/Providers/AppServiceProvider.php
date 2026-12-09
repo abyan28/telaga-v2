@@ -10,6 +10,7 @@ use App\Support\Wali\SyaratKeuanganWali;
 use App\Support\Wali\SyaratKeuanganWaliKeuangan;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Filament\Support\Exceptions\Halt;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
@@ -41,6 +42,10 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->daftarkanIzin();
+
+        // Relasi yang dimuat satu per satu di dalam daftar (N+1) menjadi galat di lokal dan tes (arsi 2).
+        // Di hosting dimatikan, agar halaman tetap terbuka jika ada yang terlewat.
+        Model::preventLazyLoading(! $this->app->isProduction());
 
         // `Halt` dari JalankanAksi di method Livewire biasa (bukan aksi Filament) cukup menghentikan method itu.
         // Tanpa ini, penolakan aturan tampil sebagai galat server 500.

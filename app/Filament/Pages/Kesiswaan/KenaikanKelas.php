@@ -193,7 +193,7 @@ class KenaikanKelas extends Page implements HasTable
             ->modalSubmitActionLabel('Simpan Rencana')
             ->label('Lihat')
             ->icon('lucide-eye')
-            ->visible(fn (): bool => ! $this->bolehMengatur() && TahunAjaran::tujuanKenaikan() !== null)
+            ->visible(fn (): bool => ! $this->bolehMengatur() && $this->adaTujuan())
             ->modalHeading(fn (Kelas $record): string => "Kenaikan Kelas {$record->nama}")
             ->modalWidth(Width::FourExtraLarge)
             ->schema(fn (Kelas $record): array => $this->formulir($record))
@@ -322,7 +322,15 @@ class KenaikanKelas extends Page implements HasTable
     {
         $akun = Auth::user();
 
-        return $akun instanceof Akun && $akun->can('akademik.kelola') && TahunAjaran::tujuanKenaikan() !== null;
+        return $akun instanceof Akun && $akun->can('akademik.kelola') && $this->adaTujuan();
+    }
+
+    /**
+     * Apakah tahun ajaran tujuan sudah ada. Dibaca sekali, karena ditanyakan oleh tombol di setiap baris.
+     */
+    private function adaTujuan(): bool
+    {
+        return once(fn (): bool => TahunAjaran::tujuanKenaikan() !== null);
     }
 
     /**

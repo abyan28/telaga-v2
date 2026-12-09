@@ -133,7 +133,7 @@ class PembagianAkhirTahun extends Page implements HasTable
                     ->whereRaw(SaldoTabunganResource::RUMUS_SALDO.' > 0')
                     ->select('murid.*')
                     ->selectRaw(SaldoTabunganResource::RUMUS_SALDO.' AS saldo_tabungan')
-                    ->with('penempatanHariIni.kelas'))
+                    ->with(['penempatanHariIni.kelas', 'tagihanDipotong.jenis']))
                 ->defaultSort('nama_lengkap')
                 ->paginated(false)
                 ->columns([
@@ -247,7 +247,20 @@ class PembagianAkhirTahun extends Page implements HasTable
     {
         $rincian = $this->rincianPotongan($murid);
 
-        return $rincian === [] ? null : Tagihan::query()->whereKey(array_keys($rincian))->orderBy('jatuh_tempo')->get()->map(fn (Tagihan $t): string => $t->label())->implode(', ');
+        return $rincian === [] ? null : $this->namaTagihan($murid, array_keys($rincian))->map(fn (string $nama): string => "{$nama} {$murid->nama_lengkap}")->implode(', ');
+    }
+
+    /**
+     * Nama tagihan terpilih urut jatuh tempo, dari tagihan yang sudah dimuat bersama baris anak.
+     *
+     * @param  list<int>  $id
+     * @return Collection<int, string>
+     */
+    private function namaTagihan(Murid $murid, array $id): Collection
+    {
+        $murid->loadMissing('tagihanDipotong.jenis');
+
+        return $murid->tagihanDipotong->only($id)->sortBy('jatuh_tempo')->map(fn (Tagihan $t): string => $t->nama)->values()->toBase();
     }
 
     /**
@@ -273,7 +286,7 @@ class PembagianAkhirTahun extends Page implements HasTable
             ->action(function (Murid $record, array $data): void {
                 $this->potongan[$record->id] = array_values(array_map('intval', $data['tagihan'] ?? []));
                 $rincian = $this->rincianPotongan($record);
-                $tidakTerpotong = Tagihan::query()->whereKey($this->potongan[$record->id])->orderBy('jatuh_tempo')->get()
+                $tidakTerpotong = Tagihan::query()->with('jenis')->whereKey($this->potongan[$record->id])->orderBy('jatuh_tempo')->get()
                     ->reject(fn (Tagihan $t): bool => ($rincian[$t->id] ?? 0) > 0)
                     ->map(fn (Tagihan $t): string => $t->nama.($t->bolehDicicil() ? ' (sisa saldo sudah habis)' : ' (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya)'));
 

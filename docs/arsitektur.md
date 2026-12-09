@@ -87,6 +87,7 @@ database/migrations/     satu folder, bawaan Laravel
   ```
 - Setiap aturan isian ditulis di server, dan juga dipasang di peramban pada isiannya (bagian 4 `docs/ui-ux.md`). Server tidak pernah mengandalkan pemeriksaan peramban.
 - Komentar di dalam isi fungsi hanya untuk hal yang tidak terlihat dari kodenya.
+- Lazy loading dilarang di luar produksi (`preventLazyLoading`), sehingga relasi yang dipakai di daftar dimuat sekaligus. Hitungan yang tampil di setiap baris juga dibaca sekaligus, bukan satu kueri per baris.
 - Format kode diperiksa Pint dan analisis statis memakai Larastan. Keduanya dijalankan di CI GitHub bersama tes.
 
 ### Tes

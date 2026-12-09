@@ -176,7 +176,25 @@ class Tagihan extends Model
      */
     public function punyaPembayaranSah(): bool
     {
+        // Daftar tagihan memuatnya sekaligus lewat denganPunyaPembayaranSah(). Action mengambil ulang barisnya, jadi
+        // selalu bertanya ke database.
+        if (array_key_exists('punya_pembayaran_sah', $this->attributes)) {
+            return (bool) $this->attributes['punya_pembayaran_sah'];
+        }
+
         return $this->pembagian()->whereHas('pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::Sah))->exists();
+    }
+
+    /**
+     * Ikut membaca apakah setiap tagihan punya pembayaran Sah, dalam kueri daftar yang sama.
+     *
+     * @param  Builder<Tagihan>  $query
+     * @return Builder<Tagihan>
+     */
+    public function scopeDenganPunyaPembayaranSah(Builder $query): Builder
+    {
+        return $query->withExists(['pembagian as punya_pembayaran_sah' => fn (Builder $p) => $p
+            ->whereHas('pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::Sah))]);
     }
 
     /**

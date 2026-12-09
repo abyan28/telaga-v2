@@ -17,6 +17,7 @@ use App\Models\Sistem\Akun;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Livewire\Livewire;
 use Tests\Support\DataAkademikUji;
 use Tests\Support\DataMuridUji;
@@ -234,5 +235,21 @@ class TagihanHalamanTest extends TestCase
             ->assertNotified('Jenis tagihan dinonaktifkan.');
 
         $this->assertFalse($buku->fresh()->aktif);
+    }
+
+    public function test_daftar_tagihan_tidak_bertanya_pembayaran_per_baris(): void
+    {
+        foreach (range(1, 5) as $i) {
+            $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::UangPangkal);
+        }
+
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        DB::enableQueryLog();
+        Livewire::test(ManageTagihan::class)->assertOk();
+        $menyentuhPembayaran = array_filter(array_column(DB::getQueryLog(), 'query'), fn (string $q): bool => str_contains($q, 'pembayaran_tagihan'));
+        DB::disableQueryLog();
+
+        $this->assertCount(1, $menyentuhPembayaran);
     }
 }

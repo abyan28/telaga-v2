@@ -41,7 +41,7 @@ final class BiayaPenerimaan
     public static function untuk(Pendaftaran $pendaftaran, ?int $persenSyarat = null): self
     {
         $tagihan = Tagihan::query()
-            ->with('jenis')
+            ->with(['jenis', 'murid', 'pendaftaran'])
             ->where('pendaftaran_id', $pendaftaran->id)
             ->whereHas('jenis', fn (Builder $jenis) => $jenis->whereIn('kode', self::kode()))
             ->orderBy('id')

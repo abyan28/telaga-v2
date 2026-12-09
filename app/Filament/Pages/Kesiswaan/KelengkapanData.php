@@ -103,7 +103,7 @@ class KelengkapanData extends Page implements HasTable
 
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->query(fn (): Builder => (new KelengkapanMurid)->kueriMurid($this->kelasDipilih())->whereRaw("({$rumusWajib} + {$rumusOpsional}) > 0"))
+                ->query(fn (): Builder => (new KelengkapanMurid)->kueriMurid($this->kelasDipilih())->with('penempatanHariIni.kelas')->whereRaw("({$rumusWajib} + {$rumusOpsional}) > 0"))
                 ->defaultSort('kosong_wajib', 'desc')
                 ->columns([
                     TextColumn::make('nama_lengkap')->label('Murid')->weight('bold')->searchable()->sortable(),

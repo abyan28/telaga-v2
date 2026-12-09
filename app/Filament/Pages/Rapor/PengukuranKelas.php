@@ -147,20 +147,22 @@ class PengukuranKelas extends Page implements HasTable
      */
     public function pilihanKelas(): array
     {
-        $akun = Auth::user();
+        return once(function (): array {
+            $akun = Auth::user();
 
-        if (! $akun instanceof Akun) {
-            return [];
-        }
+            if (! $akun instanceof Akun) {
+                return [];
+            }
 
-        $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
-            ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
+            $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
+                ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
 
-        if (! $akun->punyaIzin(Izin::PengukuranLihat)) {
-            $kelas->pernahDiampuOleh($akun);
-        }
+            if (! $akun->punyaIzin(Izin::PengukuranLihat)) {
+                $kelas->pernahDiampuOleh($akun);
+            }
 
-        return $kelas->get()->mapWithKeys(fn (Kelas $k): array => [$k->id => "{$k->nama} ({$k->tahunAjaran->nama})"])->all();
+            return $kelas->get()->mapWithKeys(fn (Kelas $k): array => [$k->id => "{$k->nama} ({$k->tahunAjaran->nama})"])->all();
+        });
     }
 
     /**
@@ -170,22 +172,24 @@ class PengukuranKelas extends Page implements HasTable
      */
     public function pilihanBulan(mixed $kelasId): array
     {
-        $kelas = is_numeric($kelasId) ? Kelas::query()->with('tahunAjaran')->find((int) $kelasId) : null;
+        return once(function () use ($kelasId): array {
+            $kelas = is_numeric($kelasId) ? Kelas::query()->with('tahunAjaran')->find((int) $kelasId) : null;
 
-        if ($kelas === null) {
-            return [];
-        }
+            if ($kelas === null) {
+                return [];
+            }
 
-        $awal = $kelas->tahunAjaran->tanggal_mulai->copy()->startOfMonth();
-        $akhir = $kelas->tahunAjaran->tanggal_selesai->copy()->startOfMonth();
-        $akhir = $akhir->gt(today()) ? today()->startOfMonth() : $akhir;
-        $hasil = [];
+            $awal = $kelas->tahunAjaran->tanggal_mulai->copy()->startOfMonth();
+            $akhir = $kelas->tahunAjaran->tanggal_selesai->copy()->startOfMonth();
+            $akhir = $akhir->gt(today()) ? today()->startOfMonth() : $akhir;
+            $hasil = [];
 
-        for ($bulan = $akhir->copy(); $bulan->gte($awal); $bulan->subMonth()) {
-            $hasil[$bulan->format('Y-m')] = $bulan->locale('id')->translatedFormat('F Y');
-        }
+            for ($bulan = $akhir->copy(); $bulan->gte($awal); $bulan->subMonth()) {
+                $hasil[$bulan->format('Y-m')] = $bulan->locale('id')->translatedFormat('F Y');
+            }
 
-        return $hasil;
+            return $hasil;
+        });
     }
 
     /**
@@ -208,13 +212,15 @@ class PengukuranKelas extends Page implements HasTable
         $kelasId = $this->data['kelas_id'] ?? null;
         $bulan = $this->data['bulan'] ?? null;
 
-        if (! is_numeric($kelasId) || ! is_string($bulan) || ! isset($this->pilihanKelas()[(int) $kelasId], $this->pilihanBulan($kelasId)[$bulan])) {
-            return null;
-        }
+        return once(function () use ($kelasId, $bulan): ?array {
+            if (! is_numeric($kelasId) || ! is_string($bulan) || ! isset($this->pilihanKelas()[(int) $kelasId], $this->pilihanBulan($kelasId)[$bulan])) {
+                return null;
+            }
 
-        $kelas = Kelas::query()->with('tahunAjaran')->findOrFail((int) $kelasId);
+            $kelas = Kelas::query()->with('tahunAjaran')->findOrFail((int) $kelasId);
 
-        return [$kelas, Carbon::createFromFormat('!Y-m', $bulan)];
+            return [$kelas, Carbon::createFromFormat('!Y-m', $bulan)];
+        });
     }
 
     /**
@@ -225,7 +231,7 @@ class PengukuranKelas extends Page implements HasTable
         $pilihan = $this->terpilih();
         $akun = Auth::user();
 
-        return $pilihan !== null && $akun instanceof Akun && AturanPengukuran::bolehMencatat($akun, $pilihan[0]);
+        return $pilihan !== null && $akun instanceof Akun && once(fn (): bool => AturanPengukuran::bolehMencatat($akun, $pilihan[0]));
     }
 
     /**

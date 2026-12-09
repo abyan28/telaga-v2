@@ -2,7 +2,6 @@
 
 namespace App\Support\Keuangan;
 
-use App\Enums\Keuangan\StatusPembayaran;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\Tagihan;
 use Illuminate\Database\Eloquent\Builder;
@@ -21,21 +20,31 @@ class PembagianTabungan
      */
     public static function usulanTagihan(Murid $murid): array
     {
-        return self::dapatDipotong($murid)->tunggakan()->pluck('id')->all();
+        $hariIni = today()->toDateString();
+
+        return self::tagihanAnak($murid)
+            ->filter(fn (Tagihan $t): bool => $t->jatuh_tempo->toDateString() < $hariIni)
+            ->modelKeys();
     }
 
     /**
-     * Tagihan anak yang dapat dipilih sebagai potongan: belum lunas, termasuk yang belum jatuh tempo, tanpa bukti
-     * transfer yang Menunggu verifikasi.
+     * Tagihan anak yang dapat dipilih sebagai potongan (aturannya di Murid::tagihanDipotong).
      *
      * @return Builder<Tagihan>
      */
     public static function dapatDipotong(Murid $murid): Builder
     {
-        return Tagihan::query()
-            ->where('murid_id', $murid->id)
-            ->belumLunas()
-            ->whereDoesntHave('pembagian.pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::MenungguVerifikasi));
+        return $murid->tagihanDipotong()->getQuery()->with('jenis');
+    }
+
+    /**
+     * Tagihan potongan anak: dari relasi yang sudah dimuat daftar, atau dibaca dari database.
+     *
+     * @return Collection<int, Tagihan>
+     */
+    private static function tagihanAnak(Murid $murid): Collection
+    {
+        return $murid->relationLoaded('tagihanDipotong') ? $murid->tagihanDipotong : self::dapatDipotong($murid)->get();
     }
 
     /**
@@ -51,8 +60,7 @@ class PembagianTabungan
             return [];
         }
 
-        /** @var Collection<int, Tagihan> $tagihan */
-        $tagihan = self::dapatDipotong($murid)->whereKey($idTagihan)->get();
+        $tagihan = self::tagihanAnak($murid)->only($idTagihan)->values();
 
         return PembagianPembayaran::usulan($tagihan, min($saldo, (int) $tagihan->sum(fn (Tagihan $t): int => $t->sisa())));
     }

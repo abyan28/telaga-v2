@@ -164,7 +164,7 @@ class TagihanResource extends Resource
         return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('jatuh_tempo', 'desc')
-                ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'pendaftaran', 'jenis']))
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'pendaftaran', 'jenis'])->scopes('denganPunyaPembayaranSah'))
                 ->columns([
                     TextColumn::make('anak')
                         ->label('Murid')

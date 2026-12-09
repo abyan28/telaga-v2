@@ -33,6 +33,17 @@ trait PilihanKelasRapor
             return [];
         }
 
+        // Dipanggil berulang saat satu halaman digambar, jadi cukup dibaca sekali per permintaan.
+        return once(fn (): array => $this->kelasUntukPilihan($akun));
+    }
+
+    /**
+     * Membaca isi pilihanKelas() dari database.
+     *
+     * @return array<int, string>
+     */
+    private function kelasUntukPilihan(Akun $akun): array
+    {
         $kelas = Kelas::query()->with('tahunAjaran')->join('tahun_ajaran', 'tahun_ajaran.id', '=', 'kelas.tahun_ajaran_id')
             ->select('kelas.*')->orderByRaw('tahun_ajaran.status = ? desc', [StatusTahunAjaran::Aktif->value])->orderByDesc('tahun_ajaran.tanggal_mulai')->orderBy('kelas.nama');
 
@@ -50,14 +61,16 @@ trait PilihanKelasRapor
      */
     protected function pilihanSemester(mixed $kelasId): array
     {
-        $kelas = is_numeric($kelasId) ? Kelas::query()->find((int) $kelasId) : null;
+        return once(function () use ($kelasId): array {
+            $kelas = is_numeric($kelasId) ? Kelas::query()->find((int) $kelasId) : null;
 
-        if ($kelas === null) {
-            return [];
-        }
+            if ($kelas === null) {
+                return [];
+            }
 
-        return Semester::query()->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->orderBy('tanggal_mulai')->get()
-            ->mapWithKeys(fn (Semester $s): array => [$s->id => 'Semester '.$s->jenis->label()])->all();
+            return Semester::query()->where('tahun_ajaran_id', $kelas->tahun_ajaran_id)->orderBy('tanggal_mulai')->get()
+                ->mapWithKeys(fn (Semester $s): array => [$s->id => 'Semester '.$s->jenis->label()])->all();
+        });
     }
 
     /**
@@ -135,8 +148,22 @@ trait PilihanKelasRapor
      */
     protected function terpilih(): ?array
     {
-        $kelas = Kelas::query()->with('tahunAjaran')->find((int) ($this->data['kelas_id'] ?? 0));
-        $semester = Semester::query()->find((int) ($this->data['semester_id'] ?? 0));
+        $idKelas = (int) ($this->data['kelas_id'] ?? 0);
+        $idSemester = (int) ($this->data['semester_id'] ?? 0);
+
+        // Nilai terpilih ikut menjadi kunci, sehingga pilihan yang berubah dibaca ulang.
+        return once(fn (): ?array => $this->cariTerpilih($idKelas, $idSemester));
+    }
+
+    /**
+     * Membaca kelas dan semester terpilih, dan memastikan keduanya sah untuk akun ini.
+     *
+     * @return array{0: Kelas, 1: Semester}|null
+     */
+    private function cariTerpilih(int $idKelas, int $idSemester): ?array
+    {
+        $kelas = Kelas::query()->with('tahunAjaran')->find($idKelas);
+        $semester = Semester::query()->find($idSemester);
 
         if ($kelas === null || $semester === null || $semester->tahun_ajaran_id !== $kelas->tahun_ajaran_id || ! array_key_exists($kelas->id, $this->pilihanKelas())) {
             return null;

@@ -99,14 +99,25 @@ class Pengukuran extends Model
     }
 
     /**
+     * Pengukuran yang tanggalnya masuk semester: dari awal semester sampai tanggal akhir hitung.
+     *
+     * @param  Builder<Pengukuran>  $query
+     * @return Builder<Pengukuran>
+     */
+    public function scopeUntukSemester(Builder $query, Semester $semester): Builder
+    {
+        return $query->whereDate('tanggal_ukur', '>=', $semester->tanggal_mulai->toDateString())
+            ->whereDate('tanggal_ukur', '<=', AturanRapor::akhirHitung($semester)->toDateString());
+    }
+
+    /**
      * Pengukuran yang dipakai rapor: catatan terakhir dari tanggal mulai semester sampai tanggal akhir hitung (alur 9).
      */
     public static function untukRapor(Murid $murid, Semester $semester): ?self
     {
         return self::query()
             ->where('murid_id', $murid->id)
-            ->whereDate('tanggal_ukur', '>=', $semester->tanggal_mulai->toDateString())
-            ->whereDate('tanggal_ukur', '<=', AturanRapor::akhirHitung($semester)->toDateString())
+            ->untukSemester($semester)
             ->orderByDesc('tanggal_ukur')
             ->first();
     }

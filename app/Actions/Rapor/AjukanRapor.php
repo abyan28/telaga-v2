@@ -65,7 +65,7 @@ class AjukanRapor
                 throw ValidationException::withMessages(['rapor' => 'Rapor yang sudah Diajukan atau Terbit tidak dapat diajukan lagi: '.$salahStatus->map(fn (Rapor $r): string => $r->murid->nama_lengkap)->implode(', ').'.']);
             }
 
-            $belumLengkap = $rapor->filter(fn (Rapor $r): bool => KelengkapanRapor::kekurangan($r) !== []);
+            $belumLengkap = $rapor->diff(KelengkapanRapor::yangLengkap($rapor));
 
             if ($belumLengkap->isNotEmpty()) {
                 throw ValidationException::withMessages(['rapor' => 'Rapor belum lengkap, sehingga belum ada yang diajukan: '.$belumLengkap->map(fn (Rapor $r): string => $r->murid->nama_lengkap)->implode(', ').'.']);

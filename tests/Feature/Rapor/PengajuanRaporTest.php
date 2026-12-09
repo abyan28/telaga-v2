@@ -538,4 +538,34 @@ class PengajuanRaporTest extends TestCase
         $this->assertStringContainsString('isi-rapor/'.$rapor->id, (string) $kembali->url());
         $this->assertSame('Catatan Kepala RA: Perbaiki refleksi. Perbaiki rapornya, lalu ajukan ulang.', $kembali->pesan());
     }
+
+    // ---- Performa ----
+
+    public function test_kemajuan_massal_sama_dengan_hitungan_satu_per_satu(): void
+    {
+        $this->lengkapi($this->aisyah, ['2027-07-13' => 'sakit']);
+        $this->isiAbsensi($this->bima, [], '2027-07-16');
+        $rapor = Rapor::query()->orderBy('id')->get();
+
+        $satuSatu = $rapor->mapWithKeys(fn (Rapor $r): array => [$r->id => KelengkapanRapor::kemajuan($r->fresh())])->all();
+
+        $this->assertSame($satuSatu, KelengkapanRapor::kemajuanBanyak($rapor));
+        $this->assertSame([$this->rapor($this->aisyah)->id], KelengkapanRapor::yangLengkap(Rapor::query()->get())->modelKeys());
+    }
+
+    public function test_jumlah_kueri_pengisian_rapor_tidak_bertambah_per_murid(): void
+    {
+        $this->actingAs($this->wali);
+        $buka = fn () => Livewire::test(PengisianRapor::class)->set('data.kelas_id', $this->kelas->id)->assertSee('Aisyah Putri');
+        $buka();
+        $duaMurid = $this->jumlahKueri($buka);
+
+        foreach (['Citra', 'Dimas', 'Evi'] as $nama) {
+            $this->tempatkan($this->buatMurid(['nama_lengkap' => $nama]), $this->kelas, '2027-07-12');
+        }
+
+        app(BuatDrafRapor::class)->handle($this->wali, $this->kelas, $this->ganjil);
+
+        $this->assertSame($duaMurid, $this->jumlahKueri($buka));
+    }
 }

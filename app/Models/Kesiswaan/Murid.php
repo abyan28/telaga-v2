@@ -24,11 +24,13 @@ use App\Enums\Kesiswaan\Transportasi;
 use App\Enums\Kesiswaan\UkuranBaju;
 use App\Enums\Kesiswaan\WaktuTempuh;
 use App\Enums\Kesiswaan\YangMembiayai;
+use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
+use App\Models\Rapor\PemeriksaanKesehatan;
 use App\Models\Sistem\Akun;
 use App\Models\Surat\Surat;
 use Carbon\CarbonInterface;
@@ -313,6 +315,29 @@ class Murid extends Model
     public function tagihan(): HasMany
     {
         return $this->hasMany(Tagihan::class, 'murid_id');
+    }
+
+    /**
+     * Catatan pemeriksaan kesehatan, satu per semester.
+     *
+     * @return HasMany<PemeriksaanKesehatan, $this>
+     */
+    public function pemeriksaanKesehatan(): HasMany
+    {
+        return $this->hasMany(PemeriksaanKesehatan::class, 'murid_id');
+    }
+
+    /**
+     * Tagihan yang dapat dipotong dari tabungan: belum lunas, termasuk yang belum jatuh tempo, tanpa bukti transfer yang
+     * Menunggu verifikasi (alur 7). Dimuat sekaligus untuk daftar banyak anak, misalnya Pembagian Akhir Tahun.
+     *
+     * @return HasMany<Tagihan, $this>
+     */
+    public function tagihanDipotong(): HasMany
+    {
+        return $this->tagihan()
+            ->belumLunas()
+            ->whereDoesntHave('pembagian.pembayaran', fn (Builder $q) => $q->where('status', StatusPembayaran::MenungguVerifikasi));
     }
 
     /**

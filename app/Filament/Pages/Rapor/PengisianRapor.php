@@ -155,8 +155,10 @@ class PengisianRapor extends Page
         $rapor = Rapor::query()->jenis($jenis)->with('murid')->where('kelas_id', $kelas->id)->where('semester_id', $semester->id)
             ->orderByDesc('versi')->get()->unique('murid_id')->sortBy(fn (Rapor $r): string => $r->murid->nama_lengkap)->values();
 
-        $baris = $rapor->map(function (Rapor $r) use ($bisaMengisi): array {
-            $kemajuan = KelengkapanRapor::kemajuan($r);
+        $semuaKemajuan = KelengkapanRapor::kemajuanBanyak($rapor);
+
+        $baris = $rapor->map(function (Rapor $r) use ($bisaMengisi, $semuaKemajuan): array {
+            $kemajuan = $semuaKemajuan[$r->id];
 
             return [
                 'id' => $r->id,
@@ -289,9 +291,8 @@ class PengisianRapor extends Page
             return [];
         }
 
-        return Rapor::query()->jenis(static::jenis())->versiTerbaru()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)
-            ->whereIn('status', [StatusRapor::Draf->value, StatusRapor::Dikembalikan->value])->get()
-            ->filter(fn (Rapor $r): bool => KelengkapanRapor::kekurangan($r) === [])->values()->all();
+        return KelengkapanRapor::yangLengkap(Rapor::query()->jenis(static::jenis())->versiTerbaru()->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)
+            ->whereIn('status', [StatusRapor::Draf->value, StatusRapor::Dikembalikan->value])->get())->values()->all();
     }
 
     /**

@@ -66,7 +66,7 @@ class SetujuiRapor
 
             $this->periksaSyaratWaktu($pertama);
 
-            $belumLengkap = $rapor->filter(fn (Rapor $r): bool => KelengkapanRapor::kekurangan($r) !== []);
+            $belumLengkap = $rapor->diff(KelengkapanRapor::yangLengkap($rapor));
             $pengaju = $pertama->jenis->pengaju();
 
             if ($belumLengkap->isNotEmpty()) {
