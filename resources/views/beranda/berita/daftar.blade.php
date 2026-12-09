@@ -10,7 +10,7 @@
                     <li><x-beranda.kartu-berita :berita="$satu" cuplikan class="h-full" /></li>
                 @endforeach
             </ul>
-            {{ $berita->links() }}
+            {{ $berita->links("beranda.berita.paginasi") }}
         @endif
 
         <x-tombol jenis="teks" :href="route('beranda')">Kembali ke Beranda</x-tombol>
