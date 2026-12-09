@@ -10,7 +10,12 @@ enum GambarPembiasaan: string
     case Salam = 'salam';
     case Doa = 'doa';
     case Wudhu = 'wudhu';
-    case Berbagi = 'berbagi';
+    case Kebersihan = 'kebersihan';
+
+    /**
+     * Nilai lama yang pernah tersimpan dan ilustrasi penggantinya (Task 11.3: `berbagi` diganti `kebersihan`).
+     */
+    public const PENGGANTI_LAMA = ['berbagi' => 'kebersihan'];
 
     /**
      * Nama pilihan di halaman Isi Halaman.
@@ -21,7 +26,7 @@ enum GambarPembiasaan: string
             self::Salam => 'Salam dan salim',
             self::Doa => 'Berdoa',
             self::Wudhu => 'Wudhu dan sholat',
-            self::Berbagi => 'Berbagi',
+            self::Kebersihan => 'Kebersihan',
         };
     }
 

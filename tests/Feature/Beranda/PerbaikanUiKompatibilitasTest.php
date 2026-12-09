@@ -71,12 +71,13 @@ class PerbaikanUiKompatibilitasTest extends TestCase
         $this->assertStringNotContainsString('role="region" aria-label="Galeri kegiatan"', $galeri);
     }
 
-    // T7: logo di halaman masuk berada di dalam landmark <header>, bukan di luar landmark.
-    public function test_logo_halaman_masuk_berada_di_dalam_header(): void
+    // T7 (diperbarui di Task 11.2): logo halaman masuk ada di kepala kartu di dalam landmark <main>, bukan di pojok layar.
+    public function test_logo_halaman_masuk_berada_di_dalam_main(): void
     {
         $html = $this->get('/login')->assertOk()->getContent();
 
-        $this->assertMatchesRegularExpression('/<header[^>]*>\s*<a href="[^"]*" class="absolute left-4 top-4/', $html);
+        $this->assertMatchesRegularExpression('/<main[^>]*>.*<a href="[^"]*"[^>]*aria-label="Ke halaman depan[^"]*">\s*<img/s', $html);
+        $this->assertDoesNotMatchRegularExpression('/<header/', $html);
     }
 
     // T11: halaman publik punya meta description dan Open Graph, dan judul tab beranda memuat nama sekolah.

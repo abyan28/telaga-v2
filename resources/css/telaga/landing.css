@@ -1390,11 +1390,19 @@
     opacity: 1;
 }
 
-.situs .peta .tombol {
-    position: absolute;
-    left: 16px;
-    bottom: 16px;
-    z-index: 2;
+.situs .peta-kolom {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.situs .peta-kolom .peta {
+    flex: 1;
+}
+
+/* Tombol peta ada di baris di bawah peta, tidak menutupi kontrol peta. */
+.situs .buka-peta {
+    align-self: flex-start;
 }
 
 .situs .medsos {
@@ -1502,9 +1510,14 @@
 
 .situs .kaki-grid {
     display: grid;
-    grid-template-columns: 1.4fr 1fr 1.2fr;
+    grid-template-columns: 1.4fr 1fr 1fr 1.2fr;
     gap: 32px;
     padding-block: 44px;
+}
+
+/* Kolom kedua menu Jelajahi: judulnya hanya penyejajar agar butir pertama sebaris dengan kolom pertama. */
+.situs .kaki h2.kosong {
+    visibility: hidden;
 }
 
 .situs .kaki h2 {
@@ -1565,6 +1578,15 @@
     padding-block: 18px;
     font-size: 14px;
     color: #a9c7b6;
+}
+
+/* Layar sempit: baris hak cipta bertumpuk dan rata tengah. */
+@container situs (max-width: 600px) {
+    .situs .hak {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
 }
 
 /* Isi halaman berita, yang memakai kerangka yang sama. */
@@ -1721,7 +1743,8 @@
         grid-template-columns: 1fr 1fr;
     }
 
-    .situs .kaki-grid > div:first-child {
+    .situs .kaki-grid > div:first-child,
+    .situs .kaki-grid > .kaki-kontak {
         grid-column: 1 / -1;
     }
 
@@ -1870,6 +1893,10 @@
 
     .situs .kaki-grid {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .situs .kaki h2.kosong {
+        display: none;
     }
 }
 

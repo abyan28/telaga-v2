@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 91%** (202 dari 221 poin selesai)
+**Progress: 92%** (204 dari 221 poin selesai)
 **Terakhir diperbarui:** 2026-12-10
 
 ## Titik lanjut
@@ -788,11 +788,12 @@ Berasal dari catatan pemilik projek di `docs/notes.md`, dibahas dan disetujui 20
   - Tombol memakai gaya tombol landing page (tebal, timbul, naik saat disorot, turun saat ditekan) lewat variasi khusus halaman masuk, bukan mengubah tombol standar. Isian tidak diubah (landing page tidak punya isian).
   - Selesai bila: semua halaman masuk dan Daftar PPDB sesuai, dilihat di ponsel dan laptop, terang dan gelap.
   - Hasil (2026-12-10): kepala kartu `<x-masuk.kepala />` (logo bertaut ke landing, sapaan dan kepanjangan dari Pengaturan, `Pengaturan::kepanjanganAplikasi()` dengan bawaan), pojok kiri dan sakelar mode dihapus, mode mengikuti perangkat (`modeSistem` di `layouts.dasar`), kartu Daftar PPDB tanpa keterangan periode dan syarat, tombol bergaya landing lewat `.latar-masuk .tombol-telaga`. Dilihat lewat Playwright (Chromium, laptop dan ponsel, terang dan gelap). Tes: TampilanMasukDanPanelTest, AkunCalonWaliTest, PengaturanTest lulus.
-- [ ] Task 11.3 - Landing page: bagian Adab, tombol peta, dan footer `[Sedang]` · Rujukan: ui 9 · Model: Sonnet high
+- [✓] ✅ Task 11.3 - Landing page: bagian Adab, tombol peta, dan footer `[Sedang]` · Rujukan: ui 9 · Model: Sonnet high (Selesai)
   - Bagian Pembiasaan Islami: judul bawaan "Adab Baik yang Dibiasakan Sejak Dini". Empat ilustrasi sederhana tanpa maskot dan jelas maknanya: berdoa (dua tangan menengadah), salam dan salim (anak berjabat tangan dan mencium tangan guru), wudhu dan sholat (anak sedang sholat), kebersihan (anak membuang sampah ke tempat sampah). Pilihan `berbagi` di `GambarPembiasaan` diganti `kebersihan`; kartu yang sudah tersimpan dengan nilai `berbagi` dipetakan ke ilustrasi baru.
   - Tombol "Buka Google Maps" pindah ke baris di bawah peta (tidak lagi menutupi kontrol peta). Penutup "klik untuk menggeser peta" tetap.
   - Footer: daftar Jelajahi tanpa "Semua Berita" (tersisa Profil, Program, Keseharian, PPDB, Berita, Galeri, Kontak), dibagi dua kolom 4 dan 3, jadi empat kolom bersama brand dan Kontak. Baris hak cipta: "© <tahun> <nama instansi>. All Rights Reserved." di kiri, NPSN di kanan, garis pemisahnya selebar isi; di layar sempit bertumpuk rata tengah. Cek tombol media sosial yang tampak naik dan biru di tangkapan layar (kemungkinan hover).
   - Selesai bila: ketiganya tampil benar di ponsel dan laptop, dengan tes.
+  - Hasil (2026-12-10): judul bawaan Adab Baik yang Dibiasakan Sejak Dini; empat ilustrasi anak baru (salam, doa, wudhu dan sholat, kebersihan) menggantikan `berbagi` (enum `GambarPembiasaan::Kebersihan`, `PENGGANTI_LAMA`, migrasi data, dan pemetaan di `IsiSitus::pembiasaan()`); tombol Buka Google Maps di bawah peta; footer menu Jelajahi dua kolom 4 dan 3 tanpa Semua Berita, hak cipta 'All Rights Reserved.' selebar isi dan bertumpuk di layar sempit. Tombol media sosial yang tampak biru ternyata keadaan sorot (hover) facebook, bukan bug. Dilihat lewat Playwright (laptop dan ponsel). Tes: tests/Feature/Beranda lulus.
 - [ ] Task 11.4 - Perbaikan CSS hilang, ikon, dan jarak di panel staf `[Sedang]` · Rujukan: ui 2, 5 · Model: Sonnet high
   - Ikon loading macet dan halaman tampil tanpa sebagian CSS setelah pindah halaman (`referensi/bug/localhost_8000_staf_murid*.png`; sembuh dengan refresh, terjadi di banyak halaman). Dugaan: aturan CSS yang menyembunyikan elemen (`x-cloak`, indikator loading Livewire) hilang saat perpindahan SPA, atau server bawaan PHP lokal (satu proses, tanpa `PHP_CLI_SERVER_WORKERS`) menggagalkan permintaan aset. Reproduksi lewat Playwright dengan dan tanpa pekerja server, lalu perbaiki akarnya.
   - Jarak antar menu utama sidebar dirapatkan (bukan sub menu).

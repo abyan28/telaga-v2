@@ -4,6 +4,7 @@ namespace Tests\Feature\Beranda;
 
 use App\Actions\Beranda\SimpanFotoPembuka;
 use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Beranda\GambarPembiasaan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Ppdb\StatusPendaftaran;
@@ -121,6 +122,46 @@ class IsiSitusTest extends TestCase
         $this->get('/')->assertSee('Profil singkat.')->assertSee('Misi dua')->assertSee('Visi kami.')
             ->assertSee('Usia berapa?')->assertSee('https://wa.me/6281234567890')->assertSee('info@contoh.sch.id')
             ->assertSee('Perkiraan dibuka')->assertSee('Oktober 2027')->assertSee('berdiri sejak');
+    }
+
+    /**
+     * Ilustrasi `berbagi` diganti `kebersihan` (Task 11.3): kartu lama tetap tampil memakai ilustrasi baru, dan `berbagi` tidak lagi pilihan.
+     */
+    public function test_kartu_pembiasaan_lama_berbagi_dipetakan_ke_kebersihan_dan_pilihan_baru_sah(): void
+    {
+        $this->atur(KunciPengaturan::SitusPembiasaan, [['gambar' => 'berbagi', 'judul' => 'Kartu Lama', 'keterangan' => null]]);
+
+        $this->assertSame('kebersihan', app(IsiSitus::class)->pembiasaan()[0]['gambar']);
+        $this->get('/')->assertSee('Kartu Lama')->assertDontSee('pembiasaan-berbagi');
+
+        $this->assertArrayHasKey('kebersihan', GambarPembiasaan::pilihan());
+        $this->assertArrayNotHasKey('berbagi', GambarPembiasaan::pilihan());
+
+        $this->simpan(['situs_pembiasaan' => [['gambar' => 'kebersihan', 'judul' => 'Kebersihan', 'keterangan' => null]]]);
+        $this->assertSame('kebersihan', app(Pengaturan::class)->tersimpan(KunciPengaturan::SitusPembiasaan)[0]['gambar']);
+
+        $this->expectException(ValidationException::class);
+        $this->simpan(['situs_pembiasaan' => [['gambar' => 'berbagi', 'judul' => 'Lama', 'keterangan' => null]]]);
+    }
+
+    public function test_migrasi_memindahkan_kartu_berbagi_yang_tersimpan_ke_kebersihan(): void
+    {
+        $this->atur(KunciPengaturan::SitusPembiasaan, [
+            ['gambar' => 'berbagi', 'judul' => 'Berbagi', 'keterangan' => null],
+            ['gambar' => 'doa', 'judul' => 'Berdoa', 'keterangan' => null],
+        ]);
+
+        (require database_path('migrations/2026_12_14_000001_ganti_gambar_pembiasaan_berbagi_menjadi_kebersihan.php'))->up();
+        app(Pengaturan::class)->lupakan();
+
+        $this->assertSame(['kebersihan', 'doa'], array_column(app(Pengaturan::class)->tersimpan(KunciPengaturan::SitusPembiasaan), 'gambar'));
+    }
+
+    public function test_judul_bawaan_bagian_pembiasaan_adalah_adab_baik_yang_dibiasakan_sejak_dini(): void
+    {
+        $this->atur(KunciPengaturan::SitusPembiasaan, [['gambar' => 'doa', 'judul' => 'Berdoa', 'keterangan' => null]]);
+
+        $this->get('/')->assertSee('Adab Baik yang Dibiasakan Sejak Dini');
     }
 
     public function test_isian_dikosongkan_kembali_ke_bawaan(): void

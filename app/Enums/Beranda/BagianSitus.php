@@ -52,7 +52,7 @@ enum BagianSitus: string
             self::Program => 'Dua kelompok, satu langkah menuju SD',
             self::Kegiatan => 'Belajar lewat bermain, setiap hari',
             self::Sehari => 'Sehari di Al Kautsar',
-            self::Pembiasaan => 'Adab kecil yang dibiasakan sejak pagi',
+            self::Pembiasaan => 'Adab Baik yang Dibiasakan Sejak Dini',
             self::Fasilitas => 'Ruang yang aman untuk bergerak',
             self::Langkah => 'Langkah mendaftar',
             self::Tanya => 'Yang sering ditanyakan',

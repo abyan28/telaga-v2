@@ -2,9 +2,14 @@
 
 namespace Tests\Feature\Beranda;
 
+use App\Actions\Beranda\SimpanBerita;
+use App\Actions\Beranda\UbahStatusBerita;
+use App\Actions\Beranda\UnggahFotoGaleri;
+use App\Enums\Beranda\StatusBerita;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Beranda\Berita;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\JenisTagihan;
 use App\Models\Sistem\Akun;
@@ -12,6 +17,8 @@ use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Support\Beranda\IsiSitus;
 use App\Support\Pengaturan;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 /**
@@ -151,6 +158,20 @@ class LandingPageTest extends TestCase
             ->assertSee('Buka Google Maps');
     }
 
+    /**
+     * Tombol Buka Google Maps ada di baris di bawah peta, bukan di atas peta (Task 11.3).
+     */
+    public function test_tombol_buka_google_maps_di_bawah_peta_bukan_di_dalamnya(): void
+    {
+        $html = (string) $this->get('/')->getContent();
+        $peta = (string) substr($html, (int) strpos($html, 'class="peta m"'));
+        $akhirPeta = (int) strpos($peta, '</button>');
+
+        $this->assertGreaterThan($akhirPeta, (int) strpos($peta, 'buka-peta'));
+        $this->assertStringNotContainsString('buka-peta', substr($peta, 0, $akhirPeta));
+        $this->assertStringContainsString('peta-penutup', $peta);
+    }
+
     public function test_kaki_halaman_memuat_sekolah_yayasan_npsn_dan_hak_cipta(): void
     {
         $this->get('/')->assertDontSee('NPSN');
@@ -160,8 +181,34 @@ class LandingPageTest extends TestCase
         $this->atur(KunciPengaturan::Npsn, '12345678');
 
         $this->get('/')->assertSee('Yayasan Contoh')->assertSee('NPSN 12345678')
-            ->assertSee('© '.now()->year.' RA Contoh. Hak cipta dilindungi.')
+            ->assertSee('© '.now()->year.' RA Contoh. All Rights Reserved.')
             ->assertSee('Kenalkan si kecil pada Al Kautsar');
+    }
+
+    /**
+     * Menu Jelajahi di kaki halaman tanpa Semua Berita, dibagi dua kolom 4 dan 3, dan garis hak cipta selebar isi (Task 11.3).
+     */
+    public function test_kaki_halaman_menu_jelajahi_dua_kolom_tanpa_semua_berita_dan_hak_cipta_selebar_isi(): void
+    {
+        Storage::fake('public');
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $this->atur(KunciPengaturan::SitusProfil, 'Profil uji.');
+        $this->atur(KunciPengaturan::SitusProgramKelas, [['usia' => 'Usia 4–5 tahun', 'nama' => 'Kelompok Uji', 'keterangan' => 'Kelas pertama.', 'poin' => ['Poin uji']]]);
+        $this->atur(KunciPengaturan::SitusJadwalHarian, [['jam' => '07:30', 'kegiatan' => 'Jadwal Pagi', 'keterangan' => null]]);
+        $berita = app(SimpanBerita::class)->handle($operator, ['judul' => 'Berita Uji', 'isi' => '<p>Isi.</p>']);
+        app(UbahStatusBerita::class)->handle($operator, $berita, StatusBerita::Terbit);
+        app(UnggahFotoGaleri::class)->handle($operator, [UploadedFile::fake()->image('a.jpg')], 'Senam', today()->toDateString());
+
+        $html = str_replace("\r\n", "\n", (string) $this->get('/')->getContent());
+        $kaki = (string) substr($html, (int) strpos($html, '<footer class="kaki">'));
+        $kaki = (string) substr($kaki, 0, (int) strpos($kaki, '</footer>'));
+
+        $this->assertStringNotContainsString('Semua Berita', $kaki);
+        $this->assertSame(1, substr_count($kaki, '>Jelajahi</h2>'));
+        preg_match_all('/<ul>(.*?)<\/ul>/s', $kaki, $daftar);
+        $banyakButir = array_map(fn (string $ul): int => substr_count($ul, '<li'), $daftar[1]);
+        $this->assertSame([4, 3], array_slice($banyakButir, 0, 2));
+        $this->assertMatchesRegularExpression('/<div class="isi">\s*<div class="hak">/', $kaki);
     }
 
     public function test_tamu_melihat_masuk_dan_akun_melihat_buka_telaga(): void
@@ -185,7 +232,7 @@ class LandingPageTest extends TestCase
             ->assertSee('aria-label="Bagian halaman"', false)
             ->assertSee('href="'.route('beranda').'#ppdb"', false)
             ->assertSee('role="switch"', false)
-            ->assertSee('Hak cipta dilindungi.');
+            ->assertSee('All Rights Reserved.');
     }
 
     public function test_kalimat_sesudah_kata_berganti_pindah_baris(): void

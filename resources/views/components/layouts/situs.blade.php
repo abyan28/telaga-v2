@@ -81,17 +81,23 @@
                     </a>
                     <x-landing.medsos :tombol="$kerangka['medsos']" />
                 </div>
-                <div>
-                    <h2>Jelajahi</h2>
-                    <ul>
-                        @foreach ($kerangka['menu'] as $bagian => $label)
-                            <li><a href="{{ $awalan }}#{{ $bagian }}">{{ $label }}</a></li>
-                        @endforeach
-                        <li><a href="{{ route('berita.daftar') }}">Semua Berita</a></li>
-                    </ul>
-                </div>
-                @if ($kontak)
+                {{-- Menu Jelajahi dibagi dua kolom (4 dan 3 butir pada menu penuh), jadi footer berkolom empat bersama merek dan Kontak. --}}
+                @foreach (array_chunk($kerangka['menu'], (int) ceil(count($kerangka['menu']) / 2), true) as $urutan => $kolom)
                     <div>
+                        @if ($urutan === 0)
+                            <h2>Jelajahi</h2>
+                        @else
+                            <h2 class="kosong" aria-hidden="true">&nbsp;</h2>
+                        @endif
+                        <ul>
+                            @foreach ($kolom as $bagian => $label)
+                                <li><a href="{{ $awalan }}#{{ $bagian }}">{{ $label }}</a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endforeach
+                @if ($kontak)
+                    <div class="kaki-kontak">
                         <h2>Kontak</h2>
                         <ul>
                             @if ($kontak['alamat'])
@@ -110,11 +116,13 @@
                     </div>
                 @endif
             </div>
-            <div class="isi hak">
-                <span>© {{ now()->year }} {{ $namaSekolah }}. Hak cipta dilindungi.</span>
-                @if ($kerangka['npsn'])
-                    <span>NPSN {{ $kerangka['npsn'] }}</span>
-                @endif
+            <div class="isi">
+                <div class="hak">
+                    <span>© {{ now()->year }} {{ $namaSekolah }}. All Rights Reserved.</span>
+                    @if ($kerangka['npsn'])
+                        <span>NPSN {{ $kerangka['npsn'] }}</span>
+                    @endif
+                </div>
             </div>
         </footer>
     </div>

@@ -4,6 +4,7 @@ namespace App\Support\Beranda;
 
 use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Enums\Beranda\BagianSitus;
+use App\Enums\Beranda\GambarPembiasaan;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Beranda\Berita;
@@ -119,7 +120,12 @@ class IsiSitus
      */
     public function pembiasaan(): array
     {
-        return $this->daftar(KunciPengaturan::SitusPembiasaan);
+        // Kartu yang tersimpan dengan nilai lama (misalnya `berbagi`) tetap tampil, memakai ilustrasi penggantinya.
+        return array_map(function (array $kartu): array {
+            $kartu['gambar'] = GambarPembiasaan::PENGGANTI_LAMA[$kartu['gambar'] ?? ''] ?? ($kartu['gambar'] ?? '');
+
+            return $kartu;
+        }, $this->daftar(KunciPengaturan::SitusPembiasaan));
     }
 
     /**

@@ -1,6 +1,7 @@
 @props(['kontak', 'medsos' => [], 'judul'])
 {{--
-    Kontak (ui 9): alamat dan kontak berikon, tombol media sosial, dan peta Google Maps satu lokasi.
+    Kontak (ui 9): alamat dan kontak berikon, tombol media sosial, dan peta Google Maps satu lokasi. Tombol Buka Google Maps
+    ada di baris di bawah peta, supaya tidak menutupi kontrol peta.
     Peta tertutup lapisan sampai diklik, agar gulir halaman tidak berubah menjadi zoom peta, dan tertutup lagi saat
     kursor keluar atau ada klik di luar peta.
 --}}
@@ -29,18 +30,20 @@
                 <div class="ikuti m" data-m="naik"><b>Ikuti kami</b><x-landing.medsos :tombol="$medsos" /></div>
             @endif
         </div>
-        <div
-            class="peta m"
-            data-m="zoom"
-            x-data="{ aktif: false }"
-            x-on:mouseleave="aktif = false"
-            x-on:click.outside="aktif = false"
-        >
-            <iframe title="Peta lokasi sekolah" src="{{ $kontak['urlBingkaiPeta'] }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-            <button type="button" class="peta-penutup" x-show="! aktif" x-on:click="aktif = true" aria-label="Aktifkan peta untuk digeser dan diperbesar">
-                <span aria-hidden="true">Klik untuk menggeser peta</span>
-            </button>
-            <a class="tombol utama kecil" href="{{ $kontak['urlPeta'] }}" target="_blank" rel="noopener">Buka Google Maps</a>
+        <div class="peta-kolom">
+            <div
+                class="peta m"
+                data-m="zoom"
+                x-data="{ aktif: false }"
+                x-on:mouseleave="aktif = false"
+                x-on:click.outside="aktif = false"
+            >
+                <iframe title="Peta lokasi sekolah" src="{{ $kontak['urlBingkaiPeta'] }}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+                <button type="button" class="peta-penutup" x-show="! aktif" x-on:click="aktif = true" aria-label="Aktifkan peta untuk digeser dan diperbesar">
+                    <span aria-hidden="true">Klik untuk menggeser peta</span>
+                </button>
+            </div>
+            <a class="tombol utama kecil buka-peta" href="{{ $kontak['urlPeta'] }}" target="_blank" rel="noopener">Buka Google Maps</a>
         </div>
     </div>
 </section>

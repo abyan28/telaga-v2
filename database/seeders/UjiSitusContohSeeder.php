@@ -93,7 +93,7 @@ class UjiSitusContohSeeder extends Seeder
                 ['gambar' => 'salam', 'judul' => 'Salam dan salim', 'keterangan' => 'Menyapa guru dan teman dengan salam.'],
                 ['gambar' => 'doa', 'judul' => 'Berdoa', 'keterangan' => 'Sebelum dan sesudah setiap kegiatan.'],
                 ['gambar' => 'wudhu', 'judul' => 'Wudhu dan sholat', 'keterangan' => 'Praktik wudhu dan sholat dhuha bersama.'],
-                ['gambar' => 'berbagi', 'judul' => 'Berbagi', 'keterangan' => 'Infak Jumat dan berbagi bekal.'],
+                ['gambar' => 'kebersihan', 'judul' => 'Menjaga kebersihan', 'keterangan' => 'Membuang sampah pada tempatnya dan merapikan mainan.'],
             ],
             KunciPengaturan::SitusFasilitas->value => [
                 ['gambar' => 'kelas', 'nama' => 'Ruang kelas', 'keterangan' => 'Kelas cerah dengan sudut baca dan mainan edukatif.'],
