@@ -157,7 +157,7 @@ class PembayaranHalamanTest extends TestCase
         $pembayaran = $this->unggah($this->wali($murid), [$kegiatan, $pangkal], 100_000);
         $this->sebagai(PeranBawaan::Bendahara);
 
-        $this->get(VerifikasiPembayaran::getUrl(['record' => $pembayaran]))->assertOk()->assertSee("/berkas/bukti-transfer/{$pembayaran->id}", false);
+        $this->get(VerifikasiPembayaran::getUrl(['record' => $pembayaran]))->assertOk()->assertSee("/berkas/bukti-transfer/{$pembayaran->id}", false)->assertSee('grid-cols-[minmax(0,1fr)]', false); // T2 (uji 10.4): kolom boleh menyempit agar gambar tidak melebar di ponsel
 
         Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])
             ->assertSee('Ibu Aisyah')

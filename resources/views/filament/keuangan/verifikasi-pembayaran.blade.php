@@ -5,7 +5,7 @@
 @endphp
 
 <x-filament-panels::page>
-    <div class="grid gap-4 lg:grid-cols-2">
+    <div class="grid grid-cols-[minmax(0,1fr)] gap-4 lg:grid-cols-2">
         <x-filament::section icon="lucide-image">
             <x-slot name="heading">Bukti Transfer</x-slot>
 
@@ -17,7 +17,7 @@
                     Buka bukti (PDF)
                 </a>
             @else
-                <a href="{{ $bukti }}" target="_blank" rel="noopener" title="Buka ukuran penuh">
+                <a href="{{ $bukti }}" class="block" target="_blank" rel="noopener" title="Buka ukuran penuh">
                     <img src="{{ $bukti }}" alt="Bukti transfer {{ $pembayaran->namaMurid() }}" class="max-h-[32rem] w-full rounded-lg border border-gray-200 object-contain dark:border-white/10">
                 </a>
             @endif
