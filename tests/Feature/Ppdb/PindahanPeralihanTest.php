@@ -43,6 +43,7 @@ use App\Notifications\Keuangan\PembayaranSah;
 use App\Notifications\Keuangan\TagihanBaru;
 use App\Notifications\Ppdb\PendaftaranDibuatSekolah;
 use App\Notifications\Sistem\TautanAktivasi;
+use App\Support\Keuangan\BukuKas;
 use App\Support\Ppdb\BiayaPenerimaan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -492,6 +493,19 @@ class PindahanPeralihanTest extends TestCase
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::KepalaRa)->create());
         Livewire::test(ManagePembayaran::class)->assertActionHidden('catatSebelumMulai');
+    }
+
+    public function test_dialog_catat_sebelum_mulai_menyebut_batas_tanggal_bayar(): void
+    {
+        $this->buat(JenisPendaftaran::Peralihan);
+        $this->actingAs($this->bendahara);
+        $mulai = app(BukuKas::class)->tanggalMulai();
+        $this->assertNotNull($mulai);
+
+        $uji = Livewire::test(ManagePembayaran::class)->mountAction('catatSebelumMulai');
+        $skema = (new \ReflectionMethod($uji->instance(), 'getMountedActionSchema'))->invoke($uji->instance());
+
+        $this->assertStringContainsString('paling lambat '.$mulai->subDay()->format('d/m/Y'), (string) $skema->toHtml());
     }
 
     /**

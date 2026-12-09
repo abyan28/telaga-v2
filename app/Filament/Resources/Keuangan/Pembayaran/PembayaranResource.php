@@ -205,7 +205,12 @@ class PembayaranResource extends Resource
                 ->displayFormat('d/m/Y')
                 ->maxDate(fn (): ?string => app(BukuKas::class)->tanggalMulai()?->subDay()->toDateString())
                 ->required()
-                ->helperText('Tanggal bayar dari buku lama, sebelum tanggal mulai.'),
+                // Menyebut tanggalnya agar jelas sampai kapan boleh dipilih (T6 Task 10.3).
+                ->helperText(function (): string {
+                    $mulai = app(BukuKas::class)->tanggalMulai();
+
+                    return 'Tanggal bayar dari buku lama, sebelum tanggal mulai buku kas'.($mulai !== null ? ' ('.$mulai->format('d/m/Y').'), jadi paling lambat '.$mulai->subDay()->format('d/m/Y') : '').'.';
+                }),
             TextInput::make('bank_asal')
                 ->label('Bank Asal')
                 ->maxLength(50)
