@@ -301,6 +301,8 @@
 
 .situs .buka-menu {
     display: none;
+    flex-shrink: 0;
+    min-width: 44px;
 }
 
 .situs .laci {
@@ -1892,5 +1894,16 @@
 
     .situs .galeri-salinan {
         display: none;
+    }
+}
+
+/* Area sentuh minimal 44 px untuk tautan teks di ponsel (uji 10.4 T9, ui-ux bagian 4). */
+@media (pointer: coarse), (max-width: 768px) {
+    .situs .kaki ul a,
+    .situs .baris-kontak a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        min-width: 44px;
     }
 }
