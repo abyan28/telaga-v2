@@ -383,8 +383,8 @@ Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah
 | Lingkungan | Alamat | Database | Email | Isi |
 |---|---|---|---|---|
 | Lokal | Komputer pengembang | Lokal | Ditulis ke log | Data contoh |
-| Uji | `uji.<domain>` | `telaga_uji` | Ditulis ke log, tidak ada yang terkirim | Data contoh dari seeder |
-| Produksi | `<domain>` | Produksi | Brevo (bagian 3) | Data asli |
+| Uji | `uji.<domain>` (satu alamat untuk landing dan sistem) | `telaga_uji` | Ditulis ke log, tidak ada yang terkirim | Data contoh dari seeder |
+| Produksi | `<domain>` untuk landing page, `telaga.<domain>` untuk sistem (lihat Alamat landing dan sistem) | Produksi | Brevo (bagian 3) | Data asli |
 
 Situs uji:
 - Berada di akun hosting yang sama dengan produksi, di folder dan database terpisah. Subdomain tidak menambah biaya.
@@ -400,6 +400,15 @@ Situs uji:
 - Pendaftaran perlu waktu beberapa hari kerja karena dokumen diperiksa PANDI, sehingga diajukan sebelum uji coba.
 - Domain dibeli di penyedia yang sama dengan hosting.
 - Akun hosting dan domain didaftarkan dengan email sekolah, bukan email pribadi pengembang. Pengembang diberi akses.
+
+### Alamat landing dan sistem
+Rencana (2026-12-09, nama domain masih rencana): `alkautsarceria.sch.id` untuk landing page dan `telaga.alkautsarceria.sch.id` untuk sistem. Satu aplikasi Laravel dan satu database melayani kedua alamat.
+- Jalur landing (`/`, `/berita`, galeri) hanya hidup di domain utama. Jalur sistem (masuk, `/staf`, `/portal`, daftar PPDB dan formulirnya, tautan email) hanya hidup di `telaga.`. Alamat yang salah host dialihkan, misalnya `<domain>/login` ke `telaga.<domain>/login`, dan `telaga.<domain>/` ke halaman masuk atau beranda jika sudah masuk.
+- `APP_URL` memakai alamat `telaga.`, karena tautan di email dibuat dari sana. Alamat landing disimpan di variabel lingkungan sendiri. Jika variabel itu kosong, aplikasi berjalan satu alamat seperti biasa (lokal dan situs uji `uji.<domain>`), sehingga pemisahan baru aktif di produksi.
+- Tombol Masuk dan Daftar PPDB di landing memakai alamat penuh ke `telaga.`, dan logo di kartu masuk memakai alamat penuh ke domain utama.
+- Cookie sesi tidak diberi `SESSION_DOMAIN`, jadi hanya berlaku di `telaga.`. Kunci Turnstile didaftarkan untuk kedua nama host. Alamat pengirim email tetap `noreply@<domain>`.
+- Di cPanel, `telaga.` dibuat sebagai subdomain yang folder webnya sama dengan domain utama (`~/telaga/current/public`). Pertanyaan 9 di Pertanyaan untuk penyedia hosting memastikannya.
+- Dikerjakan di Task 11.10.
 
 ### Susunan folder di hosting
 ```
@@ -511,3 +520,4 @@ Ditanyakan pemilik projek lewat chat atau tiket penyedia, sebelum memilih paket.
 6. Apakah symlink diizinkan, dan apakah folder web domain utama dapat diubah?
 7. Nilai `upload_max_filesize`, `post_max_size`, dan `memory_limit`, serta apakah dapat diubah?
 8. Berapa harga perpanjangan paket, dan apakah domain `.sch.id` dapat dibeli di sana?
+9. Apakah subdomain (`telaga.<domain>`) dapat diarahkan ke folder web yang sama dengan domain utama, dan apakah AutoSSL menerbitkan sertifikat untuk keduanya?
