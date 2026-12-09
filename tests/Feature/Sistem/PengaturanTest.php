@@ -345,6 +345,18 @@ class PengaturanTest extends TestCase
         $this->assertSame(100, $pembaca->ambil(KunciPengaturan::BatasEmailMassalHarian));
     }
 
+    public function test_bulan_batas_pindahan_tidak_tampak_terisi_dan_aturan_berpasangan_dijelaskan(): void
+    {
+        $this->actingAs($this->admin());
+
+        Livewire::test(HalamanPengaturan::class)
+            ->assertSee('Pilih bulan')
+            ->assertSee('Isi tanggal dan bulan sekaligus, atau kosongkan keduanya.')
+            ->fillForm(['batas_pindahan_kelompok_b' => ['hari' => '15', 'bulan' => null]])
+            ->call('simpan')
+            ->assertHasFormErrors();
+    }
+
     public function test_menyimpan_tanpa_mengisi_aturan_membiarkan_nilai_bawaan(): void
     {
         $this->actingAs($this->admin());

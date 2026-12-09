@@ -313,7 +313,9 @@ class Pengaturan extends Page
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         Select::make(KunciPengaturan::BatasPindahanKelompokB->value.'.bulan')
                             ->label('Batas Pindahan Kelompok B: Bulan')
-                            ->placeholder($this->namaBulan((int) KunciPengaturan::BatasPindahanKelompokB->bawaan()['bulan']))
+                            // Placeholder netral: nama bulan bawaan yang samar mudah disangka sudah dipilih (temuan T1 Task 10.3).
+                            ->placeholder('Pilih bulan')
+                            ->helperText('Bawaan: '.KunciPengaturan::BatasPindahanKelompokB->bawaan()['hari'].' '.$this->namaBulan((int) KunciPengaturan::BatasPindahanKelompokB->bawaan()['bulan']).'. Isi tanggal dan bulan sekaligus, atau kosongkan keduanya.')
                             ->options($this->pilihanBulan())
                             ->requiredWith(KunciPengaturan::BatasPindahanKelompokB->value.'.hari'),
                     ]),
