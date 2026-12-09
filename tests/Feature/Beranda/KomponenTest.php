@@ -325,6 +325,14 @@ class KomponenTest extends TestCase
             ->assertSee('Tutup pesan');
     }
 
+    public function test_toast_galat_menggulir_ke_isian_pertama_yang_bermasalah(): void
+    {
+        $this->blade('<x-toast />')
+            ->assertSee('keIsianBermasalah()', false)
+            ->assertSee("document.querySelector('[aria-invalid=true]')", false)
+            ->assertSee('scrollIntoView', false);
+    }
+
     public function test_turnstile_mengikuti_mode_gelap_aplikasi(): void
     {
         $this->withViewErrors([])->blade('<x-turnstile />')

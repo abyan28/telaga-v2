@@ -1,5 +1,5 @@
 {{--
-    Pesan sementara (toast). Pasang satu kali di layout. Munculkan dengan:
+    Pesan sementara (toast). Pasang satu kali di layout. Munculkan dengan (pesan galat juga menggulir ke isian pertama yang aria-invalid):
     - Livewire: $this->dispatch('toast', pesan: 'Tersimpan.', jenis: 'sukses');
     - JavaScript: $dispatch('toast', { pesan: 'Gagal menyimpan.', jenis: 'galat' })
     - Setelah pindah halaman: session()->flash('toast', ['pesan' => '...', 'jenis' => 'sukses']).
@@ -12,6 +12,16 @@
             const item = { id: Date.now() + Math.random(), pesan: detail.pesan ?? '', jenis: detail.jenis ?? 'info' };
             this.daftar.push(item);
             setTimeout(() => this.hapus(item.id), 5000);
+            if (item.jenis === 'galat') this.keIsianBermasalah();
+        },
+        // Pesan galat dari formulir: gulirkan ke isian pertama yang ditandai bermasalah dan fokuskan (T5).
+        keIsianBermasalah() {
+            setTimeout(() => {
+                const isian = document.querySelector('[aria-invalid=true]');
+                if (! isian) return;
+                isian.scrollIntoView({ block: 'center' });
+                isian.focus({ preventScroll: true });
+            }, 200);
         },
         hapus(id) { this.daftar = this.daftar.filter((item) => item.id !== id); },
     }"
