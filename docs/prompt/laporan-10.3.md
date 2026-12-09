@@ -11,15 +11,15 @@ Penguji: Claude (Sonnet 5.5), mulai 2026-12-09. Dikerjakan per bagian; bagian ya
 - Hari uji: Rabu 2026-12-09 (hari sekolah, di dalam semester), sehingga butir yang butuh "hari ini" dapat dicek.
 
 ## Bagian yang sudah selesai
-A sampai G, I, dan K selesai; H sebagian (sapuan status semua halaman per peran, 404); J belum dikerjakan. Sisa: H1–H5 secara visual (klik tiap tombol/aksi, 390 px, gelap), J (akhir tahun), lalu perbaikan temuan T1–T14. Akun `stafuji` kini Aktif dengan peran tanpa izin; kata sandi `ortu.baru` diatur ke `password` untuk uji.
+A sampai G, I, J, dan K selesai; H sebagian (sapuan status semua halaman per peran, 404). Sisa: H1–H5 secara visual (klik tiap tombol/aksi, 390 px, gelap), lalu perbaikan temuan Ringan T1–T6, T8, T10, T12–T14 (T7 diperiksa di 10.5). Akun `stafuji` Aktif dengan peran tanpa izin; kata sandi `ortu.baru` dan `wali.ibu` (dijadikan Aktif) diatur ke `password` untuk uji; `wali.ibu` ditautkan ke Dimas (Lulus) untuk J6. Tahun ajaran 2027/2028 kini Aktif.
 - Dua sesi berjalan bersamaan: `localhost:8001` untuk staf, `127.0.0.1:8001` untuk wali dan pengunjung (cookie keduanya terpisah).
 - Akun uji yang dibuat: `ortu.baru` (email `ortu.baru@contoh.test`), `peralihan.uji@contoh.test` (belum diaktivasi), `pindahan.uji@contoh.test` (belum diaktivasi). Tautan aktivasi: `bash pengujian/10.3/tautan.sh <awal-email> aktivasi`.
 - Data uji penting: Gita Uji (murid 8, 2027-0006, NIS 10123215000127001, Aktif), Eka (2027-0005, Dibatalkan), Dimas (2027-0004, Ditolak kuota penuh), Joko Peralihan Uji (pendaftaran 9, Draf), Kirana Pindahan Uji (murid 9, NIS 10123215000126001, Aktif di B1 2026/2027).
 
 ## Ringkasan
-Pengujian black box dijalankan pada A sampai G, I, dan K; H sebagian; J (akhir tahun) belum. Seluruh butir yang dijalankan lulus kecuali C7 (Gagal karena T11, sudah diperbaiki; lihat Status perbaikan). Angka C8, C9, D4, dan E4 cocok di layar, PDF, Excel, dan portal wali. Tidak ada galat 500 pada sapuan 85 alamat panel untuk enam peran, dan log server bersih dari galat aplikasi.
+Pengujian black box dijalankan pada A sampai G, I, dan K; H sebagian;  Seluruh butir yang dijalankan lulus kecuali C7 (Gagal karena T11, sudah diperbaiki; lihat Status perbaikan). Angka C8, C9, D4, dan E4 cocok di layar, PDF, Excel, dan portal wali. Tidak ada galat 500 pada sapuan 85 alamat panel untuk enam peran, dan log server bersih dari galat aplikasi.
 
-14 temuan: 1 Berat (T11, injeksi rumus di unduhan Excel tabel `Datatable::tulisExcel`), 2 Sedang (T7 halaman staf kadang tampil kosong atau tanpa skrip sesudah navigasi, muncul lagi di Manajemen Peran; T9 calon yang mengundurkan diri ikut ditagih SPP), dan 11 Ringan (tampilan, UX, dan satu bug kecil T8). Urutan perbaikan: T11, T9, T7, lalu yang Ringan.
+15 temuan: 1 Berat (T11, injeksi rumus di unduhan Excel tabel `Datatable::tulisExcel`), 3 Sedang (T7 halaman staf kadang tampil kosong atau tanpa skrip sesudah navigasi; T9 calon yang mengundurkan diri ikut ditagih SPP; T15 isian ketik penerima tidak tampil di Serahkan massal), dan 11 Ringan (tampilan, UX, dan satu bug kecil T8). T11, T9, dan T15 sudah diperbaiki; T7 menunggu 10.5; yang Ringan belum.
 
 Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya sama untuk email terdaftar dan tidak, pembatasan percobaan masuk bekerja, akun nonaktif langsung keluar dari semua perangkat, izin yang dicabut langsung berlaku, dan akses silang kuitansi, rapor, pendaftaran, serta berkas privat antar wali ditolak (403/404) tanpa membocorkan isi.
 
@@ -100,6 +100,17 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 | K1 | Lulus | Log server hanya berisi 2 baris galat, keduanya dari perintah artisan saya yang salah (`config:show` dengan argumen berlebih, opsi `--columns` tidak ada), bukan dari aplikasi. Tidak ada `LazyLoadingViolation`. |
 | K2 | Lulus | `queue:failed` kosong; tabel `failed_jobs` 0 dan `jobs` 0. Halaman Email Gagal terbuka (200) pada sapuan admin; isinya tidak dihitung terpisah. |
 | K3 | Tidak dicek | Console peramban tidak dibaca menyeluruh selama pengujian. |
+
+### J. Akhir tahun
+
+| Butir | Hasil | Catatan |
+|---|---|---|
+| J1 | Lulus | Penagihan Daftar Ulang 2027/2028 (Rp800.000, jatuh tempo 30/06/2027, sebelum 08/07/2027) oleh `bendahara`: "Penagihan dibuat untuk 3 murid", yaitu Aisyah, Bima, Citra (Aktif Kelompok A saja). |
+| J2 | Lulus | `bulan_pembagian_tabungan` = Desember (lewat kelas `SimpanPengaturan`). Halaman Pembagian Akhir Tahun: Aisyah Rp220.000, Bima Rp100.000, Citra Rp31.000 dengan potongan Rp30.000 (Kegiatan Tunggakan Uji) sehingga diterima Rp1.000. Serahkan massal: 2 anak berhasil, Citra gagal karena isian ketik nama penerima tidak tampil (T15, diperbaiki); setelah perbaikan Citra diserahkan ke "Nenek Citra". Saldo tabungan semua murid Rp0. Tagihan Citra lunas dengan pembayaran dari tabungan Rp30.000. Laporan kas: saldo akhir Rp10.215.000 = uang milik sekolah sebelum pembagian Rp10.185.000 + potongan Rp30.000; Kas Tunai Rp4.715.000, Rekening Rp5.500.000; tabungan Rp0. |
+| J3 | Lulus | Kenaikan Kelas 2026/2027 → 2027/2028: A1 (3 murid) naik ke B1; B1 (4 murid): 3 Lulus, Kirana tinggal kelas (B1). Rencana tersimpan, murid belum berpindah. Penagihan Daftar Ulang untuk yang tinggal kelas (lewat `BuatPenagihan`) hanya memuat Kirana. |
+| J4 | Lulus | Peringatan aktivasi (dari `PeringatanAktivasi`): kelas tanpa wali kelas (A1, B1); 1 Calon menjadi Aktif (Gita Uji); 2027/2028 baru mulai 08/07/2027 sehingga murid yang naik/tinggal kelas pindah pada tanggal itu, yang lulus langsung Lulus, dan 2026/2027 dikunci sebelum selesai (20/06/2027). Aktivasi lewat kelas `AktifkanTahunAjaran` (dialog Aktifkan tidak terbuka lewat otomasi): 2026/2027 Selesai, 2027/2028 Aktif. |
+| J5 | Lulus | Dimas, Evi, Fajar berstatus Lulus (keluar 20/06/2027); Gita Aktif mulai 08/07/2027; Aisyah, Bima, Citra, Kirana Aktif; Eka tetap Keluar; tidak ada Calon tersisa. Sapuan status halaman panel untuk admin, operator, kepala, bendahara, dan guru sesudah aktivasi sama seperti sebelumnya, tanpa 500. Tidak dicek satu per satu: grafik, Beranda semua peran, kunci data akademik 2026/2027 di UI. |
+| J6 | Lulus | `wali.ibu` ditautkan ke Dimas (Lulus). Portal terbuka; halaman Unggah Bukti Transfer memuat tagihan belum lunas Dimas (SPP Desember 2026, Outbound) dan form unggah tetap tersedia. Tampilan khusus anak Lulus di portal tidak dibandingkan dengan anak Aktif secara rinci. |
 
 ## Temuan
 ### T1 · UX · Ringan · Bulan batas pindahan tampak terisi padahal kosong
@@ -193,12 +204,20 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 - Yang terjadi: notifikasi galat tampil di pojok, tetapi dialog konfirmasi tetap terbuka di atas halaman sehingga harus ditutup dengan Batal. Pesan galat juga tidak menyebut butir yang kurang, padahal halaman sudah memuat daftarnya.
 - Saran dari sisi pengguna: tutup dialog saat gagal, atau tombol Ajukan dinonaktifkan sampai 100%.
 
+### T15 · Bug · Sedang · Isian ketik nama penerima tidak tampil di Serahkan massal
+- Halaman dan peran: Pembagian Akhir Tahun, aksi massal Serahkan, `bendahara`.
+- Langkah: pilih semua anak termasuk Citra yang tanpa nama ayah, ibu, dan akun wali, lalu Serahkan.
+- Harapan: ada isian "Ketik nama penerima" untuk Citra. Kenyataan: kolom Penerima kosong, sehingga penyerahan Citra selalu gagal ("Pilih penerima uang tabungan Citra Lestari Contoh").
+- Penyebab: tabel Repeater hanya merender komponen sebanyak kolomnya (3); isian ketik adalah komponen ke-4. Tes lama hanya mengirim data langsung sehingga tidak menangkapnya.
+- Status: diperbaiki di commit `bcec5cd` (dibungkus `Group`), tes `test_jendela_serahkan_massal_menampilkan_isian_ketik_untuk_anak_tanpa_orang_tua`.
+
 ## Status perbaikan
 - T11 (Berat) diperbaiki di commit `53cbc30`: `Datatable::tulisExcel` kini menulis semua sel sebagai teks, dan `LembarExcel::tabel` serta `BukuEmisMurid::tulisLembar` menulis isian berawalan `=` sebagai teks. Tes: `tests/Unit/ExcelTanpaRumusTest.php` (gagal dulu, lalu lulus). Dengan perbaikan ini C7 menjadi Lulus.
 - T9 (Sedang) diperbaiki di commit `f7888e4`: cabang "sudah keluar" di `BuatSppBulanan::muridWajib` kini mensyaratkan tanggal aktif terisi. Tes: `SppBulananTest::test_calon_yang_mengundurkan_diri_sebelum_aktif_tidak_ditagih_spp`. SPP Desember Eka yang sudah terlanjur dibuat di database uji tidak dihapus.
 - T7 (Sedang): belum diperbaiki. Dugaan kuat: server uji `php artisan serve` berproses tunggal sehingga permintaan aset paralel gagal pada muatan pertama; bukan kesalahan kode yang terbukti. Periksa ulang di Task 10.5 (pemasangan sungguhan).
 - T1–T6, T8, T10, T12–T14 (Ringan): belum diperbaiki.
-- J (akhir tahun) belum dijalankan; Task 10.3 belum dicentang di `docs/tasks.md`.
+- T15 (Sedang) diperbaiki di commit `bcec5cd` (lihat Temuan).
+- J (akhir tahun) sudah dijalankan; Task 10.3 belum dicentang di `docs/tasks.md` karena temuan Ringan belum diperbaiki.
 
 ## Tidak dapat dicek
 - A4, C3, D1, F1: lebar 390 px tidak dapat dicapai (minimum jendela 494 px); diuji di lebar desktop.
@@ -207,5 +226,4 @@ Keamanan dan batas data (G) bersih: tautan atur ulang sekali pakai dan pesannya 
 - Tangkapan layar peramban sering gagal (timeout CDP) kecuali halaman diklik dulu; tidak berkaitan dengan aplikasi.
 - Dialog konfirmasi aksi baris Filament (Nonaktifkan, Aktifkan Kembali) tidak terbuka dengan klik lewat JS pada tab yang tidak aktif; hanya klik koordinat asli yang berhasil. Aktivasi ulang `stafuji` dilakukan lewat kelas aksi `AktifkanKembaliAkunStaf`.
 - Tombol Rincian di Log Aktivitas tidak dapat dibuka lewat otomasi (G8).
-- J1–J6 (akhir tahun) belum dijalankan.
 - H1/H2 per tombol dan aksi baris, H3 (390 px), dan H5 (situs publik) tidak dilakukan satu per satu.
