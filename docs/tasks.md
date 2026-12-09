@@ -794,16 +794,14 @@ Berasal dari catatan pemilik projek di `docs/notes.md`, dibahas dan disetujui 20
   - Selesai bila: ketiganya tampil benar di ponsel dan laptop, dengan tes.
 - [ ] Task 11.4 - Perbaikan CSS hilang, ikon, dan jarak di panel staf `[Sedang]` · Rujukan: ui 2, 5 · Model: Sonnet high
   - Ikon loading macet dan halaman tampil tanpa sebagian CSS setelah pindah halaman (`referensi/bug/localhost_8000_staf_murid*.png`; sembuh dengan refresh, terjadi di banyak halaman). Dugaan: aturan CSS yang menyembunyikan elemen (`x-cloak`, indikator loading Livewire) hilang saat perpindahan SPA, atau server bawaan PHP lokal (satu proses, tanpa `PHP_CLI_SERVER_WORKERS`) menggagalkan permintaan aset. Reproduksi lewat Playwright dengan dan tanpa pekerja server, lalu perbaiki akarnya.
-  - Ikon aksi tab Kelas terlalu mepet. Cari akar masalah jarak ikon yang berulang dan perbaiki di satu tempat (`AksiBaris`), lalu cek semua halaman.
   - Jarak antar menu utama sidebar dirapatkan (bukan sub menu).
   - Ikon "x" dalam lingkaran pada tabel kosong diganti ikon yang tidak mirip tombol tutup.
   - Kotak unggah berkas diberi ikon.
   - Tata letak ikon kartu "ikon, judul, keterangan" (contoh kartu Isian Terisi per Isian EMIS di Kelengkapan Data): ikon sejajar dengan judul, keterangan rata, warna ikon tidak pudar. Dibuat satu komponen dan dipakai di semua kartu serupa.
   - Selesai bila: tiap butir diperiksa di semua halaman terkait lewat Playwright, dengan tes untuk yang dapat dites.
-- [ ] Task 11.5 - Bilah alat tabel dan urutan kolom `[Sedang]` · Rujukan: ui 2 · Model: Sonnet high
+- [ ] Task 11.5 - Bilah alat tabel `[Sedang]` · Rujukan: ui 2 · Model: Sonnet high
   - Jarak toolbar datatable ke tombol aksi (Ekspor EMIS di Murid) terlalu jauh: dirapikan di semua tabel.
   - Ikon cari melebar ke kiri saat diklik, tidak mendorong tombol di sebelah kanan ke bawah. Berlaku di semua tabel mode `ikon`.
-  - Urutan kolom: hanya sebagian kolom yang menampilkan panah asc/desc saat diklik. Cari penyebabnya (`docs/ui-ux.md` mengatakan semua kolom dapat diurutkan), perbaiki, dan perluas `UrutKolomTabelTest` agar kolom yang tidak dapat diurutkan tertangkap.
   - Selesai bila: semua tabel panel staf diperiksa lewat Playwright, dengan tes.
 - [ ] Task 11.6 - Dropdown unduh dan unduh data lengkap `[Sedang]` · Rujukan: ui 2; arsi 6 · Model: Sonnet high
   - Ikon unduh di bilah alat menjadi dropdown. Pilihannya: "Unduh tabel ini (N baris)" (perilaku sekarang), "Unduh data lengkap (N baris)" (hanya di tabel yang rinciannya jauh lebih kaya), dan "Ekspor untuk EMIS" (hanya Murid, membuka jendela pilihan status dan kelas yang terisi awal dari tab dan saringan aktif). Tombol Ekspor EMIS terpisah dihapus.
