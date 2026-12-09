@@ -1342,10 +1342,13 @@
    (temuan gerbang 4.7 T10: Buat NIS di Calon Murid turun ke kiri di 1366 px). */
 .telaga-dt-tambah {
     order: 4;
-    flex-grow: 1;
     display: flex;
     justify-content: flex-end;
-    margin-inline-start: 0.75rem;
+    /* Margin otomatis hanya menyerap sisa ruang bila bilah alat terlipat ke baris kedua (tanpa pengisi di baris itu).
+       Di baris pertama, pengisi `.telaga-dt-mode` menyerap sisa ruang, sehingga tombol rapat dengan ikon di sebelahnya
+       (Task 11.5: jarak ke tombol aksi di Murid dulu terlalu jauh karena dua elemen membagi sisa ruang). */
+    margin-inline-start: auto;
+    padding-inline-start: 0.5rem;
 }
 
 /* Pembungkus tombol ikon mengikuti lebar tombolnya agar ikon tidak bertumpuk. */
@@ -1363,7 +1366,20 @@
 }
 
 /* Mode ikon: kotak cari melipat menjadi ikon dan mengembang saat diklik. */
+/* Pembungkus ikon cari selalu 2,25 rem, sehingga tombol di sebelah kanannya tidak bergeser. Kotak cari yang membesar
+   dilepas dari alur (absolut) dan melebar ke kiri dari tepi kanan ikon (Task 11.5). */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field {
+    position: relative;
+    width: 2.25rem;
+    height: 2.25rem;
+}
+
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-end: 0;
+    z-index: 5;
+    flex-direction: row-reverse;
     width: 2.25rem;
     height: 2.25rem;
     overflow: hidden;
@@ -1390,7 +1406,7 @@
 
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:focus-within,
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:has(input:not(:placeholder-shown)) {
-    width: 15rem;
+    width: min(15rem, calc(100vw - 4rem));
     cursor: text;
     background-color: white;
     box-shadow: inset 0 0 0 1px var(--gray-300);

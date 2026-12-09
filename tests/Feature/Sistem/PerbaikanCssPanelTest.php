@@ -56,6 +56,26 @@ class PerbaikanCssPanelTest extends TestCase
         $this->assertMatchesRegularExpression('/\.fi-section-header-description\s*\{[^}]*grid-column:\s*1 \/ -1;/', $tema);
     }
 
+    /**
+     * Pembungkus tombol aksi tidak lagi ikut membagi sisa ruang dengan pengisi bilah alat (jarak ke ikon unduh dulu terlalu jauh), Task 11.5.
+     */
+    public function test_tombol_aksi_bilah_alat_rapat_dengan_ikon_di_sebelahnya(): void
+    {
+        $this->assertMatchesRegularExpression('/\.telaga-dt-tambah\s*\{[^}]*margin-inline-start:\s*auto;/', $this->tema());
+        $this->assertDoesNotMatchRegularExpression('/\.telaga-dt-tambah\s*\{[^}]*flex-grow:\s*1;/', $this->tema());
+    }
+
+    /**
+     * Ikon cari yang diklik melebar ke kiri sebagai lapisan di atas bilah alat, bukan mendorong tombol di kanannya, Task 11.5.
+     */
+    public function test_ikon_cari_melebar_ke_kiri_tanpa_mendorong_tombol_di_kanannya(): void
+    {
+        $tema = $this->tema();
+
+        $this->assertMatchesRegularExpression("/data-mode='ikon'\]\) \.fi-ta-search-field\s*\{[^}]*position:\s*relative;[^}]*width:\s*2\.25rem;/", $tema);
+        $this->assertMatchesRegularExpression("/data-mode='ikon'\]\) \.fi-ta-search-field \.fi-input-wrp\s*\{[^}]*position:\s*absolute;[^}]*inset-inline-end:\s*0;/", $tema);
+    }
+
     public function test_tabel_kosong_memakai_ikon_kotak_masuk_bukan_silang(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());

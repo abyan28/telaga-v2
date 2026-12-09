@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 93%** (206 dari 221 poin selesai)
+**Progress: 94%** (208 dari 221 poin selesai)
 **Terakhir diperbarui:** 2026-12-10
 
 ## Titik lanjut
@@ -802,10 +802,11 @@ Berasal dari catatan pemilik projek di `docs/notes.md`, dibahas dan disetujui 20
   - Tata letak ikon kartu "ikon, judul, keterangan" (contoh kartu Isian Terisi per Isian EMIS di Kelengkapan Data): ikon sejajar dengan judul, keterangan rata, warna ikon tidak pudar. Dibuat satu komponen dan dipakai di semua kartu serupa.
   - Selesai bila: tiap butir diperiksa di semua halaman terkait lewat Playwright, dengan tes untuk yang dapat dites.
   - Hasil (2026-12-10): pemulihan CSS panel (`resources/js/pulih-css.js` dan penanda `--telaga-css-lengkap` di akhir tema); penyebab asli tidak berhasil direproduksi di 40 perpindahan halaman (server satu proses dan empat pekerja, build dan Vite dev), jadi ditangani lewat pemulihan otomatis dan dicek lagi di Task 11.11 dan P.6; jarak antar menu utama sidebar 0,75 rem; ikon tabel kosong lucide-inbox (semua tabel); ikon pada kotak unggah panel; kepala kartu berikon diseragamkan lewat satu aturan CSS untuk semua kartu Filament. Dilihat lewat Playwright. Tes: PerbaikanCssPanelTest, folder Filament lulus.
-- [ ] Task 11.5 - Bilah alat tabel `[Sedang]` · Rujukan: ui 2 · Model: Sonnet high
+- [✓] ✅ Task 11.5 - Bilah alat tabel `[Sedang]` · Rujukan: ui 2 · Model: Sonnet high (Selesai)
   - Jarak toolbar datatable ke tombol aksi (Ekspor EMIS di Murid) terlalu jauh: dirapikan di semua tabel.
   - Ikon cari melebar ke kiri saat diklik, tidak mendorong tombol di sebelah kanan ke bawah. Berlaku di semua tabel mode `ikon`.
   - Selesai bila: semua tabel panel staf diperiksa lewat Playwright, dengan tes.
+  - Hasil (2026-12-10): jarak tombol aksi ke ikon di bilah alat dirapatkan (`.telaga-dt-tambah` memakai margin otomatis, bukan membagi sisa ruang); ikon cari melebar ke kiri sebagai lapisan tanpa menggeser tombol (dicek di 30 halaman tabel lewat Playwright). Tes: PerbaikanCssPanelTest.
 - [ ] Task 11.6 - Dropdown unduh dan unduh data lengkap `[Sedang]` · Rujukan: ui 2; arsi 6 · Model: Sonnet high
   - Ikon unduh di bilah alat menjadi dropdown. Pilihannya: "Unduh tabel ini (N baris)" (perilaku sekarang), "Unduh data lengkap (N baris)" (hanya di tabel yang rinciannya jauh lebih kaya), dan "Ekspor untuk EMIS" (hanya Murid, membuka jendela pilihan status dan kelas yang terisi awal dari tab dan saringan aktif). Tombol Ekspor EMIS terpisah dihapus.
   - Data lengkap berisi seluruh isi halaman rincian, kolomnya tidak mengikuti atur kolom, barisnya mengikuti cari, saringan, tab, dan urutan. Maksimal 5.000 baris dan dicatat di log sebagai Ekspor data. Data bertingkat (riwayat, rincian tagihan) berupa lembar tambahan. Izin tersendiri diperlukan karena memuat NIK dan data sensitif.
