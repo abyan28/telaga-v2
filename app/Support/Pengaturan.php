@@ -47,6 +47,14 @@ class Pengaturan
     }
 
     /**
+     * Kepanjangan nama aplikasi (bawaan: "Teknologi Layanan Akademik & Guru Al Kautsar").
+     */
+    public function kepanjanganAplikasi(): string
+    {
+        return (string) $this->ambil(KunciPengaturan::KepanjanganAplikasi);
+    }
+
+    /**
      * Nama sekolah, atau teks kosong jika belum diisi.
      */
     public function namaSekolah(): string

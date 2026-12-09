@@ -1,6 +1,8 @@
 <div class="mx-auto w-full max-w-md">
     <x-kartu class="kartu-kaca">
-        <h1 class="text-2xl font-bold text-tinta">Masuk</h1>
+        <x-masuk.kepala />
+
+        <h1 class="text-xl font-bold text-tinta">Masuk</h1>
         <p class="mt-1 text-sm text-redup">Untuk guru, staf, dan wali murid.</p>
 
         @if (session('pesan'))

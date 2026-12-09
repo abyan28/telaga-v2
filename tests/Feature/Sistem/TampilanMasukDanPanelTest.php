@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Sistem;
 
+use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -30,14 +31,67 @@ class TampilanMasukDanPanelTest extends TestCase
     }
 
     #[DataProvider('halamanSejenisMasuk')]
-    public function test_halaman_sejenis_masuk_berlatar_gradien_dengan_sakelar_mode(string $alamat): void
+    public function test_halaman_sejenis_masuk_berlatar_gradien_tanpa_sakelar_mode(string $alamat): void
     {
         $this->get($alamat)
             ->assertOk()
             ->assertSee('latar-masuk', false)
             ->assertSee('data-gradien', false)
-            ->assertSee('aria-label="Mode gelap"', false)
-            ->assertSee('kartu-kaca', false);
+            ->assertSee('kartu-kaca', false)
+            // Mode mengikuti pengaturan perangkat (Task 11.2): tidak ada sakelar dan pilihan lama di peramban diabaikan.
+            ->assertDontSee('aria-label="Mode gelap"', false)
+            ->assertDontSee('localStorage', false)
+            ->assertSee('prefers-color-scheme: dark', false);
+    }
+
+    #[DataProvider('halamanSejenisMasuk')]
+    public function test_kepala_kartu_berisi_logo_sapaan_dan_kepanjangan_dari_pengaturan(string $alamat): void
+    {
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), [
+            'nama_aplikasi' => 'TELAGA',
+            'nama_sekolah' => 'RA Al Kautsar',
+        ]);
+
+        $this->get($alamat)
+            ->assertOk()
+            ->assertSee('Selamat Datang di TELAGA RA Al Kautsar')
+            ->assertSee('Teknologi Layanan Akademik &amp; Guru Al Kautsar', false)
+            ->assertSee('href="'.url('/').'"', false)
+            ->assertSeeInOrder(['Selamat Datang di', 'Teknologi Layanan Akademik', '<h1']);
+    }
+
+    public function test_kepanjangan_dan_sapaan_mengikuti_pengaturan_yang_diubah(): void
+    {
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), [
+            'nama_aplikasi' => 'Telaga Kita',
+            'nama_sekolah' => 'RA Contoh',
+            'kepanjangan_aplikasi' => 'Singkatan Baru Sekolah',
+        ]);
+
+        $this->get('/login')
+            ->assertSee('Selamat Datang di Telaga Kita RA Contoh')
+            ->assertSee('Singkatan Baru Sekolah')
+            ->assertDontSee('Teknologi Layanan Akademik');
+    }
+
+    public function test_logo_dan_nama_di_pojok_kiri_atas_layar_dihapus(): void
+    {
+        $this->get('/login')->assertOk()->assertDontSee('absolute left-4 top-4', false);
+    }
+
+    /**
+     * Tombol memakai gaya landing page (tebal, timbul, naik saat disorot, turun saat ditekan) hanya di dalam
+     * `.latar-masuk`, jadi tombol di panel dan portal tidak berubah.
+     */
+    public function test_tombol_halaman_masuk_bergaya_timbul_hanya_di_dalam_latar_masuk(): void
+    {
+        $css = (string) file_get_contents(resource_path('css/app.css'));
+
+        $this->assertMatchesRegularExpression('/\.latar-masuk \.tombol-telaga\s*\{[^}]*font-weight:\s*800;[^}]*box-shadow:\s*0 5px 0/', $css);
+        $this->assertStringContainsString('.latar-masuk .tombol-telaga:hover', $css);
+        $this->assertStringContainsString('.latar-masuk .tombol-telaga:active', $css);
+        $this->assertDoesNotMatchRegularExpression('/(^|\n)\.tombol-telaga/', $css);
+        $this->get('/login')->assertSee('tombol-telaga', false);
     }
 
     public function test_halaman_masuk_tetap_berisi_formulir(): void

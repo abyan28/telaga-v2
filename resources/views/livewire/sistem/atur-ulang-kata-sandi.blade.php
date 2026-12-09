@@ -1,6 +1,8 @@
 <div class="mx-auto w-full max-w-md">
     <x-kartu class="kartu-kaca">
-        <h1 class="text-2xl font-bold text-tinta">Buat Kata Sandi Baru</h1>
+        <x-masuk.kepala />
+
+        <h1 class="text-xl font-bold text-tinta">Buat Kata Sandi Baru</h1>
         @if (! $berlaku || $errors->has('token'))
             {{-- Tautan salah, sudah dipakai, atau kedaluwarsa: ditolak sejak dibuka, tanpa formulir. --}}
             <p class="mt-4 rounded-kontrol bg-bahaya-muda px-4 py-3 text-sm text-tinta" role="alert">{{ $errors->first('token') ?: \App\Actions\Sistem\AturUlangKataSandi::TAUTAN_TIDAK_BERLAKU }}</p>

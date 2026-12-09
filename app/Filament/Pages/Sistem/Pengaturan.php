@@ -138,6 +138,8 @@ class Pengaturan extends Page
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         TextInput::make(KunciPengaturan::KepanjanganAplikasi->value)
                             ->label('Kepanjangan Nama Aplikasi')
+                            ->placeholder((string) KunciPengaturan::KepanjanganAplikasi->bawaan())
+                            ->helperText('Tampil di halaman masuk dan kaki dashboard. Kosongkan untuk memakai bawaan.')
                             ->maxLength(150)
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         TextInput::make(KunciPengaturan::NamaSekolah->value)

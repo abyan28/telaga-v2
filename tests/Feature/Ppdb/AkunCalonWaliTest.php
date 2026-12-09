@@ -131,12 +131,15 @@ class AkunCalonWaliTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_halaman_menampilkan_syarat_periode_dan_akun_yang_masuk_dialihkan(): void
+    public function test_kartu_tanpa_keterangan_periode_syarat_dan_daftar_dokumen_dan_akun_yang_masuk_dialihkan(): void
     {
+        // Keterangan periode, syarat usia, dan daftar dokumen sudah ada di landing page (Task 11.2).
         $this->get(route('ppdb.daftar'))->assertOk()
-            ->assertSee('PPDB 2027/2028')
-            ->assertSee('lahir 2 Juli 2020 sampai 1 Juli 2023')
-            ->assertSee('Kartu Keluarga');
+            ->assertSee('Nama lengkap orang tua')
+            ->assertDontSee('PPDB 2027/2028')
+            ->assertDontSee('lahir 2 Juli 2020 sampai 1 Juli 2023')
+            ->assertDontSee('Siapkan:')
+            ->assertDontSee('Kartu Keluarga');
 
         $this->actingAs(Akun::factory()->create())->get(route('ppdb.daftar'))->assertRedirect(route('portal.pendaftaran'));
     }

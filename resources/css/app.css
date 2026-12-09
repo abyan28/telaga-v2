@@ -162,6 +162,52 @@ html:has(.latar-masuk) {
     height: 100%;
 }
 
+/* Tombol di halaman masuk bergaya landing page: tebal, timbul, naik saat disorot, turun saat ditekan. Tombol di tempat lain tidak berubah. */
+.latar-masuk .tombol-telaga {
+    --bayangan: color-mix(in srgb, var(--c-utama) 55%, black);
+    min-height: 52px;
+    border-radius: 16px;
+    border-width: 2px;
+    font-weight: 800;
+    font-size: 16px;
+    box-shadow: 0 5px 0 var(--bayangan);
+    transition:
+        transform 0.12s,
+        box-shadow 0.12s,
+        filter 0.2s;
+}
+
+.latar-masuk .tombol-telaga.bg-permukaan {
+    --bayangan: var(--c-garis);
+    color: var(--c-utama-teks);
+}
+
+.latar-masuk .tombol-telaga.bg-bahaya {
+    --bayangan: color-mix(in srgb, var(--c-bahaya) 55%, black);
+}
+
+.latar-masuk .tombol-telaga:hover:not(:disabled):not([aria-disabled='true']) {
+    opacity: 1;
+    filter: brightness(1.07);
+    transform: translateY(-2px);
+}
+
+.latar-masuk .tombol-telaga:active:not(:disabled):not([aria-disabled='true']) {
+    transform: translateY(5px);
+    box-shadow: 0 0 0 transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .latar-masuk .tombol-telaga {
+        transition: none;
+    }
+
+    .latar-masuk .tombol-telaga:hover:not(:disabled):not([aria-disabled='true']),
+    .latar-masuk .tombol-telaga:active:not(:disabled):not([aria-disabled='true']) {
+        transform: none;
+    }
+}
+
 /* Kartu kaca di atas gradien, masuk dari bawah saat halaman dibuka. */
 .kartu-kaca {
     background-color: color-mix(in srgb, var(--c-permukaan) 78%, transparent);

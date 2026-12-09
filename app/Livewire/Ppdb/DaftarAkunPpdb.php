@@ -3,7 +3,6 @@
 namespace App\Livewire\Ppdb;
 
 use App\Actions\Ppdb\DaftarAkunCalonWali;
-use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Actions\Sistem\BatasFormulirEmail;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Rules\Turnstile;
@@ -65,12 +64,8 @@ class DaftarAkunPpdb extends Component
      */
     public function render(): View
     {
-        $periode = PeriodePpdb::dibuka();
-        $periode?->load(['tahunAjaran', 'dokumenWajib']);
-
         return view('livewire.ppdb.daftar-akun-ppdb', [
-            'periode' => $periode,
-            'syaratUsia' => $periode === null ? null : SyaratUsiaPpdb::kalimat($periode->tahunAjaran),
+            'periode' => PeriodePpdb::dibuka(),
         ])->layout('components.layouts.masuk', ['judul' => 'Daftar PPDB']);
     }
 }

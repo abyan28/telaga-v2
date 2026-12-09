@@ -139,9 +139,12 @@ Animasi hanya untuk memberi tahu bahwa sesuatu berubah.
 - Jika perangkat memakai setelan "kurangi gerakan", semua animasi dimatikan atau dikurangi: transisi lingkaran diganti perubahan langsung dan latar air halaman masuk menjadi satu bingkai diam tanpa riak.
 
 ### Halaman masuk dan sejenisnya
-Berlaku untuk Masuk, Lupa Kata Sandi, Buat Kata Sandi Baru, Aktivasi Akun, dan Konfirmasi Email (kerangka `components/layouts/masuk.blade.php`). Halaman pendaftaran calon wali (Task 4.2) memakai latar yang sama.
+Berlaku untuk Masuk, Lupa Kata Sandi, Buat Kata Sandi Baru, Aktivasi Akun, dan Konfirmasi Email, dan Daftar PPDB (kerangka `components/layouts/masuk.blade.php`).
 - Layar penuh berlatar air (shader WebGL2 di `resources/js/gradien.js`, dipilih pemilik projek 2026-12-03): gradien krem, hijau telaga, dan jingga lembut yang mengalir, tampil seperti dilihat lewat permukaan telaga yang disimulasikan, dengan kilau dan pola cahaya tipis. Kursor meninggalkan jejak gelombang, klik atau sentuhan menjatuhkan tetes yang riaknya menyebar dan memantul, dan sesekali ada gerimis kecil. Warnanya mengikuti mode terang atau gelap.
-- Isi berada di kartu kaca (setengah tembus pandang dengan kabur) yang naik pelan saat halaman dibuka. Logo di pojok kiri atas, sakelar mode di pojok kanan atas.
+- Isi berada di kartu kaca (setengah tembus pandang dengan kabur) yang naik pelan saat halaman dibuka. Tidak ada logo atau sakelar di pojok layar.
+- Kepala kartu (`<x-masuk.kepala />`): logo yang menaut ke landing page, "Selamat Datang di <nama aplikasi> <nama sekolah>" (dari Pengaturan), kepanjangan aplikasi dalam teks kecil (`kepanjangan_aplikasi`, bawaan "Teknologi Layanan Akademik & Guru Al Kautsar"), lalu judul halaman. Kartu Daftar PPDB tidak memuat keterangan periode, syarat, atau daftar dokumen (sudah ada di landing page); pesan status tetap.
+- Mode terang atau gelap mengikuti pengaturan perangkat, tanpa sakelar, dan berganti saat pengaturan perangkat berganti (pilihan mode panel yang tersimpan di peramban tidak dipakai di sini). Widget Turnstile mengikuti mode itu.
+- Tombol di halaman ini bergaya landing page (tebal, timbul, naik saat disorot, turun saat ditekan) lewat selektor `.latar-masuk .tombol-telaga` di `resources/css/app.css`; tombol di tempat lain tidak berubah. Isian tidak diubah.
 - Bila perangkat tidak sanggup menyimulasikan air, gradiennya saja yang mengalir tanpa riak. Bila WebGL2 tidak tersedia, gradien CSS di `.latar-masuk` tetap tampil. Gambar dibuat setengah resolusi, air disimulasikan di kisi kecil (lebar 256), dan semuanya berhenti saat tab tersembunyi.
 
 ### Landing page

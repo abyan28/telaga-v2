@@ -157,6 +157,7 @@ enum KunciPengaturan: string
     {
         return match ($this) {
             self::NamaAplikasi => 'TELAGA',
+            self::KepanjanganAplikasi => 'Teknologi Layanan Akademik & Guru Al Kautsar',
             self::HariSekolah => ['senin', 'selasa', 'rabu', 'kamis', 'jumat'],
             self::BatasUsiaKelompokB => 62,
             self::BatasBayarBiayaPendaftaran => 7,

@@ -1,6 +1,8 @@
 <div class="mx-auto w-full max-w-md">
     <x-kartu class="kartu-kaca">
-        <h1 class="text-2xl font-bold text-tinta">Daftar PPDB</h1>
+        <x-masuk.kepala />
+
+        <h1 class="text-xl font-bold text-tinta">Daftar PPDB</h1>
 
         @if ($periode === null)
             <div class="mt-4 space-y-2" role="status">
@@ -17,16 +19,6 @@
 
             <x-tombol jenis="kedua" :href="route('login')" class="mt-6 w-full">Ke Halaman Masuk</x-tombol>
         @else
-            <p class="mt-1 text-sm text-redup">{{ $periode->nama() }}. Buat akun orang tua dulu, lalu isi formulir pendaftaran anak setelah masuk.</p>
-
-            <ul class="mt-4 space-y-1 text-sm text-redup">
-                <li>{{ $syaratUsia }}</li>
-                @if ($periode->tanggal_tutup)
-                    <li>Pendaftaran ditutup {{ $periode->tanggal_tutup->translatedFormat('j F Y') }}.</li>
-                @endif
-                <li>Siapkan: {{ $periode->dokumenWajib->pluck('nama')->implode(', ') }}.</li>
-            </ul>
-
             <form wire:submit="kirim" class="mt-6 space-y-4">
                 <x-isian nama="nama" label="Nama lengkap orang tua" wire:model="nama" autocomplete="name" :panjang-max="100" wajib autofocus />
 

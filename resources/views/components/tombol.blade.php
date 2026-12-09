@@ -7,10 +7,11 @@
 ])
 {{--
     Tombol. Saat aksi Livewire berjalan, tulisan berganti menjadi $teksMemuat dan tombol
-    tidak dapat ditekan lagi (ui-ux bagian 4). Area sentuh minimal 44 px.
+    tidak dapat ditekan lagi (ui-ux bagian 4). Area sentuh minimal 44 px. Kelas `tombol-telaga` hanya penanda: di halaman
+    masuk (`.latar-masuk`) tombol memakai gaya tebal dan timbul seperti landing page (resources/css/app.css).
 --}}
 @php
-    $kelas = 'transisi-warna inline-flex min-h-11 items-center justify-center gap-2 rounded-kontrol px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 '.match ($jenis) {
+    $kelas = 'tombol-telaga transisi-warna inline-flex min-h-11 items-center justify-center gap-2 rounded-kontrol px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 '.match ($jenis) {
         'kedua' => 'border border-garis bg-permukaan text-tinta hover:bg-permukaan-2',
         'teks' => 'text-utama-teks hover:bg-utama-muda',
         'bahaya' => 'border border-transparent bg-bahaya text-di-atas-bahaya hover:opacity-90',
