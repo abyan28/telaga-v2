@@ -46,6 +46,17 @@ class PerbaikanUiKompatibilitasTest extends TestCase
         $this->assertDoesNotMatchRegularExpression('/<span[^>]*aria-label/', $html);
     }
 
+    // Task 10.5: tombol paginasi nonaktif dibedakan dengan garis putus, bukan opacity (kontras teks 4,5:1).
+    public function test_paginasi_berita_nonaktif_tidak_memakai_opacity(): void
+    {
+        $this->banyakBeritaTerbit(10);
+
+        $html = $this->get('/berita')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/<span[^>]*border-dashed[^>]*>.*Sebelumnya/', $html);
+        $this->assertDoesNotMatchRegularExpression('/<span[^>]*opacity-70/', $html);
+    }
+
     // T8: kaki halaman memakai h2 (tanpa melompati tingkat) dan foto galeri tidak mengulang keterangan di alt.
     public function test_kaki_halaman_memakai_h2_dan_alt_galeri_tidak_mengulang_keterangan(): void
     {
