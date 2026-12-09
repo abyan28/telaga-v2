@@ -5,11 +5,13 @@ namespace Tests\Feature\Beranda;
 use App\Actions\Beranda\SimpanBerita;
 use App\Actions\Beranda\UbahStatusBerita;
 use App\Enums\Beranda\StatusBerita;
+use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Beranda\Berita;
 use App\Models\Sistem\Akun;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
+use Tests\Support\DataAkademikUji;
 use Tests\TestCase;
 
 /**
@@ -17,6 +19,7 @@ use Tests\TestCase;
  */
 class PerbaikanUiKompatibilitasTest extends TestCase
 {
+    use DataAkademikUji;
     use RefreshDatabase;
 
     /**
@@ -94,5 +97,16 @@ class PerbaikanUiKompatibilitasTest extends TestCase
         $html = Blade::render('<x-tombol>Masuk</x-tombol><x-tombol jenis="bahaya">Hapus</x-tombol>');
 
         $this->assertSame(2, substr_count($html, 'border border-transparent'));
+    }
+
+    // T5: tombol Filter dengan lencana angka punya nama aksesibel yang memuat angkanya (label-content-name-mismatch).
+    public function test_tombol_filter_dengan_lencana_menyebut_jumlah_dalam_nama(): void
+    {
+        $this->buatTahun(2026, StatusTahunAjaran::Aktif);
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+
+        $html = $this->actingAs($admin)->get('/staf/tahun-ajaran-dan-kelas/kelas')->assertOk()->getContent();
+
+        $this->assertMatchesRegularExpression('/aria-label="Filter, \d+ aktif"/', $html);
     }
 }
