@@ -13,8 +13,8 @@
     $kelas = 'transisi-warna inline-flex min-h-11 items-center justify-center gap-2 rounded-kontrol px-5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 '.match ($jenis) {
         'kedua' => 'border border-garis bg-permukaan text-tinta hover:bg-permukaan-2',
         'teks' => 'text-utama-teks hover:bg-utama-muda',
-        'bahaya' => 'bg-bahaya text-di-atas-bahaya hover:opacity-90',
-        default => 'bg-utama text-di-atas-utama hover:opacity-90',
+        'bahaya' => 'border border-transparent bg-bahaya text-di-atas-bahaya hover:opacity-90',
+        default => 'border border-transparent bg-utama text-di-atas-utama hover:opacity-90',
     };
 @endphp
 

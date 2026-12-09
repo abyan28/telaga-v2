@@ -1510,3 +1510,24 @@
         max-width: calc(100% - 1rem);
     }
 }
+
+/* Kontras teks (uji 10.4 T4): placeholder tabel ("Masih berlaku") dan angka pada pil aktif minimal 4,5:1. */
+.fi-ta-placeholder {
+    color: #56605c;
+}
+
+.dark .fi-ta-placeholder {
+    color: #a7b3af;
+}
+
+.telaga-dt-pil-aktif .telaga-dt-pil-jumlah {
+    opacity: 1;
+}
+
+/* Tombol berlatar solid tetap berbingkai pada mode warna paksa (uji 10.4 T3). */
+@media (forced-colors: active) {
+    .fi-btn,
+    .telaga-dt-pil-aktif {
+        border: 1px solid ButtonText;
+    }
+}

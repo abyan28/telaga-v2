@@ -46,7 +46,7 @@
                                                 <span class="ms-1 rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-white/5 dark:text-gray-400">Opsional</span>
                                             @endif
                                         </td>
-                                        <td class="py-1.5 pe-3 text-end tabular-nums" data-terisi>{{ $isian['terisi'] }}<span class="text-gray-400"> / {{ $isian['berlaku'] }}</span></td>
+                                        <td class="py-1.5 pe-3 text-end tabular-nums" data-terisi>{{ $isian['terisi'] }}<span class="text-gray-500 dark:text-gray-400"> / {{ $isian['berlaku'] }}</span></td>
                                         <td class="py-1.5 pe-3 text-end tabular-nums {{ $isian['kosong'] > 0 && $isian['wajib'] ? 'font-semibold text-danger-600 dark:text-danger-400' : '' }}" data-kosong>{{ $isian['kosong'] }}</td>
                                         <td class="py-1.5 text-end tabular-nums">{{ $isian['persen'] }}</td>
                                     </tr>

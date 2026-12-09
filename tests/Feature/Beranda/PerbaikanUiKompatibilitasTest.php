@@ -87,4 +87,12 @@ class PerbaikanUiKompatibilitasTest extends TestCase
         $logo = Blade::render('<x-logo />');
         $this->assertMatchesRegularExpression('/<img[^>]*width="\d+"[^>]*height="\d+"/', $logo);
     }
+
+    // T3: tombol berlatar solid punya garis tepi transparan agar terlihat pada mode warna paksa.
+    public function test_tombol_utama_punya_garis_tepi_transparan(): void
+    {
+        $html = Blade::render('<x-tombol>Masuk</x-tombol><x-tombol jenis="bahaya">Hapus</x-tombol>');
+
+        $this->assertSame(2, substr_count($html, 'border border-transparent'));
+    }
 }
