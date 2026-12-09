@@ -171,7 +171,9 @@ class BuatSppBulanan
                         ->whereNull('diterapkan_pada')
                         ->whereHas('tahunAjaran', fn (Builder $tahun) => $tahun->whereDate('tanggal_mulai', '<=', $akhirBulan))))
                 // Sudah keluar, tetapi keluarnya di bulan itu atau sesudahnya: SPP bulan keluar tetap ditagih penuh.
+                // Tanggal aktif kosong berarti Calon yang mengundurkan diri sebelum mulai bersekolah: tidak ditagih.
                 ->orWhere(fn (Builder $keluar) => $keluar
+                    ->whereNotNull('tanggal_aktif')
                     ->whereIn('status', [StatusMurid::Lulus, StatusMurid::Pindah, StatusMurid::Keluar])
                     ->whereDate('tanggal_keluar', '>=', $awal->toDateString())))
             ->whereDoesntHave('tagihan', fn (Builder $tagihan) => $tagihan

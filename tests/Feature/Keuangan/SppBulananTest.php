@@ -134,6 +134,17 @@ class SppBulananTest extends TestCase
         $this->assertSame([$pindah->id, $keluar->id], $this->muridBerSpp('2027-03'));
     }
 
+    public function test_calon_yang_mengundurkan_diri_sebelum_aktif_tidak_ditagih_spp(): void
+    {
+        $mundur = Murid::factory()->sudahKeluar(StatusMurid::Keluar, '2027-03-10')->create(['tanggal_aktif' => null]);
+        $pernahAktif = Murid::factory()->sudahKeluar(StatusMurid::Keluar, '2027-03-10')->create(['tanggal_aktif' => '2026-07-13']);
+
+        $this->buat('2027-03');
+
+        $this->assertSame([$pernahAktif->id], $this->muridBerSpp('2027-03'));
+        $this->assertNotContains($mundur->id, $this->muridBerSpp('2027-03'));
+    }
+
     public function test_murid_berencana_lulus_ke_tahun_yang_mulai_bulan_itu_dilewati(): void
     {
         Carbon::setTestNow('2027-07-01 00:30:00');
