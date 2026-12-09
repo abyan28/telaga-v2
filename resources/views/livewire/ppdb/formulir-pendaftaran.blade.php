@@ -153,7 +153,7 @@
 
             <x-kartu judul="Alamat Anak">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian nama="isian.alamat_jalan" label="Jalan, perumahan, blok, atau nomor rumah" wire:model="isian.alamat_jalan" :panjang-max="255" wajib class="sm:col-span-2" />
+                    <x-isian nama="isian.alamat_jalan" label="Jalan, perumahan, blok, atau nomor rumah" wire:model="isian.alamat_jalan" autocomplete="address-line1" :panjang-max="255" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.alamat_rt" label="RT" wire:model="isian.alamat_rt" angka :panjang-max="3" />
                     <x-isian nama="isian.alamat_rw" label="RW" wire:model="isian.alamat_rw" angka :panjang-max="3" />
 

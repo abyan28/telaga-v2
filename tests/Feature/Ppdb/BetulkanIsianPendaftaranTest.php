@@ -266,6 +266,16 @@ class BetulkanIsianPendaftaranTest extends TestCase
         $this->assertSame('Dibetulkan', $pendaftaran->refresh()->data_formulir['nama_panggilan']);
     }
 
+    // T13 (uji 10.4): isian alamat jalan formulir PPDB memakai autocomplete address-line1.
+    public function test_isian_alamat_jalan_formulir_memakai_autocomplete(): void
+    {
+        $pendaftaran = $this->terkirim();
+        $this->actingAs($this->operator);
+
+        Livewire::test(FormulirPendaftaran::class, ['pendaftaran' => $pendaftaran, 'betulkan' => true])
+            ->assertSeeHtml('autocomplete="address-line1"');
+    }
+
     public function test_mode_pembetulan_tidak_dapat_dinyalakan_dari_peramban(): void
     {
         $pendaftaran = $this->terkirim();
