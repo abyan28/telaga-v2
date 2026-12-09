@@ -928,6 +928,8 @@ Pegawai mengajukan ketidakhadirannya sendiri lewat aplikasi, lalu Kepala RA memp
 - Koreksi dicatat di log beserta nilai lama dan nilai baru.
 - Pemegang izin koreksi tidak dapat mengoreksi absensinya sendiri, termasuk mencatat ketidakhadirannya sendiri. Absensinya dikoreksi pemegang izin yang lain. Pengajuan ketidakhadiran diatur terpisah (lihat Pengajuan ketidakhadiran).
 
+- Pegawai yang sudah absen Masuk tetapi belum Pulang diingatkan lewat notifikasi di sistem, satu jam setelah jam pulang resmi hari itu, sekali per hari (keputusan pemilik projek, 2026-12-09). Pegawai yang hari itu tercatat tidak hadir tidak diingatkan. Pengingat tidak mengubah absensi, dan jika tetap lupa, koreksinya seperti di atas.
+
 ### Yang dilihat pegawai
 Pegawai dapat melihat absensinya sendiri: jam masuk dan pulang, tanda, ketidakhadiran, status pengajuannya, dan rekap bulanannya.
 
@@ -1011,6 +1013,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Wali | Rapor terbit, pada tanggal pembagian atau saat terbit sesudahnya (bagian 9) | Ya |
 | Wali | Pengajuan izin atau sakit anaknya Diterima atau Ditolak (bagian 8) | Tidak |
 | Pegawai | Pengajuan ketidakhadirannya Diterima atau Ditolak (bagian 10) | Tidak |
+| Pegawai | Sudah absen Masuk tetapi belum Pulang, satu jam setelah jam pulang resmi (bagian 10) | Tidak |
 | Bendahara | Bukti transfer baru Menunggu verifikasi (bagian 6) | Tidak |
 | Wali kelas | Pengajuan izin atau sakit baru dari wali murid kelasnya (bagian 8) | Tidak |
 | Wali kelas | Rapor dikembalikan Kepala RA (bagian 9) | Tidak |
