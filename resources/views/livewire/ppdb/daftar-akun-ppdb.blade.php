@@ -2,7 +2,7 @@
     <x-kartu class="kartu-kaca">
         <x-masuk.kepala />
 
-        <h1 class="text-xl font-bold text-tinta">Daftar PPDB</h1>
+        <h1 class="text-center text-xl font-bold text-tinta">Daftar PPDB</h1>
 
         @if ($periode === null)
             <div class="mt-4 space-y-2" role="status">

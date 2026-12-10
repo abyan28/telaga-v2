@@ -2,8 +2,7 @@
     <x-kartu class="kartu-kaca">
         <x-masuk.kepala />
 
-        <h1 class="text-xl font-bold text-tinta">Masuk</h1>
-        <p class="mt-1 text-sm text-redup">Untuk guru, staf, dan wali murid.</p>
+        <h1 class="text-center text-xl font-bold text-tinta">Login</h1>
 
         @if (session('pesan'))
             <p class="mt-4 rounded-kontrol bg-permukaan-2 px-4 py-3 text-sm text-tinta" role="status">{{ session('pesan') }}</p>

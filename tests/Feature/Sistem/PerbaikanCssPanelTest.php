@@ -48,12 +48,14 @@ class PerbaikanCssPanelTest extends TestCase
         $this->assertStringContainsString('--telaga-ikon-unggah', $this->tema());
     }
 
-    public function test_kepala_kartu_berikon_menyejajarkan_ikon_dengan_judul_dan_keterangan_di_bawahnya(): void
+    public function test_kepala_kartu_berikon_menaruh_ikon_di_tengah_dan_menyejajarkan_judul_dengan_keterangan(): void
     {
         $tema = $this->tema();
 
         $this->assertMatchesRegularExpression('/\.fi-section-header:has\(> \.fi-icon\)\s*\{[^}]*display:\s*grid;/', $tema);
-        $this->assertMatchesRegularExpression('/\.fi-section-header-description\s*\{[^}]*grid-column:\s*1 \/ -1;/', $tema);
+        $this->assertMatchesRegularExpression('/\.fi-section-header-description\s*\{[^}]*grid-column:\s*2 \/ -1;/', $tema);
+        $this->assertMatchesRegularExpression('/\.fi-section-header:has\(> \.fi-icon\) > \.fi-icon\s*\{[^}]*grid-row:\s*1 \/ span 2;[^}]*align-self:\s*center;/', $tema);
+        $this->assertMatchesRegularExpression('/\.fi-input\s*\{[^}]*padding-inline:\s*0\.75rem;/', $tema);
     }
 
     /**

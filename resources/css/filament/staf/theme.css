@@ -1434,6 +1434,11 @@
     box-shadow: inset 0 0 0 1px var(--gray-300);
 }
 
+/* Teks dan caret di kotak cari yang mengembang diberi jarak dari tepi kotak dan dari ikon (Task 11.5). */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input {
+    padding-inline: 0.75rem;
+}
+
 .dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:focus-within,
 .dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:has(input:not(:placeholder-shown)) {
     background-color: var(--gray-900);
@@ -1572,7 +1577,7 @@
     }
 }
 
-/* ---- Kepala kartu berikon (Task 11.4): ikon sejajar judul, keterangan rata kiri di bawahnya, ikon tidak pudar ---- */
+/* ---- Kepala kartu berikon (Task 11.4): ikon di tengah vertikal setinggi judul dan keterangan, keduanya rata di kolom yang sama, ikon tidak pudar ---- */
 .fi-section-header:has(> .fi-icon) {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto auto;
@@ -1588,7 +1593,8 @@
 
 .fi-section-header:has(> .fi-icon) > .fi-icon {
     grid-column: 1;
-    grid-row: 1;
+    grid-row: 1 / span 2;
+    align-self: center;
     color: var(--primary-600);
 }
 
@@ -1602,7 +1608,7 @@
 }
 
 .fi-section-header:has(> .fi-icon) .fi-section-header-description {
-    grid-column: 1 / -1;
+    grid-column: 2 / -1;
     grid-row: 2;
 }
 
