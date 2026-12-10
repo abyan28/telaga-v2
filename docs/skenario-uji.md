@@ -239,6 +239,23 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Pakai email akun wali yang sudah ada dan belum terhubung ke pegawai: akun itu yang dihubungkan, tidak lahir akun kedua.
 - Masuk sebagai `bendahara` atau `guru`, lalu buka `/staf/pegawai`: ditolak (403).
 
+### C7. Wali menunggak dan formulir PPDB 💻
+
+**Langkah**
+1. Siapkan akun wali yang anaknya punya tagihan lewat jatuh tempo, lalu masuk sebagai wali itu dan isi formulir PPDB untuk adiknya sampai lengkap.
+2. Tekan Kirim.
+3. Masuk sebagai `operator`, buka PPDB, Pendaftaran, lalu tekan Izinkan Wali Menunggak. Cari wali itu, isi alasan, lalu simpan.
+4. Masuk lagi sebagai wali itu dan kirim formulirnya.
+
+**Seharusnya**
+- Formulir menampilkan peringatan tunggakan sebelum tombol Kirim. Langkah 2 ditolak dengan jumlah tunggakan, tanpa nama anak, dan drafnya tetap tersimpan.
+- Pilihan wali di langkah 3 hanya memuat akun yang menunggak, lengkap dengan jumlah tunggakannya. Wali menerima notifikasi.
+- Langkah 4 berhasil.
+
+**Versi gagal**
+- Kosongkan alasan di langkah 3: ditolak.
+- Masuk sebagai `bendahara`: tombol Izinkan Wali Menunggak tidak tampil.
+
 ---
 
 ## D. Bendahara: keuangan
@@ -280,6 +297,25 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Catatan kas muncul di daftar.
 - Menu unduh pada Pembayaran memuat "Unduh data lengkap" untuk Bendahara.
 
+### D4. Keringanan per murid dan keringanan tunggakan 💻
+
+**Langkah**
+1. Masuk sebagai `bendahara`, buka satu murid Aktif, lalu tab Keringanan. Tekan Ajukan Keringanan: SPP, 50%, kategori Yatim, alasan, mulai bulan ini.
+2. Buka Tagihan, Keringanan, tab Menunggu Persetujuan.
+3. Kembali ke tab Keringanan murid lain yang punya beberapa tagihan belum lunas, tekan Ringankan Tunggakan, isi sisa yang harus dibayar lebih kecil dari total, ubah satu baris pembagian, lalu simpan.
+4. Masuk sebagai `wali` yang anaknya mendapat keringanan, lalu buka Tagihan.
+
+**Seharusnya**
+- Pengajuan berstatus Menunggu persetujuan dan tagihan belum berubah. Tombol Setujui tidak tampil bagi Bendahara.
+- Pada langkah 3, tagihan terbaru dikurangi lebih dulu. Tagihan yang habis dan belum dibayar menjadi Dibatalkan, yang sudah dicicil menjadi Lunas. Kas tidak berubah.
+- Wali melihat "Keringanan 50% · dari Rp…" pada SPP yang dipotong, tanpa kategori dan alasan.
+
+**Versi gagal**
+- Persen 0 atau 100, atau alasan kosong: ditolak.
+- Ajukan lagi keringanan SPP untuk murid yang sama selama yang pertama menunggu: ditolak.
+- Di langkah 3, ubah pembagian sehingga jumlahnya tidak sama dengan pengurangan: ditolak.
+- Masuk sebagai `guru`: tab Keringanan tidak tampil.
+
 ---
 
 ## E. Kepala RA
@@ -305,6 +341,21 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 **Seharusnya**
 - Laporan tampil dan dapat diunduh. Kepala RA hanya melihat, tidak mengubah transaksi.
+
+### E3. Menyetujui keringanan 💻
+
+**Langkah**
+1. Masuk sebagai `kepala`. Di Beranda ada butir keringanan yang menunggu persetujuan.
+2. Buka butir itu, lalu tekan Setujui pada pengajuan dari D4. Perhatikan daftar tagihan di jendelanya sebelum menyimpan.
+3. Tolak pengajuan lain dengan catatan.
+4. Buka Laporan Keuangan, Rekap Keringanan.
+
+**Seharusnya**
+- Jendela Setujui menampilkan tagihan yang akan diubah (nominal sekarang dan baru) dan yang dilewati beserta alasannya. Setelah disetujui, tagihan itu langsung turun dan Bendahara menerima notifikasi.
+- Rekap menampilkan potongan per bulan di kolom kategori yang sesuai.
+
+**Versi gagal**
+- Tolak tanpa catatan: ditolak.
 
 ---
 

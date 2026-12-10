@@ -204,15 +204,18 @@ class TagihanResource extends Resource
                     ->icon('lucide-badge-percent')
                     ->visible(fn (Tagihan $record): bool => Gate::allows('keringanan', $record))
                     ->modalHeading(fn (Tagihan $record): string => "Keringanan {$record->nama}")
-                    ->modalDescription(fn (Tagihan $record): string => 'Nominal sekarang '.Rupiah::format($record->nominal).' untuk '.$record->namaAnak().'. Keringanan diputuskan Kepala RA atau Operator, lalu dicatat di log.')
+                    ->modalDescription(fn (Tagihan $record): string => 'Nominal sekarang '.Rupiah::format($record->nominal).' untuk '.$record->namaAnak()
+                        .($record->terbayar > 0 ? ', sudah dibayar '.Rupiah::format($record->terbayar) : '').'. Keringanan dicatat di log.')
                     ->schema([
                         TextInput::make('nominal')
                             ->label('Nominal Baru')
                             ->prefix('Rp')
                             ->integer()
-                            ->minValue(1)
+                            ->minValue(fn (?Tagihan $record): int => max(1, (int) $record?->terbayar))
                             ->maxValue(fn (?Tagihan $record): ?int => $record === null ? null : $record->nominal - 1)
-                            ->helperText('Harus lebih kecil dari nominal sekarang, paling kecil Rp1.')
+                            ->helperText(fn (?Tagihan $record): string => $record !== null && $record->terbayar > 0
+                                ? 'Harus lebih kecil dari nominal sekarang dan tidak di bawah yang sudah dibayar. Jika sama dengan yang sudah dibayar, tagihan menjadi Lunas.'
+                                : 'Harus lebih kecil dari nominal sekarang, paling kecil Rp1.')
                             ->required()
                             ->extraInputAttributes(ValidasiPeramban::atribut()),
                         Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),

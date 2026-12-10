@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Ppdb\Pendaftaran\Pages;
 
 use App\Actions\Ppdb\AturanPindahan;
+use App\Actions\Ppdb\BeriPengecualianTunggakan;
 use App\Actions\Ppdb\BuatPendaftaranSekolah;
 use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Enums\Ppdb\JenisPendaftaran;
@@ -14,11 +15,15 @@ use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
+use App\Models\Sistem\Akun;
+use App\Support\Ppdb\TunggakanPendaftar;
+use App\Support\Rupiah;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
@@ -68,7 +73,56 @@ class ManagePendaftaran extends ManageRecords
                     Notification::make()->success()->title("Pendaftaran {$pendaftaran->nama_lengkap} dibuat. Lengkapi formulirnya, atau biarkan wali melengkapinya.")->send();
                     $this->redirect(route('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran->id]));
                 }),
+            Action::make('izinkanWaliMenunggak')
+                ->label('Izinkan Wali Menunggak')
+                ->icon('lucide-shield-check')
+                ->color('gray')
+                ->visible(fn (): bool => Gate::allows('ppdb.pengecualian_tunggakan') && PeriodePpdb::dibuka() !== null)
+                ->modalHeading('Izinkan Wali Menunggak')
+                ->modalDescription('Wali yang menunggak tidak dapat mengirim formulir PPDB. Pengecualian berlaku untuk semua formulir akun itu selama periode yang sedang Dibuka, dan tunggakannya tetap perlu dilunasi.')
+                ->modalIcon('lucide-shield-check')
+                ->schema([
+                    Select::make('akun_id')
+                        ->label('Akun Wali')
+                        ->helperText('Cari nama atau email. Hanya akun yang menunggak yang tampil.')
+                        ->searchable()
+                        ->required()
+                        ->getSearchResultsUsing(fn (string $search): array => self::pilihanWaliMenunggak($search))
+                        ->getOptionLabelUsing(fn (mixed $value): ?string => ($akun = Akun::query()->find($value)) === null ? null : self::labelWali($akun)),
+                    Textarea::make('alasan')->label('Alasan')->required()->maxLength(500)->extraInputAttributes(ValidasiPeramban::atribut()),
+                ])
+                ->modalSubmitActionLabel('Izinkan')
+                ->action(function (array $data): void {
+                    $wali = Akun::query()->findOrFail($data['akun_id']);
+                    JalankanAksi::coba(fn () => app(BeriPengecualianTunggakan::class)->handle(JalankanAksi::pelaku(), $wali, $data['alasan'] ?? null));
+                    Notification::make()->success()->title("{$wali->nama} dapat mengirim formulir PPDB periode ini.")->send();
+                }),
         ];
+    }
+
+    /**
+     * Akun wali yang menunggak dan cocok dengan pencarian, paling banyak 20.
+     *
+     * @return array<int, string>
+     */
+    private static function pilihanWaliMenunggak(string $cari): array
+    {
+        return Akun::query()
+            ->whereHas('anak.tagihan', fn (Builder $tagihan) => $tagihan->tunggakan())
+            ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$cari}%")->orWhere('email', 'like', "%{$cari}%"))
+            ->orderBy('nama')
+            ->limit(20)
+            ->get()
+            ->mapWithKeys(fn (Akun $akun): array => [$akun->id => self::labelWali($akun)])
+            ->all();
+    }
+
+    /**
+     * Label pilihan wali: nama, email, dan jumlah tunggakannya.
+     */
+    private static function labelWali(Akun $akun): string
+    {
+        return "{$akun->nama} ({$akun->email}) · tunggakan ".Rupiah::format(TunggakanPendaftar::jumlah($akun));
     }
 
     /**

@@ -97,14 +97,15 @@ class ProfilMuridTest extends TestCase
         $halaman->assertOk();
     }
 
-    public function test_riwayat_kelas_dan_surat_tampil_sebagai_tab_di_lihat_tetapi_tidak_di_ubah(): void
+    public function test_riwayat_kelas_surat_dan_keringanan_tampil_sebagai_tab_di_lihat_tetapi_tidak_di_ubah(): void
     {
         $murid = $this->buatMurid();
         $this->sebagai(PeranBawaan::Operator);
 
         $lihat = Livewire::test(LihatMurid::class, ['record' => $murid->id])->instance();
         $this->assertInstanceOf(LihatMurid::class, $lihat);
-        $this->assertCount(2, $lihat->getCachedRelationManagers());
+        // Riwayat Kelas, Surat, dan Keringanan (Operator memegang izin keringanan, spec 11.14).
+        $this->assertCount(3, $lihat->getCachedRelationManagers());
 
         $this->get("/staf/murid/{$murid->id}/ubah")->assertOk()->assertDontSee('Riwayat Kelas')->assertDontSee('Surat Keluar');
     }

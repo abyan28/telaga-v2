@@ -32,6 +32,8 @@ class MenuPerPeranTest extends TestCase
     {
         $akademik = [PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa];
         $tagihan = [PeranBawaan::Admin, PeranBawaan::KepalaRa, PeranBawaan::Bendahara];
+        // Operator memegang tagihan.keringanan dan keringanan.ajukan (spec 11.14), sehingga ikut membuka menu Tagihan.
+        $menuTagihan = [...$tagihan, PeranBawaan::Operator];
         $tabungan = [PeranBawaan::Admin, PeranBawaan::KepalaRa, PeranBawaan::Bendahara, PeranBawaan::Guru];
         $ppdb = [PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Bendahara];
 
@@ -55,11 +57,12 @@ class MenuPerPeranTest extends TestCase
             '/staf/tahun-ajaran-dan-kelas/kenaikan-kelas' => [$akademik, false],
             // Butir menu Tahun ajaran dan kelas menuju halaman pertamanya di dalam kelompok.
             '/staf/tahun-ajaran-dan-kelas' => [$akademik, true],
-            '/staf/tagihan/daftar-tagihan' => [$tagihan, false],
-            '/staf/tagihan/penagihan' => [$tagihan, false],
-            '/staf/tagihan/jenis-tagihan' => [$tagihan, false],
+            '/staf/tagihan/daftar-tagihan' => [$menuTagihan, false],
+            '/staf/tagihan/penagihan' => [$menuTagihan, false],
+            '/staf/tagihan/jenis-tagihan' => [$menuTagihan, false],
+            '/staf/tagihan/keringanan' => [$menuTagihan, false],
             '/staf/tagihan/impor-tunggakan' => [[PeranBawaan::Admin, PeranBawaan::Bendahara], false],
-            '/staf/tagihan' => [$tagihan, true],
+            '/staf/tagihan' => [$menuTagihan, true],
             '/staf/pembayaran/daftar-pembayaran' => [$tagihan, false],
             '/staf/pembayaran/pengembalian' => [$tagihan, false],
             '/staf/pembayaran' => [$tagihan, true],
@@ -77,6 +80,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/laporan-keuangan/rekap-tunggakan' => [$tagihan, false],
             '/staf/laporan-keuangan/laporan-kas' => [$tagihan, false],
             '/staf/laporan-keuangan/laporan-tabungan' => [$tagihan, false],
+            '/staf/laporan-keuangan/rekap-keringanan' => [$tagihan, false],
             '/staf/laporan-keuangan' => [$tagihan, true],
             '/staf/ppdb/pendaftaran' => [$ppdb, false],
             '/staf/ppdb/calon' => [$ppdb, false],

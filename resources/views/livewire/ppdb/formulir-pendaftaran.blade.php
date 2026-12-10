@@ -65,6 +65,12 @@
         </p>
     @endif
 
+    @if ($dapatDiubah && $pesanTunggakan)
+        <p class="rounded-kontrol bg-peringatan-muda px-3 py-2 text-sm font-medium text-peringatan-teks" role="status">
+            {{ $pesanTunggakan }} Draf tetap dapat disimpan.
+        </p>
+    @endif
+
     @if ($dapatDiubah && ! $betulkan)
         <p class="text-sm text-redup">
             Isian bertanda <span class="text-bahaya">*</span> wajib diisi sebelum formulir dikirim. Draf boleh disimpan walau belum lengkap.

@@ -31,6 +31,9 @@ use Illuminate\Support\Carbon;
  * @property string $nama
  * @property Carbon|null $bulan
  * @property int $nominal
+ * @property int|null $nominal_penuh
+ * @property int|null $keringanan_murid_id
+ * @property int $potongan_keringanan
  * @property int $terbayar
  * @property Carbon $jatuh_tempo
  * @property StatusTagihan $status
@@ -44,7 +47,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Table('tagihan')]
-#[Fillable(['murid_id', 'jenis_tagihan_id', 'penagihan_id', 'pendaftaran_id', 'nama', 'bulan', 'nominal', 'terbayar', 'jatuh_tempo', 'status', 'saldo_awal', 'keterangan', 'dibuat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
+#[Fillable(['murid_id', 'jenis_tagihan_id', 'penagihan_id', 'pendaftaran_id', 'nama', 'bulan', 'nominal', 'nominal_penuh', 'keringanan_murid_id', 'potongan_keringanan', 'terbayar', 'jatuh_tempo', 'status', 'saldo_awal', 'keterangan', 'dibuat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Tagihan extends Model
 {
     /**
@@ -56,6 +59,7 @@ class Tagihan extends Model
         'terbayar' => 0,
         'status' => 'belum_dibayar',
         'saldo_awal' => false,
+        'potongan_keringanan' => 0,
     ];
 
     /**
@@ -68,6 +72,8 @@ class Tagihan extends Model
         return [
             'bulan' => 'date',
             'nominal' => 'integer',
+            'nominal_penuh' => 'integer',
+            'potongan_keringanan' => 'integer',
             'terbayar' => 'integer',
             'jatuh_tempo' => 'date',
             'status' => StatusTagihan::class,
@@ -114,6 +120,32 @@ class Tagihan extends Model
     public function penagihan(): BelongsTo
     {
         return $this->belongsTo(Penagihan::class, 'penagihan_id');
+    }
+
+    /**
+     * Keringanan per murid yang memotong nominal tagihan ini (spec 11.14).
+     *
+     * @return BelongsTo<KeringananMurid, $this>
+     */
+    public function keringananMurid(): BelongsTo
+    {
+        return $this->belongsTo(KeringananMurid::class, 'keringanan_murid_id');
+    }
+
+    /**
+     * Nominal sebelum keringanan apa pun: `nominal_penuh` jika pernah diringankan, selain itu nominal sekarang.
+     */
+    public function nominalPenuh(): int
+    {
+        return $this->nominal_penuh ?? $this->nominal;
+    }
+
+    /**
+     * Apakah tagihan ini pernah diberi keringanan satu tagihan atau tunggakan (bukan keringanan per murid).
+     */
+    public function pernahDiringankanManual(): bool
+    {
+        return $this->nominal_penuh !== null && $this->nominal_penuh - $this->nominal > $this->potongan_keringanan;
     }
 
     /**

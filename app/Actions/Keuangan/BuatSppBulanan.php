@@ -13,6 +13,7 @@ use App\Models\Keuangan\JenisTagihan;
 use App\Models\Keuangan\Penagihan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
+use App\Support\Keuangan\HitungKeringanan;
 use App\Support\Pengaturan;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
@@ -25,7 +26,7 @@ use Throwable;
 /**
  * Membuat SPP satu bulan untuk semua murid yang wajib membayar bulan itu (alur 6, spec 3.2), oleh sistem
  * lewat tugas terjadwal atau oleh Bendahara lewat tombol cadangan. Aman dijalankan ulang: murid yang sudah
- * punya SPP bulan itu dilewati.
+ * punya SPP bulan itu dilewati. Murid dengan keringanan SPP yang berlaku bulan itu ditagih setelah potongan (spec 11.14).
  */
 class BuatSppBulanan
 {
@@ -68,6 +69,7 @@ class BuatSppBulanan
             }
 
             $nama = BuatTagihan::namaBulanan($jenis, $awal);
+            $keringanan = HitungKeringanan::sppBerlaku($murid->modelKeys(), $awal);
             $penagihan = Penagihan::query()
                 ->where('jenis_tagihan_id', $jenis->id)
                 ->whereDate('jatuh_tempo', $akhir->toDateString())
@@ -87,7 +89,7 @@ class BuatSppBulanan
                 'penagihan_id' => $penagihan->id,
                 'nama' => $penagihan->nama,
                 'bulan' => $awal->toDateString(),
-                'nominal' => $penagihan->nominal,
+                ...HitungKeringanan::kolomTagihan($penagihan->nominal, $keringanan[$m->id] ?? null),
                 'jatuh_tempo' => $akhir->toDateString(),
                 'dibuat_oleh_id' => $pelaku?->id,
             ])->setRelation('murid', $m));
@@ -96,7 +98,7 @@ class BuatSppBulanan
                 AksiLog::TagihanSpp,
                 "membuat {$penagihan->nama} untuk {$tagihan->count()} murid",
                 $penagihan,
-                nilaiBaru: ['nama' => $penagihan->nama, 'nominal' => $penagihan->nominal, 'jumlah' => $tagihan->count()],
+                nilaiBaru: ['nama' => $penagihan->nama, 'nominal' => $penagihan->nominal, 'jumlah' => $tagihan->count(), 'dengan_keringanan' => $tagihan->whereNotNull('keringanan_murid_id')->count()],
                 dataTambahan: ['murid' => $murid->pluck('nama_lengkap', 'id')->all()],
                 pelaku: $pelaku,
             );

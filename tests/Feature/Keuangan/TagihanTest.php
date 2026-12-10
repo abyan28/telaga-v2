@@ -146,7 +146,7 @@ class TagihanTest extends TestCase
         $this->assertSame(100_000, $tagihan->fresh()->nominal);
         $log = LogAktivitas::query()->where('aksi', AksiLog::TagihanKeringanan->value)->firstOrFail();
         $this->assertSame(['nominal' => 160000], $log->nilai_lama);
-        $this->assertSame(['nominal' => 100000], $log->nilai_baru);
+        $this->assertSame(['nominal' => 100000, 'status' => 'belum_dibayar'], $log->nilai_baru);
         $this->assertSame(['alasan' => 'Diputuskan Kepala RA'], $log->data_tambahan);
         $this->assertStringContainsString('dari Rp160.000 menjadi Rp100.000', $log->keterangan);
     }
@@ -162,7 +162,7 @@ class TagihanTest extends TestCase
         $this->assertSame(50_000, $tagihan->fresh()->nominal);
     }
 
-    public function test_keringanan_hanya_untuk_tagihan_yang_belum_dibayar(): void
+    public function test_keringanan_ditolak_untuk_tagihan_lunas_dibatalkan_dan_di_bawah_yang_sudah_dibayar(): void
     {
         $murid = $this->buatMurid();
         $sebagian = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'A', 'terbayar' => 10_000]);
@@ -216,7 +216,7 @@ class TagihanTest extends TestCase
         DB::table('tagihan')->where('id', $tagihan->id)->update(['terbayar' => 60_000]);
     }
 
-    public function test_kepala_ra_operator_dan_guru_tidak_dapat_membuat_membatalkan_atau_memberi_keringanan(): void
+    public function test_kepala_ra_operator_dan_guru_tidak_dapat_membuat_atau_membatalkan_dan_guru_tidak_dapat_memberi_keringanan(): void
     {
         $tagihan = $this->buatTagihanUji($this->buatMurid());
         $isian = ['murid_id' => $tagihan->murid_id, 'jenis_tagihan_id' => $tagihan->jenis_tagihan_id, 'nama' => 'X', 'nominal' => 1000, 'jatuh_tempo' => '2027-04-01'];
@@ -227,7 +227,7 @@ class TagihanTest extends TestCase
             foreach ([
                 fn () => app(BuatTagihan::class)->handle($akun, $isian),
                 fn () => app(BatalkanTagihan::class)->handle($akun, $tagihan, 'x'),
-                fn () => app(BeriKeringanan::class)->handle($akun, $tagihan, 1000, 'x'),
+                ...($peran === PeranBawaan::Guru ? [fn () => app(BeriKeringanan::class)->handle($akun, $tagihan, 1000, 'x')] : []),
             ] as $kerja) {
                 try {
                     $kerja();

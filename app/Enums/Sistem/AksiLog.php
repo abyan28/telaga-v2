@@ -48,6 +48,14 @@ enum AksiLog: string
     case TagihanKeringanan = 'tagihan.keringanan';
     case TagihanSpp = 'tagihan.spp';
     case TagihanImporSaldoAwal = 'tagihan.impor_saldo_awal';
+    case TagihanRingankanTunggakan = 'tagihan.ringankan_tunggakan';
+    case KeringananAjukan = 'keringanan.ajukan';
+    case KeringananSetujui = 'keringanan.setujui';
+    case KeringananTolak = 'keringanan.tolak';
+    case KeringananTarik = 'keringanan.tarik';
+    case KeringananAjukanCabut = 'keringanan.ajukan_cabut';
+    case KeringananCabut = 'keringanan.cabut';
+    case KeringananTolakCabut = 'keringanan.tolak_cabut';
     case PembayaranUnggah = 'pembayaran.unggah';
     case PembayaranCatat = 'pembayaran.catat';
     case PembayaranSebelumMulai = 'pembayaran.sebelum_mulai';
@@ -93,6 +101,7 @@ enum AksiLog: string
     case PpdbUbahTingkat = 'ppdb.ubah_tingkat';
     case PpdbPengecualian = 'ppdb.pengecualian';
     case PpdbCabutPengecualian = 'ppdb.cabut_pengecualian';
+    case PpdbPengecualianTunggakan = 'ppdb.pengecualian_tunggakan';
     case PpdbPengunduranDiri = 'ppdb.pengunduran_diri';
     case PpdbNis = 'ppdb.nis';
     case PpdbJadikanAktif = 'ppdb.jadikan_aktif';
@@ -199,6 +208,14 @@ enum AksiLog: string
             self::TagihanKeringanan => 'Keringanan tagihan',
             self::TagihanSpp => 'Buat SPP bulanan',
             self::TagihanImporSaldoAwal => 'Impor tunggakan lama',
+            self::TagihanRingankanTunggakan => 'Ringankan tunggakan',
+            self::KeringananAjukan => 'Ajukan keringanan murid',
+            self::KeringananSetujui => 'Setujui keringanan murid',
+            self::KeringananTolak => 'Tolak keringanan murid',
+            self::KeringananTarik => 'Tarik pengajuan keringanan',
+            self::KeringananAjukanCabut => 'Ajukan pencabutan keringanan',
+            self::KeringananCabut => 'Cabut keringanan murid',
+            self::KeringananTolakCabut => 'Tolak pencabutan keringanan',
             self::PembayaranUnggah => 'Unggah bukti pembayaran',
             self::PembayaranCatat => 'Catat pembayaran',
             self::PembayaranSebelumMulai => 'Catat pembayaran sebelum tanggal mulai',
@@ -244,6 +261,7 @@ enum AksiLog: string
             self::PpdbUbahTingkat => 'Ubah tingkat tujuan PPDB',
             self::PpdbPengecualian => 'Beri pengecualian syarat bayar',
             self::PpdbCabutPengecualian => 'Cabut pengecualian syarat bayar',
+            self::PpdbPengecualianTunggakan => 'Izinkan wali menunggak mendaftar',
             self::PpdbPengunduranDiri => 'Catat pengunduran diri',
             self::PpdbNis => 'Buat NIS',
             self::PpdbJadikanAktif => 'Jadikan Calon Aktif',

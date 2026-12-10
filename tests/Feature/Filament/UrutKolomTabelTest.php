@@ -27,12 +27,14 @@ use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
 use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
 use App\Filament\Resources\Keuangan\JenisTagihan\Pages\ManageJenisTagihan;
 use App\Filament\Resources\Keuangan\KategoriKas\Pages\ManageKategoriKas;
+use App\Filament\Resources\Keuangan\KeringananMurid\Pages\ManageKeringananMurid;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
 use App\Filament\Resources\Keuangan\Pengembalian\Pages\ManagePengembalian;
@@ -121,6 +123,7 @@ class UrutKolomTabelTest extends TestCase
             'Daftar Tagihan' => [ManageTagihan::class, []],
             'Penagihan' => [ManagePenagihan::class, []],
             'Jenis Tagihan' => [ManageJenisTagihan::class, []],
+            'Keringanan' => [ManageKeringananMurid::class, []],
             'Daftar Pembayaran' => [ManagePembayaran::class, []],
             'Pengembalian' => [ManagePengembalian::class, []],
             'Catatan Kas' => [ManageTransaksiKas::class, []],
@@ -184,6 +187,18 @@ class UrutKolomTabelTest extends TestCase
             Livewire::test(PenempatanRelationManager::class, ['ownerRecord' => $murid, 'pageClass' => LihatMurid::class])->instance(),
             [],
         );
+    }
+
+    public function test_setiap_kolom_tab_keringanan_murid_dapat_diurutkan_dan_dijalankan(): void
+    {
+        $murid = $this->buatMurid();
+        $uji = Livewire::test(KeringananRelationManager::class, ['ownerRecord' => $murid, 'pageClass' => LihatMurid::class]);
+        $this->assertKolomDapatDiurutkan($uji->instance(), []);
+
+        foreach (['sasaran', 'persen', 'kategori', 'status', 'diajukanOleh.nama'] as $kolom) {
+            $uji->sortTable($kolom)->assertOk()->sortTable($kolom, 'desc')->assertOk();
+            Livewire::test(ManageKeringananMurid::class)->set('activeTab', 'semua')->sortTable($kolom)->assertOk();
+        }
     }
 
     public function test_status_murid_diurutkan_menurut_alur(): void

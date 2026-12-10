@@ -48,14 +48,17 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
 | | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Pegawai (keputusan pemilik projek, 2026-12-10) | ✓ | ✓ | ✓ | |
 | PPDB | Periode, pemeriksaan berkas, daftar tunggu, buka kembali keputusan, isi formulir atas nama wali, pendaftaran pindahan dan peralihan, pengunduran diri, pembuatan NIS | ✓ | L | L | |
-| Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | | L | ✓ | |
-| | Mengubah nominal tagihan (keringanan) | | | ✓ | |
+| | Mengizinkan wali yang menunggak mengirim formulir PPDB (bagian 5, Pendaftaran) | ✓ | ✓ | | |
+| Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | L | L | ✓ | |
+| | Keringanan satu tagihan dan keringanan tunggakan (bagian 6, Keringanan). Operator melihat tagihan karena izin ini. | ✓ | ✓ | ✓ | |
+| | Mengajukan keringanan per murid dan pencabutannya | ✓ | | ✓ | |
+| | Menyetujui atau menolak keringanan per murid dan pencabutannya | | ✓ | | |
 | Pembayaran | Mencatat (termasuk pembayaran sebelum tanggal mulai), memverifikasi, membatalkan, pengembalian uang, kuitansi | | L | ✓ | |
 | Kas | Akun kas, kategori, pencatatan, pembatalan, tutup buku | | L | ✓ | |
 | Tabungan | Memposting, setoran langsung, bayar tagihan dari tabungan, penarikan tunai, pembagian akhir tahun, pembatalan, impor saldo awal | | L | ✓ | |
 | | Mencatat setoran kelas sendiri | | | | ✓ |
 | | Melihat saldo tabungan murid kelas sendiri | | | | ✓ |
-| Laporan keuangan | Rekap tunggakan, laporan kas, laporan tabungan | | ✓ | ✓ | |
+| Laporan keuangan | Rekap tunggakan, laporan kas, laporan tabungan, rekap keringanan | | ✓ | ✓ | |
 | Absensi murid | Mencatat absensi kelas sendiri | | | | ✓ |
 | | Memproses pengajuan izin dan sakit dari wali, kelas sendiri | | | | ✓ |
 | | Mengoreksi absensi semua kelas, memproses pengajuan izin dan sakit semua kelas, mengelola hari libur | ✓ | | | |
@@ -250,6 +253,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Satu pendaftaran untuk satu anak. Satu akun boleh mendaftarkan beberapa anak, masing-masing dengan status dan tagihan sendiri.
 - Setiap pendaftaran mendapat nomor pendaftaran saat formulir pertama kali dikirim, misalnya `2027-0001`. Nomor berurutan per periode dan tampil ke wali dan Operator.
 - Formulir boleh disimpan sebagai draf sebelum dikirim.
+- **Wali yang menunggak** tidak dapat mengirim formulir PPDB untuk pertama kali, siapa pun yang mengirimnya (wali atau Operator atas nama wali). Tunggakan dihitung dari semua anak yang tertaut ke akun itu, apa pun status anaknya, termasuk tagihan yang dicatat lewat wali lain dari anak yang sama. Pesannya menyebut jumlah tunggakan tanpa nama anak dan meminta wali menghubungi Bendahara. Draf tetap dapat disimpan. Kirim ulang setelah perbaikan, murid pindahan, dan pendaftaran peralihan tidak diperiksa. Akun yang terhubung ke data pegawai tidak diblokir. Pemegang izin pengecualian dapat mengizinkan satu akun wali untuk periode yang sedang Dibuka, dengan alasan wajib (Kepala RA dan pemilik projek, 2026-12-10).
 - Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
 - Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan, yaitu umur genap 4, 5, atau 6 tahun (sampai 6 tahun 11 bulan). Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027, sehingga anak lahir 2 Juli 2020 sampai 1 Juli 2023. Formulir tidak dapat dikirim jika usia di luar batas.
 - Saat dikirim, semua isian yang ada di formulir kertas wajib diisi, ditambah NIK anak. Pengecualiannya kelainan jasmani atau penyakit, dan isian yang bergantung jawaban sebelumnya (tempat dan metode mengaji, nama PAUD atau tempat les). Untuk ayah atau ibu yang meninggal, cukup keadaan dan namanya. Untuk yang tidak diketahui, cukup keadaannya. Alamat orang tua yang tidak diisi berarti sama dengan alamat anak. Isian yang dapat dipilih memakai pilihan, bukan diketik (keputusan pemilik projek, 2026-12-04).
@@ -325,7 +329,7 @@ Data ini melengkapi biodata murid agar dapat dipakai mengisi EMIS (keputusan pem
 ### Biaya penerimaan
 - Biaya penerimaan adalah biaya sekali bayar untuk anak yang diterima lewat PPDB atau sebagai murid pindahan. Isinya lima komponen: biaya pendaftaran Rp100.000 (sudah ditagih saat formulir dikirim), lalu empat tagihan yang dibuat saat anak diterima: uang pangkal Rp1.300.000, baju seragam 4 stel Rp850.000, mutu pendidikan Rp840.000, dan SPP Juli Rp160.000 (SPP bulan pertama tahun ajaran tujuan). Totalnya Rp3.250.000, sesuai formulir PPDB 2027/2028. Istilah "daftar ulang" hanya dipakai untuk biaya kenaikan dari Kelompok A ke Kelompok B (lihat bagian 6).
 - Total biaya penerimaan boleh dicicil. Jatuh temponya diisi di periode PPDB, bawaannya 31 Januari sebelum tahun ajaran tujuan. Pembayaran dibagi ke keempat tagihan menurut aturan pembayaran (bagian 6).
-- **Dasar hitung persen** (syarat menjadi Aktif dan potongan pengunduran diri) adalah total biaya penerimaan Rp3.250.000 dengan nominal penuh, termasuk biaya pendaftaran dan SPP Juli. Nilainya disimpan saat anak diterima, sehingga keringanan dan potongan sesudahnya tidak mengubahnya. Pembayaran Sah pada biaya pendaftaran dan keempat tagihan, dikurangi pengembaliannya, dihitung sebagai jumlah yang sudah dibayar.
+- **Dasar hitung persen** (syarat menjadi Aktif dan potongan pengunduran diri) adalah total biaya penerimaan Rp3.250.000, termasuk biaya pendaftaran dan SPP Juli. Nilainya disimpan saat anak diterima. Keringanan Biaya Masuk per murid (bagian 6, Keringanan) menguranginya sebesar potongan yang diterapkan. Keringanan satu tagihan, keringanan tunggakan, dan potongan pengunduran diri tidak mengubahnya. Pembayaran Sah pada biaya pendaftaran dan keempat tagihan, dikurangi pengembaliannya, dihitung sebagai jumlah yang sudah dibayar.
 - Biaya penerimaan yang belum lunas saat jatuh tempo menjadi tunggakan dan muncul di rekap tunggakan. Tidak ada tindakan otomatis, dan penerimaan tidak batal, termasuk setelah anak mulai bersekolah. Syarat menjadi Aktif diatur di NIS dan menjadi murid aktif di bawah.
 - Murid yang keluar setelah menjadi Aktif tidak mendapat pengembalian biaya penerimaan, dan sisa yang belum lunas tetap ditagih.
 
@@ -447,9 +451,29 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Tagihan tidak pernah dihapus. Tagihan hanya dapat dibatalkan jika belum ada pembayaran yang Sah.
 
 ### Keringanan
-- Tidak ada fitur diskon, beasiswa, atau potongan prorata.
-- Keringanan diputuskan Kepala RA atau Operator, lalu dicatat Bendahara dengan mengubah nominal satu tagihan selama tagihan itu belum dibayar. Alasannya wajib diisi, dan nilai lama serta nilai baru dicatat di log.
-- Nominal baru harus lebih kecil dari nominal lama, paling kecil Rp1. Pembebasan penuh memakai pembatalan tagihan.
+Ada tiga macam keringanan (Kepala RA dan pemilik projek, 2026-12-10). Tidak ada beasiswa 100% dan potongan prorata. Semua keringanan bukan pemasukan, tidak masuk kas, dan dicatat di log beserta alasannya.
+
+**Keringanan per murid** (misalnya anak pegawai, yatim, piatu, atau kurang mampu)
+- Berupa persen 1 sampai 99 untuk salah satu sasaran: **Biaya Masuk** (uang pangkal, baju seragam, mutu pendidikan, dan SPP Juli dari paket biaya penerimaan) atau **SPP** bulanan. Biaya pendaftaran dan jenis tagihan lain tidak dipotong.
+- Potongan = ⌊nominal penuh × persen / 100⌋ per tagihan. Untuk Biaya Masuk, total potongan dihitung dari jumlah keempat tagihan dan sisa pembulatannya masuk ke uang pangkal. Satu murid punya satu persen per sasaran, tidak ditumpuk.
+- Keringanan SPP punya bulan mulai dan boleh punya bulan akhir. Keringanan Biaya Masuk diajukan setelah anak Diterima (murid Calon) dan menyasar tagihan biaya penerimaan pendaftaran Diterima terakhir.
+- Diajukan Bendahara atau Operator dengan kategori dan alasan wajib, lalu berlaku setelah disetujui Kepala RA. Pengajuan oleh Kepala RA langsung berlaku. Penolakan wajib diberi catatan. Pengaju dapat menarik pengajuannya selama belum diputuskan. Satu sasaran hanya boleh punya satu pengajuan yang menunggu. Hanya untuk murid Calon atau Aktif.
+- Saat disetujui, tagihan sasaran yang Belum dibayar atau Sebagian langsung disesuaikan. Tagihan Lunas, Dibatalkan, yang punya bukti transfer Menunggu verifikasi, dan yang sudah diberi keringanan satu tagihan atau tunggakan dilewati. Nominal tidak pernah dinaikkan dan tidak di bawah yang sudah dibayar (jika sama, tagihan menjadi Lunas). Jendela persetujuan menampilkan daftar tagihan yang diubah dan yang dilewati lebih dulu.
+- SPP bulanan dan SPP susulan yang dibuat sesudahnya langsung memakai potongan. Tagihan satuan, penagihan massal, dan impor saldo awal tidak.
+- Pengajuan baru untuk sasaran yang sudah punya keringanan berlaku adalah penggantian: saat disetujui, yang lama berakhir (untuk SPP, sampai bulan sebelum bulan mulai yang baru). Pencabutan diajukan dan disetujui dengan alur yang sama, alasannya wajib. Pencabutan SPP berlaku mulai bulan berikutnya. Tagihan yang sudah disesuaikan tidak dikembalikan.
+- Keringanan tidak terhubung ke status pegawai. Bila pegawai berhenti, pihak berwenang memilih mencabut atau membiarkannya.
+- Wali hanya melihat label "Keringanan N% · dari Rp…" pada tagihan. Kategori dan alasan hanya terlihat staf.
+
+**Keringanan satu tagihan**
+- Mengubah nominal satu tagihan Belum dibayar atau Sebagian. Nominal baru lebih kecil dari nominal lama, tidak di bawah yang sudah dibayar, dan paling kecil Rp1. Jika sama dengan yang sudah dibayar, tagihan menjadi Lunas. Pembebasan penuh memakai pembatalan tagihan.
+- Ditolak selama tagihan masih punya bukti transfer Menunggu verifikasi. Alasan wajib, nilai lama dan baru dicatat di log.
+
+**Keringanan tunggakan**
+- Mengurangi total sisa semua tagihan Belum dibayar atau Sebagian seorang murid menjadi jumlah yang disepakati (paling kecil Rp1). Tagihan yang punya bukti transfer Menunggu verifikasi tidak diikutkan.
+- Pengurangan dibagi otomatis mulai dari tagihan terbaru (jatuh tempo terbaru), paling banyak sebesar sisa tiap tagihan, dan pembagiannya boleh diubah asal jumlahnya tetap sama. Tagihan yang habis dan belum dibayar dibatalkan, tagihan yang sudah dicicil menjadi Lunas.
+- Contoh: SPP Oktober, November, dan Desember masing-masing Rp300.000 (Desember sudah dibayar Rp100.000) dan baju seragam Rp1.200.000. Sisa Rp2.000.000 diringankan menjadi Rp1.000.000: SPP Desember Lunas, SPP November dan Oktober dibatalkan, dan baju seragam menjadi Rp1.000.000.
+
+Keringanan satu tagihan dan keringanan tunggakan dapat dilakukan Bendahara, Operator, atau Kepala RA tanpa persetujuan tambahan.
 
 ### Pencatatan pembayaran
 Ada empat cara mencatat pembayaran:
@@ -634,7 +658,8 @@ Wali dapat melihat saldo tabungan setiap anak, riwayat setoran yang sudah Dipost
 ### Laporan
 - **Kas:** laporan per bulan untuk setiap akun dan untuk semua akun. Isinya saldo awal, uang masuk dan keluar per kategori, titipan tabungan masuk dan keluar, serta saldo akhir. Laporan semua akun juga menampilkan total saldo tabungan dan uang milik sekolah.
 - **Tabungan:** saldo per murid dan per kelas, rekap setoran dan penggunaan per periode, serta daftar pembagian akhir tahun.
-- Semua laporan dapat diunduh sebagai Excel dan PDF.
+- **Keringanan:** potongan per bulan dalam satu tahun, per kategori keringanan per murid dan untuk keringanan tagihan (satu tagihan dan tunggakan), beserta totalnya. SPP dihitung menurut bulannya, tagihan sekali bayar menurut bulan jatuh tempo, keringanan tagihan menurut tanggal dicatat. Tagihan Dibatalkan tidak dihitung.
+- Semua laporan kecuali rekap keringanan dapat diunduh sebagai Excel dan PDF.
 
 ## 8. Absensi murid dan pengumuman
 
@@ -1015,6 +1040,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Wali | Pembayaran Sah atau Ditolak, termasuk pembayaran dari tabungan (bagian 6 dan 7) | Ya |
 | Wali | Rapor terbit, pada tanggal pembagian atau saat terbit sesudahnya (bagian 9) | Ya |
 | Wali | Pengajuan izin atau sakit anaknya Diterima atau Ditolak (bagian 8) | Tidak |
+| Wali | Diizinkan mengirim formulir PPDB walau masih menunggak (bagian 5) | Tidak |
 | Pegawai | Pengajuan ketidakhadirannya Diterima atau Ditolak (bagian 10) | Tidak |
 | Pegawai | Sudah absen Masuk tetapi belum Pulang, satu jam setelah jam pulang resmi (bagian 10) | Tidak |
 | Bendahara | Bukti transfer baru Menunggu verifikasi (bagian 6) | Tidak |
@@ -1022,6 +1048,8 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Wali kelas | Rapor dikembalikan Kepala RA (bagian 9) | Tidak |
 | Kepala RA | Rapor diajukan (bagian 9) | Tidak |
 | Kepala RA | Pengajuan ketidakhadiran pegawai baru (bagian 10) | Tidak |
+| Kepala RA | Pengajuan keringanan per murid atau pencabutannya (bagian 6) | Tidak |
+| Bendahara, Operator | Pengajuan keringanan per murid atau pencabutannya yang ia ajukan disetujui atau ditolak (bagian 6) | Tidak |
 | Operator | Pendaftaran PPDB dikirim atau dikirim ulang setelah perbaikan, dan NIK anak yang sudah dipakai murid lain (bagian 5) | Tidak |
 | Operator | Tahun ajaran berikutnya belum diaktifkan: 14 hari sebelum tanggal mulainya, lalu setiap hari setelah tanggal mulainya lewat (bagian 4). Dikirim ke Admin jika tidak ada pemegang izin lain. | Tidak |
 | Admin | Email yang tetap gagal setelah dicoba ulang (lihat `docs/arsitektur.md` bagian 3) | Tidak |

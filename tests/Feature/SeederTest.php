@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\Keuangan\CaraPembayaran;
+use App\Enums\Keuangan\StatusKeringanan;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusSetoran;
 use App\Enums\Keuangan\StatusTagihan;
@@ -10,6 +11,7 @@ use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Models\Absensi\AbsensiMurid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Keuangan\KategoriKas;
+use App\Models\Keuangan\KeringananMurid;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Keuangan\Tagihan;
@@ -56,6 +58,9 @@ class SeederTest extends TestCase
         // Ditambah empat biaya pendaftaran PPDB dan empat biaya penerimaan pendaftaran yang Diterima.
         $this->assertDatabaseCount('tagihan', 14);
         $this->assertSame(1, Tagihan::query()->where('nominal', 50_000)->count());
+        // Keringanan per murid: satu SPP yang berlaku mulai bulan depan dan satu Biaya Masuk yang menunggu persetujuan.
+        $this->assertDatabaseCount('keringanan_murid', 2);
+        $this->assertSame(1, KeringananMurid::query()->where('status', StatusKeringanan::Diajukan)->count());
 
         // Kas Tunai dan satu rekening yang tampil ke wali, satu pembayaran tunai Sah, dan satu bukti transfer Menunggu.
         $this->assertDatabaseCount('akun_kas', 2);

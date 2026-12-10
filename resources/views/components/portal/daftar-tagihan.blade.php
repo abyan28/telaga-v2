@@ -18,6 +18,10 @@
                     @if ($satu->keterangan)
                         <p class="text-sm text-redup">{{ ucfirst($satu->keterangan) }}</p>
                     @endif
+                    {{-- Label netral keringanan per murid (spec 11.14): hanya persen dan nominal penuh, tanpa alasan. --}}
+                    @if ($satu->keringanan_murid_id !== null && $satu->relationLoaded('keringananMurid') && $satu->keringananMurid !== null)
+                        <p class="text-sm text-sukses-teks" data-keringanan>Keringanan {{ $satu->keringananMurid->persen }}% · dari {{ \App\Support\Rupiah::format($satu->nominalPenuh()) }}</p>
+                    @endif
                     <p @class(['text-sm', 'font-semibold text-bahaya' => $lewat, 'text-redup' => ! $lewat])>
                         Jatuh tempo {{ $satu->jatuh_tempo->format('d/m/Y') }}
                         @if ($satu->status === \App\Enums\Keuangan\StatusTagihan::Sebagian)

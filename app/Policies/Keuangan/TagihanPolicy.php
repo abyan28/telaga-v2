@@ -55,11 +55,11 @@ class TagihanPolicy
     }
 
     /**
-     * Memberi keringanan pada tagihan yang belum dibayar.
+     * Memberi keringanan pada tagihan yang belum lunas: Belum dibayar atau Sebagian (spec 11.14).
      */
     public function keringanan(Akun $akun, Tagihan $tagihan): bool
     {
-        return $akun->can('tagihan.keringanan') && $tagihan->status === StatusTagihan::BelumDibayar;
+        return $akun->can('tagihan.keringanan') && in_array($tagihan->status, StatusTagihan::belumLunas(), true);
     }
 
     /**

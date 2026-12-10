@@ -38,12 +38,15 @@ enum Izin: string
     case PpdbDaftarkan = 'ppdb.daftarkan';
     case PpdbPengunduranDiri = 'ppdb.pengunduran_diri';
     case PpdbNis = 'ppdb.nis';
+    case PpdbPengecualianTunggakan = 'ppdb.pengecualian_tunggakan';
 
     // Tagihan
     case TagihanLihat = 'tagihan.lihat';
     case TagihanKelola = 'tagihan.kelola';
     case TagihanKeringanan = 'tagihan.keringanan';
     case TagihanImporSaldoAwal = 'tagihan.impor_saldo_awal';
+    case KeringananAjukan = 'keringanan.ajukan';
+    case KeringananSetujui = 'keringanan.setujui';
 
     // Pembayaran
     case PembayaranLihat = 'pembayaran.lihat';
@@ -129,7 +132,7 @@ enum Izin: string
             'akademik' => 'Akademik',
             'murid' => 'Murid',
             'ppdb' => 'PPDB',
-            'tagihan' => 'Tagihan',
+            'tagihan', 'keringanan' => 'Tagihan',
             'pembayaran' => 'Pembayaran',
             'kas' => 'Kas',
             'tabungan' => 'Tabungan',
@@ -171,10 +174,13 @@ enum Izin: string
             self::PpdbDaftarkan => 'Mengisi formulir atas nama wali, pendaftaran pindahan dan peralihan',
             self::PpdbPengunduranDiri => 'Mencatat pengunduran diri',
             self::PpdbNis => 'Membuat NIS, memberi pengecualian syarat, dan menjadikan Calon Aktif',
+            self::PpdbPengecualianTunggakan => 'Mengizinkan wali yang menunggak mengirim formulir PPDB',
             self::TagihanLihat => 'Melihat tagihan',
             self::TagihanKelola => 'Mengelola jenis tagihan, membuat dan membatalkan tagihan',
-            self::TagihanKeringanan => 'Mengubah nominal tagihan (keringanan)',
+            self::TagihanKeringanan => 'Mengubah nominal tagihan dan meringankan tunggakan (keringanan)',
             self::TagihanImporSaldoAwal => 'Impor saldo awal tunggakan',
+            self::KeringananAjukan => 'Mengajukan keringanan per murid dan pencabutannya',
+            self::KeringananSetujui => 'Menyetujui atau menolak keringanan per murid dan pencabutannya',
             self::PembayaranLihat => 'Melihat pembayaran dan kuitansi',
             self::PembayaranCatat => 'Mencatat pembayaran, termasuk sebelum tanggal mulai',
             self::PembayaranVerifikasi => 'Memverifikasi bukti transfer',
@@ -194,7 +200,7 @@ enum Izin: string
             self::TabunganPembagian => 'Pembagian tabungan akhir tahun',
             self::TabunganBatal => 'Membatalkan transaksi tabungan',
             self::TabunganImporSaldoAwal => 'Impor saldo awal tabungan',
-            self::LaporanKeuanganLihat => 'Rekap tunggakan, laporan kas, dan laporan tabungan',
+            self::LaporanKeuanganLihat => 'Rekap tunggakan, rekap keringanan, laporan kas, dan laporan tabungan',
             self::AbsensiLihat => 'Melihat absensi semua kelas dan daftar Belum diisi',
             self::AbsensiCatatKelas => 'Mencatat absensi kelas sendiri',
             self::AbsensiKoreksi => 'Mengoreksi absensi semua kelas',

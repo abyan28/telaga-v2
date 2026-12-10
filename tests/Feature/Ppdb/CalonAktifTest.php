@@ -4,6 +4,7 @@ namespace Tests\Feature\Ppdb;
 
 use App\Actions\Kesiswaan\AktifkanTahunAjaran;
 use App\Actions\Kesiswaan\PeringatanAktivasi;
+use App\Actions\Keuangan\AjukanKeringananMurid;
 use App\Actions\Keuangan\BatalkanPengembalian;
 use App\Actions\Keuangan\BeriKeringanan;
 use App\Actions\Keuangan\BuatSppBulanan;
@@ -188,6 +189,31 @@ class CalonAktifTest extends TestCase
         $biaya = BiayaPenerimaan::untuk($pendaftaran);
         $this->assertSame(974_999, $biaya->terbayar());
         $this->assertFalse($biaya->memenuhiSyarat());
+    }
+
+    public function test_keringanan_biaya_masuk_menurunkan_keempat_tagihan_dan_dasar_hitung(): void
+    {
+        $pendaftaran = $this->diterima();
+        $empat = $this->empat($pendaftaran);
+        $penuh = array_sum(array_map(fn (Tagihan $t): int => $t->nominal, $empat));
+        $this->assertSame(3_150_000, $penuh);
+        $kepala = Akun::factory()->berperan(PeranBawaan::KepalaRa)->create();
+
+        app(AjukanKeringananMurid::class)->handle($kepala, $pendaftaran->murid()->firstOrFail(), [
+            'sasaran' => 'biaya_masuk', 'persen' => 50, 'kategori' => 'anak_pegawai', 'keterangan' => 'Anak guru.',
+        ]);
+
+        $biaya = BiayaPenerimaan::untuk($pendaftaran->refresh());
+        // Dasar hitung memuat biaya pendaftaran Rp100.000 yang tidak ikut diringankan.
+        $this->assertSame(1_675_000, $biaya->dasar());
+        $this->assertSame(502_500, $biaya->minimal());
+        $this->assertSame(1_575_000, array_sum(array_map(fn (Tagihan $t): int => $t->fresh()->nominal, $empat)));
+        $this->assertSame(1_575_000, array_sum(array_map(fn (Tagihan $t): int => $t->fresh()->potongan_keringanan, $empat)));
+
+        $this->bayar([$empat[0]], 402_499);
+        $this->assertFalse(BiayaPenerimaan::untuk($pendaftaran)->memenuhiSyarat());
+        $this->bayar([$empat[0]], 1);
+        $this->assertTrue(BiayaPenerimaan::untuk($pendaftaran)->memenuhiSyarat());
     }
 
     public function test_kelompok_mengabaikan_biaya_pendaftaran_dan_kueri_sama_dengan_hitungan(): void

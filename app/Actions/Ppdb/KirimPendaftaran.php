@@ -15,6 +15,7 @@ use App\Models\Ppdb\RiwayatPendaftaran;
 use App\Models\Sistem\Akun;
 use App\Notifications\Ppdb\PendaftaranDikirim;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
+use App\Support\Ppdb\TunggakanPendaftar;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -39,6 +40,7 @@ class KirimPendaftaran
      * perbaikan kembali Dikirim walau periode sudah Ditutup. Baris periode dikunci agar hitungan kursi tidak bertabrakan.
      * Kiriman pertama yang Dikirim ditagih biaya pendaftaran, kecuali peralihan yang ditagih saat dibuat (spec 4.3).
      * Tingkat diusulkan dari usia saat kiriman pertama, kecuali pindahan yang tingkatnya dipilih Operator (spec 4.4).
+     * Kiriman pertama jenis PPDB ditolak jika akun pendaftar menunggak, kecuali dibebaskan (spec 11.14 bagian C).
      *
      * @throws ValidationException
      */
@@ -61,6 +63,14 @@ class KirimPendaftaran
 
             if ($galat !== []) {
                 throw ValidationException::withMessages($galat);
+            }
+
+            if ($pertama && $pendaftaran->jenis === JenisPendaftaran::Ppdb) {
+                $tunggakan = TunggakanPendaftar::pesan($pendaftaran->akun()->firstOrFail(), $periode);
+
+                if ($tunggakan !== null) {
+                    throw ValidationException::withMessages(['formulir' => $tunggakan]);
+                }
             }
 
             if ($pertama) {

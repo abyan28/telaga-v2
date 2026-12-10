@@ -14,6 +14,7 @@ use App\Models\Keuangan\JenisTagihan;
 use App\Models\Keuangan\Penagihan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
+use App\Support\Keuangan\HitungKeringanan;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
@@ -22,7 +23,8 @@ use Illuminate\Support\Collection;
  * SPP susulan murid yang menjadi Aktif setelah tahun ajaran dimulai (alur 6 Pembuatan tagihan; spec 3.2 dan 4.5):
  * mulai bulan pertama semester saat ia menjadi Aktif sampai bulan ini, hanya bulan yang SPP-nya sudah dibuat untuk
  * murid lain (lewat penagihan SPP bulan itu). Bulan yang belum diproses dibuat SPP otomatis biasa. Bulan yang sudah
- * punya SPP, termasuk SPP Juli biaya penerimaan, dilewati. Dipanggil di dalam transaksi pemanggil.
+ * punya SPP, termasuk SPP Juli biaya penerimaan, dilewati. Keringanan SPP yang berlaku pada bulan itu ikut memotong
+ * nominalnya (spec 11.14). Dipanggil di dalam transaksi pemanggil.
  */
 class BuatSppSusulan
 {
@@ -60,7 +62,7 @@ class BuatSppSusulan
                 'penagihan_id' => $penagihan->id,
                 'nama' => $penagihan->nama,
                 'bulan' => $bulan->toDateString(),
-                'nominal' => $penagihan->nominal,
+                ...HitungKeringanan::kolomTagihan($penagihan->nominal, HitungKeringanan::sppBerlaku([$murid->id], $bulan)[$murid->id] ?? null),
                 'jatuh_tempo' => $akhir,
                 'dibuat_oleh_id' => $pelaku?->id,
             ])->setRelation('murid', $murid));

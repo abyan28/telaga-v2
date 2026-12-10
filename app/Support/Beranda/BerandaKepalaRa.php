@@ -10,6 +10,8 @@ use App\Filament\Pages\Keuangan\RekapTunggakan as HalamanTunggakan;
 use App\Filament\Pages\Rapor\PersetujuanRapor;
 use App\Filament\Pages\Rapor\PersetujuanRaporHafalan;
 use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\PengajuanKetidakhadiranResource;
+use App\Filament\Resources\Keuangan\KeringananMurid\KeringananMuridResource;
+use App\Models\Keuangan\KeringananMurid;
 use App\Models\Rapor\Rapor;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
@@ -18,8 +20,8 @@ use App\Support\Keuangan\RekapTunggakan;
 use App\Support\Rupiah;
 
 /**
- * Beranda Kepala RA (ui 7): rapor yang menunggu persetujuan, pengajuan ketidakhadiran pegawai yang menunggu, kehadiran
- * pegawai hari ini, dan total tunggakan.
+ * Beranda Kepala RA (ui 7): rapor yang menunggu persetujuan, pengajuan ketidakhadiran pegawai yang menunggu, keringanan
+ * yang menunggu persetujuan, kehadiran pegawai hari ini, dan total tunggakan.
  */
 class BerandaKepalaRa implements PenyediaBeranda
 {
@@ -42,6 +44,7 @@ class BerandaKepalaRa implements PenyediaBeranda
             PersetujuanRapor::canAccess() ? $this->raporMenunggu('Rapor menunggu persetujuan', PersetujuanRapor::class) : null,
             PersetujuanRaporHafalan::canAccess() ? $this->raporMenunggu('Rapor hafalan menunggu persetujuan', PersetujuanRaporHafalan::class) : null,
             $akun->can('absensi_pegawai.proses_pengajuan') ? $this->pengajuanMenunggu() : null,
+            $akun->can('keringanan.setujui') ? $this->keringananMenunggu() : null,
             KehadiranPegawai::canAccess() ? $this->kehadiranHariIni() : null,
             HalamanTunggakan::canAccess() ? $this->totalTunggakan() : null,
         ]));
@@ -79,6 +82,19 @@ class BerandaKepalaRa implements PenyediaBeranda
             PengajuanKetidakhadiranResource::getEloquentQuery()->menunggu()->count(),
             PengajuanKetidakhadiranResource::getUrl(parameters: ['tab' => 'menunggu']),
             'Pengajuan pegawai yang belum diterima atau ditolak.',
+        );
+    }
+
+    /**
+     * Keringanan per murid dan pencabutannya yang menunggu persetujuan (spec 11.14).
+     */
+    private function keringananMenunggu(): ButirBeranda
+    {
+        return new ButirBeranda(
+            'Keringanan menunggu persetujuan',
+            KeringananMurid::query()->menungguKeputusan()->count(),
+            KeringananMuridResource::getUrl(parameters: ['tab' => 'menunggu']),
+            'Pengajuan keringanan atau pencabutannya dari Bendahara dan Operator.',
         );
     }
 

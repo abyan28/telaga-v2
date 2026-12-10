@@ -11,6 +11,7 @@ use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
 use App\Filament\Support\JalankanAksi;
@@ -68,14 +69,14 @@ class LihatMurid extends ViewRecord
     }
 
     /**
-     * Relation manager halaman Lihat: Riwayat Kelas dan Surat tampil sebagai tab profil, bukan di bawah rincian.
+     * Relation manager halaman Lihat: Riwayat Kelas, Surat, dan Keringanan tampil sebagai tab profil, bukan di bawah rincian.
      * Halaman Ubah tidak menampilkannya (MuridResource::getRelations() kosong).
      *
      * @return array<int, class-string>
      */
     protected function getAllRelationManagers(): array
     {
-        return [PenempatanRelationManager::class, SuratRelationManager::class];
+        return [PenempatanRelationManager::class, SuratRelationManager::class, KeringananRelationManager::class];
     }
 
     /**

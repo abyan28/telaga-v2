@@ -7,15 +7,18 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\JenisTagihan;
+use App\Models\Keuangan\KeringananMurid;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
+use App\Support\Keuangan\HitungKeringanan;
 use Illuminate\Support\Collection;
 use Illuminate\Validation\ValidationException;
 
 /**
  * Empat tagihan biaya penerimaan saat pendaftaran diterima (alur 5 Saat diterima dan Biaya penerimaan; spec 4.3):
  * uang pangkal, baju seragam, mutu pendidikan, dan SPP bulan pertama tahun ajaran tujuan. Aman dijalankan ulang.
+ * Keringanan Biaya Masuk murid yang sedang berlaku memotong keempatnya, termasuk SPP Juli (spec 11.14).
  */
 class BuatTagihanPenerimaan
 {
@@ -37,6 +40,8 @@ class BuatTagihanPenerimaan
         $periode = $pendaftaran->periode;
         $jatuhTempo = ($pendaftaran->jatuh_tempo_penerimaan ?? $periode->jatuh_tempo_uang_pangkal)->toDateString();
         $hasil = collect();
+        $keringanan = HitungKeringanan::biayaMasukBerlaku($murid->id);
+        $potongan = $this->potongan($keringanan);
 
         foreach (self::JENIS_SEKALI as $kode) {
             $jenis = $this->jenisSiap($kode);
@@ -51,13 +56,34 @@ class BuatTagihanPenerimaan
                 'jenis_tagihan_id' => $jenis->id,
                 'pendaftaran_id' => $pendaftaran->id,
                 'nama' => $jenis->nama,
-                'nominal' => $jenis->nominal_bawaan,
+                ...HitungKeringanan::kolomTagihan((int) $jenis->nominal_bawaan, $keringanan, $potongan[$kode->value] ?? 0),
                 'jatuh_tempo' => $jatuhTempo,
                 'dibuat_oleh_id' => $pelaku?->id,
             ]));
         }
 
-        return $hasil->push($this->spp($pendaftaran, $murid, $jatuhTempo, $pelaku));
+        return $hasil->push($this->spp($pendaftaran, $murid, $jatuhTempo, $pelaku, $keringanan, $potongan[KodeJenisTagihan::Spp->value] ?? 0));
+    }
+
+    /**
+     * Potongan keringanan Biaya Masuk per jenis dari nominal bawaan keempat jenis, dengan sisa pembulatan di uang pangkal.
+     * Kosong tanpa keringanan.
+     *
+     * @return array<string, int>
+     */
+    private function potongan(?KeringananMurid $keringanan): array
+    {
+        if ($keringanan === null) {
+            return [];
+        }
+
+        $penuh = [];
+
+        foreach ([...self::JENIS_SEKALI, KodeJenisTagihan::Spp] as $kode) {
+            $penuh[$kode->value] = (int) JenisTagihan::berkode($kode)->nominal_bawaan;
+        }
+
+        return HitungKeringanan::potonganKelompok($penuh, $keringanan->persen, KodeJenisTagihan::UangPangkal->value);
     }
 
     /**
@@ -65,7 +91,7 @@ class BuatTagihanPenerimaan
      * yang ada sudah Dibatalkan karena penerimaan dibuka kembali, SPP dibuat tanpa kolom bulan agar tidak bertabrakan
      * dengan kunci unik, dan SPP bulanan tetap tidak menagih bulan itu dua kali.
      */
-    private function spp(Pendaftaran $pendaftaran, Murid $murid, string $jatuhTempo, ?Akun $pelaku): Tagihan
+    private function spp(Pendaftaran $pendaftaran, Murid $murid, string $jatuhTempo, ?Akun $pelaku, ?KeringananMurid $keringanan, int $potongan): Tagihan
     {
         $jenis = $this->jenisSiap(KodeJenisTagihan::Spp);
         $bulan = $pendaftaran->periode->tahunAjaran->tanggal_mulai->copy()->startOfMonth();
@@ -93,7 +119,7 @@ class BuatTagihanPenerimaan
             'pendaftaran_id' => $pendaftaran->id,
             'nama' => $nama,
             'bulan' => $bulanItu === null ? $bulan->toDateString() : null,
-            'nominal' => $jenis->nominal_bawaan,
+            ...HitungKeringanan::kolomTagihan((int) $jenis->nominal_bawaan, $keringanan, $potongan),
             'jatuh_tempo' => $jatuhTempo,
             'dibuat_oleh_id' => $pelaku?->id,
         ]);

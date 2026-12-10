@@ -29,7 +29,7 @@ class KeuanganWali
     {
         $tagihan = Tagihan::query()
             ->whereIn('murid_id', $akun->anak()->whereKey($idMurid)->select('murid.id'))
-            ->with('murid')
+            ->with(['murid', 'keringananMurid:id,persen'])
             ->withExists(['pembagian as bukti_menunggu' => fn (Builder $q) => $q->whereHas('pembayaran', fn (Builder $p) => $p->where('status', StatusPembayaran::MenungguVerifikasi))])
             ->orderBy('jatuh_tempo')
             ->orderBy('id')
@@ -73,7 +73,7 @@ class KeuanganWali
     {
         $tagihan = Tagihan::query()
             ->whereIn('pendaftaran_id', self::idPendaftaran($akun)->whereKey($idPendaftaran))
-            ->with(['murid', 'pendaftaran'])
+            ->with(['murid', 'pendaftaran', 'keringananMurid:id,persen'])
             ->withExists(['pembagian as bukti_menunggu' => fn (Builder $q) => $q->whereHas('pembayaran', fn (Builder $p) => $p->where('status', StatusPembayaran::MenungguVerifikasi))])
             ->orderBy('jatuh_tempo')
             ->orderBy('id')

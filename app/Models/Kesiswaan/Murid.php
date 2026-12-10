@@ -27,6 +27,7 @@ use App\Enums\Kesiswaan\YangMembiayai;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Models\Keuangan\KeringananMurid;
 use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
@@ -315,6 +316,16 @@ class Murid extends Model
     public function tagihan(): HasMany
     {
         return $this->hasMany(Tagihan::class, 'murid_id');
+    }
+
+    /**
+     * Keringanan per murid untuk anak ini, semua status (spec 11.14).
+     *
+     * @return HasMany<KeringananMurid, $this>
+     */
+    public function keringanan(): HasMany
+    {
+        return $this->hasMany(KeringananMurid::class, 'murid_id');
     }
 
     /**

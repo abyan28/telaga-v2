@@ -25,6 +25,7 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
+use App\Support\Ppdb\TunggakanPendaftar;
 use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -329,6 +330,7 @@ class FormulirPendaftaran extends Component
             'dokumen' => $pendaftaran?->dokumen->keyBy('jenis_dokumen_id') ?? collect(),
             'catatanPerbaikan' => $pendaftaran?->status === StatusPendaftaran::PerluPerbaikan ? $pendaftaran->riwayat->first()?->catatan : null,
             'masukDaftarTunggu' => ! $this->betulkan && $this->masukDaftarTunggu($pendaftaran, $periode),
+            'pesanTunggakan' => $this->betulkan ? null : $this->pesanTunggakan($pendaftaran, $periode),
             'pilihanProvinsi' => Wilayah::pilihan(TingkatWilayah::Provinsi),
             'pilihanKabupaten' => Wilayah::pilihan(TingkatWilayah::Kabupaten, $this->provinsi ?: null),
             'pilihanKecamatan' => Wilayah::pilihan(TingkatWilayah::Kecamatan, $this->kabupaten ?: null),
@@ -349,6 +351,19 @@ class FormulirPendaftaran extends Component
             && $periode->status === StatusPeriodePpdb::Dibuka
             && ($pendaftaran === null || ($pendaftaran->dikirim_pada === null && $pendaftaran->jenis === JenisPendaftaran::Ppdb))
             && $periode->kuotaPenuh();
+    }
+
+    /**
+     * Peringatan tunggakan untuk formulir PPDB yang belum pernah dikirim (spec 11.14 bagian C). Penentu sebenarnya tetap
+     * KirimPendaftaran. Null jika formulir boleh dikirim.
+     */
+    private function pesanTunggakan(?Pendaftaran $pendaftaran, ?PeriodePpdb $periode): ?string
+    {
+        if ($periode === null || ($pendaftaran !== null && ($pendaftaran->dikirim_pada !== null || $pendaftaran->jenis !== JenisPendaftaran::Ppdb))) {
+            return null;
+        }
+
+        return TunggakanPendaftar::pesan($pendaftaran->akun ?? $this->akun(), $periode);
     }
 
     /**

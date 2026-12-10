@@ -658,7 +658,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | `alasan_pengecualian` | VARCHAR(255) | tidak | |
 | `persen_potongan` | TINYINT UNSIGNED | tidak | Persen potongan yang dipakai saat pengunduran diri setelah diterima. Disimpan agar perubahan pengaturan tidak mengubah pembatalan lama. |
 | `nominal_potongan` | BIGINT | tidak | Hasil hitung potongan dalam rupiah |
-| `total_biaya_penerimaan` | BIGINT | tidak | Dasar hitung persen (bagian 5): jumlah nominal biaya pendaftaran dan keempat tagihan biaya penerimaan saat diterima. Tidak berubah karena keringanan atau potongan. |
+| `total_biaya_penerimaan` | BIGINT | tidak | Dasar hitung persen (bagian 5): jumlah nominal biaya pendaftaran dan keempat tagihan biaya penerimaan saat diterima. Berkurang hanya oleh keringanan Biaya Masuk per murid yang disetujui sesudahnya. Keringanan satu tagihan, keringanan tunggakan, dan potongan tidak mengubahnya. |
 | `jatuh_tempo_penerimaan` | DATE | tidak | Jatuh tempo biaya penerimaan yang diisi Operator untuk pindahan (bagian 5). Kosong berarti `periode_ppdb.jatuh_tempo_uang_pangkal`. |
 | `created_at`, `updated_at` | | | |
 
@@ -703,6 +703,20 @@ Hanya ditambah, sehingga hanya punya `created_at`.
 
 - Indeks: `pendaftaran_id`.
 
+### pengecualian_tunggakan_ppdb
+Akun wali yang menunggak tetapi diizinkan mengirim formulir PPDB pada satu periode (bagian 5, Pendaftaran).
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` wali |
+| `periode_ppdb_id` | BIGINT UNSIGNED | ya | Rujukan ke `periode_ppdb` yang sedang Dibuka saat diberikan |
+| `alasan` | VARCHAR(500) | ya | |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` pemberi |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`akun_id`, `periode_ppdb_id`).
+
 ## Tagihan dan pembayaran
 Terkait `docs/alur-dan-aturan.md` bagian 6. Tabel `akun_kas` ada di modul kas.
 
@@ -718,6 +732,9 @@ erDiagram
     akun_kas ||--o{ pembayaran : menerima
     tagihan ||--o{ pengembalian : dikembalikan
     akun_kas ||--o{ pengembalian : mengeluarkan
+    murid ||--o{ keringanan_murid : diringankan
+    keringanan_murid |o--o{ tagihan : memotong
+    murid |o--o{ keringanan_tagihan : diringankan
 ```
 
 ### jenis_tagihan
@@ -759,6 +776,9 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | `nama` | VARCHAR(150) | ya | Nama yang tampil ke wali, misalnya "SPP Juli 2027" |
 | `bulan` | DATE | tidak | Khusus jenis bulanan: tanggal 1 bulan tagihan |
 | `nominal` | BIGINT | ya | |
+| `nominal_penuh` | BIGINT | tidak | Nominal sebelum keringanan apa pun, diisi saat keringanan pertama (per murid, satu tagihan, atau tunggakan). Kosong berarti tidak pernah diringankan. |
+| `keringanan_murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `keringanan_murid` yang memotong tagihan ini. Dipakai label wali dan rekap keringanan. |
+| `potongan_keringanan` | BIGINT | ya | Bawaan 0. Potongan keringanan per murid yang benar-benar diterapkan. |
 | `terbayar` | BIGINT | ya | Bawaan 0 |
 | `jatuh_tempo` | DATE | ya | |
 | `status` | VARCHAR(15) | ya | `belum_dibayar` (bawaan), `sebagian`, `lunas`, `dibatalkan` |
@@ -774,7 +794,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 - `CHECK`: `0 <= terbayar <= nominal`, dan `murid_id` atau `pendaftaran_id` terisi.
 - `terbayar` = jumlah bagian pembayaran berstatus `sah` − jumlah pengembalian berstatus `sah`. Nilai ini dan `status` dihitung ulang di dalam transaksi yang sama setiap kali pembayaran, pembatalan, atau pengembalian dicatat. Keduanya tidak diubah manual.
 - Tunggakan adalah tagihan dengan `status` `belum_dibayar` atau `sebagian` yang `jatuh_tempo`-nya sudah lewat.
-- Keringanan dan potongan pengunduran diri mengubah `nominal`. Nilai lama dan nilai baru tercatat di log aktivitas.
+- Keringanan dan potongan pengunduran diri mengubah `nominal`. Nilai lama dan nilai baru tercatat di log aktivitas. Tagihan yang `nominal_penuh` − `nominal` lebih besar dari `potongan_keringanan` pernah diberi keringanan satu tagihan atau tunggakan, sehingga dilewati saat keringanan per murid disetujui.
 
 ### pembayaran
 
@@ -840,6 +860,45 @@ Uang yang dikembalikan ke wali, misalnya kelebihan bayar uang pangkal Calon yang
 
 - Pengembalian tidak boleh melebihi `terbayar` tagihan asalnya.
 - Tagihan biaya penerimaan anak yang mengundurkan diri setelah diterima hanya dikembalikan lewat Kembalikan Kelebihan, agar nominalnya ikut turun.
+
+### keringanan_murid
+Keringanan persen per murid (bagian 6, Keringanan). Satu baris satu keputusan. Persennya tidak pernah diubah: mengubah persen berarti pengajuan baru.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `sasaran` | VARCHAR(15) | ya | `biaya_masuk` atau `spp` |
+| `persen` | TINYINT UNSIGNED | ya | 1 sampai 99 |
+| `kategori` | VARCHAR(20) | ya | `anak_pegawai`, `yatim`, `piatu`, `yatim_piatu`, `kurang_mampu`, `lainnya` |
+| `keterangan` | VARCHAR(500) | ya | Alasan. Hanya untuk staf, tidak dikirim ke portal wali. |
+| `berlaku_mulai`, `berlaku_sampai` | DATE | tidak | Khusus SPP: tanggal 1 bulan. `berlaku_sampai` kosong berarti tanpa batas. Kosong untuk Biaya Masuk. |
+| `status` | VARCHAR(10) | ya | `diajukan` (bawaan), `berlaku`, `ditolak`, `ditarik`, `berakhir` |
+| `diajukan_oleh_id`, `diajukan_pada` | | ya | Rujukan ke `akun` pengaju dan waktunya |
+| `diputuskan_oleh_id`, `diputuskan_pada` | | tidak | Persetujuan atau penolakan |
+| `catatan_keputusan` | VARCHAR(500) | tidak | Wajib saat ditolak |
+| `alasan_pencabutan`, `pencabutan_diajukan_oleh_id`, `pencabutan_diajukan_pada` | | tidak | Pengajuan pencabutan yang menunggu. Status tetap `berlaku` selama menunggu. |
+| `diakhiri_oleh_id`, `diakhiri_pada` | | tidak | Saat ditarik, dicabut, atau digantikan |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: (`murid_id`, `sasaran`, `status`) dan (`status`, `diajukan_pada`).
+- Satu murid hanya punya satu baris `berlaku` dan satu baris `diajukan` per sasaran. Aturan ini dijaga aplikasi di dalam kunci baris murid.
+- SPP yang `berakhir` tetap memotong sampai `berlaku_sampai`-nya, sehingga pencabutan berlaku mulai bulan berikutnya. Masa berlaku yang lama dan penggantinya tidak pernah bertumpuk.
+
+### keringanan_tagihan
+Satu baris satu tindakan keringanan pada tagihan yang sudah terbit: satu tagihan, atau banyak tagihan lewat keringanan tunggakan. Rincian per tagihan ada di log dengan kode kelompok yang sama. Dipakai rekap keringanan.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Kosong untuk biaya pendaftaran anak yang belum diterima. |
+| `jenis` | VARCHAR(15) | ya | `satu_tagihan` atau `tunggakan` |
+| `sisa_sebelum`, `sisa_sesudah` | BIGINT UNSIGNED | ya | Sisa yang harus dibayar sebelum dan sesudah keringanan |
+| `alasan` | VARCHAR(255) | ya | |
+| `dibuat_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Indeks: `created_at`.
 
 ## Kas dan tabungan
 Terkait `docs/alur-dan-aturan.md` bagian 7.
@@ -1650,8 +1709,8 @@ erDiagram
 |---|---|
 | Sistem | `nomor_urut`, `akun`, `pegawai`, `token_akun`, `peran`, `akun_peran`, `peran_izin`, `log_aktivitas`, `pengaturan` |
 | Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid` |
-| PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran` |
-| Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian` |
+| PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran`, `pengecualian_tunggakan_ppdb` |
+| Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian`, `keringanan_murid`, `keringanan_tagihan` |
 | Kas dan tabungan | `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
 | Absensi murid dan pengumuman | `hari_libur`, `absensi_kelas`, `absensi_murid`, `pengajuan_izin`, `pengumuman`, `lampiran_pengumuman`, `penerima_pengumuman` |
 | Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `bagian_hafalan`, `butir_hafalan`, `rapor_hafalan_nilai`, `pengukuran`, `pemeriksaan_kesehatan`, `standar_antropometri` |

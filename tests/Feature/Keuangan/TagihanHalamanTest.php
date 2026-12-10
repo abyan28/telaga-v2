@@ -148,11 +148,15 @@ class TagihanHalamanTest extends TestCase
         $belum = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['nominal' => 50_000]);
         $sebagian = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::UangPangkal, ['nominal' => 100_000]);
         $this->bayarUji($sebagian, 10_000);
+        $lunas = $this->buatTagihanUji($this->buatMurid(), KodeJenisTagihan::BiayaKegiatan, ['nominal' => 50_000]);
+        $this->bayarUji($lunas, 50_000);
         $this->sebagai(PeranBawaan::Bendahara);
 
+        // Tagihan Sebagian boleh diberi keringanan sejak spec 11.14, tetapi tetap tidak dapat dibatalkan.
         Livewire::test(ManageTagihan::class)
             ->assertActionVisible(TestAction::make('keringanan')->table($belum))
-            ->assertActionHidden(TestAction::make('keringanan')->table($sebagian))
+            ->assertActionVisible(TestAction::make('keringanan')->table($sebagian))
+            ->assertActionHidden(TestAction::make('keringanan')->table($lunas))
             ->assertActionHidden(TestAction::make('batalkan')->table($sebagian))
             ->callAction(TestAction::make('keringanan')->table($belum), ['nominal' => 30000, 'alasan' => 'Yatim'])
             ->assertNotified('Nominal tagihan diubah.')
@@ -163,15 +167,16 @@ class TagihanHalamanTest extends TestCase
         $this->assertSame(StatusTagihan::Dibatalkan, $this->statusTagihan($belum));
     }
 
-    public function test_kepala_ra_hanya_melihat_tanpa_tombol(): void
+    public function test_kepala_ra_hanya_melihat_kecuali_keringanan(): void
     {
         $tagihan = $this->buatTagihanUji($this->buatMurid());
         $jenis = $this->jenis(KodeJenisTagihan::Spp);
         $this->sebagai(PeranBawaan::KepalaRa);
 
+        // Kepala RA memegang tagihan.keringanan sejak spec 11.14, tetapi tidak membuat atau membatalkan tagihan.
         Livewire::test(ManageTagihan::class)
             ->assertActionHidden('create')
-            ->assertActionHidden(TestAction::make('keringanan')->table($tagihan))
+            ->assertActionVisible(TestAction::make('keringanan')->table($tagihan))
             ->assertActionHidden(TestAction::make('batalkan')->table($tagihan));
         Livewire::test(ManagePenagihan::class)->assertActionHidden('create');
         Livewire::test(ManageJenisTagihan::class)
