@@ -393,7 +393,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 1. Sebagai `wali`, ketik `/staf` di alamat browser.
 
 **Seharusnya**
-- Sistem menolak atau mengarahkan kembali ke portal. Panel staf tidak terbuka.
+- Sistem menolak dengan halaman "403 Forbidden". Panel staf tidak terbuka, dan wali tidak diarahkan otomatis ke portal (kembali lewat alamat portal atau tombol kembali).
 
 ---
 
