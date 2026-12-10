@@ -845,6 +845,9 @@ Berasal dari catatan pemilik projek di `docs/notes.md`, dibahas dan disetujui 20
 - [ ] Task 11.13 - Pegawai yang juga wali murid `[Sedang]` · Rujukan: alur 3, 5; db pegawai · Model: Sonnet high
   - Rancangan di `docs/spec/11.13-pegawai-dan-wali.md` (disetujui 2026-12-10): aksi Buat Akun Wali di baris pegawai tanpa akun, Hubungkan Akun boleh untuk akun hanya-Wali, menu akun "Daftarkan Anak ke RA" untuk semua akun staf yang belum berperan Wali, keterangan "Wali dari" di halaman pegawai.
   - Selesai bila: pegawai tanpa akun dan guru berakun dapat memiliki anak atau mendaftarkan anak, dites, dan skenarionya masuk `docs/skenario-uji.md`.
+- [ ] Task 11.14 - Keringanan biaya per murid `[Sulit]` · Rujukan: alur 5, 6 · Model: Opus high
+  - Rancangan dan keputusan pemilik projek ada di `docs/spec/11.14-keringanan-murid.md` (status Rancangan). Menunggu jawaban Kepala RA pada pertanyaan 36 di `docs/pertanyaan-kepala-ra.md`, lalu spec difinalkan sebelum dikerjakan. Menyentuh tagihan dan alur PPDB, jadi tidak dikerjakan sebelum aturannya dikonfirmasi.
+  - Selesai bila: keringanan per murid (Biaya Masuk dan SPP) berlaku otomatis pada tagihan baru, dapat diterapkan ke tagihan yang belum dibayar, dasar hitung PPDB mengikutinya, dan dites.
 - [ ] Task 11.11 - Gerbang tahap 11 dan skenario uji untuk pemilik projek `[Sedang]` · Model: Sonnet high
   - Claude menulis skenario uji berbahasa mudah dengan paragraf yang enak dibaca, mencakup setiap peran akun dan versi sukses serta gagal, di `docs/skenario-uji.md`. Pemilik projek mencobanya sendiri; temuannya ditulis ke `docs/notes.md`, dibahas, dan menjadi Tahap 12.
   - Selesai bila: Task 11.1–11.10 dan 11.12 selesai, CI hijau, dan skenario diserahkan.

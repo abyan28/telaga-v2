@@ -18,3 +18,19 @@ Pertanyaan:
 Alasan ditanyakan: sekolah belum punya domain, dan pendaftaran `.sch.id` perlu beberapa hari kerja. Akun atas nama sekolah mencegah sistem bergantung pada satu orang.
 
 Jawaban: Bisa diusahakan. (Belum menjawab tiap butir: biaya, nama domain, email sekolah, dan penyimpan kata sandi. Ditanyakan lagi saat tahap 10.)
+
+## Keuangan
+Terkait `docs/alur-dan-aturan.md` bagian 6 (Keringanan) dan `docs/spec/11.14-keringanan-murid.md`.
+
+**36. Keringanan biaya per murid**
+
+Pertanyaan:
+- Setujukah sekolah memberi keringanan berupa persen yang melekat pada murid (anak guru, yatim, piatu, kurang mampu, atau alasan lain), untuk dua hal: Biaya Masuk (uang pangkal, baju seragam, mutu pendidikan, dan SPP Juli) dan SPP bulanan?
+- Persen keringanan 1 sampai 99 (anak tetap membayar sebagian), tanpa beasiswa penuh. Benar begitu?
+- Siapa yang menetapkan: Bendahara, Operator, dan Kepala RA masing-masing boleh. Cukup satu pihak, atau perlu persetujuan Kepala RA?
+- Bila anak mendapat keringanan, syarat menjadi Aktif (membayar sekian persen total biaya penerimaan) dan potongan pengunduran diri 30% dihitung dari total setelah keringanan. Setuju?
+- Bila guru berhenti bekerja, keringanan anaknya dicabut atau tetap berlaku? Sistem membiarkan pihak berwenang yang memutuskan per kasus.
+
+Alasan ditanyakan: sistem sekarang hanya bisa mengubah nominal satu tagihan satu per satu, sehingga keringanan SPP rutin harus diubah manual tiap bulan.
+
+Jawaban:
