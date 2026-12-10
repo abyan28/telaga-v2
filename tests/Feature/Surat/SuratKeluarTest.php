@@ -23,6 +23,7 @@ use App\Filament\Resources\Surat\Surat\Pages\UbahSurat;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Models\Sistem\Pegawai;
 use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Models\Surat\JenisSurat;
 use App\Models\Surat\Surat;
@@ -51,6 +52,8 @@ class SuratKeluarTest extends TestCase
 
     private Akun $kepala;
 
+    private Pegawai $pegawaiKepala;
+
     private Akun $admin;
 
     private Murid $murid;
@@ -68,6 +71,7 @@ class SuratKeluarTest extends TestCase
         $this->admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
         $this->operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
         $this->kepala = Akun::factory()->berperan(PeranBawaan::KepalaRa)->create(['nama' => 'Ibu Kepala']);
+        $this->pegawaiKepala = Pegawai::query()->create(['akun_id' => $this->kepala->id]);
         $this->murid = Murid::factory()->create(['nama_lengkap' => 'Ani & Adik <Contoh>', 'tempat_lahir' => 'Karawang']);
         $this->atur(KunciPengaturan::AkunPenandaTanganId, $this->kepala->id);
         $this->jenis = $this->buatJenis();
@@ -102,7 +106,7 @@ class SuratKeluarTest extends TestCase
         return app(BuatDrafSurat::class)->handle($this->operator, [
             'jenis_surat_id' => $jenis->id,
             'murid_id' => $this->murid->id,
-            'pegawai_id' => $this->kepala->id,
+            'pegawai_id' => $this->pegawaiKepala->id,
         ]);
     }
 
@@ -131,6 +135,19 @@ class SuratKeluarTest extends TestCase
 
         $this->assertSame(1, substr_count($hasil, 'kolom-label'), 'Hanya tabel tanpa garis dengan dua sel per baris yang ditandai.');
         $this->assertStringContainsString('<td class="kolom-label">Nama</td>', $hasil);
+    }
+
+    public function test_surat_pegawai_dapat_dibuat_untuk_pegawai_tanpa_akun(): void
+    {
+        $jenis = $this->buatJenis('Keterangan Kerja', 'SKK', 'pegawai');
+        $penjaga = Pegawai::query()->create(['nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah']);
+
+        $surat = app(BuatDrafSurat::class)->handle($this->operator, ['jenis_surat_id' => $jenis->id, 'pegawai_id' => $penjaga->id]);
+
+        $this->assertSame($penjaga->id, $surat->pegawai_id);
+        $this->assertSame('Pak Penjaga', $surat->perihalNama());
+        $this->assertStringContainsString('Pak Penjaga', $surat->isi);
+        $this->ditolak(fn () => app(BuatDrafSurat::class)->handle($this->operator, ['jenis_surat_id' => $jenis->id, 'pegawai_id' => 999999]));
     }
 
     public function test_draf_diisi_data_dan_menyisakan_isian_terbit(): void

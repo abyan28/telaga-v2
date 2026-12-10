@@ -48,7 +48,7 @@ Kolom di `Daftar_Siswa` EMIS (satu sheet per rombel): No, Nama Lengkap, NISN, NI
 ## 6. Data guru dan staf
 EMIS GTK menyimpan: NIK, NUPTK, NIP, jenis kelamin, tempat dan tanggal lahir, status kepegawaian, fungsi (guru atau tendik), tugas dan mata pelajaran, pendidikan (jenjang, jurusan, perguruan tinggi, tahun lulus), sertifikasi, TMT atau mulai mengajar, status perkawinan, nama ibu kandung, alamat, email, dan nomor HP. Banner sekolah memuat: nama beserta gelar, L/P, tempat dan tanggal lahir, jabatan, pendidikan terakhir beserta jurusan, status (GTY), mulai mengajar, dan keterangan.
 
-Usulan tabel `profil_pegawai` (satu baris per akun pegawai, di luar `akun` agar akun wali tidak terbebani):
+Usulan tabel `profil_pegawai` (satu baris per akun pegawai, di luar `akun` agar akun wali tidak terbebani; sejak Task 11.12 bernama `pegawai` dan boleh tanpa akun):
 `akun_id`, `gelar`, `nik`, `nuptk`, `jenis_kelamin`, `tempat_lahir`, `tanggal_lahir`, `pendidikan_terakhir`, `jurusan`, `status_kepegawaian` (GTY, GTT, PNS, PPPK), `mulai_mengajar` (tanggal), `sertifikasi_pendidik` (ya/tidak), `alamat`.
 
 Kegunaan: ekspor `Daftar GTK` untuk membantu pengisian EMIS GTK, tabel data pendidik untuk banner, dan isian kop surat. `nip` dan `jabatan` dipindah dari `akun` ke tabel ini (keputusan 2026-12-06: `akun` dipakai semua pengguna termasuk wali, dan EMIS GTK, Odoo, serta Moodle juga memisahkan data kepegawaian dari akun login). Ini fitur baru di luar PRD, jadi perlu persetujuan pemilik projek lebih dulu.

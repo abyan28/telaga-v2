@@ -6,8 +6,8 @@ use App\Actions\Absensi\CatatAbsenPegawai;
 use App\Actions\Absensi\HapusTitikAbsen;
 use App\Actions\Absensi\SimpanTitikAbsen;
 use App\Actions\Sistem\AturPeranAkun;
+use App\Actions\Sistem\SimpanPegawai;
 use App\Actions\Sistem\SimpanPengaturan;
-use App\Actions\Sistem\SimpanProfilPegawai;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Absensi\AbsenSaya;
 use App\Filament\Pages\Absensi\JamKerjaPegawai;
@@ -166,14 +166,14 @@ class AbsenPegawaiTest extends TestCase
         $this->assertTrue($akun->refresh()->wajib_absen);
         $this->assertSame('2027-08-18', $akun->wajib_absen_sejak->toDateString());
 
-        app(SimpanProfilPegawai::class)->handle($admin, $akun, ['wajib_absen' => false]);
+        app(SimpanPegawai::class)->handle($admin, $akun, ['wajib_absen' => false]);
         $this->assertTrue($akun->refresh()->wajib_absen, 'Guru tidak boleh dimatikan.');
 
         $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
-        app(SimpanProfilPegawai::class)->handle($admin, $operator, ['wajib_absen' => true]);
+        app(SimpanPegawai::class)->handle($admin, $operator, ['wajib_absen' => true]);
         $this->assertTrue($operator->refresh()->wajib_absen);
 
-        app(SimpanProfilPegawai::class)->handle($admin, $operator, ['wajib_absen' => false]);
+        app(SimpanPegawai::class)->handle($admin, $operator, ['wajib_absen' => false]);
         $this->assertFalse($operator->refresh()->wajib_absen);
         $this->assertNull($operator->wajib_absen_sejak);
     }

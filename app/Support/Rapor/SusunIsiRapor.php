@@ -165,7 +165,7 @@ class SusunIsiRapor
     }
 
     /**
-     * Nama penanda tangan beserta gelar dari profil pegawai (tanpa NIP, alur 9 Cetak), atau teks kosong.
+     * Nama penanda tangan beserta gelar dari data pegawai (tanpa NIP, alur 9 Cetak), atau teks kosong.
      */
     public static function namaPenandaTangan(?Akun $akun): string
     {
@@ -173,7 +173,7 @@ class SusunIsiRapor
             return '';
         }
 
-        $profil = $akun->profilPegawai()->first();
+        $profil = $akun->pegawai()->first();
 
         return $profil !== null ? $profil->namaDenganGelar() : $akun->nama;
     }

@@ -9,7 +9,7 @@ use App\Support\Ekspor\LembarExcel;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Excel Daftar GTK dari profil pegawai untuk membantu mengisi EMIS GTK (alur 10, spec 5.6). Hanya pemegang
+ * Excel Daftar GTK dari data pegawai untuk membantu mengisi EMIS GTK (alur 10, spec 5.6). Hanya pemegang
  * `pegawai.kelola`. Setiap unduhan dicatat di log karena berkas memuat NIK dan NUPTK.
  */
 class EksporDaftarGtk

@@ -109,6 +109,7 @@ erDiagram
     peran ||--o{ peran_izin : punya
     akun ||--o{ token_akun : punya
     akun |o--o{ log_aktivitas : melakukan
+    akun |o--o| pegawai : terhubung
 ```
 
 ### akun
@@ -136,13 +137,15 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 - Pembanding email dan username tidak membedakan huruf besar dan kecil.
 - Akun tidak pernah dihapus (lihat Menghapus data di atas).
 
-### profil_pegawai
-Data kepegawaian di luar `akun`, satu baris untuk satu akun guru atau staf. Tabel `akun` dipakai semua pengguna termasuk wali, jadi NIP dan jabatan ada di sini, bukan di `akun`. `wajib_absen` tetap di `akun`, karena pengaturan perilaku akun.
+### pegawai
+Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti penjaga. Pegawai dicatat terpisah dari `akun`, karena tidak semua pegawai punya akun masuk dan `akun` dipakai semua pengguna termasuk wali. Nama pegawai disimpan di sini, dan akun yang terhubung mengikutinya. `wajib_absen` tetap di `akun`, karena pengaturan perilaku akun.
 
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
-| `akun_id` | BIGINT UNSIGNED | ya | Unik. Rujukan ke `akun` |
+| `nama` | VARCHAR(100) | ya | Tanpa gelar. Mengubahnya mengubah `akun.nama` pegawai yang terhubung, dan sebaliknya. |
+| `no_hp` | VARCHAR(20) | tidak | Hanya untuk pegawai tanpa akun. Pegawai berakun memakai `akun.no_hp`. Pindah ke akun saat dihubungkan bila akun belum punya. |
+| `akun_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke `akun`. Kosong untuk pegawai yang hanya dicatat. Dapat diisi belakangan lewat Hubungkan Akun. |
 | `nip` | VARCHAR(30) | tidak | Dipakai di surat (bagian 11) |
 | `jabatan` | VARCHAR(100) | tidak | Teks bebas, misalnya Kepala RA atau Guru. Dipakai di surat dan papan data sekolah. |
 | `gelar` | VARCHAR(50) | tidak | Gelar di belakang nama, misalnya S.Pd |
@@ -159,7 +162,9 @@ Data kepegawaian di luar `akun`, satu baris untuk satu akun guru atau staf. Tabe
 | `alamat` | VARCHAR(255) | tidak | |
 | `created_at`, `updated_at` | | | |
 
-- Dibuat saat pertama kali diisi, bukan otomatis untuk setiap akun. Akun wali tidak punya baris di sini. Pembaca yang membutuhkan NIP atau jabatan (surat, papan data) menampilkan "-" jika profil belum ada.
+- Tabel ini sebelumnya bernama `profil_pegawai` (satu baris per akun). Migrasi mengganti namanya, menyalin nama dari akun ke baris yang ada, dan memindahkan rujukan `surat.pegawai_id` dari id akun ke id pegawai.
+- Pegawai dibuat dari halaman Pegawai (Tambah Pegawai) atau dari aksi Lengkapi Profil di Manajemen Akun, bukan otomatis untuk setiap akun. Akun wali tidak punya baris di sini. Pegawai tanpa akun tidak ikut absensi karena absen lewat login.
+- Satu akun hanya satu pegawai (`akun_id` unik). Pegawai tanpa akun boleh banyak.
 - NIK dan NUPTK tidak dienkripsi per kolom (sama dengan NIK murid, bagian 4 `docs/arsitektur.md`) dan hanya terlihat lewat izin pegawai.
 
 ### token_akun
@@ -1518,7 +1523,7 @@ Terkait `docs/alur-dan-aturan.md` bagian 11.
 erDiagram
     jenis_surat ||--o{ surat : jenis
     murid |o--o{ surat : tentang
-    akun |o--o{ surat : tentang_pegawai
+    pegawai |o--o{ surat : tentang_pegawai
     akun |o--o{ surat : ditandatangani
 ```
 
@@ -1544,7 +1549,7 @@ erDiagram
 | `id` | BIGINT UNSIGNED | ya | |
 | `jenis_surat_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_surat` |
 | `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Wajib untuk jenis bersumber data `murid`. |
-| `pegawai_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` pegawai. Wajib untuk jenis bersumber data `pegawai`. |
+| `pegawai_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pegawai` (boleh pegawai tanpa akun). Wajib untuk jenis bersumber data `pegawai`. |
 | `isi` | MEDIUMTEXT | ya | Isi surat hasil template. Dapat diubah selama `draf`. |
 | `ukuran_kertas` | VARCHAR(5) | ya | `a4` atau `f4`. Diisi dari jenis surat, dan dapat diubah selama `draf`. |
 | `status` | VARCHAR(10) | ya | `draf` (bawaan), `terbit`, atau `dibatalkan` |
@@ -1636,13 +1641,14 @@ erDiagram
     kelas ||--o{ rapor : disusun_di
     murid ||--o{ pengukuran : diukur
     akun ||--o{ absensi_pegawai : absen
+    akun |o--o| pegawai : terhubung
     murid |o--o{ surat : tentang
-    akun |o--o{ surat : tentang_pegawai
+    pegawai |o--o{ surat : tentang_pegawai
 ```
 
 | Modul | Tabel |
 |---|---|
-| Sistem | `nomor_urut`, `akun`, `token_akun`, `peran`, `akun_peran`, `peran_izin`, `log_aktivitas`, `pengaturan` |
+| Sistem | `nomor_urut`, `akun`, `pegawai`, `token_akun`, `peran`, `akun_peran`, `peran_izin`, `log_aktivitas`, `pengaturan` |
 | Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid` |
 | PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran` |
 | Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian` |
@@ -1653,5 +1659,5 @@ erDiagram
 | Surat | `jenis_surat`, `surat` |
 | Situs web | `berita`, `foto_galeri` |
 
-- Jumlahnya 64 tabel, ditambah tabel teknis bawaan Laravel.
+- Jumlahnya 69 tabel, ditambah tabel teknis bawaan Laravel.
 - Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `hari_libur`, `tutup_buku`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.

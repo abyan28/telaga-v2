@@ -4,7 +4,7 @@ namespace App\Support\Surat;
 
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
-use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use Carbon\CarbonInterface;
 
 /**
@@ -19,7 +19,7 @@ class DataIsianSurat
      *
      * @return array<string, string|null>
      */
-    public function saatDraf(?Murid $murid, ?Akun $pegawai): array
+    public function saatDraf(?Murid $murid, ?Pegawai $pegawai): array
     {
         $kop = $this->kop->data();
 
@@ -61,24 +61,22 @@ class DataIsianSurat
     }
 
     /**
-     * Data satu pegawai dari akun dan profilnya.
+     * Data satu pegawai.
      *
      * @return array<string, string|null>
      */
-    private function pegawai(Akun $akun): array
+    private function pegawai(Pegawai $pegawai): array
     {
-        $profil = $akun->profilPegawai;
-
         return [
-            'nama_pegawai' => $akun->nama,
-            'nip' => $profil?->nip,
-            'jabatan' => $profil?->jabatan,
-            'tempat_lahir_pegawai' => $profil?->tempat_lahir,
-            'tanggal_lahir_pegawai' => self::tanggal($profil?->tanggal_lahir),
-            'pendidikan' => $profil?->pendidikan_terakhir?->label(),
-            'status_kepegawaian' => $profil?->status_kepegawaian?->label(),
-            'mulai_mengajar' => self::tanggal($profil?->mulai_mengajar),
-            'alamat_pegawai' => $profil?->alamat,
+            'nama_pegawai' => $pegawai->nama,
+            'nip' => $pegawai->nip,
+            'jabatan' => $pegawai->jabatan,
+            'tempat_lahir_pegawai' => $pegawai->tempat_lahir,
+            'tanggal_lahir_pegawai' => self::tanggal($pegawai->tanggal_lahir),
+            'pendidikan' => $pegawai->pendidikan_terakhir?->label(),
+            'status_kepegawaian' => $pegawai->status_kepegawaian?->label(),
+            'mulai_mengajar' => self::tanggal($pegawai->mulai_mengajar),
+            'alamat_pegawai' => $pegawai->alamat,
         ];
     }
 }

@@ -11,11 +11,11 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
-use App\Filament\Resources\Sistem\ProfilPegawai\Pages\ManageProfilPegawai;
+use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Models\Sistem\Pegawai;
 use App\Models\Sistem\Pengaturan as BarisPengaturan;
-use App\Models\Sistem\ProfilPegawai;
 use App\Support\Ekspor\BukuDaftarGtk;
 use App\Support\Ekspor\BukuPapanData;
 use App\Support\Kesiswaan\RekapMuridPerTahun;
@@ -70,9 +70,9 @@ class ExcelGtkDanPapanDataTest extends TestCase
      *
      * @param  array<string, mixed>  $profil
      */
-    private function beriProfil(Akun $akun, array $profil = []): ProfilPegawai
+    private function beriProfil(Akun $akun, array $profil = []): Pegawai
     {
-        return ProfilPegawai::query()->create(['akun_id' => $akun->id] + $profil);
+        return Pegawai::query()->create(['akun_id' => $akun->id] + $profil);
     }
 
     /**
@@ -325,18 +325,18 @@ class ExcelGtkDanPapanDataTest extends TestCase
         $this->assertStringNotContainsString('3215015203850001', json_encode($log->toArray()));
     }
 
-    public function test_tombol_di_halaman_profil_pegawai_mengunduh_bagi_operator(): void
+    public function test_tombol_di_halaman_pegawai_mengunduh_bagi_operator(): void
     {
         $this->buatPegawai();
         $this->actingAs($this->operator);
 
-        Livewire::test(ManageProfilPegawai::class)
+        Livewire::test(DaftarPegawai::class)
             ->assertActionVisible('eksporGtk')
             ->assertActionVisible('eksporPapanData')
             ->callAction('eksporGtk')
             ->assertFileDownloaded('daftar-gtk-'.now()->format('Y-m-d').'.xlsx');
 
-        Livewire::test(ManageProfilPegawai::class)
+        Livewire::test(DaftarPegawai::class)
             ->callAction('eksporPapanData')
             ->assertFileDownloaded('papan-data-sekolah-'.now()->format('Y-m-d').'.xlsx');
     }
@@ -345,6 +345,6 @@ class ExcelGtkDanPapanDataTest extends TestCase
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
 
-        $this->get('/staf/profil-pegawai')->assertForbidden();
+        $this->get('/staf/pegawai')->assertForbidden();
     }
 }

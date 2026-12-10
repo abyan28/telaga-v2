@@ -1,0 +1,134 @@
+<?php
+
+namespace App\Filament\Resources\Sistem\Pegawai;
+
+use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
+use App\Filament\Support\KerangkaProfil;
+use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
+use BackedEnum;
+use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\View;
+
+/**
+ * Rincian pegawai sebagai tab berisi kartu kecil (kerangka profil, Task 11.12): Ringkasan (jabatan dan kepegawaian),
+ * Identitas, serta Akun dan Absensi. NIK dan NUPTK hanya terlihat di sini, bagi pemegang izin `pegawai.kelola`.
+ */
+class PegawaiInfolist
+{
+    /**
+     * Kepala profil: inisial nama, nama beserta gelar, lencana status akun, dan baris "jabatan, NIP, status
+     * kepegawaian". Bagian yang kosong dilewati.
+     */
+    public static function kepala(): View
+    {
+        return KerangkaProfil::kepala(function (mixed $pegawai): array {
+            /** @var Pegawai $pegawai */
+            $akun = $pegawai->akun;
+
+            return [
+                'foto' => null,
+                'nama' => $pegawai->namaDenganGelar(),
+                'lencana' => $akun === null
+                    ? ['label' => 'Tanpa akun', 'warna' => 'gray']
+                    : ['label' => AkunStafResource::labelStatus($akun->status), 'warna' => PegawaiResource::warnaStatusAkun($akun->status)],
+                'baris' => array_values(array_filter([
+                    $pegawai->jabatan,
+                    filled($pegawai->nip) ? 'NIP '.$pegawai->nip : null,
+                    $pegawai->status_kepegawaian?->label(),
+                ], filled(...))),
+            ];
+        });
+    }
+
+    /**
+     * Tab-tab rincian pegawai.
+     *
+     * @return array<int, Tab>
+     */
+    public static function tab(): array
+    {
+        return [
+            KerangkaProfil::tab('ringkasan', 'Ringkasan', 'lucide-briefcase', [
+                KerangkaProfil::kartu('Jabatan', 'lucide-briefcase', [
+                    self::teks('jabatan', 'Jabatan'),
+                    self::teks('nip', 'NIP'),
+                    self::teks('gelar', 'Gelar di Belakang Nama'),
+                ]),
+                KerangkaProfil::kartu('Kepegawaian', 'lucide-badge-check', [
+                    self::pilihan('status_kepegawaian', 'Status Kepegawaian'),
+                    self::teks('mulai_mengajar', 'Mulai Mengajar')->date('d/m/Y'),
+                    self::teks('sertifikasi_pendidik', 'Sertifikasi Pendidik')
+                        ->formatStateUsing(fn (?bool $state): ?string => $state === null ? null : ($state ? 'Sudah' : 'Belum')),
+                    self::pilihan('pendidikan_terakhir', 'Pendidikan Terakhir'),
+                    self::teks('jurusan', 'Jurusan'),
+                ]),
+            ]),
+            KerangkaProfil::tab('identitas', 'Identitas', 'lucide-user-round', [
+                KerangkaProfil::kartu('Identitas Dasar', 'lucide-id-card', [
+                    self::teks('nama', 'Nama'),
+                    self::pilihan('jenis_kelamin', 'Jenis Kelamin'),
+                    self::teks('nik', 'NIK'),
+                    self::teks('nuptk', 'NUPTK'),
+                ]),
+                KerangkaProfil::kartu('Kelahiran', 'lucide-cake', [
+                    self::teks('tempat_lahir', 'Tempat Lahir'),
+                    self::teks('tanggal_lahir', 'Tanggal Lahir')->date('d/m/Y'),
+                ]),
+                KerangkaProfil::kartu('Alamat dan Kontak', 'lucide-map-pin', [
+                    self::teks('alamat', 'Alamat')->columnSpanFull(),
+                    self::teks('nomor_hp', 'Nomor HP')->state(fn (Pegawai $pegawai): ?string => $pegawai->nomorHp()),
+                ]),
+            ]),
+            KerangkaProfil::tab('akun', 'Akun dan Absensi', 'lucide-key-round', [
+                KerangkaProfil::kartu('Akun Masuk', 'lucide-circle-user-round', [
+                    self::teks('belum_ada_akun', 'Akun')
+                        ->hiddenLabel()
+                        ->state('Pegawai ini belum punya akun masuk. Gunakan tombol Hubungkan Akun atau Buat Akun di atas.')
+                        ->color('gray')
+                        ->columnSpanFull()
+                        ->visible(fn (Pegawai $pegawai): bool => $pegawai->akun === null),
+                    self::teks('email', 'Email')->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->email),
+                    self::teks('username', 'Username')->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->username),
+                    self::teks('status_akun', 'Status Akun')
+                        ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : AkunStafResource::labelStatus($pegawai->akun->status)),
+                    self::teks('login_terakhir', 'Login Terakhir')
+                        ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : ($pegawai->akun->terakhir_login_pada?->format('d/m/Y H:i') ?? 'Belum pernah')),
+                    self::teks('peran', 'Peran')
+                        ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->peran->pluck('nama')->join(', ') ?: null),
+                ]),
+                KerangkaProfil::kartu('Absensi', 'lucide-fingerprint', [
+                    self::teks('wajib_absen', 'Wajib Absen')
+                        ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : (self::wajibAbsen($pegawai->akun) ? 'Ya' : 'Tidak')),
+                    self::teks('wajib_absen_sejak', 'Wajib Absen Sejak')
+                        ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->wajib_absen_sejak?->format('d/m/Y')),
+                ]),
+            ]),
+        ];
+    }
+
+    /**
+     * Apakah akun wajib absen: ditandai, atau berperan Guru atau Kepala RA yang selalu wajib absen.
+     */
+    public static function wajibAbsen(Akun $akun): bool
+    {
+        return $akun->wajib_absen || $akun->selaluWajibAbsen();
+    }
+
+    /**
+     * Entri teks dengan "-" bila kosong.
+     */
+    private static function teks(string $kolom, string $label): TextEntry
+    {
+        return TextEntry::make($kolom)->label($label)->placeholder('-');
+    }
+
+    /**
+     * Entri untuk kolom enum pilihan: yang tampil labelnya.
+     */
+    private static function pilihan(string $kolom, string $label): TextEntry
+    {
+        return self::teks($kolom, $label)->formatStateUsing(fn (mixed $state): ?string => $state instanceof BackedEnum && method_exists($state, 'label') ? $state->label() : null);
+    }
+}

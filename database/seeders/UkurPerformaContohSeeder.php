@@ -81,7 +81,7 @@ class UkurPerformaContohSeeder extends Seeder
         foreach (range(1, 15) as $i) {
             $id = DB::table('akun')->insertGetId(['nama' => "Guru Ukur {$i}", 'username' => "guruukur{$i}", 'email' => "guruukur{$i}@contoh.test", 'password' => $sandi, 'status' => Akun::STATUS_AKTIF, 'wajib_absen' => true, 'wajib_absen_sejak' => $tahun->tanggal_mulai, 'created_at' => now()]);
             DB::table('akun_peran')->insert(['akun_id' => $id, 'peran_id' => $guru]);
-            DB::table('profil_pegawai')->insert(['akun_id' => $id, 'jenis_kelamin' => 'P', 'tanggal_lahir' => '1990-01-01']);
+            DB::table('pegawai')->insert(['nama' => "Guru Ukur {$i}", 'akun_id' => $id, 'jenis_kelamin' => 'P', 'tanggal_lahir' => '1990-01-01']);
         }
 
         foreach ($this->kelas as $i => $kelas) {

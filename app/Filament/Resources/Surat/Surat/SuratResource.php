@@ -17,7 +17,7 @@ use App\Filament\Support\EditorSurat;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Murid;
-use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use App\Models\Surat\JenisSurat;
 use App\Models\Surat\Surat;
 use App\Support\Surat\IsianSurat;
@@ -91,7 +91,7 @@ class SuratResource extends Resource
                     Select::make('pegawai_id')->label('Pegawai')->searchable()
                         ->visible(fn (Get $get): bool => self::sumberTerpilih($get) === SumberDataSurat::Pegawai)
                         ->required()
-                        ->options(fn (): array => Akun::query()->staf()->orderBy('nama')->pluck('nama', 'id')->all()),
+                        ->options(fn (): array => Pegawai::query()->orderBy('nama')->pluck('nama', 'id')->all()),
                 ]),
             Section::make('Isi Surat')->icon('lucide-file-text')->visibleOn('edit')
                 ->description('Kop dan blok tanda tangan dibuat sistem. Nomor, tanggal, dan nama Kepala RA diisikan saat surat diterbitkan.')
@@ -120,8 +120,8 @@ class SuratResource extends Resource
                         ->placeholder('-')
                         ->searchable(query: fn (Builder $query, string $search): Builder => $query->where(fn (Builder $q) => $q
                             ->whereHas('murid', fn (Builder $murid) => $murid->where('nama_lengkap', 'like', "%{$search}%"))
-                            ->orWhereHas('pegawai', fn (Builder $akun) => $akun->where('nama', 'like', "%{$search}%"))))
-                        ->sortable(query: UrutKolom::menurutRumus('coalesce((select nama_lengkap from murid where murid.id = surat.murid_id), (select nama from akun where akun.id = surat.pegawai_id))')),
+                            ->orWhereHas('pegawai', fn (Builder $pegawai) => $pegawai->where('nama', 'like', "%{$search}%"))))
+                        ->sortable(query: UrutKolom::menurutRumus('coalesce((select nama_lengkap from murid where murid.id = surat.murid_id), (select nama from pegawai where pegawai.id = surat.pegawai_id))')),
                     TextColumn::make('tanggal_surat')->label('Tanggal Surat')->date('d/m/Y')->placeholder('-')->sortable(),
                     TextColumn::make('status')->label('Status')->badge()
                         ->formatStateUsing(fn (StatusSurat $state): string => $state->label())

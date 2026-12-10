@@ -2,14 +2,14 @@
 
 namespace App\Support\Ekspor\DataLengkap;
 
-use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use App\Support\Ekspor\BukuDataLengkap;
 use App\Support\Ekspor\DataLengkap;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 
 /**
- * Data lengkap pegawai: akun dan seluruh isi profil kepegawaian dalam satu lembar (Task 11.6).
+ * Data lengkap pegawai: seluruh isi data pegawai dan akun yang terhubung dalam satu lembar (Task 11.6, 11.12).
  *
  * @phpstan-import-type Lembar from DataLengkap
  */
@@ -36,7 +36,7 @@ class DataLengkapPegawai implements DataLengkap
      */
     public function siapkan(Builder $kueri): Builder
     {
-        return $kueri->with(['peran', 'profilPegawai']);
+        return $kueri->with('akun.peran');
     }
 
     /**
@@ -46,14 +46,14 @@ class DataLengkapPegawai implements DataLengkap
     {
         $baris = [];
 
-        foreach ($catatan as $akun) {
-            /** @var Akun $akun */
-            $profil = $akun->profilPegawai;
+        foreach ($catatan as $pegawai) {
+            /** @var Pegawai $pegawai */
+            $akun = $pegawai->akun;
             $baris[] = array_map(fn (mixed $nilai): mixed => BukuDataLengkap::nilai($nilai), [
-                $akun->nama, $akun->email, $akun->username, $akun->no_hp, $akun->peran->pluck('nama'), $akun->status, $akun->wajib_absen,
-                $profil?->nip, $profil?->jabatan, $profil?->gelar, $profil?->nik, $profil?->nuptk, $profil?->jenis_kelamin,
-                $profil?->tempat_lahir, $profil?->tanggal_lahir, $profil?->pendidikan_terakhir, $profil?->jurusan,
-                $profil?->status_kepegawaian, $profil?->mulai_mengajar, $profil?->sertifikasi_pendidik, $profil?->alamat,
+                $pegawai->nama, $akun?->email, $akun?->username, $pegawai->nomorHp(), $akun?->peran->pluck('nama'), $akun?->status, $akun?->wajib_absen,
+                $pegawai->nip, $pegawai->jabatan, $pegawai->gelar, $pegawai->nik, $pegawai->nuptk, $pegawai->jenis_kelamin,
+                $pegawai->tempat_lahir, $pegawai->tanggal_lahir, $pegawai->pendidikan_terakhir, $pegawai->jurusan,
+                $pegawai->status_kepegawaian, $pegawai->mulai_mengajar, $pegawai->sertifikasi_pendidik, $pegawai->alamat,
             ]);
         }
 

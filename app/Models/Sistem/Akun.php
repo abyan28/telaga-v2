@@ -35,6 +35,7 @@ use Illuminate\Support\Str;
  * @property Carbon|null $tanggal_calon_nonaktif
  * @property Carbon|null $wajib_absen_sejak
  * @property Carbon|null $dinonaktifkan_pada
+ * @property Carbon|null $terakhir_login_pada
  */
 #[Table('akun')]
 #[UseFactory(AkunFactory::class)]
@@ -198,13 +199,13 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     }
 
     /**
-     * Profil kepegawaian akun guru atau staf. Kosong jika belum pernah diisi, dan selalu kosong untuk akun wali.
+     * Data pegawai yang terhubung ke akun guru atau staf ini. Kosong jika belum dihubungkan, dan selalu kosong untuk akun wali.
      *
-     * @return HasOne<ProfilPegawai, $this>
+     * @return HasOne<Pegawai, $this>
      */
-    public function profilPegawai(): HasOne
+    public function pegawai(): HasOne
     {
-        return $this->hasOne(ProfilPegawai::class, 'akun_id')->chaperone('akun');
+        return $this->hasOne(Pegawai::class, 'akun_id')->chaperone('akun');
     }
 
     /**

@@ -5,6 +5,7 @@ namespace App\Actions\Surat;
 use App\Enums\Surat\SumberDataSurat;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use App\Models\Surat\JenisSurat;
 use App\Models\Surat\Surat;
 use App\Support\Surat\DataIsianSurat;
@@ -44,7 +45,7 @@ class BuatDrafSurat
         }
 
         if ($jenis->sumber_data === SumberDataSurat::Pegawai) {
-            $pegawai = Akun::query()->staf()->find((int) ($data['pegawai_id'] ?? 0))
+            $pegawai = Pegawai::query()->find((int) ($data['pegawai_id'] ?? 0))
                 ?? throw ValidationException::withMessages(['pegawai_id' => 'Pilih pegawai untuk surat ini.']);
         }
 

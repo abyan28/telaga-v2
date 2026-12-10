@@ -51,8 +51,8 @@ use App\Filament\Resources\Rapor\DaftarRapor\Pages\ManageDaftarRapor;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
+use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
 use App\Filament\Resources\Sistem\Peran\Pages\ManagePeran;
-use App\Filament\Resources\Sistem\ProfilPegawai\Pages\ManageProfilPegawai;
 use App\Filament\Resources\Surat\JenisSurat\Pages\DaftarJenisSurat;
 use App\Filament\Resources\Surat\Surat\Pages\DaftarSurat;
 use App\Models\Kesiswaan\Kelas;
@@ -115,7 +115,7 @@ class UrutKolomTabelTest extends TestCase
             'Akun Wali' => [ManageAkunWali::class, []],
             'Manajemen Akun' => [ManageAkunStaf::class, []],
             'Manajemen Peran' => [ManagePeran::class, []],
-            'Profil Pegawai' => [ManageProfilPegawai::class, []],
+            'Pegawai' => [DaftarPegawai::class, []],
             'Log Aktivitas' => [ListLogAktivitas::class, ['keterangan']],
             'Email Gagal' => [ListEmailGagal::class, ['penerima', 'jenis', 'alasan']],
             'Daftar Tagihan' => [ManageTagihan::class, []],

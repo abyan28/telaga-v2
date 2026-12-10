@@ -29,7 +29,7 @@
         </dl>
     </x-filament::section>
 
-    @php($profil = $akun->profilPegawai)
+    @php($profil = $akun->pegawai)
     @if ($profil !== null)
         <x-filament::section icon="lucide-briefcase">
             <x-slot name="heading">Data Kepegawaian</x-slot>

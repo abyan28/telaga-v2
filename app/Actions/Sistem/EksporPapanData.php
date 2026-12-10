@@ -13,7 +13,7 @@ use App\Support\Pengaturan;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Excel papan data sekolah (alur 4, spec 5.6): tabel pendidik dan tenaga kependidikan dari profil pegawai dan rekap murid
+ * Excel papan data sekolah (alur 4, spec 5.6): tabel pendidik dan tenaga kependidikan dari data pegawai dan rekap murid
  * per tahun ajaran, dengan kepala dari pengaturan. Hanya pemegang `pegawai.kelola`. Setiap unduhan dicatat di log.
  */
 class EksporPapanData

@@ -38,6 +38,7 @@ enum AksiLog: string
     case MuridFoto = 'murid.foto';
     case WaliTautkan = 'wali.tautkan';
     case WaliLepas = 'wali.lepas';
+    case PegawaiHubungkan = 'pegawai.hubungkan';
     case AkunNonaktifkanOtomatis = 'akun.nonaktifkan_otomatis';
     case AkunTautanAktivasiMassal = 'akun.tautan_aktivasi_massal';
     case MuridImpor = 'murid.impor';
@@ -188,6 +189,7 @@ enum AksiLog: string
             self::MuridFoto => 'Ganti foto murid',
             self::WaliTautkan => 'Tautkan wali ke anak',
             self::WaliLepas => 'Lepas wali dari anak',
+            self::PegawaiHubungkan => 'Hubungkan pegawai ke akun',
             self::AkunNonaktifkanOtomatis => 'Nonaktifkan akun otomatis',
             self::AkunTautanAktivasiMassal => 'Kirim tautan aktivasi massal',
             self::MuridImpor => 'Impor data murid',

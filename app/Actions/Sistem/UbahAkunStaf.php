@@ -6,6 +6,7 @@ use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\JenisToken;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use App\Models\Sistem\Peran;
 use App\Models\Sistem\TokenAkun;
 use Illuminate\Support\Facades\DB;
@@ -16,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Admin mengubah akun guru atau staf: nama, nomor HP, email, dan peran (alur 3).
- * Username diubah pemiliknya sendiri. NIP dan jabatan ada di profil pegawai (SimpanProfilPegawai), dan tanda wajib absen menunggu task absensi pegawai.
+ * Username diubah pemiliknya sendiri. NIP dan jabatan ada di data pegawai (SimpanPegawai). Nama pegawai yang terhubung ikut berubah.
  */
 class UbahAkunStaf
 {
@@ -69,7 +70,7 @@ class UbahAkunStaf
     }
 
     /**
-     * Menyimpan nama dan nomor HP, dan mencatat hanya jika ada yang berubah.
+     * Menyimpan nama dan nomor HP, dan mencatat hanya jika ada yang berubah. Nama juga menjadi nama pegawai yang terhubung.
      *
      * @param  array<string, mixed>  $isian
      */
@@ -77,6 +78,7 @@ class UbahAkunStaf
     {
         $lama = $akun->only(['nama', 'no_hp']);
         $akun->fill(['nama' => trim($isian['nama']), 'no_hp' => filled($isian['no_hp'] ?? null) ? $isian['no_hp'] : null])->save();
+        Pegawai::query()->where('akun_id', $akun->id)->update(['nama' => $akun->nama]);
         [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $akun->only(['nama', 'no_hp']));
 
         if ($nilaiLama !== [] || $nilaiBaru !== []) {

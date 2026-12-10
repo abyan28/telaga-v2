@@ -83,7 +83,7 @@ class MenuPerPeranTest extends TestCase
             '/staf/ppdb/periode' => [$ppdb, false],
             '/staf/ppdb/jenis-dokumen' => [$ppdb, false],
             '/staf/ppdb' => [$ppdb, true],
-            '/staf/profil-pegawai' => [[PeranBawaan::Admin, PeranBawaan::Operator], true],
+            '/staf/pegawai' => [[PeranBawaan::Admin, PeranBawaan::Operator], true],
             '/staf/hari-libur' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa], true],
             '/staf/absensi-kelas' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::Guru], true],
             '/staf/absensi-belum-diisi' => [[PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru], true],

@@ -1,0 +1,331 @@
+<?php
+
+namespace App\Filament\Resources\Sistem\Pegawai;
+
+use App\Actions\Sistem\HubungkanAkunPegawai;
+use App\Actions\Sistem\SimpanPegawai;
+use App\Enums\Kesiswaan\JenisKelamin;
+use App\Enums\Kesiswaan\PendidikanOrangTua;
+use App\Enums\Sistem\StatusKepegawaian;
+use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
+use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
+use App\Filament\Resources\Sistem\Pegawai\Pages\LihatPegawai;
+use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
+use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutKolom;
+use App\Filament\Support\ValidasiPeramban;
+use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
+use App\Support\Ekspor\DataLengkap\DataLengkapPegawai;
+use BackedEnum;
+use Filament\Actions\Action;
+use Filament\Actions\EditAction;
+use Filament\Actions\ViewAction;
+use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\Select;
+use Filament\Forms\Components\Textarea;
+use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
+use Filament\Notifications\Notification;
+use Filament\Resources\Resource;
+use Filament\Schemas\Components\Section;
+use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\TernaryFilter;
+use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
+use UnitEnum;
+
+/**
+ * Halaman Pegawai (alur 10, Task 11.12): daftar guru, staf, dan tenaga honor, termasuk yang tidak punya akun masuk.
+ * Dilihat dan diubah pemegang izin pegawai.kelola (bawaan Operator dan Admin) lewat PegawaiPolicy. Tambah dan ubah
+ * memakai jendela isian, sedangkan rincian memakai halaman profil bertab (LihatPegawai).
+ */
+class PegawaiResource extends Resource
+{
+    protected static ?string $model = Pegawai::class;
+
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-id-card';
+
+    protected static string|UnitEnum|null $navigationGroup = 'Kepegawaian';
+
+    protected static ?string $modelLabel = 'pegawai';
+
+    protected static ?string $pluralModelLabel = 'Pegawai';
+
+    protected static ?string $navigationLabel = 'Pegawai';
+
+    protected static ?string $slug = 'pegawai';
+
+    protected static ?int $navigationSort = 1;
+
+    /**
+     * Semua pegawai beserta akun dan perannya.
+     *
+     * @return Builder<Pegawai>
+     */
+    public static function getEloquentQuery(): Builder
+    {
+        return Pegawai::query()->with('akun.peran');
+    }
+
+    /**
+     * Pegawai tidak dihapus lewat halaman ini.
+     */
+    public static function canDelete(Model $record): bool
+    {
+        return false;
+    }
+
+    /**
+     * Akun yang terhubung ke catatan: catatannya sendiri bila akun (Manajemen Akun), atau akun milik pegawai.
+     */
+    public static function akunDari(mixed $record): ?Akun
+    {
+        return $record instanceof Akun ? $record : ($record instanceof Pegawai ? $record->akun : null);
+    }
+
+    /**
+     * Warna lencana untuk status akun.
+     */
+    public static function warnaStatusAkun(string $status): string
+    {
+        return match ($status) {
+            Akun::STATUS_AKTIF => 'success',
+            Akun::STATUS_BELUM_AKTIF => 'warning',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * Isian pegawai, dipakai jendela Tambah dan Ubah di halaman ini serta aksi Lengkapi Profil di Manajemen Akun. Nomor HP
+     * hanya untuk pegawai tanpa akun, dan Wajib Absen hanya untuk pegawai berakun.
+     *
+     * @return array<int, mixed>
+     */
+    public static function formulir(): array
+    {
+        return [
+            Section::make('Identitas')->icon('lucide-user-round')->columns(2)->schema([
+                TextInput::make('nama')->label('Nama')->required()->maxLength(100)
+                    ->helperText(fn (mixed $record): ?string => self::akunDari($record) === null ? null : 'Mengubah nama juga mengubah nama akun yang terhubung.')
+                    ->extraInputAttributes(ValidasiPeramban::atribut()),
+                TextInput::make('gelar')->label('Gelar di Belakang Nama')->helperText('Misalnya S.Pd.')->maxLength(50),
+                Select::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan()),
+                TextInput::make('nik')->label('NIK')->inputMode('numeric')->maxLength(16)
+                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NIK harus 16 angka.'])),
+                TextInput::make('nuptk')->label('NUPTK')->inputMode('numeric')->maxLength(20)
+                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{1,20}', 'title' => 'NUPTK hanya berisi angka.'])),
+                TextInput::make('tempat_lahir')->label('Tempat Lahir')->maxLength(100),
+                DatePicker::make('tanggal_lahir')->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
+                TextInput::make('no_hp')->label('Nomor HP')
+                    ->helperText('Boleh kosong. Hanya angka, 9 sampai 14 digit.')
+                    ->tel()->inputMode('numeric')->maxLength(14)
+                    ->visible(fn (mixed $record): bool => self::akunDari($record) === null)
+                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.'])),
+                Textarea::make('alamat')->label('Alamat')->maxLength(255)->columnSpanFull(),
+            ]),
+            Section::make('Jabatan')->icon('lucide-briefcase')->columns(2)->schema([
+                TextInput::make('jabatan')->label('Jabatan')->helperText('Misalnya Kepala RA atau Guru. Dipakai di surat.')->maxLength(100),
+                TextInput::make('nip')->label('NIP')->maxLength(30),
+                Select::make('status_kepegawaian')->label('Status Kepegawaian')->options(StatusKepegawaian::pilihan()),
+                DatePicker::make('mulai_mengajar')->label('Mulai Mengajar')->native(false)->displayFormat('d/m/Y'),
+                Select::make('pendidikan_terakhir')->label('Pendidikan Terakhir')->options(PendidikanOrangTua::pilihan()),
+                TextInput::make('jurusan')->label('Jurusan')->maxLength(100),
+                Toggle::make('sertifikasi_pendidik')->label('Sudah Sertifikasi Pendidik'),
+                Toggle::make('wajib_absen')
+                    ->label('Wajib Absen')
+                    ->helperText(fn (mixed $record): string => self::akunDari($record)?->selaluWajibAbsen() ? 'Guru dan Kepala RA selalu wajib absen.' : 'Nyalakan agar akun ini absen lewat menu Absen Saya.')
+                    ->visible(fn (mixed $record): bool => self::akunDari($record) !== null)
+                    ->disabled(fn (mixed $record): bool => (bool) self::akunDari($record)?->selaluWajibAbsen())
+                    ->dehydrated(),
+            ]),
+        ];
+    }
+
+    /**
+     * Isian formulir dari pegawai atau akun yang sudah ada. Akun yang belum punya pegawai mulai dari namanya.
+     *
+     * @return array<string, mixed>
+     */
+    public static function isian(Pegawai|Akun $sumber): array
+    {
+        $akun = self::akunDari($sumber);
+        $pegawai = $sumber instanceof Pegawai ? $sumber : $sumber->pegawai;
+
+        return ($pegawai?->ringkasan() ?? ['nama' => $akun?->nama])
+            + ($akun === null ? [] : ['wajib_absen' => PegawaiInfolist::wajibAbsen($akun)]);
+    }
+
+    /**
+     * Aksi Lengkapi Profil atau Ubah Profil di baris akun Manajemen Akun: membuat pegawai dari akun itu, atau mengubahnya.
+     */
+    public static function aksiProfil(): Action
+    {
+        return Action::make('profil')
+            ->modalSubmitActionLabel('Simpan')
+            ->label(fn (?Akun $record): string => $record?->pegawai === null ? 'Lengkapi Profil' : 'Ubah Profil')
+            ->icon('lucide-id-card')
+            ->visible(fn (?Akun $record): bool => $record !== null && Gate::allows('hubungkan', [Pegawai::class, $record]))
+            ->modalHeading(fn (?Akun $record): string => ($record?->pegawai === null ? 'Lengkapi' : 'Ubah').' Profil Pegawai'.($record === null ? '' : " {$record->nama}"))
+            ->modalWidth('3xl')
+            ->schema(self::formulir())
+            ->fillForm(fn (?Akun $record): array => $record === null ? [] : self::isian($record))
+            ->action(function (Akun $record, array $data): void {
+                JalankanAksi::coba(fn () => app(SimpanPegawai::class)->handle(JalankanAksi::pelaku(), $record, $data));
+                Notification::make()->success()->title("Profil pegawai {$record->nama} disimpan.")->send();
+            });
+    }
+
+    /**
+     * Aksi Ubah dengan jendela isian, dipakai di baris tabel dan di kepala halaman rincian.
+     */
+    public static function aksiUbah(): EditAction
+    {
+        return EditAction::make()
+            ->label('Ubah')
+            ->modalSubmitActionLabel('Simpan')
+            ->modalHeading(fn (Pegawai $record): string => "Ubah Pegawai {$record->nama}")
+            ->modalWidth('3xl')
+            ->visible(fn (Pegawai $record): bool => Gate::allows('update', $record))
+            ->schema(self::formulir())
+            ->fillForm(fn (Pegawai $record): array => self::isian($record))
+            ->using(fn (Pegawai $record, array $data): Pegawai => JalankanAksi::coba(
+                fn () => app(SimpanPegawai::class)->handle(JalankanAksi::pelaku(), $record, $data),
+            ))
+            ->successNotificationTitle('Data pegawai disimpan.');
+    }
+
+    /**
+     * Aksi Hubungkan Akun: memilih akun guru atau staf yang belum punya pegawai.
+     */
+    public static function aksiHubungkan(): Action
+    {
+        return Action::make('hubungkan')
+            ->label('Hubungkan Akun')
+            ->icon('lucide-link')
+            ->modalSubmitActionLabel('Hubungkan')
+            ->visible(fn (Pegawai $record): bool => $record->akun_id === null && Gate::allows('update', $record))
+            ->modalHeading(fn (Pegawai $record): string => "Hubungkan {$record->nama} ke Akun")
+            ->modalDescription('Nama akun akan mengikuti nama pegawai. Pegawai absen lewat akun ini.')
+            ->schema([
+                Select::make('akun_id')
+                    ->label('Akun')
+                    ->searchable()
+                    ->required()
+                    ->options(fn (): array => Akun::query()->staf()->whereDoesntHave('pegawai')->orderBy('nama')->get()
+                        ->mapWithKeys(fn (Akun $akun): array => [$akun->id => "{$akun->nama} ({$akun->username})"])->all())
+                    ->helperText('Hanya akun guru dan staf yang belum terhubung ke pegawai lain. Akun dibuat Admin di Manajemen Akun.'),
+            ])
+            ->action(function (Pegawai $record, array $data): void {
+                $akun = Akun::query()->findOrFail((int) $data['akun_id']);
+
+                JalankanAksi::coba(fn () => app(HubungkanAkunPegawai::class)->handle(JalankanAksi::pelaku(), $record, $akun));
+                Notification::make()->success()->title("{$record->nama} terhubung ke akun {$akun->username}.")->send();
+            });
+    }
+
+    /**
+     * Aksi Buat Akun: membuat akun login baru dari pegawai tanpa akun (hanya pemegang izin membuat akun).
+     */
+    public static function aksiBuatAkun(): Action
+    {
+        return Action::make('buatAkun')
+            ->label('Buat Akun')
+            ->icon('lucide-user-plus')
+            ->modalSubmitActionLabel('Buat Akun')
+            ->visible(fn (Pegawai $record): bool => $record->akun_id === null && Gate::allows('update', $record) && Gate::allows('create', Akun::class))
+            ->modalHeading(fn (Pegawai $record): string => "Buat Akun untuk {$record->nama}")
+            ->modalDescription('Namanya diambil dari data pegawai. Tautan aktivasi dikirim ke email yang diisi.')
+            ->schema(array_values(array_filter(AkunStafResource::formulir(), fn (mixed $isian): bool => $isian->getName() !== 'nama')))
+            ->fillForm(fn (Pegawai $record): array => ['no_hp' => $record->no_hp])
+            ->action(function (Pegawai $record, array $data): void {
+                JalankanAksi::coba(fn () => app(HubungkanAkunPegawai::class)->buatAkun(JalankanAksi::pelaku(), $record, $data));
+                Notification::make()->success()->title('Akun dibuat dan dihubungkan. Tautan aktivasi dikirim ke emailnya.')->send();
+            });
+    }
+
+    /**
+     * Daftar pegawai dengan jabatan, NIP, status kepegawaian, dan keadaan akunnya.
+     */
+    public static function table(Table $table): Table
+    {
+        return Datatable::pada(AksiBaris::pada(
+            $table
+                ->defaultSort('nama')
+                ->columns([
+                    TextColumn::make('nama')
+                        ->label('Nama')
+                        ->state(fn (Pegawai $record): string => $record->namaDenganGelar())
+                        ->searchable()
+                        ->weight('bold')
+                        ->sortable(),
+                    TextColumn::make('jabatan')->label('Jabatan')->placeholder('-')->searchable()->sortable(),
+                    TextColumn::make('nip')->label('NIP')->placeholder('-')->searchable()->toggleable()->sortable(),
+                    TextColumn::make('status_kepegawaian')
+                        ->label('Status Kepegawaian')
+                        ->badge()
+                        ->color('gray')
+                        ->formatStateUsing(fn (mixed $state): ?string => $state instanceof StatusKepegawaian ? $state->label() : null)
+                        ->placeholder('-')
+                        ->toggleable()
+                        ->sortable(),
+                    TextColumn::make('pendidikan_terakhir')
+                        ->label('Pendidikan')
+                        ->formatStateUsing(fn (mixed $state): ?string => $state instanceof PendidikanOrangTua ? $state->label() : null)
+                        ->placeholder('-')
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->sortable(),
+                    TextColumn::make('mulai_mengajar')->label('Mulai Mengajar')->date('d/m/Y')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('akun_id')
+                        ->label('Akun')
+                        ->badge()
+                        ->state(fn (Pegawai $record): string => $record->akun_id === null ? 'Tanpa akun' : 'Terhubung')
+                        ->color(fn (string $state): string => $state === 'Terhubung' ? 'success' : 'gray')
+                        ->sortable(query: fn (Builder $query, string $arah): Builder => $query->orderByRaw('pegawai.akun_id IS NULL '.(strtolower($arah) === 'desc' ? 'desc' : 'asc'))),
+                    IconColumn::make('wajib_absen')
+                        ->label('Wajib Absen')
+                        ->boolean()
+                        ->state(fn (Pegawai $record): ?bool => $record->akun === null ? null : PegawaiInfolist::wajibAbsen($record->akun))
+                        ->toggleable()
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('akun')->whereColumn('akun.id', 'pegawai.akun_id')->select('akun.wajib_absen'))),
+                ])
+                ->filters([
+                    TernaryFilter::make('akun_ada')
+                        ->label('Akun')
+                        ->placeholder('Semua')
+                        ->trueLabel('Terhubung')
+                        ->falseLabel('Tanpa akun')
+                        ->queries(
+                            true: fn (Builder $query) => $query->whereNotNull('akun_id'),
+                            false: fn (Builder $query) => $query->whereNull('akun_id'),
+                        ),
+                ]),
+            [
+                ViewAction::make()->label('Lihat'),
+                self::aksiUbah(),
+                self::aksiHubungkan(),
+                self::aksiBuatAkun(),
+            ],
+        ), Datatable::MODE_IKON, 'pegawai', new DataLengkapPegawai)
+            ->emptyStateHeading('Belum ada pegawai')
+            ->emptyStateDescription('Tambahkan pegawai dengan tombol Tambah Pegawai. Pegawai boleh tanpa akun masuk.');
+    }
+
+    /**
+     * Halaman daftar dan rincian. Tambah dan ubah memakai jendela isian.
+     *
+     * @return array<string, mixed>
+     */
+    public static function getPages(): array
+    {
+        return [
+            'index' => DaftarPegawai::route('/'),
+            'view' => LihatPegawai::route('/{record}'),
+        ];
+    }
+}

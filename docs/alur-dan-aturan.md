@@ -31,7 +31,7 @@ Ditulis di kode dan tidak dapat diubah lewat pengaturan izin.
 - Jika satu akun memegang keduanya untuk tindakan yang sama, misalnya Guru yang juga Operator, yang berlaku izin semua kelas.
 - Izin lingkup kelas berikut hanya berlaku untuk wali kelas, tidak untuk guru pendamping: mengajukan rapor, mencatat setoran tabungan, melihat saldo tabungan, memproses pengajuan izin dan sakit dari wali, dan mengirim pengumuman ke kelas.
 - Wali hanya mengakses data anak yang tertaut ke akunnya (lihat bagian 3). Calon wali hanya mengakses pendaftarannya sendiri (lihat bagian 5).
-- Absen pegawai dari ponsel tidak memakai izin. Yang menentukan adalah tanda wajib absen di profil (lihat bagian 10).
+- Absen pegawai dari ponsel tidak memakai izin. Yang menentukan adalah tanda wajib absen di data pegawai (lihat bagian 10).
 
 ### Izin bawaan per peran
 Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk peran yang dikunci. Admin selalu memegang semua izin, sehingga tidak ditulis di tabel. Izin Wali tetap dan diatur di bagian masing-masing.
@@ -46,7 +46,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Murid | Melihat semua murid | ✓ | ✓ | ✓ | |
 | | Melihat murid kelas sendiri | | | | ✓ |
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
-| | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Profil Pegawai (keputusan pemilik projek, 2026-12-10) | ✓ | ✓ | ✓ | |
+| | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Pegawai (keputusan pemilik projek, 2026-12-10) | ✓ | ✓ | ✓ | |
 | PPDB | Periode, pemeriksaan berkas, daftar tunggu, buka kembali keputusan, isi formulir atas nama wali, pendaftaran pindahan dan peralihan, pengunduran diri, pembuatan NIS | ✓ | L | L | |
 | Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | | L | ✓ | |
 | | Mengubah nominal tagihan (keringanan) | | | ✓ | |
@@ -75,7 +75,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
 | | Memproses pengajuan ketidakhadiran pegawai | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
-| Pegawai | Melihat dan mengubah profil pegawai (NIP, jabatan, data kepegawaian) | ✓ | | | |
+| Pegawai | Menambah, melihat, dan mengubah data pegawai (nama, NIP, jabatan, data kepegawaian), serta menghubungkan pegawai ke akun | ✓ | | | |
 | Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
 Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
@@ -227,7 +227,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Tugas yang khusus untuk wali kelas ada di bagian 7 (tabungan), bagian 8 (pengumuman), dan bagian 9 (rapor).
 
 ### Papan data sekolah dan kelengkapan data
-- **Excel papan data sekolah** berisi dua tabel yang sama dengan banner sekolah: data pendidik dan tenaga kependidikan (dari profil pegawai, bagian 10) dan rekap murid per tahun ajaran (Kelompok A dan B, laki-laki dan perempuan, jumlah, jumlah rombel, dan jumlah anak). Rekap hanya mencakup tahun ajaran yang ada di sistem. Tahun yang lebih lama diketik di Excel oleh Operator. Kepala berkas memuat nama yayasan, akta notaris, nama RA, NSM, dan NPSN dari pengaturan.
+- **Excel papan data sekolah** berisi dua tabel yang sama dengan banner sekolah: data pendidik dan tenaga kependidikan (dari data pegawai, bagian 10) dan rekap murid per tahun ajaran (Kelompok A dan B, laki-laki dan perempuan, jumlah, jumlah rombel, dan jumlah anak). Rekap hanya mencakup tahun ajaran yang ada di sistem. Tahun yang lebih lama diketik di Excel oleh Operator. Kepala berkas memuat nama yayasan, akta notaris, nama RA, NSM, dan NPSN dari pengaturan.
 - **Panel Kelengkapan Data** menampilkan jumlah murid Aktif yang sudah mengisi setiap isian EMIS (misalnya NIK, NISN, Nomor KK, kebutuhan khusus, data tambahan) dan daftar murid yang masih kosong, dengan saringan kelas. Isian yang wajib untuk EMIS ditandai berbeda dari yang opsional. Panel ini hanya melihat, tanpa mengubah data.
 
 ## 5. PPDB
@@ -862,11 +862,12 @@ Lembar profil dan rapor per anak, dicetak untuk semua murid RA pada satu tahun a
 Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Pegawai yang absen
-- Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di profilnya. Semua guru dan Kepala RA wajib absen.
-- Pegawai tanpa akun, misalnya petugas kebersihan, tidak diabsen di sistem.
-- Guru dan Kepala RA ditandai otomatis. Staf lain ditandai di Profil Pegawai. Hari kerja seorang pegawai dihitung sejak tanggal ia ditandai, sehingga hari sebelumnya tidak pernah berstatus Tanpa keterangan (keputusan pemilik projek, 2026-12-08).
-- NIP dan jabatan guru dan staf disimpan di profil pegawai, bukan di akun. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
-- Profil pegawai juga menyimpan data lain: gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Pemegang izin `pegawai.kelola` (bawaan Operator dan Admin) dapat melihat dan mengubahnya dari halaman Profil Pegawai, atau dari aksi Lengkapi Profil di Manajemen Akun. Pegawai hanya melihat data kepegawaiannya sendiri di halaman Profil, tanpa NIK dan NUPTK. NIK dan NUPTK tidak tampil di halaman lain.
+- Absensi berlaku untuk akun guru dan staf yang ditandai **wajib absen** di halaman pegawainya. Semua guru dan Kepala RA wajib absen.
+- Pegawai tanpa akun, misalnya penjaga atau tenaga honor, tidak diabsen di sistem karena absen lewat login (keputusan pemilik projek, 2026-12-10).
+- Guru dan Kepala RA ditandai otomatis. Staf lain ditandai di halaman Pegawai. Hari kerja seorang pegawai dihitung sejak tanggal ia ditandai, sehingga hari sebelumnya tidak pernah berstatus Tanpa keterangan (keputusan pemilik projek, 2026-12-08).
+- Pegawai dicatat terpisah dari akun (keputusan pemilik projek, 2026-12-10). Nama pegawai disimpan di data pegawai, dan akun yang terhubung mengikutinya: mengubah nama pegawai mengubah nama akunnya, dan mengubah nama akun di Manajemen Akun mengubah nama pegawainya. Pegawai tanpa akun hanya dicatat: tampil di daftar pegawai, papan data sekolah, Excel Daftar GTK (di lembar Tenaga Kependidikan), dan dapat dipilih di surat. Pegawai dapat dihubungkan ke akun belakangan, dan satu akun hanya satu pegawai. Akun yang hanya berperan Wali tidak dapat dihubungkan ke pegawai.
+- NIP dan jabatan guru dan staf disimpan di data pegawai, bukan di akun. Keduanya dipakai di surat (bagian 11). Rapor hanya memakai nama (bagian 9).
+- Data pegawai juga menyimpan data lain: nomor HP (khusus pegawai tanpa akun, yang berakun memakai nomor HP akunnya), gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY, GTT, PNS, PPPK), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Pemegang izin `pegawai.kelola` (bawaan Operator dan Admin) dapat menambah pegawai, melihat rinciannya, dan mengubahnya dari halaman Pegawai, atau lewat aksi Lengkapi Profil di Manajemen Akun. Admin tetap membuat akun login di Manajemen Akun (atau lewat aksi Buat Akun di baris pegawai), lalu menghubungkannya ke pegawai. Pegawai hanya melihat data kepegawaiannya sendiri di halaman Profil, tanpa NIK dan NUPTK. NIK dan NUPTK tidak tampil di halaman lain.
 
 ### Hari dan jam kerja
 - Hari kerja pegawai mengikuti hari sekolah dan daftar hari libur (lihat bagian 8).
@@ -950,14 +951,14 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Jenis surat dan template
 - Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas bawaan (A4 atau F4).
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
-- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari profil pegawainya. Jabatan yang dicetak di atas tanda tangan diambil dari pengaturan Jabatan Penanda Tangan (bawaan "Kepala RA", dapat diisi misalnya "Kepala RA Al Kautsar Klari"), bukan dari profil pegawai. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
+- Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NIP dari data pegawainya. Jabatan yang dicetak di atas tanda tangan diambil dari pengaturan Jabatan Penanda Tangan (bawaan "Kepala RA", dapat diisi misalnya "Kepala RA Al Kautsar Klari"), bukan dari data pegawai. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
 - Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NIP, dan jabatan. Daftar isian ditulis di kode.
 - Kop surat diambil dari identitas sekolah di pengaturan, ditulis seperti surat asli sekolah: "NSM : …" dan "Alamat : …". Tabel tanpa garis berisi dua kolom di isi surat (label dan isian, misalnya Nama dan Jabatan) dicetak dengan kolom label selebar tetap, sehingga titik dua sejajar antartabel di PDF dan Word.
 - Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh surat sekolah (Surat Keterangan satu anak atau banyak anak, surat permohonan, dan undangan) sudah diterima dan dipakai sebagai acuan tata letak. Tanggal surat yang ditulis di kanan atas sejajar Nomor dibuat Admin di templatenya.
 - Jenis surat yang sudah dipakai tidak dapat dihapus dan sumber datanya tidak dapat diganti. Jenis yang tidak dipakai lagi dinonaktifkan.
 
 ### Pembuatan
-1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data.
+1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data. Pegawai yang dipilih boleh pegawai tanpa akun.
 2. Sistem mengisi template dengan data tersebut. Isi dan ukuran kertasnya (A4 atau F4) masih dapat diubah selama berstatus Draf.
 3. Operator menerbitkan surat. Nomor surat dibuat saat itu.
 

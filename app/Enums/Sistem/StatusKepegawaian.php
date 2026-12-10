@@ -6,7 +6,7 @@ use App\Enums\Concerns\DenganPilihan;
 use App\Enums\Contracts\PilihanIsian;
 
 /**
- * Status kepegawaian guru dan staf di profil pegawai (db profil_pegawai).
+ * Status kepegawaian guru dan staf di data pegawai (db pegawai).
  */
 enum StatusKepegawaian: string implements PilihanIsian
 {

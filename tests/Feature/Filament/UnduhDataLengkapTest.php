@@ -10,13 +10,13 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Ppdb\Pendaftaran\Pages\ManagePendaftaran;
-use App\Filament\Resources\Sistem\ProfilPegawai\Pages\ManageProfilPegawai;
+use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
-use App\Models\Sistem\ProfilPegawai;
+use App\Models\Sistem\Pegawai;
 use App\Support\Ekspor\DataLengkap\DataLengkapMurid;
 use App\Support\Ekspor\DataLengkap\DataLengkapPembayaran;
 use App\Support\Ekspor\DataLengkap\DataLengkapPendaftaran;
@@ -184,14 +184,14 @@ class UnduhDataLengkapTest extends TestCase
         $this->assertFalse(Akun::factory()->berperan(PeranBawaan::Guru)->create()->can('ekspor.data_lengkap'));
     }
 
-    public function test_data_lengkap_pegawai_memuat_profil_kepegawaian(): void
+    public function test_data_lengkap_pegawai_memuat_data_kepegawaian(): void
     {
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
         $this->actingAs($admin);
         $guru = $this->buatPegawai('Bu Guru Uji');
-        ProfilPegawai::query()->create(['akun_id' => $guru->id, 'nip' => '198001012005012001', 'jabatan' => 'Guru Kelas', 'nuptk' => '1234567890123456']);
+        Pegawai::query()->create(['akun_id' => $guru->id, 'nip' => '198001012005012001', 'jabatan' => 'Guru Kelas', 'nuptk' => '1234567890123456']);
 
-        Livewire::test(ManageProfilPegawai::class)
+        Livewire::test(DaftarPegawai::class)
             ->assertActionVisible(TestAction::make('unduhLengkap')->table())
             ->callAction(TestAction::make('unduhLengkap')->table())
             ->assertFileDownloaded('pegawai-lengkap-'.now()->format('Y-m-d').'.xlsx');

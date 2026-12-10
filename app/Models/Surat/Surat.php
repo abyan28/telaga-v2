@@ -5,7 +5,7 @@ namespace App\Models\Surat;
 use App\Enums\Surat\StatusSurat;
 use App\Enums\Surat\UkuranKertas;
 use App\Models\Kesiswaan\Murid;
-use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
@@ -65,10 +65,10 @@ class Surat extends Model
         return $this->belongsTo(Murid::class, 'murid_id');
     }
 
-    /** @return BelongsTo<Akun, $this> */
+    /** @return BelongsTo<Pegawai, $this> */
     public function pegawai(): BelongsTo
     {
-        return $this->belongsTo(Akun::class, 'pegawai_id');
+        return $this->belongsTo(Pegawai::class, 'pegawai_id');
     }
 
     /**

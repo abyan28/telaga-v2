@@ -9,7 +9,7 @@ use App\Actions\Sistem\SalinTautanAktivasiStaf;
 use App\Actions\Sistem\UbahAkunStaf;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
-use App\Filament\Resources\Sistem\ProfilPegawai\ProfilPegawaiResource;
+use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
@@ -64,11 +64,12 @@ class AkunStafResource extends Resource
      */
     public static function hanyaStaf(Builder $query): Builder
     {
-        return $query->staf()->with(['peran', 'profilPegawai']);
+        return $query->staf()->with(['peran', 'pegawai']);
     }
 
     /**
-     * Isian akun: nama, email, nomor HP, dan peran. Peran hanya dapat diubah Admin (alur 1).
+     * Isian akun: nama, email, nomor HP, dan peran. Peran hanya dapat diubah Admin (alur 1). Dipakai juga oleh aksi Buat
+     * Akun di halaman Pegawai, yang catatannya bukan Akun, sehingga isian dianggap akun baru.
      *
      * @return array<int, mixed>
      */
@@ -85,9 +86,9 @@ class AkunStafResource extends Resource
                 ->email()
                 ->required()
                 ->maxLength(255)
-                ->disabled(fn (?Akun $record): bool => $record !== null && $record->is(Auth::user()))
+                ->disabled(fn (mixed $record): bool => $record instanceof Akun && $record->is(Auth::user()))
                 ->dehydrated()
-                ->helperText(fn (?Akun $record): string => $record === null
+                ->helperText(fn (mixed $record): string => ! $record instanceof Akun
                     ? 'Tautan aktivasi dikirim ke email ini.'
                     : 'Mengganti email akun yang Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru. Email Anda sendiri diganti lewat Profil.')
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
@@ -145,8 +146,8 @@ class AkunStafResource extends Resource
                     TextColumn::make('nama')->label('Nama')->searchable()->weight('bold')->sortable(),
                     TextColumn::make('username')->label('Username')->searchable()->toggleable()->sortable(),
                     TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable()->sortable(),
-                    TextColumn::make('profilPegawai.jabatan')->label('Jabatan')->placeholder('-')->toggleable()->sortable(),
-                    TextColumn::make('profilPegawai.nip')->label('NIP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('pegawai.jabatan')->label('Jabatan')->placeholder('-')->toggleable()->sortable(),
+                    TextColumn::make('pegawai.nip')->label('NIP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray')
                         // Menurut nama peran pertama secara abjad.
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('akun_peran')
@@ -188,8 +189,8 @@ class AkunStafResource extends Resource
                         fn () => app(UbahAkunStaf::class)->handle(JalankanAksi::pelaku(), $record, $data),
                     ))
                     ->successNotificationTitle('Akun staf disimpan.'),
-                // Lengkapi Profil muncul untuk akun yang belum punya profil pegawai, Ubah Profil untuk yang sudah (alur 10).
-                ProfilPegawaiResource::aksiProfil(),
+                // Lengkapi Profil muncul untuk akun yang belum punya data pegawai, Ubah Profil untuk yang sudah (alur 10).
+                PegawaiResource::aksiProfil(),
                 Action::make('kirimUlangTautan')
                     ->label('Kirim Ulang Tautan')
                     ->icon('lucide-mail')
