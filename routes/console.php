@@ -25,3 +25,5 @@ Schedule::command('telaga:buat-spp')->dailyAt('00:30');
 Schedule::command('telaga:nonaktifkan-wali-otomatis')->daily();
 Schedule::command('telaga:ingatkan-aktivasi-tahun-ajaran')->dailyAt('07:00');
 Schedule::command('telaga:kabari-rapor')->dailyAt('06:00');
+// Jam pulang resmi berbeda tiap hari, jadi pengingat absen pulang diperiksa tiap 15 menit dan hanya mengirim sekali per hari.
+Schedule::command('telaga:ingatkan-absen-pulang')->everyFifteenMinutes();

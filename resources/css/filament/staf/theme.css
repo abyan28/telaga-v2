@@ -11,6 +11,7 @@
 @source '../../../../resources/views/livewire/sistem/daftar-notifikasi.blade.php';
 @source '../../../../resources/views/components/keadaan/**/*';
 @source '../../../../resources/views/components/logo.blade.php';
+@source '../../../../resources/views/components/footer-sistem.blade.php';
 @source '../../../../resources/views/components/grafik.blade.php';
 @source '../../../../resources/views/components/grafik-tumbuh-kembang.blade.php';
 @source '../../../../resources/views/livewire/beranda/grafik-beranda.blade.php';
@@ -1132,6 +1133,27 @@
     color: white;
 }
 
+.telaga-merek-teks {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    line-height: 1.2;
+}
+
+.telaga-merek-sekolah {
+    font-size: 0.6875rem;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--gray-500);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dark .telaga-merek-sekolah {
+    color: var(--gray-400);
+}
+
 .telaga-merek img,
 .telaga-logo-ciut img {
     width: auto;
@@ -1654,6 +1676,16 @@
 .telaga-profil-kartu .fi-in-text-item .fi-badge,
 .telaga-profil-kartu .fi-in-text-item .fi-badge * {
     font-weight: 500;
+}
+
+/* ---- Footer di dasar kartu konten (Task 11.1): menempel di dasar walau halaman pendek ---- */
+.fi-main-ctn {
+    display: flex;
+    flex-direction: column;
+}
+
+.fi-main-ctn > .fi-main {
+    flex: 1 1 auto;
 }
 
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */

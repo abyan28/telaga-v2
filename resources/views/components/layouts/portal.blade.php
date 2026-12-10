@@ -53,6 +53,8 @@
         @endif
 
         {{ $slot }}
+
+        <x-footer-sistem class="mt-10" />
     </main>
 
     <x-navigasi-bawah :menu="$menu" />

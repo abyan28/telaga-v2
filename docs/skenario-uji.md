@@ -305,7 +305,20 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Absen dari luar area sekolah: ditolak dan tidak tersimpan.
 - Tekan Masuk dua kali: kedua kalinya ditolak.
 
-> Aturan untuk guru yang lupa absen pulang menunggu Task 11.9. Skenarionya ditambahkan setelah task itu selesai.
+**Bila lupa absen pulang**
+1. Absen Masuk pada hari kerja, lalu jangan tekan Pulang.
+2. Tunggu sampai satu jam setelah jam pulang resmi hari itu (jam pulang dapat dilihat di Jam Kerja Pegawai). Pengecekannya berjalan tiap 15 menit, jadi notifikasi bisa terlambat sampai seperempat jam.
+3. Lihat lonceng notifikasi.
+
+**Seharusnya**
+- Muncul satu notifikasi "Anda belum absen pulang" berisi jam pulang resmi, dan tombol Buka membawa ke Absen Saya.
+- Notifikasi hanya satu kali per hari, walau Anda tetap belum absen pulang.
+- Absensi Anda tidak berubah. Jika memang lupa, Operator atau Admin mengoreksinya (alasan wajib diisi).
+
+**Versi gagal (tidak boleh ada notifikasi)**
+- Anda sudah menekan Pulang sebelum satu jam lewat.
+- Anda belum absen Masuk sama sekali, atau hari itu tercatat tidak hadir dengan keterangan (misalnya Izin).
+- Sebelum satu jam setelah jam pulang resmi lewat.
 
 ### F2. Mengisi absensi kelas 📱
 
@@ -472,6 +485,19 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Seharusnya**
 - Jarak antarmenu cukup rapat tanpa harus menggulir jauh.
 - Saat diciutkan, nama menu tampil sebagai tooltip saat disorot.
+- Di kepala sidebar ada nama TELAGA dengan nama sekolah di bawahnya, dan baris itu hilang saat sidebar diciutkan.
+
+### J2a. Footer dan judul tab 💻 📱
+
+**Langkah**
+1. Buka halaman yang pendek (misalnya Pengumuman yang masih kosong) dan halaman yang panjang (misalnya Murid), di panel staf dan di portal wali.
+2. Perhatikan dasar halaman dan judul di tab browser.
+
+**Seharusnya**
+- Footer ada di dasar kartu konten, tidak di sidebar, dan menempel di dasar walau halamannya pendek. Di halaman panjang, footer ada setelah isi.
+- Laptop: "© (tahun ini) RA Al Kautsar · TELAGA - Teknologi Layanan Akademik & Guru Al Kautsar. All Rights Reserved." Ponsel: hanya "© (tahun ini) RA Al Kautsar. All Rights Reserved."
+- Judul tab berbentuk "Nama halaman · TELAGA RA Al Kautsar".
+- Di portal wali, footer tidak tertutup menu bawah.
 
 ### J3. Tabel kosong dan pemuatan
 
@@ -534,5 +560,4 @@ Skenario ini hanya berlaku di produksi atau situs uji yang sudah memakai dua ala
 ## Setelah selesai
 
 1. Tulis semua temuan di `docs/notes.md` dengan format di atas.
-2. Skenario untuk Task 11.1 (footer hak cipta dan kepanjangan TELAGA) dan Task 11.9 (guru lupa absen pulang) ditambahkan setelah kedua task itu selesai.
-3. Pemeriksaan akhir oleh Kepala RA dan 1–2 orang lain dilakukan di situs uji (Task P.6), memakai skenario yang sama.
+2. Pemeriksaan akhir oleh Kepala RA dan 1–2 orang lain dilakukan di situs uji (Task P.6), memakai skenario yang sama.

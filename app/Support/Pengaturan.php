@@ -55,6 +55,24 @@ class Pengaturan
     }
 
     /**
+     * Nama aplikasi diikuti nama sekolah ("TELAGA RA Al Kautsar"), atau nama aplikasi saja jika nama sekolah kosong.
+     */
+    public function namaAplikasiLengkap(): string
+    {
+        return trim($this->namaAplikasi().' '.$this->namaSekolah());
+    }
+
+    /**
+     * Judul tab peramban: "Nama halaman · TELAGA nama sekolah" (spec 11.1), tanpa awalan jika halamannya tidak bernama.
+     */
+    public function judulTab(?string $halaman = null): string
+    {
+        $halaman = trim(strip_tags((string) $halaman));
+
+        return ($halaman !== '' ? $halaman.' · ' : '').$this->namaAplikasiLengkap();
+    }
+
+    /**
      * Nama sekolah, atau teks kosong jika belum diisi.
      */
     public function namaSekolah(): string

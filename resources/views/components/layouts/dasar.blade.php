@@ -19,7 +19,7 @@
             <meta property="og:image" content="{{ $gambar }}">
         @endif
     @endif
-    <title>{{ $judul ? $judul.' · ' : '' }}{{ $pengaturan->namaAplikasi() }}</title>
+    <title>{{ $tema === 'sekolah' ? ($judul ? $judul.' · ' : '').$pengaturan->namaAplikasi() : $pengaturan->judulTab($judul) }}</title>
 
     @if ($modeSistem)
         {{-- Halaman masuk tanpa sakelar: mode selalu mengikuti pengaturan perangkat, dan berganti saat pengaturan itu berganti. --}}
