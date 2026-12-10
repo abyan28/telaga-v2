@@ -113,7 +113,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 | Akun | Dibuat oleh | Cara |
 |---|---|---|
 | Guru dan staf | Admin | Admin mengisi nama, email, dan peran. Sistem mengirim tautan aktivasi. |
-| Wali murid yang sudah bersekolah | Operator | Satu per satu, atau massal (saat impor Excel murid, atau mencentang beberapa wali dari daftar). Sistem mengirim tautan aktivasi. |
+| Wali murid yang sudah bersekolah | Operator | Satu per satu di halaman Akun Wali, atau massal saat impor Excel murid (kolom Email Wali). Impor tidak mengirim email. Tautan aktivasi dikirim dari Akun Wali, satu per satu atau dengan mencentang beberapa akun lalu Kirim Tautan Aktivasi. |
 | Calon wali | Mendaftar sendiri saat PPDB, atau dibantu Operator | Lihat bagian 5. |
 
 ### Tautan aktivasi
@@ -134,6 +134,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 - Satu anak boleh tertaut ke beberapa akun wali (misalnya ayah dan ibu). Satu akun wali boleh tertaut ke beberapa anak.
 - Tautan dibuat oleh Operator, atau otomatis saat pendaftaran PPDB diterima (lihat bagian 5). Memasang dan melepas tautan dicatat di log.
 - Peran Wali diberikan otomatis saat akun tertaut ke anak pertama.
+- Guru atau staf yang mau mendaftarkan anaknya sebagai murid baru memakai menu akun "Daftarkan Anak ke RA" (muncul di semua akun staf yang belum berperan Wali), atau Operator membuatkan pendaftarannya. Peran Wali terpasang saat pendaftaran diterima. Anak yang sudah bersekolah ditautkan Operator lewat Akun Wali. Pegawai tanpa akun mendaftar akun di PPDB atau dibuatkan Operator, lalu dihubungkan ke pegawainya (Task 11.13, `docs/spec/11.13-pegawai-dan-wali.md`).
 - Jika semua anak yang tertaut sudah lulus, pindah, atau keluar, akun wali hanya dapat melihat, misalnya riwayat bayar, tunggakan, dan rapor. Pengecualiannya, wali tetap dapat mengunggah bukti transfer untuk melunasi tagihan anak itu yang belum lunas.
 - Jika tautan terakhir dilepas, peran Wali dicabut dari akun (peran lain, misalnya Guru, tetap), karena akun tanpa anak tidak punya data yang dapat diakses.
 - Akun wali diubah, dinonaktifkan, dan dikirimi tautan oleh Operator. Akun yang juga berperan Guru atau staf diubah dan dinonaktifkan Admin lewat Manajemen Akun, sedangkan Operator hanya mengelola tautan anaknya.
