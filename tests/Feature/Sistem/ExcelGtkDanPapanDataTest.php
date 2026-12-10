@@ -21,6 +21,7 @@ use App\Support\Ekspor\BukuPapanData;
 use App\Support\Kesiswaan\RekapMuridPerTahun;
 use App\Support\Pengaturan;
 use Carbon\Carbon;
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -331,13 +332,13 @@ class ExcelGtkDanPapanDataTest extends TestCase
         $this->actingAs($this->operator);
 
         Livewire::test(DaftarPegawai::class)
-            ->assertActionVisible('eksporGtk')
-            ->assertActionVisible('eksporPapanData')
-            ->callAction('eksporGtk')
+            ->assertActionVisible(TestAction::make('eksporGtk')->table())
+            ->assertActionVisible(TestAction::make('eksporPapanData')->table())
+            ->callAction(TestAction::make('eksporGtk')->table())
             ->assertFileDownloaded('daftar-gtk-'.now()->format('Y-m-d').'.xlsx');
 
         Livewire::test(DaftarPegawai::class)
-            ->callAction('eksporPapanData')
+            ->callAction(TestAction::make('eksporPapanData')->table())
             ->assertFileDownloaded('papan-data-sekolah-'.now()->format('Y-m-d').'.xlsx');
     }
 

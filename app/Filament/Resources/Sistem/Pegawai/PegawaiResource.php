@@ -2,6 +2,8 @@
 
 namespace App\Filament\Resources\Sistem\Pegawai;
 
+use App\Actions\Sistem\EksporDaftarGtk;
+use App\Actions\Sistem\EksporPapanData;
 use App\Actions\Sistem\HubungkanAkunPegawai;
 use App\Actions\Sistem\SimpanPegawai;
 use App\Enums\Kesiswaan\JenisKelamin;
@@ -38,6 +40,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 use UnitEnum;
 
 /**
@@ -311,9 +314,43 @@ class PegawaiResource extends Resource
                 self::aksiHubungkan(),
                 self::aksiBuatAkun(),
             ],
-        ), Datatable::MODE_IKON, 'pegawai', new DataLengkapPegawai)
+        ), Datatable::MODE_IKON, 'pegawai', new DataLengkapPegawai, self::aksiUnduhan())
             ->emptyStateHeading('Belum ada pegawai')
             ->emptyStateDescription('Tambahkan pegawai dengan tombol Tambah Pegawai. Pegawai boleh tanpa akun masuk.');
+    }
+
+    /**
+     * Butir di menu unduh tabel (spec 5.6): Excel Daftar GTK untuk membantu mengisi EMIS GTK, dan Excel papan data
+     * sekolah. Keduanya hanya terlihat bagi pemegang `pegawai.kelola`.
+     *
+     * @return array<int, Action>
+     */
+    private static function aksiUnduhan(): array
+    {
+        return [
+            Action::make('eksporGtk')
+                ->label('Excel Daftar GTK')
+                ->icon('lucide-file-spreadsheet')
+                ->visible(fn (): bool => Gate::allows('pegawai.kelola'))
+                ->action(fn (): StreamedResponse => self::kirimExcel(JalankanAksi::coba(fn (): array => app(EksporDaftarGtk::class)->handle(JalankanAksi::pelaku())))),
+            Action::make('eksporPapanData')
+                ->label('Excel Papan Data')
+                ->icon('lucide-table')
+                ->visible(fn (): bool => Gate::allows('pegawai.kelola'))
+                ->action(fn (): StreamedResponse => self::kirimExcel(JalankanAksi::coba(fn (): array => app(EksporPapanData::class)->handle(JalankanAksi::pelaku())))),
+        ];
+    }
+
+    /**
+     * Mengirim isi berkas hasil ekspor sebagai unduhan .xlsx.
+     *
+     * @param  array{berkas: string, isi: string}  $hasil
+     */
+    private static function kirimExcel(array $hasil): StreamedResponse
+    {
+        return response()->streamDownload(function () use ($hasil): void {
+            echo $hasil['isi'];
+        }, $hasil['berkas'], ['Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet']);
     }
 
     /**
