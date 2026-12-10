@@ -34,3 +34,16 @@ Pertanyaan:
 Alasan ditanyakan: sistem sekarang hanya bisa mengubah nominal satu tagihan satu per satu, sehingga keringanan SPP rutin harus diubah manual tiap bulan.
 
 Jawaban:
+
+**37. Wali yang menunggak tidak dapat mendaftarkan anak, dan keringanan tunggakan**
+
+Pertanyaan:
+- Setujukah sekolah bila wali yang punya tunggakan (tagihan belum lunas yang sudah lewat jatuh tempo) tidak dapat mengirim formulir PPDB sampai tunggakannya dilunasi atau diringankan? SPP bulan berjalan yang belum jatuh tempo tidak dihitung.
+- Tunggakan dihitung dari semua anak yang tertaut ke akun wali itu, termasuk anak yang sudah lulus, dan dari wali lain untuk anak yang sama (ayah dan ibu). Setuju?
+- Berlaku juga untuk akun guru yang mendaftarkan anaknya?
+- Kepala RA atau Operator dapat memberi pengecualian untuk kasus khusus, dengan alasan tercatat. Setuju?
+- Sekolah dapat meringankan tunggakan yang sudah dicicil sebagian, dan mengurangi total tunggakan satu murid sekaligus (misalnya dari Rp2.000.000 menjadi Rp1.000.000). Bendahara, Operator, dan Kepala RA masing-masing boleh. Setuju?
+
+Alasan ditanyakan: sekarang keringanan hanya untuk tagihan yang belum dibayar sama sekali, satu per satu, dan sistem tidak membatasi wali yang menunggak.
+
+Jawaban:
