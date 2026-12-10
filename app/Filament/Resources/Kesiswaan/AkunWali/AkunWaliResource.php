@@ -81,7 +81,7 @@ class AkunWaliResource extends Resource
     {
         return $query
             ->whereHas('peran', fn (Builder $peran) => $peran->where('peran.kode', PeranBawaan::Wali->value))
-            ->with(['peran', 'anak']);
+            ->with(['peran', 'anak', 'pegawai']);
     }
 
     /**
@@ -209,6 +209,15 @@ class AkunWaliResource extends Resource
                             ->join('murid', 'murid.id', '=', 'wali_murid.murid_id')
                             ->whereColumn('wali_murid.akun_id', 'akun.id')
                             ->selectRaw('MIN(murid.nama_lengkap)'))),
+                    // Penanda wali yang juga pegawai RA (Task 11.13), agar Operator tahu itu orang sekolah.
+                    TextColumn::make('pegawai')
+                        ->label('Pegawai')
+                        ->badge()
+                        ->color('info')
+                        ->state(fn (Akun $record): ?string => $record->pegawai === null ? null : 'Pegawai')
+                        ->placeholder('-')
+                        ->toggleable()
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('pegawai')->whereColumn('pegawai.akun_id', 'akun.id')->selectRaw('COUNT(*)'))),
                     TextColumn::make('status')
                         ->label('Status')
                         ->sortable(query: UrutKolom::menurutDaftar('akun.status', Akun::URUTAN_STATUS))

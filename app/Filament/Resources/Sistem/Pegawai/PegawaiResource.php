@@ -9,6 +9,7 @@ use App\Actions\Sistem\SimpanPegawai;
 use App\Enums\Kesiswaan\JenisKelamin;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
 use App\Enums\Sistem\StatusKepegawaian;
+use App\Filament\Resources\Kesiswaan\AkunWali\AkunWaliResource;
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
 use App\Filament\Resources\Sistem\Pegawai\Pages\LihatPegawai;
@@ -17,6 +18,7 @@ use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
+use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pegawai;
 use App\Support\Ekspor\DataLengkap\DataLengkapPegawai;
@@ -143,7 +145,7 @@ class PegawaiResource extends Resource
                 Toggle::make('wajib_absen')
                     ->label('Wajib Absen')
                     ->helperText(fn (mixed $record): string => self::akunDari($record)?->selaluWajibAbsen() ? 'Guru dan Kepala RA selalu wajib absen.' : 'Nyalakan agar akun ini absen lewat menu Absen Saya.')
-                    ->visible(fn (mixed $record): bool => self::akunDari($record) !== null)
+                    ->visible(fn (mixed $record): bool => self::akunDari($record)?->loadMissing('peran')->punyaPeranStaf() ?? false)
                     ->disabled(fn (mixed $record): bool => (bool) self::akunDari($record)?->selaluWajibAbsen())
                     ->dehydrated(),
             ]),
@@ -173,7 +175,7 @@ class PegawaiResource extends Resource
             ->modalSubmitActionLabel('Simpan')
             ->label(fn (?Akun $record): string => $record?->pegawai === null ? 'Lengkapi Profil' : 'Ubah Profil')
             ->icon('lucide-id-card')
-            ->visible(fn (?Akun $record): bool => $record !== null && Gate::allows('hubungkan', [Pegawai::class, $record]))
+            ->visible(fn (?Akun $record): bool => $record !== null && Gate::allows('lengkapiProfil', [Pegawai::class, $record]))
             ->modalHeading(fn (?Akun $record): string => ($record?->pegawai === null ? 'Lengkapi' : 'Ubah').' Profil Pegawai'.($record === null ? '' : " {$record->nama}"))
             ->modalWidth('3xl')
             ->schema(self::formulir())
@@ -214,15 +216,23 @@ class PegawaiResource extends Resource
             ->modalSubmitActionLabel('Hubungkan')
             ->visible(fn (Pegawai $record): bool => $record->akun_id === null && Gate::allows('update', $record))
             ->modalHeading(fn (Pegawai $record): string => "Hubungkan {$record->nama} ke Akun")
-            ->modalDescription('Nama akun akan mengikuti nama pegawai. Pegawai absen lewat akun ini.')
+            ->modalDescription('Nama akun akan mengikuti nama pegawai. Akun guru dan staf membuat pegawai absen lewat akun ini. Akun wali dipakai pegawai yang juga wali murid, dan tidak ikut absensi.')
             ->schema([
                 Select::make('akun_id')
                     ->label('Akun')
                     ->searchable()
                     ->required()
-                    ->options(fn (): array => Akun::query()->staf()->whereDoesntHave('pegawai')->orderBy('nama')->get()
-                        ->mapWithKeys(fn (Akun $akun): array => [$akun->id => "{$akun->nama} ({$akun->username})"])->all())
-                    ->helperText('Hanya akun guru dan staf yang belum terhubung ke pegawai lain. Akun dibuat Admin di Manajemen Akun.'),
+                    ->getSearchResultsUsing(fn (string $search): array => Akun::query()
+                        ->whereDoesntHave('pegawai')
+                        ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhere('username', 'like', "{$search}%")->orWhere('email', 'like', "{$search}%"))
+                        ->with('peran')
+                        ->orderBy('nama')
+                        ->limit(30)
+                        ->get()
+                        ->mapWithKeys(fn (Akun $akun): array => [$akun->id => self::labelAkun($akun)])
+                        ->all())
+                    ->getOptionLabelUsing(fn (mixed $value): ?string => ($akun = Akun::query()->with('peran')->find($value)) ? self::labelAkun($akun) : null)
+                    ->helperText('Cari dengan nama, username, atau email. Hanya akun yang belum terhubung ke pegawai lain.'),
             ])
             ->action(function (Pegawai $record, array $data): void {
                 $akun = Akun::query()->findOrFail((int) $data['akun_id']);
@@ -250,6 +260,56 @@ class PegawaiResource extends Resource
                 JalankanAksi::coba(fn () => app(HubungkanAkunPegawai::class)->buatAkun(JalankanAksi::pelaku(), $record, $data));
                 Notification::make()->success()->title('Akun dibuat dan dihubungkan. Tautan aktivasi dikirim ke emailnya.')->send();
             });
+    }
+
+    /**
+     * Aksi Buat Akun Wali (Task 11.13): membuat akun wali dari pegawai tanpa akun, untuk pegawai yang punya anak di RA atau
+     * mau mendaftarkan anaknya. Hanya untuk pemegang izin pegawai.kelola dan akun_wali.kelola (Operator dan Admin).
+     */
+    public static function aksiBuatAkunWali(): Action
+    {
+        return Action::make('buatAkunWali')
+            ->label('Buat Akun Wali')
+            ->icon('lucide-baby')
+            ->modalSubmitActionLabel('Buat Akun Wali')
+            ->visible(fn (Pegawai $record): bool => $record->akun_id === null && Gate::allows('update', $record) && Gate::allows('akun_wali.kelola'))
+            ->modalHeading(fn (Pegawai $record): string => "Buat Akun Wali untuk {$record->nama}")
+            ->modalDescription('Untuk pegawai yang punya anak di RA atau mau mendaftarkan anaknya, tanpa membuat akun kedua. Namanya diambil dari data pegawai, dan tautan aktivasi dikirim ke email yang diisi. Jika email itu sudah dipakai akun lain, akun itu yang dihubungkan.')
+            ->schema([
+                TextInput::make('email')
+                    ->label('Email')
+                    ->email()
+                    ->required()
+                    ->maxLength(255)
+                    ->extraInputAttributes(ValidasiPeramban::atribut()),
+                TextInput::make('no_hp')
+                    ->label('Nomor HP')
+                    ->helperText('Boleh kosong. Hanya angka, 9 sampai 14 digit.')
+                    ->tel()
+                    ->inputMode('numeric')
+                    ->maxLength(14)
+                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.'])),
+                AkunWaliResource::pilihanAnak('anak', 'Anak yang Sudah Bersekolah', multiple: true)
+                    ->required(false)
+                    ->helperText('Kosongkan bila anaknya belum terdaftar. Pegawai itu nanti mendaftarkan anaknya lewat portal, dan peran Wali terpasang setelah pendaftarannya diterima.'),
+            ])
+            ->fillForm(fn (Pegawai $record): array => ['no_hp' => $record->no_hp])
+            ->action(function (Pegawai $record, array $data): void {
+                $anak = Murid::query()->whereKey($data['anak'] ?? [])->get()->all();
+
+                JalankanAksi::coba(fn () => app(HubungkanAkunPegawai::class)->buatAkunWali(JalankanAksi::pelaku(), $record, $data, $anak));
+                Notification::make()->success()->title('Akun wali dibuat dan dihubungkan. Tautan aktivasi dikirim ke emailnya.')->send();
+            });
+    }
+
+    /**
+     * Teks pilihan akun di aksi Hubungkan Akun: nama, username, dan perannya (akun tanpa peran adalah calon wali).
+     */
+    private static function labelAkun(Akun $akun): string
+    {
+        $peran = $akun->peran->pluck('nama')->join(', ');
+
+        return "{$akun->nama} ({$akun->username}) · ".($peran === '' ? 'Calon wali' : $peran);
     }
 
     /**
@@ -313,6 +373,7 @@ class PegawaiResource extends Resource
                 self::aksiUbah(),
                 self::aksiHubungkan(),
                 self::aksiBuatAkun(),
+                self::aksiBuatAkunWali(),
             ],
         ), Datatable::MODE_IKON, 'pegawai', new DataLengkapPegawai, self::aksiUnduhan())
             ->emptyStateHeading('Belum ada pegawai')

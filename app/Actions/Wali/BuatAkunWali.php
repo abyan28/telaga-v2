@@ -33,13 +33,15 @@ class BuatAkunWali
      * tautan aktivasi (kecuali `$kirim` dimatikan, dipakai impor yang pengirimannya ditunda ke aksi massal).
      * Jika email sudah dipakai akun lain, akun itu yang ditautkan dan namanya tidak diubah. Akun nonaktif otomatis
      * mendapat tautan aktivasi ulang. Akun nonaktif manual ditolak. `$kodeKelompok` menyatukan log satu tindakan massal (impor). Hasilnya `wasRecentlyCreated` bernilai true untuk akun baru.
+     * `$anakWajib` dimatikan untuk calon wali (misalnya pegawai yang baru akan mendaftarkan anaknya): akun dibuat tanpa
+     * peran dan tanpa tautan anak, dan peran Wali baru terpasang saat anak pertama ditautkan.
      *
      * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed}  $data
      * @param  list<Murid>  $anak
      *
      * @throws ValidationException
      */
-    public function handle(Akun $pelaku, array $data, array $anak, bool $kirim = true, ?string $kodeKelompok = null): Akun
+    public function handle(Akun $pelaku, array $data, array $anak, bool $kirim = true, ?string $kodeKelompok = null, bool $anakWajib = true): Akun
     {
         Gate::forUser($pelaku)->authorize('akun_wali.kelola');
 
@@ -49,7 +51,7 @@ class BuatAkunWali
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255'],
                 'no_hp' => AturanIsianAkun::noHp(),
-                'anak' => ['required', 'array', 'min:1'],
+                'anak' => $anakWajib ? ['required', 'array', 'min:1'] : ['array'],
             ],
             ['anak.required' => 'Pilih minimal satu anak.', 'anak.min' => 'Pilih minimal satu anak.'] + AturanIsianAkun::pesanNoHp(),
             ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP', 'anak' => 'anak'],

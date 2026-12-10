@@ -6,8 +6,9 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pegawai;
 
 /**
- * Pegawai dikelola pemegang izin pegawai.kelola (bawaan Operator dan Admin, alur 10). Pegawai boleh tanpa akun, tetapi
- * akun yang dihubungkan harus berperan guru atau staf: akun yang hanya berperan Wali tidak boleh punya pegawai.
+ * Pegawai dikelola pemegang izin pegawai.kelola (bawaan Operator dan Admin, alur 10). Pegawai boleh tanpa akun. Satu orang
+ * satu akun, jadi pegawai yang juga wali murid boleh dihubungkan ke akun walinya (Task 11.13), tetapi melengkapi profil
+ * dari akun (Manajemen Akun) hanya untuk akun guru dan staf.
  */
 class PegawaiPolicy
 {
@@ -44,9 +45,17 @@ class PegawaiPolicy
     }
 
     /**
-     * Menghubungkan pegawai ke satu akun. Akun hanya-Wali ditolak.
+     * Menghubungkan pegawai ke satu akun. Akun apa pun boleh, termasuk akun hanya-Wali dan calon wali.
      */
     public function hubungkan(Akun $pelaku, Akun $akun): bool
+    {
+        return $pelaku->can('pegawai.kelola');
+    }
+
+    /**
+     * Membuat atau melengkapi pegawai dari akun guru atau staf (Lengkapi Profil di Manajemen Akun). Akun hanya-Wali ditolak.
+     */
+    public function lengkapiProfil(Akun $pelaku, Akun $akun): bool
     {
         return $pelaku->can('pegawai.kelola') && $akun->punyaPeranStaf();
     }

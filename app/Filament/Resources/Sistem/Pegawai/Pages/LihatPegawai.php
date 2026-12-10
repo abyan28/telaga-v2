@@ -13,7 +13,7 @@ use Illuminate\Contracts\Support\Htmlable;
 
 /**
  * Halaman rincian pegawai: kepala profil dan tab Ringkasan, Identitas, serta Akun dan Absensi (kerangka profil, Task 11.12).
- * Tombol Ubah, Hubungkan Akun, dan Buat Akun sama dengan di baris tabel dan hanya tampil bagi yang berhak.
+ * Tombol Ubah, Hubungkan Akun, Buat Akun, dan Buat Akun Wali sama dengan di baris tabel dan hanya tampil bagi yang berhak.
  */
 class LihatPegawai extends ViewRecord
 {
@@ -69,6 +69,7 @@ class LihatPegawai extends ViewRecord
             PegawaiResource::aksiUbah()->record($this->pegawai())->label('Ubah Pegawai'),
             PegawaiResource::aksiHubungkan()->record($this->pegawai())->after(fn () => $this->muatUlang()),
             PegawaiResource::aksiBuatAkun()->record($this->pegawai())->after(fn () => $this->muatUlang()),
+            PegawaiResource::aksiBuatAkunWali()->record($this->pegawai())->after(fn () => $this->muatUlang()),
         ];
     }
 

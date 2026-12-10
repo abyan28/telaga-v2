@@ -120,22 +120,18 @@ class PegawaiHalamanTest extends TestCase
         $this->assertSame('Bu Siti Rahma', $guru->fresh()->nama);
     }
 
-    public function test_hubungkan_akun_dari_baris_pegawai_dan_pilihan_hanya_akun_staf_yang_belum_terhubung(): void
+    public function test_hubungkan_akun_dari_baris_pegawai_menolak_akun_yang_sudah_terhubung_ke_pegawai_lain(): void
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
         $penjaga = app(SimpanPegawai::class)->handle($operator, null, ['nama' => 'Pak Penjaga']);
         $bebas = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Akun Bebas']);
         $terpakai = Akun::factory()->berperan(PeranBawaan::Guru)->create();
         app(SimpanPegawai::class)->handle($operator, $terpakai, ['jabatan' => 'Guru']);
-        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
 
-        Livewire::test(DaftarPegawai::class)->assertActionVisible(TestAction::make('hubungkan')->table($penjaga));
-
-        foreach ([$wali, $terpakai] as $tidakBoleh) {
-            Livewire::test(DaftarPegawai::class)
-                ->callAction(TestAction::make('hubungkan')->table($penjaga), ['akun_id' => $tidakBoleh->id])
-                ->assertHasFormErrors(['akun_id']);
-        }
+        Livewire::test(DaftarPegawai::class)
+            ->assertActionVisible(TestAction::make('hubungkan')->table($penjaga))
+            ->callAction(TestAction::make('hubungkan')->table($penjaga), ['akun_id' => $terpakai->id])
+            ->assertNotified('Tidak dapat diproses');
 
         $this->assertNull($penjaga->fresh()->akun_id);
 

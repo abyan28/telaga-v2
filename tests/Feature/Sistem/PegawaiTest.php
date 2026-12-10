@@ -434,19 +434,16 @@ class PegawaiTest extends TestCase
         app(HubungkanAkunPegawai::class)->handle($operator, $pegawai, $lain);
     }
 
-    public function test_akun_wali_tidak_dapat_dihubungkan_ke_pegawai(): void
+    public function test_akun_wali_dapat_dihubungkan_ke_pegawai_karena_satu_orang_satu_akun(): void
     {
         $operator = $this->operator();
         $penjaga = $this->simpan($operator, null, ['nama' => 'Pak Penjaga']);
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Pak Budi']);
 
-        try {
-            app(HubungkanAkunPegawai::class)->handle($operator, $penjaga, $wali);
-            $this->fail('Seharusnya ditolak.');
-        } catch (AuthorizationException) {
-            $this->assertNull($penjaga->fresh()->akun_id);
-            $this->assertSame('Pak Budi', $wali->fresh()->nama);
-        }
+        app(HubungkanAkunPegawai::class)->handle($operator, $penjaga, $wali);
+
+        $this->assertSame($wali->id, $penjaga->fresh()->akun_id);
+        $this->assertSame('Pak Penjaga', $wali->fresh()->nama);
     }
 
     public function test_yang_tidak_berizin_tidak_dapat_menghubungkan_akun(): void

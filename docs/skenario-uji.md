@@ -217,6 +217,28 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Perubahan tampil di landing page.
 - Berkas yang bukan gambar atau terlalu besar ditolak dengan pesan yang jelas.
 
+### C6. Pegawai yang juga wali murid 💻
+
+**Langkah**
+1. Masuk sebagai `operator`, buka Pegawai, lalu cari "Penjaga Contoh" (pegawai tanpa akun).
+2. Pilih Buat Akun Wali di barisnya. Isi email (misalnya `penjaga@contoh.test`), pilih satu murid pada isian anak, lalu simpan.
+3. Buka rincian pegawai itu, tab Akun dan Absensi.
+4. Buka Akun Wali dan cari akun yang baru dibuat.
+5. Ulangi langkah 1 dan 2 pada pegawai tanpa akun lain, tetapi kosongkan isian anak.
+
+**Seharusnya**
+- Pegawai kini berstatus Terhubung. Akun baru Belum aktif dan tautan aktivasi dikirim ke email itu. Nama akun sama dengan nama pegawai.
+- Tab Akun dan Absensi menampilkan peran Wali dan "Wali dari" nama anak yang dipilih. Wajib absen tertulis Tidak.
+- Di Akun Wali, akun itu bertanda Pegawai di kolomnya. Anaknya tertaut.
+- Pada langkah 5, akun dibuat tanpa peran dan tanpa anak (calon wali). Peran Wali baru terpasang saat pendaftaran anaknya diterima.
+- Pegawai ini tidak muncul di Kehadiran Pegawai dan tidak dapat membuka panel staf setelah akunnya aktif.
+
+**Versi gagal**
+- Pakai email milik akun guru yang sudah terhubung ke pegawai lain: ditolak dengan pesan akun sudah terhubung, dan tidak ada akun atau tautan yang tertinggal.
+- Pakai email yang bentuknya salah, atau kosongkan email: ditolak di isian email.
+- Pakai email akun wali yang sudah ada dan belum terhubung ke pegawai: akun itu yang dihubungkan, tidak lahir akun kedua.
+- Masuk sebagai `bendahara` atau `guru`, lalu buka `/staf/pegawai`: ditolak (403).
+
 ---
 
 ## D. Bendahara: keuangan
@@ -351,6 +373,25 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Seharusnya**
 - Langkah 1 berhasil dan menunggu keputusan Kepala RA.
 - Langkah 2 ditolak: sakit lebih dari 3 hari kerja wajib dilampiri surat dokter.
+
+### F5. Mendaftarkan anak sendiri ke RA 💻
+
+Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode PPDB).
+
+**Langkah**
+1. Masuk sebagai `guru`, lalu buka menu avatar di kanan atas.
+2. Pilih Daftarkan Anak ke RA, isi formulir PPDB, unggah dokumen, lalu kirim.
+3. Masuk sebagai `operator`, periksa pendaftaran itu sampai diterima.
+4. Masuk lagi sebagai `guru` dan buka menu avatar.
+
+**Seharusnya**
+- Pada langkah 1, menu Daftarkan Anak ke RA tampil. Jika tidak ada periode PPDB yang Dibuka, menu itu tidak tampil.
+- Sebelum diterima, menu avatar tetap berisi Daftarkan Anak ke RA, dan peran Guru tidak berubah.
+- Setelah diterima, menu berganti menjadi Portal Wali. Akun `guru` kini berperan Guru dan Wali, tetap dapat membuka panel staf, dan anaknya tampil di portal.
+
+**Versi gagal**
+- Saat periode PPDB ditutup, membuka alamat `/ppdb/formulir/baru` mengembalikan ke menu Pendaftaran di portal dengan pesan bahwa PPDB belum dibuka.
+- Kirim formulir dengan isian wajib kosong: ditolak dengan pesan di isian yang kosong, dan pendaftaran tidak terkirim.
 
 ---
 

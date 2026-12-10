@@ -13,7 +13,7 @@ use Filament\Schemas\Components\View;
 
 /**
  * Rincian pegawai sebagai tab berisi kartu kecil (kerangka profil, Task 11.12): Ringkasan (jabatan dan kepegawaian),
- * Identitas, serta Akun dan Absensi. NIK dan NUPTK hanya terlihat di sini, bagi pemegang izin `pegawai.kelola`.
+ * Identitas, serta Akun dan Absensi (termasuk anak yang diwalikan bila pegawai juga wali murid, Task 11.13). NIK dan NUPTK hanya terlihat di sini, bagi pemegang izin `pegawai.kelola`.
  */
 class PegawaiInfolist
 {
@@ -85,7 +85,7 @@ class PegawaiInfolist
                 KerangkaProfil::kartu('Akun Masuk', 'lucide-circle-user-round', [
                     self::teks('belum_ada_akun', 'Akun')
                         ->hiddenLabel()
-                        ->state('Pegawai ini belum punya akun masuk. Gunakan tombol Hubungkan Akun atau Buat Akun di atas.')
+                        ->state('Pegawai ini belum punya akun masuk. Gunakan tombol Hubungkan Akun, Buat Akun, atau Buat Akun Wali di atas.')
                         ->color('gray')
                         ->columnSpanFull()
                         ->visible(fn (Pegawai $pegawai): bool => $pegawai->akun === null),
@@ -97,6 +97,8 @@ class PegawaiInfolist
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : ($pegawai->akun->terakhir_login_pada?->format('d/m/Y H:i') ?? 'Belum pernah')),
                     self::teks('peran', 'Peran')
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->peran->pluck('nama')->join(', ') ?: null),
+                    self::teks('wali_dari', 'Wali dari')
+                        ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->loadMissing('anak')->anak->sortBy('nama_lengkap')->pluck('nama_lengkap')->join(', ') ?: null),
                 ]),
                 KerangkaProfil::kartu('Absensi', 'lucide-fingerprint', [
                     self::teks('wajib_absen', 'Wajib Absen')

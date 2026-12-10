@@ -7,6 +7,7 @@ use App\Filament\Pages\Sistem\Notifikasi;
 use App\Filament\Pages\Sistem\Profil;
 use App\Filament\Support\PesanJenisBerkas;
 use App\Http\Middleware\PastikanAkunAktif;
+use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
 use App\Support\Pengaturan;
 use Filament\Actions\Action;
@@ -168,6 +169,13 @@ class StafPanelProvider extends PanelProvider
                     ->icon('lucide-house')
                     ->url(fn () => route('portal.beranda'))
                     ->visible(fn () => Auth::user() instanceof Akun && Auth::user()->adalahWali()),
+                // Akun staf yang belum berperan Wali (peran Wali baru terpasang setelah pendaftaran anaknya diterima)
+                // mendaftarkan anaknya sendiri lewat formulir PPDB, selama ada periode yang Dibuka (spec 11.13).
+                Action::make('daftarkanAnak')
+                    ->label('Daftarkan Anak ke RA')
+                    ->icon('lucide-baby')
+                    ->url(fn () => route('ppdb.formulir.baru'))
+                    ->visible(fn () => Auth::user() instanceof Akun && ! Auth::user()->adalahWali() && PeriodePpdb::dibuka() !== null),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
             ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/pulih-css.js']))

@@ -163,7 +163,7 @@ Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti pen
 | `created_at`, `updated_at` | | | |
 
 - Tabel ini sebelumnya bernama `profil_pegawai` (satu baris per akun). Migrasi mengganti namanya, menyalin nama dari akun ke baris yang ada, dan memindahkan rujukan `surat.pegawai_id` dari id akun ke id pegawai.
-- Pegawai dibuat dari halaman Pegawai (Tambah Pegawai) atau dari aksi Lengkapi Profil di Manajemen Akun, bukan otomatis untuk setiap akun. Akun wali tidak punya baris di sini. Pegawai tanpa akun tidak ikut absensi karena absen lewat login.
+- Pegawai dibuat dari halaman Pegawai (Tambah Pegawai) atau dari aksi Lengkapi Profil di Manajemen Akun, bukan otomatis untuk setiap akun. Pegawai yang juga wali murid dihubungkan ke akun walinya (satu orang satu akun, Task 11.13), tetapi aksi Lengkapi Profil di Manajemen Akun hanya untuk akun guru dan staf. Pegawai tanpa akun tidak ikut absensi karena absen lewat login.
 - Satu akun hanya satu pegawai (`akun_id` unik). Pegawai tanpa akun boleh banyak.
 - NIK dan NUPTK tidak dienkripsi per kolom (sama dengan NIK murid, bagian 4 `docs/arsitektur.md`) dan hanya terlihat lewat izin pegawai.
 

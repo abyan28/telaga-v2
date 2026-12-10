@@ -42,7 +42,8 @@ class SimpanPegawai
         $sah = Validator::make($isian, $this->aturan($pegawai), $this->pesan(), $this->namaIsian())->validate();
 
         return DB::transaction(function () use ($pelaku, $pegawai, $akun, $sah, $data) {
-            if ($akun !== null && array_key_exists('wajib_absen', $data)) {
+            // Akun tanpa peran staf (wali atau calon wali) tidak punya menu Absen Saya, jadi tidak pernah wajib absen.
+            if ($akun !== null && array_key_exists('wajib_absen', $data) && $akun->loadMissing('peran')->punyaPeranStaf()) {
                 $this->wajibAbsen->handle($akun, (bool) $data['wajib_absen'], $pelaku);
             }
 
@@ -68,7 +69,7 @@ class SimpanPegawai
         }
 
         if ($sasaran instanceof Akun) {
-            $gerbang->authorize('hubungkan', [Pegawai::class, $sasaran]);
+            $gerbang->authorize('lengkapiProfil', [Pegawai::class, $sasaran]);
 
             return Pegawai::query()->where('akun_id', $sasaran->id)->first();
         }
