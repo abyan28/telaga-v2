@@ -40,12 +40,13 @@ Apache sungguhan di Laragon tidak memotong respons seperti server bawaan PHP. Pe
 
 1. Pasang Laragon Full. Bawaannya PHP 8.3, jadi tambahkan PHP 8.4 atau lebih baru (build Thread Safe x64) sebagai folder baru di `C:\laragon\bin\php\`, lalu pilih lewat menu Laragon, PHP, Version. Pastikan `extension_dir` di `php.ini` folder itu menunjuk `ext` miliknya (garis miring biasa, misalnya `C:/laragon/bin/php/php-8.5.8-Win32-vs17-x64/ext`).
 2. Tambahkan MariaDB 11.4 (sama dengan CI) sebagai folder di `C:\laragon\bin\mysql\` beserta `my.ini` berisi `datadir`, `port=3306`, `bind-address=127.0.0.1`, dan `character-set-server=utf8mb4`, lalu pilih lewat menu MySQL, Version. Laragon hanya menjalankan satu server database. Jangan jalankan layanan MariaDB atau MySQL lain di port yang sama.
-3. Hubungkan folder projek ke Laragon tanpa memindahkannya: `mklink /J C:\laragon\www	elaga <folder projek>`. Dengan Auto Virtual Hosts menyala, Start All membuat alamat `http://telaga.test`.
+3. Hubungkan folder projek ke Laragon tanpa memindahkannya: `mklink /J C:\laragon\www\telaga <folder projek>`. Dengan Auto Virtual Hosts menyala, Start All membuat alamat `http://telaga.test`.
 4. Di `.env` set `APP_URL=http://telaga.test`, `DB_PORT=3306`, dan `DB_PASSWORD` sesuai MariaDB. Hapus `public/hot` (sisa `composer dev`) bila ada, lalu jalankan `npm run build`.
 5. Node.js 22 bawaan Laragon sama dengan versi CI.
 6. Dengan Laragon, `composer dev` tidak diperlukan untuk membuka aplikasi, karena Apache sudah melayaninya. Yang masih dijalankan sendiri:
    - Pekerja antrean (PDF rapor dan buku induk, email, notifikasi), di terminal terpisah: `php artisan queue:listen --queue=penting,cetak,massal,default --tries=1 --timeout=0`. Tanpa ini, pekerjaan yang masuk antrean tidak diproses.
    - Setelah mengubah CSS atau JavaScript: `npm run build`. Bila ingin muat ulang otomatis saat menyunting, jalankan `npm run dev`, dan hapus `public/hot` setiap kali selesai, karena berkas itu membuat halaman mengambil aset dari server Vite.
+7. Akses dari jaringan lokal (HP, laptop lain): buat berkas `C:\laragon\etc\apache2\sites-enabled\telaga-lan.conf` berisi satu `VirtualHost *:80` ke `C:/laragon/www/telaga/public` dengan `ServerName telaga-lan.test` dan `ServerAlias *` (salin dari `telaga.test`, berkas bawaannya `auto.telaga.test.conf` ditimpa Laragon, jadi jangan diubah). Reload Apache dari menu Laragon, lalu buka `http://<IP-komputer>/` (lihat `ipconfig`). IP komputer tidak perlu ditulis di berkas. `APP_URL` tidak perlu diubah, aset mengikuti alamat yang dibuka. Windows Firewall perlu mengizinkan port 80 dari jaringan Private; jaringan berstatus Public biasanya memblokirnya. `localhost` tetap menampilkan situs bawaan Laragon.
 
 Perintah lain:
 
