@@ -2,6 +2,7 @@
 rem Mengatur akses TELAGA dari jaringan lokal (HP, laptop lain) di Apache Laragon.
 rem Tidak perlu Administrator. Klik dua kali untuk melihat status, atau jalankan dari terminal:
 rem
+rem   (klik dua kali tanpa perintah menampilkan status dan menu pilihan)
 rem   scripts\akses-lan.bat status   keadaan sekarang dan alamat untuk HP
 rem   scripts\akses-lan.bat aktif    jaringan lokal boleh membuka TELAGA lewat alamat IP
 rem   scripts\akses-lan.bat mati     alamat IP tidak membuka TELAGA lagi (port 80 masih terbuka)
@@ -34,7 +35,7 @@ if /i "%~1"=="aktif" goto :aktif
 if /i "%~1"=="mati" goto :mati
 if /i "%~1"=="tutup" goto :tutup
 if /i "%~1"=="status" goto :status
-if "%~1"=="" goto :status
+if "%~1"=="" goto :menu
 echo Perintah tidak dikenal: %~1
 echo Pakai: status, aktif, mati, atau tutup.
 exit /b 1
@@ -53,6 +54,19 @@ goto :periksa
 call :vhost_padam
 call :listen_lokal
 goto :periksa
+
+rem Dipakai saat berkas diklik dua kali (tanpa perintah): tampilkan status, lalu tanya tindakan.
+:menu
+set "MENU=1"
+call :status
+echo.
+echo Pilih tindakan:
+echo   A = aktif    M = mati    T = tutup    K = keluar
+choice /c AMTK /n /m "Pilihan: "
+if errorlevel 4 exit /b 0
+if errorlevel 3 goto :tutup
+if errorlevel 2 goto :mati
+goto :aktif
 
 rem Menyalakan berkas virtual host: kembalikan namanya, atau buat baru bila belum ada.
 :vhost_nyala
@@ -104,11 +118,13 @@ if errorlevel 1 (
     echo PERINGATAN: sintaks konfigurasi Apache bermasalah. Jangan start Apache dulu.
     echo Periksa dengan: "%HTTPD%" -t
     echo Salinan httpd.conf asli: %KONF%.sebelum-akses-lan
+    if defined MENU pause
     exit /b 1
 )
 call :status
 echo.
 echo Langkah berikutnya: di Laragon, Stop lalu Start Apache.
+if defined MENU pause
 exit /b 0
 
 :status
@@ -133,4 +149,5 @@ exit /b 0
 :tak_ada
 echo Folder Apache Laragon tidak ditemukan di "%LARAGON%".
 echo Beri lokasi Laragon sebagai argumen kedua, misalnya: akses-lan.bat status D:\laragon
+if "%~1"=="" pause
 exit /b 1
