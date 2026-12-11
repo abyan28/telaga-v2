@@ -45,10 +45,11 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Langkah**
 1. Buka halaman masuk.
 2. Isi username `admin` dan kata sandi `password`, lalu tekan Masuk.
+3. Keluar, lalu masuk lagi dengan username `wali` dan kata sandi `password`.
 
 **Seharusnya**
-- Anda masuk ke Beranda panel staf dengan sapaan sesuai jam (pagi, siang, sore, atau malam).
-- Akun `wali` masuk ke portal wali, bukan panel staf.
+- Langkah 2: Anda masuk ke Beranda panel staf dengan sapaan sesuai jam (pagi, siang, sore, atau malam).
+- Langkah 3: akun `wali` masuk ke portal wali, bukan panel staf.
 
 ### A2. Masuk gagal
 
@@ -513,7 +514,7 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 
 **Bila lupa absen pulang**
 1. Absen Masuk pada hari kerja, lalu jangan tekan Pulang.
-2. Tunggu sampai satu jam setelah jam pulang resmi hari itu (jam pulang dapat dilihat di Jam Kerja Pegawai). Pengecekannya berjalan tiap 15 menit, jadi notifikasi bisa terlambat sampai seperempat jam.
+2. Tunggu sampai satu jam setelah jam pulang resmi hari itu (jam pulang dapat dilihat di Absensi, Absensi Pegawai, tab Jam Kerja). Pengecekannya berjalan tiap 15 menit, jadi notifikasi bisa terlambat sampai seperempat jam.
 3. Lihat lonceng notifikasi.
 
 **Seharusnya**
@@ -729,13 +730,13 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 **Langkah**
 1. Masuk ke panel staf, lalu lihat bilah atas di sebelah kiri tombol mode terang dan gelap.
 2. Perkecil jendela sampai selebar ponsel.
-3. Admin atau Operator: di halaman Tahun Ajaran, nonaktifkan tahun yang Aktif (atau coba di data uji tanpa tahun Aktif), lalu muat ulang halaman.
+3. Keadaan tanpa tahun Aktif tidak dapat dibuat dari layar (tombol Aktifkan hanya memindahkan tahun Aktif ke tahun lain). Lewati langkah ini, atau minta Claude menyiapkan data uji tanpa tahun Aktif.
 
 **Seharusnya**
 - Laptop: lencana bertuliskan "TA 2026/2027 · Ganjil" (tahun dan semester mengikuti tanggal hari ini). Di luar tanggal semester, hanya "TA 2026/2027".
 - Ponsel: hanya "2026/2027".
 - Lencana hanya penunjuk. Mengkliknya tidak mengubah data yang tampil di halaman mana pun.
-- Tanpa tahun Aktif: lencana berwarna peringatan bertuliskan "Belum ada tahun aktif". Admin dan Operator dapat mengkliknya untuk membuka halaman Tahun Ajaran, sedangkan peran lain hanya melihat tulisannya.
+- Tanpa tahun Aktif: lencana berwarna peringatan bertuliskan "Belum ada tahun aktif". Admin, Operator, dan Kepala RA dapat mengkliknya untuk membuka halaman Tahun Ajaran, sedangkan peran lain hanya melihat tulisannya.
 
 ### J3. Tabel kosong dan pemuatan
 
