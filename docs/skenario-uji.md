@@ -17,7 +17,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 | Peran | Username | Dipakai untuk |
 |---|---|---|
 | Admin | `admin` | Mengatur akun, peran, dan pengaturan |
-| Operator | `operator` | Murid, PPDB, wali, surat, isi landing page |
+| Operator | `operator` | Murid, PPDB, wali, pegawai, surat, isi landing page |
 | Kepala RA | `kepala` | Menyetujui rapor, melihat laporan |
 | Bendahara | `bendahara` | Tagihan, pembayaran, kas, tabungan |
 | Guru | `guru` | Absensi kelas, rapor, absen sendiri |
@@ -107,6 +107,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Seharusnya**
 - Akun muncul dengan status Belum aktif. Sistem mengirim tautan aktivasi ke email itu.
 - Jika email tidak sampai, ada tombol untuk mengirim ulang atau menyalin tautan.
+- Akun baru belum otomatis tercatat di halaman Pegawai. Di baris akun ada tombol Lengkapi Profil untuk membuat catatan pegawainya (di situ juga sakelar Wajib Absen), atau Operator dapat menghubungkan akun itu ke pegawai yang sudah ada (skenario C10). Ini rancangan yang belum Anda konfirmasi: jika menurut Anda akun staf baru harus langsung punya catatan pegawai, tulis di `docs/notes.md`.
 
 **Versi gagal**
 - Pakai email yang sudah dipakai akun lain: ditolak, karena satu email hanya untuk satu akun.
@@ -150,7 +151,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 ---
 
-## C. Operator: murid dan PPDB
+## C. Operator: murid, pegawai, dan PPDB
 
 ### C1. Melihat profil murid 💻 📱
 
@@ -255,6 +256,138 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Versi gagal**
 - Kosongkan alasan di langkah 3: ditolak.
 - Masuk sebagai `bendahara`: tombol Izinkan Wali Menunggak tidak tampil.
+
+### C8. Menambah pegawai tanpa akun 💻
+
+Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercatat tanpa akun sama sekali. Skenario C8 sampai C13 saling berkaitan: pegawai yang dibuat di sini dipakai lagi di skenario berikutnya, jadi kerjakan berurutan.
+
+**Langkah**
+1. Masuk sebagai `operator`, buka Kepegawaian, lalu Pegawai.
+2. Tekan Tambah Pegawai. Isi Nama `Pegawai Uji`, Jabatan `Tenaga Honor`, dan NIK 16 angka (misalnya `3201010101010001`). Biarkan isian lain kosong lalu simpan.
+3. Cari "Pegawai Uji" di daftar.
+
+**Seharusnya**
+- Jendela Tambah Pegawai hanya mewajibkan Nama. Isian Nomor HP ada, tetapi sakelar Wajib Absen tidak tampil karena pegawai ini belum punya akun.
+- Setelah disimpan muncul pemberitahuan "Pegawai ditambahkan." dan barisnya tampil dengan lencana abu-abu "Tanpa akun".
+- Saringan Akun di daftar memuat Semua, Terhubung, dan Tanpa akun. Pilihan Tanpa akun menampilkan "Pegawai Uji" dan "Penjaga Contoh".
+- Penambahan tercatat di Log Aktivitas.
+
+**Versi gagal**
+- Kosongkan Nama lalu simpan: ditolak, dengan pesan "Nama pegawai wajib diisi." di isian Nama.
+- Isi NIK `12345` : ditolak, "NIK harus 16 angka."
+- Tambah pegawai lain dengan NIK yang sama seperti "Pegawai Uji": ditolak, "NIK ini sudah dipakai pegawai lain."
+- Isi NUPTK dengan huruf, atau Nomor HP kurang dari 9 angka: ditolak dengan pesan di isiannya.
+- Buka Tanggal Lahir: tanggal di masa depan tidak dapat dipilih.
+
+### C9. Mengubah pegawai: nama akun ikut berubah 💻
+
+**Langkah**
+1. Di daftar Pegawai, tekan Ubah pada "Pegawai Uji". Ganti Nama menjadi `Pegawai Uji Satu`, isi Gelar `S.Pd.`, lalu simpan.
+2. Tekan Ubah pada "Guru Contoh" (pegawai yang terhubung ke akun `guru`). Perhatikan keterangan di bawah isian Nama, lalu ganti namanya menjadi `Guru Contoh Baru` dan simpan.
+3. Buka Manajemen Akun (sebagai `admin`) dan lihat akun `guru`.
+4. Di Manajemen Akun, ganti kembali nama akun `guru` menjadi `Guru Contoh`, lalu buka lagi halaman Pegawai.
+5. Pada langkah 2, perhatikan sakelar Wajib Absen di jendela Ubah milik Guru Contoh.
+
+**Seharusnya**
+- Langkah 1: nama di daftar menjadi "Pegawai Uji Satu, S.Pd.". Pegawai tanpa akun hanya mengubah catatannya sendiri.
+- Langkah 2: ada keterangan "Mengubah nama juga mengubah nama akun yang terhubung." Setelah disimpan, nama akun `guru` di Manajemen Akun ikut menjadi "Guru Contoh Baru".
+- Langkah 4: nama pegawai Guru Contoh ikut kembali menjadi "Guru Contoh". Kedua nama tidak pernah berbeda.
+- Langkah 5: sakelar Wajib Absen tampil untuk pegawai berakun staf. Untuk Guru, sakelar menyala dan tidak dapat dimatikan dengan keterangan "Guru dan Kepala RA selalu wajib absen." Pada pegawai tanpa akun, sakelar ini tidak ada.
+- Setiap perubahan tercatat di Log Aktivitas, dan perubahan yang tidak mengubah apa pun tidak membuat catatan baru.
+
+**Versi gagal**
+- Ubah NIK "Guru Contoh" menjadi NIK milik "Pegawai Uji Satu": ditolak, "NIK ini sudah dipakai pegawai lain."
+- Kosongkan Nama saat mengubah: ditolak, dan nama akun tidak berubah.
+
+### C10. Menghubungkan pegawai ke akun 💻
+
+Butuh satu akun yang belum terhubung ke pegawai mana pun. Akun guru dari skenario B1 cocok. Jika belum ada, minta `admin` membuat akun staf baru dulu.
+
+**Langkah**
+1. Masuk sebagai `operator`, buka Pegawai, lalu tekan Hubungkan Akun pada "Pegawai Uji Satu".
+2. Ketik sebagian nama atau email akun itu di kotak pilihan, pilih akunnya, lalu tekan Hubungkan.
+3. Buka rincian "Pegawai Uji Satu", tab Akun dan Absensi.
+4. Buka Absensi, lalu Absensi Pegawai, Kehadiran Harian.
+
+**Seharusnya**
+- Kotak pilihan hanya mencari akun yang belum punya pegawai, dan tiap pilihan memuat nama, username, serta perannya. Akun tanpa peran bertanda "Calon wali".
+- Muncul pemberitahuan bahwa pegawai terhubung ke akun itu. Lencana di daftar berubah menjadi hijau "Terhubung", dan tombol Hubungkan Akun hilang dari barisnya.
+- Nama akun kini sama dengan nama pegawai. Nomor HP pegawai, bila ada, pindah ke akun yang belum punya nomor.
+- Tab Akun dan Absensi memuat email, username, status akun, peran, dan keterangan Wajib Absen. Untuk akun Guru, Wajib Absen tertulis Ya.
+- Pegawai itu kini muncul di Kehadiran Harian (bila akunnya wajib absen dan sudah aktif).
+- Penghubungan tercatat di Log Aktivitas.
+
+**Versi gagal**
+- Cari akun `guru` (yang sudah terhubung ke "Guru Contoh") di kotak pilihan: akunnya tidak muncul, karena satu akun hanya untuk satu pegawai.
+- Pegawai yang sudah terhubung (misalnya "Guru Contoh") tidak punya tombol Hubungkan Akun.
+- Pilih akun wali, atau akun tanpa peran: boleh. Satu orang cukup satu akun, jadi pegawai yang juga wali murid dihubungkan ke akun walinya, dan ia tidak ikut absensi.
+- Di Manajemen Akun, akun wali tidak menawarkan Lengkapi Profil. Itu hanya untuk akun guru dan staf.
+
+### C11. Halaman rincian pegawai 💻 📱
+
+**Langkah**
+1. Di daftar Pegawai, tekan Lihat pada "Penjaga Contoh" (tanpa akun), lalu telusuri tab Ringkasan, Identitas, serta Akun dan Absensi.
+2. Muat ulang halaman saat berada di tab Identitas.
+3. Ulangi langkah 1 untuk "Guru Contoh" (berakun).
+4. Ulangi langkah 1 dan 3 di ponsel (jendela browser sekitar 360 px). Coba juga mode gelap.
+
+**Seharusnya**
+- Bagian atas berisi lingkaran inisial (pegawai tidak memakai foto), nama beserta gelar, lencana "Tanpa akun" atau status akun, dan baris "jabatan · NIP · status kepegawaian". Bagian atas ini tetap terlihat di semua tab.
+- Ringkasan memuat jabatan dan kepegawaian, Identitas memuat NIK, NUPTK, tempat dan tanggal lahir, alamat, serta nomor HP. Isian kosong tampil "-".
+- Alamat halaman memuat `?tab=identitas` dan tab yang sama terbuka setelah dimuat ulang.
+- Untuk pegawai tanpa akun, tab Akun dan Absensi berisi keterangan bahwa pegawai belum punya akun masuk. Kepala halaman menampilkan tombol Ubah Pegawai, Hubungkan Akun, Buat Akun Wali, dan (hanya bagi Admin) Buat Akun.
+- Untuk pegawai berakun, tab Akun dan Absensi memuat email, username, status akun, login terakhir, peran, dan Wajib Absen. Tombol Hubungkan Akun, Buat Akun, dan Buat Akun Wali tidak tampil.
+- Di ponsel, tab dapat digeser, tombol di kepala halaman tidak terpotong, dan tulisan tidak keluar dari kartu. Kedua mode warna terbaca jelas.
+
+### C12. Pegawai tanpa akun: tampil di mana, dan tidak di mana 💻
+
+Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi ia tetap tercatat sebagai bagian sekolah.
+
+**Langkah**
+1. Masuk sebagai `operator`, buka Pegawai, tekan ikon unduh, lalu pilih Excel Daftar GTK. Buka berkasnya.
+2. Pilih Excel Papan Data dari menu yang sama, lalu buka berkasnya.
+3. Buka Surat, tab Jenis Surat, dan pastikan ada jenis surat dengan Sumber Data "Data pegawai". Jika belum ada, minta `admin` menambahkannya.
+4. Di tab Surat Keluar, buat surat dengan jenis itu, lalu buka pilihan Pegawai.
+5. Buka Absensi, Absensi Pegawai, tab Kehadiran Harian, lalu tab Rekap Bulanan. Cari "Penjaga Contoh".
+
+**Seharusnya**
+- Excel Daftar GTK memuat "Penjaga Contoh" di lembar Tenaga Kependidikan. Akun yang Nonaktif tidak ikut.
+- Excel Papan Data memuat "Penjaga Contoh" di lembar Pendidik dan Tenaga Kependidikan.
+- Pilihan Pegawai di surat memuat "Penjaga Contoh" dan pegawai tanpa akun lain. Surat dapat dibuat untuknya.
+- "Penjaga Contoh" tidak ada di Kehadiran Harian maupun Rekap Bulanan.
+
+**Versi gagal**
+- Masuk sebagai `guru` atau `bendahara`: menu unduh Pegawai tidak dapat dicapai karena halaman Pegawai sendiri ditolak (lihat C14).
+
+### C13. Membuat akun dari baris pegawai 💻
+
+**Langkah**
+1. Masuk sebagai `admin`, buka Pegawai, lalu tekan Buat Akun pada pegawai tanpa akun, misalnya "Penjaga Contoh". Jika semua pegawai sudah terhubung, tambah satu pegawai baru dulu seperti di C8.
+2. Isi email baru (misalnya `uji.pegawai@contoh.test`), pilih peran (misalnya Guru), lalu tekan Buat Akun.
+3. Buka rincian pegawai itu, tab Akun dan Absensi.
+4. Masuk sebagai `operator`, buka Pegawai, dan lihat baris pegawai tanpa akun.
+
+**Seharusnya**
+- Jendela Buat Akun tidak meminta nama, karena namanya diambil dari data pegawai. Isiannya email, nomor HP, dan peran.
+- Muncul pemberitahuan bahwa akun dibuat dan dihubungkan, dengan tautan aktivasi dikirim ke email itu. Akun berstatus Belum aktif, dan pegawai kini "Terhubung".
+- Sebagai `operator`, baris pegawai tanpa akun menampilkan Hubungkan Akun dan Buat Akun Wali, tetapi tidak Buat Akun. Membuat akun login staf hanya hak Admin.
+
+**Versi gagal**
+- Pakai email yang sudah dipakai akun lain: ditolak dengan pesan di isian email, dan pegawai tetap Tanpa akun serta tidak ada akun yang tertinggal.
+- Tidak memilih peran, atau email kosong: ditolak dengan pesan di isian itu.
+- Buat Akun Wali (C6) sebagai Operator pada pegawai yang sudah berakun: tombolnya tidak tampil.
+
+### C14. Izin halaman Pegawai
+
+**Langkah**
+1. Masuk sebagai `bendahara`. Periksa menu Kepegawaian, lalu ketik alamat `/staf/pegawai` langsung.
+2. Ulangi sebagai `guru`.
+3. Ulangi sebagai `kepala`, lalu sebagai `operator`.
+
+**Seharusnya**
+- `bendahara` dan `guru`: menu Kepegawaian tidak ada, dan alamat langsung mengembalikan halaman "tidak diizinkan" (403).
+- `kepala` juga ditolak: izin mengelola pegawai bawaannya hanya untuk Operator dan Admin.
+- `operator` dan `admin` dapat membuka halaman, menambah, mengubah, menghubungkan, dan mengunduh. Jika izin pegawai Operator dicabut di Manajemen Peran (B2), halaman ditolak seperti di atas.
 
 ---
 
