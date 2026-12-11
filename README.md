@@ -43,6 +43,9 @@ Apache sungguhan di Laragon tidak memotong respons seperti server bawaan PHP. Pe
 3. Hubungkan folder projek ke Laragon tanpa memindahkannya: `mklink /J C:\laragon\www	elaga <folder projek>`. Dengan Auto Virtual Hosts menyala, Start All membuat alamat `http://telaga.test`.
 4. Di `.env` set `APP_URL=http://telaga.test`, `DB_PORT=3306`, dan `DB_PASSWORD` sesuai MariaDB. Hapus `public/hot` (sisa `composer dev`) bila ada, lalu jalankan `npm run build`.
 5. Node.js 22 bawaan Laragon sama dengan versi CI.
+6. Dengan Laragon, `composer dev` tidak diperlukan untuk membuka aplikasi, karena Apache sudah melayaninya. Yang masih dijalankan sendiri:
+   - Pekerja antrean (PDF rapor dan buku induk, email, notifikasi), di terminal terpisah: `php artisan queue:listen --queue=penting,cetak,massal,default --tries=1 --timeout=0`. Tanpa ini, pekerjaan yang masuk antrean tidak diproses.
+   - Setelah mengubah CSS atau JavaScript: `npm run build`. Bila ingin muat ulang otomatis saat menyunting, jalankan `npm run dev`, dan hapus `public/hot` setiap kali selesai, karena berkas itu membuat halaman mengambil aset dari server Vite.
 
 Perintah lain:
 
