@@ -591,6 +591,19 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 - Judul tab berbentuk "Nama halaman · TELAGA RA Al Kautsar".
 - Di portal wali, footer tidak tertutup menu bawah.
 
+### J2b. Lencana tahun ajaran di bilah atas 💻 📱
+
+**Langkah**
+1. Masuk ke panel staf, lalu lihat bilah atas di sebelah kiri tombol mode terang dan gelap.
+2. Perkecil jendela sampai selebar ponsel.
+3. Admin atau Operator: di halaman Tahun Ajaran, nonaktifkan tahun yang Aktif (atau coba di data uji tanpa tahun Aktif), lalu muat ulang halaman.
+
+**Seharusnya**
+- Laptop: lencana bertuliskan "TA 2026/2027 · Ganjil" (tahun dan semester mengikuti tanggal hari ini). Di luar tanggal semester, hanya "TA 2026/2027".
+- Ponsel: hanya "2026/2027".
+- Lencana hanya penunjuk. Mengkliknya tidak mengubah data yang tampil di halaman mana pun.
+- Tanpa tahun Aktif: lencana berwarna peringatan bertuliskan "Belum ada tahun aktif". Admin dan Operator dapat mengkliknya untuk membuka halaman Tahun Ajaran, sedangkan peran lain hanya melihat tulisannya.
+
 ### J3. Tabel kosong dan pemuatan
 
 **Langkah**
