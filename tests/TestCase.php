@@ -30,6 +30,8 @@ abstract class TestCase extends BaseTestCase
      * Tes dihentikan sebelum itu bila database yang terpasang bukan database tes. Ini bisa terjadi
      * bila terminal membawa DB_DATABASE dari .env, karena variabel lingkungan mengalahkan phpunit.xml.
      * Dipasang di setUpTraits, yang berjalan tepat sebelum trait seperti RefreshDatabase.
+     *
+     * @return array<string, int>
      */
     protected function setUpTraits(): array
     {
