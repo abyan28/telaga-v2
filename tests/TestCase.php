@@ -26,6 +26,24 @@ abstract class TestCase extends BaseTestCase
     protected string $seeder = DataBawaanSeeder::class;
 
     /**
+     * Pengaman data: RefreshDatabase menjalankan migrate:fresh, yang menghapus seluruh isi database.
+     * Tes dihentikan sebelum itu bila database yang terpasang bukan database tes. Ini bisa terjadi
+     * bila terminal membawa DB_DATABASE dari .env, karena variabel lingkungan mengalahkan phpunit.xml.
+     * Dipasang di setUpTraits, yang berjalan tepat sebelum trait seperti RefreshDatabase.
+     */
+    protected function setUpTraits(): array
+    {
+        $nama = (string) config('database.connections.'.config('database.default').'.database');
+
+        if (! str_ends_with($nama, '_test')) {
+            throw new \RuntimeException("Tes dihentikan: database \"{$nama}\" bukan database tes dan akan dikosongkan. "
+                .'Kosongkan DB_DATABASE di terminal (variabel lingkungan mengalahkan phpunit.xml), lalu ulangi.');
+        }
+
+        return parent::setUpTraits();
+    }
+
+    /**
      * Tes tidak boleh menghubungi layanan luar. Layanan yang dipakai
      * (Have I Been Pwned, Cloudflare Turnstile) dipalsukan lewat palsukanLayananLuar().
      */
