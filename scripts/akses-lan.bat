@@ -78,6 +78,8 @@ if exist "%HIDUP%" exit /b 0
 >>"%HIDUP%" echo     DocumentRoot "C:/laragon/www/telaga/public"
 >>"%HIDUP%" echo     ServerName telaga-lan.test
 >>"%HIDUP%" echo     ServerAlias *
+>>"%HIDUP%" echo     # Di balik tunnel (Cloudflare) halaman dibuka lewat https; PHP perlu tahu agar tautan aset ikut https.
+>>"%HIDUP%" echo     SetEnvIf X-Forwarded-Proto https HTTPS=on
 >>"%HIDUP%" echo     ^<Directory "C:/laragon/www/telaga/public"^>
 >>"%HIDUP%" echo         AllowOverride All
 >>"%HIDUP%" echo         Require all granted
