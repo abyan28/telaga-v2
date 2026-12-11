@@ -94,6 +94,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Seharusnya**
 - Kata sandi yang valid tersimpan dan sesi lain akun itu dikeluarkan.
 - Langkah 2 dan 3 ditolak dengan pesan yang menjelaskan alasannya.
+- Kata sandi yang terlalu umum atau pernah bocor (misalnya `password`) juga ditolak, begitu pula kata sandi baru yang sama dengan yang lama. Karena itu akun `guru` tidak dapat dikembalikan ke `password`: catat kata sandi barunya, atau pakai akun contoh yang memang akan dibuang.
 
 ---
 
@@ -118,11 +119,13 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 **Langkah**
 1. Buka Manajemen Peran, pilih Bendahara, lalu lihat daftar izin.
-2. Coba buka peran Admin dan peran Wali.
+2. Cari peran Admin dan peran Wali di daftar.
 
 **Seharusnya**
 - Izin Bendahara dapat dicentang atau dilepas.
-- Peran Admin dan Wali dikunci: izinnya tidak dapat diubah dan peran Admin tidak dapat dihapus.
+- Peran Admin tampil dengan keterangan "Semua izin" dan tanpa tombol Ubah atau Hapus: izinnya tetap dan perannya tidak dapat dihapus.
+- Peran Wali tidak ada di daftar, karena izinnya tetap dan tidak diatur dari sini.
+- Peran yang masih dipegang akun tidak memiliki tombol Hapus.
 
 ### B3. Menonaktifkan akun dan melihat Log Aktivitas
 
@@ -141,8 +144,8 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 ### B4. Pengaturan 💻
 
 **Langkah**
-1. Buka Pengaturan. Halaman ini dibagi menjadi tab (Identitas, Kontak, Surat, Keuangan, Kelas dan PPDB, Hari Sekolah dan Rapor, Email).
-2. Ganti nama sekolah di tab Identitas, lalu simpan.
+1. Buka Pengaturan. Halaman ini dibagi menjadi tab (Identitas Aplikasi dan Sekolah, Kontak Sekolah, Surat dan Penanda Tangan, Keuangan, Kelas dan PPDB, Hari Sekolah dan Rapor, Email).
+2. Ganti nama sekolah di tab Identitas Aplikasi dan Sekolah, lalu simpan.
 3. Kosongkan satu isian wajib di tab yang tidak sedang terbuka, lalu tekan Simpan.
 
 **Seharusnya**
@@ -194,7 +197,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 ### C4. Pendaftaran PPDB: memeriksa dan menerima 💻
 
 **Langkah**
-1. Buka PPDB, lalu pilih satu pendaftaran berstatus Dikirim.
+1. Buka PPDB, lalu pilih satu pendaftaran berstatus Dikirim yang biaya pendaftarannya sudah Lunas (lihat tab Tagihan; bila belum ada, buat dan sahkan pembayarannya dulu).
 2. Pada tab Dokumen, terima atau tolak setiap dokumen.
 3. Kembali ke daftar, pilih pendaftaran lain, lalu minta perbaikan dengan catatan.
 
@@ -613,7 +616,7 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 1. Buka Absensi, lalu ajukan izin untuk satu hari.
 
 **Seharusnya**
-- Pengajuan masuk ke Operator dan wali kelas. Statusnya terlihat oleh wali.
+- Pengajuan muncul di daftar Pengajuan Izin untuk diproses Operator, dan wali kelas anak menerima notifikasi. Statusnya terlihat oleh wali.
 
 ### G4. Mengunduh rapor
 
