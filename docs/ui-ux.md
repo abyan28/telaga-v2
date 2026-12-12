@@ -102,7 +102,7 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 ### Penulisan teks
 - **Kapital di tiap kata** (Title Case) untuk judul halaman, butir dan kelompok menu, judul bagian, judul kolom tabel, label isian, label tombol atau tautan, dan judul dialog. Kata hubung dan kata depan tetap huruf kecil kecuali di awal: dan, atau, di, ke, dari, yang, untuk, dengan, pada, dalam, oleh, serta, tanpa, per. Berlaku juga untuk portal wali dan formulir PPDB. Contoh: "Akun Staf", "Peran dan Izin", "Email atau Username", "Lupa Kata Sandi?", "Tambah Akun Staf", "Hapus Peran Guru?".
 - **Huruf kapital biasa** (gaya kalimat) untuk yang lain: pesan galat dan pemberitahuan, teks petunjuk, keterangan, isi tampilan kosong, nilai status ("Belum aktif"), isi tabel, dan kalimat di landing page.
-- Singkatan tetap huruf besar semua (NIP, NPSN, HP, IP). Nama sendiri mengikuti penulisannya (WhatsApp).
+- Singkatan tetap huruf besar semua (NUPTK, NPSN, HP, IP). Nama sendiri mengikuti penulisannya (WhatsApp).
 
 ## 3. Mode gelap
 - Ada tombol mode gelap di panel staf, portal wali, dan landing page.

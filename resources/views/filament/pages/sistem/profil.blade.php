@@ -41,10 +41,6 @@
                     <dd class="font-medium">{{ $profil->jabatan ?? '-' }}</dd>
                 </div>
                 <div>
-                    <dt class="text-gray-500 dark:text-gray-400">NIP</dt>
-                    <dd class="font-medium">{{ $profil->nip ?? '-' }}</dd>
-                </div>
-                <div>
                     <dt class="text-gray-500 dark:text-gray-400">Gelar</dt>
                     <dd class="font-medium">{{ $profil->gelar ?? '-' }}</dd>
                 </div>

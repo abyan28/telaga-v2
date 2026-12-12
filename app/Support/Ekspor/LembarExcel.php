@@ -15,7 +15,7 @@ use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 /**
  * Pembantu menulis lembar Excel ekspor (arsi 6; spec 5.6): kepala berisi beberapa baris keterangan, tabel dengan baris
- * judul tebal yang dibekukan, dan pengubah buku menjadi isi berkas. Kolom teks (NIK, NUPTK, NIP, nomor telepon) ditulis
+ * judul tebal yang dibekukan, dan pengubah buku menjadi isi berkas. Kolom teks (NIK, NUPTK, nomor telepon) ditulis
  * sebagai teks agar angka nol di depan dan digit panjang tidak berubah, tanggal sebagai tanggal Excel, angka sebagai angka.
  */
 class LembarExcel

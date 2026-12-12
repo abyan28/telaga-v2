@@ -5,6 +5,7 @@ namespace App\Actions\Sistem;
 use App\Enums\Kesiswaan\JenisKelamin;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
 use App\Enums\Sistem\AksiLog;
+use App\Enums\Sistem\FungsiPegawai;
 use App\Enums\Sistem\StatusKepegawaian;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pegawai;
@@ -37,9 +38,19 @@ class SimpanPegawai
         $akun = $sasaran instanceof Akun ? $sasaran : $pegawai?->akun;
 
         $baku = $this->bakukan($data, $akun !== null);
+
+        // Fungsi akun Guru atau Kepala RA dibaca dari perannya, jadi yang tersimpan tidak ditimpa.
+        if (Pegawai::akunSelaluGuru($akun)) {
+            unset($baku['fungsi']);
+        }
         $isian = array_merge($pegawai?->ringkasan() ?? ['nama' => $akun?->nama], $baku);
 
-        $sah = Validator::make($isian, $this->aturan($pegawai), $this->pesan(), $this->namaIsian())->validate();
+        $sah = Validator::make($isian, $this->aturan($pegawai, $akun !== null), $this->pesan(), $this->namaIsian())->validate();
+
+        // Kolom fungsi tidak boleh null. Isian kosong berarti memakai yang tersimpan atau bawaan.
+        if (($sah['fungsi'] ?? null) === null) {
+            unset($sah['fungsi']);
+        }
 
         return DB::transaction(function () use ($pelaku, $pegawai, $akun, $sah, $data) {
             // Akun tanpa peran staf (wali atau calon wali) tidak punya menu Absen Saya, jadi tidak pernah wajib absen.
@@ -127,21 +138,21 @@ class SimpanPegawai
     }
 
     /**
-     * Aturan isian. Nama wajib. NIK harus 16 angka dan belum dipakai pegawai lain. NUPTK hanya angka. Format NIK dan
-     * NUPTK hanya diperiksa jika diisi.
+     * Aturan isian. Nama wajib, begitu juga Fungsi untuk pegawai tanpa akun. NIK harus 16 angka dan belum dipakai
+     * pegawai lain. NUPTK harus 16 angka. Format NIK dan NUPTK hanya diperiksa jika diisi.
      *
      * @return array<string, list<mixed>>
      */
-    private function aturan(?Pegawai $pegawai): array
+    private function aturan(?Pegawai $pegawai, bool $punyaAkun): array
     {
         return [
             'nama' => ['required', 'string', 'max:100'],
             'no_hp' => AturanIsianAkun::noHp(),
-            'nip' => ['nullable', 'string', 'max:30'],
             'jabatan' => ['nullable', 'string', 'max:100'],
+            'fungsi' => [Rule::requiredIf(! $punyaAkun), 'nullable', Rule::enum(FungsiPegawai::class)],
             'gelar' => ['nullable', 'string', 'max:50'],
             'nik' => ['nullable', 'string', 'regex:/^[0-9]{16}$/', Rule::unique('pegawai', 'nik')->ignore($pegawai?->id)],
-            'nuptk' => ['nullable', 'string', 'regex:/^[0-9]{1,20}$/'],
+            'nuptk' => ['nullable', 'string', 'regex:/^[0-9]{16}$/'],
             'jenis_kelamin' => ['nullable', Rule::enum(JenisKelamin::class)],
             'tempat_lahir' => ['nullable', 'string', 'max:100'],
             'tanggal_lahir' => ['nullable', 'date', 'before_or_equal:today'],
@@ -165,7 +176,8 @@ class SimpanPegawai
             'nama.required' => 'Nama pegawai wajib diisi.',
             'nik.regex' => 'NIK harus 16 angka.',
             'nik.unique' => 'NIK ini sudah dipakai pegawai lain.',
-            'nuptk.regex' => 'NUPTK hanya boleh berisi angka.',
+            'nuptk.regex' => 'NUPTK harus 16 angka.',
+            'fungsi.required' => 'Pilih fungsi pegawai.',
             'tanggal_lahir.before_or_equal' => 'Tanggal lahir tidak boleh di masa depan.',
         ] + AturanIsianAkun::pesanNoHp();
     }
@@ -180,8 +192,8 @@ class SimpanPegawai
         return [
             'nama' => 'nama',
             'no_hp' => 'nomor HP',
-            'nip' => 'NIP',
             'jabatan' => 'jabatan',
+            'fungsi' => 'fungsi',
             'gelar' => 'gelar',
             'nik' => 'NIK',
             'nuptk' => 'NUPTK',

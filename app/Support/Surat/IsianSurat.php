@@ -20,7 +20,7 @@ class IsianSurat
         'alamat_sekolah' => 'Alamat Sekolah',
         'kota' => 'Kota',
         'nama_kepala' => 'Nama Kepala RA',
-        'nip_kepala' => 'NIP Kepala RA',
+        'nuptk_kepala' => 'NUPTK Kepala RA',
         'tahun_ajaran' => 'Tahun Ajaran',
     ];
 
@@ -39,7 +39,7 @@ class IsianSurat
 
     private const PEGAWAI = [
         'nama_pegawai' => 'Nama Pegawai',
-        'nip' => 'NIP Pegawai',
+        'nuptk' => 'NUPTK Pegawai',
         'jabatan' => 'Jabatan',
         'tempat_lahir_pegawai' => 'Tempat Lahir Pegawai',
         'tanggal_lahir_pegawai' => 'Tanggal Lahir Pegawai',

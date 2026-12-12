@@ -18,7 +18,7 @@ use Filament\Schemas\Components\View;
 class PegawaiInfolist
 {
     /**
-     * Kepala profil: inisial nama, nama beserta gelar, lencana status akun, dan baris "jabatan, NIP, status
+     * Kepala profil: inisial nama, nama beserta gelar, lencana status akun, dan baris "jabatan, status
      * kepegawaian". Bagian yang kosong dilewati.
      */
     public static function kepala(): View
@@ -35,7 +35,6 @@ class PegawaiInfolist
                     : ['label' => AkunStafResource::labelStatus($akun->status), 'warna' => PegawaiResource::warnaStatusAkun($akun->status)],
                 'baris' => array_values(array_filter([
                     $pegawai->jabatan,
-                    filled($pegawai->nip) ? 'NIP '.$pegawai->nip : null,
                     $pegawai->status_kepegawaian?->label(),
                 ], filled(...))),
             ];
@@ -53,7 +52,7 @@ class PegawaiInfolist
             KerangkaProfil::tab('ringkasan', 'Ringkasan', 'lucide-briefcase', [
                 KerangkaProfil::kartu('Jabatan', 'lucide-briefcase', [
                     self::teks('jabatan', 'Jabatan'),
-                    self::teks('nip', 'NIP'),
+                    self::teks('fungsi', 'Fungsi')->state(fn (Pegawai $pegawai): string => $pegawai->fungsiBerlaku()->label()),
                     self::teks('gelar', 'Gelar di Belakang Nama'),
                 ]),
                 KerangkaProfil::kartu('Kepegawaian', 'lucide-badge-check', [

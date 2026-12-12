@@ -51,7 +51,7 @@ class DataLengkapPegawai implements DataLengkap
             $akun = $pegawai->akun;
             $baris[] = array_map(fn (mixed $nilai): mixed => BukuDataLengkap::nilai($nilai), [
                 $pegawai->nama, $akun?->email, $akun?->username, $pegawai->nomorHp(), $akun?->peran->pluck('nama'), $akun?->status, $akun?->wajib_absen,
-                $pegawai->nip, $pegawai->jabatan, $pegawai->gelar, $pegawai->nik, $pegawai->nuptk, $pegawai->jenis_kelamin,
+                $pegawai->jabatan, $pegawai->fungsiBerlaku(), $pegawai->gelar, $pegawai->nik, $pegawai->nuptk, $pegawai->jenis_kelamin,
                 $pegawai->tempat_lahir, $pegawai->tanggal_lahir, $pegawai->pendidikan_terakhir, $pegawai->jurusan,
                 $pegawai->status_kepegawaian, $pegawai->mulai_mengajar, $pegawai->sertifikasi_pendidik, $pegawai->alamat,
             ]);
@@ -61,7 +61,7 @@ class DataLengkapPegawai implements DataLengkap
             [
                 'nama' => 'Pegawai',
                 'judul' => [
-                    'Nama', 'Email', 'Username', 'Nomor HP', 'Peran', 'Status Akun', 'Wajib Absen', 'NIP', 'Jabatan', 'Gelar', 'NIK', 'NUPTK',
+                    'Nama', 'Email', 'Username', 'Nomor HP', 'Peran', 'Status Akun', 'Wajib Absen', 'Jabatan', 'Fungsi', 'Gelar', 'NIK', 'NUPTK',
                     'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Pendidikan Terakhir', 'Jurusan', 'Status Kepegawaian',
                     'Mulai Mengajar', 'Sertifikasi Pendidik', 'Alamat',
                 ],

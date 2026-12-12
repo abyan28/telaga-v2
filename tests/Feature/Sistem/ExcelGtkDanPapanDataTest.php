@@ -83,14 +83,14 @@ class ExcelGtkDanPapanDataTest extends TestCase
     {
         $siti = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890']);
         $this->beriProfil($siti, [
-            'nip' => '198503122010012001', 'jabatan' => 'Guru Kelompok A', 'gelar' => 'S.Pd', 'nik' => '3215015203850001', 'nuptk' => '1234567890123456',
+            'jabatan' => 'Guru Kelompok A', 'gelar' => 'S.Pd', 'nik' => '3215015203850001', 'nuptk' => '1234567890123456',
             'jenis_kelamin' => JenisKelamin::Perempuan, 'tempat_lahir' => 'Karawang', 'tanggal_lahir' => '1985-03-12',
             'pendidikan_terakhir' => PendidikanOrangTua::D4S1, 'jurusan' => 'PAUD', 'status_kepegawaian' => StatusKepegawaian::Gty,
             'mulai_mengajar' => '2015-07-13', 'sertifikasi_pendidik' => true, 'alamat' => 'Jl. Uji No. 5',
         ]);
 
         $kepala = Akun::factory()->berperan(PeranBawaan::KepalaRa)->create(['nama' => 'Erni Uji']);
-        $this->beriProfil($kepala, ['jabatan' => 'Kepala RA', 'jenis_kelamin' => JenisKelamin::Perempuan, 'status_kepegawaian' => StatusKepegawaian::Pns]);
+        $this->beriProfil($kepala, ['jabatan' => 'Kepala RA', 'jenis_kelamin' => JenisKelamin::Perempuan, 'status_kepegawaian' => StatusKepegawaian::Lainnya]);
 
         $this->beriProfil($this->operator, ['jabatan' => 'Operator Sekolah', 'jenis_kelamin' => JenisKelamin::LakiLaki, 'nik' => '3215011203900002']);
 
@@ -125,14 +125,14 @@ class ExcelGtkDanPapanDataTest extends TestCase
 
         $this->assertSame([BukuDaftarGtk::LEMBAR_GURU, BukuDaftarGtk::LEMBAR_TENDIK], $buku->getSheetNames());
         // Baris judul `Daftar_GTK.xlsx` EMIS yang disimpan TELAGA, berurutan (disalin sebagai daftar tetap tanpa data pegawai).
-        $this->assertSame(['Nama Lengkap', 'NIK', 'NUPTK', 'Status Kepegawaian', 'NIP', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nomor Handphone', 'Email', 'Tugas'], BukuDaftarGtk::KOLOM_EMIS);
+        $this->assertSame(['Nama Lengkap', 'NIK', 'NUPTK', 'Status Kepegawaian', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nomor Handphone', 'Email', 'Tugas'], BukuDaftarGtk::KOLOM_EMIS);
 
         foreach ([BukuDaftarGtk::LEMBAR_GURU, BukuDaftarGtk::LEMBAR_TENDIK] as $lembar) {
             $judul = array_values(array_filter($this->baris($buku, $lembar)[0], fn ($sel) => $sel !== null));
 
             $this->assertSame(BukuDaftarGtk::judul(), $judul);
             $this->assertNotContains('Password Awal', $judul);
-            $this->assertSame(BukuDaftarGtk::KOLOM_EMIS, array_slice($judul, 0, 11));
+            $this->assertSame(BukuDaftarGtk::KOLOM_EMIS, array_slice($judul, 0, 10));
         }
     }
 
@@ -149,34 +149,33 @@ class ExcelGtkDanPapanDataTest extends TestCase
         $this->assertCount(2, $guru);
         // Berurutan menurut nama: Erni (Kepala RA) lalu Siti.
         $this->assertSame('Erni Uji', $guru[0][0]);
-        $this->assertSame('PNS', $guru[0][3]);
+        $this->assertSame('Lainnya', $guru[0][3]);
 
         $siti = $guru[1];
         $this->assertSame('Siti Aminah, S.Pd', $siti[0]);
         $this->assertSame('3215015203850001', (string) $siti[1]);
         $this->assertSame('1234567890123456', (string) $siti[2]);
         $this->assertSame(StatusKepegawaian::Gty->label(), $siti[3]);
-        $this->assertSame('198503122010012001', (string) $siti[4]);
-        $this->assertSame('Perempuan', $siti[5]);
-        $this->assertSame('Karawang', $siti[6]);
-        $this->assertSame('081234567890', (string) $siti[8]);
-        $this->assertSame('siti@contoh.test', $siti[9]);
-        $this->assertSame('Guru Kelompok A', $siti[10]);
-        $this->assertSame('D4/S1', $siti[11]);
-        $this->assertSame('PAUD', $siti[12]);
-        $this->assertSame('Sudah', $siti[14]);
-        $this->assertSame('Jl. Uji No. 5', $siti[15]);
+        $this->assertSame('Perempuan', $siti[4]);
+        $this->assertSame('Karawang', $siti[5]);
+        $this->assertSame('081234567890', (string) $siti[7]);
+        $this->assertSame('siti@contoh.test', $siti[8]);
+        $this->assertSame('Guru Kelompok A', $siti[9]);
+        $this->assertSame('D4/S1', $siti[10]);
+        $this->assertSame('PAUD', $siti[11]);
+        $this->assertSame('Sudah', $siti[13]);
+        $this->assertSame('Jl. Uji No. 5', $siti[14]);
 
         $lembarGuru = $buku->getSheetByName(BukuDaftarGtk::LEMBAR_GURU);
         $this->assertSame('s', $lembarGuru->getCell('B3')->getDataType());
-        $this->assertSame('1985-03-12', Carbon::instance(Date::excelToDateTimeObject($lembarGuru->getCell('H3')->getValue()))->toDateString());
-        $this->assertSame('dd/mm/yyyy', $lembarGuru->getCell('H3')->getStyle()->getNumberFormat()->getFormatCode());
+        $this->assertSame('1985-03-12', Carbon::instance(Date::excelToDateTimeObject($lembarGuru->getCell('G3')->getValue()))->toDateString());
+        $this->assertSame('dd/mm/yyyy', $lembarGuru->getCell('G3')->getStyle()->getNumberFormat()->getFormatCode());
 
         $tendik = $this->baris($buku, BukuDaftarGtk::LEMBAR_TENDIK, 2);
         $this->assertCount(1, $tendik);
         $this->assertSame('Operator Uji', $tendik[0][0]);
-        $this->assertSame('Laki-laki', $tendik[0][5]);
-        $this->assertSame('Operator Sekolah', $tendik[0][10]);
+        $this->assertSame('Laki-laki', $tendik[0][4]);
+        $this->assertSame('Operator Sekolah', $tendik[0][9]);
     }
 
     /**
@@ -253,7 +252,7 @@ class ExcelGtkDanPapanDataTest extends TestCase
         $pendidik = $this->baris($buku, BukuPapanData::LEMBAR_PENDIDIK, 11);
         $this->assertSame(BukuPapanData::judulPendidik(), array_slice($pendidik[0], 0, 9));
         $this->assertCount(4, $pendidik);
-        $this->assertSame([1, 'Erni Uji', 'P', '-', 'Kepala RA', '-', 'PNS'], array_slice($pendidik[1], 0, 7));
+        $this->assertSame([1, 'Erni Uji', 'P', '-', 'Kepala RA', '-', 'Lainnya'], array_slice($pendidik[1], 0, 7));
         $this->assertSame([2, 'Operator Uji', 'L'], array_slice($pendidik[2], 0, 3));
         $this->assertSame(3, $pendidik[3][0]);
         $this->assertSame('Siti Aminah, S.Pd', $pendidik[3][1]);

@@ -280,11 +280,11 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Kepegawaian, lalu Pegawai.
-2. Tekan Tambah Pegawai. Isi Nama `Pegawai Uji`, Jabatan `Tenaga Honor`, dan NIK 16 angka (misalnya `3201010101010001`). Biarkan isian lain kosong lalu simpan.
+2. Tekan Tambah Pegawai. Isi Nama `Pegawai Uji`, Jabatan `Tenaga Honor`, Fungsi `Tenaga Kependidikan`, dan NIK 16 angka (misalnya `3201010101010001`). Biarkan isian lain kosong lalu simpan.
 3. Cari "Pegawai Uji" di daftar.
 
 **Seharusnya**
-- Jendela Tambah Pegawai hanya mewajibkan Nama. Isian Nomor HP ada, tetapi sakelar Wajib Absen tidak tampil karena pegawai ini belum punya akun.
+- Jendela Tambah Pegawai hanya mewajibkan Nama dan Fungsi. Isian Nomor HP ada, tetapi sakelar Wajib Absen tidak tampil karena pegawai ini belum punya akun.
 - Setelah disimpan muncul pemberitahuan "Pegawai ditambahkan." dan barisnya tampil dengan lencana abu-abu "Tanpa akun".
 - Saringan Akun di daftar memuat Semua, Terhubung, dan Tanpa akun. Pilihan Tanpa akun menampilkan "Pegawai Uji", "Suharto", "Anwar Sanusi", "Mulyani", dan "Dwi Astuti". "Penjaga Contoh" dan "Ratmini" tidak ada di sana karena sudah dibuatkan akun wali di C6.
 - Penambahan tercatat di Log Aktivitas.
@@ -293,7 +293,8 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 - Kosongkan Nama lalu simpan: ditolak, dengan pesan "Nama pegawai wajib diisi." di isian Nama.
 - Isi NIK `12345` : ditolak, "NIK harus 16 angka."
 - Tambah pegawai lain dengan NIK yang sama seperti "Pegawai Uji": ditolak, "NIK ini sudah dipakai pegawai lain."
-- Isi NUPTK dengan huruf, atau Nomor HP kurang dari 9 angka: ditolak dengan pesan di isiannya.
+- Isi NUPTK selain 16 angka, atau Nomor HP kurang dari 9 angka: ditolak dengan pesan di isiannya.
+- Fungsi wajib dipilih untuk pegawai tanpa akun. Pegawai yang akunnya berperan Guru atau Kepala RA berfungsi Guru dan isiannya terkunci.
 - Buka Tanggal Lahir: tanggal di masa depan tidak dapat dipilih.
 
 ### C9. Mengubah pegawai: nama akun ikut berubah 💻 [done]
@@ -350,7 +351,7 @@ Akun yang dipakai: `guru2` (Guru Qiraati Contoh, peran Guru), satu-satunya akun 
 4. Ulangi langkah 1 dan 3 di ponsel (jendela browser sekitar 360 px). Coba juga mode gelap.
 
 **Seharusnya**
-- Bagian atas berisi lingkaran inisial (pegawai tidak memakai foto), nama beserta gelar, lencana "Tanpa akun" atau status akun, dan baris "jabatan · NIP · status kepegawaian". Bagian atas ini tetap terlihat di semua tab.
+- Bagian atas berisi lingkaran inisial (pegawai tidak memakai foto), nama beserta gelar, lencana "Tanpa akun" atau status akun, dan baris "jabatan · status kepegawaian". Bagian atas ini tetap terlihat di semua tab.
 - Ringkasan memuat jabatan dan kepegawaian, Identitas memuat NIK, NUPTK, tempat dan tanggal lahir, alamat, serta nomor HP. Isian kosong tampil "-".
 - Alamat halaman memuat `?tab=identitas` dan tab yang sama terbuka setelah dimuat ulang.
 - Untuk pegawai tanpa akun, tab Akun dan Absensi berisi keterangan bahwa pegawai belum punya akun masuk. Kepala halaman menampilkan tombol Ubah Pegawai, Hubungkan Akun, Buat Akun Wali, dan (hanya bagi Admin) Buat Akun.

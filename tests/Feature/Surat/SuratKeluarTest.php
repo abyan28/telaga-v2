@@ -229,7 +229,7 @@ class SuratKeluarTest extends TestCase
         $this->assertSame([], HtmlSurat::tanda($isi));
         $this->assertStringContainsString('Nomor: '.$surat->nomor, $isi);
         $this->assertStringContainsString('Ibu Kepala pada 8 Desember 2026', $isi);
-        $this->assertSame(['nama' => 'Ibu Kepala', 'jabatan' => 'Kepala RA', 'nip' => '-'], $surat->isi_terbit['penanda'] ?? null);
+        $this->assertSame(['nama' => 'Ibu Kepala', 'jabatan' => 'Kepala RA', 'nuptk' => '-'], $surat->isi_terbit['penanda'] ?? null);
         $this->assertSame($this->kepala->id, $surat->penanda_tangan_id);
 
         $this->kepala->update(['nama' => 'Nama Baru']);

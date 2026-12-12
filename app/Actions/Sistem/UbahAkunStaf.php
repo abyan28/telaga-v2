@@ -17,7 +17,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Admin mengubah akun guru atau staf: nama, nomor HP, email, dan peran (alur 3).
- * Username diubah pemiliknya sendiri. NIP dan jabatan ada di data pegawai (SimpanPegawai). Nama pegawai yang terhubung ikut berubah.
+ * Username diubah pemiliknya sendiri. Jabatan ada di data pegawai (SimpanPegawai). Nama pegawai yang terhubung ikut berubah.
  */
 class UbahAkunStaf
 {

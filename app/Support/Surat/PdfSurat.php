@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\File;
  *
  * @phpstan-import-type Kop from KopSurat
  *
- * @phpstan-type IsiPdf array{judul: string, kop: Kop, isi: string, tanggal: string, penanda: array{nama: string, jabatan: string, nip: string}|null, tanda_tangan: string|null, stempel: string|null, cap: string|null}
+ * @phpstan-type IsiPdf array{judul: string, kop: Kop, isi: string, tanggal: string, penanda: array{nama: string, jabatan: string, nuptk?: string}|null, tanda_tangan: string|null, stempel: string|null, cap: string|null}
  */
 class PdfSurat
 {

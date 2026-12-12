@@ -8,6 +8,8 @@ use App\Actions\Sistem\HubungkanAkunPegawai;
 use App\Actions\Sistem\SimpanPegawai;
 use App\Enums\Kesiswaan\JenisKelamin;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
+use App\Enums\Sistem\FungsiPegawai;
+use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
 use App\Filament\Resources\Kesiswaan\AkunWali\AkunWaliResource;
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
@@ -36,6 +38,7 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -123,8 +126,8 @@ class PegawaiResource extends Resource
                 Select::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan()),
                 TextInput::make('nik')->label('NIK')->inputMode('numeric')->maxLength(16)
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NIK harus 16 angka.'])),
-                TextInput::make('nuptk')->label('NUPTK')->inputMode('numeric')->maxLength(20)
-                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{1,20}', 'title' => 'NUPTK hanya berisi angka.'])),
+                TextInput::make('nuptk')->label('NUPTK')->inputMode('numeric')->maxLength(16)
+                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NUPTK harus 16 angka.'])),
                 TextInput::make('tempat_lahir')->label('Tempat Lahir')->maxLength(100),
                 DatePicker::make('tanggal_lahir')->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 TextInput::make('no_hp')->label('Nomor HP')
@@ -136,7 +139,11 @@ class PegawaiResource extends Resource
             ]),
             Section::make('Jabatan')->icon('lucide-briefcase')->columns(2)->schema([
                 TextInput::make('jabatan')->label('Jabatan')->helperText('Misalnya Kepala RA atau Guru. Dipakai di surat.')->maxLength(100),
-                TextInput::make('nip')->label('NIP')->maxLength(30),
+                Select::make('fungsi')->label('Fungsi')->options(FungsiPegawai::pilihan())->required()
+                    ->disabled(fn (mixed $record): bool => Pegawai::akunSelaluGuru(self::akunDari($record)))
+                    ->helperText(fn (mixed $record): string => Pegawai::akunSelaluGuru(self::akunDari($record))
+                        ? 'Akun berperan Guru atau Kepala RA selalu Guru.'
+                        : 'Menentukan lembar di Excel Daftar GTK. Tugas rangkapan ditulis di Jabatan.'),
                 Select::make('status_kepegawaian')->label('Status Kepegawaian')->options(StatusKepegawaian::pilihan()),
                 DatePicker::make('mulai_mengajar')->label('Mulai Mengajar')->native(false)->displayFormat('d/m/Y'),
                 Select::make('pendidikan_terakhir')->label('Pendidikan Terakhir')->options(PendidikanOrangTua::pilihan()),
@@ -162,8 +169,14 @@ class PegawaiResource extends Resource
         $akun = self::akunDari($sumber);
         $pegawai = $sumber instanceof Pegawai ? $sumber : $sumber->pegawai;
 
-        return ($pegawai?->ringkasan() ?? ['nama' => $akun?->nama])
-            + ($akun === null ? [] : ['wajib_absen' => PegawaiInfolist::wajibAbsen($akun)]);
+        $isian = ($pegawai?->ringkasan() ?? ['nama' => $akun?->nama])
+            + ($akun === null ? [] : ['wajib_absen' => PegawaiInfolist::wajibAbsen($akun), 'fungsi' => FungsiPegawai::Tendik->value]);
+
+        if (Pegawai::akunSelaluGuru($akun)) {
+            $isian['fungsi'] = FungsiPegawai::Guru->value;
+        }
+
+        return $isian;
     }
 
     /**
@@ -313,7 +326,7 @@ class PegawaiResource extends Resource
     }
 
     /**
-     * Daftar pegawai dengan jabatan, NIP, status kepegawaian, dan keadaan akunnya.
+     * Daftar pegawai dengan jabatan, fungsi, status kepegawaian, dan keadaan akunnya.
      */
     public static function table(Table $table): Table
     {
@@ -328,7 +341,16 @@ class PegawaiResource extends Resource
                         ->weight('bold')
                         ->sortable(),
                     TextColumn::make('jabatan')->label('Jabatan')->placeholder('-')->searchable()->sortable(),
-                    TextColumn::make('nip')->label('NIP')->placeholder('-')->searchable()->toggleable()->sortable(),
+                    TextColumn::make('fungsi')
+                        ->label('Fungsi')
+                        ->badge()
+                        ->color('gray')
+                        ->state(fn (Pegawai $record): string => $record->fungsiBerlaku()->label())
+                        ->toggleable()
+                        ->sortable(query: fn (Builder $query, string $arah): Builder => $query->orderByRaw(
+                            'CASE WHEN pegawai.fungsi = ? OR EXISTS (SELECT 1 FROM akun_peran JOIN peran ON peran.id = akun_peran.peran_id WHERE akun_peran.akun_id = pegawai.akun_id AND peran.kode IN (?, ?)) THEN 0 ELSE 1 END '.(strtolower($arah) === 'desc' ? 'desc' : 'asc'),
+                            [FungsiPegawai::Guru->value, PeranBawaan::Guru->value, PeranBawaan::KepalaRa->value],
+                        )),
                     TextColumn::make('status_kepegawaian')
                         ->label('Status Kepegawaian')
                         ->badge()
@@ -358,6 +380,10 @@ class PegawaiResource extends Resource
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('akun')->whereColumn('akun.id', 'pegawai.akun_id')->select('akun.wajib_absen'))),
                 ])
                 ->filters([
+                    SelectFilter::make('fungsi')
+                        ->label('Fungsi')
+                        ->options(FungsiPegawai::pilihan())
+                        ->query(fn (Builder $query, array $data): Builder => ($fungsi = FungsiPegawai::tryFrom((string) ($data['value'] ?? ''))) === null ? $query : $query->whereIn('pegawai.id', Pegawai::query()->berfungsi($fungsi)->select('id'))),
                     TernaryFilter::make('akun_ada')
                         ->label('Akun')
                         ->placeholder('Semua')

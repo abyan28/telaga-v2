@@ -2,10 +2,9 @@
 
 namespace App\Support\Ekspor;
 
-use App\Enums\Sistem\PeranBawaan;
+use App\Enums\Sistem\FungsiPegawai;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pegawai;
-use App\Models\Sistem\Peran;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -22,7 +21,7 @@ class BukuDaftarGtk
     public const LEMBAR_TENDIK = 'Tenaga Kependidikan';
 
     /** Kolom `Daftar_GTK` EMIS yang disimpan TELAGA, berurutan seperti di EMIS. */
-    public const KOLOM_EMIS = ['Nama Lengkap', 'NIK', 'NUPTK', 'Status Kepegawaian', 'NIP', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nomor Handphone', 'Email', 'Tugas'];
+    public const KOLOM_EMIS = ['Nama Lengkap', 'NIK', 'NUPTK', 'Status Kepegawaian', 'Jenis Kelamin', 'Tempat Lahir', 'Tanggal Lahir', 'Nomor Handphone', 'Email', 'Tugas'];
 
     /** Kolom tambahan dari data pegawai setelah kolom EMIS. */
     public const KOLOM_TAMBAHAN = ['Pendidikan Terakhir', 'Jurusan', 'Mulai Mengajar', 'Sertifikasi Pendidik', 'Alamat'];
@@ -54,12 +53,11 @@ class BukuDaftarGtk
     }
 
     /**
-     * Apakah pegawai masuk lembar Guru: akunnya berperan Guru atau Kepala RA (di EMIS Kepala Madrasah juga terdaftar
-     * sebagai guru). Pegawai tanpa akun masuk lembar Tenaga Kependidikan.
+     * Apakah pegawai masuk lembar Guru, menurut fungsi yang berlaku.
      */
     public static function termasukGuru(Pegawai $pegawai): bool
     {
-        return $pegawai->akun?->peran->contains(fn (Peran $peran): bool => in_array($peran->kode, [PeranBawaan::Guru, PeranBawaan::KepalaRa], true)) ?? false;
+        return $pegawai->fungsiBerlaku() === FungsiPegawai::Guru;
     }
 
     /**
@@ -83,8 +81,8 @@ class BukuDaftarGtk
                 ->values()
                 ->all();
 
-            // Kolom teks: NIK, NUPTK, NIP, nomor handphone. Tanggal ditulis dari objek tanggal.
-            LembarExcel::tabel($lembar, 1, self::judul(), $baris, [1, 2, 4, 8]);
+            // Kolom teks: NIK, NUPTK, nomor handphone. Tanggal ditulis dari objek tanggal.
+            LembarExcel::tabel($lembar, 1, self::judul(), $baris, [1, 2, 7]);
         }
 
         $buku->setActiveSheetIndex(0);
@@ -104,7 +102,6 @@ class BukuDaftarGtk
             $pegawai->nik,
             $pegawai->nuptk,
             $pegawai->status_kepegawaian?->label(),
-            $pegawai->nip,
             $pegawai->jenis_kelamin?->label(),
             $pegawai->tempat_lahir,
             $pegawai->tanggal_lahir,

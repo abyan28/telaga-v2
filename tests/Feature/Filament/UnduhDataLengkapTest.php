@@ -189,7 +189,7 @@ class UnduhDataLengkapTest extends TestCase
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
         $this->actingAs($admin);
         $guru = $this->buatPegawai('Bu Guru Uji');
-        Pegawai::query()->create(['akun_id' => $guru->id, 'nip' => '198001012005012001', 'jabatan' => 'Guru Kelas', 'nuptk' => '1234567890123456']);
+        Pegawai::query()->create(['akun_id' => $guru->id, 'jabatan' => 'Guru Kelas', 'nuptk' => '1234567890123456']);
 
         Livewire::test(DaftarPegawai::class)
             ->assertActionVisible(TestAction::make('unduhLengkap')->table())

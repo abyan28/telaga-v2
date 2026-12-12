@@ -147,7 +147,6 @@ class AkunStafResource extends Resource
                     TextColumn::make('username')->label('Username')->searchable()->toggleable()->sortable(),
                     TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable()->sortable(),
                     TextColumn::make('pegawai.jabatan')->label('Jabatan')->placeholder('-')->toggleable()->sortable(),
-                    TextColumn::make('pegawai.nip')->label('NIP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     TextColumn::make('peran.nama')->label('Peran')->badge()->color('gray')
                         // Menurut nama peran pertama secara abjad.
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('akun_peran')

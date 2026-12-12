@@ -14,8 +14,6 @@ enum StatusKepegawaian: string implements PilihanIsian
 
     case Gty = 'gty';
     case Gtt = 'gtt';
-    case Pns = 'pns';
-    case Pppk = 'pppk';
     case Lainnya = 'lainnya';
 
     /**
@@ -24,10 +22,8 @@ enum StatusKepegawaian: string implements PilihanIsian
     public function label(): string
     {
         return match ($this) {
-            self::Gty => 'GTY (Guru Tetap Yayasan)',
-            self::Gtt => 'GTT (Guru Tidak Tetap)',
-            self::Pns => 'PNS',
-            self::Pppk => 'PPPK',
+            self::Gty => 'GTY/PTY (Guru/Pegawai Tetap Yayasan)',
+            self::Gtt => 'GTT/PTT (Guru/Pegawai Tidak Tetap)',
             self::Lainnya => 'Lainnya',
         };
     }

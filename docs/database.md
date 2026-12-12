@@ -146,17 +146,17 @@ Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti pen
 | `nama` | VARCHAR(100) | ya | Tanpa gelar. Mengubahnya mengubah `akun.nama` pegawai yang terhubung, dan sebaliknya. |
 | `no_hp` | VARCHAR(20) | tidak | Hanya untuk pegawai tanpa akun. Pegawai berakun memakai `akun.no_hp`. Pindah ke akun saat dihubungkan bila akun belum punya. |
 | `akun_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke `akun`. Kosong untuk pegawai yang hanya dicatat. Dapat diisi belakangan lewat Hubungkan Akun. |
-| `nip` | VARCHAR(30) | tidak | Dipakai di surat (bagian 11) |
+| `fungsi` | VARCHAR(10) | ya | `guru` atau `tendik` (bawaan). Akun berperan Guru atau Kepala RA selalu dibaca Guru, apa pun isi kolom ini |
 | `jabatan` | VARCHAR(100) | tidak | Teks bebas, misalnya Kepala RA atau Guru. Dipakai di surat dan papan data sekolah. |
 | `gelar` | VARCHAR(50) | tidak | Gelar di belakang nama, misalnya S.Pd |
 | `nik` | CHAR(16) | tidak | Unik |
-| `nuptk` | VARCHAR(20) | tidak | |
+| `nuptk` | VARCHAR(20) | tidak | Tepat 16 angka. Dipakai di surat (bagian 11) |
 | `jenis_kelamin` | CHAR(1) | tidak | `L` atau `P` |
 | `tempat_lahir` | VARCHAR(100) | tidak | |
 | `tanggal_lahir` | DATE | tidak | |
 | `pendidikan_terakhir` | VARCHAR(20) | tidak | Kode dari daftar pilihan pendidikan (sama dengan pilihan orang tua) |
 | `jurusan` | VARCHAR(100) | tidak | |
-| `status_kepegawaian` | VARCHAR(10) | tidak | `gty`, `gtt`, `pns`, `pppk`, `lainnya` |
+| `status_kepegawaian` | VARCHAR(10) | tidak | `gty`, `gtt`, `lainnya` |
 | `mulai_mengajar` | DATE | tidak | |
 | `sertifikasi_pendidik` | BOOLEAN | tidak | |
 | `alamat` | VARCHAR(255) | tidak | |
@@ -1615,7 +1615,7 @@ erDiagram
 | `nomor` | VARCHAR(60) | tidak | Unik. Dibuat saat terbit dari pengaturan `format_nomor_surat` dan penghitung `nomor_urut` per tahun ajaran. |
 | `tanggal_surat` | DATE | tidak | Tanggal terbit. Dasar bulan dan tahun pada nomor. |
 | `penanda_tangan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` dari pengaturan `akun_penanda_tangan_id` saat terbit |
-| `isi_terbit` | JSON | tidak | Salinan saat terbit: isi surat, kop, ukuran kertas, serta nama, jabatan, dan NIP penanda tangan |
+| `isi_terbit` | JSON | tidak | Salinan saat terbit: isi surat, kop, ukuran kertas, serta nama, jabatan, dan NUPTK penanda tangan |
 | `pindaian` | VARCHAR(255) | tidak | Lokasi berkas pindaian surat yang sudah ditandatangani. Tidak wajib. |
 | `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
 | `diterbitkan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |

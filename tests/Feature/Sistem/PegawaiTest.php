@@ -7,12 +7,14 @@ use App\Actions\Sistem\HubungkanAkunPegawai;
 use App\Actions\Sistem\SimpanPegawai;
 use App\Actions\Sistem\UbahAkunStaf;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
+use App\Enums\Sistem\FungsiPegawai;
 use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Models\Sistem\Pegawai;
 use App\Models\Sistem\Peran;
+use App\Support\Ekspor\BukuDaftarGtk;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -54,7 +56,7 @@ class PegawaiTest extends TestCase
         return array_merge([
             'nama' => 'Siti Aminah',
             'jabatan' => 'Guru Kelompok B',
-            'nip' => '198001012005012001',
+            'fungsi' => 'tendik',
             'gelar' => 'S.Pd',
             'nik' => '3215010101800001',
             'nuptk' => '1234567890123456',
@@ -107,7 +109,7 @@ class PegawaiTest extends TestCase
 
     public function test_pegawai_tanpa_akun_ditambah_dengan_nama_wajib(): void
     {
-        $pegawai = $this->simpan($this->operator(), null, ['nama' => '  Pak Penjaga ', 'jabatan' => 'Penjaga Sekolah', 'no_hp' => '081234567890']);
+        $pegawai = $this->simpan($this->operator(), null, ['fungsi' => 'tendik', 'nama' => '  Pak Penjaga ', 'jabatan' => 'Penjaga Sekolah', 'no_hp' => '081234567890']);
 
         $this->assertNull($pegawai->akun_id);
         $this->assertSame('Pak Penjaga', $pegawai->nama);
@@ -135,7 +137,7 @@ class PegawaiTest extends TestCase
         $this->assertSame(1, Pegawai::query()->count());
         $pegawai = $guru->fresh()->pegawai;
         $this->assertSame('Wali Kelas B', $pegawai->jabatan);
-        $this->assertSame('198001012005012001', $pegawai->nip, 'Isian yang tidak dikirim tetap.');
+        $this->assertSame('1234567890123456', $pegawai->nuptk, 'Isian yang tidak dikirim tetap.');
 
         $log = LogAktivitas::query()->where('aksi', 'ubah')->sole();
         $this->assertSame(['jabatan' => 'Guru Kelompok B'], $log->nilai_lama);
@@ -184,11 +186,11 @@ class PegawaiTest extends TestCase
 
     public function test_semua_isian_selain_nama_tidak_wajib_dan_teks_kosong_menjadi_null(): void
     {
-        $pegawai = $this->simpan($this->operator(), $this->guru(), ['jabatan' => '  ', 'nik' => '', 'nip' => ' 123 ']);
+        $pegawai = $this->simpan($this->operator(), $this->guru(), ['jabatan' => '  ', 'nik' => '', 'gelar' => ' M.Pd ']);
 
         $this->assertNull($pegawai->jabatan);
         $this->assertNull($pegawai->nik);
-        $this->assertSame('123', $pegawai->nip);
+        $this->assertSame('M.Pd', $pegawai->gelar);
     }
 
     public function test_isian_yang_dikosongkan_menjadi_null(): void
@@ -218,7 +220,10 @@ class PegawaiTest extends TestCase
             'pendidikan tidak dikenal' => [['pendidikan_terakhir' => 'sma_dulu'], 'pendidikan_terakhir'],
             'tanggal lahir masa depan' => [['tanggal_lahir' => '2999-01-01'], 'tanggal_lahir'],
             'jabatan terlalu panjang' => [['jabatan' => str_repeat('a', 101)], 'jabatan'],
-            'NIP terlalu panjang' => [['nip' => str_repeat('1', 31)], 'nip'],
+            'NUPTK 15 angka' => [['nuptk' => str_repeat('1', 15)], 'nuptk'],
+            'NUPTK 17 angka' => [['nuptk' => str_repeat('1', 17)], 'nuptk'],
+            'fungsi tidak dikenal' => [['fungsi' => 'penjaga'], 'fungsi'],
+            'fungsi kosong pada pegawai tanpa akun' => [['fungsi' => null], 'fungsi'],
             'nama terlalu panjang' => [['nama' => str_repeat('a', 101)], 'nama'],
             'nomor HP bukan angka' => [['no_hp' => '0812abc'], 'no_hp'],
             'nomor HP terlalu pendek' => [['no_hp' => '0812'], 'no_hp'],
@@ -330,7 +335,7 @@ class PegawaiTest extends TestCase
             $this->expectException(AuthorizationException::class);
         }
 
-        $this->simpan($pelaku, null, ['nama' => 'Baru']);
+        $this->simpan($pelaku, null, ['fungsi' => 'tendik', 'nama' => 'Baru']);
         $this->simpan($pelaku, $ada, ['jabatan' => 'Penjaga']);
 
         $this->assertSame(2, Pegawai::query()->count());
@@ -347,14 +352,47 @@ class PegawaiTest extends TestCase
         $this->simpan($guru, $pegawai, ['jabatan' => 'Kepala RA']);
     }
 
-    public function test_kolom_nip_dan_jabatan_ada_di_pegawai_bukan_di_akun(): void
+    public function test_fungsi_akun_guru_dan_kepala_ra_mengikuti_perannya(): void
+    {
+        $operator = $this->operator();
+
+        foreach ([PeranBawaan::Guru, PeranBawaan::KepalaRa] as $peran) {
+            $akun = Akun::factory()->berperan($peran)->create();
+            $pegawai = $this->simpan($operator, $akun, ['fungsi' => 'tendik']);
+
+            $this->assertSame(FungsiPegawai::Guru, $pegawai->fresh()->fungsiBerlaku());
+
+            // Fungsi tidak disimpan ganda, jadi pencabutan peran langsung mengubahnya.
+            $akun->peran()->sync([Peran::bawaan(PeranBawaan::Operator)->id]);
+            $this->assertSame(FungsiPegawai::Tendik, $pegawai->fresh()->fungsiBerlaku());
+        }
+    }
+
+    public function test_fungsi_akun_bukan_guru_dan_pegawai_tanpa_akun_dipilih_manual(): void
+    {
+        $operator = $this->operator();
+        $guru = $this->simpan($operator, $this->guru(), []);
+        $bendahara = $this->simpan($operator, Akun::factory()->berperan(PeranBawaan::Bendahara)->create(), []);
+        $honorer = $this->simpan($operator, null, ['nama' => 'Bu Honor', 'fungsi' => 'guru']);
+        $penjaga = $this->simpan($operator, null, ['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
+
+        $this->assertSame(FungsiPegawai::Tendik, $bendahara->fresh()->fungsiBerlaku());
+        $this->assertEqualsCanonicalizing([$guru->id, $honorer->id], Pegawai::query()->berfungsi(FungsiPegawai::Guru)->pluck('id')->all());
+        $this->assertEqualsCanonicalizing([$bendahara->id, $penjaga->id], Pegawai::query()->berfungsi(FungsiPegawai::Tendik)->pluck('id')->all());
+        $this->assertTrue(BukuDaftarGtk::termasukGuru($honorer->fresh()));
+
+        $this->simpan($operator, $bendahara, ['fungsi' => 'guru']);
+        $this->assertSame(FungsiPegawai::Guru, $bendahara->fresh()->fungsiBerlaku());
+    }
+
+    public function test_nip_sudah_tidak_ada_dan_jabatan_ada_di_pegawai(): void
     {
         $this->assertFalse(Schema::hasColumn('akun', 'nip'));
         $this->assertFalse(Schema::hasColumn('akun', 'jabatan'));
         $this->assertTrue(Schema::hasTable('pegawai'));
         $this->assertFalse(Schema::hasTable('profil_pegawai'));
-        $this->assertTrue(Schema::hasColumns('pegawai', ['nama', 'no_hp', 'akun_id', 'nip', 'jabatan']));
-        $this->assertNotContains('nip', (new Akun)->getFillable());
+        $this->assertTrue(Schema::hasColumns('pegawai', ['nama', 'no_hp', 'akun_id', 'jabatan', 'fungsi']));
+        $this->assertFalse(Schema::hasColumn('pegawai', 'nip'));
     }
 
     public function test_menyimpan_data_pegawai_tidak_mengubah_data_akun_selain_nama(): void
@@ -369,7 +407,7 @@ class PegawaiTest extends TestCase
 
     public function test_pegawai_tanpa_akun_tidak_menjadi_wajib_absen_dan_tidak_ada_di_daftar_akun(): void
     {
-        $penjaga = $this->simpan($this->operator(), null, ['nama' => 'Pak Penjaga', 'wajib_absen' => true]);
+        $penjaga = $this->simpan($this->operator(), null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'wajib_absen' => true]);
 
         $this->assertNull($penjaga->akun_id);
         $this->assertSame(0, Akun::query()->where('wajib_absen', true)->count());
@@ -378,7 +416,7 @@ class PegawaiTest extends TestCase
     public function test_pegawai_tanpa_akun_dihubungkan_ke_akun_dan_nama_akun_mengikuti(): void
     {
         $operator = $this->operator();
-        $penjaga = $this->simpan($operator, null, ['nama' => 'Siti Aminah Lengkap', 'no_hp' => '081234567890']);
+        $penjaga = $this->simpan($operator, null, ['fungsi' => 'tendik', 'nama' => 'Siti Aminah Lengkap', 'no_hp' => '081234567890']);
         $akun = $this->guru();
 
         $hasil = app(HubungkanAkunPegawai::class)->handle($operator, $penjaga, $akun);
@@ -396,7 +434,7 @@ class PegawaiTest extends TestCase
     public function test_penghubungan_tidak_menimpa_nomor_hp_akun(): void
     {
         $operator = $this->operator();
-        $penjaga = $this->simpan($operator, null, ['nama' => 'Siti', 'no_hp' => '081234567890']);
+        $penjaga = $this->simpan($operator, null, ['fungsi' => 'tendik', 'nama' => 'Siti', 'no_hp' => '081234567890']);
         $akun = $this->guru();
         $akun->forceFill(['no_hp' => '085555555555'])->save();
 
@@ -410,7 +448,7 @@ class PegawaiTest extends TestCase
         $operator = $this->operator();
         $akun = $this->guru();
         $pertama = $this->simpan($operator, $akun, ['jabatan' => 'Guru']);
-        $kedua = $this->simpan($operator, null, ['nama' => 'Pegawai Lain']);
+        $kedua = $this->simpan($operator, null, ['fungsi' => 'tendik', 'nama' => 'Pegawai Lain']);
 
         try {
             app(HubungkanAkunPegawai::class)->handle($operator, $kedua, $akun);
@@ -437,7 +475,7 @@ class PegawaiTest extends TestCase
     public function test_akun_wali_dapat_dihubungkan_ke_pegawai_karena_satu_orang_satu_akun(): void
     {
         $operator = $this->operator();
-        $penjaga = $this->simpan($operator, null, ['nama' => 'Pak Penjaga']);
+        $penjaga = $this->simpan($operator, null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga']);
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Pak Budi']);
 
         app(HubungkanAkunPegawai::class)->handle($operator, $penjaga, $wali);
@@ -460,7 +498,7 @@ class PegawaiTest extends TestCase
     {
         $this->travelTo('2026-12-10 09:00');
         $admin = $this->admin();
-        $penjaga = $this->simpan($admin, null, ['nama' => 'Pak Penjaga', 'no_hp' => '081234567890']);
+        $penjaga = $this->simpan($admin, null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'no_hp' => '081234567890']);
 
         $akun = app(HubungkanAkunPegawai::class)->buatAkun($admin, $penjaga, ['email' => 'penjaga@contoh.test', 'peran' => [Peran::bawaan(PeranBawaan::Operator)->id]]);
 
@@ -474,7 +512,7 @@ class PegawaiTest extends TestCase
     public function test_operator_tidak_dapat_membuat_akun_dari_pegawai(): void
     {
         $operator = $this->operator();
-        $penjaga = $this->simpan($operator, null, ['nama' => 'Pak Penjaga']);
+        $penjaga = $this->simpan($operator, null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga']);
         $jumlahAkun = Akun::query()->count();
 
         try {
@@ -489,7 +527,7 @@ class PegawaiTest extends TestCase
     public function test_pembuatan_akun_yang_gagal_tidak_meninggalkan_hubungan(): void
     {
         $admin = $this->admin();
-        $penjaga = $this->simpan($admin, null, ['nama' => 'Pak Penjaga']);
+        $penjaga = $this->simpan($admin, null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga']);
         $jumlahAkun = Akun::query()->count();
 
         try {

@@ -71,7 +71,7 @@ class PegawaiWaliTest extends TestCase
      */
     private function penjaga(string $nama = 'Pak Penjaga', ?string $noHp = null): Pegawai
     {
-        return app(SimpanPegawai::class)->handle($this->operator, null, ['nama' => $nama, 'no_hp' => $noHp]);
+        return app(SimpanPegawai::class)->handle($this->operator, null, ['fungsi' => 'tendik', 'nama' => $nama, 'no_hp' => $noHp]);
     }
 
     /**

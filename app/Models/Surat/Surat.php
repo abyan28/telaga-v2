@@ -25,7 +25,7 @@ use Illuminate\Support\Carbon;
  * @property string|null $nomor
  * @property Carbon|null $tanggal_surat
  * @property int|null $penanda_tangan_id
- * @property array{isi: string, kop: array<string, string|null>, ukuran_kertas: string, penanda: array{nama: string, jabatan: string, nip: string}}|null $isi_terbit
+ * @property array{isi: string, kop: array<string, string|null>, ukuran_kertas: string, penanda: array{nama: string, jabatan: string, nuptk?: string}}|null $isi_terbit
  * @property string|null $pindaian
  * @property string|null $alasan_batal
  */

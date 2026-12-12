@@ -4,6 +4,8 @@ namespace App\Models\Sistem;
 
 use App\Enums\Kesiswaan\JenisKelamin;
 use App\Enums\Kesiswaan\PendidikanOrangTua;
+use App\Enums\Sistem\FungsiPegawai;
+use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
 use BackedEnum;
 use Carbon\CarbonInterface;
@@ -23,8 +25,8 @@ use Illuminate\Support\Carbon;
  * @property string $nama
  * @property string|null $no_hp
  * @property int|null $akun_id
- * @property string|null $nip
  * @property string|null $jabatan
+ * @property FungsiPegawai|null $fungsi
  * @property string|null $gelar
  * @property string|null $nik
  * @property string|null $nuptk
@@ -40,11 +42,17 @@ use Illuminate\Support\Carbon;
  * @property-read Akun|null $akun
  */
 #[Table('pegawai')]
-#[Fillable(['nama', 'no_hp', 'akun_id', 'nip', 'jabatan', 'gelar', 'nik', 'nuptk', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jurusan', 'status_kepegawaian', 'mulai_mengajar', 'sertifikasi_pendidik', 'alamat'])]
+#[Fillable(['nama', 'no_hp', 'akun_id', 'jabatan', 'fungsi', 'gelar', 'nik', 'nuptk', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jurusan', 'status_kepegawaian', 'mulai_mengajar', 'sertifikasi_pendidik', 'alamat'])]
 class Pegawai extends Model
 {
     /** Isian pegawai yang diisi dari formulir, tanpa `akun_id`. */
-    public const KOLOM_ISIAN = ['nama', 'no_hp', 'nip', 'jabatan', 'gelar', 'nik', 'nuptk', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jurusan', 'status_kepegawaian', 'mulai_mengajar', 'sertifikasi_pendidik', 'alamat'];
+    public const KOLOM_ISIAN = ['nama', 'no_hp', 'jabatan', 'fungsi', 'gelar', 'nik', 'nuptk', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jurusan', 'status_kepegawaian', 'mulai_mengajar', 'sertifikasi_pendidik', 'alamat'];
+
+    /** Sama dengan bawaan kolomnya, agar pegawai yang baru dibuat langsung punya fungsi. */
+    protected $attributes = ['fungsi' => 'tendik'];
+
+    /** Peran akun yang membuat fungsi pegawainya selalu Guru. */
+    public const PERAN_GURU = [PeranBawaan::Guru, PeranBawaan::KepalaRa];
 
     /**
      * Pegawai yang dibuat dari akun tanpa nama memakai nama akunnya.
@@ -66,6 +74,7 @@ class Pegawai extends Model
     protected function casts(): array
     {
         return [
+            'fungsi' => FungsiPegawai::class,
             'jenis_kelamin' => JenisKelamin::class,
             'tanggal_lahir' => 'date',
             'pendidikan_terakhir' => PendidikanOrangTua::class,
@@ -128,6 +137,37 @@ class Pegawai extends Model
     public function scopeTanpaAkun(Builder $query): Builder
     {
         return $query->whereNull('akun_id');
+    }
+
+    /**
+     * Apakah fungsi akun ini selalu Guru, karena berperan Guru atau Kepala RA (di EMIS Kepala Madrasah juga guru).
+     */
+    public static function akunSelaluGuru(?Akun $akun): bool
+    {
+        return $akun?->loadMissing('peran')->peran->contains(fn (Peran $peran): bool => in_array($peran->kode, self::PERAN_GURU, true)) ?? false;
+    }
+
+    /**
+     * Fungsi yang berlaku: dari peran akun jika Guru atau Kepala RA, selain itu yang dicatat di data pegawai.
+     */
+    public function fungsiBerlaku(): FungsiPegawai
+    {
+        return self::akunSelaluGuru($this->akun) ? FungsiPegawai::Guru : ($this->fungsi ?? FungsiPegawai::Tendik);
+    }
+
+    /**
+     * Pegawai menurut fungsi yang berlaku.
+     *
+     * @param  Builder<Pegawai>  $query
+     * @return Builder<Pegawai>
+     */
+    public function scopeBerfungsi(Builder $query, FungsiPegawai $fungsi): Builder
+    {
+        $guru = fn (Builder $akun) => $akun->whereIn('kode', array_map(fn (PeranBawaan $peran): string => $peran->value, self::PERAN_GURU));
+
+        return $fungsi === FungsiPegawai::Guru
+            ? $query->where(fn (Builder $q) => $q->whereHas('akun.peran', $guru)->orWhere('fungsi', $fungsi->value))
+            : $query->whereDoesntHave('akun.peran', $guru)->where('fungsi', $fungsi->value);
     }
 
     /**

@@ -72,7 +72,7 @@ class TerbitkanSurat
                 IsianSurat::NOMOR => $nomor,
                 IsianSurat::TANGGAL => DataIsianSurat::tanggal($tanggal),
                 'nama_kepala' => $penanda['nama'],
-                'nip_kepala' => $penanda['nip'],
+                'nuptk_kepala' => $penanda['nuptk'] ?? '-',
             ]);
 
             // Isian lain yang disisipkan Operator di Draf diisi dari data sekarang.
@@ -87,7 +87,7 @@ class TerbitkanSurat
                     'isi' => $isi,
                     'kop' => $kop,
                     'ukuran_kertas' => $surat->ukuran_kertas->value,
-                    'penanda' => ['nama' => $penanda['nama'], 'jabatan' => $penanda['jabatan'], 'nip' => $penanda['nip']],
+                    'penanda' => ['nama' => $penanda['nama'], 'jabatan' => $penanda['jabatan'], 'nuptk' => $penanda['nuptk'] ?? '-'],
                 ],
                 'diterbitkan_oleh_id' => $pelaku->id,
                 'terbit_pada' => now(),

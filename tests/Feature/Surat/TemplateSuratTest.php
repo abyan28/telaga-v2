@@ -154,7 +154,7 @@ class TemplateSuratTest extends TestCase
         $kop = app(KopSurat::class)->data();
         $this->assertSame('RA Contoh', $kop['sekolah']);
         $this->assertSame('NPSN : 12345678', $kop['identitas']);
-        $this->assertSame(['id' => $this->kepala->id, 'nama' => 'Ibu Kepala', 'jabatan' => 'Kepala RA', 'nip' => '-'], app(PenandaTangan::class)->sekarang());
+        $this->assertSame(['id' => $this->kepala->id, 'nama' => 'Ibu Kepala', 'jabatan' => 'Kepala RA', 'nuptk' => '-'], app(PenandaTangan::class)->sekarang());
 
         $this->atur(KunciPengaturan::JabatanPenandaSurat, 'Kepala RA Al Kautsar Klari');
         $this->assertSame('Kepala RA Al Kautsar Klari', app(PenandaTangan::class)->sekarang()['jabatan'], 'Jabatan dibaca dari pengaturan, bukan profil pegawai.');

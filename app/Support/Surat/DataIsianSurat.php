@@ -69,7 +69,7 @@ class DataIsianSurat
     {
         return [
             'nama_pegawai' => $pegawai->nama,
-            'nip' => $pegawai->nip,
+            'nuptk' => $pegawai->nuptk,
             'jabatan' => $pegawai->jabatan,
             'tempat_lahir_pegawai' => $pegawai->tempat_lahir,
             'tanggal_lahir_pegawai' => self::tanggal($pegawai->tanggal_lahir),

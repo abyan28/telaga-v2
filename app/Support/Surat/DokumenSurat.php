@@ -54,7 +54,7 @@ class DokumenSurat
         $nilai = [
             IsianSurat::TANGGAL => DataIsianSurat::tanggal(today()),
             'nama_kepala' => $penanda['nama'] ?? null,
-            'nip_kepala' => $penanda['nip'] ?? null,
+            'nuptk_kepala' => $penanda['nuptk'] ?? null,
         ] + IsianSurat::contoh($surat->jenis->sumber_data);
 
         return [

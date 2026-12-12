@@ -195,7 +195,7 @@ class DataUjiBanyakSeeder extends Seeder
                 'nama' => $nama,
                 'jabatan' => 'Guru Kelompok '.($namaKelas[0]),
                 'jenis_kelamin' => $kelamin,
-                'status_kepegawaian' => ['gty', 'gtt', 'pppk'][$urut],
+                'status_kepegawaian' => ['gty', 'gtt', 'lainnya'][$urut],
                 'pendidikan_terakhir' => 'd4_s1',
                 'tempat_lahir' => 'Karawang',
                 'tanggal_lahir' => (1988 + $urut * 3).'-0'.($urut + 2).'-1'.$urut,
@@ -224,7 +224,7 @@ class DataUjiBanyakSeeder extends Seeder
 
         foreach ($tanpaAkun as $urut => [$nama, $jabatan, $kelamin, $status]) {
             app(SimpanPegawai::class)->handle($this->admin, null, [
-                'nama' => $nama, 'jabatan' => $jabatan, 'jenis_kelamin' => $kelamin, 'status_kepegawaian' => $status,
+                'nama' => $nama, 'jabatan' => $jabatan, 'fungsi' => 'tendik', 'jenis_kelamin' => $kelamin, 'status_kepegawaian' => $status,
                 'no_hp' => '08572000000'.$urut,
             ]);
         }

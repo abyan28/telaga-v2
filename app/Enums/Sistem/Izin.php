@@ -225,7 +225,7 @@ enum Izin: string
             self::SuratLihat => 'Melihat surat',
             self::SuratKelola => 'Membuat, menerbitkan, dan membatalkan surat, serta mengunggah scan surat',
             self::SuratAtur => 'Mengatur jenis surat dan template',
-            self::PegawaiKelola => 'Mengelola profil pegawai (NIP, jabatan, dan data kepegawaian)',
+            self::PegawaiKelola => 'Mengelola profil pegawai (jabatan dan data kepegawaian)',
             self::SitusKelola => 'Mengubah isi situs sekolah, berita, galeri, dan karya anak',
             self::EksporDataLengkap => 'Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel yang boleh dilihat',
         };
