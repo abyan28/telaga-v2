@@ -66,7 +66,7 @@ class LihatPegawai extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            PegawaiResource::aksiUbah()->record($this->pegawai())->label('Ubah Pegawai'),
+            PegawaiResource::aksiUbah()->record($this->pegawai())->label('Ubah Pegawai')->extraAttributes(['data-telaga-utama' => 'true']),
             PegawaiResource::aksiGantiFoto(fn (): Pegawai => $this->pegawai()),
             PegawaiResource::aksiHapusFoto(fn (): Pegawai => $this->pegawai()),
             PegawaiResource::aksiHubungkan()->record($this->pegawai())->after(fn () => $this->muatUlang()),

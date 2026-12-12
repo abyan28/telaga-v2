@@ -339,6 +339,141 @@ a.telaga-lencana-ta-peringatan:hover {
     display: none;
 }
 
+/* ---- Tombol halaman di ponsel: bilah menempel di bawah layar (resources/js/bilah-aksi.js) ---- */
+@media (max-width: 639px) {
+    .fi-header.telaga-kepala-kosong {
+        display: contents;
+    }
+
+    .fi-header .fi-header-actions-ctn.telaga-bilah-aksi {
+        position: fixed;
+        inset-inline: 0;
+        inset-block-end: 0;
+        z-index: 25;
+        margin: 0;
+        padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
+        background-color: white;
+        border-block-start: 1px solid var(--telaga-garis);
+        box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
+    }
+
+    .dark .fi-header .fi-header-actions-ctn.telaga-bilah-aksi {
+        background-color: var(--gray-900);
+    }
+
+    .telaga-bilah-aksi .fi-ac {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+    }
+
+    .telaga-bilah-aksi .fi-ac > * {
+        flex: 1 1 auto;
+        justify-content: center;
+        min-height: 2.75rem;
+    }
+
+    .telaga-bilah-aksi .fi-ac > .telaga-aksi-lain {
+        display: none;
+    }
+
+    .telaga-aksi-lagi {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        border: 1px solid var(--telaga-garis);
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        transition: transform 150ms var(--telaga-ease), background-color 150ms var(--telaga-ease);
+    }
+
+    .telaga-aksi-lagi:active {
+        transform: scale(0.97);
+    }
+
+    .telaga-aksi-lagi svg {
+        width: 1.25rem;
+        height: 1.25rem;
+    }
+
+    .telaga-aksi-ikon {
+        display: inline-flex;
+    }
+
+    /* Tanpa label, ⋯ cukup selebar ikonnya di samping tombol utama. */
+    .telaga-bilah-aksi .fi-ac > .telaga-aksi-lagi:not(.telaga-aksi-kelola) {
+        flex: 0 0 3rem;
+    }
+
+    .telaga-aksi-kelola {
+        border-color: transparent;
+        background-color: var(--primary-600);
+        color: white;
+    }
+
+    .telaga-lembar-buka .telaga-aksi-lagi {
+        border-color: var(--telaga-garis);
+        background-color: transparent;
+        color: inherit;
+    }
+
+    .telaga-lembar-buka .telaga-aksi-lagi > span:not(.telaga-aksi-ikon) {
+        display: none;
+    }
+
+    /* Daftar dari bawah layar: ⋯ menjadi tombol tutup di atas, aksi berbahaya paling bawah. */
+    .fi-header .fi-header-actions-ctn.telaga-lembar-buka {
+        border-radius: 1rem 1rem 0 0;
+        box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
+        max-height: 80vh;
+        overflow-y: auto;
+        animation: telaga-lembar-muncul 220ms var(--telaga-ease);
+    }
+
+    .telaga-lembar-buka .fi-ac {
+        flex-direction: column;
+        flex-wrap: nowrap;
+        align-items: stretch;
+    }
+
+    .telaga-lembar-buka .fi-ac > .telaga-aksi-utama {
+        display: none;
+    }
+
+    .telaga-lembar-buka .fi-ac > .telaga-aksi-lain {
+        display: inline-flex;
+        flex: 0 0 auto;
+    }
+
+    .telaga-lembar-buka .fi-ac > .telaga-aksi-lain.fi-color-danger {
+        order: 1;
+    }
+
+    .telaga-lembar-buka .fi-ac > .telaga-aksi-lagi {
+        order: -1;
+        flex: 0 0 auto;
+        align-self: flex-end;
+        justify-content: center;
+        min-width: 3rem;
+    }
+
+    .fi-main-ctn:has(.telaga-bilah-aksi) {
+        padding-block-end: var(--telaga-bilah, 4.5rem);
+    }
+
+    /* Tombol Pratinjau melayang naik ke atas bilah. */
+    .fi-body:has(.telaga-bilah-aksi) .telaga-pratinjau-buka {
+        inset-block-end: calc(var(--telaga-bilah, 4.5rem) + 0.75rem);
+    }
+}
+
+@keyframes telaga-lembar-muncul {
+    from {
+        transform: translateY(100%);
+    }
+}
+
 /* ---- Kartu, tabel, bagian: tanpa cincin, garis tipis ---- */
 .fi-ta-ctn,
 .fi-section,
@@ -1769,6 +1904,12 @@ a.telaga-lencana-ta-peringatan:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .telaga-bilah-aksi.telaga-lembar-buka,
+    .telaga-aksi-lagi {
+        animation: none;
+        transition: none;
+    }
+
     .telaga-absen-tombol,
     .telaga-absen-tombol .fi-icon {
         transition: none;
@@ -1842,6 +1983,16 @@ a.telaga-lencana-ta-peringatan:hover {
 .fi-section-header:has(> .fi-icon) .fi-section-header-after-ctn {
     grid-column: 3;
     grid-row: 1;
+}
+
+/* Di ponsel, tombol kepala kartu pindah ke bawah judulnya agar judul tidak terhimpit. */
+@media (max-width: 639px) {
+    .fi-section-header:has(> .fi-icon) .fi-section-header-after-ctn {
+        grid-column: 2 / -1;
+        grid-row: 3;
+        justify-self: start;
+        margin-block-start: 0.5rem;
+    }
 }
 
 .fi-section-header:has(> .fi-icon) > .fi-section-collapse-btn {

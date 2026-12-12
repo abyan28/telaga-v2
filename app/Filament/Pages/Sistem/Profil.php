@@ -36,6 +36,16 @@ class Profil extends Page
     protected string $view = 'filament.pages.sistem.profil';
 
     /**
+     * Di ponsel, halaman ini tidak punya tombol utama: semua tombolnya ada di balik "Kelola Akun" (ui 2).
+     *
+     * @return array<string, string>
+     */
+    public function getExtraBodyAttributes(): array
+    {
+        return ['data-telaga-kelola' => 'Kelola Akun'];
+    }
+
+    /**
      * Akun yang sedang masuk.
      */
     public function akun(): Akun

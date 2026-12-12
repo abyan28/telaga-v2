@@ -288,6 +288,7 @@ class IsiRapor extends Page
                 ->url(fn (): string => route('rapor.unduh', $this->rapor), shouldOpenInNewTab: true),
             Action::make('ajukan')
                 ->label('Ajukan ke Kepala RA')
+                ->extraAttributes(['data-telaga-utama' => 'true'])
                 ->icon('lucide-send')
                 ->visible(fn (): bool => $this->dapatDiubah() && AturanRapor::mengajukan(JalankanAksi::pelaku(), $this->rapor->kelas, $this->rapor->jenis))
                 ->requiresConfirmation()
@@ -301,6 +302,7 @@ class IsiRapor extends Page
                 }),
             Action::make('setujui')
                 ->label('Setujui')
+                ->extraAttributes(['data-telaga-utama' => 'true'])
                 ->icon('lucide-badge-check')
                 ->color('success')
                 ->visible(fn (): bool => $this->rapor->status === StatusRapor::Diajukan && JalankanAksi::pelaku()->punyaIzin(Izin::RaporSetujui))

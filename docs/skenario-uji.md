@@ -358,7 +358,7 @@ Akun yang dipakai: `guru2` (Guru Qiraati Contoh, peran Guru), satu-satunya akun 
 - Alamat halaman memuat `?tab=identitas` dan tab yang sama terbuka setelah dimuat ulang.
 - Untuk pegawai tanpa akun, tab Akun dan Absensi berisi keterangan bahwa pegawai belum punya akun masuk. Kepala halaman menampilkan tombol Ubah Pegawai, Hubungkan Akun, Buat Akun Wali, dan (hanya bagi Admin) Buat Akun.
 - Untuk pegawai berakun, tab Akun dan Absensi memuat email, username, status akun, login terakhir, peran, dan Wajib Absen. Tombol Hubungkan Akun, Buat Akun, dan Buat Akun Wali tidak tampil.
-- Di ponsel, tab dapat digeser, tombol di kepala halaman tidak terpotong, dan tulisan tidak keluar dari kartu. Kedua mode warna terbaca jelas.
+- Di ponsel, tab dapat digeser, tombol halaman menempel di bawah layar, dan tulisan tidak keluar dari kartu. Kedua mode warna terbaca jelas.
 
 ### C11a. Foto pegawai dan username terkunci 💻
 
@@ -792,6 +792,18 @@ Kerjakan setelah E1 (rapor `Bima Saputra Contoh` terbit).
 - Ponsel: hanya "2026/2027".
 - Lencana hanya penunjuk. Mengkliknya tidak mengubah data yang tampil di halaman mana pun.
 - Tanpa tahun Aktif: lencana berwarna peringatan bertuliskan "Belum ada tahun aktif". Admin, Operator, dan Kepala RA dapat mengkliknya untuk membuka halaman Tahun Ajaran, sedangkan peran lain hanya melihat tulisannya.
+
+### J2c. Tombol halaman di ponsel 📱
+
+**Langkah**
+1. Masuk sebagai `operator` dari ponsel, buka rincian satu murid, lalu pendaftaran PPDB berstatus Dikirim.
+2. Ketuk ⋯, lalu ketuk di luar daftarnya. Ketuk lagi dan pilih salah satu aksi.
+3. Buka Profil, lalu ketuk Kelola Akun.
+
+**Seharusnya**
+- Tombol menempel di bawah layar, dan isi paling bawah serta footer tetap dapat digulir sampai terlihat.
+- Murid menampilkan Ubah Biodata dan ⋯; pendaftaran menampilkan Terima Pendaftaran dan ⋯, dengan Tolak dan Batalkan merah di paling bawah daftar.
+- Ketukan di luar daftar hanya menutupnya, dan aksi yang dipilih membuka jendela yang sama seperti di laptop.
 
 ### J3. Tabel kosong dan pemuatan
 

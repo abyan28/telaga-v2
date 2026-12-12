@@ -279,6 +279,7 @@ class PeriksaPendaftaran extends Page
                 )),
             Action::make('prosesPenerimaan')
                 ->label('Terima Pendaftaran')
+                ->extraAttributes(['data-telaga-utama' => 'true'])
                 ->icon('lucide-user-check')
                 ->color('success')
                 ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)

@@ -1890,14 +1890,6 @@
     .situs .polaroid {
         width: 180px;
     }
-
-    .situs .kaki-grid {
-        grid-template-columns: minmax(0, 1fr);
-    }
-
-    .situs .kaki h2.kosong {
-        display: none;
-    }
 }
 
 /* "Kurangi gerakan": semua diam, isi langsung tampil, dan galeri menjadi deretan yang digeser dengan jari. */

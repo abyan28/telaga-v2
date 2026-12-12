@@ -186,7 +186,7 @@ class LihatMurid extends ViewRecord
     protected function getHeaderActions(): array
     {
         return [
-            EditAction::make()->label('Ubah Biodata')->icon('lucide-pen'),
+            EditAction::make()->label('Ubah Biodata')->icon('lucide-pen')->extraAttributes(['data-telaga-utama' => 'true']),
             $this->aksiGantiFoto(),
             $this->aksiHapusFoto(),
             $this->aksiTempatkan(),

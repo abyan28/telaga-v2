@@ -32,11 +32,18 @@ function isianCari(bilah) {
     return bilah.querySelector('.fi-ta-search-field input');
 }
 
-/** Apakah ada isi bilah alat yang melewati tepi kanannya (menyusut atau tidak muat). */
+/** Apakah ada isi bilah alat yang melewati tepinya (menyusut atau tidak muat). Bilah yang rata kanan meluber ke kiri. */
 function meluber(bilah) {
-    const batas = bilah.getBoundingClientRect().right - parseFloat(getComputedStyle(bilah).paddingRight);
+    const gaya = getComputedStyle(bilah);
+    const kotak = bilah.getBoundingClientRect();
+    const kiri = kotak.left + parseFloat(gaya.paddingLeft);
+    const kanan = kotak.right - parseFloat(gaya.paddingRight);
 
-    return [...bilah.children].some((anak) => anak.offsetWidth > 0 && anak.getBoundingClientRect().right > batas + 1);
+    return [...bilah.children].some((anak) => {
+        const satu = anak.getBoundingClientRect();
+
+        return anak.offsetWidth > 0 && (satu.right > kanan + 1 || satu.left < kiri - 1);
+    });
 }
 
 /** Menambahkan tombol × pada kotak cari mode ikon (dipasang ulang setelah Livewire memperbarui halaman). */
