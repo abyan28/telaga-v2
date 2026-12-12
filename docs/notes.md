@@ -57,7 +57,7 @@
 - [planned] halaman isi halaman apakah bisa dibuat preview halaman bagian mana pada landing page yg akan diisi? soalnya bahkan orang IT pun bingung misal pada tab pembuka ini bagian dari landing page yg mana.
 - [planned] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 221041.jpg" tombolnya tabrakan dengan tulisan. cek juga di halaman lainnya
 - [planned] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 222045.jpg" bagian jelajahi dalam mode mobile tidak terbagi 2 seperti pada mode pc. menurutmu apakah perlu di-split jadi 2 bagian juga?
-- [planned] pada template rapor apakah tidak ada preview template rapor hasil dari pengisian template-nya kah?
+- [done] pada template rapor apakah tidak ada preview template rapor hasil dari pengisian template-nya kah?
 - [planned] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 222403.jpg", "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 222422.jpg" ini kenapa tampilannya gak rapi gini?
 - [done] di bagian tagihan apakah tidak ada filter atau tab khusus untuk menyajikan data tagihan yg sudah lewat jatuh tempo kah?
 - [done] Wali yang anaknya sudah Aktif belum punya tombol Pendaftaran di portal (celah ini sedang dibahas). Saranku Menu Pendaftaran muncul permanen di menu bawah semua wali. 

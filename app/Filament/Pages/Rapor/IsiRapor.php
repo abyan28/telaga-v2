@@ -41,6 +41,8 @@ use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Js;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Halaman isi satu draf rapor murid (alur 9, Penyusunan; spec 7.3): tingkat setiap butir, capaian kokurikuler anak,
@@ -263,17 +265,26 @@ class IsiRapor extends Page
     }
 
     /**
-     * Tombol kepala halaman: Unduh PDF; Ajukan untuk wali kelas; Setujui, Kembalikan, dan Buka Revisi untuk Kepala RA.
+     * Tombol kepala halaman: Pratinjau; Ajukan untuk wali kelas; Setujui, Kembalikan, dan Buka Revisi untuk Kepala RA.
      *
      * @return array<int, Action>
      */
     protected function getHeaderActions(): array
     {
         return [
-            Action::make('pdf')
-                ->label('Unduh PDF')
-                ->icon('lucide-file-down')
+            // Yang dapat diubah disimpan dulu, lalu PDF dibuka. Tab dibuka saat diklik agar tidak diblokir peramban.
+            Action::make('pratinjau')
+                ->label('Pratinjau')
+                ->icon('lucide-eye')
                 ->color('gray')
+                ->visible(fn (): bool => $this->dapatDiubah())
+                ->alpineClickHandler("window.telagaPratinjau = window.open('', '_blank'); \$wire.mountAction('pratinjau')")
+                ->action(fn () => $this->simpanLaluPratinjau()),
+            Action::make('pdf')
+                ->label('Pratinjau')
+                ->icon('lucide-eye')
+                ->color('gray')
+                ->visible(fn (): bool => ! $this->dapatDiubah())
                 ->url(fn (): string => route('rapor.unduh', $this->rapor), shouldOpenInNewTab: true),
             Action::make('ajukan')
                 ->label('Ajukan ke Kepala RA')
@@ -360,7 +371,7 @@ class IsiRapor extends Page
     /**
      * Menyimpan lewat SimpanIsiRapor, lalu memuat ulang isian dan kelengkapan.
      */
-    public function simpan(): void
+    public function simpan(): bool
     {
         $isi = $this->form->getState();
 
@@ -372,12 +383,12 @@ class IsiRapor extends Page
                     'catatan_hafalan' => $isi['catatan_hafalan'] ?? null,
                 ]));
             } catch (Halt) {
-                return;
+                return false;
             }
 
             $this->muatUlang('Draf rapor hafalan disimpan.');
 
-            return;
+            return true;
         }
 
         try {
@@ -389,12 +400,32 @@ class IsiRapor extends Page
                 'lampiran' => (array) ($isi['lampiran'] ?? []),
             ]));
         } catch (Halt) {
-            return;
+            return false;
         }
 
         $this->rapor = $this->rapor->fresh(['murid', 'kelas.tahunAjaran', 'semester']) ?? $this->rapor;
         $this->form->fill($this->isianTersimpan());
 
         Notification::make()->success()->title('Draf rapor disimpan.')->send();
+
+        return true;
+    }
+
+    /**
+     * Menyimpan draf, lalu mengarahkan tab yang sudah dibuka ke PDF. Tab ditutup lagi bila simpan gagal.
+     */
+    public function simpanLaluPratinjau(): void
+    {
+        $tutup = 'window.telagaPratinjau?.close()';
+
+        try {
+            $tersimpan = $this->simpan();
+        } catch (ValidationException $galat) {
+            $this->js($tutup);
+
+            throw $galat;
+        }
+
+        $this->js($tersimpan ? 'window.telagaPratinjau && (window.telagaPratinjau.location = '.Js::from(route('rapor.unduh', $this->rapor)).')' : $tutup);
     }
 }

@@ -164,12 +164,21 @@ function tata(bilah) {
     bilah.classList.toggle('telaga-cari-buka', terbuka);
 
     const tombol = [...bilah.querySelectorAll(':scope > .telaga-dt-tambah .fi-ac > *')];
-    const utama = tombol.find((satu) => satu.classList.contains('fi-color')) ?? tombol[0];
+    // Tombol utama adalah yang berwarna primer; tombol bahaya (merah) tidak dihitung.
+    const utama = tombol.find((satu) => satu.classList.contains('fi-color-primary')) ?? tombol.at(-1);
     const tambahan = tombol.filter((satu) => satu !== utama);
 
-    if (sempit() && tambahan.length > 0) {
-        tambahan.forEach((satu) => satu.classList.add(SEMBUNYI));
-        keMenuLebih(bilah, tambahan);
+    // Langkah 1: tombol selain tombol utama masuk ke menu satu per satu dari belakang, sampai muat.
+    const terlipat = [];
+
+    for (let i = tambahan.length - 1; i >= 0 && sempit(); i -= 1) {
+        tambahan[i].classList.add(SEMBUNYI);
+        bilah.classList.add('telaga-dt-ada-lebih');
+        terlipat.unshift(tambahan[i]);
+    }
+
+    if (terlipat.length > 0) {
+        keMenuLebih(bilah, terlipat);
     }
 
     if (sempit()) {

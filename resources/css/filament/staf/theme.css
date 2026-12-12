@@ -2135,6 +2135,26 @@ a.telaga-lencana-ta-peringatan:hover {
     }
 }
 
+/* ---- Jendela Lihat Contoh Rapor ---- */
+.telaga-contoh-rapor li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding-block: 0.625rem;
+    font-size: 0.875rem;
+}
+
+.telaga-contoh-rapor li + li {
+    border-block-start: 1px solid var(--telaga-garis);
+}
+
+.telaga-contoh-rapor-tombol {
+    display: flex;
+    gap: 0.5rem;
+}
+
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */
 :root {
     --telaga-css-lengkap: 1;

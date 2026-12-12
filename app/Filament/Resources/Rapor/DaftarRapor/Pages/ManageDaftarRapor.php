@@ -5,9 +5,11 @@ namespace App\Filament\Resources\Rapor\DaftarRapor\Pages;
 use App\Actions\Rapor\SimpanDaftarRapor;
 use App\Enums\Rapor\JenisDaftarRapor;
 use App\Filament\Resources\Rapor\DaftarRapor\DaftarRaporResource;
+use App\Filament\Support\AksiContohRapor;
 use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Rapor\DaftarRapor;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\EmbeddedTable;
@@ -29,11 +31,12 @@ class ManageDaftarRapor extends ManageRecords
     /**
      * Tombol Tambah Isian.
      *
-     * @return array<int, CreateAction>
+     * @return array<int, Action>
      */
     protected function getHeaderActions(): array
     {
         return [
+            AksiContohRapor::buat(),
             CreateAction::make()
                 ->label('Tambah Isian')
                 ->modalHeading('Tambah Isian Rapor')

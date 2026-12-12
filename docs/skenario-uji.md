@@ -588,12 +588,12 @@ Pengingat ini dikirim oleh tugas terjadwal, dan `composer dev` tidak menjalankan
 ### F3. Mengisi rapor
 
 **Langkah**
-1. Masuk sebagai `guru`, buka Pengisian Rapor kelas A1, lalu pilih `Aisyah Putri Contoh` (rapornya masih kosong, satu-satunya yang belum lengkap). Isi beberapa butir lalu simpan.
+1. Masuk sebagai `guru`, buka Pengisian Rapor kelas A1, lalu pilih `Aisyah Putri Contoh` (rapornya masih kosong, satu-satunya yang belum lengkap). Isi beberapa butir lalu tekan Pratinjau.
 2. Coba Ajukan ke Kepala RA selagi isiannya belum lengkap.
 3. Lengkapi semua butir, catat pengukuran tumbuh kembang, lalu Ajukan lagi.
 
 **Seharusnya**
-- Isian tersimpan. Pengajuan pada langkah 2 ditolak dengan daftar bagian yang belum terisi.
+- Pratinjau menyimpan isian lebih dulu, lalu membuka PDF rapor di tab baru. Pengajuan pada langkah 2 ditolak dengan daftar bagian yang belum terisi.
 - Setelah langkah 3, rapor menunggu persetujuan dan tidak dapat diedit sampai dikembalikan. Pengajuan juga ditolak bila ada hari absensi kelas yang belum diisi sampai hari ini.
 
 ### F4. Mengajukan ketidakhadiran sendiri

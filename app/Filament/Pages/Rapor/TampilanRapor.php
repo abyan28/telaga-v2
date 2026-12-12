@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Rapor;
 use App\Actions\Rapor\SimpanLatarRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\AksiContohRapor;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Akun;
 use App\Support\Rapor\LatarRapor;
@@ -55,6 +56,16 @@ class TampilanRapor extends Page
         $akun = Auth::user();
 
         return $akun instanceof Akun && $akun->punyaIzin(Izin::RaporAtur);
+    }
+
+    /**
+     * Tombol Lihat Contoh Rapor, memakai latar dan logo yang tersimpan.
+     *
+     * @return array<int, Action>
+     */
+    protected function getHeaderActions(): array
+    {
+        return [AksiContohRapor::buat()];
     }
 
     /**

@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Rapor\ButirHafalan\Pages;
 
 use App\Actions\Rapor\SimpanButirHafalan;
 use App\Filament\Resources\Rapor\ButirHafalan\ButirHafalanResource;
+use App\Filament\Support\AksiContohRapor;
 use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Rapor\ButirHafalan;
@@ -27,6 +28,7 @@ class ManageButirHafalan extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            AksiContohRapor::buat(hafalan: true),
             ...ButirHafalanResource::aksiBagian(),
             CreateAction::make()
                 ->label('Tambah Butir')

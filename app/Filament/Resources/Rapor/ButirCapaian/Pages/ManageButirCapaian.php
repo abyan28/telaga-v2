@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Rapor\ButirCapaian\Pages;
 
 use App\Actions\Rapor\SimpanButirCapaian;
 use App\Filament\Resources\Rapor\ButirCapaian\ButirCapaianResource;
+use App\Filament\Support\AksiContohRapor;
 use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Rapor\ButirCapaian;
@@ -27,6 +28,7 @@ class ManageButirCapaian extends ManageRecords
     protected function getHeaderActions(): array
     {
         return [
+            AksiContohRapor::buat(),
             ButirCapaianResource::aksiTambahBagian(),
             ButirCapaianResource::aksiUbahBagian(),
             ButirCapaianResource::aksiHapusBagian(),

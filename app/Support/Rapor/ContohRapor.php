@@ -2,8 +2,15 @@
 
 namespace App\Support\Rapor;
 
+use App\Enums\Rapor\JenisDaftarRapor;
+use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\TingkatCapaian;
 use App\Enums\Sistem\KunciPengaturan;
+use App\Models\Kesiswaan\TahunAjaran;
+use App\Models\Kesiswaan\Tingkat;
+use App\Models\Rapor\BagianCapaian;
+use App\Models\Rapor\BagianHafalan;
+use App\Models\Rapor\DaftarRapor;
 use App\Support\Pengaturan;
 
 /**
@@ -55,6 +62,93 @@ class ContohRapor
             ],
             'lampiran' => self::lampiran(),
         ];
+    }
+
+    /**
+     * Contoh rapor menurut template tahun ajaran tertentu: bagian dan butir, aspek Panca Cinta, serta dimensi profil
+     * yang berlaku di tahun itu. Ditandai CONTOH.
+     *
+     * @return array<string, mixed>
+     */
+    public static function untukTahun(Pengaturan $pengaturan, TahunAjaran $tahun): array
+    {
+        $isi = self::isi($pengaturan);
+        $aktif = fn (JenisDaftarRapor $jenis) => DaftarRapor::query()->where('tahun_ajaran_id', $tahun->id)->aktif()->jenis($jenis)->orderBy('urutan')->pluck('nama')->values();
+        $predikat = $aktif(JenisDaftarRapor::PredikatPancaCinta);
+        $contohAspek = $isi['panca_cinta'];
+        $contohLampiran = $isi['lampiran'];
+
+        $isi['tahun_pelajaran'] = $tahun->nama;
+        $isi['tanda'] = 'CONTOH RAPOR - bukan data anak asli';
+        $isi['bagian'] = BagianCapaian::query()->where('tahun_ajaran_id', $tahun->id)->orderBy('urutan')->get()
+            ->map(fn (BagianCapaian $bagian): array => [
+                'kode' => $bagian->kode,
+                'judul' => mb_strtoupper($bagian->nama),
+                'judul_tabel' => 'CAPAIAN PEMBELAJARAN '.mb_strtoupper($bagian->nama),
+                'kalimat_umum' => $bagian->kalimat_capaian_umum,
+                'butir' => $bagian->butir()->where('aktif', true)->get()
+                    ->map(fn ($butir, int $i): array => ['teks' => $butir->teks, 'tingkat' => self::tingkatContoh($i, $bagian->kode)])
+                    ->values()->all(),
+            ])->values()->all();
+        $isi['panca_cinta'] = $aktif(JenisDaftarRapor::AspekPancaCinta)->map(fn (string $nama, int $i): array => [
+            'aspek' => $nama,
+            'predikat' => (string) ($predikat->get($i % max(1, $predikat->count())) ?? ''),
+            'deskripsi' => $contohAspek[$i % count($contohAspek)]['deskripsi'],
+        ])->all();
+        $isi['lampiran'] = $aktif(JenisDaftarRapor::DimensiProfil)->map(fn (string $nama, int $i): array => [
+            'dimensi' => $nama,
+            'foto' => $contohLampiran[$i % count($contohLampiran)]['foto'],
+            'capaian' => $contohLampiran[$i % count($contohLampiran)]['capaian'],
+        ])->all();
+
+        return $isi;
+    }
+
+    /**
+     * Contoh rapor hafalan menurut butir satu tahun ajaran dan kelompok.
+     *
+     * @return array<string, mixed>
+     */
+    public static function hafalan(Pengaturan $pengaturan, TahunAjaran $tahun, Tingkat $tingkat): array
+    {
+        $dasar = self::isi($pengaturan);
+        $pilihan = TingkatCapaian::cases();
+        $bagian = BagianHafalan::query()->where('tahun_ajaran_id', $tahun->id)->where('tingkat_id', $tingkat->id)
+            ->with(['butir' => fn ($b) => $b->where('aktif', true)])->orderBy('urutan')->get();
+
+        return [
+            'jenis' => JenisRapor::Hafalan->value,
+            'tanda' => 'CONTOH RAPOR - bukan data anak asli',
+            'sekolah' => [...$dasar['sekolah'], 'logo_qiroati' => app(LatarRapor::class)->logoQiroati()],
+            'tahun_pelajaran' => $tahun->nama,
+            'semester' => 'Ganjil',
+            'murid' => ['nama' => $dasar['murid']['nama'], 'nis' => '000000', 'nisn' => '0000000000'],
+            'kelompok' => $tingkat->kode,
+            'kelas' => $tingkat->nama,
+            'bagian' => $bagian->map(fn (BagianHafalan $satu): array => [
+                'kode' => $satu->kode,
+                'nama' => $satu->nama,
+                'butir' => $satu->butir->values()->map(fn ($butir, int $i): array => ['teks' => $butir->teks, 'tingkat' => $pilihan[$i % count($pilihan)]->value])->all(),
+            ])->values()->all(),
+            'qiraati' => 'Jilid 2, halaman 10',
+            'catatan' => 'Ananda rajin mengulang hafalan di rumah.',
+            'pengesahan' => [
+                'tempat' => $dasar['pengesahan']['tempat'],
+                'tanggal' => $dasar['pengesahan']['tanggal'],
+                'guru_qiraati' => 'Ibu Guru Contoh, S.Pd.',
+                'kepala_ra' => $dasar['pengesahan']['kepala_ra'],
+            ],
+        ];
+    }
+
+    /**
+     * Tingkat capaian contoh yang bervariasi menurut urutan butir.
+     */
+    private static function tingkatContoh(int $urutan, string $kode): string
+    {
+        $pilihan = [TingkatCapaian::BerkembangSangatBaik, TingkatCapaian::BerkembangSesuaiHarapan, TingkatCapaian::BerkembangSangatBaik, TingkatCapaian::MulaiBerkembang];
+
+        return $pilihan[($urutan + ord($kode)) % count($pilihan)]->label();
     }
 
     /**
