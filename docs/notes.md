@@ -81,3 +81,4 @@
 - Kayaknya kamu harus coba inspeksi semua halaman khusus dalam mode mobile deh agar tahu apakah UI/layout-nya sudah rapi atau belum.
 - halaman daftar isian tabel, kenapa toolbar action search dan filternya menyatu dengan pill tab ya? kalau yg di halaman template rapor dan butir halaman aku paham kenapa search dan filternya berada di posisi kiri.
 - kayak nama submenu "Tampilan Rapor" harus diubah deh namanya. Ku kira di situ bakal menampilkan preview, ternyata cuma upload background/watermark rapor dan logo qiroati doang. Gak sesuai namanya.
+"D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-12 134050.jpg" kenapa tiba2 muncul galat ini? Padahal loginnya as admin loh yg harusnya punya akses. Ini tiba2 muncul ketika klik salah satu baris di datatabel seperti yg kamu bisa lihat pada url-nya.

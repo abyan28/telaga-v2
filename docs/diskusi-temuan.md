@@ -14,7 +14,7 @@ Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, wala
 | 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
 | 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Selesai dibahas 2026-12-12 |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Selesai dibahas 2026-12-12 (57, 60, 62, 67, 78, 79) |
-| 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
+| 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Selesai dibahas 2026-12-12 (53, 54, 65, 83) |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
 | 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Belum dikerjakan |
 
@@ -70,6 +70,7 @@ Bug (tanpa diskusi panjang, cukup konfirmasi cakupan):
 - "Misalnya S.Pd." menjadi "Misalnya S. Pd." (69).
 - Pesan validasi masih berbahasa Inggris di dialog ganti kata sandi, cek field lain (46).
 - Opsi dropdown unduhan yang terpotong tidak punya tooltip saat di-hover, cek komponen sejenis di seluruh sistem (75).
+- "Galat 404" muncul di jendela di atas halaman Periksa Pendaftaran (`/staf/ppdb/pendaftaran/22`, login admin) setelah mengklik baris tabel, `Screenshot 2026-12-12 134050.jpg`. Halamannya sendiri sudah terbuka, jadi diduga ada permintaan lanjutan yang gagal. Penyebab belum diperiksa (84).
 - "Lupa Kata Sandi" di-center dan kalimat "Tulis email akun Anda..." dihapus (42).
 - Latar air tidak muncul di halaman masuk saat di-serve lewat Apache (44).
 
@@ -240,3 +241,66 @@ Diisi saat kelompok dibahas.
 - Performa: daftar diambil hanya saat dropdown diklik, bukan saat halaman dibuka, jadi tambahannya satu permintaan per klik.
 - Cacat yang ikut diperbaiki: saat daftar digulir, pilihan menyembul di atas kotak "Ketik untuk mencari". Penyebabnya `padding` pada `.fi-dropdown-panel` di tema panel (`resources/css/filament/staf/theme.css`).
 - Daftar yang membuka ke atas karena ruang di bawah kurang dibiarkan.
+
+### 4. Diksi dan bahasa
+
+**Temuan (53, 54, 65, 83, 2026-12-12)**
+- Tombol "Buka Kembali" di Periksa Pendaftaran menjadi "Ubah Keputusan". "Buka Kembali" di Tutup Buku dan Periode PPDB tetap. Penjelasan jendelanya:
+  - Diterima: "Penerimaan ditarik dan pendaftaran kembali menunggu diperiksa. Tagihan biaya penerimaan dibatalkan dan data muridnya berstatus Keluar. Hanya bisa jika biaya penerimaan belum dibayar sama sekali. Alasan Anda dikirim ke wali."
+  - Ditolak atau Dibatalkan: "Pendaftaran kembali ke keadaan sebelum keputusan. Jika keadaan itu memakai kursi, kuota harus masih ada. Alasan Anda dikirim ke wali."
+- Tombol "Proses Penerimaan" menjadi "Terima Pendaftaran". Penjelasannya: "Anak diterima jika semua dokumen wajib sudah Diterima dan biaya pendaftaran sudah Lunas. Setelah itu anak tercatat sebagai calon murid, akun orang tua ditautkan ke anak, dan tagihan biaya penerimaan dibuat."
+- Menu "Tampilan Rapor" menjadi "Latar dan Logo Rapor".
+- Semua label isian, termasuk di portal wali, diawali huruf besar di tiap kata. Kata di, ke, dan, atau, yang, dari, dengan, untuk, dan per tetap kecil. Kalimat penjelasan tetap seperti kalimat biasa.
+
+**Istilah yang diganti di semua teks (2026-12-12)**
+
+| Sekarang | Menjadi |
+|---|---|
+| landing page, situs web, halaman depan | situs sekolah |
+| menu Penagihan | Tagihan Massal |
+| Posting, Diposting (setoran tabungan) | Terima Setoran, Diterima |
+| tanggal mulai (keuangan); Catat Sebelum Tanggal Mulai | tanggal mulai pembukuan; Catat Pembayaran Lama |
+| tanggal akhir hitung (rapor) | batas tanggal kehadiran |
+| mengampu, diampu | mengajar, kelas Anda |
+| pengecualian syarat bayar | dispensasi |
+| pindaian surat | scan surat |
+| saringan | filter |
+| "Email dikirim lewat antrean" | "Email dikirim beberapa saat lagi" |
+| baris pembalik | catatan koreksi |
+| bilah atas, bilah alat | bagian atas layar, tombol di atas tabel |
+| Sasaran | Penerima (pengumuman), Ditagihkan Kepada (tagihan) |
+
+Tetap seperti sekarang: Log Aktivitas, tautkan dan tertaut, Galat, EMIS di teks untuk wali, Sah, Draf, Calon, Rekap, Tutup Buku, dan Dicicil.
+
+**Jalur pemberitahuan (2026-12-12)**
+- Teks yang menyebut wali diberi tahu selalu menyebut jalurnya (email, notifikasi portal, atau keduanya) sesuai yang benar-benar dikirim. "Ubah Keputusan": "Alasan Anda dikirim ke wali lewat email dan notifikasi portal."
+
+**Kalimat yang diganti (2026-12-12)**
+
+| Tempat | Teks baru |
+|---|---|
+| Tolak pendaftaran | Kuota yang tersedia dapat diberikan kepada pendaftar lain. Tagihan biaya pendaftaran yang belum dibayar akan dibatalkan. Biaya yang sudah dibayar tidak dikembalikan. Alasan penolakan akan dikirim ke wali lewat email dan notifikasi portal. |
+| Batalkan pendaftaran | Gunakan pembatalan ini jika orang tua mengundurkan diri sebelum anak diterima atau jika biaya pendaftaran tidak dibayar hingga batas waktu. Tagihan yang belum dibayar akan dibatalkan. Alasan pembatalan akan dikirim ke wali lewat email dan notifikasi portal. |
+| Betulkan Isian | Perubahan langsung tersimpan tanpa mengubah dokumen dan status pendaftaran. Wali akan menerima notifikasi portal berisi bagian yang diperbaiki beserta alasannya. |
+| Tanggal Buka periode | Hanya keterangan. Periode baru dibuka lewat tombol Buka. |
+| Ringankan Tunggakan | Potongan akan diterapkan mulai dari tagihan terbaru. Besarnya potongan dapat disesuaikan untuk setiap tagihan. Jika sisa tagihan menjadi nol, tagihan yang belum pernah dibayar akan dibatalkan, sedangkan tagihan yang sudah dicicil akan berstatus Lunas. Jumlah pembayaran yang sudah diterima tidak berubah. |
+| Pengembalian | Jumlah pembayaran yang tercatat pada tagihan akan dikurangi sebesar uang yang dikembalikan. |
+| Batalkan catatan kas | Catatan ini tidak dihapus, tetapi dibatalkan dengan membuat catatan koreksi. Tanggal koreksi mengikuti tanggal catatan semula, kecuali jika bulan tersebut sudah ditutup. Dalam hal itu, tanggal yang digunakan adalah hari ini. |
+| Penerima Daftar Ulang | Penerima otomatis: murid Kelompok A, dan Kelompok B yang akan tinggal kelas, kecuali yang sudah ditagih. |
+| Ubah status murid | Mulai Tanggal Keluar, murid tidak lagi menerima tagihan baru. Hari Terakhir di Kelas dapat berbeda dari tanggal keluar. Isi salah satu tanggal, dan tanggal lainnya akan terisi otomatis. |
+| Tempatkan di Kelas | Jika murid sudah memiliki kelas, penempatan di kelas lama akan berakhir sehari sebelum tanggal yang Anda pilih. |
+| Hapus penempatan | Gunakan hanya jika penempatan kelas tercatat secara keliru. Jika murid sebelumnya dipindahkan dari kelas lain, sistem akan mengembalikannya ke kelas tersebut. Tindakan ini dicatat dalam Log Aktivitas. |
+| Jadwal Rapor | Kehadiran dan kelas di rapor mengikuti tanggal ini. Jika kosong, dipakai hari terakhir semester. |
+| Grafik kemajuan rapor | Jumlah murid menurut status rapornya. Rapor hafalan tidak dihitung. |
+| Terbitkan pengumuman | Pengumuman dikirim kepada wali yang tercantum sebagai penerima saat diterbitkan. Wali yang baru terdaftar setelah itu tidak akan menerima pengumuman tersebut. Pengumuman yang sudah diterbitkan hanya dapat ditarik, bukan dihapus. |
+| Pengaturan, isian kosong | Jika isian dikosongkan, yang dipakai adalah nilai yang tampil samar di kotaknya. |
+| Batas Email Massal | Email massal di atas batas ini dikirim besok, agar email penting tetap terkirim. |
+| Isi Halaman | "Tulisan {kata} di judul diganti bergantian dengan kata-kata di bawah." dan "Kotak kegiatan dengan ikon". |
+
+**Tata letak**
+- Teks baru yang lebih panjang harus tetap rapi di PC dan ponsel, diperiksa dengan Playwright di kedua ukuran.
+- Jendela konfirmasi yang penjelasannya beberapa kalimat (Tolak, Batalkan, Ringankan Tunggakan, Terbitkan pengumuman) disusun sebagai poin rata kiri, satu kalimat satu poin, seperti jendela aktivasi tahun ajaran.
+- Teks di bawah isian paling banyak sekitar dua baris di PC.
+
+**Jenis pendaftaran "Peralihan" (2026-12-12)**
+- Diganti "Formulir Kertas" di semua teks, misalnya "Jenis: Formulir Kertas" dan isian "Pendaftar Formulir Kertas". Nilai di database tidak perlu berubah.
