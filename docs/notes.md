@@ -44,7 +44,7 @@
 - [done] di halaman login dkk, kalau di-serve menggunakan apache, background airnya tidak muncul.
 - [planned] footer di halaman formulir pendaftaran anak yg dari akun guru kenapa jelek banget dan tidak sesuai standar? Tolong disesuaikan dan coba cek di halaman lain juga.
 - [done] di dialog window ganti kata sandi, notif validasinya masih pakai bahasa Inggris. Coba cek di field form lain juga ya.
-- [planned] kerangka/body email notifikasinya apakah bisa dipercantik? Mungkin ditambahkan logo dan dipercantik lagi desain dan layoutingnya?
+- [done] kerangka/body email notifikasinya apakah bisa dipercantik? Mungkin ditambahkan logo dan dipercantik lagi desain dan layoutingnya?
 - [planned] Pada skenario uji C1, ada pernyataan berikut "Tab yang masih punya isian wajib kosong diberi angka merah.". Memang muncul angkanya, tapi kenapa di data yg disajikan tidak diberitahu data/atribut wajib mana yg belum diisi.
 - [done] tanya terkait pengisian data murid/guru. misal nih isi tempat lahir "karawang", nah apakah sistem bisa menyimpannya dalam bentuk capitalize each word? begitupun juga kolom isian lainnya. bagaimana menurutmu kira2? cek juga kira2 field form mana saja yg cocok dengan format isian seperti itu. Ini untuk mengatasi jika user inputnya huruf kecil semua.
 - [planned] Adakah cara agar toolbar pada datatable ini "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 194049.jpg" tidak sampai tergeser sehingga jadi 2 baris? Kita diskusikan desainnya dulu ya, jangan langsung diubah. toolbar search-nya juga gak bisa diklik. kayaknya kalau pun bisa, dia bakal offside nabrak keluar kartu gitu.

@@ -3,6 +3,7 @@
 namespace Tests\Feature\Sistem;
 
 use App\Actions\Sistem\KelolaNotifikasiAkun;
+use App\Actions\Sistem\SimpanPengaturan;
 use App\Actions\Sistem\SimpanPeran;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\PeranBawaan;
@@ -14,6 +15,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\NotifikasiUji;
 use Tests\TestCase;
@@ -107,11 +109,32 @@ class NotifikasiTest extends TestCase
 
         $this->assertStringContainsString("Assalamu'alaikum, Bu Siti", html_entity_decode($html, ENT_QUOTES));
         $this->assertStringContainsString('Jika tombol', html_entity_decode($html, ENT_QUOTES));
-        $this->assertStringContainsString('Hak cipta dilindungi.', $html);
+        $this->assertStringContainsString('Mohon tidak membalas email ini.', $html);
 
         foreach (['Hello!', 'having trouble', 'All rights reserved', 'Regards'] as $inggris) {
             $this->assertStringNotContainsString($inggris, $html);
         }
+    }
+
+    /**
+     * Task 12.11: kepala memuat logo dan nama sekolah, kaki memuat nama dan alamat sekolah, tombol berwarna sistem.
+     */
+    public function test_email_memakai_logo_dan_identitas_sekolah(): void
+    {
+        Storage::fake('public');
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+
+        $tanpaLogo = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
+        $this->assertStringNotContainsString('<img', $tanpaLogo);
+
+        app(SimpanPengaturan::class)->handle($admin, ['nama_sekolah' => 'RA Al Kautsar', 'alamat' => 'Jalan Melati 1', 'logo' => 'logo/sekolah.png']);
+        $html = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
+
+        $this->assertStringContainsString('logo/sekolah.png', $html);
+        $this->assertStringContainsString('RA Al Kautsar', $html);
+        $this->assertStringContainsString('Jalan Melati 1', $html);
+        $this->assertStringContainsString('#0e6b63', $html);
     }
 
     public function test_admin_dicari_hanya_dari_akun_aktif_berperan_admin(): void

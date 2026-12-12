@@ -124,6 +124,10 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 - Email tagihan baru digabung per wali. Wali dengan dua anak menerima satu email berisi kedua tagihan.
 - Email yang gagal dicoba ulang tiga kali dengan jeda 1 menit, 10 menit, lalu 1 jam. Setelah itu email dianggap gagal dan masuk tabel bawaan `failed_jobs`.
 
+### Tampilan email
+- Semua email memakai satu tampilan (`resources/views/vendor/mail`): kepala berisi logo dan nama sekolah (hanya nama jika logo belum diunggah), kartu putih di atas latar hijau muda, tombol berwarna utama sistem, tautan cadangan berteks kecil, dan kaki berisi nama serta alamat sekolah dan keterangan bahwa email dikirim otomatis.
+- Tampilan terang saja, tanpa mode gelap. Logo dipanggil lewat alamat publik (`APP_URL`), sehingga baru tampil di kotak masuk setelah sistem terpasang di alamat sungguhan.
+
 ### Daftar email gagal
 - Admin punya halaman daftar email gagal, berisi waktu, penerima, jenis email, dan alasan gagal.
 - Admin dapat mengirim ulang email dari daftar ini setelah penyebabnya diperbaiki, misalnya alamat email wali dibetulkan.
