@@ -21,6 +21,9 @@ class AturanFormulirPpdb
     /** Kolom yang disimpan di kolom tabel `pendaftaran`, bukan di `data_formulir`. */
     public const KOLOM_INTI = ['nama_lengkap', 'nik', 'jenis_kelamin', 'tanggal_lahir'];
 
+    /** Isian wali di formulir, hanya dipakai jika ayah dan ibu sama-sama tidak ada (Task 12.24). */
+    public const KOLOM_WALI = ['wali_nama', 'wali_no_hp'];
+
     /** Isian biodata murid yang tidak diisi di formulir PPDB. NIS dibuat saat diterima, foto anak adalah dokumen. */
     private const BUKAN_ISIAN = ['nis', 'nisn', 'foto'];
 
@@ -37,7 +40,7 @@ class AturanFormulirPpdb
     /**
      * Isian yang baru diwajibkan (Task 12.5). Formulir lama yang sudah dikirim tanpa isian ini tetap dapat dibetulkan.
      */
-    private const WAJIB_BARU = ['no_kk', 'alamat_rt', 'alamat_rw', 'ayah_nik', 'ibu_nik', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'tempat_belajar'];
+    private const WAJIB_BARU = ['no_kk', 'alamat_rt', 'alamat_rw', 'ayah_nik', 'ibu_nik', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'tempat_belajar', 'wali_nama', 'wali_no_hp'];
 
     /**
      * Semua nama isian formulir PPDB, sama dengan nama kolom `murid`.
@@ -46,7 +49,7 @@ class AturanFormulirPpdb
      */
     public static function kolom(): array
     {
-        return array_values(array_diff(Murid::KOLOM_BIODATA, self::BUKAN_ISIAN));
+        return [...array_values(array_diff(Murid::KOLOM_BIODATA, self::BUKAN_ISIAN)), ...self::KOLOM_WALI];
     }
 
     /**
@@ -155,6 +158,10 @@ class AturanFormulirPpdb
             }
         }
 
+        if (AturanIsianMurid::perluWali($isian)) {
+            array_push($wajib, ...self::KOLOM_WALI);
+        }
+
         return $wajib;
     }
 
@@ -215,7 +222,8 @@ class AturanFormulirPpdb
      */
     public static function bakukan(array $data): array
     {
-        return array_intersect_key(AturanIsianMurid::bakukan($data), array_flip(self::kolom()));
+        // Isian wali dikosongkan jika ayah atau ibu ternyata masih ada.
+        return array_intersect_key(AturanIsianMurid::bersihkanWali(AturanIsianMurid::bakukan($data)), array_flip(self::kolom()));
     }
 
     /**

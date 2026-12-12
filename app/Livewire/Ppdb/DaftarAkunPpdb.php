@@ -3,7 +3,6 @@
 namespace App\Livewire\Ppdb;
 
 use App\Actions\Ppdb\DaftarAkunCalonWali;
-use App\Actions\Sistem\AturanIsianAkun;
 use App\Actions\Sistem\BatasFormulirEmail;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Rules\Turnstile;
@@ -21,8 +20,6 @@ class DaftarAkunPpdb extends Component
     public string $nama = '';
 
     public string $email = '';
-
-    public string $no_hp = '';
 
     public string $turnstile = '';
 
@@ -48,9 +45,8 @@ class DaftarAkunPpdb extends Component
         $this->validate([
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255'],
-            'no_hp' => AturanIsianAkun::noHpWajib(),
             'turnstile' => ['required', new Turnstile(request()->ip())],
-        ], ['turnstile.required' => Turnstile::PESAN] + AturanIsianAkun::pesanNoHp(), ['nama' => 'nama lengkap', 'email' => 'email', 'no_hp' => 'nomor HP']);
+        ], ['turnstile.required' => Turnstile::PESAN], ['nama' => 'nama lengkap', 'email' => 'email']);
 
         if (! $batas->coba($this->email, request()->ip())) {
             $this->addError('email', $batas->pesanTerlampaui($this->email, request()->ip()));
@@ -60,7 +56,7 @@ class DaftarAkunPpdb extends Component
         }
 
         try {
-            $this->sudahPunyaAkun = $daftar->handle(['nama' => $this->nama, 'email' => $this->email, 'no_hp' => $this->no_hp]);
+            $this->sudahPunyaAkun = $daftar->handle(['nama' => $this->nama, 'email' => $this->email]);
         } catch (ValidationException $galat) {
             $this->setErrorBag($galat->validator->errors());
             $this->buatUlangTurnstile();

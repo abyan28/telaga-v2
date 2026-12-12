@@ -102,7 +102,6 @@ class PindahanPeralihanTest extends TestCase
             'jenis' => $jenis->value,
             'nama_wali' => 'Siti Aminah',
             'email' => 'siti.'.uniqid().'@contoh.id',
-            'no_hp' => '081234567890',
             'nama_lengkap' => 'Budi Santoso',
             'periode_ppdb_id' => $jenis === JenisPendaftaran::Peralihan ? $this->periode->id : null,
         ], $ubah));
@@ -431,7 +430,6 @@ class PindahanPeralihanTest extends TestCase
                 'jenis' => 'peralihan',
                 'nama_wali' => 'Siti Aminah',
                 'email' => 'siti@contoh.id',
-                'no_hp' => '081234567890',
                 'nama_lengkap' => 'Ani Peralihan',
                 'periode_ppdb_id' => $this->periode->id,
             ])
@@ -521,19 +519,5 @@ class PindahanPeralihanTest extends TestCase
         } catch (ValidationException $e) {
             $this->assertStringContainsString($potongan, implode(' ', $e->validator->errors()->all()));
         }
-    }
-
-    public function test_nomor_hp_orang_tua_wajib_dan_akun_lama_hanya_dilengkapi(): void
-    {
-        Notification::fake();
-        $this->assertDitolak(fn () => $this->buat(JenisPendaftaran::Peralihan, ['no_hp' => '']), 'Nomor HP wajib diisi');
-
-        $tanpa = Akun::factory()->create(['email' => 'tanpa@contoh.id', 'no_hp' => null]);
-        $sudah = Akun::factory()->create(['email' => 'sudah@contoh.id', 'no_hp' => '085600000001']);
-        $this->buat(JenisPendaftaran::Peralihan, ['email' => 'tanpa@contoh.id']);
-        $this->buat(JenisPendaftaran::Peralihan, ['email' => 'sudah@contoh.id']);
-
-        $this->assertSame('081234567890', $tanpa->fresh()->no_hp);
-        $this->assertSame('085600000001', $sudah->fresh()->no_hp);
     }
 }

@@ -51,12 +51,11 @@ class AkunCalonWaliTest extends TestCase
      *
      * @return Testable<DaftarAkunPpdb>
      */
-    private function daftar(string $email, string $nama = 'Siti Aminah', string $noHp = '081234567890'): Testable
+    private function daftar(string $email, string $nama = 'Siti Aminah'): Testable
     {
         return Livewire::test(DaftarAkunPpdb::class)
             ->set('nama', $nama)
             ->set('email', $email)
-            ->set('no_hp', $noHp)
             ->set('turnstile', 'jawaban-uji')
             ->call('kirim');
     }
@@ -155,21 +154,5 @@ class AkunCalonWaliTest extends TestCase
         $this->assertSame(route('portal.pendaftaran'), SesiAkun::halamanAwal($calon));
         $this->assertSame(route('portal.beranda'), SesiAkun::halamanAwal($wali));
         $this->assertSame(url('/staf'), SesiAkun::halamanAwal($operator));
-    }
-
-    public function test_nomor_hp_wajib_tersimpan_dan_tidak_mengubah_akun_yang_ada(): void
-    {
-        Notification::fake();
-
-        $this->daftar('siti@contoh.test', noHp: '')->assertHasErrors(['no_hp']);
-        $this->assertDatabaseMissing('akun', ['email' => 'siti@contoh.test']);
-
-        $this->daftar('siti@contoh.test')->assertHasNoErrors();
-        $this->assertDatabaseHas('akun', ['email' => 'siti@contoh.test', 'no_hp' => '081234567890']);
-
-        // Formulirnya publik: siapa pun yang tahu email orang lain tidak boleh mengisi nomor HP akunnya.
-        $lama = Akun::factory()->create(['email' => 'lama@contoh.test', 'no_hp' => null]);
-        $this->daftar('lama@contoh.test', noHp: '089999999999')->assertHasNoErrors();
-        $this->assertNull($lama->fresh()->no_hp);
     }
 }

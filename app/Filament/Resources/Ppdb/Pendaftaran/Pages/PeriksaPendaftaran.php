@@ -185,7 +185,7 @@ class PeriksaPendaftaran extends Page
     {
         $isian = AturanFormulirPpdb::isianDari($this->pendaftaran());
 
-        return (new Murid)->forceFill(array_intersect_key($isian, array_flip(array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto']))));
+        return (new Murid)->forceFill(array_intersect_key($isian, array_flip([...array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto']), ...AturanFormulirPpdb::KOLOM_WALI])));
     }
 
     /**

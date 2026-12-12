@@ -173,7 +173,7 @@ class TerimaPendaftaran
     private function simpanMurid(Pendaftaran $pendaftaran): array
     {
         $isian = AturanFormulirPpdb::isianDari($pendaftaran);
-        $biodata = array_intersect_key($isian, array_flip(array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto'])));
+        $biodata = array_intersect_key($isian, array_flip([...array_diff(Murid::KOLOM_BIODATA, ['nis', 'foto']), ...AturanFormulirPpdb::KOLOM_WALI]));
 
         // Penerimaan yang pernah dibuka kembali memakai murid yang sama, selain itu murid lama dicari dari NIK.
         $murid = match (true) {

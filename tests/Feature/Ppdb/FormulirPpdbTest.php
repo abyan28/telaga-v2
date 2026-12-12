@@ -203,7 +203,7 @@ class FormulirPpdbTest extends TestCase
             ->all();
 
         // Ayah yang meninggal cukup keadaan dan nama, ibu yang tidak diketahui cukup keadaannya.
-        $pendaftaran = $this->siapKirim(['ayah_status' => 'meninggal', ...$kosongkan('ayah'), 'ibu_status' => 'tidak_diketahui', 'ibu_nama' => '', ...$kosongkan('ibu')]);
+        $pendaftaran = $this->siapKirim(['ayah_status' => 'meninggal', ...$kosongkan('ayah'), 'ibu_status' => 'tidak_diketahui', 'ibu_nama' => '', ...$kosongkan('ibu'), 'wali_nama' => 'Paman Budi', 'wali_no_hp' => '085700000009']);
         $this->assertSame(StatusPendaftaran::Dikirim, $this->kirim($pendaftaran)->status);
 
         $tanpaNama = $this->siapKirim(['nik' => '3215010101220002', 'ayah_status' => 'meninggal', 'ayah_nama' => '', ...$kosongkan('ayah')]);
@@ -508,5 +508,47 @@ class FormulirPpdbTest extends TestCase
     private function tingkatA(): int
     {
         return (int) Tingkat::query()->where('kode', 'A')->value('id');
+    }
+
+    public function test_nomor_hp_akun_diambil_dari_ibu_lalu_ayah_lalu_wali(): void
+    {
+        $akun = fn (): Akun => Akun::factory()->create(['no_hp' => null]);
+
+        $ibu = $akun();
+        $this->kirim($this->siapKirim(akun: $ibu));
+        $this->assertSame('081298765432', $ibu->fresh()->no_hp);
+
+        $ayah = $akun();
+        $this->kirim($this->siapKirim(['nik' => '3215010101220002', 'ibu_status' => 'meninggal', 'ibu_nama' => 'Siti'], $ayah));
+        $this->assertSame('081234567890', $ayah->fresh()->no_hp);
+
+        $wali = $akun();
+        $yatim = ['nik' => '3215010101220003', 'ayah_status' => 'meninggal', 'ibu_status' => 'tidak_diketahui', 'wali_nama' => 'Paman Budi', 'wali_no_hp' => '085700000009'];
+        $this->kirim($this->siapKirim($yatim, $wali));
+        $this->assertSame('085700000009', $wali->fresh()->no_hp);
+    }
+
+    public function test_nomor_hp_calon_wali_mengikuti_formulir_terakhir_sedangkan_akun_berperan_hanya_dilengkapi(): void
+    {
+        $calon = Akun::factory()->create(['no_hp' => '085600000001']);
+        $berperan = Akun::factory()->berperan(PeranBawaan::Wali)->create(['no_hp' => '085600000002']);
+
+        $this->kirim($this->siapKirim(akun: $calon));
+        $this->kirim($this->siapKirim(['nik' => '3215010101220002'], $berperan));
+
+        $this->assertSame('081298765432', $calon->fresh()->no_hp);
+        $this->assertSame('085600000002', $berperan->fresh()->no_hp);
+    }
+
+    public function test_tanpa_ayah_dan_ibu_nama_dan_nomor_wali_wajib_dan_dibersihkan_bila_orang_tua_ada(): void
+    {
+        $pendaftaran = $this->siapKirim(['ayah_status' => 'tidak_diketahui', 'ibu_status' => 'tidak_diketahui']);
+        $galat = $this->galat(fn () => $this->kirim($pendaftaran));
+        $this->assertArrayHasKey('wali_nama', $galat);
+        $this->assertArrayHasKey('wali_no_hp', $galat);
+
+        $adaOrangTua = $this->simpan(['nik' => '3215010101220002', 'wali_nama' => 'Paman', 'wali_no_hp' => '085700000009']);
+        $this->assertNull($adaOrangTua->data_formulir['wali_nama']);
+        $this->assertNull($adaOrangTua->data_formulir['wali_no_hp']);
     }
 }

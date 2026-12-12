@@ -697,7 +697,7 @@ Kerjakan setelah E1 (rapor `Bima Saputra Contoh` terbit).
 
 **Langkah**
 1. Dari landing page, tekan Isi Formulir Pendaftaran atau Daftar PPDB.
-2. Isi nama `Dewi Anggraini`, nomor HP `081234567890`, dan email Anda sendiri yang benar-benar dapat dibuka (pengiriman email lokal memakai SMTP sungguhan selama `MAIL_MAILER=smtp`; jika diubah ke `log`, tautan aktivasi ada di `storage/logs/laravel.log`), lalu kirim.
+2. Isi nama `Dewi Anggraini` dan email Anda sendiri yang benar-benar dapat dibuka (pengiriman email lokal memakai SMTP sungguhan selama `MAIL_MAILER=smtp`; jika diubah ke `log`, tautan aktivasi ada di `storage/logs/laravel.log`), lalu kirim.
 3. Buka tautan aktivasi dari email, buat kata sandi, lalu isi formulir pendaftaran anak sampai kirim: nama `Alesha Putri Anggraini`, perempuan, lahir `15-03-2022`, NIK `3215010101220004`. Isi semua isian bertanda * (termasuk NIK ayah dan ibu, Nomor KK, RT, dan RW); nilainya bebas.
 
 **Seharusnya**

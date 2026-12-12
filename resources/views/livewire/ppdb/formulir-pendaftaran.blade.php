@@ -257,6 +257,16 @@
                 </x-kartu>
             @endforeach
 
+            @if (\App\Actions\Kesiswaan\AturanIsianMurid::perluWali($isian))
+                <x-kartu judul="Wali" wire:key="kartu-wali">
+                    <p class="mb-4 text-sm text-redup">Diisi karena ayah dan ibu tidak ada. Data wali lengkap diisi setelah pendaftaran diterima.</p>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <x-isian nama="isian.wali_nama" label="Nama Wali" wire:model="isian.wali_nama" :panjang-max="100" wajib />
+                        <x-isian.no-hp nama="isian.wali_no_hp" label="Nomor HP Wali" wire:model="isian.wali_no_hp" wajib />
+                    </div>
+                </x-kartu>
+            @endif
+
             <x-kartu judul="D. Keterangan Lain">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian.pilihan nama="isian.sudah_mengaji" label="Sudah Mengaji" wire:model.live="isian.sudah_mengaji" kosong="Pilih jawaban" wajib>

@@ -21,6 +21,7 @@ class BetulkanIsianPendaftaran
 {
     public function __construct(
         private CatatLog $catat,
+        private IsiNomorHpAkun $nomorHp,
         private KabariPendaftaran $kabari,
         private SimpanFormulirPendaftaran $simpan,
     ) {}
@@ -63,6 +64,7 @@ class BetulkanIsianPendaftaran
             $lama = AturanFormulirPpdb::isianDari($pendaftaran);
             $this->simpan->isi($pendaftaran, $isian);
             $pendaftaran->save();
+            $this->nomorHp->handle($pelaku, $pendaftaran);
 
             // Isian kosong yang hanya berganti dari null ke teks kosong tidak dihitung sebagai perubahan.
             [, $nilaiBaru] = $this->catat->bandingkan(self::tanpaKosong($lama), self::tanpaKosong(AturanFormulirPpdb::isianDari($pendaftaran)));

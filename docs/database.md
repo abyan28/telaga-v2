@@ -121,7 +121,7 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 | `nama` | VARCHAR(100) | ya | |
 | `email` | VARCHAR(255) | ya | Unik. Disimpan dalam huruf kecil. |
 | `username` | VARCHAR(50) | ya | Unik. Tidak boleh berisi `@`. Dibuat otomatis dari bagian depan email saat akun dibuat. |
-| `no_hp` | VARCHAR(20) | tidak | Untuk menghubungi pemilik akun, termasuk mengirim tautan secara manual. Wajib diisi setiap kali akun dibuat atau diubah, wali maupun staf |
+| `no_hp` | VARCHAR(20) | tidak | Untuk menghubungi pemilik akun, termasuk mengirim tautan secara manual. Wajib saat akun wali atau staf dibuat atau diubah. Akun calon wali terisi dari formulir pendaftaran |
 | `password` | VARCHAR(255) | tidak | Hash kata sandi. Kosong sampai akun diaktifkan. |
 | `remember_token` | VARCHAR(100) | tidak | Bawaan Laravel untuk "ingat saya" |
 | `status` | VARCHAR(20) | ya | `belum_aktif` (bawaan), `aktif`, `nonaktif` |
