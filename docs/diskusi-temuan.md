@@ -13,7 +13,7 @@ Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, wala
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
 | 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
 | 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Selesai dibahas 2026-12-12 |
-| 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Pola preview selesai dibahas 2026-12-12 (57, 60, 78). Tersisa 62, 67, dan 79 (Sonnet high) |
+| 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Selesai dibahas 2026-12-12 (57, 60, 62, 67, 78, 79) |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
 | 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Belum dikerjakan |
@@ -224,3 +224,19 @@ Diisi saat kelompok dibahas.
 
 **Berita**
 - Form berita memakai pola yang sama dengan Isi Halaman: panel menampilkan halaman berita seperti yang dilihat pengunjung, termasuk saat masih Draf.
+
+**Tagihan lewat jatuh tempo (62, 2026-12-12)**
+- Sakelar "Tunggakan saja" sudah ada di filter Daftar Tagihan, tetapi tidak terlihat. Gantinya tab **Tunggakan** berjumlah, tepat setelah tab Semua, berisi tagihan yang lewat jatuh tempo dan belum lunas, yang paling lama di atas. Sakelar lama dihapus.
+- Di semua tab, jatuh tempo yang sudah lewat dan belum lunas ditulis merah dengan keterangan "lewat N hari".
+
+**Izin wali menunggak (67, 2026-12-12)**
+- Bendahara ikut mendapat izin mengizinkan wali yang menunggak. Operator dan Kepala RA tetap. Keputusan pemilik projek, tidak perlu ditanyakan ke Kepala RA.
+- Saat dikerjakan: peran bawaan beserta migrasi untuk data yang sudah ada, matriks izin alur 2, skenario uji C7 (sekarang menyatakan tombolnya tidak tampil bagi Bendahara), dan tesnya.
+
+**Dropdown (79, 2026-12-12)**
+- Semua dropdown panel staf langsung menampilkan daftar saat diklik. Isian yang datanya banyak (murid, pembayar, tagihan, akun, wali menunggak) menampilkan paling banyak 50 pilihan, dan mengetik tetap mencari seluruh data di server. Pilihan di luar 50 pertama harus tetap diterima saat disimpan (dites).
+- Pengecualian, tetap diketik dengan teks petunjuk: desa (jika kecamatan belum dipilih) dan kabupaten se-Indonesia di Pengaturan.
+- Semua dropdown panel staf memakai tampilan panel yang sama, bukan tampilan bawaan peramban. Daftar pendek yang tetap tidak perlu meminta ke server saat dibuka. Portal wali tetap memakai bawaan ponsel.
+- Performa: daftar diambil hanya saat dropdown diklik, bukan saat halaman dibuka, jadi tambahannya satu permintaan per klik.
+- Cacat yang ikut diperbaiki: saat daftar digulir, pilihan menyembul di atas kotak "Ketik untuk mencari". Penyebabnya `padding` pada `.fi-dropdown-panel` di tema panel (`resources/css/filament/staf/theme.css`).
+- Daftar yang membuka ke atas karena ruang di bawah kurang dibiarkan.
