@@ -4,6 +4,7 @@ use App\Support\Berkas\BuktiTransferBerkas;
 use App\Support\Berkas\DokumenPendaftaranBerkas;
 use App\Support\Berkas\FotoKegiatanBerkas;
 use App\Support\Berkas\FotoMuridBerkas;
+use App\Support\Berkas\FotoPegawaiBerkas;
 use App\Support\Berkas\LampiranIzinBerkas;
 use App\Support\Berkas\LampiranKetidakhadiranBerkas;
 use App\Support\Berkas\LampiranPengumumanBerkas;
@@ -18,6 +19,7 @@ return [
     */
     'pemeriksa' => [
         FotoMuridBerkas::class,
+        FotoPegawaiBerkas::class,
         BuktiTransferBerkas::class,
         NotaKasBerkas::class,
         DokumenPendaftaranBerkas::class,

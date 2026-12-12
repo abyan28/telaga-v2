@@ -67,6 +67,8 @@ class LihatPegawai extends ViewRecord
     {
         return [
             PegawaiResource::aksiUbah()->record($this->pegawai())->label('Ubah Pegawai'),
+            PegawaiResource::aksiGantiFoto(fn (): Pegawai => $this->pegawai()),
+            PegawaiResource::aksiHapusFoto(fn (): Pegawai => $this->pegawai()),
             PegawaiResource::aksiHubungkan()->record($this->pegawai())->after(fn () => $this->muatUlang()),
             PegawaiResource::aksiBuatAkun()->record($this->pegawai())->after(fn () => $this->muatUlang()),
             PegawaiResource::aksiBuatAkunWali()->record($this->pegawai())->after(fn () => $this->muatUlang()),

@@ -45,6 +45,14 @@ class PegawaiPolicy
     }
 
     /**
+     * Mengganti, menghapus, dan membuka foto pegawai: pengelola pegawai, atau pegawai itu sendiri (Task 12.9).
+     */
+    public function gantiFoto(Akun $pelaku, Pegawai $pegawai): bool
+    {
+        return $pelaku->can('pegawai.kelola') || $pegawai->akun_id === $pelaku->id;
+    }
+
+    /**
      * Menghubungkan pegawai ke satu akun. Akun apa pun boleh, termasuk akun hanya-Wali dan calon wali.
      */
     public function hubungkan(Akun $pelaku, Akun $akun): bool

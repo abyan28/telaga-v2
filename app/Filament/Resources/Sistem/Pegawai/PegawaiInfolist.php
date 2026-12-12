@@ -28,7 +28,7 @@ class PegawaiInfolist
             $akun = $pegawai->akun;
 
             return [
-                'foto' => null,
+                'foto' => $pegawai->urlFoto(),
                 'nama' => $pegawai->namaDenganGelar(),
                 'lencana' => $akun === null
                     ? ['label' => 'Tanpa akun', 'warna' => 'gray']

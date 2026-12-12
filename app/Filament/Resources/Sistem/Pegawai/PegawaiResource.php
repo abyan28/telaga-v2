@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sistem\Pegawai;
 
 use App\Actions\Sistem\EksporDaftarGtk;
 use App\Actions\Sistem\EksporPapanData;
+use App\Actions\Sistem\GantiFotoPegawai;
 use App\Actions\Sistem\HubungkanAkunPegawai;
 use App\Actions\Sistem\SimpanPegawai;
 use App\Enums\Kesiswaan\JenisKelamin;
@@ -25,10 +26,12 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pegawai;
 use App\Support\Ekspor\DataLengkap\DataLengkapPegawai;
 use BackedEnum;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\DatePicker;
+use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
@@ -37,6 +40,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Tables\Columns\IconColumn;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -220,6 +224,64 @@ class PegawaiResource extends Resource
     }
 
     /**
+     * Aksi Unggah atau Ganti Foto (Task 12.9), dipakai di halaman rincian pegawai dan halaman Profil.
+     *
+     * @param  Closure(): ?Pegawai  $pegawai
+     */
+    public static function aksiGantiFoto(Closure $pegawai): Action
+    {
+        return Action::make('gantiFoto')
+            ->label(fn (): string => filled($pegawai()?->foto) ? 'Ganti Foto' : 'Unggah Foto')
+            ->icon('lucide-camera')
+            ->color('gray')
+            ->modalSubmitActionLabel('Simpan')
+            ->visible(fn (): bool => $pegawai() !== null && Gate::allows('gantiFoto', $pegawai()))
+            ->modalHeading(fn (): string => "Foto {$pegawai()?->nama}")
+            ->modalDescription('Format JPG, PNG, atau WebP, maksimal 5 MB. Foto dikecilkan otomatis dan data lokasinya dibuang.')
+            ->schema([
+                FileUpload::make('foto')
+                    ->label('Foto')
+                    ->image()
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                    ->maxSize(5120)
+                    ->storeFiles(false)
+                    ->required(),
+            ])
+            ->action(function (array $data) use ($pegawai): void {
+                $foto = $data['foto'];
+                $foto = is_array($foto) ? reset($foto) : $foto;
+
+                JalankanAksi::coba(fn () => app(GantiFotoPegawai::class)->handle(JalankanAksi::pelaku(), $pegawai(), $foto));
+
+                $pegawai()->refresh();
+                Notification::make()->success()->title('Foto disimpan.')->send();
+            });
+    }
+
+    /**
+     * Aksi Hapus Foto pegawai.
+     *
+     * @param  Closure(): ?Pegawai  $pegawai
+     */
+    public static function aksiHapusFoto(Closure $pegawai): Action
+    {
+        return Action::make('hapusFoto')
+            ->label('Hapus Foto')
+            ->icon('lucide-image-off')
+            ->color('gray')
+            ->visible(fn (): bool => filled($pegawai()?->foto) && Gate::allows('gantiFoto', $pegawai()))
+            ->requiresConfirmation()
+            ->modalHeading('Hapus foto?')
+            ->modalDescription('Berkas fotonya ikut dihapus dari penyimpanan.')
+            ->action(function () use ($pegawai): void {
+                JalankanAksi::coba(fn () => app(GantiFotoPegawai::class)->hapus(JalankanAksi::pelaku(), $pegawai()));
+
+                $pegawai()->refresh();
+                Notification::make()->success()->title('Foto dihapus.')->send();
+            });
+    }
+
+    /**
      * Aksi Hubungkan Akun: memilih akun guru atau staf yang belum punya pegawai.
      */
     public static function aksiHubungkan(): Action
@@ -335,6 +397,11 @@ class PegawaiResource extends Resource
             $table
                 ->defaultSort('nama')
                 ->columns([
+                    ImageColumn::make('foto')->label('Foto')
+                        ->state(fn (Pegawai $record): ?string => $record->urlFoto())
+                        ->circular()->imageSize(36)->placeholder('-')->toggleable()
+                        // Foto tidak punya urutan isi, jadi yang diurutkan ada atau tidaknya.
+                        ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderByRaw('pegawai.foto IS NULL '.($direction === 'desc' ? 'desc' : 'asc'))),
                     TextColumn::make('nama')
                         ->label('Nama')
                         ->state(fn (Pegawai $record): string => $record->namaDenganGelar())

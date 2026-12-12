@@ -24,6 +24,7 @@ use Illuminate\Support\Carbon;
  *
  * @property int $id
  * @property string $nama
+ * @property string|null $foto
  * @property string|null $no_hp
  * @property int|null $akun_id
  * @property string|null $jabatan
@@ -187,6 +188,14 @@ class Pegawai extends Model
     public function nomorHp(): ?string
     {
         return $this->akun?->no_hp ?: $this->no_hp;
+    }
+
+    /**
+     * Alamat foto privat lewat rute /berkas yang memeriksa izin, atau kosong bila belum ada foto.
+     */
+    public function urlFoto(): ?string
+    {
+        return blank($this->foto) ? null : route('berkas', ['jenis' => 'foto-pegawai', 'id' => $this->id, 'v' => md5($this->foto)]);
     }
 
     /**

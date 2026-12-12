@@ -10,6 +10,7 @@ enum JenisBerkas: string
 {
     case FotoKegiatan = 'foto_kegiatan';
     case FotoAnak = 'foto_anak';
+    case FotoPegawai = 'foto_pegawai';
     case DokumenPpdb = 'dokumen_ppdb';
     case BuktiTransfer = 'bukti_transfer';
     case LampiranPengajuan = 'lampiran_pengajuan';
@@ -90,7 +91,7 @@ enum JenisBerkas: string
     {
         return match ($this) {
             self::FotoKegiatan => 1280,
-            self::FotoAnak, self::KaryaAnak => 800,
+            self::FotoAnak, self::FotoPegawai, self::KaryaAnak => 800,
             self::LatarRapor => 1800,
             self::LogoRapor => 600,
             self::TandaTangan, self::Stempel => 900,
@@ -128,6 +129,7 @@ enum JenisBerkas: string
             self::TandaTangan => 'Gambar tanda tangan',
             self::Stempel => 'Gambar stempel',
             self::FotoAnak => 'Foto anak',
+            self::FotoPegawai => 'Foto pegawai',
             self::DokumenPpdb => 'Dokumen PPDB',
             self::BuktiTransfer => 'Bukti transfer',
             self::LampiranPengajuan => 'Lampiran pengajuan',

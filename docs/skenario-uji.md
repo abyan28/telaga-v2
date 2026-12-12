@@ -351,12 +351,23 @@ Akun yang dipakai: `guru2` (Guru Qiraati Contoh, peran Guru), satu-satunya akun 
 4. Ulangi langkah 1 dan 3 di ponsel (jendela browser sekitar 360 px). Coba juga mode gelap.
 
 **Seharusnya**
-- Bagian atas berisi lingkaran inisial (pegawai tidak memakai foto), nama beserta gelar, lencana "Tanpa akun" atau status akun, dan baris "jabatan · status kepegawaian". Bagian atas ini tetap terlihat di semua tab.
+- Bagian atas berisi foto pegawai atau lingkaran inisial, nama beserta gelar, lencana "Tanpa akun" atau status akun, dan baris "jabatan · status kepegawaian". Bagian atas ini tetap terlihat di semua tab.
 - Ringkasan memuat jabatan dan kepegawaian, Identitas memuat NIK, NUPTK, tempat dan tanggal lahir, alamat, serta nomor HP. Isian kosong tampil "-".
 - Alamat halaman memuat `?tab=identitas` dan tab yang sama terbuka setelah dimuat ulang.
 - Untuk pegawai tanpa akun, tab Akun dan Absensi berisi keterangan bahwa pegawai belum punya akun masuk. Kepala halaman menampilkan tombol Ubah Pegawai, Hubungkan Akun, Buat Akun Wali, dan (hanya bagi Admin) Buat Akun.
 - Untuk pegawai berakun, tab Akun dan Absensi memuat email, username, status akun, login terakhir, peran, dan Wajib Absen. Tombol Hubungkan Akun, Buat Akun, dan Buat Akun Wali tidak tampil.
 - Di ponsel, tab dapat digeser, tombol di kepala halaman tidak terpotong, dan tulisan tidak keluar dari kartu. Kedua mode warna terbaca jelas.
+
+### C11a. Foto pegawai dan username terkunci 💻
+
+**Langkah**
+1. Di halaman rincian "Suharto", tekan Unggah Foto, pilih satu gambar, lalu simpan.
+2. Buka daftar Pegawai, lalu masuk sebagai `guru`, buka Profil, dan tekan Unggah Foto.
+3. Masuk sebagai `admin`, buka Manajemen Akun, lalu tekan Ubah pada akun `guru`.
+
+**Seharusnya**
+- Foto tampil bulat di kepala rincian, di kolom Foto daftar Pegawai, dan di Profil. Tombolnya berubah menjadi Ganti Foto dan muncul Hapus Foto.
+- Username tampil terkunci dengan keterangan bahwa hanya pemiliknya yang dapat menggantinya lewat Profil.
 
 ### C12. Pegawai tanpa akun: tampil di mana, dan tidak di mana 💻 [done]
 

@@ -7,9 +7,11 @@ use App\Actions\Sistem\GantiUsername;
 use App\Actions\Sistem\KeluarDariPerangkatLain;
 use App\Actions\Sistem\MintaGantiEmail;
 use App\Actions\Sistem\UsernameAkun;
+use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
 use App\Filament\Support\ValidasiPeramban;
 use App\Http\SesiAkun;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
@@ -52,6 +54,9 @@ class Profil extends Page
     protected function getHeaderActions(): array
     {
         return [
+            PegawaiResource::aksiGantiFoto(fn (): ?Pegawai => $this->akun()->pegawai),
+            PegawaiResource::aksiHapusFoto(fn (): ?Pegawai => $this->akun()->pegawai),
+
             Action::make('gantiUsername')
                 ->modalSubmitActionLabel('Simpan')
                 ->label('Ganti Username')

@@ -68,9 +68,9 @@
 - [done] Ini di field form tambah pegawai kenapa hanya nama saja yg wajib diisi? Bisa kah coba kamu cek semua form pada sistem ini dan coba analisis dari form2 tersebut mana saja data/atribut yg wajib diisi? 
 - [done] Untuk keterangan di field form Gelar di belakang nama, kan ada tulisan "Misalnya S.Pd.", tolong diubah jadi "Misalnya S. Pd."
 - [planned] Ini tombol simpan atau batal pada formulir kenapa ada yg letaknya di sisi kiri ya? bukankah harusnya di sisi kanan ya? coba kamu cek tombol di semua form.
-- [planned] di manajemen akun (login as admin), apakah admin memang sengaja dibuat tidak bisa ubah username ya?
+- [done] di manajemen akun (login as admin), apakah admin memang sengaja dibuat tidak bisa ubah username ya?
 - [done] kenapa ada kolom NIP di halaman pegawai? Kan swasta tidak ada NIP. Harusnya pakai NUPTK. Tolong hapus juga semua atribut NIP ya. Sebab di sekolah ini tidak ada NIP, yg ada NUPTK. Terus hapus juga opsi PNS.
-- [planned] pegawai kenapa tidak dikasih foto ya?
+- [done] pegawai kenapa tidak dikasih foto ya?
 - [planned] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-12 090759.jpg", "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-12 090829.jpg", "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-12 095118.jpg" apakah bisa tombolnya dirapihkan saat dalam mode mobile? Sepertinya hampir semua halaman ketika dalam mode mobile yg ada tombol di atasnya, tampilannya gitu semua ya? Bagaimana kalau coba didesain ulang untuk posisi tombolnya khusus saat dalam mode mobile? Coba kamu nilai sendiri, menurutmu posisi tombol kayak gitu enak dilihat gak saat mode mobile?
 - [planned] untuk icon unduhan yg punya banyak opsi (dropdown list) dan tulisan opsinya terpotong, ketika di-hover tidak memunculkan semacam tulisan shadow lengkapnya. Tolong cek kasus ini di semua sistem ya, barangkali ada yg sama dan tidak terbatas pada icon unduhan saja.
 - [done] Tujuan kamu menyediakan unduhan GTK itu apa? Lalu kenapa tidak ada Bendahara saat datanya diunduh? Hasil unduhannya bisa kamu lihat di sini: "D:\Laravel\Telaga\referensi\bug\daftar-gtk-2026-12-12.xlsx". Tinggal bandingkan saja apakah sesuai dengan pernyataanmu di C12 skenario uji "- Excel Daftar GTK memuat "Suharto", "Anwar Sanusi", "Mulyani", dan "Dwi Astuti" di lembar Tenaga Kependidikan. Akun yang Nonaktif tidak ikut.".

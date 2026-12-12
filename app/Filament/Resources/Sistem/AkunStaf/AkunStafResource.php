@@ -81,6 +81,13 @@ class AkunStafResource extends Resource
                 ->required()
                 ->maxLength(100)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
+            // Hanya tampil saat mengubah akun; yang mengganti username tetap pemiliknya sendiri (Task 12.9).
+            TextInput::make('username')
+                ->label('Username')
+                ->disabled()
+                ->dehydrated(false)
+                ->visible(fn (mixed $record): bool => $record instanceof Akun)
+                ->helperText('Hanya pemilik akun yang dapat menggantinya, lewat Profil.'),
             TextInput::make('email')
                 ->label('Email')
                 ->email()
@@ -128,6 +135,7 @@ class AkunStafResource extends Resource
     {
         return [
             'nama' => $akun->nama,
+            'username' => $akun->username,
             'email' => $akun->email,
             'no_hp' => $akun->no_hp,
             'peran' => $akun->peran->reject(fn (Peran $peran) => $peran->adalahWali())->modelKeys(),

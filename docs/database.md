@@ -144,6 +144,7 @@ Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti pen
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
 | `nama` | VARCHAR(100) | ya | Tanpa gelar. Mengubahnya mengubah `akun.nama` pegawai yang terhubung, dan sebaliknya. |
+| `foto` | VARCHAR(255) | tidak | Lokasi berkas foto pegawai di folder privat |
 | `no_hp` | VARCHAR(20) | tidak | Hanya untuk pegawai tanpa akun. Pegawai berakun memakai `akun.no_hp`. Pindah ke akun saat dihubungkan bila akun belum punya. |
 | `akun_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke `akun`. Kosong untuk pegawai yang hanya dicatat. Dapat diisi belakangan lewat Hubungkan Akun. |
 | `fungsi` | VARCHAR(10) | ya | `guru` atau `tendik` (bawaan). Akun berperan Guru atau Kepala RA selalu dibaca Guru, apa pun isi kolom ini |

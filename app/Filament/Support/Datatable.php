@@ -11,6 +11,7 @@ use Filament\Actions\ActionGroup;
 use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\Column;
+use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
@@ -214,7 +215,8 @@ class Datatable
     {
         $tabel = $livewire->getTable();
         /** @var array<string, Column> $kolom */
-        $kolom = $tabel->getVisibleColumns();
+        // Kolom gambar (misalnya foto) tidak punya nilai teks, jadi tidak ikut diunduh.
+        $kolom = array_filter($tabel->getVisibleColumns(), fn (Column $satu): bool => ! $satu instanceof ImageColumn);
         $kueri = $livewire->getTableQueryForExport();
         $total = (clone $kueri)->count();
 

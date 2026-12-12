@@ -33,7 +33,11 @@
     @if ($profil !== null)
         <x-filament::section icon="lucide-briefcase">
             <x-slot name="heading">Data Kepegawaian</x-slot>
-            <x-slot name="description">Diubah oleh Operator atau Admin. Anda hanya dapat melihatnya.</x-slot>
+            <x-slot name="description">Diubah oleh Operator atau Admin. Anda hanya dapat mengganti foto lewat tombol di atas.</x-slot>
+
+            @if ($profil->urlFoto() !== null)
+                <img src="{{ $profil->urlFoto() }}" alt="Foto {{ $profil->nama }}" class="mb-4 size-24 rounded-full object-cover">
+            @endif
 
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
                 <div>
