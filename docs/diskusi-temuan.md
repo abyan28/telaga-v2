@@ -9,7 +9,7 @@ Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagia
 | Urutan | Kelompok | Model dan effort | Alasan | Status |
 |---|---|---|---|---|
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
-| 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Poin 43 selesai dibahas 2026-12-12. Sisanya (47, 76, 77) belum dibahas |
+| 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
 | 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Belum dibahas |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
@@ -132,3 +132,16 @@ Diisi saat kelompok dibahas.
 - Pendaftaran akun PPDB ikut disesuaikan: email milik akun Aktif langsung mendapat pesan "Email ini sudah punya akun. Silakan masuk." beserta tombol Masuk dan Lupa Kata Sandi. Email baru dan status lain tetap diarahkan mengecek email. Pesan melewati batas sama dengan di atas.
 - Halaman Masuk tidak berubah: "Email/username atau kata sandi salah."
 - Saat dikerjakan, sesuaikan juga alur 3 (Lupa kata sandi dan Penonaktifan), skenario uji A3 dan pendaftaran akun PPDB, serta `LupaKataSandiTest` dan tes pendaftaran akun PPDB.
+
+**Desain email notifikasi (47, 2026-12-12)**
+- Satu tampilan khusus untuk semua email, menggantikan tampilan bawaan Laravel.
+- Kepala: logo dan nama sekolah di tengah (hanya nama jika logo belum diunggah). Isi: kartu putih di atas latar hijau muda, tombol berwarna utama sistem, tautan cadangan dalam teks kecil. Footer: nama dan alamat sekolah dari Pengaturan, serta "Email ini dikirim otomatis oleh [nama aplikasi]. Mohon tidak membalas email ini."
+- Tampilan terang saja, tanpa mode gelap. Logo memakai alamat publik dari Pengaturan, dan baru dapat diperiksa di email sungguhan saat pemasangan (Task P.6).
+
+**Unduhan GTK (76, 2026-12-12)**
+- Tujuannya membantu Operator mengisi EMIS GTK, yang tidak punya formulir tambah atau ubah manual. Kolomnya mengikuti `Daftar_GTK` EMIS.
+- Isi Excel dicocokkan dengan `referensi/bug/daftar-gtk-2026-12-12.xlsx`: pernyataan skenario C12 benar, dan "Bendahara Contoh" ada di lembar Tenaga Kependidikan. Tidak ada bug.
+- Kolom NIP dihapus dari Excel Daftar GTK, mengikuti keputusan kelompok 6.
+
+**Skenario C12 langkah 3 (77, 2026-12-12)**
+- Izin operator sudah benar, yang salah skenarionya. Jenis Surat hanya untuk Admin (`surat.atur`), Rekap Bulanan hanya untuk Kepala RA (`absensi_pegawai.lihat`). Skenario sudah diperbaiki di `docs/skenario-uji.md` (langkah 3 sebagai `admin`, langkah 5 dibagi `operator` dan `kepala`), statusnya tetap `[done]`.
