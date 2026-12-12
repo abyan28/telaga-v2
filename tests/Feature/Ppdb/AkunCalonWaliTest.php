@@ -88,7 +88,7 @@ class AkunCalonWaliTest extends TestCase
         $jumlah = Akun::query()->count();
 
         foreach (['aktif', 'belum', 'otomatis', 'manual'] as $nama) {
-            $this->daftar("{$nama}@contoh.test", 'Nama Baru')->assertHasNoErrors()->assertSee('Silakan cek email Anda');
+            $this->daftar("{$nama}@contoh.test", 'Nama Baru')->assertHasNoErrors()->assertSee($nama === 'aktif' ? 'Email ini sudah punya akun. Silakan masuk.' : 'Silakan cek email Anda');
         }
 
         $this->assertSame($jumlah, Akun::query()->count());
@@ -109,12 +109,12 @@ class AkunCalonWaliTest extends TestCase
         $this->assertDatabaseMissing('akun', ['email' => 'siti@contoh.test']);
     }
 
-    public function test_batas_formulir_email_menahan_email_tetapi_pesannya_tetap_sama(): void
+    public function test_batas_formulir_email_menahan_email_dan_layar_menyebut_waktu_tunggu(): void
     {
         Akun::factory()->create(['email' => 'aktif@contoh.test']);
 
         foreach (range(1, 7) as $ke) {
-            $this->daftar('aktif@contoh.test')->assertSee('Silakan cek email Anda');
+            $this->daftar('aktif@contoh.test')->assertSee($ke <= 5 ? 'Email ini sudah punya akun. Silakan masuk.' : 'Terlalu banyak permintaan. Coba lagi dalam 60 menit.');
         }
 
         Notification::assertSentTimes(AkunSudahAda::class, 5);

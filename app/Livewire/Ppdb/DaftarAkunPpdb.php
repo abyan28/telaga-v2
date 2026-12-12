@@ -12,8 +12,8 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
- * Halaman publik pendaftaran akun PPDB (alur 3 dan 5; spec 4.2). Pesan setelah dikirim selalu sama, apa pun keadaan
- * emailnya. Akun yang sudah masuk langsung ke daftar pendaftarannya.
+ * Halaman publik pendaftaran akun PPDB (alur 3 dan 5; spec 4.2). Email yang sudah punya akun Aktif langsung diberi
+ * tahu; selain itu diarahkan mengecek email. Akun yang sudah masuk langsung ke daftar pendaftarannya.
  */
 class DaftarAkunPpdb extends Component
 {
@@ -24,6 +24,8 @@ class DaftarAkunPpdb extends Component
     public string $turnstile = '';
 
     public bool $terkirim = false;
+
+    public bool $sudahPunyaAkun = false;
 
     /**
      * Akun yang sudah masuk tidak perlu mendaftar akun lagi.
@@ -46,17 +48,32 @@ class DaftarAkunPpdb extends Component
             'turnstile' => ['required', new Turnstile(request()->ip())],
         ], ['turnstile.required' => Turnstile::PESAN], ['nama' => 'nama lengkap', 'email' => 'email']);
 
-        if ($batas->coba($this->email, request()->ip())) {
-            try {
-                $daftar->handle(['nama' => $this->nama, 'email' => $this->email]);
-            } catch (ValidationException $galat) {
-                $this->setErrorBag($galat->validator->errors());
+        if (! $batas->coba($this->email, request()->ip())) {
+            $this->addError('email', $batas->pesanTerlampaui($this->email, request()->ip()));
+            $this->buatUlangTurnstile();
 
-                return;
-            }
+            return;
+        }
+
+        try {
+            $this->sudahPunyaAkun = $daftar->handle(['nama' => $this->nama, 'email' => $this->email]);
+        } catch (ValidationException $galat) {
+            $this->setErrorBag($galat->validator->errors());
+            $this->buatUlangTurnstile();
+
+            return;
         }
 
         $this->terkirim = true;
+    }
+
+    /**
+     * Membuat ulang Turnstile saat formulir tetap terbuka, karena satu jawabannya hanya berlaku sekali.
+     */
+    private function buatUlangTurnstile(): void
+    {
+        $this->turnstile = '';
+        $this->dispatch('turnstile-ulang');
     }
 
     /**

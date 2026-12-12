@@ -7,8 +7,8 @@ use App\Notifications\Sistem\AkunDinonaktifkan;
 use Illuminate\Support\Facades\Password;
 
 /**
- * Formulir "Lupa kata sandi". Isi emailnya mengikuti status akun (alur 3),
- * sedangkan pesan di layar selalu sama agar keberadaan akun tidak bocor.
+ * Formulir "Lupa kata sandi". Isi emailnya mengikuti status akun (alur 3). Layar hanya memberi tahu apakah email itu
+ * terdaftar, tidak status akunnya.
  */
 class MintaAturUlangKataSandi
 {
@@ -23,14 +23,14 @@ class MintaAturUlangKataSandi
     /**
      * Aktif: tautan atur ulang kata sandi (60 menit). Belum aktif: tautan aktivasi baru.
      * Nonaktif otomatis: tautan aktivasi ulang. Nonaktif manual: pemberitahuan tanpa tautan.
-     * Email tak terdaftar: tidak ada email.
+     * Email tak terdaftar: tidak ada email, dan mengembalikan false.
      */
-    public function handle(string $email): void
+    public function handle(string $email): bool
     {
         $akun = Akun::query()->where('email', mb_strtolower(trim($email)))->first();
 
         if ($akun === null) {
-            return;
+            return false;
         }
 
         match (true) {
@@ -39,5 +39,7 @@ class MintaAturUlangKataSandi
             $akun->nonaktifOtomatis() => $this->kirimAktivasiUlang->handle($akun),
             default => $akun->notify(new AkunDinonaktifkan),
         };
+
+        return true;
     }
 }

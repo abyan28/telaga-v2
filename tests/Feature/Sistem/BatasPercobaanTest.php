@@ -123,7 +123,7 @@ class BatasPercobaanTest extends TestCase
                 ->set('email', 'budi@contoh.test')
                 ->set('turnstile', 'jawaban-uji')
                 ->call('kirim')
-                ->assertSee('Silakan cek email Anda');
+                ->assertSee($i < 5 ? 'Silakan cek email Anda' : 'Terlalu banyak permintaan. Coba lagi dalam');
         }
 
         Notification::assertSentToTimes($akun, TautanAturUlangKataSandi::class, 5);
@@ -135,12 +135,12 @@ class BatasPercobaanTest extends TestCase
         Notification::fake();
         $daftarAkun = Akun::factory()->count(21)->create();
 
-        foreach ($daftarAkun as $akun) {
+        foreach ($daftarAkun as $urut => $akun) {
             Livewire::test(LupaKataSandi::class)
                 ->set('email', $akun->email)
                 ->set('turnstile', 'jawaban-uji')
                 ->call('kirim')
-                ->assertSee('Silakan cek email Anda');
+                ->assertSee($urut < 20 ? 'Silakan cek email Anda' : 'Terlalu banyak permintaan. Coba lagi dalam');
         }
 
         Notification::assertSentToTimes($daftarAkun->last(), TautanAturUlangKataSandi::class, 0);

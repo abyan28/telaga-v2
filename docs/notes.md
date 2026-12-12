@@ -39,8 +39,8 @@
 - [done] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-10 091818.jpg" itu kan ada 2 tulisan ya, Isian Terisi dst... dan Jumah murid aktif dst... Nah, indentasi tulisan "Jumlah murid aktif dst..." itu sejajar dengan tulisan "Isian Terisi dst...". Sedangkan untuk icon-nya itu ada di tengah2 kedua tulisannya, semacam kolom icon-nya itu di-merge jadi satu terus center gitu. Kalau yg sekarang ini kan icon-nya sejajar dengan tulisan "Isian Terisi dst...". Kira2 kamu paham gak yg aku maksud? Oh iya, kalau kamu paham, tolong terapkan di judul kartu yg lain juga ya.
 
 
-- [planned] "Lupa Kata Sandi" buat center. "Tulis email akun Anda. Kami kirimkan tautan untuk membuat kata sandi baru." dihapus saja.
-- [planned] bagaimana kalau lebih baik sistem memberitahukan saja apakah email tersebut terdaftar atau tidak. soalnya sepengalamanku di sistem lain, biasanya mereka memberitahukan apakah email tersebut terdaftar atau tidak.
+- [done] "Lupa Kata Sandi" buat center. "Tulis email akun Anda. Kami kirimkan tautan untuk membuat kata sandi baru." dihapus saja.
+- [done] bagaimana kalau lebih baik sistem memberitahukan saja apakah email tersebut terdaftar atau tidak. soalnya sepengalamanku di sistem lain, biasanya mereka memberitahukan apakah email tersebut terdaftar atau tidak.
 - [done] di halaman login dkk, kalau di-serve menggunakan apache, background airnya tidak muncul.
 - [planned] footer di halaman formulir pendaftaran anak yg dari akun guru kenapa jelek banget dan tidak sesuai standar? Tolong disesuaikan dan coba cek di halaman lain juga.
 - [done] di dialog window ganti kata sandi, notif validasinya masih pakai bahasa Inggris. Coba cek di field form lain juga ya.

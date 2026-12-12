@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Pendaftaran akun calon wali dari halaman publik PPDB (alur 3 dan 5). Satu email satu akun. Pesan di layar selalu
- * sama, sedangkan isi emailnya mengikuti keadaan email itu, agar keberadaan akun tidak bocor.
+ * Pendaftaran akun calon wali dari halaman publik PPDB (alur 3 dan 5). Satu email satu akun, dan isi emailnya
+ * mengikuti keadaan email itu. Layar hanya memberi tahu bila email itu sudah punya akun Aktif.
  */
 class DaftarAkunCalonWali
 {
@@ -32,11 +32,13 @@ class DaftarAkunCalonWali
      * Aktif mendapat pemberitahuan dan tautan masuk, Belum aktif tautan aktivasi baru, nonaktif otomatis tautan
      * aktivasi ulang, dan nonaktif manual pemberitahuan tanpa tautan. Ditolak jika tidak ada periode yang Dibuka.
      *
+     * Mengembalikan true jika email itu sudah milik akun Aktif.
+     *
      * @param  array{nama?: mixed, email?: mixed}  $data
      *
      * @throws ValidationException
      */
-    public function handle(array $data): void
+    public function handle(array $data): bool
     {
         $isian = Validator::make(
             ['nama' => trim((string) ($data['nama'] ?? '')), 'email' => mb_strtolower(trim((string) ($data['email'] ?? '')))],
@@ -57,7 +59,7 @@ class DaftarAkunCalonWali
             if ($akun->wasRecentlyCreated) {
                 $this->kirimAktivasi->handle($akun, $akun, mandiri: true);
 
-                return;
+                return false;
             }
         }
 
@@ -67,6 +69,8 @@ class DaftarAkunCalonWali
             $akun->nonaktifOtomatis() => $this->kirimAktivasiUlang->handle($akun),
             default => $akun->notify(new AkunDinonaktifkan(dariPpdb: true)),
         };
+
+        return $akun->status === Akun::STATUS_AKTIF;
     }
 
     /**

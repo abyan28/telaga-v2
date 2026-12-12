@@ -35,7 +35,7 @@ class LupaKataSandiTest extends TestCase
     }
 
     /**
-     * Mengirim formulir lupa kata sandi dan memastikan pesannya selalu sama.
+     * Mengirim formulir lupa kata sandi untuk email terdaftar dan memastikan layar menyebut email itu.
      */
     private function minta(string $email): void
     {
@@ -44,7 +44,7 @@ class LupaKataSandiTest extends TestCase
             ->set('turnstile', 'jawaban-uji')
             ->call('kirim')
             ->assertHasNoErrors()
-            ->assertSee('Silakan cek email Anda');
+            ->assertSee("Petunjuk sudah dikirim ke {$email}.");
     }
 
     /**
@@ -69,7 +69,7 @@ class LupaKataSandiTest extends TestCase
         $this->get('/lupa-kata-sandi')->assertOk()->assertSee('Lupa kata sandi');
     }
 
-    public function test_isi_email_mengikuti_status_akun_dan_pesan_selalu_sama(): void
+    public function test_isi_email_mengikuti_status_akun_dan_layar_tidak_menyebut_statusnya(): void
     {
         $aktif = Akun::factory()->create();
         $belumAktif = Akun::factory()->belumAktif()->create();
@@ -79,7 +79,15 @@ class LupaKataSandiTest extends TestCase
         foreach ([$aktif, $belumAktif, $otomatis, $manual] as $akun) {
             $this->minta(mb_strtoupper($akun->email));
         }
-        $this->minta('tidak-terdaftar@contoh.test');
+        Livewire::test(LupaKataSandi::class)
+            ->set('email', 'tidak-terdaftar@contoh.test')
+            ->set('turnstile', 'jawaban-uji')
+            ->call('kirim')
+            ->assertHasErrors(['email'])
+            ->assertSee('Email ini belum terdaftar. Periksa ejaannya, atau hubungi sekolah jika lupa email yang dipakai.')
+            ->assertSee('Kirim Tautan')
+            ->assertSet('turnstile', '')
+            ->assertDispatched('turnstile-ulang');
 
         Notification::assertSentTo($aktif, TautanAturUlangKataSandi::class, fn ($n) => $n->queue === 'penting');
         Notification::assertSentTo($belumAktif, TautanAktivasi::class, fn (TautanAktivasi $n) => $n->jenis === JenisToken::Aktivasi);

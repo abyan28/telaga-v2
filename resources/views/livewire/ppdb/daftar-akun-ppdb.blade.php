@@ -11,6 +11,14 @@
             </div>
 
             <x-tombol jenis="kedua" :href="\App\Support\AlamatSitus::urlLanding()" class="mt-6 w-full">Kembali ke Halaman Depan</x-tombol>
+        @elseif ($sudahPunyaAkun)
+            <div class="mt-4 space-y-2" role="status">
+                <p class="font-semibold text-tinta">Email ini sudah punya akun. Silakan masuk.</p>
+                <p class="text-sm text-redup">Jika lupa kata sandinya, minta tautan baru lewat Lupa Kata Sandi.</p>
+            </div>
+
+            <x-tombol :href="route('login')" class="mt-6 w-full">Masuk</x-tombol>
+            <x-tombol jenis="kedua" :href="route('lupa-kata-sandi')" class="mt-3 w-full">Lupa Kata Sandi</x-tombol>
         @elseif ($terkirim)
             <div class="mt-4 space-y-2" role="status">
                 <p class="font-semibold text-tinta">Silakan cek email Anda.</p>

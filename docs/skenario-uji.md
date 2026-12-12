@@ -83,7 +83,8 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 3. Ulangi dengan email yang tidak terdaftar.
 
 **Seharusnya**
-- Kedua kali muncul pesan yang sama: "Silakan cek email Anda". Sistem sengaja tidak memberi tahu email mana yang terdaftar.
+- Email terdaftar: muncul "Petunjuk sudah dikirim ke [email]. Periksa juga folder spam."
+- Email tidak terdaftar: di bawah isian muncul "Email ini belum terdaftar. Periksa ejaannya, atau hubungi sekolah jika lupa email yang dipakai.", dan formulir tetap terbuka.
 - Email hanya terkirim untuk email yang terdaftar.
 
 ### A4. Keluar [done]

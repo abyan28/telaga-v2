@@ -174,15 +174,15 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 |---|---|---|
 | Login gagal untuk satu akun dari satu alamat IP | 10 kali per menit | Tunggu 1 menit |
 | Login gagal untuk satu akun dari alamat IP mana pun | 20 kali dalam 15 menit | Tunggu 15 menit |
-| Formulir publik yang mengirim email, per alamat email | 5 kali per jam | Tunggu sampai jam berikutnya |
-| Formulir publik yang mengirim email, per alamat IP | 20 kali per jam | Tunggu sampai jam berikutnya |
+| Formulir publik yang mengirim email, per alamat email | 5 kali per jam | Tunggu; lama tunggunya ditampilkan |
+| Formulir publik yang mengirim email, per alamat IP | 20 kali per jam | Tunggu; lama tunggunya ditampilkan |
 
 - Kata sandi saat ini yang diminta Ganti Kata Sandi, Ganti Email, dan Keluar dari Perangkat Lain dibatasi 10 kali salah per 15 menit per akun, dihitung bersama ketiganya (`PeriksaKataSandiSaatIni`, spec 10.1). Selama batas berlaku, kata sandi yang benar pun ditolak sampai waktunya habis.
 - Akun tidak pernah dikunci permanen karena salah kata sandi. Penguncian permanen dapat dipakai orang lain untuk sengaja mengunci akun wali.
 - Batas login tidak dihitung per IP saja, karena banyak wali dapat memakai jaringan yang sama, misalnya wifi sekolah.
 - Formulir publik yang mengirim email adalah pendaftaran akun PPDB, lupa kata sandi, dan permintaan aktivasi ulang. Ketiganya juga dilindungi Cloudflare Turnstile, agar bot tidak menghabiskan kuota email.
 - **Layanan luar OpenRouteService** menghitung jarak dan waktu tempuh rumah ke sekolah (alur 5, Data tambahan untuk EMIS; Task 5.9). Dipanggil dari server ke `https://api.heigit.org/openrouteservice` (host lama `api.openrouteservice.org` sudah dimatikan) dengan kunci API di `.env` (`ORS_API_KEY`, dikirim lewat header `Authorization`, tidak masuk repository), batas waktu 5 detik, dan kegagalannya tidak menghalangi penyimpanan. Hanya dua koordinat yang dikirim dan koordinat tidak ditulis ke log. Kuota gratis akun sekolah (dashboard `account.heigit.org`, 2026-12-07): Directions 2.000 per hari dan 40 per menit; kuota habis menghasilkan 403 atau 429. Pemakaian dibatasi sendiri 20 per jam per akun dan 600 per hari untuk seluruh sistem. Rinciannya di `docs/spec/5.9-jarak-otomatis-openrouteservice.md`.
-- Pesan formulir publik tetap sama seperti aturan di bagian 3 `docs/alur-dan-aturan.md`, termasuk saat batas terlampaui.
+- Pesan di layar formulir publik, termasuk saat batas terlampaui, ada di bagian 3 `docs/alur-dan-aturan.md`. Permintaan aktivasi ulang dari halaman masuk selalu menampilkan pesan terkirim.
 
 ### Sesi
 - Sesi disimpan di database (tabel bawaan `sessions`) dan berakhir setelah 2 jam tidak dipakai.

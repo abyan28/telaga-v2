@@ -127,7 +127,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 
 ### Lupa kata sandi dan ganti email
 - Dari halaman login, pengguna meminta tautan atur ulang kata sandi ke emailnya sendiri. Tautan hanya dapat dipakai sekali dan masa berlakunya singkat.
-- Isi email lupa kata sandi mengikuti status akun: Aktif mendapat tautan atur ulang kata sandi, Belum aktif mendapat tautan aktivasi baru, nonaktif otomatis mendapat tautan aktivasi ulang, dan nonaktif manual mendapat pemberitahuan tanpa tautan agar menghubungi sekolah. Email yang tidak terdaftar tidak dikirimi apa pun. Pesan di layar selalu sama (lihat Penonaktifan).
+- Isi email lupa kata sandi mengikuti status akun: Aktif mendapat tautan atur ulang kata sandi, Belum aktif mendapat tautan aktivasi baru, nonaktif otomatis mendapat tautan aktivasi ulang, dan nonaktif manual mendapat pemberitahuan tanpa tautan agar menghubungi sekolah. Email yang tidak terdaftar tidak dikirimi apa pun. Pesan di layar ada di akhir bagian Penonaktifan.
 - Setelah kata sandi diganti, semua sesi lain akun tersebut dikeluarkan. Pengguna juga dapat keluar dari semua perangkat lewat profil.
 - Masa berlaku tautan, aturan kata sandi, batas percobaan login, dan lama sesi ada di bagian 4 `docs/arsitektur.md`.
 - Pengguna dapat mengganti email di profil. Email baru berlaku setelah dikonfirmasi lewat tautan yang dikirim ke email baru.
@@ -160,7 +160,11 @@ Setelah aktif kembali, riwayat anak sebelumnya tetap dapat dilihat.
 
 **Nonaktif manual.** Akun dinonaktifkan oleh Admin (guru dan staf) atau Operator (wali), misalnya karena guru berhenti. Akun ini hanya dapat diaktifkan kembali oleh pihak yang berwenang menonaktifkannya, tidak bisa lewat PPDB atau tautan email.
 
-Halaman pendaftaran PPDB dan "Lupa kata sandi" selalu menampilkan pesan yang sama ("Silakan cek email Anda"), agar tidak membocorkan apakah sebuah email sudah terdaftar. Yang berbeda hanya isi emailnya. Pada pendaftaran akun PPDB, email yang sudah milik akun Aktif mendapat pemberitahuan bahwa akunnya sudah ada beserta tautan masuk; status lain mendapat email yang sama dengan "Lupa kata sandi" (keputusan pemilik projek, 2026-12-04).
+**Pesan di layar** (keputusan pemilik projek, 2026-12-12). Layar memberi tahu apakah email terdaftar, tetapi tidak status akunnya dan tidak namanya; penjelasan lainnya ada di isi email. Risiko orang luar mengecek email diterima karena formulirnya dilindungi Turnstile dan batas permintaan.
+
+- **Lupa kata sandi:** email terdaftar mendapat "Petunjuk sudah dikirim ke [email]. Periksa juga folder spam." Email tidak terdaftar mendapat "Email ini belum terdaftar. Periksa ejaannya, atau hubungi sekolah jika lupa email yang dipakai."
+- **Pendaftaran akun PPDB:** email milik akun Aktif mendapat "Email ini sudah punya akun. Silakan masuk." beserta tombol Masuk dan Lupa Kata Sandi, dan tetap dikirimi email pemberitahuan. Email baru dan status lain diarahkan mengecek email.
+- **Melewati batas:** "Terlalu banyak permintaan. Coba lagi dalam [sisa waktu].", dan email tidak dikirim. Percobaan dengan email yang tidak terdaftar ikut dihitung.
 
 ## 4. Tahun ajaran, kelas, dan murid
 
