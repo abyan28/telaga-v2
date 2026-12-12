@@ -10,7 +10,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 ## Sebelum mulai
 
-**Alamat.** Di komputer pengembang: `http://localhost:8000`. Di situs uji: alamat yang diberikan saat pemasangan. Setelah pemasangan, landing page dan sistem punya dua alamat (lihat skenario K).
+**Alamat.** Di komputer pengembang: `http://telaga.test` (Laragon). Di situs uji: alamat yang diberikan saat pemasangan. Setelah pemasangan, landing page dan sistem punya dua alamat (lihat skenario K).
 
 **Akun contoh.** Satu akun untuk setiap peran. Kata sandi semuanya `password`. Hanya berlaku untuk data contoh, bukan data asli.
 
@@ -179,7 +179,7 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 - Bagian atas berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, dan jenis kelamin.
 - Isi dibagi menjadi tab: Ringkasan, Orang Tua dan Wali, Keterangan Lain, Data Tambahan, Buku Induk, Dokumen, Riwayat Kelas, dan Surat.
 - Tab Dokumen berisi Kartu Keluarga dan Akta Kelahiran dengan tombol Unggah atau Ganti. Guru tidak melihat tab ini.
-- Tab yang masih punya isian wajib kosong diberi angka merah.
+- Tab yang masih punya isian wajib kosong diberi angka merah, dan di bagian atas tab itu tertulis isian mana yang belum diisi.
 - Di ponsel, tab dapat digeser dan tidak ada tulisan yang terpotong.
 
 ### C2. Mengubah data murid [done]
@@ -296,7 +296,7 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 - Penambahan tercatat di Log Aktivitas.
 
 **Versi gagal**
-- Kosongkan Nama lalu simpan: ditolak, dengan pesan "Nama pegawai wajib diisi." di isian Nama.
+- Kosongkan Nama lalu simpan: ditolak di isian Nama dengan pesan wajib diisi.
 - Isi NIK `12345` : ditolak, "NIK harus 16 angka."
 - Tambah pegawai lain dengan NIK yang sama seperti "Pegawai Uji": ditolak, "NIK ini sudah dipakai pegawai lain."
 - Isi NUPTK selain 16 angka, atau Nomor HP kurang dari 9 angka: ditolak dengan pesan di isiannya.
@@ -454,10 +454,12 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 1. Buka Tagihan, cari `Maryam Husna Halim`, lalu buka tagihan "Buku Kegiatan Kelompok B" (Rp85.000, Belum dibayar).
 2. Batalkan dengan alasan `Buku sudah dibeli sendiri oleh wali`.
 3. Cari `Bima Saputra Contoh`, lalu coba batalkan tagihan "Outbound Contoh" miliknya (Lunas, sudah ada pembayaran Sah).
+4. Di Daftar Tagihan, buka tab Tunggakan.
 
 **Seharusnya**
 - Langkah 2 berhasil, tagihan berstatus Dibatalkan beserta alasannya, dan tidak pernah dihapus.
 - Langkah 3 ditolak: tagihan yang sudah dibayar tidak dapat dibatalkan begitu saja.
+- Tab Tunggakan hanya memuat tagihan yang lewat jatuh tempo dan belum lunas, dengan keterangan "lewat … hari" di bawah tanggalnya.
 
 ### D3. Kas, tabungan, dan unduhan 💻
 
@@ -710,7 +712,8 @@ Kerjakan setelah E1 (rapor `Bima Saputra Contoh` terbit).
 - Formulir dapat disimpan sebagai Draf dan dilanjutkan kemudian.
 
 **Versi gagal**
-- Daftar lagi dengan email yang sama, atau dengan `calonwali6@mail.test` (sudah terdaftar): pesan tetap sama, tetapi tidak dibuat akun kedua.
+- Daftar lagi dengan `calonwali6@mail.test` (akun yang sudah aktif): muncul "Email ini sudah punya akun. Silakan masuk." beserta tombol Masuk dan Lupa Kata Sandi, dan tidak dibuat akun kedua.
+- Daftar lagi dengan email sendiri sebelum akunnya diaktifkan: muncul "Silakan cek email Anda", tetap tanpa akun kedua.
 - Kirim formulir dengan isian wajib kosong: ditolak dengan pesan di isian itu.
 - Saat periode PPDB ditutup, tombol Daftarkan Anak tidak tersedia.
 
