@@ -10,7 +10,7 @@ Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagia
 |---|---|---|---|---|
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
 | 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
-| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Sedang dibahas 2026-12-12 (tersisa batas umur tertua) |
+| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Selesai dibahas 2026-12-12 |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
@@ -185,6 +185,9 @@ Diisi saat kelompok dibahas.
 
 **Tanggal lahir (64)**
 - Batas usia langsung diperiksa saat tanggal lahir diisi, tidak menunggu formulir dikirim. Server tetap memeriksa ulang saat dikirim.
-- Jawaban Kepala RA (2026-12-12): acuan batas umur adalah kelulusan. Anak harus sudah genap 6 tahun pada 1 Juni tahun lulusnya. Kelompok A lulus dua tahun ajaran kemudian, Kelompok B satu tahun ajaran.
-- Tanggal acuannya 1 Juni. Kelompok diusulkan sistem dari umur, dan Operator tetap bebas mengubahnya karena mungkin ada alasan khusus.
-- Belum diputuskan: batas umur tertua.
+- Acuan dari Kepala RA: anak harus sudah genap 6 tahun saat lulus. Pemilik projek menetapkan patokannya 30 Juni: lahir 30 Juni 2023 diterima untuk 2027/2028, lahir 1 Juli 2023 ditolak.
+- Aturannya: pada 30 Juni tahun masuk, anak sudah genap 4 tahun dan belum genap 7 tahun. Untuk 2027/2028 rentang lahirnya 1 Juli 2020 sampai 30 Juni 2023 (batas awal 1 Juli mengikuti temuan 64). Rentang maju satu tahun setiap periode.
+- Usulan kelompok: lahir 1 Juli 2020 sampai 30 Juni 2022 (umur 5 atau 6 tahun) ke Kelompok B, lahir 1 Juli 2022 sampai 30 Juni 2023 (umur 4 tahun) ke Kelompok A. Dengan begitu semua anak sudah genap 6 tahun pada 30 Juni tahun lulusnya.
+- Operator tetap bebas mengubah kelompok karena mungkin ada alasan khusus. Jika anak dipindah ke Kelompok B padahal belum genap 6 tahun saat lulus, sistem hanya memberi peringatan.
+- Murid pindahan memakai rumus yang sama. Pengaturan "Batas usia Kelompok B (bulan)" dihapus.
+- Saat dikerjakan, sesuaikan alur 4 (Tingkat) dan alur 5 (syarat usia), `SyaratUsiaPpdb`, kalimat di formulir dan portal, tanya jawab di landing page beserta seedernya, grafik usia pendaftar, skenario uji, dan tesnya.
