@@ -22,6 +22,10 @@
 
                 <x-turnstile />
 
+                @error('batas')
+                    <p class="text-sm text-bahaya" role="alert">{{ $message }}</p>
+                @enderror
+
                 <x-tombol type="submit" target="mintaAktivasiUlang" class="w-full">Kirim Tautan Aktivasi Ulang</x-tombol>
             </form>
         @else

@@ -74,6 +74,6 @@ class MuridContohSeeder extends Seeder
         }
 
         // Wali kedua untuk Aisyah: akun Belum aktif, tanpa email terkirim.
-        app(BuatAkunWali::class)->handle($admin, ['nama' => 'Ibu Aisyah Contoh', 'email' => 'wali.ibu@contoh.test'], [$aisyah], kirim: false);
+        app(BuatAkunWali::class)->handle($admin, ['nama' => 'Ibu Aisyah Contoh', 'email' => 'wali.ibu@contoh.test', 'no_hp' => '081200002001'], [$aisyah], kirim: false);
     }
 }

@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Sistem;
 
+use App\Actions\Sistem\BatasFormulirEmail;
 use App\Actions\Sistem\MasukAkun;
 use App\Enums\Sistem\JenisToken;
 use App\Enums\Sistem\PeranBawaan;
@@ -127,6 +128,27 @@ class LoginTest extends TestCase
 
         Notification::assertSentTo($akun, TautanAktivasi::class, fn (TautanAktivasi $n) => $n->jenis === JenisToken::AktivasiUlang);
         $this->assertDatabaseHas('token_akun', ['akun_id' => $akun->id, 'jenis' => 'aktivasi_ulang']);
+    }
+
+    public function test_aktivasi_ulang_yang_melewati_batas_diberi_tahu_dan_tidak_dikirim(): void
+    {
+        $this->palsukanLayananLuar();
+        Notification::fake();
+        $akun = Akun::factory()->nonaktifOtomatis()->create(['email' => 'wali.lama@contoh.test']);
+
+        foreach (range(1, BatasFormulirEmail::PER_EMAIL) as $ke) {
+            app(BatasFormulirEmail::class)->coba($akun->email, '10.0.0.'.$ke);
+        }
+
+        $halaman = $this->masuk('wali.lama@contoh.test')->set('turnstile', 'jawaban-uji')->call('mintaAktivasiUlang');
+
+        // Percobaan kedua tetap diberi pesan yang sama, bukan "cek email".
+        foreach ([1, 2] as $ke) {
+            $halaman->assertHasErrors(['batas'])->assertSee('Terlalu banyak permintaan')->assertSet('aktivasiUlangTerkirim', false);
+            $halaman->set('turnstile', 'jawaban-uji')->call('mintaAktivasiUlang');
+        }
+
+        Notification::assertNothingSent();
     }
 
     public function test_aktivasi_ulang_tidak_dikirim_tanpa_login_dengan_kata_sandi_benar(): void

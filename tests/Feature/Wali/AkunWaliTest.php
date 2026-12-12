@@ -269,7 +269,7 @@ class AkunWaliTest extends TestCase
         $wali = $this->wali();
         DB::table('sessions')->insert(['id' => 'abc', 'user_id' => $wali->id, 'payload' => '', 'last_activity' => time()]);
 
-        $hasil = app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => $wali->nama, 'email' => 'baru@contoh.id', 'no_hp' => null]);
+        $hasil = app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => $wali->nama, 'email' => 'baru@contoh.id', 'no_hp' => '081234567890']);
 
         $this->assertSame('baru@contoh.id', $hasil->email);
         $this->assertSame(Akun::STATUS_BELUM_AKTIF, $hasil->status);
@@ -284,7 +284,7 @@ class AkunWaliTest extends TestCase
         $lain = Akun::factory()->create();
 
         try {
-            app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'X', 'email' => $lain->email, 'no_hp' => null]);
+            app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'X', 'email' => $lain->email, 'no_hp' => '081234567890']);
             $this->fail('Email terpakai seharusnya ditolak.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('email', $e->errors());
@@ -294,7 +294,7 @@ class AkunWaliTest extends TestCase
         app(TautkanWali::class)->handle($this->operator, $guru, $this->buatMurid());
 
         $this->expectException(ValidationException::class);
-        app(UbahAkunWali::class)->handle($this->operator, $guru, ['nama' => 'X', 'email' => $guru->email, 'no_hp' => null]);
+        app(UbahAkunWali::class)->handle($this->operator, $guru, ['nama' => 'X', 'email' => $guru->email, 'no_hp' => '081234567890']);
     }
 
     public function test_nonaktifkan_manual_mengeluarkan_sesi_dan_aktifkan_kembali_oleh_operator(): void
@@ -445,7 +445,7 @@ class AkunWaliTest extends TestCase
             'buat' => [fn (self $t, Akun $p) => app(BuatAkunWali::class)->handle($p, $t->isian(), [$t->buatMurid()])],
             'tautkan' => [fn (self $t, Akun $p) => app(TautkanWali::class)->handle($p, $t->wali(), $t->buatMurid())],
             'lepas' => [fn (self $t, Akun $p) => app(LepasWali::class)->handle($p, $t->wali($m = $t->buatMurid()), $m)],
-            'ubah' => [fn (self $t, Akun $p) => app(UbahAkunWali::class)->handle($p, $w = $t->wali(), ['nama' => 'X', 'email' => $w->email, 'no_hp' => null])],
+            'ubah' => [fn (self $t, Akun $p) => app(UbahAkunWali::class)->handle($p, $w = $t->wali(), ['nama' => 'X', 'email' => $w->email, 'no_hp' => '081234567890'])],
             'nonaktifkan' => [fn (self $t, Akun $p) => app(NonaktifkanAkunWali::class)->handle($p, $t->wali())],
             'aktifkan kembali' => [fn (self $t, Akun $p) => app(AktifkanKembaliAkunWali::class)->handle($p, $t->wali(null, 'nonaktifManual'))],
             'kirim tautan' => [fn (self $t, Akun $p) => app(KirimTautanAktivasiWali::class)->handle($p, $t->wali(null, 'belumAktif'))],
@@ -476,5 +476,28 @@ class AkunWaliTest extends TestCase
         // Admin dan Operator boleh.
         $tindakan($this, $this->operator);
         $tindakan($this, Akun::factory()->berperan(PeranBawaan::Admin)->create());
+    }
+
+    public function test_nomor_hp_wajib_dan_akun_lama_hanya_dilengkapi(): void
+    {
+        Notification::fake();
+        $anak = $this->buatMurid();
+
+        try {
+            app(BuatAkunWali::class)->handle($this->operator, $this->isian(['no_hp' => '']), [$anak]);
+            $this->fail('Akun wali tanpa nomor HP dibuat.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('no_hp', $e->errors());
+        }
+
+        $tanpa = Akun::factory()->berperan(PeranBawaan::Wali)->create(['no_hp' => null]);
+        $sudah = Akun::factory()->berperan(PeranBawaan::Wali)->create(['no_hp' => '085600000001']);
+
+        foreach ([$tanpa, $sudah] as $lama) {
+            app(BuatAkunWali::class)->handle($this->operator, $this->isian(['email' => $lama->email]), [$anak]);
+        }
+
+        $this->assertSame('081234567890', $tanpa->fresh()->no_hp);
+        $this->assertSame('085600000001', $sudah->fresh()->no_hp);
     }
 }

@@ -32,6 +32,8 @@
 
                 <x-isian nama="email" label="Email" jenis="email" wire:model="email" autocomplete="email" autocapitalize="none" spellcheck="false" :panjang-max="255" wajib petunjuk="Tautan untuk membuat kata sandi dikirim ke email ini." />
 
+                <x-isian.no-hp wire:model="no_hp" wajib />
+
                 <x-turnstile />
 
                 <x-tombol type="submit" target="kirim" teks-memuat="Mengirim..." class="w-full">Daftar</x-tombol>

@@ -27,7 +27,7 @@ use function Laravel\Prompts\text;
 class BuatAdmin extends Command
 {
     /**
-     * Menanyakan nama, email, dan kata sandi, lalu membuat akun aktif berperan Admin.
+     * Menanyakan nama, email, nomor HP, dan kata sandi, lalu membuat akun aktif berperan Admin.
      */
     public function handle(CatatLog $catat): int
     {
@@ -40,14 +40,16 @@ class BuatAdmin extends Command
         $data = [
             'nama' => trim(text('Nama', required: true)),
             'email' => mb_strtolower(trim(text('Email', required: true))),
+            'no_hp' => trim(text('Nomor HP', required: true)),
         ];
         $data['password'] = password('Kata sandi (minimal 8 karakter)', required: true);
 
         $validator = Validator::make($data, [
             'nama' => ['required', 'string', 'max:100'],
             'email' => ['required', 'email', 'max:255', 'unique:akun,email'],
+            'no_hp' => AturanIsianAkun::noHpWajib(),
             'password' => ['required', ...AturanIsianAkun::kataSandi($data['email'], null)],
-        ], [], ['nama' => 'nama', 'email' => 'email', 'password' => 'kata sandi']);
+        ], AturanIsianAkun::pesanNoHp(), ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP', 'password' => 'kata sandi']);
 
         if ($validator->fails()) {
             foreach ($validator->errors()->all() as $pesan) {

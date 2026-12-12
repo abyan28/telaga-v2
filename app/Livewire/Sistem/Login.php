@@ -77,7 +77,17 @@ class Login extends Component
             ? Akun::query()->find($simpanan['akun_id'] ?? null)
             : null;
 
-        if ($akun !== null && $akun->nonaktifOtomatis() && $batas->coba($akun->email, request()->ip())) {
+        if ($akun !== null && $akun->nonaktifOtomatis()) {
+            if (! $batas->coba($akun->email, request()->ip())) {
+                // Simpanan dikembalikan agar percobaan berikutnya tetap mendapat pesan batas, bukan "cek email".
+                session()->put(self::KUNCI_AKTIVASI_ULANG, $simpanan);
+                $this->addError('batas', $batas->pesanTerlampaui($akun->email, request()->ip()));
+                $this->turnstile = '';
+                $this->dispatch('turnstile-ulang');
+
+                return;
+            }
+
             $kirim->handle($akun);
         }
 

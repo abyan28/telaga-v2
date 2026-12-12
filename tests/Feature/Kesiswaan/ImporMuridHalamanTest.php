@@ -94,7 +94,7 @@ class ImporMuridHalamanTest extends TestCase
 
         Livewire::test(ImporMurid::class)
             ->set('berkas', $this->unggahan([
-                $this->barisImpor(['wali_email' => 'ahmad@contoh.id', 'wali_nama' => 'Ahmad']),
+                $this->barisImpor(['wali_email' => 'ahmad@contoh.id', 'wali_nama' => 'Ahmad', 'wali_no_hp' => '081234567890']),
                 $this->barisImpor(['nama_lengkap' => 'Bima', 'jenis_kelamin' => 'Laki-laki']),
             ]))
             ->assertSet('galat', null)

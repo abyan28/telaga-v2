@@ -41,7 +41,7 @@ class UbahAkunWali
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255', Rule::unique('akun', 'email')->ignore($wali->id)],
-                'no_hp' => AturanIsianAkun::noHp(),
+                'no_hp' => AturanIsianAkun::noHpWajib(),
             ],
             ['email.unique' => 'Email ini sudah dipakai akun lain.'] + AturanIsianAkun::pesanNoHp(),
             ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP'],
@@ -52,7 +52,7 @@ class UbahAkunWali
             $this->periksa->handle($wali);
 
             $lama = $wali->only(['nama', 'no_hp']);
-            $wali->fill(['nama' => trim($isian['nama']), 'no_hp' => filled($isian['no_hp'] ?? null) ? $isian['no_hp'] : null])->save();
+            $wali->fill(['nama' => trim($isian['nama']), 'no_hp' => $isian['no_hp']])->save();
             [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $wali->only(['nama', 'no_hp']));
 
             if ($nilaiLama !== [] || $nilaiBaru !== []) {

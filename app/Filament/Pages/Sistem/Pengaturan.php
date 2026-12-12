@@ -151,17 +151,15 @@ class Pengaturan extends Page
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     TextInput::make(KunciPengaturan::Nsm->value)
                         ->label('NSM')
-                        ->required()
                         ->maxLength(12)
                         ->inputMode('numeric')
-                        ->helperText('12 digit angka. Dipakai sebagai awalan NIS.')
+                        ->helperText('12 digit angka. Dipakai sebagai awalan NIS; selama kosong, NIS belum diberikan.')
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
                             'pattern' => '[0-9]{12}',
                             'title' => 'NSM berisi tepat 12 digit angka.',
                         ])),
                     TextInput::make(KunciPengaturan::Npsn->value)
                         ->label('NPSN')
-                        ->required()
                         ->maxLength(8)
                         ->inputMode('numeric')
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [

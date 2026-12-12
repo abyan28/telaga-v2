@@ -152,6 +152,9 @@ class ManagePendaftaran extends ManageRecords
                 ->live(),
             TextInput::make('nama_wali')->label('Nama Orang Tua')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('email')->label('Email Orang Tua')->email()->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('no_hp')->label('Nomor HP Orang Tua')->required()->tel()->inputMode('numeric')->maxLength(14)
+                ->helperText('Hanya angka, 9 sampai 14 digit.')
+                ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.'])),
             TextInput::make('nama_lengkap')->label('Nama Lengkap Anak')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
             DatePicker::make('tanggal_lahir')
                 ->label('Tanggal Lahir Anak')

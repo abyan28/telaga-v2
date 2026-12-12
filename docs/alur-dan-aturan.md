@@ -116,8 +116,10 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 | Akun | Dibuat oleh | Cara |
 |---|---|---|
 | Guru dan staf | Admin | Admin mengisi nama, email, nomor HP, dan peran, semuanya wajib. Sistem mengirim tautan aktivasi. |
-| Wali murid yang sudah bersekolah | Operator | Satu per satu di halaman Akun Wali, atau massal saat impor Excel murid (kolom Email Wali). Impor tidak mengirim email. Tautan aktivasi dikirim dari Akun Wali, satu per satu atau dengan mencentang beberapa akun lalu Kirim Tautan Aktivasi. |
-| Calon wali | Mendaftar sendiri saat PPDB, atau dibantu Operator | Lihat bagian 5. |
+| Wali murid yang sudah bersekolah | Operator | Satu per satu di halaman Akun Wali, atau massal saat impor Excel murid (kolom Email Wali). Impor tidak mengirim email. Tautan aktivasi dikirim dari Akun Wali, satu per satu atau dengan mencentang beberapa akun lalu Kirim Tautan Aktivasi. Nama, email, dan nomor HP wajib; pada impor, baris berisi Email Wali tanpa Nomor HP Wali ditolak. |
+| Calon wali | Mendaftar sendiri saat PPDB, atau dibantu Operator | Nama, email, dan nomor HP wajib. Lihat bagian 5. |
+
+Setiap akun, wali maupun staf, wajib punya nomor HP agar sekolah dapat menghubunginya (keputusan pemilik projek, 2026-12-12), termasuk Admin pertama. Akun lama yang belum punya nomor melengkapinya saat disimpan lagi atau saat ditautkan lewat Buat Akun Wali atau pendaftaran buatan sekolah; nomor yang sudah ada tidak diganti dari sana. Formulir publik tidak mengubah nomor HP akun yang sudah ada.
 
 ### Tautan aktivasi
 - Dikirim ke email akun. Hanya dapat dipakai sekali dan masa berlakunya terbatas. Tautan baru membatalkan tautan lama.
@@ -164,7 +166,7 @@ Setelah aktif kembali, riwayat anak sebelumnya tetap dapat dilihat.
 
 - **Lupa kata sandi:** email terdaftar mendapat "Petunjuk sudah dikirim ke [email]. Periksa juga folder spam." Email tidak terdaftar mendapat "Email ini belum terdaftar. Periksa ejaannya, atau hubungi sekolah jika lupa email yang dipakai."
 - **Pendaftaran akun PPDB:** email milik akun Aktif mendapat "Email ini sudah punya akun. Silakan masuk." beserta tombol Masuk dan Lupa Kata Sandi, dan tetap dikirimi email pemberitahuan. Email baru dan status lain diarahkan mengecek email.
-- **Melewati batas:** "Terlalu banyak permintaan. Coba lagi dalam [sisa waktu].", dan email tidak dikirim. Percobaan dengan email yang tidak terdaftar ikut dihitung.
+- **Melewati batas** (juga pada permintaan aktivasi ulang dari halaman masuk): "Terlalu banyak permintaan. Coba lagi dalam [sisa waktu].", dan email tidak dikirim. Percobaan dengan email yang tidak terdaftar ikut dihitung.
 
 ## 4. Tahun ajaran, kelas, dan murid
 
@@ -1098,7 +1100,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Susunan dan tampilan landing page 
 ### Isi landing page
 - Landing page terdiri dari bagian yang tetap. Operator mengisi kolom setiap bagian, tetapi tidak dapat menambah bagian atau mengubah urutannya.
 - Bagian yang belum ada isinya tidak ditampilkan.
-- Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Nama sekolah, NSM, NPSN, alamat, dan kota wajib diisi dan tidak dapat dikosongkan lagi. Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
+- Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Nama sekolah, alamat, dan kota wajib diisi dan tidak dapat dikosongkan lagi. NSM dan NPSN boleh kosong selama masih diurus (keputusan pemilik projek, 2026-12-12). Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
 - Perubahan isi landing page langsung tampil, tanpa persetujuan Kepala RA.
 - Program Kelas, Kegiatan Belajar, Sehari di sekolah (jadwal), Pembiasaan Islami, dan Fasilitas diisi Operator sebagai daftar. Daftar yang kosong membuat bagiannya tidak tampil (keputusan pemilik projek, 2026-12-08).
 - Judul dan kalimat pengantar setiap bagian, serta kalimat ajakan di kaki halaman, boleh diubah Operator. Isian yang dikosongkan memakai bawaan (keputusan pemilik projek, 2026-12-08).

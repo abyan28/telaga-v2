@@ -56,9 +56,9 @@ class AturanIsianAkun
     }
 
     /**
-     * Aturan nomor HP (docs/database.md, Tipe data): boleh kosong, tetapi jika diisi hanya
-     * angka sepanjang 9 sampai 14 digit. Disimpan sebagai teks agar angka 0 di depan tidak hilang.
-     * Isiannya di peramban memakai komponen x-isian.no-hp.
+     * Aturan nomor HP (docs/database.md, Tipe data): hanya angka sepanjang 9 sampai 14 digit, disimpan sebagai teks
+     * agar angka 0 di depan tidak hilang. Bentuk yang boleh kosong ini hanya untuk data pegawai, yang kewajibannya
+     * diperiksa `SimpanPegawai`. Isiannya di peramban memakai komponen x-isian.no-hp.
      *
      * @return list<mixed>
      */
@@ -68,7 +68,7 @@ class AturanIsianAkun
     }
 
     /**
-     * Nomor HP akun staf wajib (Task 12.6), karena pegawai berakun memakai nomor HP akunnya.
+     * Nomor HP wajib untuk setiap akun, wali maupun staf (Task 12.24), agar sekolah dapat menghubunginya.
      *
      * @return list<mixed>
      */

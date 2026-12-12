@@ -117,7 +117,7 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 
 **Langkah**
 1. Masuk sebagai `admin`, buka Manajemen Akun, lalu tambah akun.
-2. Isi nama, email, dan peran (misalnya Guru), lalu simpan.
+2. Isi nama, email, nomor HP (misalnya `081234567890`), dan peran (misalnya Guru), lalu simpan.
 
 **Seharusnya**
 - Akun muncul dengan status Belum aktif. Sistem mengirim tautan aktivasi ke email itu.
@@ -240,7 +240,7 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Pegawai, lalu cari "Penjaga Contoh" (pegawai tanpa akun).
-2. Pilih Buat Akun Wali di barisnya. Isi email (misalnya `penjaga@contoh.test`), pilih satu murid pada isian anak, lalu simpan.
+2. Pilih Buat Akun Wali di barisnya. Isi email (misalnya `penjaga@contoh.test`), periksa Nomor HP (terisi dari data pegawai, dan wajib), pilih satu murid pada isian anak, lalu simpan.
 3. Buka rincian pegawai itu, tab Akun dan Absensi.
 4. Buka Akun Wali dan cari akun yang baru dibuat.
 5. Ulangi langkah 1 dan 2 pada pegawai tanpa akun lain, tetapi kosongkan isian anak.
@@ -697,7 +697,7 @@ Kerjakan setelah E1 (rapor `Bima Saputra Contoh` terbit).
 
 **Langkah**
 1. Dari landing page, tekan Isi Formulir Pendaftaran atau Daftar PPDB.
-2. Isi nama `Dewi Anggraini` dan email Anda sendiri yang benar-benar dapat dibuka (pengiriman email lokal memakai SMTP sungguhan selama `MAIL_MAILER=smtp`; jika diubah ke `log`, tautan aktivasi ada di `storage/logs/laravel.log`), lalu kirim.
+2. Isi nama `Dewi Anggraini`, nomor HP `081234567890`, dan email Anda sendiri yang benar-benar dapat dibuka (pengiriman email lokal memakai SMTP sungguhan selama `MAIL_MAILER=smtp`; jika diubah ke `log`, tautan aktivasi ada di `storage/logs/laravel.log`), lalu kirim.
 3. Buka tautan aktivasi dari email, buat kata sandi, lalu isi formulir pendaftaran anak sampai kirim: nama `Alesha Putri Anggraini`, perempuan, lahir `15-03-2022`, NIK `3215010101220004`. Isi semua isian bertanda * (termasuk NIK ayah dan ibu, Nomor KK, RT, dan RW); nilainya bebas.
 
 **Seharusnya**

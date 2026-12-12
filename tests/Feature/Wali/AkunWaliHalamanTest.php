@@ -107,7 +107,7 @@ class AkunWaliHalamanTest extends TestCase
         $baru = $this->buatMurid();
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction('create', ['nama' => 'Siapa Saja', 'email' => $lama->email, 'anak' => [$baru->id]])
+            ->callAction('create', ['nama' => 'Siapa Saja', 'email' => $lama->email, 'no_hp' => '081234567890', 'anak' => [$baru->id]])
             ->assertNotified('Email itu sudah dipakai. Akun Wali Lama ditautkan ke anak.');
 
         $this->assertSame(2, $lama->anak()->count());
@@ -120,7 +120,7 @@ class AkunWaliHalamanTest extends TestCase
         $baru = $this->buatMurid();
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction('create', ['nama' => 'X', 'email' => $manual->email, 'anak' => [$baru->id]])
+            ->callAction('create', ['nama' => 'X', 'email' => $manual->email, 'no_hp' => '081234567890', 'anak' => [$baru->id]])
             ->assertNotified('Tidak dapat diproses');
 
         $this->assertSame(0, $baru->wali()->count());

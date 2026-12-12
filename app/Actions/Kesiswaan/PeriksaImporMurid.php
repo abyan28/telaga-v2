@@ -36,7 +36,7 @@ class PeriksaImporMurid
      * Memeriksa semua baris untuk satu tahun ajaran penempatan.
      *
      * @param  list<array{nomor: int, nilai: array<string, string|null>}>  $baris  keluaran PembacaMurid
-     * @return array{baris: list<array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string, no_hp: string|null}|null, kesalahan: list<string>, peringatan: list<string>}>, jumlah_kesalahan: int, jumlah_peringatan: int}
+     * @return array{baris: list<array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string, no_hp: string}|null, kesalahan: list<string>, peringatan: list<string>}>, jumlah_kesalahan: int, jumlah_peringatan: int}
      */
     public function handle(Akun $pelaku, TahunAjaran $tahun, array $baris): array
     {
@@ -65,7 +65,7 @@ class PeriksaImporMurid
      * @param  array<string, string|null>  $nilai
      * @param  array<string, int>  $kelas  nama kelas huruf kecil => id
      * @param  array<string, array<string, int>>  $terlihat  nomor baris pertama pemakai tiap nilai
-     * @return array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string, no_hp: string|null}|null, kesalahan: list<string>, peringatan: list<string>}
+     * @return array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string, no_hp: string}|null, kesalahan: list<string>, peringatan: list<string>}
      */
     private function periksaBaris(int $nomor, array $nilai, TahunAjaran $tahun, array $kelas, array &$terlihat): array
     {
@@ -300,7 +300,7 @@ class PeriksaImporMurid
      * @param  array<string, mixed>  $mentah
      * @param  list<string>  $kesalahan
      * @param  list<string>  $peringatan
-     * @return array{nama: string, email: string, no_hp: string|null}|null
+     * @return array{nama: string, email: string, no_hp: string}|null
      */
     private function periksaWali(array $mentah, array &$kesalahan, array &$peringatan): ?array
     {
@@ -317,8 +317,8 @@ class PeriksaImporMurid
         $email = mb_strtolower((string) $email);
         $penguji = Validator::make(
             ['nama' => $nama, 'email' => $email, 'no_hp' => $noHp],
-            ['nama' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255'], 'no_hp' => AturanIsianAkun::noHp()],
-            ['nama.required' => 'Nama wali wajib diisi jika email wali diisi.'] + AturanIsianAkun::pesanNoHp(),
+            ['nama' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255'], 'no_hp' => AturanIsianAkun::noHpWajib()],
+            ['nama.required' => 'Nama wali wajib diisi jika email wali diisi.', 'no_hp.required' => 'Nomor HP wali wajib diisi jika email wali diisi.'] + AturanIsianAkun::pesanNoHp(),
             ['nama' => 'nama wali', 'email' => 'email wali', 'no_hp' => 'nomor HP wali'],
         );
 
@@ -346,6 +346,6 @@ class PeriksaImporMurid
             $peringatan[] = "Email wali {$email} sudah dipakai akun {$akun->nama}, murid ditautkan ke akun itu.";
         }
 
-        return ['nama' => (string) $nama, 'email' => $email, 'no_hp' => $noHp === null ? null : (string) $noHp];
+        return ['nama' => (string) $nama, 'email' => $email, 'no_hp' => (string) $noHp];
     }
 }

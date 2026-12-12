@@ -2,6 +2,7 @@
 
 namespace App\Actions\Ppdb;
 
+use App\Actions\Sistem\AturanIsianAkun;
 use App\Actions\Sistem\CatatLog;
 use App\Actions\Sistem\KirimTautanAktivasi;
 use App\Actions\Sistem\KirimTautanAktivasiUlang;
@@ -32,19 +33,20 @@ class DaftarAkunCalonWali
      * Aktif mendapat pemberitahuan dan tautan masuk, Belum aktif tautan aktivasi baru, nonaktif otomatis tautan
      * aktivasi ulang, dan nonaktif manual pemberitahuan tanpa tautan. Ditolak jika tidak ada periode yang Dibuka.
      *
-     * Mengembalikan true jika email itu sudah milik akun Aktif.
+     * Mengembalikan true jika email itu sudah milik akun Aktif. Nomor HP hanya dipakai untuk akun baru: formulirnya
+     * publik, sehingga data akun yang sudah ada tidak diubah dari sini.
      *
-     * @param  array{nama?: mixed, email?: mixed}  $data
+     * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed}  $data
      *
      * @throws ValidationException
      */
     public function handle(array $data): bool
     {
         $isian = Validator::make(
-            ['nama' => trim((string) ($data['nama'] ?? '')), 'email' => mb_strtolower(trim((string) ($data['email'] ?? '')))],
-            ['nama' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255']],
-            [],
-            ['nama' => 'nama lengkap', 'email' => 'email'],
+            ['nama' => trim((string) ($data['nama'] ?? '')), 'email' => mb_strtolower(trim((string) ($data['email'] ?? ''))), 'no_hp' => trim((string) ($data['no_hp'] ?? ''))],
+            ['nama' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255'], 'no_hp' => AturanIsianAkun::noHpWajib()],
+            AturanIsianAkun::pesanNoHp(),
+            ['nama' => 'nama lengkap', 'email' => 'email', 'no_hp' => 'nomor HP'],
         )->validate();
 
         if (PeriodePpdb::dibuka() === null) {
@@ -54,7 +56,7 @@ class DaftarAkunCalonWali
         $akun = Akun::query()->where('email', $isian['email'])->first();
 
         if ($akun === null) {
-            $akun = $this->buatAkun($isian['nama'], $isian['email']);
+            $akun = $this->buatAkun($isian['nama'], $isian['email'], $isian['no_hp']);
 
             if ($akun->wasRecentlyCreated) {
                 $this->kirimAktivasi->handle($akun, $akun, mandiri: true);
@@ -77,13 +79,14 @@ class DaftarAkunCalonWali
      * Membuat akun Belum aktif tanpa peran dan mencatatnya di log. Jika email yang sama baru saja didaftarkan dari
      * permintaan lain, akun itu yang dipakai.
      */
-    private function buatAkun(string $nama, string $email): Akun
+    private function buatAkun(string $nama, string $email, string $noHp): Akun
     {
         try {
             $akun = Akun::query()->create([
                 'nama' => $nama,
                 'email' => $email,
                 'username' => app(UsernameAkun::class)->saran($email),
+                'no_hp' => $noHp,
                 'status' => Akun::STATUS_BELUM_AKTIF,
             ]);
         } catch (UniqueConstraintViolationException) {
@@ -94,7 +97,7 @@ class DaftarAkunCalonWali
             AksiLog::Tambah,
             "mendaftarkan akun calon wali {$akun->nama} lewat formulir PPDB",
             $akun,
-            nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username],
+            nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username, 'no_hp' => $akun->no_hp],
             pelaku: $akun,
         );
 

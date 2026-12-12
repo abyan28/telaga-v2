@@ -382,7 +382,7 @@ class PengaturanTest extends TestCase
     {
         $this->isiIdentitas();
 
-        foreach (['nama_sekolah', 'nsm', 'npsn', 'alamat', 'kota'] as $kunci) {
+        foreach (['nama_sekolah', 'alamat', 'kota'] as $kunci) {
             try {
                 app(SimpanPengaturan::class)->handle($this->admin(), [$kunci => '  ']);
                 $this->fail("{$kunci} dapat dikosongkan.");
@@ -499,5 +499,14 @@ class PengaturanTest extends TestCase
             ->assertHasNoFormErrors();
 
         $this->assertSame($kepala->id, $this->pembaca()->ambil(KunciPengaturan::AkunPenandaTanganId));
+    }
+
+    public function test_nsm_dan_npsn_boleh_dikosongkan_selama_masih_diurus(): void
+    {
+        $this->isiIdentitas();
+
+        app(SimpanPengaturan::class)->handle($this->admin(), ['nsm' => '', 'npsn' => '']);
+
+        $this->assertSame(0, BarisPengaturan::query()->whereIn('kunci', ['nsm', 'npsn'])->whereNotNull('nilai')->count());
     }
 }

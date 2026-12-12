@@ -97,6 +97,7 @@ class PendaftaranContohSeeder extends Seeder
         $wali = Akun::query()->firstOrCreate(['username' => "calonwali{$urutan}"], [
             'nama' => 'Orang Tua '.Str::before($nama, ' '),
             'email' => "calonwali{$urutan}@contoh.test",
+            'no_hp' => '0812000030'.str_pad((string) $urutan, 2, '0', STR_PAD_LEFT),
             'password' => 'password',
             'status' => Akun::STATUS_AKTIF,
         ]);

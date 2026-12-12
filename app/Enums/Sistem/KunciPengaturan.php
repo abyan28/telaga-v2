@@ -183,7 +183,7 @@ enum KunciPengaturan: string
      */
     public function wajib(): bool
     {
-        return in_array($this, [self::NamaSekolah, self::Nsm, self::Npsn, self::Alamat, self::Kota], true);
+        return in_array($this, [self::NamaSekolah, self::Alamat, self::Kota], true);
     }
 
     /**

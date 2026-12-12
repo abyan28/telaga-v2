@@ -186,7 +186,7 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 - Batas login tidak dihitung per IP saja, karena banyak wali dapat memakai jaringan yang sama, misalnya wifi sekolah.
 - Formulir publik yang mengirim email adalah pendaftaran akun PPDB, lupa kata sandi, dan permintaan aktivasi ulang. Ketiganya juga dilindungi Cloudflare Turnstile, agar bot tidak menghabiskan kuota email.
 - **Layanan luar OpenRouteService** menghitung jarak dan waktu tempuh rumah ke sekolah (alur 5, Data tambahan untuk EMIS; Task 5.9). Dipanggil dari server ke `https://api.heigit.org/openrouteservice` (host lama `api.openrouteservice.org` sudah dimatikan) dengan kunci API di `.env` (`ORS_API_KEY`, dikirim lewat header `Authorization`, tidak masuk repository), batas waktu 5 detik, dan kegagalannya tidak menghalangi penyimpanan. Hanya dua koordinat yang dikirim dan koordinat tidak ditulis ke log. Kuota gratis akun sekolah (dashboard `account.heigit.org`, 2026-12-07): Directions 2.000 per hari dan 40 per menit; kuota habis menghasilkan 403 atau 429. Pemakaian dibatasi sendiri 20 per jam per akun dan 600 per hari untuk seluruh sistem. Rinciannya di `docs/spec/5.9-jarak-otomatis-openrouteservice.md`.
-- Pesan di layar formulir publik, termasuk saat batas terlampaui, ada di bagian 3 `docs/alur-dan-aturan.md`. Permintaan aktivasi ulang dari halaman masuk selalu menampilkan pesan terkirim.
+- Pesan di layar formulir publik, termasuk saat batas terlampaui, ada di bagian 3 `docs/alur-dan-aturan.md`.
 
 ### Sesi
 - Sesi disimpan di database (tabel bawaan `sessions`) dan berakhir setelah 2 jam tidak dipakai.

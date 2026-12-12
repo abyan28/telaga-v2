@@ -40,6 +40,7 @@ class AkunContohSeeder extends Seeder
                 [
                     'nama' => "{$kode->nama()} Contoh",
                     'email' => "{$username}@contoh.test",
+                    'no_hp' => '0812000010'.str_pad((string) array_search($username, array_keys(self::USERNAME), true), 2, '0', STR_PAD_LEFT),
                     'password' => 'password',
                     'status' => Akun::STATUS_AKTIF,
                 ],

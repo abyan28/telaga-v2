@@ -353,7 +353,8 @@ class PegawaiResource extends Resource
                     ->extraInputAttributes(ValidasiPeramban::atribut()),
                 TextInput::make('no_hp')
                     ->label('Nomor HP')
-                    ->helperText('Boleh kosong. Hanya angka, 9 sampai 14 digit.')
+                    ->required()
+                    ->helperText('Hanya angka, 9 sampai 14 digit.')
                     ->tel()
                     ->inputMode('numeric')
                     ->maxLength(14)

@@ -163,6 +163,7 @@ class LogTindakanTest extends TestCase
         $this->artisan('telaga:buat-admin')
             ->expectsQuestion('Nama', 'Pemilik Projek')
             ->expectsQuestion('Email', 'pemilik@contoh.test')
+            ->expectsQuestion('Nomor HP', '081234567890')
             ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'telaga-aman-2027')
             ->assertSuccessful();
 

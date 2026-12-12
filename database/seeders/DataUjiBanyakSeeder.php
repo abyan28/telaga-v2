@@ -184,6 +184,7 @@ class DataUjiBanyakSeeder extends Seeder
                 'username' => $username,
                 'nama' => $nama,
                 'email' => "{$username}@mail.test",
+                'no_hp' => '08131000000'.$urut,
                 'password' => 'password',
                 'status' => Akun::STATUS_AKTIF,
             ]);
@@ -200,7 +201,6 @@ class DataUjiBanyakSeeder extends Seeder
                 'tempat_lahir' => 'Karawang',
                 'tanggal_lahir' => (1988 + $urut * 3).'-0'.($urut + 2).'-1'.$urut,
                 'mulai_mengajar' => (2014 + $urut * 2).'-07-15',
-                'no_hp' => '08131000000'.$urut,
                 'nik' => '32150100000000'.($urut + 11),
                 'alamat' => 'Jalan Melati Nomor '.($urut + 1).', Karawang',
             ]);
@@ -741,6 +741,7 @@ class DataUjiBanyakSeeder extends Seeder
         $wali = Akun::query()->firstOrCreate(['username' => "calonwali{$nomorAkun}"], [
             'nama' => self::NAMA_AYAH[$urut % 20].' '.$keluarga,
             'email' => "calonwali{$nomorAkun}@mail.test",
+            'no_hp' => '08139'.sprintf('%07d', $nomorAkun),
             'password' => 'password',
             'status' => Akun::STATUS_AKTIF,
         ]);
