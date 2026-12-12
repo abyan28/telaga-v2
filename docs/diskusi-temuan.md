@@ -13,7 +13,7 @@ Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, wala
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
 | 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
 | 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Selesai dibahas 2026-12-12 |
-| 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
+| 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Pola preview selesai dibahas 2026-12-12 (57, 60, 78). Tersisa 62, 67, dan 79 (Sonnet high) |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
 | 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Belum dikerjakan |
@@ -196,3 +196,31 @@ Diisi saat kelompok dibahas.
 - Operator tetap bebas mengubah kelompok karena mungkin ada alasan khusus. Jika anak dipindah ke Kelompok B padahal belum genap 6 tahun saat lulus, sistem hanya memberi peringatan.
 - Murid pindahan memakai rumus yang sama. Pengaturan "Batas usia Kelompok B (bulan)" dihapus.
 - Saat dikerjakan, sesuaikan alur 4 (Tingkat) dan alur 5 (syarat usia), `SyaratUsiaPpdb`, kalimat di formulir dan portal, tanya jawab di landing page beserta seedernya, grafik usia pendaftar, skenario uji, dan tesnya.
+
+### 7. Preview dokumen dan keuangan
+
+**Pola umum pratinjau (2026-12-12)**
+- Nama dan letaknya seragam: "Pratinjau". Di laptop berupa panel di kanan isian yang ikut bergulir dan dapat disembunyikan. Di ponsel berupa tombol yang membuka pratinjau satu layar penuh.
+- Pratinjau tidak menyimpan apa pun, dan bertanda "belum disimpan" jika ada perubahan. Izinnya sama dengan halaman isiannya, diperiksa di server.
+- Pengumuman tidak diberi pratinjau karena hanya teks pendek.
+
+**Surat (78)**
+- Berlaku di Buat Surat, Ubah Surat, dan template Jenis Surat. Panel menampilkan lembar surat (kop, isi, tempat tanda tangan) sebagai tampilan web, diperbarui sekitar satu detik setelah berhenti mengetik. Lembarnya tetap putih di mode gelap.
+- Di Buat Surat, pratinjau muncul setelah jenis dan orangnya dipilih, sebelum Draf dibuat.
+- Selalu bercap (DRAF, atau PRATINJAU untuk template), tanpa gambar tanda tangan dan stempel.
+- Batas halaman di panel dapat sedikit berbeda dari PDF, jadi tombol Pratinjau PDF tetap ada untuk hasil persisnya.
+
+**Rapor (60)**
+- Lewat tombol, tidak langsung berubah, karena PDF rapor butuh sekitar 2 detik di komputer pengembang (surat sekitar 0,5 detik).
+- Tombol "Lihat Contoh Rapor" di Template Rapor, Daftar Isian Rapor, Tampilan Rapor, dan Butir Hafalan (contoh rapor hafalan). PDF-nya memakai butir, daftar isian, latar, dan logo yang sedang berlaku pada tahun ajaran yang dipilih, dengan anak karangan. `ContohRapor` yang ada memakai butir bawaan, jadi perlu disesuaikan.
+- Isi Rapor: tombol Unduh PDF menjadi "Pratinjau", yang menyimpan draf lebih dulu lalu membuka PDF. Untuk rapor yang tidak dapat diubah, tombolnya hanya membuka PDF.
+
+**Isi Halaman landing page (57)**
+- Panel menampilkan landing page asli. Saat tab dibuka, halaman bergulir ke bagiannya dan bagian itu diberi bingkai beserta namanya.
+- Teks yang diketik langsung terlihat sebelum disimpan. Pengunjung tetap melihat isi yang tersimpan.
+- Bagian yang masih kosong ditandai di tempatnya: "Belum tampil karena belum diisi." Tanda ini hanya ada di pratinjau.
+- Tab dari 13 menjadi 10: Foto Pembuka, Karya Anak, dan Fakta Sekolah digabung ke Pembuka. "Judul Lain" menjadi "Berita, Galeri, dan Kaki Halaman".
+- Catatan teknis: pratinjau dibuka lewat alamat sistem, bukan alamat landing page, karena keduanya beda host di produksi dan `X-Frame-Options: SAMEORIGIN` menolak bingkai lintas host.
+
+**Berita**
+- Form berita memakai pola yang sama dengan Isi Halaman: panel menampilkan halaman berita seperti yang dilihat pengunjung, termasuk saat masih Draf.
