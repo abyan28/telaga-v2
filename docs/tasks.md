@@ -935,8 +935,8 @@ Berasal dari catatan pemilik projek di `docs/notes.md` (dibahas 2026-12-12). Kep
   - Catatan 57. Keputusan: kelompok 7 (Isi Halaman landing page, Berita).
   - Selesai bila: pratinjau mengikuti ketikan tanpa menyimpan, tab menjadi 10, pengunjung tetap melihat isi tersimpan; dites.
 - [ ] Task 12.22 - Tampilan ponsel `[Sulit]` · Model: Sonnet high
-  - Catatan 59, 74, 81. Keputusan: kelompok 1 dan 2 (Mobile).
-  - Selesai bila: rancangan posisi tombol di ponsel disetujui pemilik projek sebelum coding, lalu semua halaman disapu dengan Playwright.
+  - Catatan 59, 74, 81. Keputusan: kelompok 1 dan 2 (Mobile, Tombol halaman di ponsel).
+  - Selesai bila: semua halaman yang punya tombol di atas halaman memakai bilah bawah di ponsel, dan semua halaman disapu dengan Playwright.
 - [ ] Task 12.23 - Gerbang tahap 12 `[Sedang]` · Model: Sonnet high
   - Selesai bila: Task 12.1 sampai 12.22 selesai, CI hijau, `docs/skenario-uji.md` sesuai aturan baru, dan uji ulang tidak menemukan apa-apa lagi.
 

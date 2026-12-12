@@ -328,3 +328,17 @@ Contoh interaktif yang disetujui: https://claude.ai/artifact/8JoDbJZTcRaSpZJjNgW
 4. Unduh masuk ke menu ⋯, lalu tombol utama menjadi ikon **+**.
 
 Saat dikerjakan: lipatan dihitung dari lebar sebenarnya di peramban, diperiksa dengan Playwright di 1920, 1536, 1366, 1280, 1024, dan 390 px, serta `docs/ui-ux.md` bagian 2 (tab saringan dan tabel mode) diganti.
+
+### 1 dan 2. Tombol halaman di ponsel (74, 2026-12-12)
+
+Contoh interaktif: https://claude.ai/artifact/8JoDbJZTcRaSpZJjNgWmyG (artboard "Tombol di ponsel", pilihan "Bilah bawah").
+
+- Berlaku di ponsel (di bawah 640 px) untuk tombol di atas halaman panel staf. Laptop tidak berubah. Tombol di atas tabel mengikuti keputusan kelompok 3, dan tombol Simpan di formulir tidak termasuk.
+- Tombol pindah ke bilah yang menempel di bawah layar. Isi halaman dan footer tidak boleh tertutup olehnya.
+- Tiga tombol atau lebih: satu tombol utama dan tombol ⋯. Aksi lain tampil sebagai daftar dari bawah layar, dengan aksi berbahaya (misalnya Tolak, Batalkan) berwarna merah di paling bawah.
+- Satu atau dua tombol: selebar bilah, berdampingan bila teksnya pendek, bertumpuk bila panjang.
+- Tanpa tombol utama (Profil akun): satu tombol "Kelola Akun" yang membuka daftar.
+- Tombol utama: Periksa Pendaftaran "Terima Pendaftaran", Lihat Murid "Ubah Biodata", Lihat Pegawai "Ubah Pegawai". Halaman lain ditentukan saat dikerjakan menurut langkah berikutnya di status itu.
+- Di halaman rincian, kartu kosong yang hanya berisi tombol dihilangkan.
+
+Saat dikerjakan: semua halaman panel disapu ulang di lebar ponsel, termasuk halaman rincian di setiap status, lalu yang punya tombol di atas halaman memakai susunan ini. Yang terdata pada 2026-12-12 (belum semua status terperiksa): Periksa Pendaftaran, Lihat Murid, Lihat Pegawai, Profil, Tanda Tangan, Isi Rapor, Ubah Jenis Surat, Rekap Absensi Pegawai, Laporan Kas, Laporan Tabungan, Buku Induk, Isi Halaman, dan tiga halaman impor.
