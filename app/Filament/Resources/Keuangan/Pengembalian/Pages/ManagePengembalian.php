@@ -45,7 +45,7 @@ class ManagePengembalian extends ManageRecords
                 ->label('Catat Pengembalian')
                 ->icon('lucide-undo-2')
                 ->modalHeading('Catat Pengembalian')
-                ->modalDescription('Uang yang dikembalikan ke wali dari satu tagihan. Terbayar tagihan itu berkurang sebesar pengembaliannya.')
+                ->modalDescription('Jumlah pembayaran yang tercatat pada tagihan akan dikurangi sebesar uang yang dikembalikan.')
                 ->schema(PengembalianResource::formulir())
                 ->using(fn (array $data): Pengembalian => JalankanAksi::coba(fn () => app(CatatPengembalian::class)->handle(JalankanAksi::pelaku(), $data)))
                 ->successNotificationTitle('Pengembalian dicatat.'),

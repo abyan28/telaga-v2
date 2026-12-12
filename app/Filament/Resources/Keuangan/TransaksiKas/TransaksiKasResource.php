@@ -144,7 +144,7 @@ class TransaksiKasResource extends Resource
     public static function status(TransaksiKas $baris): string
     {
         return match (true) {
-            $baris->adalahPembalik() => 'Pembalik',
+            $baris->adalahPembalik() => 'Koreksi',
             $baris->pembalik !== null => 'Dibatalkan',
             default => 'Berlaku',
         };
@@ -244,7 +244,7 @@ class TransaksiKasResource extends Resource
                     ->color('danger')
                     ->visible(fn (TransaksiKas $record): bool => Gate::allows('batalkan', $record))
                     ->modalHeading('Batalkan Catatan Kas?')
-                    ->modalDescription(fn (TransaksiKas $record): string => 'Catatan '.Rupiah::format($record->nominal).' tidak dihapus. Sistem menambah baris pembalik dengan tanggal catatan ini, atau hari ini jika bulannya sudah ditutup.')
+                    ->modalDescription(fn (TransaksiKas $record): string => 'Catatan '.Rupiah::format($record->nominal).' ini tidak dihapus, tetapi dibatalkan dengan membuat catatan koreksi. Tanggal koreksi mengikuti tanggal catatan semula, kecuali jika bulan tersebut sudah ditutup. Dalam hal itu, tanggal yang digunakan adalah hari ini.')
                     ->schema([
                         Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     ])
@@ -257,7 +257,7 @@ class TransaksiKasResource extends Resource
             ],
         ), Datatable::MODE_IKON, 'catatan-kas')
             ->emptyStateHeading('Belum ada catatan kas')
-            ->emptyStateDescription('Uang masuk dari pembayaran wali tercatat otomatis. Catatan lain ditambah lewat tombol di bilah alat.');
+            ->emptyStateDescription('Uang masuk dari pembayaran wali tercatat otomatis. Catatan lain ditambah lewat tombol di atas tabel.');
     }
 
     /**

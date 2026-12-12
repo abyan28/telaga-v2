@@ -68,7 +68,7 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
     {
         $kalimat = match ($this->kejadian) {
             self::PERLU_PERBAIKAN => "Sekolah meminta perbaikan pada formulir {$this->periode} untuk {$this->namaAnak}. Catatan: ".self::kalimat($this->catatan).' Perbaiki lalu kirim ulang formulirnya.',
-            self::DAFTAR_TUNGGU => "Kuota {$this->periode} sudah penuh, sehingga pendaftaran {$this->namaAnak} masuk daftar tunggu. Anda dikabari jika ada kursi kosong. Belum ada biaya yang perlu dibayar.",
+            self::DAFTAR_TUNGGU => "Kuota {$this->periode} sudah penuh, sehingga pendaftaran {$this->namaAnak} masuk daftar tunggu. Anda dikabari lewat email dan notifikasi portal jika ada kursi kosong. Belum ada biaya yang perlu dibayar.",
             self::DIPILIH => "Ada kursi kosong di {$this->periode}, dan pendaftaran {$this->namaAnak} dipilih dari daftar tunggu. Berkasnya diperiksa setelah biaya pendaftaran dibayar.",
             self::DITERIMA => "{$this->namaAnak} diterima di {$this->periode}. Biaya penerimaan sudah ditagihkan dan boleh dicicil.",
             self::DITOLAK => "Pendaftaran {$this->namaAnak} di {$this->periode} ditolak. Alasan: ".self::kalimat($this->catatan),

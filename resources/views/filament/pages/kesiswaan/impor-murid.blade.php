@@ -5,7 +5,7 @@
 
         <div class="grid gap-4 sm:grid-cols-2">
             <div>
-                <label for="tahun-impor" class="mb-1 block text-sm font-medium">Tahun ajaran penempatan</label>
+                <label for="tahun-impor" class="mb-1 block text-sm font-medium">Tahun Ajaran Penempatan</label>
                 <x-filament::input.wrapper>
                     <x-filament::input.select id="tahun-impor" wire:model.live="tahunId">
                         @foreach ($this->pilihanTahun() as $tahun)

@@ -114,7 +114,7 @@ class SetoranTabunganResource extends Resource
             ],
         ), Datatable::MODE_IKON, 'setoran-tabungan')
             ->emptyStateHeading('Belum ada setoran')
-            ->emptyStateDescription('Wali kelas mencatat setoran di halaman Catat Setoran Kelas, lalu Bendahara memposting setelah menerima uangnya.');
+            ->emptyStateDescription('Wali kelas mencatat setoran di halaman Catat Setoran Kelas, lalu Bendahara menerimang setelah menerima uangnya.');
     }
 
     /**
@@ -123,14 +123,14 @@ class SetoranTabunganResource extends Resource
     private static function aksiPosting(): Action
     {
         return Action::make('posting')
-            ->label('Posting')
+            ->label('Terima Setoran')
             ->icon('lucide-check-check')
             ->color('success')
             ->visible(fn (SetoranTabungan $record): bool => Gate::allows('posting', $record))
-            ->modalHeading(fn (SetoranTabungan $record): string => 'Posting '.ucfirst($record->label()))
+            ->modalHeading(fn (SetoranTabungan $record): string => 'Terima '.ucfirst($record->label()))
             ->modalDescription('Ubah nominal diterima jika uang yang diterima berbeda dari catatan wali kelas, dan isi keterangannya. Nominal 0 berarti anak itu tidak menyetor.')
             ->modalWidth(Width::FourExtraLarge)
-            ->modalSubmitActionLabel('Posting')
+            ->modalSubmitActionLabel('Terima Setoran')
             ->schema([
                 DatePicker::make('tanggal_diposting')->label('Tanggal Diterima')->native(false)->displayFormat('d/m/Y')->default(today())->maxDate(today())->required(),
                 Select::make('akun_kas_id')->label('Akun Kas')->options(SaldoTabunganResource::pilihanAkun())->default(SaldoTabunganResource::akunBawaan())->required(),
@@ -162,7 +162,7 @@ class SetoranTabunganResource extends Resource
             ])
             ->action(function (SetoranTabungan $record, array $data): void {
                 JalankanAksi::coba(fn () => app(PostingSetoran::class)->handle(JalankanAksi::pelaku(), $record, $data));
-                Notification::make()->success()->title('Setoran diposting.')->send();
+                Notification::make()->success()->title('Setoran diterima.')->send();
             });
     }
 
@@ -202,7 +202,7 @@ class SetoranTabunganResource extends Resource
             ->modalHeading(fn (SetoranTabungan $record): string => 'Batalkan '.ucfirst($record->label()).'?')
             ->modalDescription(fn (SetoranTabungan $record): string => $record->status === StatusSetoran::Diposting
                 ? 'Saldo setiap anak dan saldo akun kas dikurangi kembali. Ditolak jika saldo salah satu anak sudah terpakai.'
-                : 'Setoran ini belum diposting, jadi saldo tidak berubah.')
+                : 'Setoran ini belum diterima, jadi saldo tidak berubah.')
             ->modalSubmitActionLabel('Batalkan Setoran')
             ->schema([Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->rows(2)])
             ->action(function (SetoranTabungan $record, array $data): void {

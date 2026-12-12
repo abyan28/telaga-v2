@@ -124,7 +124,7 @@ class AkunCalonWaliTest extends TestCase
     {
         $this->periode->update(['status' => StatusPeriodePpdb::Ditutup]);
 
-        $this->get(route('ppdb.daftar'))->assertOk()->assertSee('Pendaftaran belum dibuka.')->assertDontSee('Nama lengkap orang tua');
+        $this->get(route('ppdb.daftar'))->assertOk()->assertSee('Pendaftaran belum dibuka.')->assertDontSee('Nama Lengkap Orang Tua');
         $this->daftar('siti@contoh.test')->assertHasErrors('email');
 
         $this->assertDatabaseMissing('akun', ['email' => 'siti@contoh.test']);
@@ -135,7 +135,7 @@ class AkunCalonWaliTest extends TestCase
     {
         // Keterangan periode, syarat usia, dan daftar dokumen sudah ada di landing page (Task 11.2).
         $this->get(route('ppdb.daftar'))->assertOk()
-            ->assertSee('Nama lengkap orang tua')
+            ->assertSee('Nama Lengkap Orang Tua')
             ->assertDontSee('PPDB 2027/2028')
             ->assertDontSee('lahir 2 Juli 2020 sampai 1 Juli 2023')
             ->assertDontSee('Siapkan:')

@@ -51,9 +51,9 @@ class PostingSetoran
             'rincian.*.nominal_diterima' => ['nullable', 'integer', 'min:0', 'max:999999999'],
             'rincian.*.keterangan' => ['nullable', 'string', 'max:255'],
         ], [
-            'tanggal_diposting.before_or_equal' => 'Tanggal diposting tidak boleh setelah hari ini.',
+            'tanggal_diposting.before_or_equal' => 'Tanggal diterima tidak boleh setelah hari ini.',
             'rincian.*.nominal_diterima.min' => 'Nominal diterima paling kecil 0.',
-        ], ['tanggal_diposting' => 'Tanggal Diposting', 'akun_kas_id' => 'Akun Kas'])->validate();
+        ], ['tanggal_diposting' => 'Tanggal Diterima', 'akun_kas_id' => 'Akun Kas'])->validate();
 
         $tanggal = Carbon::parse($isian['tanggal_diposting'])->startOfDay();
         $ubahan = [];
@@ -66,11 +66,11 @@ class PostingSetoran
             $setoran = SetoranTabungan::query()->with(['rincian.murid', 'kelas'])->lockForUpdate()->findOrFail($setoran->id);
 
             if ($setoran->status !== StatusSetoran::Dicatat) {
-                throw ValidationException::withMessages(['tanggal_diposting' => "Hanya setoran berstatus Dicatat yang dapat diposting. Setoran ini {$setoran->status->label()}."]);
+                throw ValidationException::withMessages(['tanggal_diposting' => "Hanya setoran berstatus Dicatat yang dapat diterima. Setoran ini {$setoran->status->label()}."]);
             }
 
             if ($tanggal->lt($setoran->tanggal)) {
-                throw ValidationException::withMessages(['tanggal_diposting' => "Tanggal diposting tidak boleh sebelum tanggal setoran ({$setoran->tanggal->format('d/m/Y')})."]);
+                throw ValidationException::withMessages(['tanggal_diposting' => "Tanggal diterima tidak boleh sebelum tanggal setoran ({$setoran->tanggal->format('d/m/Y')})."]);
             }
 
             $akun = $this->aturan->akunTabungan($isian['akun_kas_id'] ?? null);
@@ -99,7 +99,7 @@ class PostingSetoran
 
             $this->catat->handle(
                 AksiLog::TabunganPosting,
-                "memposting {$setoran->label()} ke {$akun->nama}: diterima ".Rupiah::format($total),
+                "menerima {$setoran->label()} ke {$akun->nama} sebesar ".Rupiah::format($total),
                 $setoran,
                 nilaiLama: ['status' => StatusSetoran::Dicatat->value],
                 nilaiBaru: [

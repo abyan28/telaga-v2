@@ -11,6 +11,7 @@ use App\Enums\Keuangan\KategoriKeringanan;
 use App\Enums\Keuangan\SasaranKeringanan;
 use App\Enums\Keuangan\StatusKeringanan;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\PoinDialog;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -50,7 +51,7 @@ class AksiKeringanan
     {
         return [
             ...($denganMurid ? [TextColumn::make('murid.nama_lengkap')->label('Murid')->weight('bold')->searchable()->sortable()] : []),
-            TextColumn::make('sasaran')->label('Sasaran')->badge()->color('info')
+            TextColumn::make('sasaran')->label('Berlaku Untuk')->badge()->color('info')
                 ->formatStateUsing(fn (SasaranKeringanan $state): string => $state->label())
                 ->sortable(query: UrutKolom::menurutEnum('keringanan_murid.sasaran', SasaranKeringanan::class)),
             TextColumn::make('persen')->label('Persen')->suffix('%')->alignEnd()->sortable(),
@@ -88,23 +89,23 @@ class AksiKeringanan
             })
             ->modalHeading(fn (): string => "Keringanan untuk {$murid()->nama_lengkap}")
             ->modalDescription(fn (): string => Auth::user()?->can('keringanan.setujui')
-                ? 'Keringanan langsung berlaku. Tagihan sasaran yang belum lunas ikut disesuaikan.'
+                ? 'Keringanan langsung berlaku. Tagihan belum lunas yang termasuk ikut disesuaikan.'
                 : 'Keringanan berlaku setelah disetujui Kepala RA. Alasan hanya terlihat staf, wali melihat "Keringanan N%".')
             ->modalSubmitActionLabel(fn (): string => Auth::user()?->can('keringanan.setujui') ? 'Tetapkan' : 'Ajukan')
             ->schema([
-                Select::make('sasaran')->label('Sasaran')->options(SasaranKeringanan::pilihan())->required()->live()
+                Select::make('sasaran')->label('Berlaku Untuk')->options(SasaranKeringanan::pilihan())->required()->live()
                     ->helperText('Biaya Masuk: uang pangkal, baju seragam, mutu pendidikan, dan SPP Juli. SPP: SPP bulanan.'),
                 TextInput::make('persen')->label('Persen Keringanan')->suffix('%')->integer()->minValue(1)->maxValue(99)->required()
                     ->helperText('1 sampai 99. Untuk membebaskan satu tagihan, batalkan tagihannya.')
                     ->extraInputAttributes(ValidasiPeramban::atribut()),
                 Select::make('kategori')->label('Kategori')->options(KategoriKeringanan::pilihan())->required(),
                 Textarea::make('keterangan')->label('Alasan')->required()->maxLength(500)->extraInputAttributes(ValidasiPeramban::atribut()),
-                TextInput::make('berlaku_mulai')->label('Mulai Berlaku (bulan SPP)')->type('month')
+                TextInput::make('berlaku_mulai')->label('Mulai Berlaku (Bulan SPP)')->type('month')
                     ->default(fn (): string => now()->format('Y-m'))
                     ->visible(fn (Get $get): bool => $get('sasaran') === SasaranKeringanan::Spp->value)
                     ->required(fn (Get $get): bool => $get('sasaran') === SasaranKeringanan::Spp->value)
                     ->extraInputAttributes(ValidasiPeramban::atribut()),
-                TextInput::make('berlaku_sampai')->label('Berlaku Sampai (boleh kosong)')->type('month')
+                TextInput::make('berlaku_sampai')->label('Berlaku Sampai (Boleh Kosong)')->type('month')
                     ->visible(fn (Get $get): bool => $get('sasaran') === SasaranKeringanan::Spp->value),
             ])
             ->action(function (array $data) use ($murid): void {
@@ -131,7 +132,7 @@ class AksiKeringanan
                 ->modalHeading(fn (KeringananMurid $record): string => "Setujui keringanan {$record->label()} untuk {$record->murid->nama_lengkap}?")
                 ->modalContent(fn (KeringananMurid $record): View => self::pratinjau($record))
                 ->modalWidth(Width::TwoExtraLarge)
-                ->schema([Textarea::make('catatan')->label('Catatan (boleh kosong)')->maxLength(500)])
+                ->schema([Textarea::make('catatan')->label('Catatan (Boleh Kosong)')->maxLength(500)])
                 ->modalSubmitActionLabel('Setujui')
                 ->modalCancelActionLabel('Kembali')
                 ->action(function (KeringananMurid $record, array $data): void {
@@ -144,7 +145,7 @@ class AksiKeringanan
                 ->color('danger')
                 ->visible(fn (KeringananMurid $record): bool => Gate::allows('putuskan', $record))
                 ->modalHeading(fn (KeringananMurid $record): string => "Tolak keringanan {$record->label()} untuk {$record->murid->nama_lengkap}?")
-                ->modalDescription('Pengaju menerima kabar di sistem beserta catatannya.')
+                ->modalDescription('Pengaju menerima notifikasi portal beserta catatannya.')
                 ->schema([Textarea::make('catatan')->label('Catatan Penolakan')->required()->maxLength(500)->extraInputAttributes(ValidasiPeramban::atribut())])
                 ->modalSubmitActionLabel('Tolak')
                 ->modalCancelActionLabel('Kembali')
@@ -203,7 +204,7 @@ class AksiKeringanan
                 ->icon('lucide-circle-x')
                 ->visible(fn (KeringananMurid $record): bool => Gate::allows('putuskanCabut', $record))
                 ->modalHeading('Tolak pencabutan ini?')
-                ->modalDescription('Keringanan tetap berlaku. Pengaju menerima kabar di sistem beserta catatannya.')
+                ->modalDescription('Keringanan tetap berlaku. Pengaju menerima notifikasi portal beserta catatannya.')
                 ->schema([Textarea::make('catatan')->label('Catatan Penolakan')->required()->maxLength(500)->extraInputAttributes(ValidasiPeramban::atribut())])
                 ->modalSubmitActionLabel('Tolak Pencabutan')
                 ->modalCancelActionLabel('Kembali')
@@ -228,7 +229,12 @@ class AksiKeringanan
             ->color('gray')
             ->visible(fn (): bool => Gate::allows('tagihan.keringanan') && app(RingankanTunggakan::class)->tagihan($murid())['ikut']->isNotEmpty())
             ->modalHeading(fn (): string => "Ringankan Tunggakan {$murid()->nama_lengkap}")
-            ->modalDescription('Pengurangan dibagi dari tagihan terbaru dan boleh diubah per baris. Tagihan yang habis dan belum dibayar dibatalkan, yang sudah dicicil menjadi Lunas. Pembayaran dan kas tidak berubah.')
+            ->modalDescription(PoinDialog::buat([
+                'Potongan akan diterapkan mulai dari tagihan terbaru.',
+                'Besarnya potongan dapat disesuaikan untuk setiap tagihan.',
+                'Jika sisa tagihan menjadi nol, tagihan yang belum pernah dibayar akan dibatalkan, sedangkan tagihan yang sudah dicicil akan berstatus Lunas.',
+                'Jumlah pembayaran yang sudah diterima tidak berubah.',
+            ]))
             ->modalWidth(Width::TwoExtraLarge)
             ->modalSubmitActionLabel('Simpan Keringanan')
             ->schema(function () use ($murid): array {

@@ -209,7 +209,7 @@ class PembayaranHalamanTest extends TestCase
             ->assertHasActionErrors(['alasan' => 'required'])
             ->fillForm(['alasan' => 'Tidak ada di mutasi.'])
             ->callMountedAction()
-            ->assertNotified('Bukti transfer ditolak dan wali dikabari.')
+            ->assertNotified('Bukti transfer ditolak. Wali dikabari lewat email dan notifikasi portal.')
             ->assertSee('Tidak ada di mutasi.');
 
         $this->assertSame(StatusPembayaran::Ditolak, $pembayaran->fresh()->status);

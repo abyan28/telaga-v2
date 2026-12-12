@@ -127,7 +127,7 @@ class Pengaturan extends Page
         return $schema
             ->statePath('data')
             ->components([KerangkaProfil::tabs([
-                KerangkaProfil::tabForm('Identitas Aplikasi dan Sekolah', 'lucide-school', 'Tampil di bilah atas, judul halaman, kaki halaman, dan surat.', 2, [
+                KerangkaProfil::tabForm('Identitas Aplikasi dan Sekolah', 'lucide-school', 'Tampil di bagian atas layar, judul halaman, kaki halaman, dan surat.', 2, [
                     TextInput::make(KunciPengaturan::NamaAplikasi->value)
                         ->label('Nama Aplikasi')
                         ->required()
@@ -216,7 +216,7 @@ class Pengaturan extends Page
                         ->columnSpanFull(),
                 ]),
 
-                KerangkaProfil::tabForm('Kontak Sekolah', 'lucide-phone', 'Tampil di kaki landing page.', 2, [
+                KerangkaProfil::tabForm('Kontak Sekolah', 'lucide-phone', 'Tampil di kaki situs sekolah.', 2, [
                     TextInput::make(KunciPengaturan::KontakTelepon->value)
                         ->label('Telepon')
                         ->tel()
@@ -281,7 +281,7 @@ class Pengaturan extends Page
                         ->options(fn (): array => AkunKas::query()->aktif()->where('jenis', JenisAkunKas::Tunai)->orderBy('nama')->pluck('nama', 'id')->all()),
                     Select::make(KunciPengaturan::AkunKasTabunganBawaanId->value)
                         ->label('Akun Kas Tabungan Bawaan')
-                        ->helperText('Pilihan awal akun saat setoran tabungan diposting dan saat penarikan tunai.')
+                        ->helperText('Pilihan awal akun saat setoran tabungan diterima dan saat penarikan tunai.')
                         ->options(fn (): array => AkunKas::query()->aktif()->orderBy('nama')->pluck('nama', 'id')->all()),
                     Select::make(KunciPengaturan::BulanPembagianTabungan->value)
                         ->label('Bulan Pembagian Tabungan')
@@ -290,7 +290,7 @@ class Pengaturan extends Page
                         ->options($this->pilihanBulan()),
                 ]),
 
-                KerangkaProfil::tabForm('Kelas dan PPDB', 'lucide-user-plus', 'Kosongkan sebuah isian untuk memakai nilai bawaan yang tampil samar.', 2, [
+                KerangkaProfil::tabForm('Kelas dan PPDB', 'lucide-user-plus', 'Jika isian dikosongkan, yang dipakai adalah nilai yang tampil samar di kotaknya.', 2, [
                     $this->angka(KunciPengaturan::BatasUsiaKelompokB, 'Batas Usia Kelompok B (Bulan)', 1, 120)
                         ->helperText('Anak di bawah usia ini diusulkan masuk Kelompok A. 62 bulan sama dengan 5 tahun 2 bulan.'),
                     $this->angka(KunciPengaturan::BatasBayarBiayaPendaftaran, 'Batas Bayar Biaya Pendaftaran (Hari)', 1, 90)
@@ -341,7 +341,7 @@ class Pengaturan extends Page
 
                 KerangkaProfil::tabForm('Email', 'lucide-mail', null, 2, [
                     $this->angka(KunciPengaturan::BatasEmailMassalHarian, 'Batas Email Massal per Hari', 1, 200)
-                        ->helperText('Sisanya dikirim keesokan harinya, agar kuota menyisakan ruang untuk email penting.'),
+                        ->helperText('Email massal di atas batas ini dikirim besok, agar email penting tetap terkirim.'),
                 ]),
             ])]);
     }

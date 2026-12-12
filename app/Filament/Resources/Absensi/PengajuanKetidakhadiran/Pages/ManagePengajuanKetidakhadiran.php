@@ -67,7 +67,7 @@ class ManagePengajuanKetidakhadiran extends ManageRecords
                 ->modalHeading('Ajukan Ketidakhadiran')
                 ->modalDescription(fn (): string => Auth::user()?->can('absensi_pegawai.proses_pengajuan')
                     ? 'Pengajuan Anda langsung diterima dan dicatat.'
-                    : 'Diproses Kepala RA. Anda menerima kabar di sistem.')
+                    : 'Diproses Kepala RA. Anda menerima notifikasi portal.')
                 ->modalSubmitActionLabel('Ajukan')
                 ->schema([
                     Select::make('jenis_ketidakhadiran_id')->label('Jenis')->required()->options(fn (): array => JenisKetidakhadiran::pilihan()),

@@ -25,7 +25,7 @@ use Throwable;
  *
  * Jika tanggal pembagian sudah tiba, wali langsung dikabari (KabariRaporTerbit, spec 7.7).
  *
- * Syarat (keputusan pemilik projek, 2026-12-07): hari ini sudah mencapai tanggal akhir hitung, tanggal pembagian rapor
+ * Syarat (keputusan pemilik projek, 2026-12-07): hari ini sudah mencapai batas tanggal kehadiran, tanggal pembagian rapor
  * dan penanda tangan Kepala RA sudah diatur, dan setiap rapor masih lengkap saat diperiksa ulang.
  */
 class SetujuiRapor
@@ -110,7 +110,7 @@ class SetujuiRapor
         $akhirHitung = AturanRapor::akhirHitung($semester);
 
         if (today()->lt($akhirHitung)) {
-            throw ValidationException::withMessages(['rapor' => 'Rapor semester ini baru dapat disetujui mulai '.$akhirHitung->format('d/m/Y').' (tanggal akhir hitung), agar kehadirannya sudah lengkap.']);
+            throw ValidationException::withMessages(['rapor' => 'Rapor semester ini baru dapat disetujui mulai '.$akhirHitung->format('d/m/Y').' (batas tanggal kehadiran), agar kehadirannya sudah lengkap.']);
         }
 
         if ($semester->tanggal_pembagian_rapor === null) {

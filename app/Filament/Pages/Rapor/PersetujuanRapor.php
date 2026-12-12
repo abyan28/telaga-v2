@@ -147,7 +147,7 @@ class PersetujuanRapor extends Page implements HasTable
             ->checkIfRecordIsSelectableUsing(fn (Rapor $record): bool => $record->status === StatusRapor::Diajukan)
             ->pushToolbarActions([$this->aksiSetujuiMassal()])
             ->emptyStateHeading('Tidak ada rapor')
-            ->emptyStateDescription('Tidak ada rapor dengan saringan ini. Ubah saringan status atau kelas.');
+            ->emptyStateDescription('Tidak ada rapor dengan filter ini. Ubah filter status atau kelas.');
     }
 
     /**

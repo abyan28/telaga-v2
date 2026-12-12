@@ -383,11 +383,11 @@ class PindahanPeralihanTest extends TestCase
         $peralihan = $this->buat(JenisPendaftaran::Peralihan);
         $biaya = $this->tagihan($peralihan, KodeJenisTagihan::BiayaPendaftaran);
 
-        $this->assertDitolak(fn () => $this->bayarSebelumMulai([$biaya], 100_000, '2026-09-01'), 'harus sebelum tanggal mulai, 01/09/2026');
+        $this->assertDitolak(fn () => $this->bayarSebelumMulai([$biaya], 100_000, '2026-09-01'), 'harus sebelum tanggal mulai pembukuan, 01/09/2026');
         $this->assertDitolak(fn () => $this->bayarSebelumMulai([$biaya], 100_000, '2026-10-06'), 'tidak boleh setelah hari ini');
 
         $ppdb = $this->lengkapiDanKirim($this->buat(JenisPendaftaran::Ppdb));
-        $this->assertDitolak(fn () => $this->bayarSebelumMulai([$this->tagihan($ppdb, KodeJenisTagihan::BiayaPendaftaran)], 100_000), 'bukan tagihan pendaftaran peralihan');
+        $this->assertDitolak(fn () => $this->bayarSebelumMulai([$this->tagihan($ppdb, KodeJenisTagihan::BiayaPendaftaran)], 100_000), 'bukan tagihan pendaftaran formulir kertas');
 
         try {
             $this->bayarSebelumMulai([$biaya], 100_000, pelaku: $this->operator);
@@ -397,7 +397,7 @@ class PindahanPeralihanTest extends TestCase
         }
 
         AkunKas::query()->delete();
-        $this->assertDitolak(fn () => $this->bayarSebelumMulai([$biaya], 100_000), 'Tanggal mulai belum ada');
+        $this->assertDitolak(fn () => $this->bayarSebelumMulai([$biaya], 100_000), 'Tanggal mulai pembukuan belum ada');
         $this->assertSame(0, Pembayaran::query()->count());
     }
 
@@ -485,7 +485,7 @@ class PindahanPeralihanTest extends TestCase
                 'tanggal_bayar' => '2026-08-20',
             ])
             ->assertHasNoActionErrors()
-            ->assertNotified('Pembayaran sebelum tanggal mulai dicatat.');
+            ->assertNotified('Pembayaran lama dicatat.');
 
         $pembayaran = Pembayaran::query()->sole();
         $this->assertSame(CaraPembayaran::SaldoAwal, $pembayaran->cara);

@@ -77,7 +77,7 @@ class BerandaBendaharaTest extends TestCase
 
         $this->get('/staf')->assertOk()
             ->assertSee('Bukti transfer menunggu verifikasi')
-            ->assertSee('Setoran tabungan belum diposting')
+            ->assertSee('Setoran tabungan belum diterima')
             ->assertSee('Tutup buku bulanan')
             ->assertDontSee('Selamat datang di');
 

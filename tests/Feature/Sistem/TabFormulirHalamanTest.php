@@ -23,7 +23,7 @@ class TabFormulirHalamanTest extends TestCase
             ->assertSee('telaga-profil-tab', false)
             ->assertSeeInOrder(['Identitas Aplikasi dan Sekolah', 'Kontak Sekolah', 'Surat dan Penanda Tangan', 'Keuangan', 'Kelas dan PPDB', 'Hari Sekolah dan Rapor', 'Email'])
             // Keterangan bagian tampil di dalam tab.
-            ->assertSee('Tampil di bilah atas, judul halaman, kaki halaman, dan surat.');
+            ->assertSee('Tampil di bagian atas layar, judul halaman, kaki halaman, dan surat.');
     }
 
     public function test_isi_halaman_bagiannya_menjadi_tiga_belas_tab(): void

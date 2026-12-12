@@ -43,12 +43,12 @@ class SimpanFotoPembuka
             DB::transaction(function () use ($pelaku, $kunci, $lama): void {
                 BarisPengaturan::query()->where('kunci', $kunci->value)->delete();
                 $this->hapus->handle(JenisBerkas::FotoSitus->disk(), $lama);
-                $this->catat->handle(AksiLog::Hapus, 'menghapus foto pembuka situs web', pelaku: $pelaku);
+                $this->catat->handle(AksiLog::Hapus, 'menghapus foto pembuka situs sekolah', pelaku: $pelaku);
             });
         } else {
             $this->simpan->handle($berkas, JenisBerkas::FotoSitus, function (BerkasTersimpan $tersimpan) use ($pelaku, $kunci): void {
                 $baris = BarisPengaturan::query()->updateOrCreate(['kunci' => $kunci->value], ['nilai' => $tersimpan->lokasi]);
-                $this->catat->handle(AksiLog::Ubah, 'mengganti foto pembuka situs web', $baris, pelaku: $pelaku);
+                $this->catat->handle(AksiLog::Ubah, 'mengganti foto pembuka situs sekolah', $baris, pelaku: $pelaku);
             }, $lama);
         }
 

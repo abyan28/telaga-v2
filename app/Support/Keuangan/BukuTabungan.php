@@ -98,7 +98,7 @@ class BukuTabungan
             $asal = MutasiTabungan::query()->lockForUpdate()->findOrFail($asal->id);
 
             if ($asal->adalahPembalik()) {
-                throw ValidationException::withMessages([$kunci => 'Baris pembalik tidak dapat dibatalkan.']);
+                throw ValidationException::withMessages([$kunci => 'Catatan koreksi tidak dapat dibatalkan.']);
             }
 
             if ($asal->pembalik()->exists()) {
@@ -147,7 +147,7 @@ class BukuTabungan
                 'masuk' => $ubah > 0 ? $ubah : null,
                 'keluar' => $ubah < 0 ? -$ubah : null,
                 'saldo' => $saldo,
-                'keadaan' => $satu->adalahPembalik() ? 'Pembalik' : ($satu->getAttribute('pembalik_exists') ? 'Dibatalkan' : null),
+                'keadaan' => $satu->adalahPembalik() ? 'Koreksi' : ($satu->getAttribute('pembalik_exists') ? 'Dibatalkan' : null),
             ];
         }
 
@@ -163,7 +163,7 @@ class BukuTabungan
             JenisMutasiTabungan::Setoran => ($kelas = $mutasi->rincianSetoran?->setoran?->kelas) !== null ? "Kelas {$kelas->nama}" : 'Setoran langsung',
             JenisMutasiTabungan::BayarTagihan => 'Kuitansi '.($mutasi->pembayaran->nomor_kuitansi ?? '-'),
             JenisMutasiTabungan::Penarikan => "Diterima {$mutasi->penerima}",
-            JenisMutasiTabungan::SaldoAwal => 'Saldo per tanggal mulai',
+            JenisMutasiTabungan::SaldoAwal => 'Saldo per tanggal mulai pembukuan',
         };
 
         return trim($sumber.($mutasi->pembagian_akhir_tahun ? ' · Pembagian akhir tahun' : '').(filled($mutasi->keterangan) ? " · {$mutasi->keterangan}" : ''));

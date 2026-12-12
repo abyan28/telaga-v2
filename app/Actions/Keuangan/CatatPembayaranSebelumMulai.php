@@ -102,11 +102,11 @@ class CatatPembayaranSebelumMulai
         $bukanPeralihan = $tagihan->first(fn (Tagihan $t): bool => $t->pendaftaran?->jenis !== JenisPendaftaran::Peralihan);
 
         if ($bukanPeralihan !== null) {
-            throw ValidationException::withMessages(['tagihan' => "Tagihan {$bukanPeralihan->label()} bukan tagihan pendaftaran peralihan. Pembayaran sebelum tanggal mulai hanya untuk anak yang mendaftar di luar sistem."]);
+            throw ValidationException::withMessages(['tagihan' => "Tagihan {$bukanPeralihan->label()} bukan tagihan pendaftaran formulir kertas. Pembayaran lama hanya untuk anak yang mendaftar di luar sistem."]);
         }
 
         if ($tagihan->pluck('pendaftaran_id')->unique()->count() > 1) {
-            throw ValidationException::withMessages(['tagihan' => 'Satu pembayaran sebelum tanggal mulai hanya untuk tagihan satu pendaftaran.']);
+            throw ValidationException::withMessages(['tagihan' => 'Satu pembayaran lama hanya untuk tagihan satu pendaftaran.']);
         }
     }
 
@@ -121,7 +121,7 @@ class CatatPembayaranSebelumMulai
         $mulai = $this->buku->tanggalMulai();
 
         if ($mulai === null) {
-            throw ValidationException::withMessages(['tanggal_bayar' => 'Tanggal mulai belum ada. Buat akun kas beserta saldo awalnya lebih dulu.']);
+            throw ValidationException::withMessages(['tanggal_bayar' => 'Tanggal mulai pembukuan belum ada. Buat akun kas beserta saldo awalnya lebih dulu.']);
         }
 
         if ($tanggal->toDateString() > today()->toDateString()) {
@@ -129,7 +129,7 @@ class CatatPembayaranSebelumMulai
         }
 
         if ($tanggal->toDateString() >= $mulai->toDateString()) {
-            throw ValidationException::withMessages(['tanggal_bayar' => 'Tanggal bayar harus sebelum tanggal mulai, '.$mulai->format('d/m/Y').'. Pembayaran sejak tanggal itu dicatat lewat Catat Pembayaran.']);
+            throw ValidationException::withMessages(['tanggal_bayar' => 'Tanggal bayar harus sebelum tanggal mulai pembukuan, '.$mulai->format('d/m/Y').'. Pembayaran sejak tanggal itu dicatat lewat Catat Pembayaran.']);
         }
     }
 }

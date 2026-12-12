@@ -24,7 +24,7 @@ class FotoGaleriResource extends Resource
 {
     protected static ?string $model = FotoGaleri::class;
 
-    protected static string|UnitEnum|null $navigationGroup = 'Situs Web';
+    protected static string|UnitEnum|null $navigationGroup = 'Situs Sekolah';
 
     protected static string|BackedEnum|null $navigationIcon = 'lucide-images';
 

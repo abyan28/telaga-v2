@@ -141,7 +141,7 @@ class CalonMuridResource extends Resource
                             BiayaPenerimaan::SEBAGIAN => 'warning',
                             default => 'danger',
                         })
-                        ->tooltip(fn (Pendaftaran $record): ?string => $record->alasan_pengecualian === null ? null : "Pengecualian: {$record->alasan_pengecualian}")
+                        ->tooltip(fn (Pendaftaran $record): ?string => $record->alasan_pengecualian === null ? null : "Dispensasi: {$record->alasan_pengecualian}")
                         ->sortable(query: UrutKolom::menurutRumus(BiayaPenerimaan::sqlUrutKelompok())),
                     TextColumn::make('murid.status')
                         ->label('Status Murid')
@@ -165,19 +165,19 @@ class CalonMuridResource extends Resource
                         ->options(collect(JenisPendaftaran::cases())->mapWithKeys(fn (JenisPendaftaran $j): array => [$j->value => $j->label()])->all()),
                 ]),
             [
-                self::aksiAlasan('beriPengecualian', 'Beri Pengecualian', 'lucide-badge-check', 'info')
+                self::aksiAlasan('beriPengecualian', 'Beri Dispensasi', 'lucide-badge-check', 'info')
                     ->visible(fn (Pendaftaran $record): bool => Gate::allows('ppdb.nis') && self::calon($record) && $record->dikecualikan_pada === null && ! self::hitungan($record)->memenuhiSyarat())
                     ->modalDescription('Calon ini boleh mendapat NIS dan menjadi Aktif walaupun syarat pembayaran belum terpenuhi. Alasan dicatat di log.')
                     ->action(fn (Pendaftaran $record, array $data) => self::jalankan(
                         fn () => app(BeriPengecualian::class)->handle(JalankanAksi::pelaku(), $record, $data['alasan'] ?? null),
-                        "{$record->nama_lengkap} diberi pengecualian.",
+                        "{$record->nama_lengkap} diberi dispensasi.",
                     )),
-                self::aksiAlasan('cabutPengecualian', 'Cabut Pengecualian', 'lucide-badge-x', 'gray')
+                self::aksiAlasan('cabutPengecualian', 'Cabut Dispensasi', 'lucide-badge-x', 'gray')
                     ->visible(fn (Pendaftaran $record): bool => Gate::allows('ppdb.nis') && self::calon($record) && $record->dikecualikan_pada !== null)
                     ->modalDescription('Calon ini kembali harus memenuhi syarat pembayaran sebelum menjadi Aktif.')
                     ->action(fn (Pendaftaran $record, array $data) => self::jalankan(
                         fn () => app(CabutPengecualian::class)->handle(JalankanAksi::pelaku(), $record, $data['alasan'] ?? null),
-                        "Pengecualian {$record->nama_lengkap} dicabut.",
+                        "Dispensasi {$record->nama_lengkap} dicabut.",
                     )),
                 Action::make('jadikanAktif')
                     ->label('Jadikan Aktif')
@@ -198,7 +198,7 @@ class CalonMuridResource extends Resource
                     ->modalDescription(fn (Pendaftaran $record): string => PeriksaPendaftaran::penjelasanPengunduran($record))
                     ->action(fn (Pendaftaran $record, array $data) => self::jalankan(
                         fn () => app(CatatPengunduranDiri::class)->handle(JalankanAksi::pelaku(), $record, $data['alasan'] ?? null),
-                        'Pengunduran diri dicatat. Tagihan disesuaikan dan wali dikabari.',
+                        'Pengunduran diri dicatat dan tagihan disesuaikan. Wali dikabari lewat email dan notifikasi portal.',
                     )),
                 Action::make('periksa')
                     ->label('Periksa')
@@ -212,19 +212,19 @@ class CalonMuridResource extends Resource
 
         return $tabel->pushToolbarActions([
             BulkAction::make('pengecualianMassal')
-                ->label('Beri Pengecualian')
+                ->label('Beri Dispensasi')
                 ->icon('lucide-badge-check')
                 ->visible(fn ($livewire): bool => Gate::allows('ppdb.nis') && ($livewire->activeTab ?? null) === 'sebagian')
-                ->modalHeading('Beri Pengecualian ke Calon yang Dicentang?')
-                ->modalDescription('Hanya Calon yang sudah membayar sebagian yang diberi pengecualian. Semuanya memakai satu alasan.')
+                ->modalHeading('Beri Dispensasi ke Calon yang Dicentang?')
+                ->modalDescription('Hanya Calon yang sudah membayar sebagian yang diberi dispensasi. Semuanya memakai satu alasan.')
                 ->schema([
                     Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                 ])
-                ->modalSubmitActionLabel('Beri Pengecualian')
+                ->modalSubmitActionLabel('Beri Dispensasi')
                 ->deselectRecordsAfterCompletion()
                 ->action(function (Collection $records, array $data): void {
                     $jumlah = JalankanAksi::coba(fn () => app(BeriPengecualian::class)->massal(JalankanAksi::pelaku(), $records->modelKeys(), $data['alasan'] ?? null));
-                    Notification::make()->success()->title("{$jumlah} Calon diberi pengecualian.")->send();
+                    Notification::make()->success()->title("{$jumlah} Calon diberi dispensasi.")->send();
                 }),
         ]);
     }

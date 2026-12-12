@@ -87,7 +87,7 @@ class PeriodePpdbResource extends Resource
                 ->dehydrated()
                 ->helperText('Tahun ajaran yang Disiapkan atau Aktif dan belum punya periode.'),
             $tanggal('tanggal_buka', 'Tanggal Buka')
-                ->helperText('Hanya informasi. Periode dibuka dengan tombol Buka.'),
+                ->helperText('Hanya keterangan. Periode baru dibuka lewat tombol Buka.'),
             $tanggal('tanggal_tutup', 'Tanggal Tutup')
                 ->afterOrEqual('tanggal_buka')
                 ->validationMessages(['after_or_equal' => 'Tanggal tutup tidak boleh sebelum tanggal buka.'])

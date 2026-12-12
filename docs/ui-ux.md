@@ -100,7 +100,7 @@ Diambil langsung dari logo baru RA Al Kautsar, bukan dari kode warna yang tercet
 - Sudut biasa memakai tiga ukuran: 8 px (label), 10–12 px (tombol, isian), 16–20 px (kartu).
 
 ### Penulisan teks
-- **Kapital di tiap kata** (Title Case) untuk judul halaman, butir dan kelompok menu, judul bagian, judul kolom tabel, label isian, label tombol atau tautan, dan judul dialog. Kata hubung dan kata depan tetap huruf kecil kecuali di awal: dan, atau, di, ke, dari, yang, untuk, dengan, pada, dalam, oleh, serta, tanpa. Contoh: "Akun Staf", "Peran dan Izin", "Email atau Username", "Lupa Kata Sandi?", "Tambah Akun Staf", "Hapus Peran Guru?".
+- **Kapital di tiap kata** (Title Case) untuk judul halaman, butir dan kelompok menu, judul bagian, judul kolom tabel, label isian, label tombol atau tautan, dan judul dialog. Kata hubung dan kata depan tetap huruf kecil kecuali di awal: dan, atau, di, ke, dari, yang, untuk, dengan, pada, dalam, oleh, serta, tanpa, per. Berlaku juga untuk portal wali dan formulir PPDB. Contoh: "Akun Staf", "Peran dan Izin", "Email atau Username", "Lupa Kata Sandi?", "Tambah Akun Staf", "Hapus Peran Guru?".
 - **Huruf kapital biasa** (gaya kalimat) untuk yang lain: pesan galat dan pemberitahuan, teks petunjuk, keterangan, isi tampilan kosong, nilai status ("Belum aktif"), isi tabel, dan kalimat di landing page.
 - Singkatan tetap huruf besar semua (NIP, NPSN, HP, IP). Nama sendiri mengikuti penulisannya (WhatsApp).
 
@@ -196,13 +196,13 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Kesiswaan | Tahun Ajaran dan Kelas, Murid, Kelengkapan Data, Akun Wali, Impor Murid, PPDB |
 | Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan Keuangan |
 | Absensi | Absensi Kelas, Belum Diisi, Hari Libur, Pengajuan Izin (murid), Rekap Absensi, Absensi Pegawai, Pengajuan Ketidakhadiran |
-| Rapor | Pengisian Rapor, Persetujuan Rapor (Kepala RA), Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Tampilan Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA), Pemeriksaan Kesehatan (diisi wali kelas), Buku Induk (Admin, Operator, Kepala RA) |
+| Rapor | Pengisian Rapor, Persetujuan Rapor (Kepala RA), Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Latar dan Logo Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA), Pemeriksaan Kesehatan (diisi wali kelas), Buku Induk (Admin, Operator, Kepala RA) |
 | Komunikasi | Pengumuman, Surat |
 | Kepegawaian | Pegawai (sebelumnya Profil Pegawai, Task 11.12) |
-| Situs Web | Isi Halaman, Berita, Galeri |
+| Situs Sekolah | Isi Halaman, Berita, Galeri |
 | Sistem | Manajemen Akun, Manajemen Peran, Pengaturan, Tanda Tangan & Stempel, Log Aktivitas, Email Gagal |
 
-- Tahun Ajaran dan Kelas berisi tab Tahun Ajaran, Kelas, dan Penugasan Guru. Tagihan berisi tab Daftar Tagihan, Penagihan, Jenis Tagihan, Keringanan, dan Impor Tunggakan. Laporan Keuangan berisi tab Rekap Tunggakan, Laporan Kas, Laporan Tabungan, dan Rekap Keringanan. Pembayaran berisi tab Daftar Pembayaran dan Pengembalian. Kas berisi tab Catatan Kas, Akun Kas, Kategori, dan Tutup Buku. Tabungan berisi tab Saldo Tabungan, Setoran, Catat Setoran Kelas, Pembagian Akhir Tahun, dan Impor Saldo Awal. Verifikasi Pembayaran dibuka dari aksi Periksa atau dari notifikasi bukti transfer baru. PPDB berisi tab Pendaftaran, Calon Murid, Periode, dan Jenis Dokumen. Surat berisi tab Surat Keluar dan Jenis Surat. Periksa Pendaftaran dibuka dari aksi Periksa atau dari notifikasi formulir PPDB baru dan NIK ganda.
+- Tahun Ajaran dan Kelas berisi tab Tahun Ajaran, Kelas, dan Penugasan Guru. Tagihan berisi tab Daftar Tagihan, Tagihan Massal, Jenis Tagihan, Keringanan, dan Impor Tunggakan. Laporan Keuangan berisi tab Rekap Tunggakan, Laporan Kas, Laporan Tabungan, dan Rekap Keringanan. Pembayaran berisi tab Daftar Pembayaran dan Pengembalian. Kas berisi tab Catatan Kas, Akun Kas, Kategori, dan Tutup Buku. Tabungan berisi tab Saldo Tabungan, Setoran, Catat Setoran Kelas, Pembagian Akhir Tahun, dan Impor Saldo Awal. Verifikasi Pembayaran dibuka dari aksi Periksa atau dari notifikasi bukti transfer baru. PPDB berisi tab Pendaftaran, Calon Murid, Periode, dan Jenis Dokumen. Surat berisi tab Surat Keluar dan Jenis Surat. Periksa Pendaftaran dibuka dari aksi Periksa atau dari notifikasi formulir PPDB baru dan NIK ganda.
 
 Menu yang tampil dengan izin bawaan:
 
@@ -234,7 +234,7 @@ Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00
 |---|---|
 | Wali | Kartu Pendaftaran PPDB selama ada pendaftaran yang belum selesai, tagihan belum dibayar dengan tombol unggah bukti (atau keadaan "Semua tagihan lunas"), kehadiran bulan ini, saldo tabungan, rapor terbit, pengumuman belum dibaca |
 | Calon wali | Kartu Pendaftaran: pendaftaran terbaru dengan statusnya, atau tombol Daftarkan Anak saat periode Dibuka |
-| Bendahara | Bukti transfer yang menunggu verifikasi beserta panel periksa, setoran tabungan belum diposting, keadaan tutup buku bulan lalu |
+| Bendahara | Bukti transfer yang menunggu verifikasi beserta panel periksa, setoran tabungan belum diterima, keadaan tutup buku bulan lalu |
 | Operator | Pendaftaran PPDB yang menunggu pemeriksaan, kelas yang absensinya belum diisi hari ini, pengajuan izin murid yang menunggu, surat draf |
 | Kepala RA | Rapor yang menunggu persetujuan, pengajuan ketidakhadiran pegawai yang menunggu, keringanan yang menunggu persetujuan, kehadiran pegawai hari ini, total tunggakan |
 | Guru | Absensi kelas hari ini, tombol absen pegawai, pengajuan izin dari wali dan setoran tabungan (wali kelas), keadaan draf rapor |
@@ -294,13 +294,13 @@ Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel st
 | Halaman khusus | Isi |
 |---|---|
 | Verifikasi pembayaran | Foto bukti transfer di samping rincian, tombol Sahkan dan Tolak dengan alasan |
-| Periksa pendaftaran | Ringkasan (termasuk Dibuat Oleh dan jatuh tempo biaya penerimaan pindahan) dan peringatan NIK ganda, dokumen wajib dengan pratinjau dan tombol Terima atau Tolak per dokumen, isian formulir per bagian (baca saja), riwayat status, dan tagihan pendaftaran. Setelah diterima, ringkasan biaya penerimaan (dasar, terbayar, syarat Aktif, atau potongan dan kelebihan setelah mundur). Tombol Isi Formulir (Operator, selama formulir masih dapat diubah), Minta Perbaikan, Proses Penerimaan, Pilih dari Daftar Tunggu, Ubah Tingkat, Tolak, Batalkan, Pengunduran Diri, dan Buka Kembali tampil sesuai status dan izin |
+| Periksa pendaftaran | Ringkasan (termasuk Dibuat Oleh dan jatuh tempo biaya penerimaan pindahan) dan peringatan NIK ganda, dokumen wajib dengan pratinjau dan tombol Terima atau Tolak per dokumen, isian formulir per bagian (baca saja), riwayat status, dan tagihan pendaftaran. Setelah diterima, ringkasan biaya penerimaan (dasar, terbayar, syarat Aktif, atau potongan dan kelebihan setelah mundur). Tombol Isi Formulir (Operator, selama formulir masih dapat diubah), Minta Perbaikan, Terima Pendaftaran, Pilih dari Daftar Tunggu, Ubah Tingkat, Tolak, Batalkan, Pengunduran Diri, dan Ubah Keputusan tampil sesuai status dan izin |
 | Kelengkapan data | Jumlah murid Aktif yang sudah mengisi setiap isian EMIS, dengan penanda wajib dan opsional, saringan kelas, dan daftar murid yang masih kosong beserta tautan ke halaman Murid (alur 4). Hanya melihat |
 | Absensi kelas | Daftar murid satu kelas pada satu tanggal, diisi dari ponsel |
 | Absen saya | Tombol absen masuk dan pulang dengan cek lokasi |
 | Pengisian rapor | Butir capaian per murid, foto lampiran, pengajuan ke Kepala RA |
 | Persetujuan rapor | Per kelas, dengan tombol Setujui dan Kembalikan |
-| Posting setoran tabungan | Aksi Posting di daftar Setoran: tabel anak satu setoran dengan nominal dicatat, nominal diterima, dan keterangan |
+| Terima setoran tabungan | Aksi Terima Setoran di daftar Setoran: tabel anak satu setoran dengan nominal dicatat, nominal diterima, dan keterangan |
 | Catat setoran kelas | Daftar murid kelas yang diampu wali kelas dengan isian nominal, nyaman di layar 360 px |
 | Pembagian akhir tahun | Anak bersaldo per kelas dengan saldo, potongan beserta tagihannya, dan uang yang diterima; tanda terima PDF |
 | Tutup buku | Pemeriksaan sebelum bulan ditutup |

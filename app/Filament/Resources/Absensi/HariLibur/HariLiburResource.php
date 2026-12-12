@@ -62,9 +62,9 @@ class HariLiburResource extends Resource
                 ->required()
                 ->maxLength(150)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
-            DatePicker::make('tanggal_mulai')->label('Tanggal mulai')->native(false)->displayFormat('d/m/Y')->required()->live(),
+            DatePicker::make('tanggal_mulai')->label('Tanggal Mulai')->native(false)->displayFormat('d/m/Y')->required()->live(),
             DatePicker::make('tanggal_selesai')
-                ->label('Tanggal selesai')
+                ->label('Tanggal Selesai')
                 ->helperText('Untuk libur satu hari, isi sama dengan tanggal mulai.')
                 ->native(false)
                 ->displayFormat('d/m/Y')
@@ -73,10 +73,10 @@ class HariLiburResource extends Resource
                 ->validationMessages(['after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.'])
                 ->live(),
             Toggle::make('pegawai_tetap_masuk')
-                ->label('Pegawai tetap masuk')
+                ->label('Pegawai Tetap Masuk')
                 ->helperText('Libur untuk murid, tetapi pegawai tetap wajib absen (misalnya menyiapkan semester berikutnya).'),
             Toggle::make('hapus_absensi')
-                ->label('Hapus catatan absensi pada tanggal ini')
+                ->label('Hapus Catatan Absensi pada Tanggal Ini')
                 ->helperText('Sudah ada absensi pada tanggal ini. Absensinya dihapus jika dikonfirmasi.')
                 ->visible(fn (Get $get): bool => self::absensiTerdampak($get('tanggal_mulai'), $get('tanggal_selesai')) > 0),
         ];

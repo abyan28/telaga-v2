@@ -133,10 +133,10 @@ class PeranResource extends Resource
         $label = $izin->label();
 
         if ($izin->khususWaliKelas()) {
-            return "{$label} (hanya kelas yang diampu, khusus wali kelas)";
+            return "{$label} (hanya kelas Anda, khusus wali kelas)";
         }
 
-        return $izin->lingkupKelas() ? "{$label} (hanya kelas yang diampu)" : $label;
+        return $izin->lingkupKelas() ? "{$label} (hanya kelas Anda)" : $label;
     }
 
     /**

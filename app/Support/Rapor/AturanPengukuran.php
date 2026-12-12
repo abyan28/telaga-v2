@@ -57,7 +57,7 @@ class AturanPengukuran
     public static function periksaMencatat(Akun $akun, Kelas $kelas): void
     {
         if (! self::mengampu($akun, $kelas)) {
-            throw new AuthorizationException('Anda tidak mengampu kelas ini, jadi tidak dapat mencatat pengukurannya.');
+            throw new AuthorizationException('Ini bukan kelas Anda, jadi Anda tidak dapat mencatat pengukurannya.');
         }
 
         $kelas->loadMissing('tahunAjaran');

@@ -202,7 +202,7 @@ class TagihanHalamanTest extends TestCase
                 'kelas_id' => [$kelas->id],
             ])
             ->assertHasNoFormErrors()
-            ->assertNotified('Penagihan dibuat untuk 2 murid.');
+            ->assertNotified('Tagihan massal dibuat untuk 2 murid.');
 
         $penagihan = Penagihan::query()->sole();
         Livewire::test(ManagePenagihan::class)

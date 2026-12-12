@@ -33,7 +33,7 @@ class BeriPengecualianTunggakan
         Gate::forUser($pelaku)->authorize('ppdb.pengecualian_tunggakan');
 
         $isian = Validator::make(['alasan' => $alasan], ['alasan' => ['required', 'string', 'max:500']], [
-            'alasan.required' => 'Alasan pengecualian wajib diisi.',
+            'alasan.required' => 'Alasan dispensasi wajib diisi.',
         ], ['alasan' => 'Alasan'])->validate();
 
         return DB::transaction(function () use ($pelaku, $wali, $isian): PengecualianTunggakanPpdb {
@@ -46,11 +46,11 @@ class BeriPengecualianTunggakan
             $tunggakan = TunggakanPendaftar::jumlah($wali);
 
             if ($tunggakan <= 0) {
-                throw ValidationException::withMessages(['akun_id' => "{$wali->nama} tidak punya tunggakan, jadi tidak perlu pengecualian."]);
+                throw ValidationException::withMessages(['akun_id' => "{$wali->nama} tidak punya tunggakan, jadi tidak perlu dispensasi."]);
             }
 
             if (PengecualianTunggakanPpdb::query()->where('akun_id', $wali->id)->where('periode_ppdb_id', $periode->id)->exists()) {
-                throw ValidationException::withMessages(['akun_id' => "{$wali->nama} sudah diberi pengecualian untuk {$periode->nama()}."]);
+                throw ValidationException::withMessages(['akun_id' => "{$wali->nama} sudah diberi dispensasi untuk {$periode->nama()}."]);
             }
 
             $pengecualian = PengecualianTunggakanPpdb::query()->create([

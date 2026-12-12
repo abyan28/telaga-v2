@@ -107,7 +107,7 @@ class VerifikasiPembayaran extends Page
             ->visible(fn (): bool => $this->bolehVerifikasi())
             ->requiresConfirmation()
             ->modalHeading('Sahkan Pembayaran?')
-            ->modalDescription(fn (): string => 'Pastikan '.Rupiah::format($this->pembayaran()->jumlah).' sudah masuk di mutasi rekening. Wali dikabari lewat notifikasi dan email, dan kuitansi dibuat.')
+            ->modalDescription(fn (): string => 'Pastikan '.Rupiah::format($this->pembayaran()->jumlah).' sudah masuk di mutasi rekening. Wali dikabari lewat notifikasi portal dan email, dan kuitansi dibuat.')
             ->modalSubmitActionLabel('Sahkan')
             ->action(function (): void {
                 JalankanAksi::coba(fn () => app(SahkanPembayaran::class)->handle(JalankanAksi::pelaku(), $this->pembayaran(), $this->pembagian));
@@ -127,7 +127,7 @@ class VerifikasiPembayaran extends Page
             ->color('danger')
             ->visible(fn (): bool => $this->bolehVerifikasi())
             ->modalHeading('Tolak Bukti Transfer?')
-            ->modalDescription('Alasan dikirim ke wali, lalu wali dapat mengunggah bukti lagi.')
+            ->modalDescription('Alasan dikirim ke wali lewat email dan notifikasi portal, lalu wali dapat mengunggah bukti lagi.')
             ->schema([
                 Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
             ])
@@ -136,7 +136,7 @@ class VerifikasiPembayaran extends Page
             ->action(function (array $data): void {
                 JalankanAksi::coba(fn () => app(TolakPembayaran::class)->handle(JalankanAksi::pelaku(), $this->pembayaran(), $data['alasan'] ?? null));
                 $this->segarkan();
-                Notification::make()->success()->title('Bukti transfer ditolak dan wali dikabari.')->send();
+                Notification::make()->success()->title('Bukti transfer ditolak. Wali dikabari lewat email dan notifikasi portal.')->send();
             });
     }
 

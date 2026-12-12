@@ -108,7 +108,7 @@ class LihatSurat extends ViewRecord
                 ->url(fn (): string => route('surat.word', $this->surat()), shouldOpenInNewTab: true),
             EditAction::make()->label('Ubah Isi')->icon('lucide-pen')
                 ->visible(fn (): bool => Gate::allows('update', $this->surat())),
-            Action::make('lihatPindaian')->label('Lihat Pindaian')->icon('lucide-paperclip')->color('gray')
+            Action::make('lihatPindaian')->label('Lihat Scan Surat')->icon('lucide-paperclip')->color('gray')
                 ->visible(fn (): bool => filled($this->surat()->pindaian))
                 ->url(fn (): string => route('berkas', ['jenis' => 'pindaian-surat', 'id' => $this->surat()->id, 'v' => md5((string) $this->surat()->pindaian)]), shouldOpenInNewTab: true),
             $this->aksiUnggahPindaian(),
@@ -132,14 +132,14 @@ class LihatSurat extends ViewRecord
     private function aksiUnggahPindaian(): Action
     {
         return Action::make('unggahPindaian')
-            ->label(fn (): string => filled($this->surat()->pindaian) ? 'Ganti Pindaian' : 'Unggah Pindaian')
+            ->label(fn (): string => filled($this->surat()->pindaian) ? 'Ganti Scan Surat' : 'Unggah Scan Surat')
             ->icon('lucide-upload')->color('gray')
             ->visible(fn (): bool => Gate::allows('unggahPindaian', $this->surat()))
-            ->modalHeading('Pindaian Surat')
+            ->modalHeading('Scan Surat')
             ->modalDescription('Surat yang sudah ditandatangani, sebagai arsip. Foto atau PDF, paling besar 5 MB. Tidak wajib.')
             ->modalSubmitActionLabel('Unggah')
             ->schema([
-                FileUpload::make('berkas')->label('Pindaian')->required()->storeFiles(false)
+                FileUpload::make('berkas')->label('Scan Surat')->required()->storeFiles(false)
                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
                     ->maxSize(JenisBerkas::PindaianSurat->batasKb()),
             ])
@@ -152,7 +152,7 @@ class LihatSurat extends ViewRecord
 
                 JalankanAksi::coba(fn () => app(SimpanPindaianSurat::class)->handle(JalankanAksi::pelaku(), $this->surat(), $berkas));
                 $this->surat()->refresh();
-                Notification::make()->success()->title('Pindaian tersimpan.')->send();
+                Notification::make()->success()->title('Scan surat tersimpan.')->send();
             });
     }
 

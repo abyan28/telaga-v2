@@ -112,7 +112,7 @@ class KasHalamanTest extends TestCase
             ->assertSee('Kas Tunai → BSI Sekolah')
             ->callAction(TestAction::make('batalkan')->table($keluar), ['alasan' => 'Salah nominal'])
             ->assertNotified('Catatan kas dibatalkan.')
-            ->assertSee('Pembalik')
+            ->assertSee('Koreksi')
             ->assertSee('Dibatalkan');
 
         $this->assertSame(400_000, app(BukuKas::class)->saldo($this->tunai));

@@ -167,11 +167,11 @@ class PembayaranResource extends Resource
     {
         return [
             Select::make('pendaftaran_id')
-                ->label('Pendaftaran Peralihan')
+                ->label('Pendaftar Formulir Kertas')
                 ->required()
                 ->options(fn (): array => self::pilihanPeralihan())
                 ->searchable()
-                ->helperText('Hanya pendaftaran peralihan yang masih punya tagihan belum lunas.')
+                ->helperText('Hanya pendaftaran formulir kertas yang masih punya tagihan belum lunas.')
                 ->live()
                 ->afterStateUpdated(function (Set $set): void {
                     $set('tagihan', []);
@@ -210,7 +210,7 @@ class PembayaranResource extends Resource
                 ->helperText(function (): string {
                     $mulai = app(BukuKas::class)->tanggalMulai();
 
-                    return 'Tanggal bayar dari buku lama, sebelum tanggal mulai buku kas'.($mulai !== null ? ' ('.$mulai->format('d/m/Y').'), jadi paling lambat '.$mulai->subDay()->format('d/m/Y') : '').'.';
+                    return 'Tanggal bayar dari buku lama, sebelum tanggal mulai pembukuan'.($mulai !== null ? ' ('.$mulai->format('d/m/Y').'), jadi paling lambat '.$mulai->subDay()->format('d/m/Y') : '').'.';
                 }),
             TextInput::make('bank_asal')
                 ->label('Bank Asal')

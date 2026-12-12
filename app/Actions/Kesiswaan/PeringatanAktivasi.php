@@ -90,7 +90,7 @@ class PeringatanAktivasi
         $peringatan = [];
 
         if ($pilah['aktif']->isNotEmpty()) {
-            $peringatan[] = "{$pilah['aktif']->count()} Calon yang memenuhi syarat atau dikecualikan akan menjadi Aktif: {$this->contoh($nama('aktif'))}.";
+            $peringatan[] = "{$pilah['aktif']->count()} Calon yang memenuhi syarat atau mendapat dispensasi akan menjadi Aktif: {$this->contoh($nama('aktif'))}.";
         }
 
         if ($pilah['dibatalkan']->isNotEmpty()) {
@@ -98,7 +98,7 @@ class PeringatanAktivasi
         }
 
         if ($pilah['tetap']->isNotEmpty()) {
-            $peringatan[] = "{$pilah['tetap']->count()} Calon tetap Calon karena baru membayar sebagian. Catat pengunduran diri atau beri pengecualian: {$this->contoh($nama('tetap'))}.";
+            $peringatan[] = "{$pilah['tetap']->count()} Calon tetap Calon karena baru membayar sebagian. Catat pengunduran diri atau beri dispensasi: {$this->contoh($nama('tetap'))}.";
         }
 
         if ($this->nis->nsm() === null && $pilah['aktif']->contains(fn (Pendaftaran $p): bool => $p->murid?->nis === null)) {

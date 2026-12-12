@@ -79,7 +79,7 @@ class TutupBukuBulanan
             ->count();
 
         if ($setoran > 0) {
-            $peringatan[] = "{$setoran} setoran tabungan bertanggal bulan ini belum diposting. Setelah bulan ditutup, setoran itu hanya dapat diposting dengan tanggal di bulan yang belum ditutup.";
+            $peringatan[] = "{$setoran} setoran tabungan bertanggal bulan ini belum diterima. Setelah bulan ditutup, setoran itu hanya dapat diterima dengan tanggal di bulan yang belum ditutup.";
         }
 
         return $peringatan;

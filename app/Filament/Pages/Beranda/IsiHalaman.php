@@ -58,7 +58,7 @@ class IsiHalaman extends Page
 
     protected static string|BackedEnum|null $navigationIcon = 'lucide-layout-template';
 
-    protected static string|UnitEnum|null $navigationGroup = 'Situs Web';
+    protected static string|UnitEnum|null $navigationGroup = 'Situs Sekolah';
 
     protected static ?int $navigationSort = 1;
 
@@ -116,7 +116,7 @@ class IsiHalaman extends Page
         return $schema
             ->statePath('data')
             ->components([KerangkaProfil::tabs([
-                KerangkaProfil::tabForm('Pembuka', 'lucide-door-open', 'Bagian paling atas. Penanda {kata} di judul diganti kata-kata yang bergantian.', null, [
+                KerangkaProfil::tabForm('Pembuka', 'lucide-door-open', 'Bagian paling atas. Tulisan {kata} di judul diganti bergantian dengan kata-kata di bawah.', null, [
                     TextInput::make(KunciPengaturan::SitusJudul->value)
                         ->label('Judul')
                         ->placeholder((string) KunciPengaturan::SitusJudul->bawaan())
@@ -200,7 +200,7 @@ class IsiHalaman extends Page
                         ]),
                 ]),
 
-                KerangkaProfil::tabForm('Kegiatan Belajar', 'lucide-puzzle', 'Ubin kegiatan berikon, paling banyak 9. Bagian ini tidak tampil jika kosong.', null, [
+                KerangkaProfil::tabForm('Kegiatan Belajar', 'lucide-puzzle', 'Kotak kegiatan dengan ikon, paling banyak 9. Bagian ini tidak tampil jika kosong.', null, [
                     $this->isianJudul(BagianSitus::Kegiatan),
                     Repeater::make(KunciPengaturan::SitusKegiatan->value)
                         ->label('Kegiatan')
@@ -480,7 +480,7 @@ class IsiHalaman extends Page
             ->visible(fn (): bool => app(IsiSitus::class)->pembuka()['foto'] !== null)
             ->requiresConfirmation()
             ->modalHeading('Hapus Foto Pembuka?')
-            ->modalDescription('Landing page akan tampil tanpa foto pembuka.')
+            ->modalDescription('Situs sekolah akan tampil tanpa foto pembuka.')
             ->action(function (): void {
                 JalankanAksi::coba(fn () => app(SimpanFotoPembuka::class)->handle(JalankanAksi::pelaku(), null));
                 Notification::make()->success()->title('Foto pembuka dihapus.')->send();

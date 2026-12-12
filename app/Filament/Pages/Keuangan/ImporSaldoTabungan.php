@@ -38,7 +38,7 @@ class ImporSaldoTabungan extends HalamanImporSaldoAwal
     /** Penjelasan di kartu Berkas Impor. */
     public function penjelasan(): string
     {
-        return 'Unduh template (sudah berisi semua murid yang belum punya saldo awal), isi saldo tabungan setiap anak per tanggal mulai, lalu unggah di sini. Saldo awal tidak menambah baris kas.';
+        return 'Unduh template (sudah berisi semua murid yang belum punya saldo awal), isi saldo tabungan setiap anak per tanggal mulai pembukuan, lalu unggah di sini. Saldo awal tidak menambah baris kas.';
     }
 
     /** Nama berkas template. */

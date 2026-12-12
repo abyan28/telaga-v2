@@ -82,7 +82,7 @@ class DataTambahanMuridTest extends TestCase
             ->assertSee('Gunakan Lokasi Saya')
             ->assertSee('Lokasi Rumah')
             ->assertSee('petaLokasi', false)
-            ->assertSee('Yang membiayai sekolah');
+            ->assertSee('Yang Membiayai Sekolah');
     }
 
     public function test_peta_berpusat_di_titik_sekolah_dari_pengaturan(): void

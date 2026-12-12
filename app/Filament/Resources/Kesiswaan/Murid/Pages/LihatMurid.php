@@ -192,7 +192,7 @@ class LihatMurid extends ViewRecord
             ->visible(fn (): bool => Gate::allows('update', $this->murid())
                 && in_array($this->murid()->status, [StatusMurid::Calon, StatusMurid::Aktif], true))
             ->modalHeading(fn (): string => "Tempatkan {$this->murid()->nama_lengkap} di Kelas")
-            ->modalDescription('Jika murid sudah punya kelas pada tanggal itu, penempatan lamanya ditutup sehari sebelumnya (pindah kelas).')
+            ->modalDescription('Jika murid sudah memiliki kelas, penempatan di kelas lama akan berakhir sehari sebelum tanggal yang Anda pilih.')
             ->schema([
                 Select::make('kelas_id')
                     ->label('Kelas')
@@ -238,7 +238,7 @@ class LihatMurid extends ViewRecord
             ->color('gray')
             ->visible(fn (): bool => Gate::allows('update', $this->murid()) && $this->murid()->status === StatusMurid::Aktif)
             ->modalHeading(fn (): string => "Ubah Status {$this->murid()->nama_lengkap}")
-            ->modalDescription('Tanggal keluar adalah tanggal status berlaku (tagihan baru berhenti). Hari terakhir di kelas boleh berbeda. Isi salah satunya, yang lain mengikuti.')
+            ->modalDescription('Mulai Tanggal Keluar, murid tidak lagi menerima tagihan baru. Hari Terakhir di Kelas dapat berbeda dari tanggal keluar. Isi salah satu tanggal, dan tanggal lainnya akan terisi otomatis.')
             ->schema([
                 Select::make('status')
                     ->label('Status Baru')

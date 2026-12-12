@@ -192,9 +192,9 @@ class TagihanResource extends Resource
                 ])
                 ->filters([
                     SelectFilter::make('jenis_tagihan_id')->label('Jenis')->relationship('jenis', 'nama'),
-                    SelectFilter::make('penagihan_id')->label('Penagihan')->relationship('penagihan', 'nama')->searchable(),
+                    SelectFilter::make('penagihan_id')->label('Tagihan Massal')->relationship('penagihan', 'nama')->searchable(),
                     Filter::make('tunggakan')
-                        ->label('Tunggakan saja')
+                        ->label('Tunggakan Saja')
                         ->toggle()
                         ->query(fn (Builder $query): Builder => $query->scopes(['tunggakan'])),
                 ]),
@@ -245,7 +245,7 @@ class TagihanResource extends Resource
             ],
         ), Datatable::MODE_IKON, 'tagihan')
             ->emptyStateHeading('Belum ada tagihan')
-            ->emptyStateDescription('Tagihan SPP dibuat otomatis setiap bulan. Tagihan lain dibuat lewat Tambah Tagihan atau Penagihan.');
+            ->emptyStateDescription('Tagihan SPP dibuat otomatis setiap bulan. Tagihan lain dibuat lewat Tambah Tagihan atau Tagihan Massal.');
     }
 
     /**

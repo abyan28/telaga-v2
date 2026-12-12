@@ -25,7 +25,7 @@
 
     @if ($betulkan)
         <p class="rounded-kontrol bg-utama-muda px-3 py-2 text-sm font-medium text-utama-teks" role="status">
-            Anda membetulkan isian formulir ini langsung. Dokumen dan status pendaftaran tidak berubah. Wali dikabari isian mana yang dibetulkan beserta alasannya, tanpa nilainya.
+            Perubahan langsung tersimpan tanpa mengubah dokumen dan status pendaftaran. Wali akan menerima notifikasi portal berisi bagian yang diperbaiki beserta alasannya.
         </p>
     @elseif ($atasNama)
         <p class="rounded-kontrol bg-utama-muda px-3 py-2 text-sm font-medium text-utama-teks" role="status">
@@ -92,9 +92,9 @@
         <fieldset @disabled(! $dapatDiubah) class="space-y-5">
             <x-kartu judul="A. Identitas Anak">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian nama="isian.nama_lengkap" label="Nama lengkap" wire:model="isian.nama_lengkap" :panjang-max="100" wajib class="sm:col-span-2" />
-                    <x-isian nama="isian.nama_panggilan" label="Nama panggilan" wire:model="isian.nama_panggilan" :panjang-max="50" wajib />
-                    <x-isian.nik nama="isian.nik" label="NIK anak" wire:model.live.blur="isian.nik" wajib />
+                    <x-isian nama="isian.nama_lengkap" label="Nama Lengkap" wire:model="isian.nama_lengkap" :panjang-max="100" wajib class="sm:col-span-2" />
+                    <x-isian nama="isian.nama_panggilan" label="Nama Panggilan" wire:model="isian.nama_panggilan" :panjang-max="50" wajib />
+                    <x-isian.nik nama="isian.nik" label="NIK Anak" wire:model.live.blur="isian.nik" wajib />
 
                     @if ($peringatanNik)
                         <p class="rounded-kontrol bg-peringatan-muda px-3 py-2 text-sm font-medium text-peringatan-teks sm:col-span-2" role="status">{{ $peringatanNik }}</p>
@@ -102,7 +102,7 @@
 
                     <x-isian.nik nama="isian.no_kk" label="Nomor KK" wire:model="isian.no_kk" petunjuk="Tepat 16 digit angka, sesuai kartu keluarga. Boleh dikosongkan." />
 
-                    <x-isian.pilihan nama="isian.jenis_kelamin" label="Jenis kelamin" wire:model="isian.jenis_kelamin" kosong="Pilih jenis kelamin" wajib>
+                    <x-isian.pilihan nama="isian.jenis_kelamin" label="Jenis Kelamin" wire:model="isian.jenis_kelamin" kosong="Pilih jenis kelamin" wajib>
                         @foreach (JenisKelamin::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
@@ -114,8 +114,8 @@
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian nama="isian.tempat_lahir" label="Tempat lahir" wire:model="isian.tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib petunjuk="Ketik lalu pilih kabupaten/kota. Jika tidak ada, tulis sendiri." />
-                    <x-isian nama="isian.tanggal_lahir" label="Tanggal lahir" jenis="date" wire:model="isian.tanggal_lahir" :max="$hariIni" wajib />
+                    <x-isian nama="isian.tempat_lahir" label="Tempat Lahir" wire:model="isian.tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib petunjuk="Ketik lalu pilih kabupaten/kota. Jika tidak ada, tulis sendiri." />
+                    <x-isian nama="isian.tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model="isian.tanggal_lahir" :max="$hariIni" wajib />
 
                     <x-isian.pilihan nama="isian.anak_ke" label="Anak ke" wire:model="isian.anak_ke" kosong="Pilih urutan" wajib>
                         @foreach (range(1, 15) as $angka)
@@ -123,7 +123,7 @@
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian.pilihan nama="isian.jumlah_saudara" label="Jumlah saudara kandung" wire:model="isian.jumlah_saudara" kosong="Pilih jumlah" wajib>
+                    <x-isian.pilihan nama="isian.jumlah_saudara" label="Jumlah Saudara Kandung" wire:model="isian.jumlah_saudara" kosong="Pilih jumlah" wajib>
                         @foreach (range(0, 15) as $angka)
                             <option value="{{ $angka }}">{{ $angka }}</option>
                         @endforeach
@@ -137,7 +137,7 @@
 
                     <fieldset class="sm:col-span-2">
                         <legend class="mb-1.5 text-sm font-semibold text-tinta">
-                            Bahasa sehari-hari <span class="text-bahaya" aria-hidden="true">*</span><span class="sr-only">(wajib diisi)</span>
+                            Bahasa Sehari-hari <span class="text-bahaya" aria-hidden="true">*</span><span class="sr-only">(wajib diisi)</span>
                         </legend>
                         <div class="flex flex-wrap gap-x-5 gap-y-1">
                             @foreach ([...FormulirPendaftaran::BAHASA, FormulirPendaftaran::LAINNYA] as $pilihan)
@@ -148,18 +148,18 @@
                             @endforeach
                         </div>
                         @if (in_array(FormulirPendaftaran::LAINNYA, $bahasa, true))
-                            <x-isian nama="bahasaLainnya" label="Bahasa lainnya" wire:model="bahasaLainnya" :panjang-max="50" class="mt-2" />
+                            <x-isian nama="bahasaLainnya" label="Bahasa Lainnya" wire:model="bahasaLainnya" :panjang-max="50" class="mt-2" />
                         @endif
                         <x-isian.galat id="isian-bahasa" :pesan="$errors->first('isian.bahasa_sehari_hari')" />
                     </fieldset>
 
-                    <x-isian nama="isian.riwayat_penyakit" label="Kelainan jasmani atau penyakit yang pernah dialami" wire:model="isian.riwayat_penyakit" :panjang-max="255" petunjuk="Kosongkan jika tidak ada." class="sm:col-span-2" />
+                    <x-isian nama="isian.riwayat_penyakit" label="Kelainan Jasmani atau Penyakit yang Pernah Dialami" wire:model="isian.riwayat_penyakit" :panjang-max="255" petunjuk="Kosongkan jika tidak ada." class="sm:col-span-2" />
                 </div>
             </x-kartu>
 
             <x-kartu judul="Alamat Anak">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian nama="isian.alamat_jalan" label="Jalan, perumahan, blok, atau nomor rumah" wire:model="isian.alamat_jalan" autocomplete="address-line1" :panjang-max="255" wajib class="sm:col-span-2" />
+                    <x-isian nama="isian.alamat_jalan" label="Jalan, Perumahan, Blok, atau Nomor Rumah" wire:model="isian.alamat_jalan" autocomplete="address-line1" :panjang-max="255" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.alamat_rt" label="RT" wire:model="isian.alamat_rt" angka :panjang-max="3" />
                     <x-isian nama="isian.alamat_rw" label="RW" wire:model="isian.alamat_rw" angka :panjang-max="3" />
 
@@ -187,7 +187,7 @@
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian nama="isian.kode_pos" label="Kode pos" wire:model="isian.kode_pos" angka :panjang-min="5" :panjang-max="5" petunjuk="Terisi otomatis saat desa dipilih, dan boleh diubah." />
+                    <x-isian nama="isian.kode_pos" label="Kode Pos" wire:model="isian.kode_pos" angka :panjang-min="5" :panjang-max="5" petunjuk="Terisi otomatis saat desa dipilih, dan boleh diubah." />
                 </div>
             </x-kartu>
 
@@ -199,20 +199,20 @@
                 @endphp
                 <x-kartu :judul="$huruf.'. Identitas '.$sebutan" wire:key="kartu-{{ $orangTua }}">
                     <div class="grid gap-4 sm:grid-cols-2">
-                        <x-isian.pilihan nama="isian.{{ $orangTua }}_status" label="Keadaan {{ strtolower($sebutan) }}" wire:model.live="isian.{{ $orangTua }}_status" kosong="Pilih keadaan" wajib>
+                        <x-isian.pilihan nama="isian.{{ $orangTua }}_status" label="Keadaan {{ $sebutan }}" wire:model.live="isian.{{ $orangTua }}_status" kosong="Pilih keadaan" wajib>
                             @foreach (StatusOrangTua::cases() as $pilihan)
                                 <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                             @endforeach
                         </x-isian.pilihan>
 
                         @if ($hidup || $status === StatusOrangTua::Meninggal->value)
-                            <x-isian nama="isian.{{ $orangTua }}_nama" label="Nama {{ strtolower($sebutan) }}" wire:model="isian.{{ $orangTua }}_nama" :panjang-max="100" wajib />
+                            <x-isian nama="isian.{{ $orangTua }}_nama" label="Nama {{ $sebutan }}" wire:model="isian.{{ $orangTua }}_nama" :panjang-max="100" wajib />
                         @endif
 
                         @if ($hidup)
-                            <x-isian.nik nama="isian.{{ $orangTua }}_nik" label="NIK {{ strtolower($sebutan) }}" wire:model="isian.{{ $orangTua }}_nik" petunjuk="Tepat 16 digit angka. Boleh dikosongkan." />
-                            <x-isian nama="isian.{{ $orangTua }}_tempat_lahir" label="Tempat lahir" wire:model="isian.{{ $orangTua }}_tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib />
-                            <x-isian nama="isian.{{ $orangTua }}_tanggal_lahir" label="Tanggal lahir" jenis="date" wire:model="isian.{{ $orangTua }}_tanggal_lahir" :max="$hariIni" wajib />
+                            <x-isian.nik nama="isian.{{ $orangTua }}_nik" label="NIK {{ $sebutan }}" wire:model="isian.{{ $orangTua }}_nik" petunjuk="Tepat 16 digit angka. Boleh dikosongkan." />
+                            <x-isian nama="isian.{{ $orangTua }}_tempat_lahir" label="Tempat Lahir" wire:model="isian.{{ $orangTua }}_tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib />
+                            <x-isian nama="isian.{{ $orangTua }}_tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model="isian.{{ $orangTua }}_tanggal_lahir" :max="$hariIni" wajib />
 
                             <x-isian.pilihan nama="isian.{{ $orangTua }}_agama" label="Agama" wire:model="isian.{{ $orangTua }}_agama" kosong="Pilih agama" wajib>
                                 @foreach (Agama::cases() as $pilihan)
@@ -220,7 +220,7 @@
                                 @endforeach
                             </x-isian.pilihan>
 
-                            <x-isian.pilihan nama="isian.{{ $orangTua }}_pendidikan" label="Pendidikan terakhir" wire:model="isian.{{ $orangTua }}_pendidikan" kosong="Pilih pendidikan" wajib>
+                            <x-isian.pilihan nama="isian.{{ $orangTua }}_pendidikan" label="Pendidikan Terakhir" wire:model="isian.{{ $orangTua }}_pendidikan" kosong="Pilih pendidikan" wajib>
                                 @foreach (PendidikanOrangTua::cases() as $pilihan)
                                     <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                                 @endforeach
@@ -233,16 +233,16 @@
                             </x-isian.pilihan>
 
                             @if (($isian["{$orangTua}_pekerjaan"] ?? '') === PekerjaanOrangTua::Lainnya->value)
-                                <x-isian nama="isian.{{ $orangTua }}_pekerjaan_lainnya" label="Pekerjaan lainnya" wire:model="isian.{{ $orangTua }}_pekerjaan_lainnya" :panjang-max="100" wajib />
+                                <x-isian nama="isian.{{ $orangTua }}_pekerjaan_lainnya" label="Pekerjaan Lainnya" wire:model="isian.{{ $orangTua }}_pekerjaan_lainnya" :panjang-max="100" wajib />
                             @endif
 
-                            <x-isian.pilihan nama="isian.{{ $orangTua }}_penghasilan" label="Penghasilan per bulan" wire:model="isian.{{ $orangTua }}_penghasilan" kosong="Pilih penghasilan" wajib>
+                            <x-isian.pilihan nama="isian.{{ $orangTua }}_penghasilan" label="Penghasilan per Bulan" wire:model="isian.{{ $orangTua }}_penghasilan" kosong="Pilih penghasilan" wajib>
                                 @foreach (PenghasilanOrangTua::cases() as $pilihan)
                                     <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                                 @endforeach
                             </x-isian.pilihan>
 
-                            <x-isian.no-hp nama="isian.{{ $orangTua }}_no_hp" label="Nomor HP {{ strtolower($sebutan) }}" wire:model="isian.{{ $orangTua }}_no_hp" wajib />
+                            <x-isian.no-hp nama="isian.{{ $orangTua }}_no_hp" label="Nomor HP {{ $sebutan }}" wire:model="isian.{{ $orangTua }}_no_hp" wajib />
 
                             <label class="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-tinta sm:col-span-2">
                                 <input type="checkbox" wire:model.live="{{ $orangTua }}AlamatSama" class="size-5 rounded border-garis text-utama focus:ring-2 focus:ring-utama-teks/40">
@@ -250,7 +250,7 @@
                             </label>
 
                             @if (! $alamatSama)
-                                <x-isian nama="isian.{{ $orangTua }}_alamat" label="Alamat {{ strtolower($sebutan) }}" wire:model="isian.{{ $orangTua }}_alamat" :panjang-max="255" wajib class="sm:col-span-2" />
+                                <x-isian nama="isian.{{ $orangTua }}_alamat" label="Alamat {{ $sebutan }}" wire:model="isian.{{ $orangTua }}_alamat" :panjang-max="255" wajib class="sm:col-span-2" />
                             @endif
                         @endif
                     </div>
@@ -259,22 +259,22 @@
 
             <x-kartu judul="D. Keterangan Lain">
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian.pilihan nama="isian.sudah_mengaji" label="Sudah mengaji" wire:model.live="isian.sudah_mengaji" kosong="Pilih jawaban" wajib>
+                    <x-isian.pilihan nama="isian.sudah_mengaji" label="Sudah Mengaji" wire:model.live="isian.sudah_mengaji" kosong="Pilih jawaban" wajib>
                         <option value="1">Sudah</option>
                         <option value="0">Belum</option>
                     </x-isian.pilihan>
 
                     @if (($isian['sudah_mengaji'] ?? '') === '1')
-                        <x-isian nama="isian.tempat_mengaji" label="Tempat mengaji" wire:model="isian.tempat_mengaji" :panjang-max="100" />
+                        <x-isian nama="isian.tempat_mengaji" label="Tempat Mengaji" wire:model="isian.tempat_mengaji" :panjang-max="100" />
 
-                        <x-isian.pilihan nama="metode" label="Metode mengaji" wire:model.live="metode" kosong="Pilih metode">
+                        <x-isian.pilihan nama="metode" label="Metode Mengaji" wire:model.live="metode" kosong="Pilih metode">
                             @foreach ([...FormulirPendaftaran::METODE, FormulirPendaftaran::LAINNYA] as $pilihan)
                                 <option value="{{ $pilihan }}">{{ $pilihan }}</option>
                             @endforeach
                         </x-isian.pilihan>
 
                         @if ($metode === FormulirPendaftaran::LAINNYA)
-                            <x-isian nama="metodeLainnya" label="Metode lainnya" wire:model="metodeLainnya" :panjang-max="100" />
+                            <x-isian nama="metodeLainnya" label="Metode Lainnya" wire:model="metodeLainnya" :panjang-max="100" />
                         @endif
 
                         <x-isian.pilihan nama="isian.jilid_mengaji" label="Jilid" wire:model="isian.jilid_mengaji" kosong="Pilih jilid">
@@ -284,23 +284,23 @@
                         </x-isian.pilihan>
                     @endif
 
-                    <x-isian.pilihan nama="isian.riwayat_belajar" label="Sudah pernah belajar di" wire:model.live="isian.riwayat_belajar" kosong="Pilih jawaban" wajib>
+                    <x-isian.pilihan nama="isian.riwayat_belajar" label="Sudah Pernah Belajar di" wire:model.live="isian.riwayat_belajar" kosong="Pilih jawaban" wajib>
                         @foreach (RiwayatBelajar::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
 
                     @if (in_array($isian['riwayat_belajar'] ?? '', [RiwayatBelajar::Paud->value, RiwayatBelajar::Les->value], true))
-                        <x-isian nama="isian.tempat_belajar" label="Nama PAUD atau tempat les" wire:model="isian.tempat_belajar" :panjang-max="100" />
+                        <x-isian nama="isian.tempat_belajar" label="Nama PAUD atau Tempat Les" wire:model="isian.tempat_belajar" :panjang-max="100" />
                     @endif
 
-                    <x-isian.pilihan nama="isian.ukuran_baju" label="Ukuran baju" wire:model="isian.ukuran_baju" kosong="Pilih ukuran" wajib>
+                    <x-isian.pilihan nama="isian.ukuran_baju" label="Ukuran Baju" wire:model="isian.ukuran_baju" kosong="Pilih ukuran" wajib>
                         @foreach (UkuranBaju::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian.pilihan nama="isian.kebutuhan_khusus" label="Kebutuhan khusus" wire:model="isian.kebutuhan_khusus" petunjuk="Biarkan Tidak Ada jika anak tidak memiliki kebutuhan khusus.">
+                    <x-isian.pilihan nama="isian.kebutuhan_khusus" label="Kebutuhan Khusus" wire:model="isian.kebutuhan_khusus" petunjuk="Biarkan Tidak Ada jika anak tidak memiliki kebutuhan khusus.">
                         @foreach (KebutuhanKhusus::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
@@ -370,7 +370,7 @@
 
         @if ($betulkan)
             <x-kartu judul="Alasan Pembetulan">
-                <x-isian nama="alasan" label="Alasan" wire:model="alasan" :panjang-max="255" wajib petunjuk="Contoh: NIK salah ketik, sudah dicocokkan dengan kartu keluarga. Alasan ikut diberitahukan ke wali." />
+                <x-isian nama="alasan" label="Alasan" wire:model="alasan" :panjang-max="255" wajib petunjuk="Contoh: NIK salah ketik, sudah dicocokkan dengan kartu keluarga. Alasan dikirim ke wali lewat notifikasi portal." />
             </x-kartu>
 
             @error('formulir')

@@ -59,13 +59,13 @@ class ManagePenagihan extends ManageRecords
                         : Notification::make()->info()->title("Semua murid wajib SPP sudah punya {$nama}.")->send();
                 }),
             CreateAction::make()
-                ->label('Buat Penagihan')
-                ->modalHeading('Buat Penagihan')
-                ->modalDescription('Satu tagihan untuk setiap murid Aktif di sasaran. Wali setiap murid dikabari lewat notifikasi dan email.')
+                ->label('Buat Tagihan Massal')
+                ->modalHeading('Buat Tagihan Massal')
+                ->modalDescription('Satu tagihan untuk setiap murid Aktif yang dipilih. Wali setiap murid dikabari lewat notifikasi portal dan email.')
                 ->schema(PenagihanResource::formulir())
                 ->using(function (array $data): Penagihan {
                     $penagihan = JalankanAksi::coba(fn () => app(BuatPenagihan::class)->handle(JalankanAksi::pelaku(), $data));
-                    Notification::make()->success()->title("Penagihan dibuat untuk {$penagihan->tagihan()->count()} murid.")->send();
+                    Notification::make()->success()->title("Tagihan massal dibuat untuk {$penagihan->tagihan()->count()} murid.")->send();
 
                     return $penagihan;
                 })

@@ -53,12 +53,12 @@ class ManagePembayaran extends ManageRecords
                 ])))
                 ->successNotificationTitle(fn (Pembayaran $record): string => "Pembayaran dicatat dengan kuitansi {$record->nomor_kuitansi}."),
             Action::make('catatSebelumMulai')
-                ->label('Catat Sebelum Tanggal Mulai')
+                ->label('Catat Pembayaran Lama')
                 ->icon('lucide-history')
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('pembayaran.catat'))
-                ->modalHeading('Catat Pembayaran Sebelum Tanggal Mulai')
-                ->modalDescription('Untuk biaya pendaftaran dan cicilan anak peralihan yang sudah dibayar di luar sistem. Langsung Sah, tanpa nomor kuitansi karena wali sudah menerima kuitansi kertas, tidak dicatat di kas karena uangnya sudah termasuk saldo awal, dan wali tidak dikabari.')
+                ->modalHeading('Catat Pembayaran Lama')
+                ->modalDescription('Untuk biaya pendaftaran dan cicilan anak dari formulir kertas yang sudah dibayar di luar sistem. Langsung Sah, tanpa nomor kuitansi karena wali sudah menerima kuitansi kertas, tidak dicatat di kas karena uangnya sudah termasuk saldo awal, dan wali tidak dikabari.')
                 ->modalIcon('lucide-history')
                 ->modalWidth(Width::FourExtraLarge)
                 ->schema(PembayaranResource::formulirSebelumMulai())
@@ -68,7 +68,7 @@ class ManagePembayaran extends ManageRecords
                         ...$data,
                         'pembagian' => PembayaranResource::pembagianDariIsian($data['pembagian'] ?? null),
                     ]));
-                    Notification::make()->success()->title('Pembayaran sebelum tanggal mulai dicatat.')->send();
+                    Notification::make()->success()->title('Pembayaran lama dicatat.')->send();
                 }),
         ];
     }

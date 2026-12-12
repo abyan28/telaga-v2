@@ -232,7 +232,7 @@ class FormulirPendaftaran extends Component
             return;
         }
 
-        $this->kembaliDenganPesan($pendaftaran, 'Isian dibetulkan dan wali dikabari.', 'sukses');
+        $this->kembaliDenganPesan($pendaftaran, 'Isian dibetulkan. Wali dikabari lewat notifikasi portal.', 'sukses');
     }
 
     /**

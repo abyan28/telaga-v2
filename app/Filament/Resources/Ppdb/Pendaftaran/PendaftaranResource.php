@@ -139,7 +139,7 @@ class PendaftaranResource extends Resource
                         ->label('Tingkat')
                         ->relationship('tingkat', 'nama'),
                     Filter::make('lewat_batas')
-                        ->label('Lewat batas bayar')
+                        ->label('Lewat Batas Bayar')
                         ->query(fn (Builder $query): Builder => (new Pendaftaran)->scopeLewatBatasBayar($query)),
                 ]),
             [

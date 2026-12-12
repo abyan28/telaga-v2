@@ -143,11 +143,11 @@ class SimpanAkunKas
         $mulai = AkunKas::query()->when($akun !== null, fn ($q) => $q->whereKeyNot($akun->id))->min('tanggal_saldo_awal');
 
         if ($mulai === null && $tanggal->day !== 1) {
-            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Akun kas pertama memakai tanggal 1 suatu bulan, yaitu tanggal mulai pencatatan.']);
+            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Akun kas pertama memakai tanggal 1 suatu bulan, yaitu tanggal mulai pembukuan.']);
         }
 
         if ($mulai !== null && $tanggal->lt(Carbon::parse($mulai))) {
-            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Tanggal saldo awal tidak boleh sebelum tanggal mulai, '.Carbon::parse($mulai)->format('d/m/Y').'.']);
+            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Tanggal saldo awal tidak boleh sebelum tanggal mulai pembukuan, '.Carbon::parse($mulai)->format('d/m/Y').'.']);
         }
 
         // Saldo awal di bulan yang sudah ditutup akan mengubah laporan bulan itu (alur 7, Tutup buku bulanan).

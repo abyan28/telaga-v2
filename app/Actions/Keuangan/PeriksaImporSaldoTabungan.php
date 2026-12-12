@@ -62,7 +62,7 @@ class PeriksaImporSaldoTabungan
             }
 
             if ($mulai === null) {
-                $kesalahan[] = 'Tanggal mulai belum ada. Buat akun kas dengan saldo awal per tanggal mulai lebih dulu.';
+                $kesalahan[] = 'Tanggal mulai pembukuan belum ada. Buat akun kas dengan saldo awal per tanggal itu lebih dulu.';
             }
 
             $jumlah += count($kesalahan);

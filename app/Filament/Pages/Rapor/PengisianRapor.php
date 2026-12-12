@@ -181,9 +181,9 @@ class PengisianRapor extends Page
         } elseif (! $bisaMengisi) {
             $pesan = $jenis === JenisRapor::Hafalan
                 ? 'Anda bukan Guru Qiraati kelas ini, jadi rapor hafalannya hanya dapat dilihat.'
-                : 'Anda tidak sedang mengampu kelas ini, jadi rapornya hanya dapat dilihat.';
+                : 'Ini bukan kelas Anda sekarang, jadi rapornya hanya dapat dilihat.';
         } elseif ($baris === []) {
-            $pesan = 'Belum ada murid di kelas ini pada tanggal akhir hitung '.AturanRapor::akhirHitung($semester)->format('d/m/Y').'.';
+            $pesan = 'Belum ada murid di kelas ini pada batas tanggal kehadiran '.AturanRapor::akhirHitung($semester)->format('d/m/Y').'.';
         }
 
         return ['kelas' => $kelas, 'semester' => $semester, 'pesan' => $pesan, 'baris' => $baris, 'bisaMengisi' => $bisaMengisi, 'tautan' => $jenis === JenisRapor::Utama ? $this->tautan() : [], 'pdfKelas' => app(PdfKelas::class)->keadaan($kelas->id, $semester->id, $jenis)];

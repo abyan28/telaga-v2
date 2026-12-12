@@ -174,7 +174,7 @@ class PeriksaImporTunggakan
         }
 
         if ($mulai === null) {
-            $kesalahan[] = 'Tanggal mulai belum ada. Buat akun kas dengan saldo awal per tanggal mulai lebih dulu.';
+            $kesalahan[] = 'Tanggal mulai pembukuan belum ada. Buat akun kas dengan saldo awal per tanggal itu lebih dulu.';
         } elseif (! $bulan->lt($mulai)) {
             $kesalahan[] = "{$jenis->nama} ".$bulan->translatedFormat('F Y').' tidak diimpor, karena sejak '.$mulai->translatedFormat('F Y').' dibuat sistem.';
         }

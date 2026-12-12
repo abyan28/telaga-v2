@@ -38,11 +38,11 @@ class BeriPengecualian
             $pendaftaran = Pendaftaran::query()->with('murid')->lockForUpdate()->findOrFail($pendaftaran->id);
 
             if (! self::calon($pendaftaran)) {
-                throw ValidationException::withMessages(['alasan' => 'Pengecualian hanya untuk anak yang sudah diterima dan masih berstatus Calon.']);
+                throw ValidationException::withMessages(['alasan' => 'Dispensasi hanya untuk anak yang sudah diterima dan masih berstatus Calon.']);
             }
 
             if ($pendaftaran->dikecualikan_pada !== null) {
-                throw ValidationException::withMessages(['alasan' => "{$pendaftaran->nama_lengkap} sudah diberi pengecualian."]);
+                throw ValidationException::withMessages(['alasan' => "{$pendaftaran->nama_lengkap} sudah diberi dispensasi."]);
             }
 
             $this->beri($pelaku, $pendaftaran, $alasan, null);
@@ -113,7 +113,7 @@ class BeriPengecualian
 
         $this->catat->handle(
             AksiLog::PpdbPengecualian,
-            "memberi pengecualian syarat pembayaran kepada {$pendaftaran->label()}",
+            "memberi dispensasi syarat pembayaran kepada {$pendaftaran->label()}",
             $pendaftaran,
             nilaiBaru: ['alasan_pengecualian' => $alasan],
             pelaku: $pelaku,
@@ -129,7 +129,7 @@ class BeriPengecualian
     private function alasan(?string $alasan): string
     {
         $isian = Validator::make(['alasan' => $alasan], ['alasan' => ['required', 'string', 'max:255']], [
-            'alasan.required' => 'Alasan pengecualian wajib diisi.',
+            'alasan.required' => 'Alasan dispensasi wajib diisi.',
         ], ['alasan' => 'Alasan'])->validate();
 
         return trim((string) $isian['alasan']);

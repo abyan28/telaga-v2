@@ -51,7 +51,7 @@ class DataLengkapPendaftaran implements DataLengkap
         $formulir = DataLengkapMurid::kolom(false);
         $judul = [
             'Nomor', 'Jenis', 'Status', 'Periode', 'Tingkat', 'Nama Lengkap', 'NIK', 'Jenis Kelamin', 'Tanggal Lahir',
-            'Akun Wali', 'Email Wali', 'Diisi Oleh', 'Dikirim Pada', 'Dikecualikan Pada', 'Alasan Pengecualian',
+            'Akun Wali', 'Email Wali', 'Diisi Oleh', 'Dikirim Pada', 'Dispensasi Pada', 'Alasan Dispensasi',
             'Persen Potongan', 'Nominal Potongan', 'Total Biaya Penerimaan', 'Jatuh Tempo Penerimaan', 'Biaya Pendaftaran',
             ...array_map(fn (array $kolom): string => 'Formulir: '.$kolom[0], $formulir),
         ];

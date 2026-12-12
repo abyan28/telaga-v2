@@ -170,7 +170,7 @@ final class BiayaPenerimaan
     {
         return match ($kelompok) {
             self::MEMENUHI => 'Memenuhi',
-            self::DIKECUALIKAN => 'Dikecualikan',
+            self::DIKECUALIKAN => 'Dispensasi',
             self::SEBAGIAN => 'Sudah membayar sebagian',
             default => 'Belum membayar',
         };

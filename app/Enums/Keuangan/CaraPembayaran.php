@@ -26,7 +26,7 @@ enum CaraPembayaran: string implements PilihanIsian
             self::UnggahWali => 'Unggahan wali',
             self::DicatatBendahara => 'Dicatat Bendahara',
             self::DariTabungan => 'Dari tabungan',
-            self::SaldoAwal => 'Sebelum tanggal mulai',
+            self::SaldoAwal => 'Pembayaran lama',
         };
     }
 }

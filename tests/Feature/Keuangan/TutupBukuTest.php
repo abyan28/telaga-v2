@@ -107,7 +107,7 @@ class TutupBukuTest extends TestCase
         $this->assertSame('2027-01-01', $buku->bulanDapatDitutup()?->toDateString());
 
         $this->assertDitolak(fn () => $this->tutup('2027-02-01'), 'bulan', 'Tutup dulu bulan Januari 2027');
-        $this->assertDitolak(fn () => $this->tutup('2026-12-01'), 'bulan', 'sudah ditutup atau sebelum tanggal mulai');
+        $this->assertDitolak(fn () => $this->tutup('2026-12-01'), 'bulan', 'sudah ditutup atau sebelum tanggal mulai pembukuan');
 
         $januari = $this->tutup('2027-01-15');
         $this->assertSame('2027-01-01', $januari->bulan->toDateString());

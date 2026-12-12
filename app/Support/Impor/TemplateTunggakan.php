@@ -66,10 +66,10 @@ class TemplateTunggakan
             'Isi satu baris untuk setiap tagihan lama yang belum lunas, satu murid per baris, mulai baris 2. Hapus baris contoh. Paling banyak '.PembacaTunggakan::MAKS_BARIS.' baris per berkas.',
             'Kolom berjudul oranye wajib diisi: Murid, Jenis Tagihan, dan Sisa Tagihan. Murid dan Jenis Tagihan dipilih dari daftar.',
             'Sisa Tagihan adalah uang yang masih harus dibayar, bukan nominal awal. Contoh: Uang Pangkal Rp1.300.000 yang sudah dicicil Rp1.000.000 diisi 300000.',
-            'SPP dan jenis bulanan lain: isi Bulan SPP dengan bulan/tahun, misalnya 10/2026. Bulan harus sebelum tanggal mulai'.($mulai ? ' ('.$mulai->translatedFormat('F Y').')' : '').', karena SPP sejak tanggal mulai dibuat sistem. Jatuh tempo SPP otomatis hari terakhir bulan itu.',
+            'SPP dan jenis bulanan lain: isi Bulan SPP dengan bulan/tahun, misalnya 10/2026. Bulan harus sebelum tanggal mulai pembukuan'.($mulai ? ' ('.$mulai->translatedFormat('F Y').')' : '').', karena SPP sejak tanggal mulai dibuat sistem. Jatuh tempo SPP otomatis hari terakhir bulan itu.',
             'Jenis sekali (uang pangkal, biaya kegiatan, dan lainnya): Jatuh Tempo wajib diisi dengan tanggal hari/bulan/tahun, misalnya 31/12/2026. Bulan SPP dikosongkan.',
             'Nama Tagihan boleh kosong. Bawaannya nama jenis, atau "SPP Oktober 2026" untuk SPP.',
-            'Tagihan hasil impor ditandai saldo awal dan diperlakukan seperti tagihan biasa. Wali tidak dikabari lewat notifikasi atau email.',
+            'Tagihan hasil impor ditandai saldo awal dan diperlakukan seperti tagihan biasa. Wali tidak dikabari lewat notifikasi portal atau email.',
             'Jika ada satu kesalahan, tidak ada tagihan yang disimpan. Tagihan yang sudah pernah diimpor (murid, jenis, dan bulan atau nama yang sama) ditolak.',
         ]);
 

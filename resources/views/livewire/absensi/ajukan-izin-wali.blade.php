@@ -47,7 +47,7 @@
 
                     <x-isian nama="keterangan" label="Keterangan" wajib :panjang-max="255" wire:model="keterangan" petunjuk='Misalnya "demam" atau "acara keluarga".' />
 
-                    <x-unggah-berkas nama="lampiran" label="Foto Lampiran (boleh dikosongkan)" wire:model="lampiran"
+                    <x-unggah-berkas nama="lampiran" label="Foto Lampiran (Boleh Dikosongkan)" wire:model="lampiran"
                         accept="image/jpeg,image/png,image/webp,application/pdf" format-teks="JPG, PNG, WebP, atau PDF" :batas-mb="5"
                         petunjuk="Misalnya surat dokter." />
                     <p wire:loading wire:target="lampiran" class="text-sm text-redup">Mengunggah foto...</p>

@@ -89,7 +89,7 @@ class ManageCalonMurid extends ManageRecords
                 ->icon('lucide-hash')
                 ->visible(fn (): bool => Gate::allows('ppdb.nis'))
                 ->modalHeading('Buat NIS')
-                ->modalDescription('NIS dibuat untuk anak yang diterima dan memenuhi syarat atau dikecualikan, urut abjad nama. Anak yang sudah punya NIS dilewati. NIS yang sudah terbit tidak berubah.')
+                ->modalDescription('NIS dibuat untuk anak yang diterima dan memenuhi syarat atau mendapat dispensasi, urut abjad nama. Anak yang sudah punya NIS dilewati. NIS yang sudah terbit tidak berubah.')
                 ->modalIcon('lucide-hash')
                 ->schema([
                     Select::make('periode')

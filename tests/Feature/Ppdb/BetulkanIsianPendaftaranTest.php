@@ -416,7 +416,7 @@ class BetulkanIsianPendaftaranTest extends TestCase
         $komponen->mount();
         $komponen->pullNotifications();
         $judul = $komponen->notifications->map(fn (NotifikasiPanel $n): ?string => $n->getTitle())->all();
-        $this->assertContains('Isian dibetulkan dan wali dikabari.', $judul);
+        $this->assertContains('Isian dibetulkan. Wali dikabari lewat notifikasi portal.', $judul);
     }
 
     public function test_jendela_konfirmasi_memakai_kata_kerja_aksinya_sebagai_tombol(): void

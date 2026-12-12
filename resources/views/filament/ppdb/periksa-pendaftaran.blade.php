@@ -110,7 +110,7 @@
                             {{ $penerimaan->minimal() === null ? 'Semua lunas (pindahan)' : 'Minimal '.Rupiah::format($penerimaan->minimal()) }}
                             <x-filament::badge :color="$penerimaan->bolehAktif() ? 'success' : 'warning'" class="mt-1 w-fit">{{ $penerimaan->labelKelompok() }}</x-filament::badge>
                             @if ($pendaftaran->alasan_pengecualian)
-                                <span class="block text-xs text-gray-500 dark:text-gray-400">Pengecualian: {{ $pendaftaran->alasan_pengecualian }}</span>
+                                <span class="block text-xs text-gray-500 dark:text-gray-400">Dispensasi: {{ $pendaftaran->alasan_pengecualian }}</span>
                             @endif
                         </dd>
                     @else

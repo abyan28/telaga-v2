@@ -23,7 +23,7 @@ enum StatusSetoran: string implements PilihanIsian
     {
         return match ($this) {
             self::Dicatat => 'Dicatat',
-            self::Diposting => 'Diposting',
+            self::Diposting => 'Diterima',
             self::Dibatalkan => 'Dibatalkan',
         };
     }

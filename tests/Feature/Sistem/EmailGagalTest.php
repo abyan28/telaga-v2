@@ -269,7 +269,7 @@ class EmailGagalTest extends TestCase
 
         Livewire::test(ListEmailGagal::class)
             ->callAction(TestAction::make('kirimUlang')->table($email))
-            ->assertNotified('Email dikembalikan ke antrean.');
+            ->assertNotified('Email dikirim ulang beberapa saat lagi.');
 
         $jumlahPekerjaan = DB::table('jobs')->count();
         $this->assertGreaterThan(0, $jumlahPekerjaan);

@@ -116,10 +116,10 @@ class BerandaGuru implements PenyediaBeranda
     private function setoranBelumDiposting(): ButirBeranda
     {
         return new ButirBeranda(
-            'Setoran tabungan kelas belum diposting',
+            'Setoran tabungan kelas belum diterima',
             SetoranTabunganResource::getEloquentQuery()->where('setoran_tabungan.status', StatusSetoran::Dicatat)->count(),
             SetoranTabunganResource::getUrl(parameters: ['tab' => StatusSetoran::Dicatat->value]),
-            'Setoran kelas Anda yang menunggu diposting Bendahara.',
+            'Setoran kelas Anda yang menunggu diterima Bendahara.',
         );
     }
 

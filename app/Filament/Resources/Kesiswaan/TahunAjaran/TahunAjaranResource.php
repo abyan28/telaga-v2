@@ -86,16 +86,16 @@ class TahunAjaranResource extends Resource
                     'title' => 'Nama tahun ajaran berbentuk 2027/2028.',
                 ])),
             Section::make('Tahun Ajaran')->icon('lucide-calendar-range')->columns(2)->schema([
-                $tanggal('tanggal_mulai', 'Tanggal mulai'),
-                $tanggal('tanggal_selesai', 'Tanggal selesai'),
+                $tanggal('tanggal_mulai', 'Tanggal Mulai'),
+                $tanggal('tanggal_selesai', 'Tanggal Selesai'),
             ]),
             Section::make('Semester Ganjil')->icon('lucide-calendar-days')->columns(2)->schema([
-                $tanggal('ganjil_mulai', 'Tanggal mulai'),
-                $tanggal('ganjil_selesai', 'Tanggal selesai'),
+                $tanggal('ganjil_mulai', 'Tanggal Mulai'),
+                $tanggal('ganjil_selesai', 'Tanggal Selesai'),
             ]),
             Section::make('Semester Genap')->icon('lucide-calendar-days')->columns(2)->schema([
-                $tanggal('genap_mulai', 'Tanggal mulai'),
-                $tanggal('genap_selesai', 'Tanggal selesai'),
+                $tanggal('genap_mulai', 'Tanggal Mulai'),
+                $tanggal('genap_selesai', 'Tanggal Selesai'),
             ]),
         ];
     }

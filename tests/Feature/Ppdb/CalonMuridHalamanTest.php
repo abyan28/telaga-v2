@@ -136,7 +136,7 @@ class CalonMuridHalamanTest extends TestCase
             ->assertCanNotSeeTableRecords([$memenuhi, $belum])
             ->selectTableRecords([$sebagian->id])
             ->callAction(TestAction::make('pengecualianMassal')->table()->bulk(), ['alasan' => 'Sudah mencicil.'])
-            ->assertNotified('1 Calon diberi pengecualian.');
+            ->assertNotified('1 Calon diberi dispensasi.');
 
         $this->assertSame('Sudah mencicil.', $sebagian->refresh()->alasan_pengecualian);
         $halaman->set('activeTab', 'memenuhi')->assertCanSeeTableRecords([$memenuhi, $sebagian]);
@@ -158,9 +158,9 @@ class CalonMuridHalamanTest extends TestCase
             ->callAction('buatNis', ['periode' => $this->periode->id])
             ->assertNotified('NIS dibuat untuk 1 anak.')
             ->callAction(TestAction::make('beriPengecualian')->table($budi), ['alasan' => 'Janji bayar.'])
-            ->assertNotified('Budi diberi pengecualian.')
+            ->assertNotified('Budi diberi dispensasi.')
             ->callAction(TestAction::make('pengunduranDiri')->table($budi), ['alasan' => 'Pindah kota.'])
-            ->assertNotified('Pengunduran diri dicatat. Tagihan disesuaikan dan wali dikabari.');
+            ->assertNotified('Pengunduran diri dicatat dan tagihan disesuaikan. Wali dikabari lewat email dan notifikasi portal.');
 
         $this->assertSame('10123215002727001', $ani->murid?->refresh()->nis);
         $this->assertSame(StatusPendaftaran::Dibatalkan, $budi->refresh()->status);
@@ -197,7 +197,7 @@ class CalonMuridHalamanTest extends TestCase
             ->assertSee('Minimal Rp975.000')
             ->assertActionVisible('pengunduranDiri')
             ->callAction('pengunduranDiri', ['alasan' => 'Mundur.'])
-            ->assertNotified('Pengunduran diri dicatat. Tagihan disesuaikan dan wali dikabari.')
+            ->assertNotified('Pengunduran diri dicatat dan tagihan disesuaikan. Wali dikabari lewat email dan notifikasi portal.')
             ->assertActionHidden('pengunduranDiri')
             ->assertSee('Rp975.000 (30%)');
     }

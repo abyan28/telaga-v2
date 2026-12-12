@@ -216,7 +216,7 @@ class PeranHalamanTest extends TestCase
 
     public function test_keterangan_izin_lingkup_kelas_dan_khusus_wali_kelas(): void
     {
-        $this->assertSame('Melihat murid kelas sendiri (hanya kelas yang diampu)', PeranResource::labelIzin(Izin::MuridLihatKelas));
+        $this->assertSame('Melihat murid kelas sendiri (hanya kelas Anda)', PeranResource::labelIzin(Izin::MuridLihatKelas));
         $this->assertStringContainsString('khusus wali kelas', PeranResource::labelIzin(Izin::PengumumanKirimKelas));
         $this->assertSame(Izin::MuridLihat->label(), PeranResource::labelIzin(Izin::MuridLihat));
     }

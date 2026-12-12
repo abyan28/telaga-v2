@@ -47,7 +47,7 @@ class JadikanAktif
             }
 
             if (! BiayaPenerimaan::untuk($pendaftaran)->bolehAktif()) {
-                throw ValidationException::withMessages(['pendaftaran' => "{$pendaftaran->nama_lengkap} belum memenuhi syarat pembayaran dan belum diberi pengecualian."]);
+                throw ValidationException::withMessages(['pendaftaran' => "{$pendaftaran->nama_lengkap} belum memenuhi syarat pembayaran dan belum diberi dispensasi."]);
             }
 
             $mulai = CarbonImmutable::parse($tahun->tanggal_mulai);

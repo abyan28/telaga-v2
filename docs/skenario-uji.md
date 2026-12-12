@@ -477,7 +477,7 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 ### E1. Menyetujui rapor 💻
 
 **Langkah**
-Data sudah disiapkan: semester Ganjil 2026/2027, rapor kelas A1 milik `Bima Saputra Contoh` dan `Citra Lestari Contoh` sudah diajukan guru. Penanda tangan Kepala RA di Pengaturan sudah diisi akun `kepala`, tanggal akhir hitung semester diatur hari ini, dan tanggal pembagian rapor 19 Desember 2026.
+Data sudah disiapkan: semester Ganjil 2026/2027, rapor kelas A1 milik `Bima Saputra Contoh` dan `Citra Lestari Contoh` sudah diajukan guru. Penanda tangan Kepala RA di Pengaturan sudah diisi akun `kepala`, batas tanggal kehadiran semester diatur hari ini, dan tanggal pembagian rapor 19 Desember 2026.
 
 **Langkah**
 1. Masuk sebagai `kepala`. Di Beranda ada kartu rapor yang menunggu persetujuan (2 rapor).

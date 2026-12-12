@@ -25,7 +25,7 @@ enum JenisPendaftaran: string implements PilihanIsian
         return match ($this) {
             self::Ppdb => 'PPDB',
             self::Pindahan => 'Pindahan',
-            self::Peralihan => 'Peralihan',
+            self::Peralihan => 'Formulir Kertas',
         };
     }
 }

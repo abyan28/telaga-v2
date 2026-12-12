@@ -156,7 +156,7 @@ class TabunganHalamanTest extends TestCase
                 ],
             ])
             ->callMountedAction()
-            ->assertNotified('Setoran diposting.');
+            ->assertNotified('Setoran diterima.');
 
         $this->assertSame(StatusSetoran::Diposting, $setoran->fresh()?->status);
         $this->assertSame(7_000, $this->saldo($this->aisyah));

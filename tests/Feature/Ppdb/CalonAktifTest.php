@@ -470,7 +470,7 @@ class CalonAktifTest extends TestCase
         app(BuatSppBulanan::class)->handle(null, '2027-08');
 
         $peringatan = implode("\n", app(PeringatanAktivasi::class)->untuk($this->tahun));
-        $this->assertStringContainsString('1 Calon yang memenuhi syarat atau dikecualikan akan menjadi Aktif: Ani', $peringatan);
+        $this->assertStringContainsString('1 Calon yang memenuhi syarat atau mendapat dispensasi akan menjadi Aktif: Ani', $peringatan);
         $this->assertStringContainsString('1 Calon akan dibatalkan karena belum membayar biaya penerimaan', $peringatan);
         $this->assertStringContainsString('1 Calon tetap Calon karena baru membayar sebagian', $peringatan);
 

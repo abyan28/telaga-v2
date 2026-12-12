@@ -82,7 +82,7 @@ class GrafikKemajuanRapor implements PenyusunGrafik
             ],
             susun: true,
             pesanKosong: 'Belum ada murid yang dapat dibuatkan rapor pada semester ini.',
-        ), keterangan: 'Jumlah murid menurut status rapor utamanya.')];
+        ), keterangan: 'Jumlah murid menurut status rapornya. Rapor hafalan tidak dihitung.')];
     }
 
     /**

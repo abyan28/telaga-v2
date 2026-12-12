@@ -12,6 +12,7 @@ use App\Filament\Resources\Pengumuman\Pengumuman\Pages\ManagePengumuman;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\PoinDialog;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -101,13 +102,13 @@ class PengumumanResource extends Resource
             TextInput::make('judul')->label('Judul')->required()->maxLength(150)->extraInputAttributes(ValidasiPeramban::atribut()),
             Textarea::make('isi')->label('Isi Pengumuman')->required()->rows(7)->maxLength(10000)->extraInputAttributes(ValidasiPeramban::atribut()),
             Select::make('sasaran')
-                ->label('Sasaran')
+                ->label('Penerima')
                 ->options($semua ? SasaranPengumuman::pilihan() : [SasaranPengumuman::Kelas->value => SasaranPengumuman::Kelas->label()])
                 ->default($semua ? SasaranPengumuman::Semua->value : SasaranPengumuman::Kelas->value)
                 ->required()
                 ->live()
                 ->disabled($terbit)
-                ->helperText($terbit ? 'Penerima sudah ditetapkan saat terbit, jadi sasaran tidak dapat diubah.' : 'Wali yang punya beberapa anak dalam sasaran yang sama hanya menerima satu kali.'),
+                ->helperText($terbit ? 'Penerima sudah ditetapkan saat terbit, jadi tidak dapat diubah.' : 'Wali yang punya beberapa anak dalam daftar penerima yang sama hanya menerima satu kali.'),
             Select::make('tingkat_ids')->label('Tingkat')->multiple()->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
                 ->visible(fn (Get $get): bool => $get('sasaran') === SasaranPengumuman::Tingkat->value)->disabled($terbit),
             Select::make('kelas_ids')->label('Kelas')->multiple()->options(fn (): array => self::pilihanKelas())
@@ -115,7 +116,7 @@ class PengumumanResource extends Resource
             Select::make('periode_ids')->label('Periode PPDB')->multiple()
                 ->options(fn (): array => PeriodePpdb::query()->with('tahunAjaran')->get()->mapWithKeys(fn (PeriodePpdb $p): array => [$p->id => $p->nama()])->all())
                 ->visible(fn (Get $get): bool => $get('sasaran') === SasaranPengumuman::PendaftarPpdb->value)->disabled($terbit),
-            Toggle::make('kirim_email')->label('Kirim juga lewat email')->helperText($terbit ? 'Pengumuman yang sudah terbit tidak dikirim ulang lewat email.' : 'Email dikirim lewat antrean setelah pengumuman diterbitkan.')->disabled($terbit),
+            Toggle::make('kirim_email')->label('Kirim Juga Lewat Email')->helperText($terbit ? 'Pengumuman yang sudah terbit tidak dikirim ulang lewat email.' : 'Email dikirim beberapa saat lagi setelah pengumuman diterbitkan.')->disabled($terbit),
             CheckboxList::make('hapus_lampiran')
                 ->label('Buang Lampiran')
                 ->options(fn (): array => $record?->lampiran->pluck('nama_berkas_asli', 'id')->all() ?? [])
@@ -211,7 +212,7 @@ class PengumumanResource extends Resource
                 ->columns([
                     TextColumn::make('judul')->label('Judul')->weight('bold')->searchable()->sortable()->limit(50),
                     TextColumn::make('sasaran')
-                        ->label('Sasaran')
+                        ->label('Penerima')
                         ->formatStateUsing(fn (SasaranPengumuman $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('sasaran', SasaranPengumuman::class)),
                     TextColumn::make('status')
@@ -256,7 +257,11 @@ class PengumumanResource extends Resource
                     ->color('success')
                     ->visible(fn (Pengumuman $record): bool => Gate::allows('terbitkan', $record))
                     ->modalHeading(fn (Pengumuman $record): string => "Terbitkan {$record->judul}?")
-                    ->modalDescription('Daftar penerima ditetapkan saat ini dan tidak berubah lagi. Pengumuman yang sudah terbit hanya dapat ditarik, tidak dihapus.')
+                    ->modalDescription(PoinDialog::buat([
+                        'Pengumuman dikirim kepada wali yang tercantum sebagai penerima saat diterbitkan.',
+                        'Wali yang baru terdaftar setelah itu tidak akan menerima pengumuman tersebut.',
+                        'Pengumuman yang sudah diterbitkan hanya dapat ditarik, bukan dihapus.',
+                    ]))
                     ->modalSubmitActionLabel('Terbitkan')
                     ->modalCancelActionLabel('Kembali')
                     ->action(function (Pengumuman $record): void {

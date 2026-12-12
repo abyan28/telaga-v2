@@ -50,7 +50,7 @@ class AturanPengumuman
         };
 
         if ($sasaran !== SasaranPengumuman::Semua && $ada !== count($rincian)) {
-            throw ValidationException::withMessages(['sasaran_rincian' => 'Ada pilihan sasaran yang tidak ditemukan.']);
+            throw ValidationException::withMessages(['sasaran_rincian' => 'Ada pilihan penerima yang tidak ditemukan.']);
         }
 
         if ($akun->can('pengumuman.kirim')) {

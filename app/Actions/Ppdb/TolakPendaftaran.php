@@ -54,7 +54,7 @@ class TolakPendaftaran
     public function akhiri(Akun $pelaku, Pendaftaran $pendaftaran, ?string $alasan, StatusPendaftaran $tujuan, array $boleh): Pendaftaran
     {
         $isian = Validator::make(['alasan' => $alasan], ['alasan' => ['required', 'string', 'max:255']], [
-            'alasan.required' => 'Alasan wajib diisi karena dikirim ke wali.',
+            'alasan.required' => 'Alasan wajib diisi karena dikirim ke wali lewat email dan notifikasi portal.',
         ], ['alasan' => 'Alasan'])->validate();
 
         return DB::transaction(function () use ($pelaku, $pendaftaran, $isian, $tujuan, $boleh): Pendaftaran {

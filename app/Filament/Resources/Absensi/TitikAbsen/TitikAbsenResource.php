@@ -70,7 +70,7 @@ class TitikAbsenResource extends Resource
                 ->maxValue(180)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('radius')
-                ->label('Radius (meter)')
+                ->label('Radius (Meter)')
                 ->helperText('Perbesar jika pegawai di dalam gedung sering ditolak.')
                 ->required()
                 ->integer()

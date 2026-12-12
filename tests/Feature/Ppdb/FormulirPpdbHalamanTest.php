@@ -120,7 +120,7 @@ class FormulirPpdbHalamanTest extends TestCase
         Livewire::test(FormulirPendaftaran::class)
             ->assertSet('isian.kebutuhan_khusus', 'tidak_ada')
             ->assertSet('isian.disabilitas', 'tidak_ada')
-            ->assertSee('Kebutuhan khusus')
+            ->assertSee('Kebutuhan Khusus')
             ->assertSee('Disabilitas');
     }
 

@@ -38,7 +38,7 @@ class ManageSaldoTabungan extends ManageRecords
                 ->icon('lucide-plus')
                 ->visible(fn (): bool => Gate::allows('tabungan.transaksi'))
                 ->modalHeading('Setoran Langsung')
-                ->modalDescription('Untuk wali yang menyetor ke kantor. Setoran ini langsung Diposting dan saldo bertambah.')
+                ->modalDescription('Untuk wali yang menyetor ke kantor. Setoran ini langsung Diterima dan saldo bertambah.')
                 ->modalSubmitActionLabel('Simpan Setoran')
                 ->schema([
                     TagihanResource::pilihanMurid('murid_id', 'Murid')->required(),

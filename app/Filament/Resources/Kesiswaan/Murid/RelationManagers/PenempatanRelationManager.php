@@ -64,7 +64,7 @@ class PenempatanRelationManager extends RelationManager
                 DeleteAction::make()
                     ->visible(fn (PenempatanKelas $record): bool => Gate::allows('update', $record->murid) && ! $record->kelas->tahunAjaran->terkunci())
                     ->modalHeading('Hapus penempatan ini?')
-                    ->modalDescription('Dipakai untuk menghapus penempatan yang salah. Penempatan sebelumnya dibuka lagi bila ditutup tepat sehari sebelumnya. Dicatat di log aktivitas.')
+                    ->modalDescription('Gunakan hanya jika penempatan kelas tercatat secara keliru. Jika murid sebelumnya dipindahkan dari kelas lain, sistem akan mengembalikannya ke kelas tersebut. Tindakan ini dicatat dalam Log Aktivitas.')
                     ->using(function (PenempatanKelas $record): bool {
                         JalankanAksi::coba(fn () => app(HapusPenempatan::class)->handle(JalankanAksi::pelaku(), $record));
 

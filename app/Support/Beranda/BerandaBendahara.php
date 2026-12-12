@@ -72,10 +72,10 @@ class BerandaBendahara implements PenyediaBeranda
     private function setoranBelumDiposting(): ButirBeranda
     {
         return new ButirBeranda(
-            'Setoran tabungan belum diposting',
+            'Setoran tabungan belum diterima',
             SetoranTabungan::query()->where('status', StatusSetoran::Dicatat)->count(),
             SetoranTabunganResource::getUrl(parameters: ['tab' => StatusSetoran::Dicatat->value]),
-            'Setoran yang sudah dicatat dan menunggu diposting ke saldo tabungan.',
+            'Setoran yang sudah dicatat dan menunggu diterima ke saldo tabungan.',
         );
     }
 

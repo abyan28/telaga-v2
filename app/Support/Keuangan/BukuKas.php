@@ -140,7 +140,7 @@ class BukuKas
             $asal = TransaksiKas::query()->lockForUpdate()->findOrFail($asal->id);
 
             if ($asal->adalahPembalik()) {
-                throw ValidationException::withMessages([$kunci => 'Baris pembalik tidak dapat dibatalkan.']);
+                throw ValidationException::withMessages([$kunci => 'Catatan koreksi tidak dapat dibatalkan.']);
             }
 
             if ($asal->pembalik()->exists()) {

@@ -120,7 +120,7 @@ class AturanRapor
         if (! self::mengisi($akun, $kelas, $jenis)) {
             throw new AuthorizationException($jenis === JenisRapor::Hafalan
                 ? 'Hanya Guru Qiraati kelas ini yang dapat mengisi rapor hafalannya.'
-                : 'Anda tidak mengampu kelas ini, jadi tidak dapat mengisi rapornya.');
+                : 'Ini bukan kelas Anda, jadi Anda tidak dapat mengisi rapornya.');
         }
 
         $kelas->loadMissing('tahunAjaran');

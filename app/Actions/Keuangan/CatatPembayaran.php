@@ -127,7 +127,7 @@ class CatatPembayaran
         $akun = $pembayaran->akun_kas_id === null ? null : AkunKas::query()->find($pembayaran->akun_kas_id);
         $this->catat->handle(
             $aksi,
-            'mencatat pembayaran '.($pembayaran->cara === CaraPembayaran::SaldoAwal ? 'sebelum tanggal mulai ' : '').Rupiah::format($pembayaran->jumlah)." ({$pembayaran->metode->label()}) untuk ".$this->ringkas($tagihan, $pembagian),
+            'mencatat pembayaran '.($pembayaran->cara === CaraPembayaran::SaldoAwal ? 'lama ' : '').Rupiah::format($pembayaran->jumlah)." ({$pembayaran->metode->label()}) untuk ".$this->ringkas($tagihan, $pembagian),
             $pembayaran,
             nilaiBaru: [
                 'nomor_kuitansi' => $pembayaran->nomor_kuitansi,

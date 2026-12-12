@@ -164,7 +164,7 @@ class SaldoTabunganResource extends Resource
                             PenempatanKelas::query()->berlakuPada(now())->where('kelas_id', $data['value'])->select('murid_id'),
                         )),
                     Filter::make('tidak_aktif_bersaldo')
-                        ->label('Tidak aktif, masih bersaldo')
+                        ->label('Tidak Aktif, Masih Bersaldo')
                         ->toggle()
                         ->query(fn (Builder $query): Builder => $query->where('status', '!=', StatusMurid::Aktif)->whereRaw(self::RUMUS_SALDO.' > 0')),
                 ]),
@@ -382,7 +382,7 @@ class SaldoTabunganResource extends Resource
             ->color('danger')
             ->visible(fn (Murid $record): bool => Gate::allows('tabungan.batal') && $saldoAwal($record)->exists())
             ->modalHeading(fn (Murid $record): string => "Batalkan Saldo Awal {$record->nama_lengkap}")
-            ->modalDescription(fn (Murid $record): string => 'Saldo awal '.Rupiah::format((int) $saldoAwal($record)->value('nominal')).' dibatalkan dengan baris pembalik, lalu dapat diimpor ulang. Ditolak jika tabungannya sudah terpakai. Pembatalan dicatat di log.')
+            ->modalDescription(fn (Murid $record): string => 'Saldo awal '.Rupiah::format((int) $saldoAwal($record)->value('nominal')).' dibatalkan dengan catatan koreksi, lalu dapat diimpor ulang. Ditolak jika tabungannya sudah terpakai. Pembatalan dicatat di log.')
             ->modalSubmitActionLabel('Batalkan Saldo Awal')
             ->schema([
                 Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->rows(2),

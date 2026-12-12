@@ -48,11 +48,11 @@ class PenagihanResource extends Resource
 
     protected static string|BackedEnum|null $navigationIcon = 'lucide-layers';
 
-    protected static ?string $modelLabel = 'penagihan';
+    protected static ?string $modelLabel = 'tagihan massal';
 
-    protected static ?string $pluralModelLabel = 'Penagihan';
+    protected static ?string $pluralModelLabel = 'Tagihan Massal';
 
-    protected static ?string $navigationLabel = 'Penagihan';
+    protected static ?string $navigationLabel = 'Tagihan Massal';
 
     protected static ?string $slug = 'penagihan';
 
@@ -73,7 +73,7 @@ class PenagihanResource extends Resource
                 ->required()
                 ->live()
                 ->helperText(fn (Get $get): ?string => self::daftarUlang($get('jenis_tagihan_id'))
-                    ? 'Sasaran otomatis: murid Aktif Kelompok A dan murid Kelompok B yang direncanakan tinggal kelas, yang belum ditagih Daftar ulang.'
+                    ? 'Penerima otomatis: murid Kelompok A, dan Kelompok B yang akan tinggal kelas, kecuali yang sudah ditagih.'
                     : null)
                 ->afterStateUpdated(function (?string $state, Set $set): void {
                     $jenis = JenisTagihan::query()->find($state);
@@ -82,7 +82,7 @@ class PenagihanResource extends Resource
                     $set('nama', $jenis?->kode === KodeJenisTagihan::DaftarUlang && $berikutnya !== null ? "Daftar Ulang {$berikutnya->nama}" : $jenis?->nama);
                 }),
             TextInput::make('nama')
-                ->label('Nama Penagihan')
+                ->label('Nama Tagihan Massal')
                 ->required()
                 ->maxLength(150)
                 ->helperText('Nama yang tampil ke wali, misalnya "Outbound Semester Ganjil".')
@@ -100,7 +100,7 @@ class PenagihanResource extends Resource
                 ->displayFormat('d/m/Y')
                 ->required(),
             Select::make('sasaran')
-                ->label('Sasaran')
+                ->label('Ditagihkan Kepada')
                 ->options([
                     BuatPenagihan::SASARAN_KELAS => 'Per kelas',
                     BuatPenagihan::SASARAN_TINGKAT => 'Per tingkat',
@@ -153,7 +153,7 @@ class PenagihanResource extends Resource
                     TagihanResource::kolomRupiah('nominal', 'Nominal'),
                     TextColumn::make('jatuh_tempo')->label('Jatuh Tempo')->date('d/m/Y')->sortable(),
                     TextColumn::make('sasaran')
-                        ->label('Sasaran')
+                        ->label('Ditagihkan Kepada')
                         ->state(fn (Penagihan $record): string => $record->labelSasaran())
                         ->sortable(query: UrutKolom::menurutRumus("JSON_UNQUOTE(JSON_EXTRACT(sasaran, '$.label'))")),
                     TextColumn::make('tagihan_count')->label('Jumlah Tagihan')->counts('tagihan')->alignEnd()->sortable(),
@@ -194,8 +194,8 @@ class PenagihanResource extends Resource
                     }),
             ],
         ), Datatable::MODE_IKON, 'penagihan')
-            ->emptyStateHeading('Belum ada penagihan')
-            ->emptyStateDescription('Buat tagihan untuk satu kelas, satu tingkat, atau beberapa murid sekaligus dengan tombol Buat Penagihan.');
+            ->emptyStateHeading('Belum ada tagihan massal')
+            ->emptyStateDescription('Buat tagihan untuk satu kelas, satu tingkat, atau beberapa murid sekaligus dengan tombol Buat Tagihan Massal.');
     }
 
     /**

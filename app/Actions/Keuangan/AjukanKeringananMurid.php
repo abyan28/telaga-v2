@@ -173,7 +173,7 @@ class AjukanKeringananMurid
             'berlaku_mulai.required' => 'Bulan mulai berlaku wajib diisi untuk keringanan SPP.',
             'berlaku_sampai.after_or_equal' => 'Bulan akhir tidak boleh sebelum bulan mulai.',
         ], [
-            'sasaran' => 'Sasaran',
+            'sasaran' => 'Berlaku Untuk',
             'persen' => 'Persen',
             'kategori' => 'Kategori',
             'keterangan' => 'Alasan',

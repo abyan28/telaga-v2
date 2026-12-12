@@ -84,7 +84,7 @@ class SimpanPengaturan
         $asing = array_diff(array_keys($nilai), array_column(self::kunciSitus(), 'value'));
 
         if ($asing !== []) {
-            throw ValidationException::withMessages(['pengaturan' => 'Pengaturan "'.reset($asing).'" bukan bagian situs web.']);
+            throw ValidationException::withMessages(['pengaturan' => 'Pengaturan "'.reset($asing).'" bukan bagian situs sekolah.']);
         }
 
         foreach ($nilai as $kunci => $isi) {

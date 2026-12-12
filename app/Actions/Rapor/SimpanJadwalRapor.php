@@ -32,7 +32,7 @@ class SimpanJadwalRapor
         $isian = Validator::make($data, [
             'tanggal_akhir_hitung' => ['nullable', 'date_format:Y-m-d'],
             'tanggal_pembagian_rapor' => ['nullable', 'date_format:Y-m-d'],
-        ], [], ['tanggal_akhir_hitung' => 'Tanggal akhir hitung', 'tanggal_pembagian_rapor' => 'Tanggal pembagian rapor'])->validate();
+        ], [], ['tanggal_akhir_hitung' => 'Batas tanggal kehadiran', 'tanggal_pembagian_rapor' => 'Tanggal pembagian rapor'])->validate();
 
         return DB::transaction(function () use ($pelaku, $semester, $isian): Semester {
             $semester = Semester::query()->with('tahunAjaran')->lockForUpdate()->findOrFail($semester->id);
@@ -44,7 +44,7 @@ class SimpanJadwalRapor
             $akhir = filled($isian['tanggal_akhir_hitung'] ?? null) ? Carbon::parse($isian['tanggal_akhir_hitung'])->startOfDay() : null;
 
             if ($akhir !== null && ($akhir->lt($semester->tanggal_mulai) || $akhir->gt($semester->tanggal_selesai))) {
-                throw ValidationException::withMessages(['tanggal_akhir_hitung' => 'Tanggal akhir hitung harus di dalam semester ('.$semester->tanggal_mulai->format('d/m/Y').' sampai '.$semester->tanggal_selesai->format('d/m/Y').').']);
+                throw ValidationException::withMessages(['tanggal_akhir_hitung' => 'Batas tanggal kehadiran harus di dalam semester ('.$semester->tanggal_mulai->format('d/m/Y').' sampai '.$semester->tanggal_selesai->format('d/m/Y').').']);
             }
 
             $lama = $this->ringkas($semester);

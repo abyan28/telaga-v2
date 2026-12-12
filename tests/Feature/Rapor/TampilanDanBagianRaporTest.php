@@ -183,7 +183,7 @@ class TampilanDanBagianRaporTest extends TestCase
         Livewire::test(TampilanRapor::class)->assertSee('Gambar bawaan');
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::KepalaRa)->create());
-        Livewire::test(TampilanRapor::class)->assertSee('Latar halaman rapor');
+        Livewire::test(TampilanRapor::class)->assertSee('Latar Halaman Rapor');
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru)->create());
         $this->get(TampilanRapor::getUrl())->assertForbidden();

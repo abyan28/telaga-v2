@@ -81,7 +81,7 @@ class EmailGagalResource extends Resource
                     ->icon('lucide-refresh-cw')
                     ->requiresConfirmation()
                     ->modalHeading('Kirim Ulang Email Ini?')
-                    ->modalDescription('Email dikembalikan ke antrean dan dikirim dalam sekitar satu menit. Lakukan ini setelah penyebab gagalnya diperbaiki, misalnya alamat email penerima sudah dibetulkan.')
+                    ->modalDescription('Email dikirim ulang beberapa saat lagi. Lakukan ini setelah penyebab gagalnya diperbaiki, misalnya alamat email penerima sudah dibetulkan.')
                     ->action(function (EmailGagal $record): void {
                         /** @var Akun $akun */
                         $akun = Auth::user();
@@ -94,7 +94,7 @@ class EmailGagalResource extends Resource
                             return;
                         }
 
-                        Notification::make()->success()->title('Email dikembalikan ke antrean.')->send();
+                        Notification::make()->success()->title('Email dikirim ulang beberapa saat lagi.')->send();
                     }),
             ],
         )

@@ -34,9 +34,9 @@ class TampilanRapor extends Page
 {
     protected static string|UnitEnum|null $navigationGroup = 'Rapor';
 
-    protected static ?string $title = 'Tampilan Rapor';
+    protected static ?string $title = 'Latar dan Logo Rapor';
 
-    protected static ?string $navigationLabel = 'Tampilan Rapor';
+    protected static ?string $navigationLabel = 'Latar dan Logo Rapor';
 
     protected static ?string $slug = 'tampilan-rapor';
 

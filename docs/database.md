@@ -653,7 +653,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | `data_formulir` | JSON | tidak | Isian formulir lainnya. Nama kuncinya sama dengan nama kolom di `murid`, misalnya `ayah_nama` dan `kode_wilayah`. |
 | `dikirim_pada` | DATETIME | tidak | Waktu formulir pertama kali dikirim. Urutan daftar tunggu. |
 | `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Diisi saat diterima. |
-| `dikecualikan_pada` | DATETIME | tidak | Pengecualian syarat pembayaran untuk menjadi Aktif (bagian 5) |
+| `dikecualikan_pada` | DATETIME | tidak | Dispensasi syarat pembayaran untuk menjadi Aktif (bagian 5) |
 | `dikecualikan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
 | `alasan_pengecualian` | VARCHAR(255) | tidak | |
 | `persen_potongan` | TINYINT UNSIGNED | tidak | Persen potongan yang dipakai saat pengunduran diri setelah diterima. Disimpan agar perubahan pengaturan tidak mengubah pembatalan lama. |
@@ -802,7 +802,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
 | `nomor_kuitansi` | VARCHAR(20) | tidak | Unik. Dibuat saat pembayaran menjadi `sah`, misalnya `KW-2027-00001`. Kosong untuk `saldo_awal`. |
-| `cara` | VARCHAR(20) | ya | `unggah_wali`, `dicatat_bendahara`, `dari_tabungan`, atau `saldo_awal` (pembayaran sebelum tanggal mulai) |
+| `cara` | VARCHAR(20) | ya | `unggah_wali`, `dicatat_bendahara`, `dari_tabungan`, atau `saldo_awal` (pembayaran lama, sebelum tanggal mulai pembukuan) |
 | `metode` | VARCHAR(10) | ya | `tunai`, `transfer`, atau `tabungan` |
 | `jumlah` | BIGINT | ya | `CHECK` lebih dari 0 |
 | `tanggal_bayar` | DATE | ya | Tanggal transfer atau tanggal uang tunai diterima |
@@ -1326,7 +1326,7 @@ Satu versi rapor satu murid pada satu semester.
 | `id` | BIGINT UNSIGNED | ya | |
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 | `semester_id` | BIGINT UNSIGNED | ya | Rujukan ke `semester` |
-| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` tempat murid berada pada tanggal akhir hitung |
+| `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` tempat murid berada pada batas tanggal kehadiran |
 | `jenis` | VARCHAR(10) | ya | `utama` (bawaan) atau `hafalan` |
 | `versi` | TINYINT UNSIGNED | ya | Bawaan 1. Bertambah setiap revisi. |
 | `status` | VARCHAR(15) | ya | `draf` (bawaan), `diajukan`, `dikembalikan`, atau `terbit` |

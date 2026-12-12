@@ -280,7 +280,7 @@ class BerandaOperatorGuruTest extends TestCase
             ]);
         }
 
-        $butir = $this->butir($this->bagian(BerandaGuru::class, $this->waliKelas))['Setoran tabungan kelas belum diposting'];
+        $butir = $this->butir($this->bagian(BerandaGuru::class, $this->waliKelas))['Setoran tabungan kelas belum diterima'];
 
         $this->assertSame(1, $butir->jumlah);
     }

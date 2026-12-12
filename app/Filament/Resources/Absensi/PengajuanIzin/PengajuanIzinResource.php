@@ -149,7 +149,7 @@ class PengajuanIzinResource extends Resource
                     ->color('danger')
                     ->visible(fn (PengajuanIzin $record): bool => Gate::allows('proses', $record))
                     ->modalHeading(fn (PengajuanIzin $record): string => "Tolak pengajuan {$record->murid->nama_lengkap}?")
-                    ->modalDescription('Wali menerima kabar di sistem beserta alasannya.')
+                    ->modalDescription('Wali menerima notifikasi portal beserta alasannya.')
                     ->schema([
                         Textarea::make('alasan')->label('Alasan Penolakan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     ])

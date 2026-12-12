@@ -58,7 +58,7 @@ class TemplateSaldoTabungan
 
         $mulai = app(BukuKas::class)->tanggalMulai();
         TemplateExcel::petunjuk($petunjuk, 'Petunjuk Pengisian Template Impor Saldo Awal Tabungan', [
-            'Lembar "Saldo Tabungan" sudah berisi semua murid yang belum punya saldo awal. Isi kolom Saldo Awal dengan saldo tabungan setiap anak per tanggal mulai'.($mulai ? ' ('.$mulai->format('d/m/Y').')' : '').', tanpa titik atau "Rp", misalnya 125000.',
+            'Lembar "Saldo Tabungan" sudah berisi semua murid yang belum punya saldo awal. Isi kolom Saldo Awal dengan saldo tabungan setiap anak per tanggal mulai pembukuan'.($mulai ? ' ('.$mulai->format('d/m/Y').')' : '').', tanpa titik atau "Rp", misalnya 125000.',
             'Baris yang Saldo Awal-nya kosong atau 0 dilewati. Murid yang tidak ada di daftar dapat ditambahkan di baris bawah dengan memilih dari daftar.',
             'Saldo awal tidak menambah baris kas, karena uang tabungan sudah termasuk di saldo awal akun kas.',
             'Satu murid hanya punya satu saldo awal. Jika salah ketik setelah disimpan, batalkan lewat aksi Batalkan Saldo Awal di halaman Saldo Tabungan, lalu impor ulang anak itu.',

@@ -50,7 +50,7 @@ class CatatPengunduranDiri
         Gate::forUser($pelaku)->authorize('ppdb.pengunduran_diri');
 
         $isian = Validator::make(['alasan' => $alasan], ['alasan' => ['required', 'string', 'max:255']], [
-            'alasan.required' => 'Alasan pengunduran diri wajib diisi karena dikirim ke wali.',
+            'alasan.required' => 'Alasan pengunduran diri wajib diisi karena dikirim ke wali lewat email dan notifikasi portal.',
         ], ['alasan' => 'Alasan'])->validate();
 
         return DB::transaction(fn (): Pendaftaran => $this->mundurkan($pelaku, $pendaftaran, trim((string) $isian['alasan'])));

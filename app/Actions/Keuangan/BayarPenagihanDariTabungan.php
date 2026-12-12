@@ -38,7 +38,7 @@ class BayarPenagihanDariTabungan
             ->sortBy(fn (Tagihan $t): string => (string) $t->murid?->nama_lengkap);
 
         if ($tagihan->isEmpty()) {
-            throw ValidationException::withMessages(['penagihan' => 'Semua tagihan penagihan ini sudah lunas atau dibatalkan.']);
+            throw ValidationException::withMessages(['penagihan' => 'Semua tagihan di tagihan massal ini sudah lunas atau dibatalkan.']);
         }
 
         $kode = (string) Str::uuid();

@@ -4,7 +4,7 @@
     diganti tombol berbahasa Indonesia beserta nama berkas yang dipilih.
 --}}
 <div x-data="{ nama: null }" x-on:livewire-upload-error="nama = null">
-    <label for="berkas-impor" class="mb-1 block text-sm font-medium">Berkas Excel (.xlsx, maksimal 5 MB, 500 baris)</label>
+    <label for="berkas-impor" class="mb-1 block text-sm font-medium">Berkas Excel (.xlsx, Maksimal 5 MB, 500 Baris)</label>
     <div class="flex flex-wrap items-center gap-3 rounded-lg has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-primary-600">
         <x-filament::button tag="label" for="berkas-impor" color="gray" icon="lucide-upload" class="cursor-pointer">
             Pilih Berkas

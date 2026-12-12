@@ -63,7 +63,7 @@ class KeringananMuridResource extends Resource
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'diajukanOleh', 'diputuskanOleh']))
                 ->columns(AksiKeringanan::kolom(denganMurid: true))
                 ->filters([
-                    SelectFilter::make('sasaran')->label('Sasaran')->options(SasaranKeringanan::pilihan()),
+                    SelectFilter::make('sasaran')->label('Berlaku Untuk')->options(SasaranKeringanan::pilihan()),
                     SelectFilter::make('kategori')->label('Kategori')->options(KategoriKeringanan::pilihan()),
                 ]),
             AksiKeringanan::baris(),

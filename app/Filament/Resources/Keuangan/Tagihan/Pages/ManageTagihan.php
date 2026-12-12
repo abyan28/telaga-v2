@@ -37,12 +37,12 @@ class ManageTagihan extends ManageRecords
             CreateAction::make()
                 ->label('Tambah Tagihan')
                 ->modalHeading('Tambah Tagihan')
-                ->modalDescription('Tagihan untuk satu murid Aktif. Untuk satu kelas atau tingkat, pakai Penagihan.')
+                ->modalDescription('Tagihan untuk satu murid Aktif. Untuk satu kelas atau tingkat, pakai Tagihan Massal.')
                 ->schema(TagihanResource::formulir())
                 ->using(fn (array $data): Tagihan => JalankanAksi::coba(
                     fn () => app(BuatTagihan::class)->handle(JalankanAksi::pelaku(), $data),
                 ))
-                ->successNotificationTitle('Tagihan ditambahkan dan wali dikabari.'),
+                ->successNotificationTitle('Tagihan ditambahkan. Wali dikabari lewat notifikasi portal dan email.'),
         ];
     }
 

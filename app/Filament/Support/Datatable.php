@@ -181,7 +181,7 @@ class Datatable
                     Notification::make()
                         ->warning()
                         ->title('Unduhan dibatasi '.number_format(UnduhDataLengkap::MAKS_BARIS, 0, ',', '.').' baris pertama.')
-                        ->body('Persempit data dengan cari atau saringan untuk mengunduh sisanya.')
+                        ->body('Persempit data dengan cari atau filter untuk mengunduh sisanya.')
                         ->send();
                 }
 
@@ -228,7 +228,7 @@ class Datatable
             Notification::make()
                 ->warning()
                 ->title('Unduhan dibatasi '.number_format(self::MAKS_BARIS_UNDUH, 0, ',', '.').' baris pertama.')
-                ->body('Persempit data dengan cari atau saringan untuk mengunduh sisanya.')
+                ->body('Persempit data dengan cari atau filter untuk mengunduh sisanya.')
                 ->send();
         }
 

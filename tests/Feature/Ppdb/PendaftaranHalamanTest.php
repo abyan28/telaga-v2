@@ -160,7 +160,7 @@ class PendaftaranHalamanTest extends TestCase
             ->assertHasActionErrors(['alasan' => 'required'])
             ->fillForm(['alasan' => 'Data tidak benar.'])
             ->callMountedAction()
-            ->assertNotified('Pendaftaran ditolak dan wali dikabari.')
+            ->assertNotified('Pendaftaran ditolak. Wali dikabari lewat email dan notifikasi portal.')
             ->assertActionVisible('bukaKembali');
 
         $this->assertSame(StatusPendaftaran::Ditolak, $pendaftaran->refresh()->status);

@@ -119,8 +119,8 @@ class JadwalRapor extends Page
                     ->live()
                     ->afterStateUpdated(fn () => $this->muatTanggal()),
                 DatePicker::make('tanggal_akhir_hitung')
-                    ->label('Tanggal Akhir Hitung')
-                    ->helperText('Batas hitung kehadiran dan penentu kelas murid di rapor. Kosongkan untuk memakai tanggal selesai semester.')
+                    ->label('Batas Tanggal Kehadiran')
+                    ->helperText('Kehadiran dan kelas di rapor mengikuti tanggal ini. Jika kosong, dipakai hari terakhir semester.')
                     ->native(false)
                     ->displayFormat('d/m/Y'),
                 DatePicker::make('tanggal_pembagian_rapor')

@@ -35,7 +35,7 @@ class CabutPengecualian
             $pendaftaran = Pendaftaran::query()->with('murid')->lockForUpdate()->findOrFail($pendaftaran->id);
 
             if (! BeriPengecualian::calon($pendaftaran) || $pendaftaran->dikecualikan_pada === null) {
-                throw ValidationException::withMessages(['alasan' => 'Pengecualian hanya dapat dicabut dari Calon yang sedang dikecualikan.']);
+                throw ValidationException::withMessages(['alasan' => 'Dispensasi hanya dapat dicabut dari Calon yang sedang mendapat dispensasi.']);
             }
 
             $lama = $pendaftaran->alasan_pengecualian;
@@ -43,7 +43,7 @@ class CabutPengecualian
 
             $this->catat->handle(
                 AksiLog::PpdbCabutPengecualian,
-                "mencabut pengecualian syarat pembayaran {$pendaftaran->label()}",
+                "mencabut dispensasi syarat pembayaran {$pendaftaran->label()}",
                 $pendaftaran,
                 nilaiLama: ['alasan_pengecualian' => $lama],
                 nilaiBaru: ['alasan' => trim((string) $isian['alasan'])],

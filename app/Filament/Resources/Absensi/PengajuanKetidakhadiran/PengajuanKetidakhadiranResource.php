@@ -195,7 +195,7 @@ class PengajuanKetidakhadiranResource extends Resource
                     ->color('danger')
                     ->visible(fn (PengajuanKetidakhadiran $record): bool => Gate::allows('proses', $record))
                     ->modalHeading(fn (PengajuanKetidakhadiran $record): string => "Tolak pengajuan {$record->pegawai->nama}?")
-                    ->modalDescription('Pegawai menerima kabar di sistem beserta alasannya.')
+                    ->modalDescription('Pegawai menerima notifikasi portal beserta alasannya.')
                     ->schema([Textarea::make('alasan')->label('Alasan Penolakan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut())])
                     ->modalSubmitActionLabel('Tolak Pengajuan')
                     ->modalCancelActionLabel('Kembali')

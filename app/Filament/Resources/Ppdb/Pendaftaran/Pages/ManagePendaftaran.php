@@ -63,7 +63,7 @@ class ManagePendaftaran extends ManageRecords
                 ->icon('lucide-user-plus')
                 ->visible(fn (): bool => Gate::allows('ppdb.daftarkan'))
                 ->modalHeading('Buat Pendaftaran')
-                ->modalDescription('Untuk orang tua yang datang ke sekolah, murid pindahan, atau anak yang sudah mendaftar di luar sistem (peralihan). Akun wali dibuat dari email orang tua, atau akun yang sudah ada dipakai.')
+                ->modalDescription('Untuk orang tua yang datang ke sekolah, murid pindahan, atau anak yang sudah mendaftar di luar sistem (formulir kertas). Akun wali dibuat dari email orang tua, atau akun yang sudah ada dipakai.')
                 ->modalIcon('lucide-user-plus')
                 ->modalWidth(Width::TwoExtraLarge)
                 ->schema(self::isian())
@@ -79,7 +79,7 @@ class ManagePendaftaran extends ManageRecords
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('ppdb.pengecualian_tunggakan') && PeriodePpdb::dibuka() !== null)
                 ->modalHeading('Izinkan Wali Menunggak')
-                ->modalDescription('Wali yang menunggak tidak dapat mengirim formulir PPDB. Pengecualian berlaku untuk semua formulir akun itu selama periode yang sedang Dibuka, dan tunggakannya tetap perlu dilunasi.')
+                ->modalDescription('Wali yang menunggak tidak dapat mengirim formulir PPDB. Dispensasi berlaku untuk semua formulir akun itu selama periode yang sedang Dibuka, dan tunggakannya tetap perlu dilunasi.')
                 ->modalIcon('lucide-shield-check')
                 ->schema([
                     Select::make('akun_id')
@@ -140,7 +140,7 @@ class ManagePendaftaran extends ManageRecords
                 ->options([
                     JenisPendaftaran::Ppdb->value => 'Atas nama orang tua (PPDB)',
                     JenisPendaftaran::Pindahan->value => 'Pindahan',
-                    JenisPendaftaran::Peralihan->value => 'Peralihan',
+                    JenisPendaftaran::Peralihan->value => 'Formulir Kertas',
                 ])
                 ->descriptions([
                     JenisPendaftaran::Ppdb->value => self::keteranganPpdb(),

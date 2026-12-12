@@ -52,8 +52,8 @@ class SimpanPengumuman
             'judul.max' => 'Judul paling banyak 150 huruf.',
             'isi.required' => 'Isi pengumuman wajib diisi.',
             'isi.max' => 'Isi pengumuman paling banyak 10.000 huruf.',
-            'sasaran.required' => 'Pilih sasaran pengumuman.',
-        ], ['judul' => 'Judul', 'isi' => 'Isi', 'sasaran' => 'Sasaran'])->validate();
+            'sasaran.required' => 'Pilih penerima pengumuman.',
+        ], ['judul' => 'Judul', 'isi' => 'Isi', 'sasaran' => 'Penerima'])->validate();
 
         return DB::transaction(function () use ($pelaku, $isian, $lampiranBaru, $pengumuman, $hapusLampiran): Pengumuman {
             if ($pengumuman !== null) {

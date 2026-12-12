@@ -42,7 +42,7 @@ class SimpanKaryaAnak
             }
 
             $this->tulis([...$daftar, $tersimpan->lokasi]);
-            $this->catat->handle(AksiLog::KaryaAnakSimpan, 'menambah gambar karya anak di situs web', pelaku: $pelaku);
+            $this->catat->handle(AksiLog::KaryaAnakSimpan, 'menambah gambar karya anak di situs sekolah', pelaku: $pelaku);
         });
 
         $this->pengaturan->lupakan();
@@ -64,7 +64,7 @@ class SimpanKaryaAnak
 
             $this->tulis(array_values(array_diff($daftar, [$lokasi])));
             $this->hapus->handle(JenisBerkas::KaryaAnak->disk(), $lokasi);
-            $this->catat->handle(AksiLog::KaryaAnakSimpan, 'menghapus gambar karya anak di situs web', pelaku: $pelaku);
+            $this->catat->handle(AksiLog::KaryaAnakSimpan, 'menghapus gambar karya anak di situs sekolah', pelaku: $pelaku);
         });
 
         $this->pengaturan->lupakan();

@@ -29,12 +29,12 @@ class SimpanPindaianSurat
         Gate::forUser($pelaku)->authorize('surat.kelola');
 
         if ($surat->status !== StatusSurat::Terbit) {
-            throw ValidationException::withMessages(['berkas' => 'Pindaian hanya diunggah untuk surat yang terbit.']);
+            throw ValidationException::withMessages(['berkas' => 'Scan surat hanya diunggah untuk surat yang terbit.']);
         }
 
         $this->simpan->handle($berkas, JenisBerkas::PindaianSurat, function (BerkasTersimpan $tersimpan) use ($pelaku, $surat): void {
             $surat->update(['pindaian' => $tersimpan->lokasi]);
-            $this->catat->handle(AksiLog::SuratPindaian, "mengunggah pindaian surat {$surat->nomor}", $surat, pelaku: $pelaku);
+            $this->catat->handle(AksiLog::SuratPindaian, "mengunggah scan surat {$surat->nomor}", $surat, pelaku: $pelaku);
         }, $surat->pindaian);
     }
 }

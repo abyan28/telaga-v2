@@ -140,7 +140,7 @@ class KelengkapanData extends Page implements HasTable
                         ->options(fn (): array => Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()->id ?? 0)->orderBy('nama')->pluck('nama', 'id')->all())
                         ->query(fn (Builder $query): Builder => $query),
                     Filter::make('wajib_kosong')
-                        ->label('Hanya yang isian wajibnya kosong')
+                        ->label('Hanya yang Isian Wajibnya Kosong')
                         ->toggle()
                         ->query(fn (Builder $query): Builder => $query->whereRaw("{$rumusWajib} > 0")),
                 ]),

@@ -58,7 +58,7 @@ class BuatPenagihan
         }
 
         if ($jenis->sifat === SifatTagihan::Bulanan) {
-            throw ValidationException::withMessages(['jenis_tagihan_id' => "Jenis bulanan seperti {$jenis->nama} tidak ditagih lewat penagihan massal. SPP dibuat otomatis setiap bulan."]);
+            throw ValidationException::withMessages(['jenis_tagihan_id' => "Jenis bulanan seperti {$jenis->nama} tidak ditagih lewat tagihan massal. SPP dibuat otomatis setiap bulan."]);
         }
 
         $daftarUlang = $jenis->kode === KodeJenisTagihan::DaftarUlang;
@@ -75,12 +75,12 @@ class BuatPenagihan
             'murid_id.*' => ['integer'],
         ], [
             'nominal.min' => 'Nominal minimal Rp1.',
-            'sasaran.required' => 'Pilih sasaran: kelas, tingkat, atau daftar murid.',
+            'sasaran.required' => 'Pilih ditagihkan kepada siapa: kelas, tingkat, atau daftar murid.',
         ], [
-            'nama' => 'Nama penagihan',
+            'nama' => 'Nama tagihan massal',
             'nominal' => 'Nominal',
             'jatuh_tempo' => 'Jatuh tempo',
-            'sasaran' => 'Sasaran',
+            'sasaran' => 'Ditagihkan Kepada',
         ])->validate();
 
         $jatuhTempo = Carbon::parse($isian['jatuh_tempo']);
@@ -132,7 +132,7 @@ class BuatPenagihan
 
             $this->catat->handle(
                 AksiLog::TagihanPenagihan,
-                "membuat penagihan {$penagihan->nama} untuk {$tagihan->count()} murid",
+                "membuat tagihan massal {$penagihan->nama} untuk {$tagihan->count()} murid",
                 $penagihan,
                 nilaiBaru: ['nama' => $penagihan->nama, 'nominal' => $penagihan->nominal, 'jatuh_tempo' => $penagihan->jatuh_tempo->toDateString(), 'sasaran' => $sasaran['label']],
                 dataTambahan: ['murid' => $murid->pluck('nama_lengkap', 'id')->all()],

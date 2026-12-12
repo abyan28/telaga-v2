@@ -102,7 +102,7 @@ class AkunKasResource extends Resource
                 ->required()
                 ->disabled($terkunci)
                 ->dehydrated()
-                ->helperText('Akun pertama memakai tanggal 1 suatu bulan (tanggal mulai). Akun berikutnya tidak sebelum tanggal mulai.'),
+                ->helperText('Akun pertama memakai tanggal 1 suatu bulan (tanggal mulai pembukuan). Akun berikutnya tidak sebelum tanggal itu.'),
         ];
     }
 
@@ -194,7 +194,7 @@ class AkunKasResource extends Resource
             ],
         ), Datatable::MODE_IKON)
             ->emptyStateHeading('Belum ada akun kas')
-            ->emptyStateDescription('Buat kas tunai dan rekening sekolah dengan saldo awal per tanggal mulai.');
+            ->emptyStateDescription('Buat kas tunai dan rekening sekolah dengan saldo awal per tanggal mulai pembukuan.');
     }
 
     /**

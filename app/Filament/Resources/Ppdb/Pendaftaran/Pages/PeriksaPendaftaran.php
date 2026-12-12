@@ -19,6 +19,7 @@ use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\PoinDialog;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\Tingkat;
@@ -40,6 +41,7 @@ use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 /**
  * Halaman Periksa Pendaftaran (spec 4.3): ringkasan, peringatan NIK, isian formulir, dokumen dengan tombol Terima dan
@@ -269,20 +271,23 @@ class PeriksaPendaftaran extends Page
                 ->url(fn (): string => route('ppdb.formulir.betulkan', ['pendaftaran' => $this->pendaftaran()->id])),
             $this->aksiAlasan('mintaPerbaikan', 'Minta Perbaikan', 'lucide-message-square-warning', 'warning', 'catatan', 'Catatan untuk Wali')
                 ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
-                ->modalDescription('Status menjadi Perlu perbaikan. Wali menerima email berisi catatan ini dan dokumen yang ditolak, lalu mengirim ulang formulirnya.')
+                ->modalDescription('Status menjadi Perlu perbaikan. Wali menerima email dan notifikasi portal berisi catatan ini dan dokumen yang ditolak, lalu mengirim ulang formulirnya.')
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(MintaPerbaikan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['catatan'] ?? null),
                     'Wali diminta memperbaiki formulir.',
                 )),
             Action::make('prosesPenerimaan')
-                ->label('Proses Penerimaan')
+                ->label('Terima Pendaftaran')
                 ->icon('lucide-user-check')
                 ->color('success')
                 ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
                 ->requiresConfirmation()
-                ->modalHeading('Proses Penerimaan?')
-                ->modalDescription('Jika semua dokumen wajib Diterima dan biaya pendaftaran Lunas, anak menjadi murid Calon, wali ditautkan, dan biaya penerimaan ditagihkan.')
-                ->modalSubmitActionLabel('Proses')
+                ->modalHeading('Terima Pendaftaran?')
+                ->modalDescription(PoinDialog::buat([
+                    'Anak diterima jika semua dokumen wajib sudah Diterima dan biaya pendaftaran sudah Lunas.',
+                    'Setelah itu anak tercatat sebagai calon murid, akun orang tua ditautkan ke anak, dan tagihan biaya penerimaan dibuat.',
+                ]))
+                ->modalSubmitActionLabel('Terima')
                 ->action(fn () => $this->jalankan(
                     fn () => app(TerimaPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran()),
                     'Pendaftaran Diterima. Murid Calon dibuat dan biaya penerimaan ditagihkan.',
@@ -294,7 +299,7 @@ class PeriksaPendaftaran extends Page
                 ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::DaftarTunggu)
                 ->requiresConfirmation()
                 ->modalHeading('Pilih dari Daftar Tunggu?')
-                ->modalDescription('Status menjadi Dikirim, biaya pendaftaran ditagihkan, dan wali dikabari.')
+                ->modalDescription('Status menjadi Dikirim, biaya pendaftaran ditagihkan, dan wali dikabari lewat email dan notifikasi portal.')
                 ->modalSubmitActionLabel('Pilih')
                 ->action(fn () => $this->jalankan(
                     fn () => app(PilihDariDaftarTunggu::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran()),
@@ -320,34 +325,50 @@ class PeriksaPendaftaran extends Page
                 )),
             $this->aksiAlasan('tolak', 'Tolak', 'lucide-circle-x', 'danger', 'alasan', 'Alasan')
                 ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Dikirim, StatusPendaftaran::PerluPerbaikan, StatusPendaftaran::DaftarTunggu], true))
-                ->modalDescription('Kursinya terbuka lagi. Biaya pendaftaran yang belum dibayar ikut dibatalkan, yang sudah dibayar tidak dikembalikan. Alasan dikirim ke wali.')
+                ->modalDescription(PoinDialog::buat([
+                    'Kuota yang tersedia dapat diberikan kepada pendaftar lain.',
+                    'Tagihan biaya pendaftaran yang belum dibayar akan dibatalkan.',
+                    'Biaya yang sudah dibayar tidak dikembalikan.',
+                    'Alasan penolakan akan dikirim ke wali lewat email dan notifikasi portal.',
+                ]))
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(TolakPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
-                    'Pendaftaran ditolak dan wali dikabari.',
+                    'Pendaftaran ditolak. Wali dikabari lewat email dan notifikasi portal.',
                 )),
             $this->aksiAlasan('batalkan', 'Batalkan', 'lucide-ban', 'danger', 'alasan', 'Alasan')
                 ->visible(fn (): bool => (Gate::allows('ppdb.terima') || Gate::allows('ppdb.pengunduran_diri'))
                     && in_array($this->status(), BatalkanPendaftaran::bolehDibatalkan($this->pendaftaran()), true))
-                ->modalDescription('Untuk pengunduran diri sebelum diterima atau biaya pendaftaran yang lewat batas bayar. Biaya pendaftaran yang belum dibayar ikut dibatalkan. Alasan dikirim ke wali.')
+                ->modalDescription(PoinDialog::buat([
+                    'Gunakan pembatalan ini jika orang tua mengundurkan diri sebelum anak diterima atau jika biaya pendaftaran tidak dibayar hingga batas waktu.',
+                    'Tagihan yang belum dibayar akan dibatalkan.',
+                    'Alasan pembatalan akan dikirim ke wali lewat email dan notifikasi portal.',
+                ]))
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(BatalkanPendaftaran::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
-                    'Pendaftaran dibatalkan dan wali dikabari.',
+                    'Pendaftaran dibatalkan. Wali dikabari lewat email dan notifikasi portal.',
                 )),
             $this->aksiAlasan('pengunduranDiri', 'Pengunduran Diri', 'lucide-user-x', 'danger', 'alasan', 'Alasan')
                 ->visible(fn (): bool => Gate::allows('ppdb.pengunduran_diri') && BeriPengecualian::calon($this->pendaftaran()))
                 ->modalDescription(fn (): string => self::penjelasanPengunduran($this->pendaftaran()))
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(CatatPengunduranDiri::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
-                    'Pengunduran diri dicatat. Tagihan disesuaikan dan wali dikabari.',
+                    'Pengunduran diri dicatat dan tagihan disesuaikan. Wali dikabari lewat email dan notifikasi portal.',
                 )),
-            $this->aksiAlasan('bukaKembali', 'Buka Kembali', 'lucide-rotate-ccw', 'gray', 'alasan', 'Alasan')
+            $this->aksiAlasan('bukaKembali', 'Ubah Keputusan', 'lucide-rotate-ccw', 'gray', 'alasan', 'Alasan')
                 ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Diterima, StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan], true))
-                ->modalDescription(fn (): string => $this->status() === StatusPendaftaran::Diterima
-                    ? 'Pendaftaran kembali Dikirim. Keempat tagihan biaya penerimaan dibatalkan dan murid menjadi Keluar. Hanya jika biaya penerimaan belum dibayar.'
-                    : 'Pendaftaran kembali ke status sebelum keputusan. Jika status itu menahan kursi, kuota harus masih ada.')
+                ->modalDescription(fn (): HtmlString => PoinDialog::buat($this->status() === StatusPendaftaran::Diterima
+                    ? [
+                        'Penerimaan ditarik dan pendaftaran kembali menunggu diperiksa.',
+                        'Tagihan biaya penerimaan dibatalkan dan data muridnya berstatus Keluar.',
+                        'Hanya bisa jika biaya penerimaan belum dibayar sama sekali.',
+                    ]
+                    : [
+                        'Pendaftaran kembali ke keadaan sebelum keputusan.',
+                        'Jika keadaan itu memakai kursi, kuota harus masih ada.',
+                    ]))
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(BukaKembaliKeputusan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
-                    'Keputusan dibuka kembali.',
+                    'Keputusan diubah.',
                 )),
         ];
     }
@@ -365,7 +386,7 @@ class PeriksaPendaftaran extends Page
         return "Pendaftaran Dibatalkan dan murid menjadi Keluar. Potongan {$persen}% dari ".Rupiah::format($biaya->dasar()).' = '.Rupiah::format($potongan).'. '
             .'Sudah dibayar '.Rupiah::format($biaya->terbayar()).', sehingga '
             .($selisih >= 0 ? 'kelebihan '.Rupiah::format($selisih).' dikembalikan Bendahara.' : 'kekurangan '.Rupiah::format(-$selisih).' ditagih ke wali.')
-            .' Alasan dikirim ke wali.';
+            .' Alasan dikirim ke wali lewat email dan notifikasi portal.';
     }
 
     /**

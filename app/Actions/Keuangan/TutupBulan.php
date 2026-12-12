@@ -40,7 +40,7 @@ class TutupBulan
 
             if (! $bulan->equalTo($berikutnya)) {
                 $pesan = $bulan->lt($berikutnya)
-                    ? 'Buku bulan '.$bulan->translatedFormat('F Y').' sudah ditutup atau sebelum tanggal mulai.'
+                    ? 'Buku bulan '.$bulan->translatedFormat('F Y').' sudah ditutup atau sebelum tanggal mulai pembukuan.'
                     : 'Tutup buku dilakukan berurutan. Tutup dulu bulan '.$berikutnya->translatedFormat('F Y').'.';
 
                 throw ValidationException::withMessages(['bulan' => $pesan]);
