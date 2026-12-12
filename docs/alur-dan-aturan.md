@@ -909,6 +909,12 @@ Lembar profil dan rapor per anak, dicetak untuk semua murid RA pada satu tahun a
 - Buku induk dibuat dan diunduh Operator dan Kepala RA. Hasilnya satu berkas utuh untuk semua murid, dengan pilihan cetak satu sisi atau bolak-balik.
 - Murid yang pindah atau keluar di tengah tahun ajaran ikut dicetak. Hanya rapor dan rapor hafalan yang sudah Terbit yang dimasukkan. Gambar latar hias rapor tidak dicetak di buku induk (keputusan pemilik projek, 2026-12-08).
 
+### Dokumen dan foto murid
+- Profil murid punya tab Dokumen berisi Kartu Keluarga dan akta kelahiran. Yang melihat mengikuti izin PPDB (Admin, Operator, Kepala RA, dan Bendahara). Guru tidak melihatnya.
+- Berkas dari formulir PPDB tampil otomatis. Operator dapat mengunggah atau menggantinya. Unggahan itu menggantikan tampilan di profil, sedangkan berkas pada riwayat pendaftarannya tidak diubah.
+- Wali dapat mengunggahnya dari halaman Data Tambahan, hanya selama dokumen itu belum ada. Sifatnya opsional, tanpa pengingat dan tanpa pemeriksaan Operator. Sesudah ada, hanya Operator yang dapat menggantinya.
+- Foto murid hanya satu: foto PPDB menjadi foto profil, dan sekolah dapat menggantinya dengan foto resmi. Buku induk memuat satu tempat foto berisi foto profil.
+
 ## 10. Absensi pegawai
 
 Izin bawaan untuk bagian ini ada di bagian 1.

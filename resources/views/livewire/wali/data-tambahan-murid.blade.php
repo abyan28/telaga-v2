@@ -34,6 +34,34 @@
         <p class="mt-2 text-sm text-redup">Data ini dipakai untuk pelaporan ke EMIS dan bukan syarat menjadi murid aktif. Isian bertanda * perlu diisi agar data dianggap lengkap. Anda boleh menyimpannya sebagian dan melanjutkannya nanti.</p>
     </div>
 
+    {{-- Dokumen (Task 12.14): opsional, hanya dapat diunggah selama masih kosong. --}}
+    <x-kartu judul="Dokumen">
+        <p class="text-sm text-redup">Tidak wajib. Setelah diunggah, penggantian dilakukan oleh sekolah.</p>
+        <ul class="mt-3 space-y-4">
+            @foreach ($dokumen as ['jenis' => $jenis, 'berkas' => $berkas])
+                <li class="space-y-2" wire:key="dokumen-{{ $jenis->value }}">
+                    <p class="font-semibold text-tinta">{{ $jenis->nama() }}</p>
+                    @if ($berkas === null)
+                        <x-unggah-berkas
+                            nama="unggahan.{{ $jenis->value }}"
+                            label="Pilih berkas"
+                            wire:model="unggahan.{{ $jenis->value }}"
+                            accept="image/jpeg,image/png,image/webp,application/pdf"
+                            format-teks="JPG, PNG, WebP, atau PDF"
+                            :batas-mb="5"
+                        />
+                        <p wire:loading wire:target="unggahan.{{ $jenis->value }}" class="text-sm text-redup" role="status">Mengunggah...</p>
+                    @else
+                        <a href="{{ $berkas['url'] }}" target="_blank" rel="noopener" class="transisi-warna inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-utama-teks underline">
+                            <x-heroicon-o-document-text class="size-4" aria-hidden="true" />
+                            Sudah diunggah, lihat berkas
+                        </a>
+                    @endif
+                </li>
+            @endforeach
+        </ul>
+    </x-kartu>
+
     <form wire:submit="simpan" class="space-y-5">
         <x-kartu judul="Pembiayaan dan Tempat Tinggal">
             <div class="grid gap-4 sm:grid-cols-2">

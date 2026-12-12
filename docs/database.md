@@ -334,6 +334,7 @@ erDiagram
     kelas |o--o{ rencana_kenaikan : kelas_tujuan
     akun ||--o{ wali_murid : mewalikan
     murid ||--o{ wali_murid : diwalikan
+    murid ||--o{ dokumen_murid : melengkapi
     wilayah |o--o{ murid : alamat
 ```
 
@@ -576,6 +577,23 @@ Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran 
 
 - Kunci utama: (`akun_id`, `murid_id`).
 - Memasang dan melepas tautan dicatat di log aktivitas (bagian 3).
+
+### dokumen_murid
+
+Kartu Keluarga dan akta kelahiran yang diunggah di luar formulir PPDB. Berkas dari formulir PPDB tetap di `dokumen_pendaftaran`.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
+| `jenis` | VARCHAR(20) | ya | `kartu_keluarga`, `akta_kelahiran` |
+| `berkas` | VARCHAR(255) | ya | Lokasi berkas di folder privat |
+| `nama_berkas_asli` | VARCHAR(255) | ya | |
+| `ukuran` | INT UNSIGNED | ya | Byte |
+| `diunggah_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
+| `created_at`, `updated_at` | | | |
+
+- Unik: (`murid_id`, `jenis`). Mengunggah ulang menimpa baris dan menghapus berkas lamanya, dan dicatat di log aktivitas.
 
 ## PPDB
 Terkait `docs/alur-dan-aturan.md` bagian 5. Tagihan biaya pendaftaran, biaya penerimaan (uang pangkal, baju seragam, mutu pendidikan, SPP Juli), dan potongan pengunduran diri ada di modul tagihan.
@@ -1708,7 +1726,7 @@ erDiagram
 | Modul | Tabel |
 |---|---|
 | Sistem | `nomor_urut`, `akun`, `pegawai`, `token_akun`, `peran`, `akun_peran`, `peran_izin`, `log_aktivitas`, `pengaturan` |
-| Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid` |
+| Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid`, `dokumen_murid` |
 | PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran`, `pengecualian_tunggakan_ppdb` |
 | Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian`, `keringanan_murid`, `keringanan_tagihan` |
 | Kas dan tabungan | `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
@@ -1718,5 +1736,5 @@ erDiagram
 | Surat | `jenis_surat`, `surat` |
 | Situs web | `berita`, `foto_galeri` |
 
-- Jumlahnya 69 tabel, ditambah tabel teknis bawaan Laravel.
+- Jumlahnya 70 tabel, ditambah tabel teknis bawaan Laravel.
 - Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `hari_libur`, `tutup_buku`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.

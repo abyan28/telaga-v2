@@ -36,6 +36,7 @@ enum AksiLog: string
     case MuridBatalStatus = 'murid.batal_status';
     case MuridTempatkan = 'murid.tempatkan';
     case MuridFoto = 'murid.foto';
+    case MuridDokumen = 'murid.dokumen';
     case WaliTautkan = 'wali.tautkan';
     case WaliLepas = 'wali.lepas';
     case PegawaiHubungkan = 'pegawai.hubungkan';
@@ -196,6 +197,7 @@ enum AksiLog: string
             self::MuridBatalStatus => 'Batalkan status murid',
             self::MuridTempatkan => 'Tempatkan murid di kelas',
             self::MuridFoto => 'Ganti foto murid',
+            self::MuridDokumen => 'Unggah dokumen murid',
             self::WaliTautkan => 'Tautkan wali ke anak',
             self::WaliLepas => 'Lepas wali dari anak',
             self::PegawaiHubungkan => 'Hubungkan pegawai ke akun',

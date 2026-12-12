@@ -51,6 +51,22 @@ class MuridPolicy
     }
 
     /**
+     * Melihat Kartu Keluarga dan akta kelahiran murid: mengikuti izin PPDB, sehingga Guru tidak melihatnya.
+     */
+    public function lihatDokumen(Akun $akun, Murid $murid): bool
+    {
+        return ($akun->can('ppdb.lihat') || $akun->can('ppdb.terima')) && $this->view($akun, $murid);
+    }
+
+    /**
+     * Mengunggah atau mengganti dokumen murid: pengubah biodata yang juga boleh melihatnya.
+     */
+    public function unggahDokumen(Akun $akun, Murid $murid): bool
+    {
+        return $akun->can('murid.ubah') && $this->lihatDokumen($akun, $murid);
+    }
+
+    /**
      * Mengubah biodata, status, dan penempatan murid.
      */
     public function update(Akun $akun, Murid $murid): bool

@@ -177,7 +177,8 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 
 **Seharusnya**
 - Bagian atas berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, dan jenis kelamin.
-- Isi dibagi menjadi tab: Ringkasan, Orang Tua dan Wali, Keterangan Lain, Data Tambahan, Buku Induk, Riwayat Kelas, dan Surat.
+- Isi dibagi menjadi tab: Ringkasan, Orang Tua dan Wali, Keterangan Lain, Data Tambahan, Buku Induk, Dokumen, Riwayat Kelas, dan Surat.
+- Tab Dokumen berisi Kartu Keluarga dan Akta Kelahiran dengan tombol Unggah atau Ganti. Guru tidak melihat tab ini.
 - Tab yang masih punya isian wajib kosong diberi angka merah.
 - Di ponsel, tab dapat digeser dan tidak ada tulisan yang terpotong.
 

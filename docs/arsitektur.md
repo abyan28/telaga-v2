@@ -227,7 +227,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 | Berkas | Format | Batas per berkas |
 |---|---|---|
 | Foto kegiatan untuk lampiran rapor | JPG, PNG, WebP | 10 MB |
-| Dokumen PPDB, bukti transfer, lampiran pengajuan izin murid dan pegawai, nota kas, pindaian surat | JPG, PNG, WebP, PDF | 5 MB |
+| Dokumen PPDB, KK dan akta murid, bukti transfer, lampiran pengajuan izin murid dan pegawai, nota kas, pindaian surat | JPG, PNG, WebP, PDF | 5 MB |
 | Foto anak (dokumen PPDB), foto pegawai | JPG, PNG, WebP | 5 MB |
 | Lampiran pengumuman | JPG, PNG, WebP, PDF | 5 MB, paling banyak 5 berkas per pengumuman |
 | Logo sekolah | PNG, JPG | 1 MB |

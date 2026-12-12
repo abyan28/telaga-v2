@@ -6,9 +6,11 @@ use App\Actions\Kesiswaan\BatalkanStatusMurid;
 use App\Actions\Kesiswaan\GantiFotoMurid;
 use App\Actions\Kesiswaan\TempatkanMurid;
 use App\Actions\Kesiswaan\UbahStatusMurid;
+use App\Actions\Kesiswaan\UnggahDokumenMurid;
 use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
@@ -18,7 +20,9 @@ use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
+use App\Support\Kesiswaan\BerkasIdentitasMurid;
 use Carbon\Carbon;
+use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\DatePicker;
@@ -26,8 +30,10 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Schema;
@@ -90,8 +96,72 @@ class LihatMurid extends ViewRecord
             ->columns(1)
             ->components([
                 MuridInfolist::kepala(),
-                KerangkaProfil::tabs([...MuridInfolist::tab(), ...$this->tabRelasi()]),
+                KerangkaProfil::tabs([...MuridInfolist::tab(), $this->tabDokumen(), ...$this->tabRelasi()]),
             ]);
+    }
+
+    /**
+     * Tab Dokumen: Kartu Keluarga dan akta kelahiran, hanya bagi pemegang izin lihat PPDB.
+     */
+    private function tabDokumen(): Tab
+    {
+        return KerangkaProfil::tab('dokumen', 'Dokumen', 'lucide-folder-open', array_map(
+            fn (KodeJenisDokumen $jenis): Section => $this->kartuDokumen($jenis),
+            BerkasIdentitasMurid::JENIS,
+        ))->visible(fn (): bool => Gate::allows('lihatDokumen', $this->murid()));
+    }
+
+    /**
+     * Kartu satu dokumen: nama berkas dan asalnya, dengan tombol Lihat dan Unggah atau Ganti.
+     */
+    private function kartuDokumen(KodeJenisDokumen $jenis): Section
+    {
+        $berlaku = fn (): ?array => BerkasIdentitasMurid::berlaku($this->murid(), $jenis);
+
+        return KerangkaProfil::kartu($jenis->nama(), 'lucide-file-text', [
+            TextEntry::make("{$jenis->value}_berkas")->label('Berkas')->state(fn (): string => $berlaku()['nama'] ?? 'Belum ada'),
+            TextEntry::make("{$jenis->value}_sumber")->label('Asal')->state(fn (): string => $berlaku()['sumber'] ?? '-'),
+        ])->headerActions([
+            Action::make("lihat_{$jenis->value}")
+                ->label('Lihat')
+                ->icon('lucide-eye')
+                ->color('gray')
+                ->visible(fn (): bool => $berlaku() !== null)
+                ->url(fn (): ?string => $berlaku()['url'] ?? null, shouldOpenInNewTab: true),
+            $this->aksiUnggahDokumen($jenis, $berlaku),
+        ]);
+    }
+
+    /**
+     * Mengunggah atau mengganti satu dokumen murid.
+     *
+     * @param  Closure(): ?array{nama: string, sumber: string, url: string}  $berlaku
+     */
+    private function aksiUnggahDokumen(KodeJenisDokumen $jenis, Closure $berlaku): Action
+    {
+        return Action::make("unggah_{$jenis->value}")
+            ->label(fn (): string => $berlaku() === null ? 'Unggah' : 'Ganti')
+            ->icon('lucide-upload')
+            ->color('gray')
+            ->visible(fn (): bool => Gate::allows('unggahDokumen', $this->murid()))
+            ->modalHeading("{$jenis->nama()} murid")
+            ->modalDescription('Format JPG, PNG, WebP, atau PDF, maksimal 5 MB.')
+            ->modalSubmitActionLabel('Simpan')
+            ->schema([
+                FileUpload::make('berkas')
+                    ->label('Berkas')
+                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'application/pdf'])
+                    ->maxSize(5120)
+                    ->storeFiles(false)
+                    ->required(),
+            ])
+            ->action(function (array $data) use ($jenis): void {
+                $berkas = is_array($data['berkas']) ? reset($data['berkas']) : $data['berkas'];
+
+                JalankanAksi::coba(fn () => app(UnggahDokumenMurid::class)->handle(JalankanAksi::pelaku(), $this->murid(), $jenis, $berkas));
+
+                Notification::make()->success()->title("{$jenis->nama()} disimpan.")->send();
+            });
     }
 
     /**

@@ -78,10 +78,7 @@
     </table>
 
     <div class="kolom-foto">
-        <div class="foto">@if ($isi['foto'])<img src="{{ $isi['foto'] }}" alt="">@else<div>Foto<br>3 x 4<br>(1)</div>@endif</div>
-        @foreach ([2, 3, 4] as $nomor)
-            <div class="foto" style="margin-top: 12mm;"><div>Foto<br>Ukuran<br>3 x 4<br>({{ $nomor }})</div></div>
-        @endforeach
+        <div class="foto">@if ($isi['foto'])<img src="{{ $isi['foto'] }}" alt="">@else<div>Foto<br>3 x 4</div>@endif</div>
     </div>
 
     <div class="isian">

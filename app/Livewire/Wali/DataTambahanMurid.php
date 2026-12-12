@@ -3,13 +3,16 @@
 namespace App\Livewire\Wali;
 
 use App\Actions\Kesiswaan\AturanIsianMurid;
+use App\Actions\Kesiswaan\UnggahDokumenMurid;
 use App\Actions\Wali\SimpanDataTambahanMurid;
 use App\Enums\Kesiswaan\DomisiliOrangTua;
 use App\Enums\Kesiswaan\Kewarganegaraan;
 use App\Enums\Kesiswaan\Transportasi;
+use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
+use App\Support\Kesiswaan\BerkasIdentitasMurid;
 use App\Support\Kesiswaan\KelengkapanDataTambahan;
 use App\Support\Pengaturan;
 use App\Support\Peta\HitungJarakSekolah;
@@ -20,6 +23,8 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
 use Livewire\Component;
+use Livewire\Features\SupportFileUploads\TemporaryUploadedFile;
+use Livewire\WithFileUploads;
 
 /**
  * Halaman Data Tambahan di portal wali (alur 5, spec 4A.3): wali mengisi data tambahan untuk EMIS bagi anaknya, termasuk
@@ -28,6 +33,8 @@ use Livewire\Component;
  */
 class DataTambahanMurid extends Component
 {
+    use WithFileUploads;
+
     #[Locked]
     public int $muridId;
 
@@ -43,6 +50,37 @@ class DataTambahanMurid extends Component
 
     /** Apakah pilihan jarak dan waktu tempuh terakhir diisi oleh perhitungan otomatis, untuk label "perkiraan". */
     public bool $jarakOtomatis = false;
+
+    /**
+     * Berkas yang sedang diunggah, kuncinya kode jenis dokumen.
+     *
+     * @var array<string, mixed>
+     */
+    public array $unggahan = [];
+
+    /**
+     * Berkas dipilih: langsung disimpan lewat action, yang menolak jika dokumennya sudah ada.
+     */
+    public function updatedUnggahan(mixed $berkas, string $kunci): void
+    {
+        $this->resetErrorBag("unggahan.{$kunci}");
+        $jenis = KodeJenisDokumen::tryFrom($kunci);
+
+        if (! $berkas instanceof TemporaryUploadedFile || $jenis === null) {
+            return;
+        }
+
+        try {
+            app(UnggahDokumenMurid::class)->handle($this->akun(), $this->murid(), $jenis, $berkas);
+            $this->dispatch('toast', pesan: "{$jenis->nama()} terunggah.", jenis: 'sukses');
+        } catch (ValidationException $galat) {
+            $this->addError("unggahan.{$kunci}", (string) collect($galat->errors())->flatten()->first());
+        } catch (AuthorizationException) {
+            abort(404);
+        } finally {
+            $this->unggahan[$kunci] = null;
+        }
+    }
 
     /**
      * Membuka halaman untuk anak yang tertaut ke akun ini. Selain itu 404.
@@ -120,6 +158,10 @@ class DataTambahanMurid extends Component
 
         return view('livewire.wali.data-tambahan-murid', [
             'murid' => $murid,
+            'dokumen' => array_map(fn (KodeJenisDokumen $jenis): array => [
+                'jenis' => $jenis,
+                'berkas' => BerkasIdentitasMurid::berlaku($murid, $jenis),
+            ], BerkasIdentitasMurid::JENIS),
             'perluWali' => AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]),
             'kosong' => KelengkapanDataTambahan::yangKosong($murid),
             'orangTuaAda' => [
