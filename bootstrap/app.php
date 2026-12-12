@@ -10,6 +10,11 @@ use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
 use Illuminate\Http\Request;
+use Illuminate\Support\Env;
+
+// putenv() tidak aman pada Apache mod_php yang berutas: permintaan serentak sesekali gagal membaca
+// .env (MissingAppKeyException, atau 404 pada alamat Livewire yang diturunkan dari APP_KEY).
+Env::disablePutenv();
 
 return Application::configure(basePath: dirname(__DIR__))
     ->withRouting(

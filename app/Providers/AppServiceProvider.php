@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Enums\Sistem\Izin;
 use App\Http\Responses\KeluarFilament;
 use App\Models\Sistem\Akun;
+use App\Support\PaginatorBertetangga;
 use App\Support\Pengaturan;
 use App\Support\Wali\SyaratKeuanganWali;
 use App\Support\Wali\SyaratKeuanganWaliKeuangan;
@@ -12,6 +13,7 @@ use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -28,6 +30,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Keluar dari panel staf kembali ke halaman login bersama /login.
         $this->app->bind(LogoutResponse::class, KeluarFilament::class);
+
+        // Paginasi semua tabel menampilkan halaman di kiri dan kanan halaman aktif (catatan 80).
+        $this->app->bind(LengthAwarePaginator::class, PaginatorBertetangga::class);
 
         // Satu pembaca pengaturan per permintaan, agar cache tidak dibaca berulang kali.
         $this->app->singleton(Pengaturan::class);

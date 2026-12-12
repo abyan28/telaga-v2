@@ -204,4 +204,21 @@ class DatatableTest extends TestCase
         $this->assertStringContainsString('Nilai Lama', $htmlBerubah);
         $this->assertStringContainsString('Nilai Baru', $htmlBerubah);
     }
+
+    /** Di tengah daftar, halaman di kiri dan kanan halaman aktif ikut tampil (catatan 80). */
+    public function test_paginasi_menampilkan_tetangga_halaman_aktif(): void
+    {
+        $this->sebagaiAdmin();
+
+        for ($i = 1; $i <= 120; $i++) {
+            LogAktivitas::query()->create(['aksi' => AksiLog::Ekspor, 'keterangan' => "baris {$i}"]);
+        }
+
+        Livewire::test(ListLogAktivitas::class)
+            ->set('tableRecordsPerPage', 10)
+            ->call('gotoPage', 6)
+            ->assertSeeHtml('gotoPage(5,')
+            ->assertSeeHtml('gotoPage(7,')
+            ->assertDontSeeHtml('gotoPage(9,');
+    }
 }

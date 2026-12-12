@@ -27,9 +27,9 @@ export default defineConfig({
     server: {
         host: '0.0.0.0',
         hmr: { host: alamatLan() },
-        // Halaman dari port 8000 boleh memuat aset hanya jika asalnya komputer ini atau jaringan lokal.
+        // Halaman boleh memuat aset hanya jika asalnya komputer ini, jaringan lokal, atau nama .test (Laragon).
         cors: {
-            origin: /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2})(:\d+)?$/,
+            origin: /^https?:\/\/(localhost|127\.0\.0\.1|\[::1\]|10(\.\d+){3}|192\.168(\.\d+){2}|172\.(1[6-9]|2\d|3[01])(\.\d+){2}|([a-z0-9-]+\.)+test)(:\d+)?$/,
         },
         watch: {
             ignored: ['**/storage/framework/views/**'],

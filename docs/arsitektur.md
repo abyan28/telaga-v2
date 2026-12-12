@@ -10,6 +10,8 @@
 - Database mengikuti `docs/database.md`.
 - CSS dan JS dibangun dengan Vite di komputer pengembang atau di CI, lalu hasilnya ikut diunggah. Server tidak memerlukan Node.js.
 
+Penulisan `.env` lewat `putenv()` dimatikan (`Env::disablePutenv()` di `bootstrap/app.php`), karena tidak aman di server web berutas (Apache `mod_php`): permintaan serentak dapat gagal membaca `APP_KEY`, lalu permintaan Livewire berbalas 404.
+
 ### Hosting
 Memakai shared hosting. Pindah ke VPS dibahas lagi jika muncul kebutuhan yang tidak dapat dipenuhi shared hosting. Biaya hosting ditanggung sekolah.
 
