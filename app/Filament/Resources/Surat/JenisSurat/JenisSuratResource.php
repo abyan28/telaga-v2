@@ -16,6 +16,7 @@ use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Surat\JenisSurat;
 use App\Support\Surat\IsianSurat;
+use App\Support\Surat\PratinjauSurat;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -24,8 +25,11 @@ use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
+use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -58,22 +62,30 @@ class JenisSuratResource extends Resource
      */
     public static function form(Schema $schema): Schema
     {
+        // Isian di kiri, panel Pratinjau di kanan (ui 2).
         return $schema->columns(1)->components([
-            Section::make('Jenis Surat')->icon('lucide-file-cog')->columns(2)->schema([
-                TextInput::make('nama')->label('Nama')->placeholder('Surat Keterangan Aktif')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
-                TextInput::make('kode')->label('Kode di Nomor Surat')->placeholder('SKA')->required()->maxLength(10)
-                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[A-Za-z0-9.\-]+', 'title' => 'Huruf, angka, titik, dan tanda hubung.', 'autocapitalize' => 'characters'])),
-                Select::make('sumber_data')->label('Sumber Data')->options(SumberDataSurat::pilihan())->default(SumberDataSurat::Murid->value)->required()->selectablePlaceholder(false)->live()
-                    ->helperText('Menentukan isian yang dapat disisipkan, dan apakah murid atau pegawai dipilih saat surat dibuat.'),
-                Select::make('ukuran_kertas')->label('Ukuran Kertas Bawaan')->options(UkuranKertas::pilihan())->default(UkuranKertas::A4->value)->required()->selectablePlaceholder(false),
-                Toggle::make('aktif')->label('Aktif')->default(true)->helperText('Jenis yang tidak aktif tidak dapat dipilih untuk surat baru.'),
-            ]),
-            Section::make('Template')->icon('lucide-file-text')
-                ->description('Kop surat dan blok tanda tangan dibuat sistem, jadi tidak perlu diketik. Tabel dengan baris judul dicetak bergaris, tanpa baris judul dicetak tanpa garis.')
-                ->schema([
-                    EditorSurat::make('template', fn (Get $get): array => IsianSurat::daftar(SumberDataSurat::tryFrom((string) $get('sumber_data')) ?? SumberDataSurat::Tanpa))
-                        ->hiddenLabel(),
+            Grid::make(1)->extraAttributes(['class' => 'telaga-berpratinjau'])->schema([
+                Group::make([
+                    Section::make('Jenis Surat')->icon('lucide-file-cog')->columns(2)->schema([
+                        TextInput::make('nama')->label('Nama')->placeholder('Surat Keterangan Aktif')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+                        TextInput::make('kode')->label('Kode di Nomor Surat')->placeholder('SKA')->required()->maxLength(10)
+                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[A-Za-z0-9.\-]+', 'title' => 'Huruf, angka, titik, dan tanda hubung.', 'autocapitalize' => 'characters'])),
+                        Select::make('sumber_data')->label('Sumber Data')->options(SumberDataSurat::pilihan())->default(SumberDataSurat::Murid->value)->required()->selectablePlaceholder(false)->live()
+                            ->helperText('Menentukan isian yang dapat disisipkan, dan apakah murid atau pegawai dipilih saat surat dibuat.'),
+                        Select::make('ukuran_kertas')->label('Ukuran Kertas Bawaan')->options(UkuranKertas::pilihan())->default(UkuranKertas::A4->value)->required()->selectablePlaceholder(false)->live(),
+                        Toggle::make('aktif')->label('Aktif')->default(true)->helperText('Jenis yang tidak aktif tidak dapat dipilih untuk surat baru.'),
+                    ]),
+                    Section::make('Template')->icon('lucide-file-text')
+                        ->description('Kop surat dan blok tanda tangan dibuat sistem, jadi tidak perlu diketik. Tabel dengan baris judul dicetak bergaris, tanpa baris judul dicetak tanpa garis.')
+                        ->schema([
+                            EditorSurat::make('template', fn (Get $get): array => IsianSurat::daftar(SumberDataSurat::tryFrom((string) $get('sumber_data')) ?? SumberDataSurat::Tanpa))
+                                ->hiddenLabel()->live(debounce: 1000),
+                        ]),
                 ]),
+                View::make('filament.surat.lembar-pratinjau')->viewData(fn (Get $get, ?JenisSurat $record): array => [
+                    'lembar' => app(PratinjauSurat::class)->template($record, $get('sumber_data'), $get('template'), $get('ukuran_kertas')),
+                ]),
+            ]),
         ]);
     }
 

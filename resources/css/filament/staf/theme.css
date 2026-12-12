@@ -13,6 +13,7 @@
 @source '../../../../resources/views/components/logo.blade.php';
 @source '../../../../resources/views/components/footer-sistem.blade.php';
 @source '../../../../resources/views/components/grafik.blade.php';
+@source '../../../../resources/views/components/pratinjau.blade.php';
 @source '../../../../resources/views/components/grafik-tumbuh-kembang.blade.php';
 @source '../../../../resources/views/livewire/beranda/grafik-beranda.blade.php';
 @source '../../../../resources/views/livewire/beranda/grafik-memuat.blade.php';
@@ -1959,6 +1960,178 @@ a.telaga-lencana-ta-peringatan:hover {
     .fi-body select.fi-select-input option {
         border-radius: 0.375rem;
         padding: 0.375rem 0.625rem;
+    }
+}
+
+/* ---- Panel Pratinjau di samping isian (Task 12.19, resources/views/components/pratinjau.blade.php) ---- */
+.telaga-pratinjau-buka {
+    position: fixed;
+    inset-block-end: 1rem;
+    inset-inline-end: 1rem;
+    z-index: 20;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 1rem;
+    border-radius: 9999px;
+    background-color: var(--primary-600);
+    color: white;
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+    transition: transform 160ms var(--telaga-ease);
+}
+
+.telaga-pratinjau-buka:active {
+    transform: scale(0.97);
+}
+
+.dark .telaga-pratinjau-buka {
+    background-color: var(--primary-400);
+    color: #0b1f1c;
+}
+
+.telaga-pratinjau svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+.telaga-pratinjau-kartu {
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--telaga-garis);
+    border-radius: 0.75rem;
+    background-color: white;
+}
+
+.dark .telaga-pratinjau-kartu {
+    background-color: var(--gray-900);
+}
+
+.telaga-pratinjau-kepala {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-block-end: 1px solid var(--telaga-garis);
+}
+
+.telaga-pratinjau-kepala h3 {
+    font-size: 0.9375rem;
+    font-weight: 600;
+}
+
+.telaga-pratinjau-sembunyi,
+.telaga-pratinjau-kembali {
+    display: none;
+    margin-inline-start: auto;
+    padding: 0.25rem;
+    border-radius: 0.375rem;
+    color: var(--gray-500);
+}
+
+.telaga-pratinjau-kembali {
+    display: inline-flex;
+}
+
+.telaga-pratinjau-isi {
+    flex: 1 1 auto;
+    overflow: auto;
+    padding: 0.75rem;
+    background-color: var(--gray-100);
+}
+
+.dark .telaga-pratinjau-isi {
+    background-color: var(--gray-950);
+}
+
+/* Lembarnya tetap putih di mode gelap, seperti kertas. */
+.telaga-pratinjau-lembar {
+    overflow: hidden;
+    background-color: white;
+    box-shadow: 0 1px 4px rgb(0 0 0 / 0.14);
+}
+
+.telaga-pratinjau-lembar iframe {
+    display: block;
+    max-width: none;
+    border: 0;
+    transform-origin: top left;
+}
+
+.telaga-pratinjau-catatan {
+    margin-block-start: 0.5rem;
+    font-size: 0.75rem;
+    color: var(--gray-500);
+}
+
+/* Layar penuh di layar sempit, dengan animasi muncul. */
+.telaga-pratinjau-penuh .telaga-pratinjau-kartu {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    border: 0;
+    border-radius: 0;
+    animation: telaga-pratinjau-muncul 220ms var(--telaga-ease);
+}
+
+@keyframes telaga-pratinjau-muncul {
+    from {
+        opacity: 0;
+        transform: translateY(1.5rem);
+    }
+}
+
+/* Ruang untuk tombol Pratinjau melayang, agar footer tidak tertutup. */
+.fi-main-ctn:has(.telaga-pratinjau) {
+    padding-block-end: 4.5rem;
+}
+
+@media (min-width: 1280px) {
+    .fi-main-ctn:has(.telaga-pratinjau) {
+        padding-block-end: 0;
+    }
+
+    .telaga-berpratinjau > .fi-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+        align-items: start;
+    }
+
+    .telaga-berpratinjau > .fi-grid:has(.telaga-pratinjau-tutup) {
+        grid-template-columns: minmax(0, 1fr) auto;
+    }
+
+    .telaga-berpratinjau > .fi-grid > :has(.telaga-pratinjau) {
+        position: sticky;
+        inset-block-start: 5rem;
+    }
+
+    .telaga-pratinjau-buka {
+        display: none;
+    }
+
+    .telaga-pratinjau-kartu {
+        display: flex;
+        max-height: calc(100vh - 6rem);
+    }
+
+    .telaga-pratinjau-sembunyi {
+        display: inline-flex;
+    }
+
+    .telaga-pratinjau-kembali {
+        display: none;
+    }
+
+    .telaga-pratinjau-tutup .telaga-pratinjau-kartu {
+        display: none;
+    }
+
+    .telaga-pratinjau-tutup .telaga-pratinjau-buka {
+        position: static;
+        display: inline-flex;
     }
 }
 

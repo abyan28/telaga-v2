@@ -3,6 +3,7 @@
 namespace App\Support\Surat;
 
 use App\Enums\Surat\StatusSurat;
+use App\Enums\Surat\SumberDataSurat;
 use App\Enums\Surat\UkuranKertas;
 use App\Models\Surat\Surat;
 
@@ -26,7 +27,7 @@ class DokumenSurat
         $salinan = $surat->isi_terbit;
 
         if ($surat->status === StatusSurat::Draf || $salinan === null) {
-            return [$this->draf($surat), $surat->ukuran_kertas];
+            return [$this->pratinjau($surat->jenis->sumber_data, $surat->isi, $surat->sebutan(), 'DRAF'), $surat->ukuran_kertas];
         }
 
         $terbit = $surat->status === StatusSurat::Terbit;
@@ -44,28 +45,28 @@ class DokumenSurat
     }
 
     /**
-     * Pratinjau Draf: nomor masih berupa namanya, tanpa gambar tanda tangan dan stempel.
+     * Surat yang belum terbit: nomor masih berupa namanya, tanpa gambar tanda tangan dan stempel.
      *
      * @return IsiPdf
      */
-    private function draf(Surat $surat): array
+    public function pratinjau(SumberDataSurat $sumber, string $isi, string $judul, string $cap): array
     {
         $penanda = $this->penanda->sekarang();
         $nilai = [
             IsianSurat::TANGGAL => DataIsianSurat::tanggal(today()),
             'nama_kepala' => $penanda['nama'] ?? null,
             'nuptk_kepala' => $penanda['nuptk'] ?? null,
-        ] + IsianSurat::contoh($surat->jenis->sumber_data);
+        ] + IsianSurat::contoh($sumber);
 
         return [
-            'judul' => $surat->sebutan(),
+            'judul' => $judul,
             'kop' => $this->kop->data(),
-            'isi' => HtmlSurat::isi($surat->isi, $nilai),
+            'isi' => HtmlSurat::isi($isi, $nilai),
             'tanggal' => (string) DataIsianSurat::tanggal(today()),
             'penanda' => $penanda,
             'tanda_tangan' => null,
             'stempel' => null,
-            'cap' => 'DRAF',
+            'cap' => $cap,
         ];
     }
 

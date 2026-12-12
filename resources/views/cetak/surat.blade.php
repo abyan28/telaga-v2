@@ -10,10 +10,12 @@
     <meta charset="utf-8">
     <title>{{ $surat['judul'] }}</title>
     <style>
+        @empty($web)
         @font-face { font-family: 'Arimo'; font-style: normal; font-weight: normal; src: url('{{ $huruf('Arimo-Regular.ttf') }}') format('truetype'); }
         @font-face { font-family: 'Arimo'; font-style: normal; font-weight: bold; src: url('{{ $huruf('Arimo-Bold.ttf') }}') format('truetype'); }
         @font-face { font-family: 'Arimo'; font-style: italic; font-weight: normal; src: url('{{ $huruf('Arimo-Italic.ttf') }}') format('truetype'); }
         @font-face { font-family: 'Arimo'; font-style: italic; font-weight: bold; src: url('{{ $huruf('Arimo-BoldItalic.ttf') }}') format('truetype'); }
+        @endempty
         @page { margin: 15mm 20mm 20mm; }
         body { font-family: 'Arimo', sans-serif; font-size: 11.5pt; line-height: 1.35; color: #111; margin: 0; }
         table.kop { width: 100%; border-collapse: collapse; }
@@ -38,6 +40,11 @@
         .ruang .tanda { position: absolute; left: 6mm; top: 3mm; height: 22mm; }
         .ruang .stempel { position: absolute; left: -12mm; top: 1mm; height: 26mm; }
         .cap { position: fixed; top: 38%; left: 0; width: 100%; text-align: center; font-size: 72pt; font-weight: bold; color: #d9d9d9; transform: rotate(-30deg); z-index: -1; }
+        @isset($web)
+            /* Panel Pratinjau di peramban: lembar putih selebar kertas dengan margin yang sama dengan PDF. */
+            html { background: #fff; overflow: hidden; }
+            body { font-family: 'Arimo', Arial, sans-serif; box-sizing: border-box; width: {{ $web['lebar'] }}mm; min-height: {{ $web['tinggi'] }}mm; padding: 15mm 20mm 20mm; }
+        @endisset
     </style>
 </head>
 <body>

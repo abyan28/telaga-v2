@@ -379,13 +379,14 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 1. Masuk sebagai `operator`, buka Pegawai, tekan ikon unduh, lalu pilih Excel Daftar GTK. Buka berkasnya.
 2. Pilih Excel Papan Data dari menu yang sama, lalu buka berkasnya.
 3. Masuk sebagai `admin`, buka Surat, tab Jenis Surat. Jenis "Surat Keterangan Pegawai" (kode SKP, Sumber Data "Data pegawai") sudah disiapkan. Operator tidak punya akses tab ini.
-4. Masuk sebagai `operator`. Di Surat, tab Surat Keluar, buat surat dengan jenis "Surat Keterangan Pegawai", lalu buka pilihan Pegawai dan pilih "Suharto".
+4. Masuk sebagai `operator`. Di Surat, tab Surat Keluar, buat surat dengan jenis "Surat Keterangan Pegawai", lalu buka pilihan Pegawai dan pilih "Suharto". Perhatikan panel Pratinjau di kanan (di ponsel: tombol Pratinjau).
 5. Masih sebagai `operator`, buka Absensi, Absensi Pegawai, tab Kehadiran Harian. Cari "Suharto". Lalu masuk sebagai `kepala`, buka tab Rekap Bulanan dan cari "Suharto". Operator tidak punya akses Rekap Bulanan.
 
 **Seharusnya**
 - Excel Daftar GTK memuat "Suharto", "Anwar Sanusi", "Mulyani", dan "Dwi Astuti" di lembar Tenaga Kependidikan. Akun yang Nonaktif tidak ikut.
 - Excel Papan Data memuat keempatnya di lembar Pendidik dan Tenaga Kependidikan.
 - Pilihan Pegawai di surat memuat keempat pegawai tanpa akun itu. Surat untuk "Suharto" dapat dibuat, dan isinya memuat nama serta jabatannya (Penjaga Sekolah).
+- Setelah "Suharto" dipilih, Pratinjau menampilkan lembar surat bercap DRAF berisi nama dan jabatannya, sebelum Buat Draf ditekan.
 - "Suharto" tidak ada di Kehadiran Harian maupun Rekap Bulanan.
 
 **Versi gagal**
