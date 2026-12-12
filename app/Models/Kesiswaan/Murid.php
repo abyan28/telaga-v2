@@ -27,6 +27,7 @@ use App\Enums\Kesiswaan\YangMembiayai;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Keuangan\KeringananMurid;
 use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
@@ -154,6 +155,8 @@ class Murid extends Model
 {
     /** @use HasFactory<MuridFactory> */
     use HasFactory;
+
+    use RapikanHurufKapital;
 
     /**
      * Kolom isian biodata: semua kolom kecuali yang diatur status (status, tanggal aktif, tanggal keluar,
@@ -500,5 +503,15 @@ class Murid extends Model
                     ->whereIn('kelas_id', Kelas::query()->pernahDiampuOleh($akun)->select('kelas.id')));
             }
         });
+    }
+
+    /**
+     * Nama orang, tempat lahir, alamat, bahasa, pekerjaan lainnya, tempat mengaji, dan nama sekolah.
+     *
+     * @return list<string>
+     */
+    public function kolomHurufKapital(): array
+    {
+        return ['nama_lengkap', 'nama_panggilan', 'tempat_lahir', 'alamat_jalan', 'bahasa_sehari_hari', 'nama_kepala_keluarga', 'ayah_nama', 'ayah_tempat_lahir', 'ayah_pekerjaan_lainnya', 'ayah_alamat', 'ibu_nama', 'ibu_tempat_lahir', 'ibu_pekerjaan_lainnya', 'ibu_alamat', 'wali_nama', 'wali_tempat_lahir', 'tempat_mengaji', 'tempat_belajar', 'asal_ra_tk', 'sekolah_tujuan', 'sekolah_lanjutan'];
     }
 }

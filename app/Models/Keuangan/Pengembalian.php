@@ -3,6 +3,7 @@
 namespace App\Models\Keuangan;
 
 use App\Enums\Keuangan\StatusPengembalian;
+use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -33,6 +34,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['tagihan_id', 'jumlah', 'tanggal', 'akun_kas_id', 'penerima', 'alasan', 'kelebihan_pengunduran', 'status', 'dicatat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Pengembalian extends Model
 {
+    use RapikanHurufKapital;
+
     /**
      * Pengubah tipe kolom.
      *
@@ -77,5 +80,15 @@ class Pengembalian extends Model
     public function dicatatOleh(): BelongsTo
     {
         return $this->belongsTo(Akun::class, 'dicatat_oleh_id');
+    }
+
+    /**
+     * Nama penerima uang.
+     *
+     * @return list<string>
+     */
+    protected function kolomHurufKapital(): array
+    {
+        return ['penerima'];
     }
 }

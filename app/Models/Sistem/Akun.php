@@ -7,6 +7,7 @@ use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Kesiswaan\Murid;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
 use Carbon\Carbon;
@@ -47,6 +48,8 @@ class Akun extends Authenticatable implements FilamentUser, HasName
 {
     /** @use HasFactory<AkunFactory> */
     use HasFactory, Notifiable;
+
+    use RapikanHurufKapital;
 
     public const STATUS_BELUM_AKTIF = 'belum_aktif';
 
@@ -332,5 +335,15 @@ class Akun extends Authenticatable implements FilamentUser, HasName
         }
 
         return $this->kumpulanIzin;
+    }
+
+    /**
+     * Nama pemilik akun.
+     *
+     * @return list<string>
+     */
+    protected function kolomHurufKapital(): array
+    {
+        return ['nama'];
     }
 }

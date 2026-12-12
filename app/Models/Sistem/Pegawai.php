@@ -7,6 +7,7 @@ use App\Enums\Kesiswaan\PendidikanOrangTua;
 use App\Enums\Sistem\FungsiPegawai;
 use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
+use App\Models\Concerns\RapikanHurufKapital;
 use BackedEnum;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -45,6 +46,8 @@ use Illuminate\Support\Carbon;
 #[Fillable(['nama', 'no_hp', 'akun_id', 'jabatan', 'fungsi', 'gelar', 'nik', 'nuptk', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jurusan', 'status_kepegawaian', 'mulai_mengajar', 'sertifikasi_pendidik', 'alamat'])]
 class Pegawai extends Model
 {
+    use RapikanHurufKapital;
+
     /** Isian pegawai yang diisi dari formulir, tanpa `akun_id`. */
     public const KOLOM_ISIAN = ['nama', 'no_hp', 'jabatan', 'fungsi', 'gelar', 'nik', 'nuptk', 'jenis_kelamin', 'tempat_lahir', 'tanggal_lahir', 'pendidikan_terakhir', 'jurusan', 'status_kepegawaian', 'mulai_mengajar', 'sertifikasi_pendidik', 'alamat'];
 
@@ -184,5 +187,15 @@ class Pegawai extends Model
     public function nomorHp(): ?string
     {
         return $this->akun?->no_hp ?: $this->no_hp;
+    }
+
+    /**
+     * Nama, tempat lahir, alamat, jabatan, dan jurusan. Gelar tidak dirapikan.
+     *
+     * @return list<string>
+     */
+    protected function kolomHurufKapital(): array
+    {
+        return ['nama', 'tempat_lahir', 'alamat', 'jabatan', 'jurusan'];
     }
 }

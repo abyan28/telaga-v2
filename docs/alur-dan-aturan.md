@@ -238,6 +238,14 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Isian wajib yang masih kosong (termasuk NISN) dihitung di angka merah tab profil murid dan di panel Kelengkapan Data.
 - Jumlah saudara kandung hanya ditanyakan sekali (`jumlah_saudara`), dan dipakai juga di buku induk.
 
+### Huruf kapital otomatis
+
+Saat disimpan, termasuk dari impor Excel, teks yang seluruhnya huruf kecil atau seluruhnya kapital dirapikan menjadi huruf besar di awal setiap kata. Tulisan campuran dibiarkan, dan isian lama yang tidak diubah tidak disentuh.
+
+- Berlaku untuk nama orang (termasuk nama akun dan penerima uang), tempat lahir, alamat, jabatan (termasuk jabatan penanda surat), jurusan, pekerjaan lainnya, bahasa sehari-hari, tempat mengaji, dan nama sekolah atau PAUD.
+- Tidak berlaku untuk email, username, gelar, nomor, nama bank, keterangan, alasan, dan catatan.
+- Singkatan tetap kapital (misalnya RA, TK, SDN, PAUD, RT, RW, DKI), "bin" dan "binti" tetap huruf kecil, dan kata yang memuat angka (nomor blok atau rumah) ditulis kapital.
+
 ### Papan data sekolah dan kelengkapan data
 - **Excel papan data sekolah** berisi dua tabel yang sama dengan banner sekolah: data pendidik dan tenaga kependidikan (dari data pegawai, bagian 10) dan rekap murid per tahun ajaran (Kelompok A dan B, laki-laki dan perempuan, jumlah, jumlah rombel, dan jumlah anak). Rekap hanya mencakup tahun ajaran yang ada di sistem. Tahun yang lebih lama diketik di Excel oleh Operator. Kepala berkas memuat nama yayasan, akta notaris, nama RA, NSM, dan NPSN dari pengaturan.
 - **Panel Kelengkapan Data** menampilkan jumlah murid Aktif yang sudah mengisi setiap isian EMIS (misalnya NIK, NISN, Nomor KK, kebutuhan khusus, data tambahan) dan daftar murid yang masih kosong, dengan saringan kelas. Isian yang wajib untuk EMIS ditandai berbeda dari yang opsional. Panel ini hanya melihat, tanpa mengubah data.

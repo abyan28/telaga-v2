@@ -3,6 +3,7 @@
 namespace App\Models\Keuangan;
 
 use App\Enums\Keuangan\JenisMutasiTabungan;
+use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -35,6 +36,8 @@ use LogicException;
 #[Fillable(['tabungan_id', 'tanggal', 'jenis', 'nominal', 'setoran_tabungan_rincian_id', 'pembayaran_id', 'akun_kas_id', 'penerima', 'pembagian_akhir_tahun', 'keterangan', 'membatalkan_id', 'dicatat_oleh_id'])]
 class MutasiTabungan extends Model
 {
+    use RapikanHurufKapital;
+
     public const UPDATED_AT = null;
 
     /**
@@ -135,5 +138,15 @@ class MutasiTabungan extends Model
     public function perubahan(): int
     {
         return $this->nominal * $this->jenis->tanda() * ($this->adalahPembalik() ? -1 : 1);
+    }
+
+    /**
+     * Nama penerima uang.
+     *
+     * @return list<string>
+     */
+    protected function kolomHurufKapital(): array
+    {
+        return ['penerima'];
     }
 }

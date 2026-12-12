@@ -7,6 +7,7 @@ use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Support\Pengaturan;
+use App\Support\Teks\HurufKapital;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -213,6 +214,11 @@ class SimpanPengaturan
             }
 
             $isi = $this->rapikan($isi);
+
+            if (is_string($isi) && in_array($kunciEnum, [KunciPengaturan::NamaSekolah, KunciPengaturan::Alamat, KunciPengaturan::JabatanPenandaSurat], true)) {
+                $isi = HurufKapital::rapikan($isi);
+            }
+
             $bersih[$kunciEnum->value] = $isi;
 
             if ($isi === null) {

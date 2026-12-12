@@ -7,10 +7,12 @@ use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Ppdb\JenisPendaftaran;
 use App\Enums\Ppdb\StatusDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
+use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
+use App\Support\Teks\HurufKapital;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -56,6 +58,30 @@ use Illuminate\Support\Carbon;
 ])]
 class Pendaftaran extends Model
 {
+    use RapikanHurufKapital;
+
+    /**
+     * Merapikan huruf kapital isian formulir yang kuncinya sama dengan kolom murid yang dirapikan (Task 12.7).
+     */
+    protected static function booted(): void
+    {
+        static::saving(function (Pendaftaran $pendaftaran): void {
+            $isian = $pendaftaran->data_formulir;
+
+            if ($isian === null || ! $pendaftaran->isDirty('data_formulir')) {
+                return;
+            }
+
+            foreach ((new Murid)->kolomHurufKapital() as $kolom) {
+                if (is_string($isian[$kolom] ?? null)) {
+                    $isian[$kolom] = HurufKapital::rapikan($isian[$kolom]);
+                }
+            }
+
+            $pendaftaran->data_formulir = $isian;
+        });
+    }
+
     /**
      * Pengubah tipe kolom.
      *
@@ -286,5 +312,15 @@ class Pendaftaran extends Model
             ->orWhere(fn (Builder $peralihan) => $peralihan
                 ->where('jenis', JenisPendaftaran::Peralihan)
                 ->where('status', StatusPendaftaran::Draf)));
+    }
+
+    /**
+     * Nama anak. Isian di data_formulir dirapikan di booted().
+     *
+     * @return list<string>
+     */
+    protected function kolomHurufKapital(): array
+    {
+        return ['nama_lengkap'];
     }
 }
