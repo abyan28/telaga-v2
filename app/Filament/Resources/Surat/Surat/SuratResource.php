@@ -83,10 +83,8 @@ class SuratResource extends Resource
                     Select::make('murid_id')->label('Murid')->searchable()
                         ->visible(fn (Get $get): bool => self::sumberTerpilih($get) === SumberDataSurat::Murid)
                         ->required()
-                        ->getSearchResultsUsing(fn (string $search): array => Murid::query()
-                            ->where(fn (Builder $query) => $query->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "%{$search}%"))
-                            ->orderBy('nama_lengkap')->limit(30)->get()
-                            ->mapWithKeys(fn (Murid $murid): array => [$murid->id => $murid->nama_lengkap.($murid->nis === null ? '' : " ({$murid->nis})")])->all())
+                        ->options(fn (): array => self::cariMurid(''))
+                        ->getSearchResultsUsing(fn (string $search): array => self::cariMurid($search))
                         ->getOptionLabelUsing(fn (mixed $value): ?string => Murid::query()->find($value)?->nama_lengkap),
                     Select::make('pegawai_id')->label('Pegawai')->searchable()
                         ->visible(fn (Get $get): bool => self::sumberTerpilih($get) === SumberDataSurat::Pegawai)
@@ -174,5 +172,18 @@ class SuratResource extends Resource
             'view' => LihatSurat::route('/{record}'),
             'edit' => UbahSurat::route('/{record}/ubah'),
         ];
+    }
+
+    /**
+     * Murid untuk sumber data surat, paling banyak 50, menurut nama atau NIS.
+     *
+     * @return array<int, string>
+     */
+    private static function cariMurid(string $search): array
+    {
+        return Murid::query()
+            ->where(fn (Builder $query) => $query->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "%{$search}%"))
+            ->orderBy('nama_lengkap')->limit(50)->get()
+            ->mapWithKeys(fn (Murid $murid): array => [$murid->id => $murid->nama_lengkap.($murid->nis === null ? '' : " ({$murid->nis})")])->all();
     }
 }

@@ -87,6 +87,7 @@ class ManagePendaftaran extends ManageRecords
                         ->helperText('Cari nama atau email. Hanya akun yang menunggak yang tampil.')
                         ->searchable()
                         ->required()
+                        ->options(fn (): array => self::pilihanWaliMenunggak(''))
                         ->getSearchResultsUsing(fn (string $search): array => self::pilihanWaliMenunggak($search))
                         ->getOptionLabelUsing(fn (mixed $value): ?string => ($akun = Akun::query()->find($value)) === null ? null : self::labelWali($akun)),
                     Textarea::make('alasan')->label('Alasan')->required()->maxLength(500)->extraInputAttributes(ValidasiPeramban::atribut()),
@@ -111,7 +112,7 @@ class ManagePendaftaran extends ManageRecords
             ->whereHas('anak.tagihan', fn (Builder $tagihan) => $tagihan->tunggakan())
             ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$cari}%")->orWhere('email', 'like', "%{$cari}%"))
             ->orderBy('nama')
-            ->limit(20)
+            ->limit(50)
             ->get()
             ->mapWithKeys(fn (Akun $akun): array => [$akun->id => self::labelWali($akun)])
             ->all();

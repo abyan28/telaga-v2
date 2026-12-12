@@ -15,6 +15,7 @@ use Filament\Enums\UserMenuPosition;
 use Filament\FontProviders\LocalFontProvider;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Select;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -24,6 +25,7 @@ use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Enums\Width;
+use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Filament\View\PanelsRenderHook;
 use Illuminate\Contracts\Support\Htmlable;
@@ -58,6 +60,10 @@ class StafPanelProvider extends PanelProvider
     {
         // Kalender menutup sendiri setelah tanggal dipilih, agar tidak menutupi tombol di bawahnya.
         DatePicker::configureUsing(fn (DatePicker $isian) => $isian->closeOnDateSelection());
+
+        // Semua dropdown memakai tampilan panel, bukan bawaan peramban (ui-ux bagian 2, Dropdown).
+        Select::configureUsing(fn (Select $isian) => $isian->native(false));
+        SelectFilter::configureUsing(fn (SelectFilter $saring) => $saring->native(false));
 
         // Pesan tolak jenis berkas bawaan FilePond menyebut jenis MIME, diganti nama berkas yang dikenal pengguna.
         FileUpload::configureUsing(fn (FileUpload $isian) => $isian->extraAlpineAttributes(function (FileUpload $component): array {

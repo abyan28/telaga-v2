@@ -60,24 +60,14 @@ class PengembalianResource extends Resource
      */
     public static function formulir(): array
     {
-        $label = fn (Tagihan $t): string => "{$t->nama} · {$t->namaAnak()} · terbayar ".Rupiah::format($t->terbayar);
-
         return [
             Select::make('tagihan_id')
                 ->label('Tagihan')
                 ->required()
                 ->searchable()
-                ->getSearchResultsUsing(fn (string $search): array => Tagihan::query()
-                    ->with(['murid', 'pendaftaran'])
-                    ->where('terbayar', '>', 0)
-                    ->where('status', '<>', StatusTagihan::Dibatalkan)
-                    ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%"))->orWhereHas('pendaftaran', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%")))
-                    ->orderByDesc('jatuh_tempo')
-                    ->limit(30)
-                    ->get()
-                    ->mapWithKeys(fn (Tagihan $t): array => [$t->id => $label($t)])
-                    ->all())
-                ->getOptionLabelUsing(fn (mixed $value): ?string => ($t = Tagihan::query()->with(['murid', 'pendaftaran'])->find($value)) ? $label($t) : null)
+                ->options(fn (): array => self::cariTagihan(''))
+                ->getSearchResultsUsing(fn (string $search): array => self::cariTagihan($search))
+                ->getOptionLabelUsing(fn (mixed $value): ?string => ($t = Tagihan::query()->with(['murid', 'pendaftaran'])->find($value)) ? self::labelTagihan($t) : null)
                 ->helperText('Cari nama tagihan atau nama murid. Hanya tagihan yang sudah ada pembayarannya.'),
             TextInput::make('jumlah')->label('Jumlah')->prefix('Rp')->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
             DatePicker::make('tanggal')
@@ -166,5 +156,32 @@ class PengembalianResource extends Resource
         return [
             'index' => ManagePengembalian::route('/'),
         ];
+    }
+
+    /**
+     * Tagihan yang sudah ada pembayarannya, paling banyak 50, menurut nama tagihan atau nama anak.
+     *
+     * @return array<int, string>
+     */
+    private static function cariTagihan(string $search): array
+    {
+        return Tagihan::query()
+            ->with(['murid', 'pendaftaran'])
+            ->where('terbayar', '>', 0)
+            ->where('status', '<>', StatusTagihan::Dibatalkan)
+            ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%"))->orWhereHas('pendaftaran', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%")))
+            ->orderByDesc('jatuh_tempo')
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn (Tagihan $t): array => [$t->id => self::labelTagihan($t)])
+            ->all();
+    }
+
+    /**
+     * Label pilihan tagihan: nama tagihan, nama anak, dan yang sudah terbayar.
+     */
+    private static function labelTagihan(Tagihan $t): string
+    {
+        return "{$t->nama} · {$t->namaAnak()} · terbayar ".Rupiah::format($t->terbayar);
     }
 }

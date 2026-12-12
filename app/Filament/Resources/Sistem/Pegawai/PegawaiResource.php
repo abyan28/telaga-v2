@@ -298,15 +298,8 @@ class PegawaiResource extends Resource
                     ->label('Akun')
                     ->searchable()
                     ->required()
-                    ->getSearchResultsUsing(fn (string $search): array => Akun::query()
-                        ->whereDoesntHave('pegawai')
-                        ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhere('username', 'like', "{$search}%")->orWhere('email', 'like', "{$search}%"))
-                        ->with('peran')
-                        ->orderBy('nama')
-                        ->limit(30)
-                        ->get()
-                        ->mapWithKeys(fn (Akun $akun): array => [$akun->id => self::labelAkun($akun)])
-                        ->all())
+                    ->options(fn (): array => self::cariAkun(''))
+                    ->getSearchResultsUsing(fn (string $search): array => self::cariAkun($search))
                     ->getOptionLabelUsing(fn (mixed $value): ?string => ($akun = Akun::query()->with('peran')->find($value)) ? self::labelAkun($akun) : null)
                     ->helperText('Cari dengan nama, username, atau email. Hanya akun yang belum terhubung ke pegawai lain.'),
             ])
@@ -519,5 +512,23 @@ class PegawaiResource extends Resource
             'index' => DaftarPegawai::route('/'),
             'view' => LihatPegawai::route('/{record}'),
         ];
+    }
+
+    /**
+     * Akun yang belum terhubung ke pegawai, paling banyak 50, menurut nama, username, atau email.
+     *
+     * @return array<int, string>
+     */
+    private static function cariAkun(string $search): array
+    {
+        return Akun::query()
+            ->whereDoesntHave('pegawai')
+            ->where(fn (Builder $q) => $q->where('nama', 'like', "%{$search}%")->orWhere('username', 'like', "{$search}%")->orWhere('email', 'like', "{$search}%"))
+            ->with('peran')
+            ->orderBy('nama')
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn (Akun $akun): array => [$akun->id => self::labelAkun($akun)])
+            ->all();
     }
 }

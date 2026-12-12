@@ -80,6 +80,7 @@ class AlamatBertingkat
                 // Alamat lama dengan kode yang sudah tidak aktif tetap terbaca (namaLengkapDari tidak menyaring aktif).
                 ->getOptionLabelUsing(fn (?string $value): ?string => Wilayah::namaLengkapDari($value))
                 ->searchable()
+                ->searchPrompt('Pilih kecamatan agar daftar desa tampil, atau ketik nama desa')
                 ->live()
                 ->rule(Rule::exists('wilayah', 'kode')->where('tingkat', TingkatWilayah::Desa->value))
                 ->afterStateHydrated(function (?string $state, Set $set): void {

@@ -199,6 +199,7 @@ class Pengaturan extends Page
                         ->helperText('Kabupaten atau kota sekolah. Menjadi pilihan awal alamat di formulir pendaftaran dan data murid.')
                         ->searchable()
                         ->getSearchResultsUsing(fn (string $search): array => Wilayah::pilihanKabupatenLengkap($search))
+                        ->searchPrompt('Ketik nama kabupaten atau kota')
                         ->getOptionLabelUsing(fn (?string $value): ?string => Wilayah::namaLengkapDari($value)),
                     Textarea::make(KunciPengaturan::Alamat->value)
                         ->label('Alamat Sekolah')

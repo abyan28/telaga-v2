@@ -162,18 +162,22 @@ class AkunWaliResource extends Resource
      */
     public static function pilihanAnak(string $nama, string $label, bool $multiple = false): Select
     {
+        // Daftar 50 pertama tampil saat diklik, dan mengetik mencari seluruh data (ui-ux bagian 2).
+        $cari = fn (string $search): array => Murid::query()
+            ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
+            ->orderBy('nama_lengkap')
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn (Murid $murid): array => [$murid->id => self::labelAnak($murid)])
+            ->all();
+
         return Select::make($nama)
             ->label($label)
             ->multiple($multiple)
             ->searchable()
             ->required()
-            ->getSearchResultsUsing(fn (string $search): array => Murid::query()
-                ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
-                ->orderBy('nama_lengkap')
-                ->limit(30)
-                ->get()
-                ->mapWithKeys(fn (Murid $murid): array => [$murid->id => self::labelAnak($murid)])
-                ->all())
+            ->options(fn (): array => $cari(''))
+            ->getSearchResultsUsing($cari)
             ->getOptionLabelUsing(fn (mixed $value): ?string => ($murid = Murid::query()->find($value)) ? self::labelAnak($murid) : null)
             ->getOptionLabelsUsing(fn (array $values): array => Murid::query()->whereKey($values)->get()
                 ->mapWithKeys(fn (Murid $murid): array => [$murid->id => self::labelAnak($murid)])

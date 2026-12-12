@@ -85,6 +85,7 @@ class PembayaranResource extends Resource
                 ->label('Murid atau Pendaftar')
                 ->required()
                 ->searchable()
+                ->options(fn (): array => self::cariPembayar(''))
                 ->getSearchResultsUsing(fn (string $search): array => self::cariPembayar($search))
                 ->getOptionLabelUsing(fn (mixed $value): ?string => self::labelPembayar((string) $value))
                 ->helperText('Hanya murid atau pendaftar PPDB yang punya tagihan belum lunas. Tagihan saudara yang satu wali ikut tampil.')
@@ -295,7 +296,7 @@ class PembayaranResource extends Resource
             ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
             ->whereHas('tagihan', fn (Builder $q) => $q->belumLunas())
             ->orderBy('nama_lengkap')
-            ->limit(30)
+            ->limit(50)
             ->get()
             ->mapWithKeys(fn (Murid $murid): array => [$murid->id => self::labelMurid($murid)]);
 
@@ -303,11 +304,12 @@ class PembayaranResource extends Resource
             ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nomor', 'like', "%{$search}%"))
             ->whereHas('tagihan', fn (Builder $q) => $q->whereNull('murid_id')->belumLunas())
             ->orderBy('nama_lengkap')
-            ->limit(30)
+            ->limit(50)
             ->get()
             ->mapWithKeys(fn (Pendaftaran $p): array => ['p:'.$p->id => self::labelPendaftar($p)]);
 
-        return $murid->all() + $pendaftar->all();
+        // Paling banyak 50 pilihan, dan pendaftar PPDB tidak tersingkir oleh murid.
+        return $murid->take(50 - $pendaftar->count())->all() + $pendaftar->all();
     }
 
     /**

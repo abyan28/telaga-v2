@@ -123,18 +123,22 @@ class TagihanResource extends Resource
     {
         $labelMurid = fn (Murid $murid): string => $murid->nama_lengkap.($murid->nis ? " · NIS {$murid->nis}" : '');
 
+        // Daftar 50 pertama tampil saat diklik, dan mengetik mencari seluruh data (ui-ux bagian 2).
+        $cari = fn (string $search): array => Murid::query()
+            ->where('status', StatusMurid::Aktif)
+            ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
+            ->orderBy('nama_lengkap')
+            ->limit(50)
+            ->get()
+            ->mapWithKeys(fn (Murid $murid): array => [$murid->id => $labelMurid($murid)])
+            ->all();
+
         return Select::make($nama)
             ->label($label)
             ->multiple($multiple)
             ->searchable()
-            ->getSearchResultsUsing(fn (string $search): array => Murid::query()
-                ->where('status', StatusMurid::Aktif)
-                ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
-                ->orderBy('nama_lengkap')
-                ->limit(30)
-                ->get()
-                ->mapWithKeys(fn (Murid $murid): array => [$murid->id => $labelMurid($murid)])
-                ->all())
+            ->options(fn (): array => $cari(''))
+            ->getSearchResultsUsing($cari)
             ->getOptionLabelUsing(fn (mixed $value): ?string => ($murid = Murid::query()->find($value)) ? $labelMurid($murid) : null)
             ->getOptionLabelsUsing(fn (array $values): array => Murid::query()->whereKey($values)->get()
                 ->mapWithKeys(fn (Murid $murid): array => [$murid->id => $labelMurid($murid)])
@@ -196,7 +200,7 @@ class TagihanResource extends Resource
                 ])
                 ->filters([
                     SelectFilter::make('jenis_tagihan_id')->label('Jenis')->relationship('jenis', 'nama'),
-                    SelectFilter::make('penagihan_id')->label('Tagihan Massal')->relationship('penagihan', 'nama')->searchable(),
+                    SelectFilter::make('penagihan_id')->label('Tagihan Massal')->relationship('penagihan', 'nama')->searchable()->preload(),
                 ]),
             [
                 Action::make('keringanan')
