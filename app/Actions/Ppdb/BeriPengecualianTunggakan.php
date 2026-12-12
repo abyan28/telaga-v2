@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Pengecualian pemblokiran PPDB (spec 11.14 bagian C): Operator atau Kepala RA mengizinkan satu akun wali yang menunggak
+ * Pengecualian pemblokiran PPDB (spec 11.14 bagian C): Operator, Kepala RA, atau Bendahara mengizinkan satu akun wali yang menunggak
  * mengirim formulir PPDB selama periode yang sedang Dibuka. Alasan wajib dan dicatat di log, dan walinya dikabari.
  */
 class BeriPengecualianTunggakan

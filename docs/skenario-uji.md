@@ -273,7 +273,7 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 
 **Versi gagal**
 - Kosongkan alasan di langkah 3: ditolak.
-- Masuk sebagai `bendahara`: tombol Izinkan Wali Menunggak tidak tampil.
+- Masuk sebagai `bendahara`: tombol Izinkan Wali Menunggak juga tampil. Masuk sebagai `guru`: menu PPDB tidak ada.
 - Masuk sebagai `wali05` (Yuni Pratama, tidak menunggak) dan kirim formulir PPDB lengkap untuk anak lain: langsung terkirim tanpa peringatan.
 
 ### C8. Menambah pegawai tanpa akun 💻 [done]

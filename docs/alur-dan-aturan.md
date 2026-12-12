@@ -48,7 +48,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
 | | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Pegawai (keputusan pemilik projek, 2026-12-10) | ✓ | ✓ | ✓ | |
 | PPDB | Periode, pemeriksaan berkas, daftar tunggu, ubah keputusan, isi formulir atas nama wali, pendaftaran pindahan dan formulir kertas, pengunduran diri, pembuatan NIS | ✓ | L | L | |
-| | Mengizinkan wali yang menunggak mengirim formulir PPDB (bagian 5, Pendaftaran) | ✓ | ✓ | | |
+| | Mengizinkan wali yang menunggak mengirim formulir PPDB (bagian 5, Pendaftaran) | ✓ | ✓ | ✓ | |
 | Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | L | L | ✓ | |
 | | Keringanan satu tagihan dan keringanan tunggakan (bagian 6, Keringanan). Operator melihat tagihan karena izin ini. | ✓ | ✓ | ✓ | |
 | | Mengajukan keringanan per murid dan pencabutannya | ✓ | | ✓ | |

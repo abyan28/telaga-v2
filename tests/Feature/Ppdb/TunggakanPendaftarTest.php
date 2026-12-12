@@ -166,7 +166,7 @@ class TunggakanPendaftarTest extends TestCase
         $pendaftaran = $this->formulir();
         $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
 
-        foreach ([PeranBawaan::Bendahara, PeranBawaan::Guru] as $peran) {
+        foreach ([PeranBawaan::Guru, PeranBawaan::Wali] as $peran) {
             try {
                 app(BeriPengecualianTunggakan::class)->handle(Akun::factory()->berperan($peran)->create(), $this->wali, 'Disetujui Kepala RA.');
                 $this->fail("{$peran->nama()} seharusnya ditolak.");
@@ -182,7 +182,8 @@ class TunggakanPendaftarTest extends TestCase
             $this->addToAssertionCount(1);
         }
 
-        app(BeriPengecualianTunggakan::class)->handle($operator, $this->wali, 'Disetujui Kepala RA.');
+        // Task 12.16: Bendahara ikut boleh memberi izin.
+        app(BeriPengecualianTunggakan::class)->handle(Akun::factory()->berperan(PeranBawaan::Bendahara)->create(), $this->wali, 'Disetujui Kepala RA.');
 
         Notification::assertSentTo($this->wali, PengecualianTunggakanDiberikan::class);
         $this->assertTrue(LogAktivitas::query()->where('aksi', AksiLog::PpdbPengecualianTunggakan->value)->exists());

@@ -29,7 +29,6 @@ use Filament\Resources\Resource;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Tables\Columns\TextColumn;
-use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -157,13 +156,13 @@ class TagihanResource extends Resource
 
     /**
      * Daftar tagihan: murid, nama, jenis, nominal, terbayar, jatuh tempo, dan status. Dapat dicari lewat nama murid
-     * dan nama tagihan, disaring per jenis, penagihan, dan tunggakan.
+     * dan nama tagihan, disaring per jenis, penagihan, dan tagihan massal.
      */
     public static function table(Table $table): Table
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('jatuh_tempo', 'desc')
+                ->defaultSort('jatuh_tempo', fn (ManageTagihan $livewire): string => $livewire->activeTab === 'tunggakan' ? 'asc' : 'desc')
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'pendaftaran', 'jenis'])->scopes('denganPunyaPembayaranSah'))
                 ->columns([
                     TextColumn::make('anak')
@@ -182,7 +181,12 @@ class TagihanResource extends Resource
                     TextColumn::make('jenis.nama')->label('Jenis')->sortable(),
                     self::kolomRupiah('nominal', 'Nominal'),
                     self::kolomRupiah('terbayar', 'Terbayar'),
-                    TextColumn::make('jatuh_tempo')->label('Jatuh Tempo')->date('d/m/Y')->sortable(),
+                    TextColumn::make('jatuh_tempo')
+                        ->label('Jatuh Tempo')
+                        ->date('d/m/Y')
+                        ->color(fn (Tagihan $record): ?string => $record->hariLewat() > 0 ? 'danger' : null)
+                        ->description(fn (Tagihan $record): ?string => $record->hariLewat() > 0 ? "lewat {$record->hariLewat()} hari" : null)
+                        ->sortable(),
                     TextColumn::make('status')
                         ->label('Status')
                         ->badge()
@@ -193,10 +197,6 @@ class TagihanResource extends Resource
                 ->filters([
                     SelectFilter::make('jenis_tagihan_id')->label('Jenis')->relationship('jenis', 'nama'),
                     SelectFilter::make('penagihan_id')->label('Tagihan Massal')->relationship('penagihan', 'nama')->searchable(),
-                    Filter::make('tunggakan')
-                        ->label('Tunggakan Saja')
-                        ->toggle()
-                        ->query(fn (Builder $query): Builder => $query->scopes(['tunggakan'])),
                 ]),
             [
                 Action::make('keringanan')

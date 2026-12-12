@@ -249,6 +249,18 @@ class Tagihan extends Model
     }
 
     /**
+     * Berapa hari tagihan yang belum lunas sudah melewati jatuh temponya. Nol jika lunas, dibatalkan, atau belum lewat.
+     */
+    public function hariLewat(): int
+    {
+        if (! in_array($this->status, StatusTagihan::belumLunas(), true) || $this->jatuh_tempo->greaterThanOrEqualTo(today())) {
+            return 0;
+        }
+
+        return (int) $this->jatuh_tempo->diffInDays(today());
+    }
+
+    /**
      * Nama anak yang ditagih: nama murid, atau nama anak di pendaftaran jika belum menjadi murid.
      */
     public function namaAnak(): string

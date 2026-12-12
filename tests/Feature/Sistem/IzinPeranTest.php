@@ -38,7 +38,7 @@ class IzinPeranTest extends TestCase
         'ppdb.daftarkan' => 'O',
         'ppdb.pengunduran_diri' => 'O',
         'ppdb.nis' => 'O',
-        'ppdb.pengecualian_tunggakan' => 'OK',
+        'ppdb.pengecualian_tunggakan' => 'OKB',
         'tagihan.lihat' => 'KB',
         'tagihan.kelola' => 'B',
         'tagihan.keringanan' => 'OKB',

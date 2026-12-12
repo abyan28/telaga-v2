@@ -203,6 +203,7 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | Sistem | Manajemen Akun, Manajemen Peran, Pengaturan, Tanda Tangan & Stempel, Log Aktivitas, Email Gagal |
 
 - Tahun Ajaran dan Kelas berisi tab Tahun Ajaran, Kelas, dan Penugasan Guru. Tagihan berisi tab Daftar Tagihan, Tagihan Massal, Jenis Tagihan, Keringanan, dan Impor Tunggakan. Laporan Keuangan berisi tab Rekap Tunggakan, Laporan Kas, Laporan Tabungan, dan Rekap Keringanan. Pembayaran berisi tab Daftar Pembayaran dan Pengembalian. Kas berisi tab Catatan Kas, Akun Kas, Kategori, dan Tutup Buku. Tabungan berisi tab Saldo Tabungan, Setoran, Catat Setoran Kelas, Pembagian Akhir Tahun, dan Impor Saldo Awal. Verifikasi Pembayaran dibuka dari aksi Periksa atau dari notifikasi bukti transfer baru. PPDB berisi tab Pendaftaran, Calon Murid, Periode, dan Jenis Dokumen. Surat berisi tab Surat Keluar dan Jenis Surat. Periksa Pendaftaran dibuka dari aksi Periksa atau dari notifikasi formulir PPDB baru dan NIK ganda.
+- Daftar Tagihan punya tab Semua, Tunggakan (lewat jatuh tempo dan belum lunas, yang paling lama di atas), lalu satu tab per status, masing-masing berjumlah. Di semua tab, jatuh tempo yang lewat dan belum lunas ditulis merah dengan keterangan "lewat N hari".
 
 Menu yang tampil dengan izin bawaan:
 

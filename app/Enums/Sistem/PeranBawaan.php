@@ -112,6 +112,7 @@ enum PeranBawaan: string
             self::Bendahara => [
                 Izin::MuridLihat,
                 Izin::PpdbLihat,
+                Izin::PpdbPengecualianTunggakan,
                 Izin::TagihanLihat,
                 Izin::TagihanKelola,
                 Izin::TagihanKeringanan,

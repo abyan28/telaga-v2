@@ -85,10 +85,28 @@ class TagihanHalamanTest extends TestCase
             ->set('activeTab', 'dibatalkan')
             ->assertCanSeeTableRecords([$batal])
             ->assertCanNotSeeTableRecords([$tunggak, $belum])
-            ->set('activeTab', 'semua')
-            ->filterTable('tunggakan', true)
+            ->set('activeTab', 'tunggakan')
             ->assertCanSeeTableRecords([$tunggak])
             ->assertCanNotSeeTableRecords([$belum, $batal]);
+    }
+
+    /**
+     * Task 12.16: tab Tunggakan menaruh yang paling lama di atas, dan tiap tab menulis berapa hari sudah lewat.
+     */
+    public function test_tab_tunggakan_urut_terlama_dan_menulis_lewat_berapa_hari(): void
+    {
+        $murid = $this->buatMurid();
+        $baru = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Baru Lewat', 'jatuh_tempo' => today()->subDays(3)->toDateString()]);
+        $lama = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Lama Lewat', 'jatuh_tempo' => today()->subDays(40)->toDateString()]);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManageTagihan::class)
+            ->assertSee('lewat 3 hari')
+            ->set('activeTab', 'tunggakan')
+            ->assertCanSeeTableRecords([$lama, $baru], inOrder: true)
+            ->assertSee('lewat 40 hari');
+
+        $this->assertSame(0, $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['jatuh_tempo' => today()->toDateString()])->hariLewat());
     }
 
     public function test_bendahara_menambah_tagihan_satuan_dari_halaman(): void

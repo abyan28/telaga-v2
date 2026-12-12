@@ -59,12 +59,12 @@
 - [planned] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 222045.jpg" bagian jelajahi dalam mode mobile tidak terbagi 2 seperti pada mode pc. menurutmu apakah perlu di-split jadi 2 bagian juga?
 - [planned] pada template rapor apakah tidak ada preview template rapor hasil dari pengisian template-nya kah?
 - [planned] "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 222403.jpg", "D:\Laravel\Telaga\referensi\bug\Screenshot 2026-12-11 222422.jpg" ini kenapa tampilannya gak rapi gini?
-- [planned] di bagian tagihan apakah tidak ada filter atau tab khusus untuk menyajikan data tagihan yg sudah lewat jatuh tempo kah?
+- [done] di bagian tagihan apakah tidak ada filter atau tab khusus untuk menyajikan data tagihan yg sudah lewat jatuh tempo kah?
 - [done] Wali yang anaknya sudah Aktif belum punya tombol Pendaftaran di portal (celah ini sedang dibahas). Saranku Menu Pendaftaran muncul permanen di menu bawah semua wali. 
 - [done] tanggal lahir pada pengisian formulir pendaftaran anak apakah ada validasinya? oh iya, hitungannya mulai 1 Juli ya, bukan 2 Juli.
 - [done] Kenapa NIK ibu dan ayah tidak wajib diisi? Lalu kenapa label nama masing2 field form tidak capitalize each word?
 - [done] di tab bawah portal wali sepertinya perlu semacam tanda gitu gak sih, misal ada 1 tagihan pembayaran yg belum dibayar, maka di tab tagihan muncul semacam tanda/notifikasi gitu. bagaimana menurutmu?
-- [planned] kenapa bendahara tidak mendapatkan akses untuk memberikan izin wali menunggak? bukankah harusnya dia berhak juga untuk menentukannya?
+- [done] kenapa bendahara tidak mendapatkan akses untuk memberikan izin wali menunggak? bukankah harusnya dia berhak juga untuk menentukannya?
 - [done] Ini di field form tambah pegawai kenapa hanya nama saja yg wajib diisi? Bisa kah coba kamu cek semua form pada sistem ini dan coba analisis dari form2 tersebut mana saja data/atribut yg wajib diisi? 
 - [done] Untuk keterangan di field form Gelar di belakang nama, kan ada tulisan "Misalnya S.Pd.", tolong diubah jadi "Misalnya S. Pd."
 - [planned] Ini tombol simpan atau batal pada formulir kenapa ada yg letaknya di sisi kiri ya? bukankah harusnya di sisi kanan ya? coba kamu cek tombol di semua form.

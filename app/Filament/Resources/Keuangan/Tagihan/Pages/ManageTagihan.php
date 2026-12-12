@@ -59,13 +59,19 @@ class ManageTagihan extends ManageRecords
     }
 
     /**
-     * Tab saringan status: Semua, Belum Dibayar, Sebagian, Lunas, dan Dibatalkan, masing-masing dengan jumlahnya.
+     * Tab saringan: Semua, Tunggakan (lewat jatuh tempo dan belum lunas, yang paling lama di atas), lalu per status,
+     * masing-masing dengan jumlahnya.
      *
      * @return array<string, Tab>
      */
     public function getTabs(): array
     {
-        $tab = ['semua' => Tab::make('Semua')->badge(Tagihan::query()->count())];
+        $tab = [
+            'semua' => Tab::make('Semua')->badge(Tagihan::query()->count()),
+            'tunggakan' => Tab::make('Tunggakan')
+                ->badge(Tagihan::query()->tunggakan()->count())
+                ->modifyQueryUsing(fn (Builder $query) => $query->scopes(['tunggakan'])),
+        ];
 
         foreach (StatusTagihan::cases() as $status) {
             $tab[$status->value] = Tab::make($status->label())
