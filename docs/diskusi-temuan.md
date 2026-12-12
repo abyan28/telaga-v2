@@ -2,7 +2,7 @@
 
 Pengelompokan temuan di `docs/notes.md` yang belum bertanda `[done]`, dibuat 2026-12-12 setelah pemilik projek menguji sampai poin C di `docs/skenario-uji.md`. Semua temuan terbuka untuk didiskusikan dulu sebelum dibuat rencananya. Angka dalam kurung adalah nomor baris di `docs/notes.md` (sebelum ada baris baru ditambahkan di atasnya).
 
-Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok, lalu ubah Status. Setelah semua keputusan jelas, barulah dibuat task dan spec (lihat `docs/tasks.md`).
+Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok, lalu ubah Status. Semua kelompok sudah menjadi task di Tahap 12 `docs/tasks.md` (2026-12-12).
 
 Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, walau tidak disebut di keputusannya, yaitu `docs/alur-dan-aturan.md`, `docs/database.md`, `docs/ui-ux.md`, dan `docs/skenario-uji.md`, serta `docs/prd.md` dan `docs/arsitektur.md` jika terkait. Aturan lama diganti, bukan ditambah di sampingnya. Daftar dokumen yang diubah ditulis di spec task.
 
@@ -16,7 +16,7 @@ Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, wala
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Selesai dibahas 2026-12-12 (57, 60, 62, 67, 78, 79) |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Selesai dibahas 2026-12-12 (53, 54, 65, 83) |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Selesai dibahas 2026-12-12 (50, 82) |
-| 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Belum dikerjakan |
+| 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Menjadi task di Tahap 12 |
 
 ## Isi tiap kelompok
 
