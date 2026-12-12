@@ -26,6 +26,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\DataPegawaiUji;
+use Tests\Support\IsianPegawaiUji;
 use Tests\TestCase;
 
 /**
@@ -166,11 +167,11 @@ class AbsenPegawaiTest extends TestCase
         $this->assertTrue($akun->refresh()->wajib_absen);
         $this->assertSame('2027-08-18', $akun->wajib_absen_sejak->toDateString());
 
-        app(SimpanPegawai::class)->handle($admin, $akun, ['wajib_absen' => false]);
+        app(SimpanPegawai::class)->handle($admin, $akun, IsianPegawaiUji::lengkap(['wajib_absen' => false]));
         $this->assertTrue($akun->refresh()->wajib_absen, 'Guru tidak boleh dimatikan.');
 
         $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
-        app(SimpanPegawai::class)->handle($admin, $operator, ['wajib_absen' => true]);
+        app(SimpanPegawai::class)->handle($admin, $operator, IsianPegawaiUji::lengkap(['wajib_absen' => true]));
         $this->assertTrue($operator->refresh()->wajib_absen);
 
         app(SimpanPegawai::class)->handle($admin, $operator, ['wajib_absen' => false]);

@@ -65,8 +65,8 @@
 - [done] Kenapa NIK ibu dan ayah tidak wajib diisi? Lalu kenapa label nama masing2 field form tidak capitalize each word?
 - [planned] di tab bawah portal wali sepertinya perlu semacam tanda gitu gak sih, misal ada 1 tagihan pembayaran yg belum dibayar, maka di tab tagihan muncul semacam tanda/notifikasi gitu. bagaimana menurutmu?
 - [planned] kenapa bendahara tidak mendapatkan akses untuk memberikan izin wali menunggak? bukankah harusnya dia berhak juga untuk menentukannya?
-- [planned] Ini di field form tambah pegawai kenapa hanya nama saja yg wajib diisi? Bisa kah coba kamu cek semua form pada sistem ini dan coba analisis dari form2 tersebut mana saja data/atribut yg wajib diisi? 
-- [planned] Untuk keterangan di field form Gelar di belakang nama, kan ada tulisan "Misalnya S.Pd.", tolong diubah jadi "Misalnya S. Pd."
+- [done] Ini di field form tambah pegawai kenapa hanya nama saja yg wajib diisi? Bisa kah coba kamu cek semua form pada sistem ini dan coba analisis dari form2 tersebut mana saja data/atribut yg wajib diisi? 
+- [done] Untuk keterangan di field form Gelar di belakang nama, kan ada tulisan "Misalnya S.Pd.", tolong diubah jadi "Misalnya S. Pd."
 - [planned] Ini tombol simpan atau batal pada formulir kenapa ada yg letaknya di sisi kiri ya? bukankah harusnya di sisi kanan ya? coba kamu cek tombol di semua form.
 - [planned] di manajemen akun (login as admin), apakah admin memang sengaja dibuat tidak bisa ubah username ya?
 - [done] kenapa ada kolom NIP di halaman pegawai? Kan swasta tidak ada NIP. Harusnya pakai NUPTK. Tolong hapus juga semua atribut NIP ya. Sebab di sekolah ini tidak ada NIP, yg ada NUPTK. Terus hapus juga opsi PNS.

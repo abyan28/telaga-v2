@@ -43,8 +43,10 @@ use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Notifications\Keuangan\TagihanBaru;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
+use App\Support\Pengaturan;
 use App\Support\Ppdb\BiayaPenerimaan;
 use App\Support\Rupiah;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -434,7 +436,9 @@ class CalonAktifTest extends TestCase
         $this->assertDitolak(fn () => app(BuatNisMassal::class)->handle($this->operator, $this->periode), 'Ditutup');
 
         $this->periode->update(['status' => StatusPeriodePpdb::Ditutup]);
-        app(SimpanPengaturan::class)->handle($this->admin, ['nsm' => '']);
+        // NSM yang belum pernah diisi: pengaturannya tidak dapat dikosongkan, jadi barisnya dihapus.
+        BarisPengaturan::query()->where('kunci', 'nsm')->delete();
+        app(Pengaturan::class)->lupakan();
         $this->assertDitolak(fn () => app(BuatNisMassal::class)->handle($this->operator, $this->periode), 'NSM');
 
         app(SimpanPengaturan::class)->handle($this->admin, ['nsm' => '101232150027']);

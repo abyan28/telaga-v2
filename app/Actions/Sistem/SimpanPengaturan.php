@@ -216,6 +216,10 @@ class SimpanPengaturan
             $bersih[$kunciEnum->value] = $isi;
 
             if ($isi === null) {
+                if ($kunciEnum->wajib()) {
+                    throw ValidationException::withMessages([$kunciEnum->value => "{$kunciEnum->label()} wajib diisi."]);
+                }
+
                 continue;
             }
 

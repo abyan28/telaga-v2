@@ -15,11 +15,17 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
 /**
- * Menambah atau mengubah pegawai (alur 10, db pegawai). Hanya nama yang wajib. Pegawai boleh tanpa akun. Nama pegawai
+ * Menambah atau mengubah pegawai (alur 10, db pegawai). Pegawai boleh tanpa akun. Nama pegawai
  * yang terhubung ke akun juga menjadi nama akunnya, dan sakelar Wajib Absen (alur 10) ikut disimpan ke tabel `akun`.
  */
 class SimpanPegawai
 {
+    /**
+     * Isian yang wajib selain nama (Task 12.6). Pegawai tanpa akun juga wajib punya nomor HP dan Fungsi; pegawai berakun
+     * memakai nomor HP akunnya.
+     */
+    private const WAJIB = ['jenis_kelamin', 'nik', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'jabatan', 'status_kepegawaian', 'pendidikan_terakhir'];
+
     public function __construct(private CatatLog $catat, private AturWajibAbsen $wajibAbsen) {}
 
     /**
@@ -45,7 +51,7 @@ class SimpanPegawai
         }
         $isian = array_merge($pegawai?->ringkasan() ?? ['nama' => $akun?->nama], $baku);
 
-        $sah = Validator::make($isian, $this->aturan($pegawai, $akun !== null), $this->pesan(), $this->namaIsian())->validate();
+        $sah = Validator::make($isian, $this->aturan($pegawai, $akun !== null, $baku), $this->pesan(), $this->namaIsian())->validate();
 
         // Kolom fungsi tidak boleh null. Isian kosong berarti memakai yang tersimpan atau bawaan.
         if (($sah['fungsi'] ?? null) === null) {
@@ -138,14 +144,16 @@ class SimpanPegawai
     }
 
     /**
-     * Aturan isian. Nama wajib, begitu juga Fungsi untuk pegawai tanpa akun. NIK harus 16 angka dan belum dipakai
-     * pegawai lain. NUPTK harus 16 angka. Format NIK dan NUPTK hanya diperiksa jika diisi.
+     * Aturan isian. Nama selalu wajib, begitu juga Fungsi untuk pegawai tanpa akun. Isian wajib lain diperiksa saat
+     * pegawai dibuat, dan saat diubah hanya untuk isian yang dikirim, sehingga tidak dapat dikosongkan. NIK harus
+     * 16 angka dan belum dipakai pegawai lain. NUPTK harus 16 angka jika diisi.
      *
+     * @param  array<string, mixed>  $dikirim  isian baru yang sudah dibakukan
      * @return array<string, list<mixed>>
      */
-    private function aturan(?Pegawai $pegawai, bool $punyaAkun): array
+    private function aturan(?Pegawai $pegawai, bool $punyaAkun, array $dikirim): array
     {
-        return [
+        $aturan = [
             'nama' => ['required', 'string', 'max:100'],
             'no_hp' => AturanIsianAkun::noHp(),
             'jabatan' => ['nullable', 'string', 'max:100'],
@@ -163,6 +171,14 @@ class SimpanPegawai
             'sertifikasi_pendidik' => ['nullable', 'boolean'],
             'alamat' => ['nullable', 'string', 'max:255'],
         ];
+
+        foreach ([...self::WAJIB, ...($punyaAkun ? [] : ['no_hp'])] as $kolom) {
+            if ($pegawai === null || array_key_exists($kolom, $dikirim)) {
+                $aturan[$kolom] = ['required', ...array_values(array_filter($aturan[$kolom], fn (mixed $satu): bool => $satu !== 'nullable'))];
+            }
+        }
+
+        return $aturan;
     }
 
     /**

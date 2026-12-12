@@ -28,6 +28,7 @@ use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\DataMuridUji;
+use Tests\Support\DataPengaturanUji;
 use Tests\Support\DataTagihanUji;
 use Tests\TestCase;
 
@@ -37,6 +38,7 @@ use Tests\TestCase;
 class KasHalamanTest extends TestCase
 {
     use DataMuridUji;
+    use DataPengaturanUji;
     use DataTagihanUji;
     use RefreshDatabase;
 
@@ -174,6 +176,7 @@ class KasHalamanTest extends TestCase
 
     public function test_akun_bawaan_dapat_diatur_di_pengaturan(): void
     {
+        $this->isiIdentitas();
         $this->sebagai(PeranBawaan::Admin);
 
         Livewire::test(HalamanPengaturan::class)

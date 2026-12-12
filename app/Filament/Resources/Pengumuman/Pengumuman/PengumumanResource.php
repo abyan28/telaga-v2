@@ -109,11 +109,11 @@ class PengumumanResource extends Resource
                 ->live()
                 ->disabled($terbit)
                 ->helperText($terbit ? 'Penerima sudah ditetapkan saat terbit, jadi tidak dapat diubah.' : 'Wali yang punya beberapa anak dalam daftar penerima yang sama hanya menerima satu kali.'),
-            Select::make('tingkat_ids')->label('Tingkat')->multiple()->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
+            Select::make('tingkat_ids')->label('Tingkat')->multiple()->required()->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
                 ->visible(fn (Get $get): bool => $get('sasaran') === SasaranPengumuman::Tingkat->value)->disabled($terbit),
-            Select::make('kelas_ids')->label('Kelas')->multiple()->options(fn (): array => self::pilihanKelas())
+            Select::make('kelas_ids')->label('Kelas')->multiple()->required()->options(fn (): array => self::pilihanKelas())
                 ->visible(fn (Get $get): bool => $get('sasaran') === SasaranPengumuman::Kelas->value)->disabled($terbit),
-            Select::make('periode_ids')->label('Periode PPDB')->multiple()
+            Select::make('periode_ids')->label('Periode PPDB')->multiple()->required()
                 ->options(fn (): array => PeriodePpdb::query()->with('tahunAjaran')->get()->mapWithKeys(fn (PeriodePpdb $p): array => [$p->id => $p->nama()])->all())
                 ->visible(fn (Get $get): bool => $get('sasaran') === SasaranPengumuman::PendaftarPpdb->value)->disabled($terbit),
             Toggle::make('kirim_email')->label('Kirim Juga Lewat Email')->helperText($terbit ? 'Pengumuman yang sudah terbit tidak dikirim ulang lewat email.' : 'Email dikirim beberapa saat lagi setelah pengumuman diterbitkan.')->disabled($terbit),

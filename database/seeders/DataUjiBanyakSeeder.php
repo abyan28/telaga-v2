@@ -201,6 +201,8 @@ class DataUjiBanyakSeeder extends Seeder
                 'tanggal_lahir' => (1988 + $urut * 3).'-0'.($urut + 2).'-1'.$urut,
                 'mulai_mengajar' => (2014 + $urut * 2).'-07-15',
                 'no_hp' => '08131000000'.$urut,
+                'nik' => '32150100000000'.($urut + 11),
+                'alamat' => 'Jalan Melati Nomor '.($urut + 1).', Karawang',
             ]);
 
             app(SimpanPenugasanGuru::class)->handle($this->admin, [
@@ -225,7 +227,9 @@ class DataUjiBanyakSeeder extends Seeder
         foreach ($tanpaAkun as $urut => [$nama, $jabatan, $kelamin, $status]) {
             app(SimpanPegawai::class)->handle($this->admin, null, [
                 'nama' => $nama, 'jabatan' => $jabatan, 'fungsi' => 'tendik', 'jenis_kelamin' => $kelamin, 'status_kepegawaian' => $status,
-                'no_hp' => '08572000000'.$urut,
+                'no_hp' => '08572000000'.$urut, 'nik' => '32150100000000'.($urut + 21), 'tempat_lahir' => 'Karawang',
+                'tanggal_lahir' => (1980 + $urut * 2).'-0'.($urut + 1).'-1'.$urut, 'pendidikan_terakhir' => 'sma',
+                'alamat' => 'Jalan Kenanga Nomor '.($urut + 1).', Karawang',
             ]);
         }
     }

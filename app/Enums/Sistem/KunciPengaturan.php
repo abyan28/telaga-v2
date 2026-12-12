@@ -182,6 +182,14 @@ enum KunciPengaturan: string
     }
 
     /**
+     * Identitas sekolah yang tidak boleh dikosongkan (Task 12.6).
+     */
+    public function wajib(): bool
+    {
+        return in_array($this, [self::NamaSekolah, self::Nsm, self::Npsn, self::Alamat, self::Kota], true);
+    }
+
+    /**
      * Aturan isian nilai yang disimpan. Kunci '' berlaku untuk nilainya sendiri,
      * kunci lain untuk bagian di dalamnya (misalnya 'hari', atau '*.masuk' untuk daftar).
      *

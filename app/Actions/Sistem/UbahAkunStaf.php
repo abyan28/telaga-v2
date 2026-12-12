@@ -43,7 +43,7 @@ class UbahAkunStaf
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255', Rule::unique('akun', 'email')->ignore($akun->id)],
-                'no_hp' => AturanIsianAkun::noHp(),
+                'no_hp' => AturanIsianAkun::noHpWajib(),
                 'peran' => ['required', 'array', 'min:1'],
                 'peran.*' => ['integer', 'distinct'],
             ],
@@ -77,7 +77,7 @@ class UbahAkunStaf
     private function ubahIsian(Akun $pelaku, Akun $akun, array $isian): void
     {
         $lama = $akun->only(['nama', 'no_hp']);
-        $akun->fill(['nama' => trim($isian['nama']), 'no_hp' => filled($isian['no_hp'] ?? null) ? $isian['no_hp'] : null])->save();
+        $akun->fill(['nama' => trim($isian['nama']), 'no_hp' => $isian['no_hp']])->save();
         Pegawai::query()->where('akun_id', $akun->id)->update(['nama' => $akun->nama]);
         [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $akun->only(['nama', 'no_hp']));
 

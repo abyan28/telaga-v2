@@ -68,13 +68,26 @@ class AturanIsianAkun
     }
 
     /**
+     * Nomor HP akun staf wajib (Task 12.6), karena pegawai berakun memakai nomor HP akunnya.
+     *
+     * @return list<mixed>
+     */
+    public static function noHpWajib(): array
+    {
+        return ['required', 'string', 'regex:/^[0-9]{9,14}$/'];
+    }
+
+    /**
      * Pesan untuk aturan nomor HP.
      *
      * @return array<string, string>
      */
     public static function pesanNoHp(string $kolom = 'no_hp'): array
     {
-        return ["{$kolom}.regex" => 'Nomor HP hanya boleh berisi angka, sepanjang 9 sampai 14 digit.'];
+        return [
+            "{$kolom}.required" => 'Nomor HP wajib diisi.',
+            "{$kolom}.regex" => 'Nomor HP hanya boleh berisi angka, sepanjang 9 sampai 14 digit.',
+        ];
     }
 
     /**

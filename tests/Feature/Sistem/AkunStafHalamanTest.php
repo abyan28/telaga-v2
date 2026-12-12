@@ -137,7 +137,7 @@ class AkunStafHalamanTest extends TestCase
         $jumlah = Akun::query()->count();
 
         Livewire::test(ManageAkunStaf::class)
-            ->callAction('create', ['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'peran' => $this->id(PeranBawaan::Guru)])
+            ->callAction('create', ['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890', 'peran' => $this->id(PeranBawaan::Guru)])
             ->assertNotified('Tidak dapat diproses');
 
         $this->assertSame($jumlah, Akun::query()->count());

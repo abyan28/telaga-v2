@@ -21,7 +21,7 @@ class BuatAkunStaf
     ) {}
 
     /**
-     * Membuat akun dari isian: nama, email, nomor HP (boleh kosong), dan peran (satu atau lebih, tanpa Wali).
+     * Membuat akun dari isian: nama, email, nomor HP, dan peran (satu atau lebih, tanpa Wali).
      * Username dibuat otomatis dari email. Pemberian peran tetap khusus Admin (alur 1).
      *
      * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed, peran?: mixed}  $data
@@ -35,7 +35,7 @@ class BuatAkunStaf
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255', Rule::unique('akun', 'email')],
-                'no_hp' => AturanIsianAkun::noHp(),
+                'no_hp' => AturanIsianAkun::noHpWajib(),
                 'peran' => ['required', 'array', 'min:1'],
                 'peran.*' => ['integer', 'distinct'],
             ],
@@ -48,7 +48,7 @@ class BuatAkunStaf
             $akun = Akun::query()->create([
                 'nama' => trim($isian['nama']),
                 'email' => $isian['email'],
-                'no_hp' => filled($isian['no_hp'] ?? null) ? $isian['no_hp'] : null,
+                'no_hp' => $isian['no_hp'],
                 'status' => Akun::STATUS_BELUM_AKTIF,
             ]);
 

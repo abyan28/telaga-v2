@@ -13,6 +13,7 @@ use App\Models\Sistem\Peran;
 use Filament\Actions\Testing\TestAction;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
+use Tests\Support\IsianPegawaiUji;
 use Tests\TestCase;
 
 /**
@@ -36,8 +37,8 @@ class PegawaiHalamanTest extends TestCase
         $operator = $this->sebagai(PeranBawaan::Operator);
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Siti']);
         Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Pak Budi']);
-        $berakun = app(SimpanPegawai::class)->handle($operator, $guru, ['jabatan' => 'Guru Kelompok A']);
-        $penjaga = app(SimpanPegawai::class)->handle($operator, null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah']);
+        $berakun = app(SimpanPegawai::class)->handle($operator, $guru, IsianPegawaiUji::lengkap(['jabatan' => 'Guru Kelompok A']));
+        $penjaga = app(SimpanPegawai::class)->handle($operator, null, IsianPegawaiUji::lengkap(['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah']));
 
         Livewire::test(DaftarPegawai::class)
             ->assertCanSeeTableRecords([$berakun, $penjaga])
@@ -49,8 +50,8 @@ class PegawaiHalamanTest extends TestCase
     public function test_saringan_akun_memisahkan_pegawai_tanpa_akun(): void
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
-        $berakun = app(SimpanPegawai::class)->handle($operator, Akun::factory()->berperan(PeranBawaan::Guru)->create(), ['jabatan' => 'Guru']);
-        $penjaga = app(SimpanPegawai::class)->handle($operator, null, ['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
+        $berakun = app(SimpanPegawai::class)->handle($operator, Akun::factory()->berperan(PeranBawaan::Guru)->create(), IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
+        $penjaga = app(SimpanPegawai::class)->handle($operator, null, IsianPegawaiUji::lengkap(['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']));
 
         Livewire::test(DaftarPegawai::class)
             ->filterTable('akun_ada', false)
@@ -67,7 +68,7 @@ class PegawaiHalamanTest extends TestCase
 
         Livewire::test(DaftarPegawai::class)
             ->assertActionVisible('create')
-            ->callAction('create', ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah', 'nik' => '3215010101800001', 'no_hp' => '081234567890'])
+            ->callAction('create', IsianPegawaiUji::lengkap(['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah', 'nik' => '3215010101800001']))
             ->assertHasNoFormErrors();
 
         $pegawai = Pegawai::query()->sole();
@@ -79,11 +80,11 @@ class PegawaiHalamanTest extends TestCase
     public function test_tambah_pegawai_gagal_bila_nik_bukan_16_angka_atau_sudah_dipakai(): void
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
-        app(SimpanPegawai::class)->handle($operator, null, ['fungsi' => 'tendik', 'nama' => 'Sudah Ada', 'nik' => '3215010101800001']);
+        app(SimpanPegawai::class)->handle($operator, null, IsianPegawaiUji::lengkap(['fungsi' => 'tendik', 'nama' => 'Sudah Ada', 'nik' => '3215010101800001']));
 
         foreach (['123', '3215010101800001'] as $nik) {
             Livewire::test(DaftarPegawai::class)
-                ->callAction('create', ['fungsi' => 'tendik', 'nama' => 'Orang Baru', 'nik' => $nik])
+                ->callAction('create', IsianPegawaiUji::lengkap(['fungsi' => 'tendik', 'nama' => 'Orang Baru', 'nik' => $nik]))
                 ->assertNotified('Tidak dapat diproses');
         }
 
@@ -105,7 +106,7 @@ class PegawaiHalamanTest extends TestCase
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Siti']);
-        $pegawai = app(SimpanPegawai::class)->handle($operator, $guru, ['jabatan' => 'Guru', 'gelar' => 'S.Pd']);
+        $pegawai = app(SimpanPegawai::class)->handle($operator, $guru, IsianPegawaiUji::lengkap(['jabatan' => 'Guru', 'gelar' => 'S.Pd']));
 
         Livewire::test(DaftarPegawai::class)
             ->mountAction(TestAction::make('edit')->table($pegawai))
@@ -124,10 +125,10 @@ class PegawaiHalamanTest extends TestCase
     public function test_hubungkan_akun_dari_baris_pegawai_menolak_akun_yang_sudah_terhubung_ke_pegawai_lain(): void
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
-        $penjaga = app(SimpanPegawai::class)->handle($operator, null, ['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
+        $penjaga = app(SimpanPegawai::class)->handle($operator, null, IsianPegawaiUji::lengkap(['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']));
         $bebas = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Akun Bebas']);
         $terpakai = Akun::factory()->berperan(PeranBawaan::Guru)->create();
-        app(SimpanPegawai::class)->handle($operator, $terpakai, ['jabatan' => 'Guru']);
+        app(SimpanPegawai::class)->handle($operator, $terpakai, IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
 
         Livewire::test(DaftarPegawai::class)
             ->assertActionVisible(TestAction::make('hubungkan')->table($penjaga))
@@ -147,7 +148,7 @@ class PegawaiHalamanTest extends TestCase
     public function test_hubungkan_dan_buat_akun_tidak_tampil_pada_pegawai_yang_sudah_berakun(): void
     {
         $admin = $this->sebagai(PeranBawaan::Admin);
-        $berakun = app(SimpanPegawai::class)->handle($admin, Akun::factory()->berperan(PeranBawaan::Guru)->create(), ['jabatan' => 'Guru']);
+        $berakun = app(SimpanPegawai::class)->handle($admin, Akun::factory()->berperan(PeranBawaan::Guru)->create(), IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
 
         Livewire::test(DaftarPegawai::class)
             ->assertActionHidden(TestAction::make('hubungkan')->table($berakun))
@@ -157,7 +158,7 @@ class PegawaiHalamanTest extends TestCase
     public function test_admin_membuat_akun_dari_baris_pegawai_tetapi_operator_tidak_melihat_tombolnya(): void
     {
         $admin = $this->sebagai(PeranBawaan::Admin);
-        $penjaga = app(SimpanPegawai::class)->handle($admin, null, ['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
+        $penjaga = app(SimpanPegawai::class)->handle($admin, null, IsianPegawaiUji::lengkap(['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']));
 
         Livewire::test(DaftarPegawai::class)
             ->assertActionVisible(TestAction::make('buatAkun')->table($penjaga))
@@ -169,7 +170,7 @@ class PegawaiHalamanTest extends TestCase
         $this->assertSame($akun->id, $penjaga->fresh()->akun_id);
 
         $this->sebagai(PeranBawaan::Operator);
-        $lain = app(SimpanPegawai::class)->handle($admin, null, ['nama' => 'Pak Lain', 'fungsi' => 'tendik']);
+        $lain = app(SimpanPegawai::class)->handle($admin, null, IsianPegawaiUji::lengkap(['nama' => 'Pak Lain', 'fungsi' => 'tendik']));
 
         Livewire::test(DaftarPegawai::class)
             ->assertActionHidden(TestAction::make('buatAkun')->table($lain))
@@ -180,9 +181,9 @@ class PegawaiHalamanTest extends TestCase
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'status' => Akun::STATUS_BELUM_AKTIF]);
-        $pegawai = app(SimpanPegawai::class)->handle($operator, $guru, [
+        $pegawai = app(SimpanPegawai::class)->handle($operator, $guru, IsianPegawaiUji::lengkap([
             'jabatan' => 'Guru Kelompok B', 'gelar' => 'S.Pd', 'nik' => '3215010101800001', 'status_kepegawaian' => 'gty',
-        ]);
+        ]));
 
         $this->get("/staf/pegawai/{$pegawai->id}")
             ->assertOk()
@@ -200,7 +201,7 @@ class PegawaiHalamanTest extends TestCase
     public function test_halaman_rincian_pegawai_tanpa_akun_menawarkan_hubungkan_akun(): void
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
-        $penjaga = app(SimpanPegawai::class)->handle($operator, null, ['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah']);
+        $penjaga = app(SimpanPegawai::class)->handle($operator, null, IsianPegawaiUji::lengkap(['fungsi' => 'tendik', 'nama' => 'Pak Penjaga', 'jabatan' => 'Penjaga Sekolah']));
         $bebas = Akun::factory()->berperan(PeranBawaan::Guru)->create();
 
         $this->get("/staf/pegawai/{$penjaga->id}")
@@ -220,7 +221,7 @@ class PegawaiHalamanTest extends TestCase
     public function test_ubah_dari_halaman_rincian_menyimpan_data(): void
     {
         $operator = $this->sebagai(PeranBawaan::Operator);
-        $pegawai = app(SimpanPegawai::class)->handle($operator, null, ['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
+        $pegawai = app(SimpanPegawai::class)->handle($operator, null, IsianPegawaiUji::lengkap(['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']));
 
         Livewire::test(LihatPegawai::class, ['record' => $pegawai->id])
             ->callAction('edit', ['nama' => 'Pak Penjaga Utama', 'jabatan' => 'Kepala Penjaga'])
@@ -249,7 +250,7 @@ class PegawaiHalamanTest extends TestCase
 
         Livewire::test(ManageAkunStaf::class)
             ->assertActionVisible(TestAction::make('profil')->table($guru))
-            ->callAction(TestAction::make('profil')->table($guru), ['nama' => 'Bu Siti', 'jabatan' => 'Kepala RA', 'nik' => '3215010101800001'])
+            ->callAction(TestAction::make('profil')->table($guru), IsianPegawaiUji::lengkap(['nama' => 'Bu Siti', 'jabatan' => 'Kepala RA', 'nik' => '3215010101800001']))
             ->assertHasNoFormErrors();
 
         $pegawai = $guru->fresh()->pegawai;
@@ -261,7 +262,7 @@ class PegawaiHalamanTest extends TestCase
     {
         $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();
-        app(SimpanPegawai::class)->handle($operator, $guru, ['jabatan' => 'Guru Kelompok B', 'nik' => '3215010101800001', 'nuptk' => '1234567890123456']);
+        app(SimpanPegawai::class)->handle($operator, $guru, IsianPegawaiUji::lengkap(['jabatan' => 'Guru Kelompok B', 'nik' => '3215010101800001', 'nuptk' => '1234567890123456']));
 
         $this->actingAs($guru)->get('/staf/profil')
             ->assertOk()

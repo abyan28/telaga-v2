@@ -122,31 +122,32 @@ class PegawaiResource extends Resource
                 TextInput::make('nama')->label('Nama')->required()->maxLength(100)
                     ->helperText(fn (mixed $record): ?string => self::akunDari($record) === null ? null : 'Mengubah nama juga mengubah nama akun yang terhubung.')
                     ->extraInputAttributes(ValidasiPeramban::atribut()),
-                TextInput::make('gelar')->label('Gelar di Belakang Nama')->helperText('Misalnya S.Pd.')->maxLength(50),
-                Select::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan()),
-                TextInput::make('nik')->label('NIK')->inputMode('numeric')->maxLength(16)
+                TextInput::make('gelar')->label('Gelar di Belakang Nama')->helperText('Misalnya S. Pd.')->maxLength(50),
+                Select::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan())->required(),
+                TextInput::make('nik')->label('NIK')->required()->inputMode('numeric')->maxLength(16)
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NIK harus 16 angka.'])),
                 TextInput::make('nuptk')->label('NUPTK')->inputMode('numeric')->maxLength(16)
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NUPTK harus 16 angka.'])),
-                TextInput::make('tempat_lahir')->label('Tempat Lahir')->maxLength(100),
-                DatePicker::make('tanggal_lahir')->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
+                TextInput::make('tempat_lahir')->label('Tempat Lahir')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+                DatePicker::make('tanggal_lahir')->label('Tanggal Lahir')->required()->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 TextInput::make('no_hp')->label('Nomor HP')
-                    ->helperText('Boleh kosong. Hanya angka, 9 sampai 14 digit.')
+                    ->required()
+                    ->helperText('Hanya angka, 9 sampai 14 digit.')
                     ->tel()->inputMode('numeric')->maxLength(14)
                     ->visible(fn (mixed $record): bool => self::akunDari($record) === null)
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.'])),
-                Textarea::make('alamat')->label('Alamat')->maxLength(255)->columnSpanFull(),
+                Textarea::make('alamat')->label('Alamat')->required()->maxLength(255)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
             ]),
             Section::make('Jabatan')->icon('lucide-briefcase')->columns(2)->schema([
-                TextInput::make('jabatan')->label('Jabatan')->helperText('Misalnya Kepala RA atau Guru. Dipakai di surat.')->maxLength(100),
+                TextInput::make('jabatan')->label('Jabatan')->required()->helperText('Misalnya Kepala RA atau Guru. Dipakai di surat.')->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
                 Select::make('fungsi')->label('Fungsi')->options(FungsiPegawai::pilihan())->required()
                     ->disabled(fn (mixed $record): bool => Pegawai::akunSelaluGuru(self::akunDari($record)))
                     ->helperText(fn (mixed $record): string => Pegawai::akunSelaluGuru(self::akunDari($record))
                         ? 'Akun berperan Guru atau Kepala RA selalu Guru.'
                         : 'Menentukan lembar di Excel Daftar GTK. Tugas rangkapan ditulis di Jabatan.'),
-                Select::make('status_kepegawaian')->label('Status Kepegawaian')->options(StatusKepegawaian::pilihan()),
+                Select::make('status_kepegawaian')->label('Status Kepegawaian')->options(StatusKepegawaian::pilihan())->required(),
                 DatePicker::make('mulai_mengajar')->label('Mulai Mengajar')->native(false)->displayFormat('d/m/Y'),
-                Select::make('pendidikan_terakhir')->label('Pendidikan Terakhir')->options(PendidikanOrangTua::pilihan()),
+                Select::make('pendidikan_terakhir')->label('Pendidikan Terakhir')->options(PendidikanOrangTua::pilihan())->required(),
                 TextInput::make('jurusan')->label('Jurusan')->maxLength(100),
                 Toggle::make('sertifikasi_pendidik')->label('Sudah Sertifikasi Pendidik'),
                 Toggle::make('wajib_absen')

@@ -37,6 +37,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DataAkademikUji;
 use Tests\Support\DataMuridUji;
 use Tests\Support\DataPpdbUji;
+use Tests\Support\IsianPegawaiUji;
 use Tests\TestCase;
 
 /**
@@ -71,7 +72,7 @@ class PegawaiWaliTest extends TestCase
      */
     private function penjaga(string $nama = 'Pak Penjaga', ?string $noHp = null): Pegawai
     {
-        return app(SimpanPegawai::class)->handle($this->operator, null, ['fungsi' => 'tendik', 'nama' => $nama, 'no_hp' => $noHp]);
+        return app(SimpanPegawai::class)->handle($this->operator, null, IsianPegawaiUji::lengkap(['fungsi' => 'tendik', 'nama' => $nama] + ($noHp === null ? [] : ['no_hp' => $noHp])));
     }
 
     /**
@@ -132,7 +133,7 @@ class PegawaiWaliTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
 
-        app(SimpanPegawai::class)->handle($this->operator, $wali, ['jabatan' => 'Guru']);
+        app(SimpanPegawai::class)->handle($this->operator, $wali, IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
     }
 
     // --- Buat Akun Wali dari baris pegawai ---
@@ -196,7 +197,7 @@ class PegawaiWaliTest extends TestCase
     public function test_email_milik_akun_yang_terhubung_ke_pegawai_lain_ditolak_tanpa_sisa(): void
     {
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create(['email' => 'siti@contoh.test']);
-        app(SimpanPegawai::class)->handle($this->operator, $guru, ['jabatan' => 'Guru']);
+        app(SimpanPegawai::class)->handle($this->operator, $guru, IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
         $penjaga = $this->penjaga();
         $anak = $this->buatMurid();
 
@@ -244,7 +245,7 @@ class PegawaiWaliTest extends TestCase
 
     public function test_pegawai_yang_sudah_berakun_tidak_dapat_dibuatkan_akun_wali(): void
     {
-        $pegawai = app(SimpanPegawai::class)->handle($this->operator, Akun::factory()->berperan(PeranBawaan::Guru)->create(), ['jabatan' => 'Guru']);
+        $pegawai = app(SimpanPegawai::class)->handle($this->operator, Akun::factory()->berperan(PeranBawaan::Guru)->create(), IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
 
         $this->expectException(ValidationException::class);
 
@@ -284,7 +285,7 @@ class PegawaiWaliTest extends TestCase
     public function test_aksi_buat_akun_wali_tampil_bagi_operator_dan_admin_pada_pegawai_tanpa_akun(): void
     {
         $penjaga = $this->penjaga();
-        $berakun = app(SimpanPegawai::class)->handle($this->operator, Akun::factory()->berperan(PeranBawaan::Guru)->create(), ['jabatan' => 'Guru']);
+        $berakun = app(SimpanPegawai::class)->handle($this->operator, Akun::factory()->berperan(PeranBawaan::Guru)->create(), IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
 
         foreach ([$this->operator, $this->admin] as $pelaku) {
             $this->actingAs($pelaku);
@@ -349,7 +350,7 @@ class PegawaiWaliTest extends TestCase
         $penjaga = $this->penjaga();
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Pak Budi Wali']);
         $terpakai = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Terpakai']);
-        app(SimpanPegawai::class)->handle($this->operator, $terpakai, ['jabatan' => 'Guru']);
+        app(SimpanPegawai::class)->handle($this->operator, $terpakai, IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
 
         Livewire::test(DaftarPegawai::class)
             ->callAction(TestAction::make('hubungkan')->table($penjaga), ['akun_id' => $terpakai->id])
@@ -384,7 +385,7 @@ class PegawaiWaliTest extends TestCase
     {
         $this->actingAs($this->operator);
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();
-        $pegawai = app(SimpanPegawai::class)->handle($this->operator, $guru, ['jabatan' => 'Guru']);
+        $pegawai = app(SimpanPegawai::class)->handle($this->operator, $guru, IsianPegawaiUji::lengkap(['jabatan' => 'Guru']));
         $this->buatMurid(['nama_lengkap' => 'Anak Orang Lain']);
 
         $this->get("/staf/pegawai/{$pegawai->id}")->assertOk()->assertDontSee('Anak Orang Lain');
@@ -428,7 +429,7 @@ class PegawaiWaliTest extends TestCase
         $this->actingAs($this->operator);
         $anak = $this->buatMurid();
         $this->buatAkunWali($this->operator, $this->penjaga(), [], [$anak]);
-        $berstaf = app(SimpanPegawai::class)->handle($this->operator, Akun::factory()->berperan(PeranBawaan::Operator)->create(), ['jabatan' => 'Staf']);
+        $berstaf = app(SimpanPegawai::class)->handle($this->operator, Akun::factory()->berperan(PeranBawaan::Operator)->create(), IsianPegawaiUji::lengkap(['jabatan' => 'Staf']));
         $wali = Pegawai::query()->whereNot('id', $berstaf->id)->sole();
 
         Livewire::test(DaftarPegawai::class)

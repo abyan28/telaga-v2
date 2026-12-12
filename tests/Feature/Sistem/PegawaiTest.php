@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\IsianPegawaiUji;
 use Tests\TestCase;
 
 /**
@@ -77,6 +78,11 @@ class PegawaiTest extends TestCase
      */
     private function simpan(Akun $pelaku, Pegawai|Akun|null $sasaran, array $data): Pegawai
     {
+        // Pegawai baru wajib lengkap, jadi isian yang tidak diuji diisi bawaan.
+        if ($sasaran === null || ($sasaran instanceof Akun && Pegawai::query()->where('akun_id', $sasaran->id)->doesntExist())) {
+            $data = IsianPegawaiUji::lengkap($data);
+        }
+
         return app(SimpanPegawai::class)->handle($pelaku, $sasaran, $data);
     }
 
@@ -168,7 +174,7 @@ class PegawaiTest extends TestCase
         $guru = $this->guru();
         $this->simpan($admin, $guru, ['jabatan' => 'Guru']);
 
-        app(UbahAkunStaf::class)->handle($admin, $guru, ['nama' => 'Siti Baru', 'email' => $guru->email, 'no_hp' => null, 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
+        app(UbahAkunStaf::class)->handle($admin, $guru, ['nama' => 'Siti Baru', 'email' => $guru->email, 'no_hp' => '081234567890', 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
 
         $this->assertSame('Siti Baru', $guru->fresh()->pegawai->nama);
     }
@@ -184,26 +190,42 @@ class PegawaiTest extends TestCase
         $this->assertSame('081111111111', $pegawai->fresh()->load('akun')->nomorHp());
     }
 
-    public function test_semua_isian_selain_nama_tidak_wajib_dan_teks_kosong_menjadi_null(): void
+    public function test_isian_wajib_ditolak_saat_menambah_dan_saat_dikosongkan(): void
     {
-        $pegawai = $this->simpan($this->operator(), $this->guru(), ['jabatan' => '  ', 'nik' => '', 'gelar' => ' M.Pd ']);
+        $operator = $this->operator();
+        $wajib = ['jenis_kelamin', 'nik', 'tempat_lahir', 'tanggal_lahir', 'no_hp', 'alamat', 'jabatan', 'status_kepegawaian', 'pendidikan_terakhir'];
 
-        $this->assertNull($pegawai->jabatan);
-        $this->assertNull($pegawai->nik);
-        $this->assertSame('M.Pd', $pegawai->gelar);
+        try {
+            app(SimpanPegawai::class)->handle($operator, null, ['nama' => 'Pak Baru', 'fungsi' => 'tendik']);
+            $this->fail('Isian wajib kosong diterima.');
+        } catch (ValidationException $e) {
+            $this->assertEqualsCanonicalizing($wajib, array_keys($e->errors()));
+        }
+
+        $penjaga = $this->simpan($operator, null, ['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
+
+        foreach ($wajib as $kolom) {
+            try {
+                $this->simpan($operator, $penjaga, [$kolom => ' ']);
+                $this->fail("{$kolom} dapat dikosongkan.");
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey($kolom, $e->errors());
+            }
+        }
     }
 
-    public function test_isian_yang_dikosongkan_menjadi_null(): void
+    public function test_isian_opsional_boleh_kosong_dan_teks_kosong_menjadi_null(): void
     {
         $guru = $this->guru();
         $operator = $this->operator();
         $this->simpan($operator, $guru, $this->isian());
 
-        $this->simpan($operator, $guru, ['nik' => '', 'status_kepegawaian' => null]);
+        $pegawai = $this->simpan($operator, $guru->fresh()->pegawai, ['gelar' => ' M.Pd ', 'nuptk' => '', 'jurusan' => '  ', 'mulai_mengajar' => null]);
 
-        $pegawai = $guru->fresh()->pegawai;
-        $this->assertNull($pegawai->nik);
-        $this->assertNull($pegawai->status_kepegawaian);
+        $this->assertSame('M.Pd', $pegawai->gelar);
+        $this->assertNull($pegawai->nuptk);
+        $this->assertNull($pegawai->jurusan);
+        $this->assertNull($pegawai->mulai_mengajar);
     }
 
     /**
@@ -553,7 +575,7 @@ class PegawaiTest extends TestCase
 
     public function test_akun_staf_baru_dari_manajemen_akun_belum_punya_pegawai(): void
     {
-        $akun = app(BuatAkunStaf::class)->handle($this->admin(), ['nama' => 'Guru Baru', 'email' => 'baru@contoh.test', 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
+        $akun = app(BuatAkunStaf::class)->handle($this->admin(), ['nama' => 'Guru Baru', 'email' => 'baru@contoh.test', 'no_hp' => '081234567890', 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
 
         $this->assertNull($akun->pegawai);
         $this->assertSame(0, Pegawai::query()->count());

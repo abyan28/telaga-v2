@@ -514,6 +514,19 @@ class PengumumanTest extends TestCase
         Livewire::test(ManagePengumuman::class)->assertSee('Terbit Wali Kelas')->assertDontSee('Draf Operator');
     }
 
+    public function test_rincian_penerima_wajib_di_formulir_sesuai_sasaran(): void
+    {
+        $this->actingAs($this->operator);
+
+        foreach (['tingkat' => 'tingkat_ids', 'kelas' => 'kelas_ids', 'pendaftar_ppdb' => 'periode_ids'] as $sasaran => $isian) {
+            Livewire::test(ManagePengumuman::class)
+                ->callAction('create', ['judul' => 'Rapat', 'isi' => 'Sabtu.', 'sasaran' => $sasaran])
+                ->assertHasFormErrors([$isian => 'required']);
+        }
+
+        $this->assertSame(0, Pengumuman::query()->count());
+    }
+
     public function test_buat_terbitkan_dan_tarik_dari_halaman_staf(): void
     {
         $this->actingAs($this->operator);

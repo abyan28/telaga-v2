@@ -121,7 +121,7 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 | `nama` | VARCHAR(100) | ya | |
 | `email` | VARCHAR(255) | ya | Unik. Disimpan dalam huruf kecil. |
 | `username` | VARCHAR(50) | ya | Unik. Tidak boleh berisi `@`. Dibuat otomatis dari bagian depan email saat akun dibuat. |
-| `no_hp` | VARCHAR(20) | tidak | Untuk mengirim tautan secara manual, misalnya lewat WhatsApp |
+| `no_hp` | VARCHAR(20) | tidak | Untuk mengirim tautan secara manual, misalnya lewat WhatsApp. Wajib untuk akun staf yang dibuat atau diubah Admin |
 | `password` | VARCHAR(255) | tidak | Hash kata sandi. Kosong sampai akun diaktifkan. |
 | `remember_token` | VARCHAR(100) | tidak | Bawaan Laravel untuk "ingat saya" |
 | `status` | VARCHAR(20) | ya | `belum_aktif` (bawaan), `aktif`, `nonaktif` |
@@ -138,7 +138,7 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 - Akun tidak pernah dihapus (lihat Menghapus data di atas).
 
 ### pegawai
-Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti penjaga. Pegawai dicatat terpisah dari `akun`, karena tidak semua pegawai punya akun masuk dan `akun` dipakai semua pengguna termasuk wali. Nama pegawai disimpan di sini, dan akun yang terhubung mengikutinya. `wajib_absen` tetap di `akun`, karena pengaturan perilaku akun.
+Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti penjaga. Pegawai dicatat terpisah dari `akun`, karena tidak semua pegawai punya akun masuk dan `akun` dipakai semua pengguna termasuk wali. Isian wajib pegawai (bagian 10 `docs/alur-dan-aturan.md`) diperiksa aplikasi; kolomnya tetap boleh kosong untuk data lama. Nama pegawai disimpan di sini, dan akun yang terhubung mengikutinya. `wajib_absen` tetap di `akun`, karena pengaturan perilaku akun.
 
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|

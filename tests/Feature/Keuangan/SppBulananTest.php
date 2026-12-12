@@ -30,6 +30,7 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\DataAkademikUji;
 use Tests\Support\DataMuridUji;
+use Tests\Support\DataPengaturanUji;
 use Tests\Support\DataTagihanUji;
 use Tests\TestCase;
 
@@ -40,6 +41,7 @@ class SppBulananTest extends TestCase
 {
     use DataAkademikUji;
     use DataMuridUji;
+    use DataPengaturanUji;
     use DataTagihanUji;
     use RefreshDatabase;
 
@@ -303,6 +305,7 @@ class SppBulananTest extends TestCase
 
     public function test_tanggal_pembuatan_spp_disimpan_dari_halaman_pengaturan(): void
     {
+        $this->isiIdentitas();
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());
 
         Livewire::test(HalamanPengaturan::class)

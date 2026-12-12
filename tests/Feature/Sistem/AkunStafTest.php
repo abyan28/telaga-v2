@@ -118,14 +118,20 @@ class AkunStafTest extends TestCase
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'akun.peran_atur')->count());
     }
 
-    public function test_email_dirapikan_dan_tanpa_nomor_hp_disimpan_kosong(): void
+    public function test_email_dirapikan_dan_nomor_hp_wajib(): void
     {
         Notification::fake();
 
-        $akun = app(BuatAkunStaf::class)->handle($this->admin(), $this->isian(['email' => '  Siti.Aminah@Contoh.TEST ', 'no_hp' => '']));
+        $akun = app(BuatAkunStaf::class)->handle($this->admin(), $this->isian(['email' => '  Siti.Aminah@Contoh.TEST ']));
 
         $this->assertSame('siti.aminah@contoh.test', $akun->email);
-        $this->assertNull($akun->no_hp);
+
+        try {
+            app(BuatAkunStaf::class)->handle($this->admin(), $this->isian(['email' => 'lain@contoh.test', 'no_hp' => '']));
+            $this->fail('Nomor HP wajib.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['Nomor HP wajib diisi.'], $e->errors()['no_hp']);
+        }
     }
 
     public function test_email_yang_sudah_dipakai_ditolak_tanpa_membedakan_huruf(): void
@@ -285,7 +291,7 @@ class AkunStafTest extends TestCase
         $this->masukkanSesi($akun);
         TokenAkun::buat($akun, JenisToken::GantiEmail, 'pending@contoh.test');
 
-        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => $akun->nama, 'no_hp' => null, 'email' => 'baru@contoh.test']));
+        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => $akun->nama, 'email' => 'baru@contoh.test']));
 
         $akun->refresh();
         $this->assertSame('baru@contoh.test', $akun->email);
@@ -306,7 +312,7 @@ class AkunStafTest extends TestCase
         $akun = Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create();
         $tautanLama = TokenAkun::buat($akun, JenisToken::Aktivasi);
 
-        app(UbahAkunStaf::class)->handle($this->admin(), $akun, $this->isian(['nama' => $akun->nama, 'no_hp' => null, 'email' => 'baru@contoh.test']));
+        app(UbahAkunStaf::class)->handle($this->admin(), $akun, $this->isian(['nama' => $akun->nama, 'email' => 'baru@contoh.test']));
 
         $this->assertSame(Akun::STATUS_BELUM_AKTIF, $akun->fresh()->status);
         Notification::assertSentTo($akun, TautanAktivasi::class);
@@ -319,7 +325,7 @@ class AkunStafTest extends TestCase
         Notification::fake();
         $akun = Akun::factory()->nonaktifManual()->berperan(PeranBawaan::Guru)->create();
 
-        app(UbahAkunStaf::class)->handle($this->admin(), $akun, $this->isian(['nama' => $akun->nama, 'no_hp' => null, 'email' => 'baru@contoh.test']));
+        app(UbahAkunStaf::class)->handle($this->admin(), $akun, $this->isian(['nama' => $akun->nama, 'email' => 'baru@contoh.test']));
 
         $this->assertSame(Akun::STATUS_NONAKTIF, $akun->fresh()->status);
         $this->assertSame('baru@contoh.test', $akun->fresh()->email);
@@ -332,7 +338,7 @@ class AkunStafTest extends TestCase
         Akun::factory()->berperan(PeranBawaan::Admin)->create();
 
         try {
-            app(UbahAkunStaf::class)->handle($admin, $admin, $this->isian(['nama' => $admin->nama, 'no_hp' => null, 'email' => 'baru@contoh.test', 'peran' => $this->id(PeranBawaan::Admin)]));
+            app(UbahAkunStaf::class)->handle($admin, $admin, $this->isian(['nama' => $admin->nama, 'email' => 'baru@contoh.test', 'peran' => $this->id(PeranBawaan::Admin)]));
             $this->fail('Email sendiri diganti lewat Profil.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('email', $e->errors());
@@ -346,7 +352,7 @@ class AkunStafTest extends TestCase
         $pengelola = $this->pengelola();
 
         try {
-            app(UbahAkunStaf::class)->handle($pengelola, $adminTerakhir, $this->isian(['nama' => $adminTerakhir->nama, 'no_hp' => null, 'email' => 'baru@contoh.test', 'peran' => $this->id(PeranBawaan::Admin)]));
+            app(UbahAkunStaf::class)->handle($pengelola, $adminTerakhir, $this->isian(['nama' => $adminTerakhir->nama, 'email' => 'baru@contoh.test', 'peran' => $this->id(PeranBawaan::Admin)]));
             $this->fail('Admin aktif terakhir tidak boleh menjadi Belum aktif.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('email', $e->errors());

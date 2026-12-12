@@ -115,7 +115,7 @@ Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar em
 
 | Akun | Dibuat oleh | Cara |
 |---|---|---|
-| Guru dan staf | Admin | Admin mengisi nama, email, dan peran. Sistem mengirim tautan aktivasi. |
+| Guru dan staf | Admin | Admin mengisi nama, email, nomor HP, dan peran, semuanya wajib. Sistem mengirim tautan aktivasi. |
 | Wali murid yang sudah bersekolah | Operator | Satu per satu di halaman Akun Wali, atau massal saat impor Excel murid (kolom Email Wali). Impor tidak mengirim email. Tautan aktivasi dikirim dari Akun Wali, satu per satu atau dengan mencentang beberapa akun lalu Kirim Tautan Aktivasi. |
 | Calon wali | Mendaftar sendiri saat PPDB, atau dibantu Operator | Lihat bagian 5. |
 
@@ -568,7 +568,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - BOP hanya menjadi kategori uang masuk. Tidak ada laporan penggunaan BOP terpisah.
 
 ### Pencatatan kas
-- Bendahara mencatat tanggal, akun, kategori, nominal, dan keterangan. Foto nota boleh dilampirkan, tetapi tidak wajib.
+- Bendahara mencatat tanggal, akun, kategori, dan nominal. Keterangan dan foto nota boleh ditambahkan, tetapi tidak wajib.
 - Uang keluar tidak memerlukan persetujuan. Bendahara langsung mencatat, dan Kepala RA memantau lewat laporan.
 - **Pindah dana** antar-akun, misalnya menyetor uang tunai ke bank, tidak dihitung sebagai uang masuk atau keluar. Pengurangan di akun asal dan penambahan di akun tujuan dicatat bersamaan. Uang tabungan di dalamnya tidak perlu dipisahkan.
 
@@ -746,6 +746,7 @@ Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat me
 **Pembuat**
 - Operator dan Kepala RA dapat mengirim ke semua sasaran.
 - Wali kelas dapat mengirim hanya ke kelasnya sendiri, selama penugasannya berlaku.
+- Untuk sasaran per tingkat, per kelas, atau Pendaftar PPDB, minimal satu tingkat, kelas, atau periode wajib dipilih.
 - Pengumuman tidak perlu disetujui Kepala RA sebelum terbit. Kepala RA dapat melihat semua pengumuman dan menariknya.
 - Pembuat dapat mengubah dan menarik pengumumannya sendiri.
 
@@ -901,7 +902,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Guru dan Kepala RA ditandai otomatis. Staf lain ditandai di halaman Pegawai. Hari kerja seorang pegawai dihitung sejak tanggal ia ditandai, sehingga hari sebelumnya tidak pernah berstatus Tanpa keterangan (keputusan pemilik projek, 2026-12-08).
 - Pegawai dicatat terpisah dari akun (keputusan pemilik projek, 2026-12-10). Nama pegawai disimpan di data pegawai, dan akun yang terhubung mengikutinya: mengubah nama pegawai mengubah nama akunnya, dan mengubah nama akun di Manajemen Akun mengubah nama pegawainya. Pegawai tanpa akun hanya dicatat: tampil di daftar pegawai, papan data sekolah, Excel Daftar GTK (di lembar sesuai Fungsinya), dan dapat dipilih di surat. Pegawai dapat dihubungkan ke akun belakangan, dan satu akun hanya satu pegawai. Akun yang hanya berperan Wali boleh dihubungkan ke pegawai (pegawai yang juga wali murid memakai satu akun, Task 11.13). Pegawai yang terhubung ke akun tanpa peran staf tidak ikut absensi: tanda wajib absen tidak berlaku dan tidak ditampilkan untuknya, dan akunnya tetap tidak dapat membuka panel staf.
 - Jabatan dan NUPTK guru dan staf disimpan di data pegawai, bukan di akun. Keduanya dipakai di surat (bagian 11). NIP tidak disimpan. Rapor hanya memakai nama (bagian 9).
-- Data pegawai juga menyimpan data lain: nomor HP (khusus pegawai tanpa akun, yang berakun memakai nomor HP akunnya), gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY/PTY, GTT/PTT, atau Lainnya), Fungsi (Guru atau Tenaga Kependidikan), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. NUPTK harus tepat 16 angka jika diisi. Selain nama dan Fungsi, semuanya tidak wajib. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Pemegang izin `pegawai.kelola` (bawaan Operator dan Admin) dapat menambah pegawai, melihat rinciannya, dan mengubahnya dari halaman Pegawai, atau lewat aksi Lengkapi Profil di Manajemen Akun. Admin tetap membuat akun login di Manajemen Akun (atau lewat aksi Buat Akun di baris pegawai), lalu menghubungkannya ke pegawai. Pegawai hanya melihat data kepegawaiannya sendiri di halaman Profil, tanpa NIK dan NUPTK. NIK dan NUPTK tidak tampil di halaman lain.
+- Data pegawai juga menyimpan data lain: nomor HP (khusus pegawai tanpa akun, yang berakun memakai nomor HP akunnya), gelar, NIK, NUPTK, jenis kelamin, tempat dan tanggal lahir, pendidikan terakhir dan jurusan, status kepegawaian (GTY/PTY, GTT/PTT, atau Lainnya), Fungsi (Guru atau Tenaga Kependidikan), tanggal mulai mengajar, status sertifikasi pendidik, dan alamat. Wajib diisi: nama, jenis kelamin, NIK, tempat dan tanggal lahir, nomor HP, alamat, jabatan, status kepegawaian, pendidikan terakhir, dan Fungsi. Gelar, NUPTK, jurusan, tanggal mulai mengajar, dan sertifikasi tidak wajib. NUPTK harus tepat 16 angka jika diisi. Dipakai untuk Excel Daftar GTK (membantu mengisi EMIS GTK) dan tabel pendidik di Excel papan data sekolah (bagian 4). Pemegang izin `pegawai.kelola` (bawaan Operator dan Admin) dapat menambah pegawai, melihat rinciannya, dan mengubahnya dari halaman Pegawai, atau lewat aksi Lengkapi Profil di Manajemen Akun. Admin tetap membuat akun login di Manajemen Akun (atau lewat aksi Buat Akun di baris pegawai), lalu menghubungkannya ke pegawai. Pegawai hanya melihat data kepegawaiannya sendiri di halaman Profil, tanpa NIK dan NUPTK. NIK dan NUPTK tidak tampil di halaman lain.
 - **Fungsi** menentukan lembar pegawai di Excel Daftar GTK. Akun berperan Guru atau Kepala RA otomatis Guru dan terkunci, apa pun peran lainnya. Fungsinya dibaca dari peran akun, sehingga ikut berubah saat peran itu dicabut atau ditambahkan. Akun tanpa peran itu bawaannya Tenaga Kependidikan dan boleh dipilih. Pegawai tanpa akun wajib dipilih. Tugas rangkapan (bendahara, sekretaris, dan sejenisnya) ditulis di Jabatan, yang tampil di kolom Tugas Excel. Guru yang mengajar sebaiknya selalu diberi peran Guru, karena peran itu juga yang membuatnya wajib absen dan dapat mengisi rapor.
 
 ### Hari dan jam kerja
@@ -1073,7 +1074,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Susunan dan tampilan landing page 
 ### Isi landing page
 - Landing page terdiri dari bagian yang tetap. Operator mengisi kolom setiap bagian, tetapi tidak dapat menambah bagian atau mengubah urutannya.
 - Bagian yang belum ada isinya tidak ditampilkan.
-- Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
+- Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Nama sekolah, NSM, NPSN, alamat, dan kota wajib diisi dan tidak dapat dikosongkan lagi. Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
 - Perubahan isi landing page langsung tampil, tanpa persetujuan Kepala RA.
 - Program Kelas, Kegiatan Belajar, Sehari di sekolah (jadwal), Pembiasaan Islami, dan Fasilitas diisi Operator sebagai daftar. Daftar yang kosong membuat bagiannya tidak tampil (keputusan pemilik projek, 2026-12-08).
 - Judul dan kalimat pengantar setiap bagian, serta kalimat ajakan di kaki halaman, boleh diubah Operator. Isian yang dikosongkan memakai bawaan (keputusan pemilik projek, 2026-12-08).

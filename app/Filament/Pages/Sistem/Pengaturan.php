@@ -141,15 +141,18 @@ class Pengaturan extends Page
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     TextInput::make(KunciPengaturan::NamaSekolah->value)
                         ->label('Nama Sekolah')
+                        ->required()
                         ->maxLength(150)
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     TextInput::make(KunciPengaturan::Kota->value)
                         ->label('Kota')
+                        ->required()
                         ->helperText('Tempat di pengesahan rapor dan surat.')
                         ->maxLength(100)
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     TextInput::make(KunciPengaturan::Nsm->value)
                         ->label('NSM')
+                        ->required()
                         ->maxLength(12)
                         ->inputMode('numeric')
                         ->helperText('12 digit angka. Dipakai sebagai awalan NIS.')
@@ -159,6 +162,7 @@ class Pengaturan extends Page
                         ])),
                     TextInput::make(KunciPengaturan::Npsn->value)
                         ->label('NPSN')
+                        ->required()
                         ->maxLength(8)
                         ->inputMode('numeric')
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
@@ -199,6 +203,7 @@ class Pengaturan extends Page
                         ->getOptionLabelUsing(fn (?string $value): ?string => Wilayah::namaLengkapDari($value)),
                     Textarea::make(KunciPengaturan::Alamat->value)
                         ->label('Alamat Sekolah')
+                        ->required()
                         ->helperText('Tampil di kop surat.')
                         ->rows(3)
                         ->maxLength(500)

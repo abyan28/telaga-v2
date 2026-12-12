@@ -18,6 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\Support\DataPengaturanUji;
 use Tests\Support\DataWilayahUji;
 use Tests\TestCase;
 
@@ -26,6 +27,7 @@ use Tests\TestCase;
  */
 class PengaturanTest extends TestCase
 {
+    use DataPengaturanUji;
     use DataWilayahUji;
     use RefreshDatabase;
 
@@ -160,6 +162,7 @@ class PengaturanTest extends TestCase
 
     public function test_identitas_sekolah_tambahan_tersimpan_dan_terbaca(): void
     {
+        $this->isiIdentitas();
         $this->actingAs($this->admin());
 
         Livewire::test(HalamanPengaturan::class)
@@ -302,6 +305,9 @@ class PengaturanTest extends TestCase
                 'nama_aplikasi' => 'Telaga Kita',
                 'nama_sekolah' => 'RA Al Kautsar',
                 'npsn' => '12345678',
+                'nsm' => '101232150027',
+                'kota' => 'Karawang',
+                'alamat' => 'Jalan Melati 1',
                 'kontak_email' => 'info@contoh.test',
                 'logo' => UploadedFile::fake()->image('logo.png', 200, 200),
             ])
@@ -316,6 +322,7 @@ class PengaturanTest extends TestCase
 
     public function test_halaman_menyimpan_aturan_yang_menurut_dokumen_diatur_di_pengaturan(): void
     {
+        $this->isiIdentitas();
         $this->actingAs($this->admin());
 
         Livewire::test(HalamanPengaturan::class)
@@ -362,6 +369,7 @@ class PengaturanTest extends TestCase
 
     public function test_menyimpan_tanpa_mengisi_aturan_membiarkan_nilai_bawaan(): void
     {
+        $this->isiIdentitas();
         $this->actingAs($this->admin());
 
         Livewire::test(HalamanPengaturan::class)
@@ -369,8 +377,22 @@ class PengaturanTest extends TestCase
             ->call('simpan')
             ->assertHasNoFormErrors();
 
-        // Nama aplikasi selalu terisi di form, jadi hanya itu yang boleh tersimpan.
-        $this->assertSame(['nama_aplikasi'], BarisPengaturan::query()->whereNotNull('nilai')->pluck('kunci')->all());
+        // Selain identitas yang sudah diisi, hanya nama aplikasi (selalu terisi di form) yang boleh tersimpan.
+        $this->assertEqualsCanonicalizing(['nama_aplikasi', 'nama_sekolah', 'nsm', 'npsn', 'alamat', 'kota'], BarisPengaturan::query()->whereNotNull('nilai')->pluck('kunci')->all());
+    }
+
+    public function test_identitas_sekolah_tidak_dapat_dikosongkan(): void
+    {
+        $this->isiIdentitas();
+
+        foreach (['nama_sekolah', 'nsm', 'npsn', 'alamat', 'kota'] as $kunci) {
+            try {
+                app(SimpanPengaturan::class)->handle($this->admin(), [$kunci => '  ']);
+                $this->fail("{$kunci} dapat dikosongkan.");
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey($kunci, $e->errors());
+            }
+        }
     }
 
     public function test_halaman_menolak_isian_yang_salah(): void
@@ -427,6 +449,7 @@ class PengaturanTest extends TestCase
 
     public function test_wilayah_sekolah_tersimpan_dan_tampil_dengan_nama_lengkap(): void
     {
+        $this->isiIdentitas();
         $this->muatWilayahUji();
         $this->actingAs($this->admin());
 
@@ -466,6 +489,7 @@ class PengaturanTest extends TestCase
 
     public function test_penanda_tangan_dipilih_dari_akun_kepala_ra_di_halaman(): void
     {
+        $this->isiIdentitas();
         $kepala = Akun::factory()->berperan(PeranBawaan::KepalaRa)->create();
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();
 

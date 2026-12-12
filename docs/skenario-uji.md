@@ -280,11 +280,11 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Kepegawaian, lalu Pegawai.
-2. Tekan Tambah Pegawai. Isi Nama `Pegawai Uji`, Jabatan `Tenaga Honor`, Fungsi `Tenaga Kependidikan`, dan NIK 16 angka (misalnya `3201010101010001`). Biarkan isian lain kosong lalu simpan.
+2. Tekan Tambah Pegawai. Isi Nama `Pegawai Uji`, Jenis Kelamin, NIK 16 angka (misalnya `3201010101010001`), Tempat Lahir `Karawang`, Tanggal Lahir, Nomor HP `081234567890`, Alamat, Jabatan `Tenaga Honor`, Fungsi `Tenaga Kependidikan`, Status Kepegawaian, dan Pendidikan Terakhir. Biarkan Gelar, NUPTK, Jurusan, dan Mulai Mengajar kosong lalu simpan.
 3. Cari "Pegawai Uji" di daftar.
 
 **Seharusnya**
-- Jendela Tambah Pegawai hanya mewajibkan Nama dan Fungsi. Isian Nomor HP ada, tetapi sakelar Wajib Absen tidak tampil karena pegawai ini belum punya akun.
+- Gelar, NUPTK, Jurusan, Mulai Mengajar, dan sertifikasi boleh kosong. Isian lain bertanda wajib. Isian Nomor HP ada, tetapi sakelar Wajib Absen tidak tampil karena pegawai ini belum punya akun.
 - Setelah disimpan muncul pemberitahuan "Pegawai ditambahkan." dan barisnya tampil dengan lencana abu-abu "Tanpa akun".
 - Saringan Akun di daftar memuat Semua, Terhubung, dan Tanpa akun. Pilihan Tanpa akun menampilkan "Pegawai Uji", "Suharto", "Anwar Sanusi", "Mulyani", dan "Dwi Astuti". "Penjaga Contoh" dan "Ratmini" tidak ada di sana karena sudah dibuatkan akun wali di C6.
 - Penambahan tercatat di Log Aktivitas.
