@@ -10,7 +10,7 @@ Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagia
 |---|---|---|---|---|
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
 | 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
-| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Belum dibahas |
+| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Sedang dibahas 2026-12-12 (tersisa batas umur dan cara unggah KK dan akta murid lama) |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
@@ -152,3 +152,37 @@ Diisi saat kelompok dibahas.
 
 **Skenario C12 langkah 3 (77, 2026-12-12)**
 - Izin operator sudah benar, yang salah skenarionya. Jenis Surat hanya untuk Admin (`surat.atur`), Rekap Bulanan hanya untuk Kepala RA (`absensi_pegawai.lihat`). Skenario sudah diperbaiki di `docs/skenario-uji.md` (langkah 3 sebagai `admin`, langkah 5 dibagi `operator` dan `kepala`), statusnya tetap `[done]`.
+
+### 5. Alur PPDB dan portal wali (2026-12-12)
+
+**Buka Kembali mengabari wali (55)**
+- Bukan masalah antrean: aksi ini memang belum pernah mengirim kabar. Sekarang wali menerima notifikasi dan email berisi status terbaru, alasan, dan keterangan bahwa tagihan biaya penerimaan dibatalkan jika ada. Jendela aksinya memberi tahu Operator bahwa alasan dikirim ke wali.
+- Buka Kembali ditolak jika ada bukti transfer biaya penerimaan yang masih menunggu verifikasi. Sebelumnya hanya pembayaran Sah yang diperiksa.
+- Saat dikerjakan, tambahkan ke alur 5 (Email ke wali) dan tabel kejadian alur 12. Nama tombolnya diputuskan di kelompok 4.
+
+**Verifikasi dan unggah ulang dokumen (56)**
+- Jendela Minta Perbaikan memuat daftar centang "Dokumen yang harus diunggah ulang". Dokumen yang dicentang menjadi Ditolak sehingga wali dapat menggantinya, termasuk dokumen yang sebelumnya Diterima. Dokumen yang sudah Ditolak langsung tercentang.
+- Minta Perbaikan tetap dapat ditekan saat Perlu perbaikan, untuk menambah dokumen atau catatan yang terlewat. Wali dikabari lagi.
+- Dokumen yang sudah Diterima hanya menampilkan tombol Tolak, dan yang Ditolak hanya menampilkan tombol Terima.
+- Terima dan Tolak per dokumen tetap hanya saat Dikirim. Saat Perlu perbaikan, tab Dokumen menjelaskan "Menunggu wali memperbaiki dan mengirim ulang."
+
+**Foto anak (51)**
+- Tetap satu foto seperti sekarang: foto PPDB menjadi foto profil, dan sekolah dapat menggantinya dengan foto resmi. Tidak ada foto resmi terpisah.
+- Lembar buku induk cukup satu tempat foto, berisi foto profil. Tiga kotak foto 3x4 yang kosong dihapus.
+
+**KK dan akta di profil murid (52)**
+- Profil murid mendapat tab Dokumen. Yang melihat: Admin, Operator, Kepala RA, dan Bendahara, mengikuti izin PPDB. Guru tidak melihatnya.
+- Murid lama yang tidak lewat PPDB: KK dan aktanya dapat diunggah Operator di tab itu, atau oleh wali di portal.
+
+**Menu Pendaftaran permanen (63)**
+- Semua wali mendapat menu ini di menu bawah, dengan nama "PPDB". Urutannya Beranda, Tagihan, Absensi, Rapor, PPDB, Akun. Calon wali memakai nama yang sama (Beranda, PPDB, Akun).
+- Harus tetap rapi di ponsel 360 px dan 320 px.
+
+**Penanda di menu bawah (66)**
+- Hanya untuk hal yang perlu ditindak wali.
+- Tagihan: jumlah tagihan belum lunas dari semua anak, kecuali yang buktinya sedang menunggu verifikasi. Warnanya kuning, atau merah jika ada yang lewat jatuh tempo.
+- PPDB: jumlah pendaftaran Perlu perbaikan. Untuk calon wali, tagihan yang belum dibayar ikut dihitung karena mereka tidak punya menu Tagihan.
+
+**Tanggal lahir (64)**
+- Batas usia langsung diperiksa saat tanggal lahir diisi, tidak menunggu formulir dikirim. Server tetap memeriksa ulang saat dikirim.
+- Batas umurnya belum diputuskan.
