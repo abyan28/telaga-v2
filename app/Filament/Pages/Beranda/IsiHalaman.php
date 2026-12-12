@@ -17,6 +17,7 @@ use App\Filament\Support\ValidasiPeramban;
 use App\Models\Sistem\Akun;
 use App\Support\AlamatSitus;
 use App\Support\Beranda\IsiSitus;
+use App\Support\Beranda\PratinjauSitus;
 use App\Support\Pengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -40,6 +41,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
+use Livewire\Attributes\Renderless;
 use UnitEnum;
 
 /**
@@ -61,6 +63,24 @@ class IsiHalaman extends Page
     protected static string|UnitEnum|null $navigationGroup = 'Situs Sekolah';
 
     protected static ?int $navigationSort = 1;
+
+    /**
+     * Bagian landing page yang diberi bingkai di pratinjau untuk setiap tab, dengan namanya.
+     *
+     * @var array<string, array<string, string>>
+     */
+    public const BAGIAN_TAB = [
+        'Pembuka' => ['pembuka' => 'Pembuka'],
+        'Profil' => ['profil' => 'Profil'],
+        'Program Kelas' => ['program' => 'Program Kelas'],
+        'Kegiatan Belajar' => ['kegiatan' => 'Kegiatan Belajar'],
+        'Sehari di Sekolah' => ['sehari' => 'Sehari di Sekolah'],
+        'Pembiasaan Islami' => ['pembiasaan' => 'Pembiasaan Islami'],
+        'Fasilitas' => ['fasilitas' => 'Fasilitas'],
+        'Info PPDB' => ['ppdb' => 'Info PPDB'],
+        'Kontak' => ['kontak' => 'Kontak'],
+        'Berita, Galeri, dan Kaki Halaman' => ['berita' => 'Berita', 'galeri' => 'Galeri', 'kaki' => 'Kaki Halaman'],
+    ];
 
     /** @var array<string, mixed> */
     public ?array $data = [];
@@ -133,10 +153,8 @@ class IsiHalaman extends Page
                         ->rows(3)
                         ->maxLength(2000)
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
-                ]),
 
-                // Tombol unggah tetap di kepala kartu (kunci `foto`), jadi kartunya dibiarkan di dalam tab.
-                KerangkaProfil::tabForm('Foto Pembuka', 'lucide-image', null, null, [
+                    // Tombol unggah ada di kepala kartu (kunci `foto` dan `karya`).
                     Section::make('Foto Pembuka')->icon('lucide-image')
                         ->key('foto')
                         ->description('Tampil di bingkai lengkung. JPG, PNG, atau WebP, paling besar 10 MB.')
@@ -144,9 +162,7 @@ class IsiHalaman extends Page
                         ->schema([
                             View::make('filament.situs.foto-pembuka')->viewData(fn (): array => ['url' => app(IsiSitus::class)->pembuka()['foto']]),
                         ]),
-                ]),
 
-                KerangkaProfil::tabForm('Karya Anak', 'lucide-palette', null, null, [
                     Section::make('Karya Anak')->icon('lucide-palette')
                         ->key('karya')
                         ->description('Paling banyak 4 gambar karya murid yang sudah dipindai, sebagai hiasan di bagian pembuka. PNG atau JPG, paling besar 5 MB. Nama anak tidak ditampilkan.')
@@ -154,18 +170,20 @@ class IsiHalaman extends Page
                         ->schema([
                             View::make('filament.situs.karya-anak')->viewData(fn (): array => ['karya' => app(IsiSitus::class)->karyaAnak()]),
                         ]),
-                ]),
 
-                KerangkaProfil::tabForm('Fakta Sekolah', 'lucide-hash', 'Paling banyak tiga, misalnya tahun berdiri atau jumlah guru. Isi hanya angka yang dapat dibuktikan. Bagian ini tidak tampil jika kosong.', null, [
-                    Repeater::make(KunciPengaturan::SitusFakta->value)
-                        ->hiddenLabel()
-                        ->maxItems(3)
-                        ->defaultItems(0)
-                        ->addActionLabel('Tambah Fakta')
-                        ->columns(2)
+                    Section::make('Fakta Sekolah')->icon('lucide-hash')
+                        ->description('Paling banyak tiga, misalnya tahun berdiri atau jumlah guru. Isi hanya angka yang dapat dibuktikan. Fakta tidak tampil jika kosong.')
                         ->schema([
-                            TextInput::make('nilai')->label('Nilai')->placeholder('2002')->required()->maxLength(20)->extraInputAttributes(ValidasiPeramban::atribut()),
-                            TextInput::make('keterangan')->label('Keterangan')->placeholder('mendidik anak usia dini sejak')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+                            Repeater::make(KunciPengaturan::SitusFakta->value)
+                                ->hiddenLabel()
+                                ->maxItems(3)
+                                ->defaultItems(0)
+                                ->addActionLabel('Tambah Fakta')
+                                ->columns(2)
+                                ->schema([
+                                    TextInput::make('nilai')->label('Nilai')->placeholder('2002')->required()->maxLength(20)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                    TextInput::make('keterangan')->label('Keterangan')->placeholder('mendidik anak usia dini sejak')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+                                ]),
                         ]),
                 ]),
 
@@ -316,7 +334,7 @@ class IsiHalaman extends Page
                         [KunciPengaturan::MedsosInstagram, KunciPengaturan::MedsosFacebook, KunciPengaturan::MedsosYoutube]),
                 ]),
 
-                KerangkaProfil::tabForm('Judul Lain', 'lucide-heading', 'Judul bagian Berita dan Galeri, serta kalimat ajakan di kaki halaman.', null, [
+                KerangkaProfil::tabForm('Berita, Galeri, dan Kaki Halaman', 'lucide-heading', 'Judul bagian Berita dan Galeri, serta kalimat ajakan di kaki halaman.', null, [
                     $this->isianJudul(BagianSitus::Berita),
                     $this->isianJudul(BagianSitus::Galeri),
                     $this->isianJudul(BagianSitus::Ajakan),
@@ -355,16 +373,34 @@ class IsiHalaman extends Page
      */
     public function content(Schema $schema): Schema
     {
+        // Isian di kiri, panel Pratinjau di kanan (ui 2).
         return $schema->components([
-            Form::make([EmbeddedSchema::make('form')])
-                ->id('form')
-                ->livewireSubmitHandler('simpan')
-                ->footer([
-                    Actions::make([
-                        Action::make('simpan')->label('Simpan')->icon('lucide-save')->submit('simpan')->keyBindings(['mod+s']),
+            Grid::make(1)->extraAttributes(['class' => 'telaga-berpratinjau'])->schema([
+                Form::make([EmbeddedSchema::make('form')])
+                    ->id('form')
+                    ->livewireSubmitHandler('simpan')
+                    ->footer([
+                        Actions::make([
+                            Action::make('simpan')->label('Simpan')->icon('lucide-save')->submit('simpan')->keyBindings(['mod+s']),
+                        ]),
                     ]),
-                ]),
+                View::make('filament.situs.lembar-pratinjau')->viewData(['bagian' => self::BAGIAN_TAB]),
+            ]),
         ]);
+    }
+
+    /**
+     * Landing page dengan isian yang sedang diketik, diminta panel Pratinjau. Tidak menyimpan dan tidak memeriksa isian.
+     */
+    #[Renderless]
+    public function htmlPratinjau(): string
+    {
+        // Bentuknya disamakan dengan getState(), tanpa memeriksa isian yang belum selesai diketik.
+        $isi = ['data' => $this->data ?? []];
+        $this->form->dehydrateState($isi);
+        $this->form->mutateDehydratedState($isi);
+
+        return app(PratinjauSitus::class)->landing((array) ($isi['data'] ?? []));
     }
 
     /**
@@ -394,6 +430,7 @@ class IsiHalaman extends Page
             return;
         }
 
+        $this->dispatch('isi-tersimpan');
         Notification::make()->success()->title('Isi halaman disimpan.')->send();
     }
 
@@ -410,6 +447,7 @@ class IsiHalaman extends Page
             ->modalDescription('Gambar ini tidak lagi tampil di situs.')
             ->action(function (array $arguments): void {
                 JalankanAksi::coba(fn () => app(SimpanKaryaAnak::class)->hapus(JalankanAksi::pelaku(), (string) ($arguments['lokasi'] ?? '')));
+                $this->dispatch('pratinjau-segarkan');
                 Notification::make()->success()->title('Gambar dihapus.')->send();
             });
     }
@@ -437,6 +475,7 @@ class IsiHalaman extends Page
                 }
 
                 JalankanAksi::coba(fn () => app(SimpanKaryaAnak::class)->tambah(JalankanAksi::pelaku(), $berkas));
+                $this->dispatch('pratinjau-segarkan');
                 Notification::make()->success()->title('Gambar tersimpan.')->send();
             });
     }
@@ -463,6 +502,7 @@ class IsiHalaman extends Page
                 }
 
                 JalankanAksi::coba(fn () => app(SimpanFotoPembuka::class)->handle(JalankanAksi::pelaku(), $berkas));
+                $this->dispatch('pratinjau-segarkan');
                 Notification::make()->success()->title('Foto pembuka tersimpan.')->send();
             });
     }
@@ -483,6 +523,7 @@ class IsiHalaman extends Page
             ->modalDescription('Situs sekolah akan tampil tanpa foto pembuka.')
             ->action(function (): void {
                 JalankanAksi::coba(fn () => app(SimpanFotoPembuka::class)->handle(JalankanAksi::pelaku(), null));
+                $this->dispatch('pratinjau-segarkan');
                 Notification::make()->success()->title('Foto pembuka dihapus.')->send();
             });
     }

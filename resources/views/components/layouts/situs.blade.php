@@ -1,4 +1,4 @@
-@props(['kerangka', 'judul' => null, 'deskripsi' => null, 'gambar' => null])
+@props(['kerangka', 'judul' => null, 'deskripsi' => null, 'gambar' => null, 'pratinjau' => false])
 {{--
     Kerangka situs sekolah (ui-ux bagian 9, spec 9.5): bilah atas yang menempel, isi, dan kaki halaman hijau tua
     dengan ajakan dan dua maskot. Dipakai landing page dan halaman berita. $kerangka berasal dari IsiSitus::kerangka().
@@ -16,7 +16,8 @@
 <x-layouts.dasar :judul="$judulTab" tema="sekolah" :deskripsi="$deskripsiHalaman" :gambar="$gambarHalaman">
     <x-landing.ilustrasi nama="pola-maskot" />
 
-    <div class="situs">
+    {{-- Di pratinjau, halaman hanya untuk dilihat: tautan dan tombolnya mati, tetapi tetap dapat digulir. --}}
+    <div class="situs" @if ($pratinjau) inert data-pratinjau @endif>
         <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">
             Lewati ke isi halaman
         </a>

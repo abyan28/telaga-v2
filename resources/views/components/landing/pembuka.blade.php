@@ -1,4 +1,4 @@
-@props(['pembuka', 'fakta' => [], 'adaKontak' => false])
+@props(['pembuka', 'fakta' => [], 'adaKontak' => false, 'pratinjau' => false])
 {{--
     Pembuka (ui 9): judul dengan kata berganti, gerbang lengkung berisi foto pembuka dengan dua maskot dan karya anak,
     kalimat pengantar, dua tombol, lalu fakta sekolah. Tanpa foto pembuka, gerbang berisi ilustrasi tampak depan sekolah.
@@ -60,6 +60,9 @@
                 @endif
             </div>
             <x-landing.fakta :fakta="$fakta" data-urut="naik" data-mulai="360" />
+            @if ($pratinjau && $fakta === [])
+                <p class="kosong-pratinjau">Fakta sekolah: belum tampil karena belum diisi.</p>
+            @endif
         </div>
     </div>
 </section>

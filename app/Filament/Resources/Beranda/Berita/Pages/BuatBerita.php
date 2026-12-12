@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BuatBerita extends CreateRecord
 {
+    use DenganPratinjauBerita;
+
     protected static string $resource = BeritaResource::class;
 
     protected static ?string $title = 'Tambah Berita';

@@ -22,7 +22,9 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
@@ -55,21 +57,25 @@ class BeritaResource extends Resource
      */
     public static function form(Schema $schema): Schema
     {
+        // Isian di kiri, panel Pratinjau di kanan (ui 2).
         return $schema->columns(1)->components([
-            Section::make('Berita')->icon('lucide-newspaper')
-                ->description('Berita yang diterbitkan dapat dilihat siapa saja.')
-                ->schema([
-                    TextInput::make('judul')->label('Judul')->required()->maxLength(150)->extraInputAttributes(ValidasiPeramban::atribut()),
-                    FileUpload::make('foto_sampul')->label('Foto Sampul')
-                        ->helperText('Tidak wajib. JPG, PNG, atau WebP, paling besar 10 MB.')
-                        ->image()
-                        ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
-                        ->maxSize(10240)
-                        ->disk('public')
-                        ->visibility('public')
-                        ->storeFiles(false),
-                    EditorSurat::make('isi')->label('Isi'),
-                ]),
+            Grid::make(1)->extraAttributes(['class' => 'telaga-berpratinjau'])->schema([
+                Section::make('Berita')->icon('lucide-newspaper')
+                    ->description('Berita yang diterbitkan dapat dilihat siapa saja.')
+                    ->schema([
+                        TextInput::make('judul')->label('Judul')->required()->maxLength(150)->extraInputAttributes(ValidasiPeramban::atribut()),
+                        FileUpload::make('foto_sampul')->label('Foto Sampul')
+                            ->helperText('Tidak wajib. JPG, PNG, atau WebP, paling besar 10 MB.')
+                            ->image()
+                            ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(10240)
+                            ->disk('public')
+                            ->visibility('public')
+                            ->storeFiles(false),
+                        EditorSurat::make('isi')->label('Isi'),
+                    ]),
+                View::make('filament.situs.lembar-pratinjau'),
+            ]),
         ]);
     }
 

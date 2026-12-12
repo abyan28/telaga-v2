@@ -18,6 +18,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahBerita extends EditRecord
 {
+    use DenganPratinjauBerita;
+
     protected static string $resource = BeritaResource::class;
 
     protected static ?string $title = 'Ubah Berita';

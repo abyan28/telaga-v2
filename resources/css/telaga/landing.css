@@ -1934,3 +1934,39 @@
         min-width: 44px;
     }
 }
+
+/* ---- Tanda khusus pratinjau di panel staf (Task 12.21) ---- */
+
+.situs .kosong-pratinjau {
+    text-align: center;
+    border: 2px dashed currentColor;
+    border-radius: 16px;
+    padding: 24px;
+    opacity: 0.75;
+    font-weight: 700;
+}
+
+.situs section.kosong-pratinjau {
+    margin: 16px;
+}
+
+/* Bagian yang sedang diisi diberi bingkai beserta namanya; atributnya dipasang resources/js/pratinjau-situs.js. */
+.situs [data-pratinjau-aktif] {
+    position: relative;
+    outline: 5px solid #e8890c;
+    outline-offset: -5px;
+}
+
+.situs [data-pratinjau-aktif]::before {
+    content: attr(data-pratinjau-aktif);
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 0;
+    z-index: 40;
+    background: #e8890c;
+    color: #1f1300;
+    font-weight: 800;
+    font-size: 18px;
+    padding: 6px 16px;
+    border-radius: 0 0 14px 0;
+}

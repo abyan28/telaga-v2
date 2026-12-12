@@ -26,13 +26,13 @@ class TabFormulirHalamanTest extends TestCase
             ->assertSee('Tampil di bagian atas layar, judul halaman, kaki halaman, dan surat.');
     }
 
-    public function test_isi_halaman_bagiannya_menjadi_tiga_belas_tab(): void
+    public function test_isi_halaman_bagiannya_menjadi_sepuluh_tab(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create())
             ->get('/staf/isi-halaman')
             ->assertOk()
             ->assertSee('telaga-profil-tab', false)
-            ->assertSeeInOrder(['Pembuka', 'Foto Pembuka', 'Karya Anak', 'Fakta Sekolah', 'Profil', 'Program Kelas', 'Kegiatan Belajar', 'Sehari di Sekolah', 'Pembiasaan Islami', 'Fasilitas', 'Info PPDB', 'Kontak', 'Judul Lain']);
+            ->assertSeeInOrder(['Pembuka', 'Profil', 'Program Kelas', 'Kegiatan Belajar', 'Sehari di Sekolah', 'Pembiasaan Islami', 'Fasilitas', 'Info PPDB', 'Kontak', 'Berita, Galeri, dan Kaki Halaman']);
     }
 
     public function test_isian_tak_valid_di_tab_tersembunyi_membuka_tab_itu(): void

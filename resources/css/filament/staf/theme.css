@@ -2066,6 +2066,25 @@ a.telaga-lencana-ta-peringatan:hover {
     color: var(--gray-500);
 }
 
+/* Halaman publik di panel (Task 12.21): bingkai setinggi layar selebar panel, yang dapat digulir. */
+.telaga-pratinjau-situs {
+    height: calc(100vh - 13rem);
+    min-height: 20rem;
+    overflow: hidden;
+    background-color: white;
+}
+
+.telaga-pratinjau-situs iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+}
+
+.telaga-pratinjau-penuh .telaga-pratinjau-situs {
+    height: 100%;
+}
+
 /* Layar penuh di layar sempit, dengan animasi muncul. */
 .telaga-pratinjau-penuh .telaga-pratinjau-kartu {
     position: fixed;

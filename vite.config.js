@@ -19,7 +19,7 @@ function alamatLan() {
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/pulih-css.js', 'resources/js/gradien.js', 'resources/js/peta-lokasi.js', 'resources/js/landing.js', 'resources/css/filament/staf/theme.css'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js', 'resources/js/gradien.js', 'resources/js/peta-lokasi.js', 'resources/js/landing.js', 'resources/css/filament/staf/theme.css'],
             refresh: true,
         }),
         tailwindcss(),

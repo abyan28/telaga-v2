@@ -1,4 +1,4 @@
-@props(['ppdb', 'langkah', 'judul'])
+@props(['ppdb', 'langkah', 'judul', 'pratinjau' => false])
 {{--
     PPDB (ui 9, alur 13) di latar hijau: status, info periode dari data PPDB, tombol formulir, dan maskot menunjuk.
     Lalu Langkah Mendaftar dan tanya jawab yang diisi Operator.
@@ -39,6 +39,9 @@
     </div>
 </section>
 <section class="hijau band" style="padding-top: 0" aria-labelledby="judul-langkah">
+    @if ($pratinjau && ! $ppdb['tanyaJawab'])
+        <p class="isi kosong-pratinjau">Tanya jawab: belum tampil karena belum diisi.</p>
+    @endif
     <div @class(['isi', 'dua' => $ppdb['tanyaJawab']]) @style(['align-items: start', 'max-width: 720px' => ! $ppdb['tanyaJawab']])>
         <div>
             <h2 id="judul-langkah" class="pecah sub-judul">{{ $judul['langkah']['judul'] }}</h2>

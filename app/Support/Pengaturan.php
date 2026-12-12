@@ -91,6 +91,19 @@ class Pengaturan
     }
 
     /**
+     * Salinan pembaca yang memakai nilai draf, untuk pratinjau. Tidak menyimpan apa pun; nilai null kembali ke bawaan.
+     *
+     * @param  array<string, mixed>  $draf  dikunci nama pengaturan
+     */
+    public function denganDraf(array $draf): self
+    {
+        $salinan = clone $this;
+        $salinan->salinan = array_merge($this->semua(), $draf);
+
+        return $salinan;
+    }
+
+    /**
      * Menghapus cache dan salinan. Dipanggil setelah pengaturan disimpan.
      */
     public function lupakan(): void

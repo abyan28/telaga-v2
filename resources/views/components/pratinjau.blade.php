@@ -2,7 +2,7 @@
     Panel "Pratinjau" di samping isian (ui 2). Di layar lebar menempel di kanan dan dapat disembunyikan; di layar
     sempit menjadi tombol yang membuka pratinjau satu layar penuh. Dipakai bersama halaman yang punya pratinjau.
 --}}
-@props(['belumDisimpan' => false])
+@props(['belumDisimpan' => false, 'belumAlpine' => null])
 
 <aside
     {{ $attributes->class('telaga-pratinjau') }}
@@ -22,6 +22,8 @@
 
             @if ($belumDisimpan)
                 <x-filament::badge color="warning">Belum disimpan</x-filament::badge>
+            @elseif ($belumAlpine)
+                <x-filament::badge color="warning" x-show="{{ $belumAlpine }}" x-cloak>Belum disimpan</x-filament::badge>
             @endif
 
             <button type="button" class="telaga-pratinjau-sembunyi" x-on:click="tutup = true" aria-label="Sembunyikan pratinjau">

@@ -96,6 +96,26 @@ class SimpanPengaturan
     }
 
     /**
+     * Isian halaman Isi Halaman yang belum disimpan, dirapikan seperti saat disimpan tetapi tanpa diperiksa,
+     * untuk pratinjau.
+     *
+     * @param  array<string, mixed>  $nilai
+     * @return array<string, mixed>
+     */
+    public function rapikanDraf(array $nilai): array
+    {
+        $draf = [];
+
+        foreach (self::kunciSitus() as $kunci) {
+            if (array_key_exists($kunci->value, $nilai)) {
+                $draf[$kunci->value] = $this->rapikan($this->buangBarisKosong($kunci, $nilai[$kunci->value]));
+            }
+        }
+
+        return $draf;
+    }
+
+    /**
      * Pengaturan yang boleh diisi dari halaman Isi Halaman. Foto pembuka dan karya anak punya action sendiri.
      *
      * @return list<KunciPengaturan>

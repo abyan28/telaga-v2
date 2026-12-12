@@ -29,6 +29,32 @@ class IsiSitus
     public function __construct(private Pengaturan $pengaturan) {}
 
     /**
+     * Semua isi landing page, dipakai halaman publik dan pratinjau.
+     *
+     * @return array<string, mixed>
+     */
+    public function halaman(): array
+    {
+        return [
+            'kerangka' => $this->kerangka(),
+            'judul' => $this->judulBagian(),
+            'pembuka' => $this->pembuka(),
+            'fakta' => $this->fakta(),
+            'profil' => $this->profil(),
+            'program' => $this->programKelas(),
+            'kegiatan' => $this->kegiatan(),
+            'jadwal' => $this->jadwalHarian(),
+            'pembiasaan' => $this->pembiasaan(),
+            'fasilitas' => $this->fasilitas(),
+            'ppdb' => $this->ppdb(),
+            'langkah' => $this->langkahDaftar(),
+            'berita' => $this->berita(),
+            'galeri' => $this->galeri(),
+            'kontak' => $this->kontak(),
+        ];
+    }
+
+    /**
      * Isi bilah atas dan kaki halaman. Menunya hanya memuat bagian landing page yang sedang tampil.
      *
      * @return array{menu: array<string, string>, yayasan: ?string, npsn: ?string, kota: ?string, kontak: ?array<string, mixed>, medsos: list<array{jenis: string, nama: string, url: string}>, ajakan: string}

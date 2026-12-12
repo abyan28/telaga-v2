@@ -228,12 +228,12 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 ### C5. Isi landing page 💻 [done]
 
 **Langkah**
-1. Buka Isi Halaman. Setiap bagian landing page menjadi satu tab.
-2. Ubah judul bagian Pembuka, simpan, lalu buka landing page.
-3. Di tab Foto Pembuka, unggah gambar. Coba juga berkas yang bukan gambar.
+1. Buka Isi Halaman, lalu pindah-pindah tab sambil melihat panel Pratinjau.
+2. Di tab Pembuka, ubah judul tanpa menyimpan dan perhatikan pratinjau, lalu buka landing page. Simpan, lalu buka landing page lagi.
+3. Di tab Pembuka, unggah foto pembuka. Coba juga berkas yang bukan gambar.
 
 **Seharusnya**
-- Perubahan tampil di landing page.
+- Pratinjau bergulir ke bagian tab yang dibuka, memberi bingkai dan nama, dan mengikuti ketikan dengan tanda "Belum disimpan". Landing page baru berubah setelah disimpan.
 - Berkas yang bukan gambar atau terlalu besar ditolak dengan pesan yang jelas.
 
 ### C6. Pegawai yang juga wali murid 💻 [done]
