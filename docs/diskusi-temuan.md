@@ -15,7 +15,7 @@ Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, wala
 | 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Selesai dibahas 2026-12-12 |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Selesai dibahas 2026-12-12 (57, 60, 62, 67, 78, 79) |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Selesai dibahas 2026-12-12 (53, 54, 65, 83) |
-| 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
+| 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Selesai dibahas 2026-12-12 (50, 82) |
 | 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Belum dikerjakan |
 
 ## Isi tiap kelompok
@@ -73,6 +73,8 @@ Bug (tanpa diskusi panjang, cukup konfirmasi cakupan):
 - "Galat 404" muncul di jendela di atas halaman Periksa Pendaftaran (`/staf/ppdb/pendaftaran/22`, login admin) setelah mengklik baris tabel, `Screenshot 2026-12-12 134050.jpg`. Halamannya sendiri sudah terbuka, jadi diduga ada permintaan lanjutan yang gagal. Penyebab belum diperiksa (84).
 - "Lupa Kata Sandi" di-center dan kalimat "Tulis email akun Anda..." dihapus (42).
 - Latar air tidak muncul di halaman masuk saat di-serve lewat Apache (44).
+
+Catatan sebelum memeriksa 44, 46, dan kotak cari (2026-12-12): selama `public/hot` ada dan server Vite jalan, halaman di `telaga.test` tidak memuat skrip sendiri karena diblokir CORS, sehingga kotak cari ikon tidak bisa diklik. Matikan `npm run dev` atau `composer dev` dan pastikan `public/hot` hilang, lalu uji ulang. Apakah 44 dan 46 juga disebabkan ini belum diperiksa.
 
 Mobile (satu sapuan, audit dengan Playwright dulu):
 - Tombol di atas halaman berantakan, `Screenshot 2026-12-12 090759.jpg`, `090829.jpg`, `095118.jpg`. Rancang ulang posisi tombol khusus mobile (74).
@@ -304,3 +306,25 @@ Tetap seperti sekarang: Log Aktivitas, tautkan dan tertaut, Galat, EMIS di teks 
 
 **Jenis pendaftaran "Peralihan" (2026-12-12)**
 - Diganti "Formulir Kertas" di semua teks, misalnya "Jenis: Formulir Kertas" dan isian "Pendaftar Formulir Kertas". Nilai di database tidak perlu berubah.
+
+### 3. Toolbar datatable (50, 82, 2026-12-12)
+
+Contoh interaktif yang disetujui: https://claude.ai/artifact/8JoDbJZTcRaSpZJjNgWmyG (pilihan "Satu baris"). Contoh itu tiruan, lebarnya hanya perkiraan.
+
+**Penyebab**
+- Tab, ikon, dan tombol tidak muat dalam satu baris, lalu terlipat. Ikon cari turun ke tepi kiri, padahal kotaknya melebar ke kiri, sehingga keluar kartu. Terukur di Pendaftaran pada 1536 px, di tabel lain mulai 1280 px ke bawah.
+- Daftar Isian Rapor memakai mode `cari-tambah`, yang tidak dirancang untuk tabel bertab.
+
+**Susunan**
+- Bilah alat selalu satu baris. Daftar Isian Rapor mengikuti susunan tabel bertab lainnya. Template Rapor dan Butir tidak berubah.
+- Kotak cari tetap ikon yang melebar, tetapi menempati ruang di baris itu (tidak melayang), sehingga tidak menabrak tab atau keluar kartu. Lebarnya 160 sampai 300 px. Berlaku juga untuk tabel tanpa tab. Tombol × menutupnya.
+- Jika ruang kosong cukup, hanya kotak cari yang melebar. Jika tidak, tab ikut dilipat selama mencari dan kembali setelah kotak ditutup.
+- Di ponsel, kotak cari yang terbuka mengambil seluruh baris.
+
+**Urutan pelipatan** (langkah berikutnya hanya jika sebelumnya belum cukup)
+1. Tombol kedua (misalnya "Izinkan Wali Menunggak") masuk ke menu ⋯.
+2. Tab yang tidak muat masuk ke dropdown "Lainnya". Jika tab aktif ada di dalamnya, tombol dropdown menampilkan nama dan jumlahnya.
+3. Jika satu tab pun tidak muat, semua tab menjadi satu dropdown berisi tab aktif.
+4. Unduh masuk ke menu ⋯, lalu tombol utama menjadi ikon **+**.
+
+Saat dikerjakan: lipatan dihitung dari lebar sebenarnya di peramban, diperiksa dengan Playwright di 1920, 1536, 1366, 1280, 1024, dan 390 px, serta `docs/ui-ux.md` bagian 2 (tab saringan dan tabel mode) diganti.
