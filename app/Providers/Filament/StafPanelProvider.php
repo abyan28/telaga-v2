@@ -21,9 +21,11 @@ use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
 use Filament\Navigation\NavigationGroup;
+use Filament\Pages\BasePage;
 use Filament\Pages\Enums\SubNavigationPosition;
 use Filament\Panel;
 use Filament\PanelProvider;
+use Filament\Support\Enums\Alignment;
 use Filament\Support\Enums\Width;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
@@ -75,7 +77,12 @@ class StafPanelProvider extends PanelProvider
         // Tabel kosong memakai ikon kotak masuk kosong, bukan silang dalam lingkaran yang tampak seperti tombol tutup.
         Table::configureUsing(fn (Table $tabel) => $tabel->emptyStateIcon('lucide-inbox'));
 
+        // Tombol Simpan dan Batal di bawah formulir berada di kanan, tombol utama paling ujung (Task 12.2).
+        BasePage::alignFormActionsEnd();
+
         Action::configureUsing(function (Action $aksi): void {
+            // Jendela berisi formulir juga; jendela konfirmasi tetap di tengah.
+            $aksi->modalFooterActionsAlignment(fn (): ?Alignment => $aksi->isConfirmationRequired() ? null : Alignment::End);
             $aksi->modalSubmitAction(fn (Action $action): Action => $aksi->getColor() === 'success' ? $action->color('primary') : $action);
             // Tombol jendela konfirmasi memakai kata kerja aksinya (Hapus, Nonaktifkan), bukan "Konfirmasi" bawaan.
             $aksi->modalSubmitActionLabel(fn (): ?string => $aksi->isConfirmationRequired() ? $aksi->getLabel() : null);
@@ -184,7 +191,7 @@ class StafPanelProvider extends PanelProvider
                     ->visible(fn () => Auth::user() instanceof Akun && ! Auth::user()->adalahWali() && PeriodePpdb::dibuka() !== null),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/bilah-aksi.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js']))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/bilah-aksi.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js', 'resources/js/teks-terpotong.js']))
             ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): Htmlable => view('filament.logo-ciut'))
             // Bilah atas dalam kartu isi: tombol sidebar, sakelar mode, dan lonceng notifikasi (alur 12).
             ->renderHook(PanelsRenderHook::CONTENT_BEFORE, fn (): string => Blade::render('@include("filament.bilah-atas", ["urlNotifikasi" => $url])', ['url' => Notifikasi::getUrl()]))

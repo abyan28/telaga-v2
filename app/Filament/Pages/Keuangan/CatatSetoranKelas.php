@@ -186,7 +186,7 @@ class CatatSetoranKelas extends Page
                 ->footer([
                     Actions::make([
                         Action::make('simpan')->label('Simpan Setoran')->icon('lucide-save')->submit('simpan'),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

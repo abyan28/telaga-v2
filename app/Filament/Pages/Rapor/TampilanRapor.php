@@ -138,7 +138,7 @@ class TampilanRapor extends Page
                 ->footer([
                     Actions::make([
                         Action::make('simpan')->label('Simpan Latar')->icon('lucide-save')->submit('simpan'),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

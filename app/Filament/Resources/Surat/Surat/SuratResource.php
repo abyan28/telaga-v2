@@ -170,7 +170,7 @@ class SuratResource extends Resource
                         return true;
                     }),
             ],
-        ), Datatable::MODE_TAMBAH)
+        ), Datatable::MODE_IKON)
             ->emptyStateHeading('Belum ada surat')
             ->emptyStateDescription('Buat surat dengan tombol Buat Surat.');
     }

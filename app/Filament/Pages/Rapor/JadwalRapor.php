@@ -143,7 +143,7 @@ class JadwalRapor extends Page
                 ->footer([
                     Actions::make([
                         Action::make('simpan')->label('Simpan Jadwal')->icon('lucide-save')->submit('simpan'),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

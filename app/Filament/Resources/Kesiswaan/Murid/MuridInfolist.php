@@ -16,6 +16,7 @@ use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\HtmlString;
 
 /**
  * Rincian murid sebagai tab berisi kartu kecil (kerangka profil, Task 11.7): Ringkasan, Orang Tua dan Wali,
@@ -79,7 +80,7 @@ class MuridInfolist
      */
     public static function tab(bool $denganStatus = true): array
     {
-        return array_map(fn (array $bagian): Tab => KerangkaProfil::tab(...$bagian), self::bagian($denganStatus));
+        return array_map(fn (array $bagian): Tab => KerangkaProfil::tab(...$bagian, belumDiisi: self::kalimatBelumDiisi($bagian['kunci'])), self::bagian($denganStatus));
     }
 
     /**
@@ -270,6 +271,50 @@ class MuridInfolist
             ->columnSpanFull();
     }
 
+    /** Entri rincian yang menggabungkan beberapa isian wajib, per nama entri. */
+    private const ISIAN_GABUNGAN = ['alamat' => ['kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw']];
+
+    /** @var \WeakMap<Murid, list<string>>|null Isian wajib kosong per record, agar tidak ditanyakan per entri. */
+    private static ?\WeakMap $kosong = null;
+
+    /**
+     * Kunci isian wajib yang masih kosong pada murid ini. Murid yang belum tersimpan (dari formulir PPDB) tidak ditandai.
+     *
+     * @return list<string>
+     */
+    private static function kunciKosong(mixed $murid): array
+    {
+        if (! $murid instanceof Murid || ! $murid->exists) {
+            return [];
+        }
+
+        self::$kosong ??= new \WeakMap;
+
+        return self::$kosong[$murid] ??= app(KelengkapanMurid::class)->kunciWajibKosong($murid);
+    }
+
+    /**
+     * Kalimat "Belum diisi: ..." di atas isi tab, atau null bila isian wajib tab itu lengkap (Task 12.8).
+     *
+     * @return (\Closure(mixed): ?string)|null
+     */
+    private static function kalimatBelumDiisi(string $kunciTab): ?\Closure
+    {
+        if (! isset(self::KUNCI_LENCANA[$kunciTab])) {
+            return null;
+        }
+
+        return function (mixed $murid) use ($kunciTab): ?string {
+            $kunci = array_intersect(self::kunciKosong($murid), self::KUNCI_LENCANA[$kunciTab]);
+
+            if ($kunci === []) {
+                return null;
+            }
+
+            return 'Belum diisi: '.implode(', ', array_column(KelengkapanMurid::namaKosong(implode('|', $kunci)), 'nama')).'.';
+        };
+    }
+
     /**
      * Penghitung lencana tab: jumlah isian wajib yang masih kosong dan berlaku pada tab itu.
      *
@@ -282,7 +327,7 @@ class MuridInfolist
                 return null;
             }
 
-            return count(array_intersect(app(KelengkapanMurid::class)->kunciWajibKosong($murid), self::KUNCI_LENCANA[$kunciTab]));
+            return count(array_intersect(self::kunciKosong($murid), self::KUNCI_LENCANA[$kunciTab]));
         };
     }
 
@@ -314,11 +359,13 @@ class MuridInfolist
     }
 
     /**
-     * Entri teks biasa, bertanda "-" jika kosong.
+     * Entri teks biasa. Kosong bertanda "-", atau "Belum diisi" berwarna merah bila isiannya wajib (Task 12.8).
      */
     private static function teks(string $kolom, string $label): TextEntry
     {
-        return TextEntry::make($kolom)->label($label)->placeholder('-');
+        return TextEntry::make($kolom)->label($label)->placeholder(fn (mixed $record): string|HtmlString => array_intersect(self::ISIAN_GABUNGAN[$kolom] ?? [$kolom], self::kunciKosong($record)) === []
+            ? '-'
+            : new HtmlString('<span class="telaga-belum-diisi">Belum diisi</span>'));
     }
 
     /**

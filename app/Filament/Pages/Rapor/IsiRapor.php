@@ -365,7 +365,7 @@ class IsiRapor extends Page
                 ->footer([
                     Actions::make([
                         Action::make('simpan')->label('Simpan Draf')->icon('lucide-save')->submit('simpan')->visible(fn (): bool => $this->dapatDiubah()),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

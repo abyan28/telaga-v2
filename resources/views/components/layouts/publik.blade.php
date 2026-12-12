@@ -35,9 +35,5 @@
         {{ $slot }}
     </main>
 
-    <footer class="border-t border-garis">
-        <div class="mx-auto max-w-6xl px-4 py-6 text-sm text-redup">
-            {{ $pengaturan->namaAplikasi() }}@if ($pengaturan->namaSekolah() !== '') · {{ $pengaturan->namaSekolah() }}@endif
-        </div>
-    </footer>
+    <x-footer-sistem />
 </x-layouts.dasar>

@@ -382,7 +382,7 @@ class IsiHalaman extends Page
                     ->footer([
                         Actions::make([
                             Action::make('simpan')->label('Simpan')->icon('lucide-save')->submit('simpan')->keyBindings(['mod+s']),
-                        ]),
+                        ])->alignEnd(),
                     ]),
                 View::make('filament.situs.lembar-pratinjau')->viewData(['bagian' => self::BAGIAN_TAB]),
             ]),

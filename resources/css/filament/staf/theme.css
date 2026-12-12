@@ -1983,6 +1983,18 @@ a.telaga-lencana-ta-peringatan:hover {
 .fi-section-header:has(> .fi-icon) .fi-section-header-after-ctn {
     grid-column: 3;
     grid-row: 1;
+    margin-block: 0;
+}
+
+/* Kartu berketerangan: tombol membentang di samping judul dan keterangan agar tidak menimpa teksnya (Task 12.2). */
+@media (min-width: 640px) {
+    .fi-section-header:has(> .fi-icon):has(.fi-section-header-after-ctn) .fi-section-header-description {
+        grid-column: 2;
+    }
+
+    .fi-section-header:has(> .fi-icon):has(.fi-section-header-description) .fi-section-header-after-ctn {
+        grid-row: 1 / span 2;
+    }
 }
 
 /* Di ponsel, tombol kepala kartu pindah ke bawah judulnya agar judul tidak terhimpit. */
@@ -2323,6 +2335,16 @@ a.telaga-lencana-ta-peringatan:hover {
 .telaga-contoh-rapor-tombol {
     display: flex;
     gap: 0.5rem;
+}
+
+/* ---- Isian wajib yang belum diisi di profil murid (Task 12.8) ---- */
+.telaga-belum-diisi {
+    color: var(--danger-600);
+    font-weight: 500;
+}
+
+.dark .telaga-belum-diisi {
+    color: var(--danger-400);
 }
 
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */

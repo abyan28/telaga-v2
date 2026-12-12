@@ -51,12 +51,14 @@ class KerangkaProfil
 
     /**
      * Satu tab berisi kartu-kartu, dua kolom di layar lebar. `$lencana` menerima record dan mengembalikan jumlah isian
-     * wajib yang belum lengkap pada tab itu (null atau 0 berarti tanpa lencana).
+     * wajib yang belum lengkap pada tab itu (null atau 0 berarti tanpa lencana). `$belumDiisi` menerima record dan
+     * mengembalikan kalimat isian yang kosong di atas kartu, atau null.
      *
      * @param  array<int, mixed>  $kartu
      * @param  (Closure(mixed): ?int)|null  $lencana
+     * @param  (Closure(mixed): ?string)|null  $belumDiisi
      */
-    public static function tab(string $kunci, string $label, string $ikon, array $kartu, ?Closure $lencana = null): Tab
+    public static function tab(string $kunci, string $label, string $ikon, array $kartu, ?Closure $lencana = null, ?Closure $belumDiisi = null): Tab
     {
         return Tab::make($label)
             ->key($kunci)
@@ -64,6 +66,12 @@ class KerangkaProfil
             ->badge($lencana === null ? null : fn ($record): ?int => ($jumlah = $lencana($record)) ? $jumlah : null)
             ->badgeColor('danger')
             ->schema([
+                ...($belumDiisi === null ? [] : [
+                    Text::make(fn ($record): ?string => $belumDiisi($record))
+                        ->color('danger')
+                        ->visible(fn ($record): bool => $belumDiisi($record) !== null)
+                        ->columnSpanFull(),
+                ]),
                 Grid::make(['default' => 1, 'lg' => 2])->columnSpanFull()->schema($kartu),
             ]);
     }

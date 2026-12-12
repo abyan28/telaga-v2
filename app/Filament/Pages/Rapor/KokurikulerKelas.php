@@ -139,7 +139,7 @@ class KokurikulerKelas extends Page
                     Actions::make([
                         Action::make('simpan')->label('Simpan Uraian')->icon('lucide-save')->submit('simpan')->visible(fn (): bool => $this->dapatDiubah()),
                         $this->aksiSalin(),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

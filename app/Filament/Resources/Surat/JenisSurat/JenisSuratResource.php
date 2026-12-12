@@ -123,7 +123,7 @@ class JenisSuratResource extends Resource
                         return true;
                     }),
             ],
-        ), Datatable::MODE_TAMBAH)
+        ), Datatable::MODE_CARI_TAMBAH)
             ->emptyStateHeading('Belum ada jenis surat')
             ->emptyStateDescription('Tambahkan jenis surat beserta templatenya sebelum membuat surat.');
     }

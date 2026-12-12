@@ -291,7 +291,7 @@ class AbsensiKelasHarian extends Page
                 ->footer([
                     Actions::make([
                         Action::make('simpan')->label('Simpan Absensi')->icon('lucide-save')->submit('simpan')->visible(fn (): bool => $this->keadaan()['bisaDiisi']),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

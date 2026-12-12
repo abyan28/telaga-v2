@@ -240,7 +240,9 @@
             </x-kartu>
         @endif
 
-        <x-tombol type="submit" target="simpan" teks-memuat="Menyimpan..." class="w-full sm:w-auto">Simpan Data Tambahan</x-tombol>
+        <div class="flex justify-end">
+            <x-tombol type="submit" target="simpan" teks-memuat="Menyimpan..." class="w-full sm:w-auto">Simpan Data Tambahan</x-tombol>
+        </div>
     </form>
 
     @vite('resources/js/peta-lokasi.js')

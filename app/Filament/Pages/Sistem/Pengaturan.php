@@ -394,7 +394,7 @@ class Pengaturan extends Page
                             ->label('Simpan')
                             ->submit('simpan')
                             ->keyBindings(['mod+s']),
-                    ]),
+                    ])->alignEnd(),
                 ]),
         ]);
     }

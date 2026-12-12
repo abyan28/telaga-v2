@@ -115,7 +115,7 @@ class FotoKegiatan extends Page
                 TextInput::make('keterangan')->label('Keterangan')->helperText('Tidak wajib. Dipakai untuk semua foto yang diunggah sekarang.')->maxLength(150)->visible(fn (): bool => $this->dapatDiubah()),
                 Actions::make([
                     Action::make('unggah')->label('Unggah Foto')->icon('lucide-upload')->submit('unggah')->visible(fn (): bool => $this->dapatDiubah()),
-                ]),
+                ])->alignEnd(),
                 View::make('filament.rapor.galeri-foto')->viewData(fn (): array => $this->galeri()),
             ]);
     }

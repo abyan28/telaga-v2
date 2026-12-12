@@ -187,4 +187,18 @@ class ProfilMuridTest extends TestCase
 
         $this->get("/staf/murid/{$muridLain->id}")->assertNotFound();
     }
+
+    public function test_tab_menyebut_isian_wajib_yang_belum_diisi_dan_menandainya(): void
+    {
+        $murid = $this->buatMurid(['nisn' => '0012345678', 'nik' => null, 'alamat_rt' => null, 'ayah_status' => StatusOrangTua::Hidup, 'ayah_nama' => null]);
+        $this->sebagai(PeranBawaan::Operator);
+
+        $this->get("/staf/murid/{$murid->id}")
+            ->assertOk()
+            // NISN terisi, sehingga daftar tab Ringkasan dimulai dari NIK.
+            ->assertSee('Belum diisi: NIK')
+            ->assertDontSee('Belum diisi: NISN')
+            ->assertSeeInOrder(['Belum diisi: NIK', 'RT', 'Nama ayah'])
+            ->assertSee('telaga-belum-diisi', false);
+    }
 }

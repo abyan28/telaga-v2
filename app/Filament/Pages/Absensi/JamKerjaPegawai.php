@@ -109,7 +109,7 @@ class JamKerjaPegawai extends Page
             Form::make([EmbeddedSchema::make('form')])
                 ->id('form')
                 ->livewireSubmitHandler('simpan')
-                ->footer([Actions::make([Action::make('simpan')->label('Simpan')->submit('simpan')->keyBindings(['mod+s'])])]),
+                ->footer([Actions::make([Action::make('simpan')->label('Simpan')->submit('simpan')->keyBindings(['mod+s'])])->alignEnd()]),
         ]);
     }
 
