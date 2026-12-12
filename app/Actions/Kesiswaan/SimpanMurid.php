@@ -2,6 +2,7 @@
 
 namespace App\Actions\Kesiswaan;
 
+use App\Actions\Ppdb\AturanFormulirPpdb;
 use App\Actions\Sistem\CatatLog;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Sistem\AksiLog;
@@ -44,12 +45,16 @@ class SimpanMurid
 
         $aturan = AturanIsianMurid::aturan($murid, $isian);
 
+        foreach (self::wajib($murid, $isian) as $kolom) {
+            $aturan[$kolom] = ['required', ...array_values(array_filter($aturan[$kolom], fn (mixed $satu): bool => $satu !== 'nullable' && $satu !== 'required'))];
+        }
+
         if ($murid === null) {
             $aturan['tanggal_aktif'] = ['required', 'date'];
             $isian['tanggal_aktif'] = $this->bersihkan($data['tanggal_aktif'] ?? null);
         }
 
-        $sah = Validator::make($isian, $aturan, AturanIsianMurid::pesan() + ['tanggal_aktif.required' => 'Tanggal aktif wajib diisi.'], AturanIsianMurid::namaIsian() + ['tanggal_aktif' => 'tanggal aktif'])->validate();
+        $sah = Validator::make($isian, $aturan, AturanFormulirPpdb::pesan() + ['tanggal_aktif.required' => 'Tanggal aktif wajib diisi.'], AturanFormulirPpdb::namaIsian() + ['tanggal_aktif' => 'tanggal aktif'])->validate();
 
         // "Belum mengaji" pada formulir sama artinya dengan kosong, jadi data lama yang kosong tidak berubah menjadi tidak.
         if ($murid !== null && $murid->sudah_mengaji === null && ($sah['sudah_mengaji'] ?? null) === false) {
@@ -75,6 +80,32 @@ class SimpanMurid
     }
 
     /**
+     * Kolom yang wajib diisi staf (Task 12.5). Saat menambah, sama dengan formulir PPDB. Saat mengubah, isian wajib
+     * (formulir PPDB dan data tambahan) yang sudah terisi tidak boleh dikosongkan, dan yang masih kosong tidak
+     * menghalangi simpan.
+     *
+     * @param  array<string, mixed>  $isian  isian yang akan disimpan
+     * @return list<string>
+     */
+    public static function wajib(?Murid $murid, array $isian): array
+    {
+        $formulir = AturanFormulirPpdb::wajibSaatDikirim($isian);
+
+        if ($murid === null) {
+            return $formulir;
+        }
+
+        $tambahan = array_keys(KelengkapanDataTambahan::wajib($isian));
+        $tambahan = array_merge(array_diff($tambahan, ['koordinat']), ['lintang', 'bujur']);
+        $lama = $murid->ringkasan();
+
+        return array_values(array_filter(
+            array_unique([...$formulir, ...$tambahan]),
+            fn (string $kolom): bool => filled($lama[$kolom] ?? null),
+        ));
+    }
+
+    /**
      * Membuat murid Aktif dari isian yang sudah diperiksa dan mencatatnya di log. Dipakai juga impor Excel
      * (ImporMurid), yang memeriksa izin dan isiannya sendiri, dan memberi `$kodeKelompok` yang sama untuk semua log impor.
      *
@@ -82,7 +113,8 @@ class SimpanMurid
      */
     public function buat(Akun $pelaku, array $sah, ?string $kodeKelompok = null): Murid
     {
-        $murid = Murid::query()->create($sah + ['status' => StatusMurid::Aktif]);
+        // Dimuat ulang agar nilai bawaan kolom (misalnya WNI dan Dalam Negeri) ikut dinilai kelengkapannya.
+        $murid = Murid::query()->create($sah + ['status' => StatusMurid::Aktif])->refresh();
         KelengkapanDataTambahan::perbarui($murid);
 
         $this->catat->handle(

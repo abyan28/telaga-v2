@@ -181,11 +181,11 @@ class FormulirPpdbTest extends TestCase
 
         $galat = $this->galat(fn () => $this->kirim($draf));
 
-        foreach (['nama_panggilan', 'nik', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'alamat_jalan', 'kode_wilayah', 'ayah_status', 'ibu_status', 'sudah_mengaji', 'riwayat_belajar', 'ukuran_baju'] as $kolom) {
+        foreach (['nama_panggilan', 'nik', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'no_kk', 'alamat_jalan', 'alamat_rt', 'alamat_rw', 'kode_wilayah', 'ayah_status', 'ibu_status', 'sudah_mengaji', 'riwayat_belajar', 'ukuran_baju'] as $kolom) {
             $this->assertArrayHasKey($kolom, $galat, "{$kolom} seharusnya wajib.");
         }
 
-        foreach (['no_kk', 'riwayat_penyakit', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'tempat_belajar', 'alamat_rt', 'kode_pos'] as $kolom) {
+        foreach (['riwayat_penyakit', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'tempat_belajar', 'kode_pos'] as $kolom) {
             $this->assertArrayNotHasKey($kolom, $galat, "{$kolom} seharusnya tidak wajib.");
         }
 
@@ -211,6 +211,19 @@ class FormulirPpdbTest extends TestCase
 
         $hidupTanpaHp = $this->siapKirim(['nik' => '3215010101220004', 'ayah_no_hp' => '']);
         $this->assertArrayHasKey('ayah_no_hp', $this->galat(fn () => $this->kirim($hidupTanpaHp)));
+    }
+
+    public function test_nik_orang_tua_dan_rincian_mengaji_serta_paud_wajib_sesuai_jawabannya(): void
+    {
+        $pendaftaran = $this->siapKirim(['ayah_nik' => '', 'ibu_nik' => '', 'tempat_mengaji' => '', 'metode_mengaji' => '', 'jilid_mengaji' => '', 'tempat_belajar' => '']);
+        $galat = $this->galat(fn () => $this->kirim($pendaftaran));
+
+        foreach (['ayah_nik', 'ibu_nik', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'tempat_belajar'] as $kolom) {
+            $this->assertArrayHasKey($kolom, $galat, "{$kolom} seharusnya wajib.");
+        }
+
+        $belum = $this->siapKirim(['nik' => '3215010101220005', 'sudah_mengaji' => '0', 'tempat_mengaji' => '', 'metode_mengaji' => '', 'jilid_mengaji' => '', 'riwayat_belajar' => 'belum', 'tempat_belajar' => '']);
+        $this->assertSame(StatusPendaftaran::Dikirim, $this->kirim($belum)->status);
     }
 
     public function test_syarat_usia_umur_genap_empat_sampai_enam_tahun_pada_1_juli(): void

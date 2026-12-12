@@ -7,6 +7,7 @@ use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Wilayah;
 use App\Support\Pengaturan;
+use Closure;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Schemas\Components\Utilities\Get;
@@ -34,7 +35,7 @@ class AlamatBertingkat
      * @param  string  $kolomPos  nama kolom penyimpan kode pos
      * @return array<int, mixed>
      */
-    public static function skema(string $kolomKode = 'kode_wilayah', string $kolomPos = 'kode_pos', bool $wajib = false): array
+    public static function skema(string $kolomKode = 'kode_wilayah', string $kolomPos = 'kode_pos', bool|Closure $wajib = false): array
     {
         return [
             Select::make(self::ISIAN_PROVINSI)

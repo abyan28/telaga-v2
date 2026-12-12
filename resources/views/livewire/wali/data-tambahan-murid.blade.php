@@ -63,7 +63,7 @@
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian nama="isian.nama_kepala_keluarga" label="Nama Kepala Keluarga" wire:model="isian.nama_kepala_keluarga" :panjang-max="100" />
+                    <x-isian nama="isian.nama_kepala_keluarga" label="Nama Kepala Keluarga *" wire:model="isian.nama_kepala_keluarga" :panjang-max="100" />
             </div>
         </x-kartu>
 
@@ -119,12 +119,12 @@
 
         <x-kartu judul="Cita-cita, Hobi, dan Imunisasi">
             <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian.pilihan nama="isian.cita_cita" label="Cita-cita" wire:model="isian.cita_cita" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.cita_cita" label="Cita-cita *" wire:model="isian.cita_cita" kosong="Pilih salah satu">
                         @foreach (CitaCita::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian.pilihan nama="isian.hobi" label="Hobi" wire:model="isian.hobi" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.hobi" label="Hobi *" wire:model="isian.hobi" kosong="Pilih salah satu">
                         @foreach (Hobi::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
@@ -153,7 +153,6 @@
                         <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                     @endforeach
                 </x-isian.pilihan>
-                <x-isian nama="isian.saudara_kandung" label="Jumlah Saudara Kandung" wire:model="isian.saudara_kandung" angka :panjang-max="2" />
                 <x-isian nama="isian.saudara_tiri" label="Jumlah Saudara Tiri" wire:model="isian.saudara_tiri" angka :panjang-max="2" />
                 <x-isian nama="isian.saudara_angkat" label="Jumlah Saudara Angkat" wire:model="isian.saudara_angkat" angka :panjang-max="2" />
                 <x-isian nama="isian.ciri_khusus" label="Ciri-ciri Khusus" wire:model="isian.ciri_khusus" :panjang-max="255" petunjuk="Misalnya tanda lahir di lengan kiri." />
@@ -162,22 +161,22 @@
 
         <x-kartu judul="Kewarganegaraan dan Domisili Orang Tua">
             <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian.pilihan nama="isian.ayah_kewarganegaraan" label="Kewarganegaraan Ayah" wire:model="isian.ayah_kewarganegaraan" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.ayah_kewarganegaraan" :label="'Kewarganegaraan Ayah'.($orangTuaAda['ayah'] ? ' *' : '')" wire:model="isian.ayah_kewarganegaraan" kosong="Pilih salah satu">
                         @foreach (Kewarganegaraan::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian.pilihan nama="isian.ayah_domisili" label="Domisili Ayah" wire:model="isian.ayah_domisili" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.ayah_domisili" :label="'Domisili Ayah'.($orangTuaAda['ayah'] ? ' *' : '')" wire:model="isian.ayah_domisili" kosong="Pilih salah satu">
                         @foreach (DomisiliOrangTua::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian.pilihan nama="isian.ibu_kewarganegaraan" label="Kewarganegaraan Ibu" wire:model="isian.ibu_kewarganegaraan" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.ibu_kewarganegaraan" :label="'Kewarganegaraan Ibu'.($orangTuaAda['ibu'] ? ' *' : '')" wire:model="isian.ibu_kewarganegaraan" kosong="Pilih salah satu">
                         @foreach (Kewarganegaraan::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian.pilihan nama="isian.ibu_domisili" label="Domisili Ibu" wire:model="isian.ibu_domisili" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.ibu_domisili" :label="'Domisili Ibu'.($orangTuaAda['ibu'] ? ' *' : '')" wire:model="isian.ibu_domisili" kosong="Pilih salah satu">
                         @foreach (DomisiliOrangTua::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
@@ -189,26 +188,26 @@
             <x-kartu judul="Data Wali">
                 <p class="mb-3 text-sm text-redup">Ayah dan ibu tercatat sudah meninggal atau tidak diketahui, sehingga data wali diperlukan.</p>
                 <div class="grid gap-4 sm:grid-cols-2">
-                    <x-isian nama="isian.wali_nama" label="Nama Wali" wire:model="isian.wali_nama" :panjang-max="100" />
-                    <x-isian.nik nama="isian.wali_nik" label="NIK Wali" wire:model="isian.wali_nik" petunjuk="Tepat 16 digit angka. Boleh dikosongkan." />
-                    <x-isian nama="isian.wali_tempat_lahir" label="Tempat Lahir" wire:model="isian.wali_tempat_lahir" :panjang-max="100" />
-                    <x-isian nama="isian.wali_tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model="isian.wali_tanggal_lahir" :max="today()->toDateString()" />
-                    <x-isian.pilihan nama="isian.wali_pendidikan" label="Pendidikan Akhir" wire:model="isian.wali_pendidikan" kosong="Pilih salah satu">
+                    <x-isian nama="isian.wali_nama" label="Nama Wali *" wire:model="isian.wali_nama" :panjang-max="100" />
+                    <x-isian.nik nama="isian.wali_nik" label="NIK Wali *" wire:model="isian.wali_nik" petunjuk="Tepat 16 digit angka." />
+                    <x-isian nama="isian.wali_tempat_lahir" label="Tempat Lahir *" wire:model="isian.wali_tempat_lahir" :panjang-max="100" />
+                    <x-isian nama="isian.wali_tanggal_lahir" label="Tanggal Lahir *" jenis="date" wire:model="isian.wali_tanggal_lahir" :max="today()->toDateString()" />
+                    <x-isian.pilihan nama="isian.wali_pendidikan" label="Pendidikan Akhir *" wire:model="isian.wali_pendidikan" kosong="Pilih salah satu">
                         @foreach (PendidikanOrangTua::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian.pilihan nama="isian.wali_pekerjaan" label="Pekerjaan" wire:model="isian.wali_pekerjaan" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.wali_pekerjaan" label="Pekerjaan *" wire:model="isian.wali_pekerjaan" kosong="Pilih salah satu">
                         @foreach (PekerjaanOrangTua::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian.pilihan nama="isian.wali_penghasilan" label="Penghasilan per Bulan" wire:model="isian.wali_penghasilan" kosong="Pilih salah satu">
+                    <x-isian.pilihan nama="isian.wali_penghasilan" label="Penghasilan per Bulan *" wire:model="isian.wali_penghasilan" kosong="Pilih salah satu">
                         @foreach (PenghasilanOrangTua::cases() as $pilihan)
                             <option value="{{ $pilihan->value }}">{{ $pilihan->label() }}</option>
                         @endforeach
                     </x-isian.pilihan>
-                    <x-isian nama="isian.wali_no_hp" label="Nomor HP Wali" wire:model="isian.wali_no_hp" angka :panjang-min="9" :panjang-max="14" petunjuk="Hanya angka, 9 sampai 14 digit. Boleh dikosongkan." />
+                    <x-isian nama="isian.wali_no_hp" label="Nomor HP Wali *" wire:model="isian.wali_no_hp" angka :panjang-min="9" :panjang-max="14" petunjuk="Hanya angka, 9 sampai 14 digit." />
                 </div>
             </x-kartu>
         @endif

@@ -26,9 +26,14 @@ class MuridInfolist
 {
     /** Isian wajib kelengkapan yang menjadi lencana tiap tab (kunci tab ke kunci `KelengkapanMurid::isian()`). */
     private const KUNCI_LENCANA = [
-        'ringkasan' => ['nisn', 'nik', 'tempat_lahir', 'tanggal_lahir', 'kewarganegaraan', 'agama'],
-        'orang-tua' => ['ayah_nik', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_no_hp', 'ibu_nik', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_no_hp', 'wali_nama', 'wali_nik', 'wali_no_hp'],
-        'data-tambahan' => ['yang_membiayai', 'status_tempat_tinggal', 'transportasi', 'jarak_ke_sekolah', 'waktu_tempuh', 'koordinat'],
+        'ringkasan' => ['nisn', 'nik', 'no_kk', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'agama', 'kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw'],
+        'orang-tua' => [
+            'ayah_status', 'ayah_nama', 'ayah_nik', 'ayah_tempat_lahir', 'ayah_tanggal_lahir', 'ayah_agama', 'ayah_kewarganegaraan', 'ayah_domisili', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_no_hp',
+            'ibu_status', 'ibu_nama', 'ibu_nik', 'ibu_tempat_lahir', 'ibu_tanggal_lahir', 'ibu_agama', 'ibu_kewarganegaraan', 'ibu_domisili', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_no_hp',
+            'wali_nama', 'wali_nik', 'wali_tempat_lahir', 'wali_tanggal_lahir', 'wali_pendidikan', 'wali_pekerjaan', 'wali_penghasilan', 'wali_no_hp',
+        ],
+        'keterangan-lain' => ['riwayat_belajar'],
+        'data-tambahan' => ['yang_membiayai', 'status_tempat_tinggal', 'transportasi', 'jarak_ke_sekolah', 'waktu_tempuh', 'koordinat', 'nama_kepala_keluarga', 'cita_cita', 'hobi'],
     ];
 
     /**
@@ -113,7 +118,7 @@ class MuridInfolist
                     self::tanggal('tanggal_lahir', 'Tanggal Lahir'),
                     self::teks('usia', 'Usia')->state(fn (Murid $murid): ?string => $murid->usiaPada() === null ? null : $murid->usiaPada().' tahun'),
                     self::teks('anak_ke', 'Anak Ke'),
-                    self::teks('jumlah_saudara', 'Jumlah Saudara'),
+                    self::teks('jumlah_saudara', 'Jumlah Saudara Kandung'),
                 ]),
                 KerangkaProfil::kartu('Identitas Resmi', 'lucide-id-card', [
                     ...($denganStatus ? [self::teks('nis', 'NIS')] : []),
@@ -152,7 +157,7 @@ class MuridInfolist
                     self::pilihan('kebutuhan_khusus', 'Kebutuhan Khusus'),
                     self::pilihan('disabilitas', 'Disabilitas'),
                 ]),
-            ]),
+            ], self::lencana('keterangan-lain')),
         ];
 
         if ($denganStatus) {
@@ -162,7 +167,6 @@ class MuridInfolist
         $bagian[] = self::bagianDari('buku-induk', 'Buku Induk', 'lucide-book-marked', [
             KerangkaProfil::kartu('Keluarga dan Kesehatan', 'lucide-droplets', [
                 self::teks('golongan_darah', 'Golongan Darah')->state(fn (Murid $murid): ?string => $murid->golongan_darah?->label()),
-                self::teks('saudara_kandung', 'Saudara Kandung'),
                 self::teks('saudara_tiri', 'Saudara Tiri'),
                 self::teks('saudara_angkat', 'Saudara Angkat'),
                 self::teks('ciri_khusus', 'Ciri-ciri Khusus')->columnSpanFull(),

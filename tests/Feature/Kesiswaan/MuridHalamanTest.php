@@ -150,13 +150,7 @@ class MuridHalamanTest extends TestCase
         $this->sebagai(PeranBawaan::Operator);
 
         Livewire::test(BuatMurid::class)
-            ->fillForm([
-                'nama_lengkap' => 'Budi Santoso',
-                'jenis_kelamin' => 'L',
-                'nik' => '3215010101200001',
-                'tanggal_aktif' => '2026-07-12',
-                'ayah_pekerjaan' => 'guru_dosen',
-            ])
+            ->fillForm($this->isianMurid(['nik' => '3215010101200001', 'ayah_pekerjaan' => 'guru_dosen']))
             ->call('create')
             ->assertHasNoFormErrors();
 
@@ -172,7 +166,7 @@ class MuridHalamanTest extends TestCase
         $this->sebagai(PeranBawaan::Operator);
 
         Livewire::test(BuatMurid::class)
-            ->fillForm(['nama_lengkap' => 'Anak Baru', 'jenis_kelamin' => 'P', 'nik' => '3215010101200001', 'tanggal_aktif' => '2026-07-12'])
+            ->fillForm($this->isianMurid(['nama_lengkap' => 'Anak Baru', 'nik' => '3215010101200001']))
             ->call('create')
             ->assertNotified('Tidak dapat diproses');
 

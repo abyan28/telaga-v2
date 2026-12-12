@@ -62,7 +62,7 @@
 - [planned] di bagian tagihan apakah tidak ada filter atau tab khusus untuk menyajikan data tagihan yg sudah lewat jatuh tempo kah?
 - [planned] Wali yang anaknya sudah Aktif belum punya tombol Pendaftaran di portal (celah ini sedang dibahas). Saranku Menu Pendaftaran muncul permanen di menu bawah semua wali. 
 - [planned] tanggal lahir pada pengisian formulir pendaftaran anak apakah ada validasinya? oh iya, hitungannya mulai 1 Juli ya, bukan 2 Juli.
-- [planned] Kenapa NIK ibu dan ayah tidak wajib diisi? Lalu kenapa label nama masing2 field form tidak capitalize each word?
+- [done] Kenapa NIK ibu dan ayah tidak wajib diisi? Lalu kenapa label nama masing2 field form tidak capitalize each word?
 - [planned] di tab bawah portal wali sepertinya perlu semacam tanda gitu gak sih, misal ada 1 tagihan pembayaran yg belum dibayar, maka di tab tagihan muncul semacam tanda/notifikasi gitu. bagaimana menurutmu?
 - [planned] kenapa bendahara tidak mendapatkan akses untuk memberikan izin wali menunggak? bukankah harusnya dia berhak juga untuk menentukannya?
 - [planned] Ini di field form tambah pegawai kenapa hanya nama saja yg wajib diisi? Bisa kah coba kamu cek semua form pada sistem ini dan coba analisis dari form2 tersebut mana saja data/atribut yg wajib diisi? 

@@ -54,6 +54,42 @@ class MuridTest extends TestCase
         $this->assertSame(4, (int) $murid->tanggal_lahir->diffInYears('2025-03-04'));
     }
 
+    public function test_menambah_murid_mewajibkan_isian_formulir_ppdb_tetapi_bukan_data_tambahan_dan_nisn(): void
+    {
+        $murid = app(SimpanMurid::class)->handle($this->operator(), $this->isianMurid());
+        $this->assertNull($murid->nisn);
+        $this->assertNull($murid->transportasi);
+
+        try {
+            app(SimpanMurid::class)->handle($this->operator(), ['nama_lengkap' => 'Budi', 'jenis_kelamin' => 'L', 'tanggal_aktif' => '2026-07-12', 'sudah_mengaji' => true]);
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            foreach (['nik', 'no_kk', 'alamat_rt', 'alamat_rw', 'ayah_status', 'ibu_status', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji'] as $kolom) {
+                $this->assertArrayHasKey($kolom, $e->errors(), "{$kolom} seharusnya wajib.");
+            }
+
+            foreach (['nisn', 'nis', 'kode_pos', 'riwayat_penyakit', 'transportasi', 'tempat_belajar'] as $kolom) {
+                $this->assertArrayNotHasKey($kolom, $e->errors(), "{$kolom} seharusnya tidak wajib.");
+            }
+        }
+    }
+
+    public function test_mengubah_murid_menolak_pengosongan_isian_wajib_dan_membiarkan_yang_memang_kosong(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Lama', 'no_kk' => '3215010101220099', 'hobi' => 'olahraga']);
+
+        // Isian wajib lain masih kosong dan tidak menghalangi simpan.
+        app(SimpanMurid::class)->handle($this->operator(), ['tempat_lahir' => 'Karawang'], $murid);
+        $this->assertSame('Karawang', $murid->fresh()->tempat_lahir);
+
+        try {
+            app(SimpanMurid::class)->handle($this->operator(), ['no_kk' => '', 'hobi' => '', 'tempat_lahir' => ''], $murid->fresh());
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertEqualsCanonicalizing(['no_kk', 'hobi', 'tempat_lahir'], array_keys($e->errors()));
+        }
+    }
+
     public function test_tanggal_aktif_wajib_saat_menambah(): void
     {
         $this->expectException(ValidationException::class);
@@ -130,8 +166,11 @@ class MuridTest extends TestCase
 
     public function test_nik_kosong_boleh_berulang_dan_nisn_nis_ganda_ditolak(): void
     {
-        app(SimpanMurid::class)->handle($this->operator(), $this->isianMurid(['nama_lengkap' => 'A']));
-        app(SimpanMurid::class)->handle($this->operator(), $this->isianMurid(['nama_lengkap' => 'B']));
+        // Murid lama atau hasil impor boleh tanpa NIK, dan menyimpannya lagi tidak dipaksa mengisinya.
+        foreach (['A', 'B'] as $nama) {
+            app(SimpanMurid::class)->handle($this->operator(), ['nik' => ''], $this->buatMurid(['nama_lengkap' => $nama]));
+        }
+
         $this->assertSame(2, Murid::query()->whereNull('nik')->count());
 
         app(SimpanMurid::class)->handle($this->operator(), $this->isianMurid(['nama_lengkap' => 'C', 'nisn' => '0123456789', 'nis' => 'NIS-1']));

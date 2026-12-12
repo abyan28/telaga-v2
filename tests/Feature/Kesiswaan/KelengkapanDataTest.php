@@ -81,7 +81,7 @@ class KelengkapanDataTest extends TestCase
             'imunisasi' => [JenisImunisasi::Polio->value], 'no_kk' => '3215010000000001', 'nama_kepala_keluarga' => 'Kepala Uji',
             'status_tempat_tinggal' => StatusTempatTinggal::AyahKandung, 'transportasi' => Transportasi::JalanKaki,
             'jarak_ke_sekolah' => JarakKeSekolah::Kurang5Km, 'waktu_tempuh' => WaktuTempuh::Menit1Sampai10,
-            'lintang' => '-6.3012345', 'bujur' => '107.3012345', 'kode_pos' => '41371', 'kode_wilayah' => self::DESA_SUKAMAJU, 'alamat_jalan' => 'Jl. Uji No. 1',
+            'lintang' => '-6.3012345', 'bujur' => '107.3012345', 'kode_pos' => '41371', 'kode_wilayah' => self::DESA_SUKAMAJU, 'alamat_jalan' => 'Jl. Uji No. 1', 'alamat_rt' => '1', 'alamat_rw' => '2',
         ];
 
         foreach (['ayah', 'ibu'] as $o) {
@@ -89,6 +89,7 @@ class KelengkapanDataTest extends TestCase
                 "{$o}_status" => StatusOrangTua::Hidup, "{$o}_nama" => "Nama {$o}", "{$o}_nik" => '3215011203210009',
                 "{$o}_pendidikan" => PendidikanOrangTua::Sd, "{$o}_pekerjaan" => PekerjaanOrangTua::Wiraswasta,
                 "{$o}_penghasilan" => PenghasilanOrangTua::Kurang800Rb, "{$o}_no_hp" => '081234567890',
+                "{$o}_tempat_lahir" => 'Karawang', "{$o}_tanggal_lahir" => '1990-01-01', "{$o}_agama" => Agama::Islam,
             ];
         }
 
@@ -103,7 +104,7 @@ class KelengkapanDataTest extends TestCase
      */
     private function empatMurid(): array
     {
-        $m1 = $this->buatMurid(['nama_lengkap' => 'Satu Lengkap'] + array_diff_key($this->isianPenuh(), ['kode_pos' => 0, 'kode_wilayah' => 0, 'alamat_jalan' => 0, 'nama_kepala_keluarga' => 0, 'ibu_nama' => 0]));
+        $m1 = $this->buatMurid(['nama_lengkap' => 'Satu Lengkap'] + array_diff_key($this->isianPenuh(), ['kode_pos' => 0]));
         $m2 = $this->buatMurid(['nama_lengkap' => 'Dua Sebagian', 'nisn' => '0012345679', 'nik' => '3215011203210002', 'ayah_status' => StatusOrangTua::Meninggal, 'ibu_status' => StatusOrangTua::Hidup, 'lintang' => '-6.3']);
         $m3 = $this->buatMurid(['nama_lengkap' => 'Tiga Kosong']);
         $m4 = $this->buatMurid(['nama_lengkap' => 'Empat Wali', 'nisn' => '0012345680', 'tempat_lahir' => 'Bekasi', 'ayah_status' => StatusOrangTua::Meninggal, 'ibu_status' => StatusOrangTua::TidakDiketahui, 'wali_nama' => 'Paman Uji', 'lintang' => '-6.3', 'bujur' => '107.3']);

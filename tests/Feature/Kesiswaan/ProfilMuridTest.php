@@ -119,7 +119,7 @@ class ProfilMuridTest extends TestCase
         $this->assertNotContains('nisn', app(KelengkapanMurid::class)->kunciWajibKosong($lengkap));
 
         $this->sebagai(PeranBawaan::Operator);
-        $kunciRingkasan = ['nisn', 'nik', 'tempat_lahir', 'tanggal_lahir', 'kewarganegaraan', 'agama'];
+        $kunciRingkasan = ['nisn', 'nik', 'no_kk', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'agama', 'kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw'];
 
         // Lencana Ringkasan sama dengan jumlah isian wajib ringkasan yang kosong, dan hilang bila tidak ada yang kosong.
         foreach ([$kosong, $lengkap] as $murid) {

@@ -4,6 +4,7 @@ namespace App\Actions\Ppdb;
 
 use App\Actions\Kesiswaan\AturanIsianMurid;
 use App\Enums\Kesiswaan\PekerjaanOrangTua;
+use App\Enums\Kesiswaan\RiwayatBelajar;
 use App\Enums\Kesiswaan\StatusOrangTua;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Ppdb\Pendaftaran;
@@ -26,12 +27,17 @@ class AturanFormulirPpdb
     /** Isian anak dan keterangan lain yang wajib saat dikirim. */
     private const WAJIB_ANAK = [
         'nama_lengkap', 'nama_panggilan', 'nik', 'jenis_kelamin', 'agama', 'tempat_lahir', 'tanggal_lahir', 'anak_ke',
-        'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'alamat_jalan', 'kode_wilayah', 'sudah_mengaji',
-        'riwayat_belajar', 'ukuran_baju',
+        'jumlah_saudara', 'kewarganegaraan', 'bahasa_sehari_hari', 'no_kk', 'alamat_jalan', 'alamat_rt', 'alamat_rw',
+        'kode_wilayah', 'sudah_mengaji', 'riwayat_belajar', 'ukuran_baju',
     ];
 
     /** Isian ayah atau ibu yang wajib jika masih hidup (tanpa awalan ayah_ atau ibu_). */
-    private const WAJIB_ORANG_TUA = ['nama', 'tempat_lahir', 'tanggal_lahir', 'agama', 'pendidikan', 'pekerjaan', 'penghasilan', 'no_hp'];
+    private const WAJIB_ORANG_TUA = ['nama', 'nik', 'tempat_lahir', 'tanggal_lahir', 'agama', 'pendidikan', 'pekerjaan', 'penghasilan', 'no_hp'];
+
+    /**
+     * Isian yang baru diwajibkan (Task 12.5). Formulir lama yang sudah dikirim tanpa isian ini tetap dapat dibetulkan.
+     */
+    private const WAJIB_BARU = ['no_kk', 'alamat_rt', 'alamat_rw', 'ayah_nik', 'ibu_nik', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji', 'tempat_belajar'];
 
     /**
      * Semua nama isian formulir PPDB, sama dengan nama kolom `murid`.
@@ -78,6 +84,28 @@ class AturanFormulirPpdb
     }
 
     /**
+     * Aturan saat isian yang sudah dikirim dibetulkan: sama dengan saat dikirim, kecuali isian yang baru diwajibkan
+     * dan memang belum pernah terisi.
+     *
+     * @param  array<string, mixed>  $isian
+     * @param  array<string, mixed>  $tersimpan
+     * @return array<string, list<mixed>>
+     */
+    public static function aturanBetulkan(array $isian, array $tersimpan): array
+    {
+        $aturan = self::aturanKirim($isian);
+        $format = self::aturan($isian);
+
+        foreach (self::WAJIB_BARU as $kolom) {
+            if (blank($tersimpan[$kolom] ?? null)) {
+                $aturan[$kolom] = $format[$kolom];
+            }
+        }
+
+        return $aturan;
+    }
+
+    /**
      * Daftar aturan tanpa satu aturan teks. Aturan berupa objek dibandingkan apa adanya, tidak diubah menjadi teks.
      *
      * @param  list<mixed>  $aturan
@@ -90,8 +118,8 @@ class AturanFormulirPpdb
 
     /**
      * Isian yang wajib saat dikirim. Ayah atau ibu yang meninggal cukup keadaan dan namanya, yang tidak diketahui cukup
-     * keadaannya. Pekerjaan lainnya wajib jika pekerjaannya Lainnya. Alamat orang tua yang kosong berarti sama dengan
-     * alamat anak.
+     * keadaannya. Pekerjaan lainnya wajib jika pekerjaannya Lainnya. Rincian mengaji wajib jika sudah mengaji, dan nama
+     * PAUD atau tempat les wajib jika pernah belajar di sana. Alamat orang tua yang kosong berarti sama dengan alamat anak.
      *
      * @param  array<string, mixed>  $isian
      * @return list<string>
@@ -99,6 +127,14 @@ class AturanFormulirPpdb
     public static function wajibSaatDikirim(array $isian): array
     {
         $wajib = self::WAJIB_ANAK;
+
+        if (filter_var($isian['sudah_mengaji'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            array_push($wajib, 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji');
+        }
+
+        if (in_array($isian['riwayat_belajar'] ?? null, [RiwayatBelajar::Paud->value, RiwayatBelajar::Les->value], true)) {
+            $wajib[] = 'tempat_belajar';
+        }
 
         foreach (['ayah', 'ibu'] as $orangTua) {
             $wajib[] = "{$orangTua}_status";

@@ -380,9 +380,21 @@ class BetulkanIsianPendaftaranTest extends TestCase
         $pendaftaran = $this->terkirim();
         $pendaftaran->update(['data_formulir' => array_diff_key($pendaftaran->data_formulir, ['no_kk' => 1])]);
 
-        $nama = app(BetulkanIsianPendaftaran::class)->handle($this->operator, $pendaftaran->refresh(), $this->isianBaru(['nama_panggilan' => 'Ubah']), 'Uji.');
+        $nama = app(BetulkanIsianPendaftaran::class)->handle($this->operator, $pendaftaran->refresh(), $this->isianBaru(['nama_panggilan' => 'Ubah', 'no_kk' => '']), 'Uji.');
 
         $this->assertSame(['nama panggilan'], $nama);
+    }
+
+    public function test_isian_yang_baru_diwajibkan_tidak_boleh_dikosongkan_bila_sudah_terisi(): void
+    {
+        $pendaftaran = $this->terkirim();
+
+        try {
+            app(BetulkanIsianPendaftaran::class)->handle($this->operator, $pendaftaran, $this->isianBaru(['no_kk' => '', 'ayah_nik' => '']), 'Uji.');
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertEqualsCanonicalizing(['no_kk', 'ayah_nik'], array_keys($e->errors()));
+        }
     }
 
     public function test_pembetulan_tanpa_perubahan_menampilkan_pesan_apa_adanya_di_notifikasi_dan_dekat_tombol(): void

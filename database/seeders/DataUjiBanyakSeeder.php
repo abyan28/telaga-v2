@@ -277,7 +277,7 @@ class DataUjiBanyakSeeder extends Seeder
             foreach ($daftar as [$kelasAnak, $anakKe]) {
                 [$given, $kelamin] = $nama[$urutNama++];
                 $lahirTahun = $kelasAnak[0] === 'B' ? 2021 : 2022;
-                $anak[] = app(SimpanMurid::class)->handle($this->admin, $this->biodata($k, $given.' '.$keluarga, $kelamin, $kelasAnak, $lahirTahun, $anakKe, count($daftar)));
+                $anak[] = app(SimpanMurid::class)->buat($this->admin, $this->biodata($k, $given.' '.$keluarga, $kelamin, $kelasAnak, $lahirTahun, $anakKe, count($daftar)) + ['tanggal_aktif' => $this->tahun->tanggal_mulai->toDateString()]);
                 $baru = end($anak);
                 app(TempatkanMurid::class)->handle($this->admin, $baru, $this->kelas[$kelasAnak], $this->tahun->tanggal_mulai);
             }
@@ -331,7 +331,7 @@ class DataUjiBanyakSeeder extends Seeder
             'agama' => 'islam',
             'kewarganegaraan' => 'wni',
             'anak_ke' => $anakKe ?? ($k % 3 + 1),
-            'saudara_kandung' => $jumlahAnak === 2 ? 1 : $k % 3,
+            'jumlah_saudara' => $jumlahAnak === 2 ? 1 : $k % 3,
             'golongan_darah' => ['A', 'B', 'O', 'AB'][$k % 4],
             'ukuran_baju' => ['S', 'M', 'L'][$k % 3],
             'alamat_jalan' => 'Jl. '.['Melati', 'Kenanga', 'Mawar', 'Cempaka', 'Dahlia', 'Anggrek'][$k % 6].' No. '.($k + 3),

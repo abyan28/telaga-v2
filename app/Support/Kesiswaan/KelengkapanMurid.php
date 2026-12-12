@@ -12,9 +12,10 @@ use Illuminate\Database\Eloquent\Builder;
  * EMIS beserta syarat kosong dan syarat berlaku ditulis sekali dalam SQL, lalu dipakai oleh hitungan per isian, ringkasan,
  * dan daftar murid yang masih kosong, sehingga ketiganya tidak dapat berbeda.
  *
- * Isian wajib mengikuti kolom Wajib di rincian siswa EMIS ditambah isian wajib data tambahan TELAGA
- * (KelengkapanDataTambahan::WAJIB). Isian detail ayah atau ibu hanya berlaku jika orang tua itu tidak Meninggal atau
- * Tidak diketahui, dan isian wali hanya berlaku jika ayah dan ibu sama-sama demikian (AturanIsianMurid::perluWali).
+ * Isian wajib sama dengan daftar wajib formulir PPDB dan data tambahan (Task 12.5) yang masuk EMIS, ditambah NISN.
+ * Isian detail ayah atau ibu hanya berlaku jika orang tua itu tidak Meninggal atau Tidak diketahui, namanya tetap
+ * berlaku untuk yang Meninggal, dan isian wali hanya berlaku jika ayah dan ibu sama-sama demikian
+ * (AturanIsianMurid::perluWali).
  */
 class KelengkapanMurid
 {
@@ -52,34 +53,42 @@ class KelengkapanMurid
         $tambah('agama', 'Agama', $s, true, self::teks('agama'));
         $tambah('yang_membiayai', 'Yang membiayai sekolah', $s, true, self::teks('yang_membiayai'));
         $tambah('nis', 'NIS lokal', $s, false, self::teks('nis'));
-        $tambah('anak_ke', 'Anak ke', $s, false, self::nilai('anak_ke'));
-        $tambah('jumlah_saudara', 'Jumlah saudara', $s, false, self::nilai('jumlah_saudara'));
-        $tambah('cita_cita', 'Cita-cita', $s, false, self::teks('cita_cita'));
-        $tambah('hobi', 'Hobi', $s, false, self::teks('hobi'));
+        $tambah('anak_ke', 'Anak ke', $s, true, self::nilai('anak_ke'));
+        $tambah('jumlah_saudara', 'Jumlah saudara kandung', $s, true, self::nilai('jumlah_saudara'));
+        $tambah('cita_cita', 'Cita-cita', $s, true, self::teks('cita_cita'));
+        $tambah('hobi', 'Hobi', $s, true, self::teks('hobi'));
         $tambah('kebutuhan_khusus', 'Kebutuhan khusus', $s, false, self::teks('kebutuhan_khusus'));
         $tambah('disabilitas', 'Disabilitas', $s, false, self::teks('disabilitas'));
-        $tambah('riwayat_belajar', 'Riwayat belajar (pernah PAUD)', $s, false, self::teks('riwayat_belajar'));
+        $tambah('riwayat_belajar', 'Riwayat belajar (pernah PAUD)', $s, true, self::teks('riwayat_belajar'));
         $tambah('imunisasi', 'Imunisasi', $s, false, '(`murid`.`imunisasi` IS NULL OR JSON_LENGTH(`murid`.`imunisasi`) = 0)');
-        $tambah('no_kk', 'Nomor KK', $s, false, self::teks('no_kk'));
-        $tambah('nama_kepala_keluarga', 'Nama kepala keluarga', $s, false, self::teks('nama_kepala_keluarga'));
+        $tambah('no_kk', 'Nomor KK', $s, true, self::teks('no_kk'));
+        $tambah('nama_kepala_keluarga', 'Nama kepala keluarga', $s, true, self::teks('nama_kepala_keluarga'));
 
         $o = self::KELOMPOK_ORANG_TUA;
 
         foreach (['ayah' => 'ayah', 'ibu' => 'ibu'] as $awalan => $nama) {
             $berlaku = "COALESCE(`murid`.`{$awalan}_status`, 'hidup') NOT IN (".self::TIDAK_ADA.')';
-            $tambah("{$awalan}_status", "Keadaan {$nama}", $o, false, self::teks("{$awalan}_status"));
-            $tambah("{$awalan}_nama", "Nama {$nama}", $o, false, self::teks("{$awalan}_nama"));
-            $tambah("{$awalan}_nik", "NIK {$nama}", $o, false, self::teks("{$awalan}_nik"), $berlaku);
-            $tambah("{$awalan}_pendidikan", "Pendidikan {$nama}", $o, false, self::teks("{$awalan}_pendidikan"), $berlaku);
-            $tambah("{$awalan}_pekerjaan", "Pekerjaan {$nama}", $o, false, self::teks("{$awalan}_pekerjaan"), $berlaku);
-            $tambah("{$awalan}_penghasilan", "Penghasilan {$nama}", $o, false, self::teks("{$awalan}_penghasilan"), $berlaku);
-            $tambah("{$awalan}_no_hp", "Nomor HP {$nama}", $o, false, self::teks("{$awalan}_no_hp"), $berlaku);
+            $diketahui = "COALESCE(`murid`.`{$awalan}_status`, 'hidup') <> 'tidak_diketahui'";
+            $tambah("{$awalan}_status", "Keadaan {$nama}", $o, true, self::teks("{$awalan}_status"));
+            $tambah("{$awalan}_nama", "Nama {$nama}", $o, true, self::teks("{$awalan}_nama"), $diketahui);
+            $tambah("{$awalan}_nik", "NIK {$nama}", $o, true, self::teks("{$awalan}_nik"), $berlaku);
+            $tambah("{$awalan}_tempat_lahir", "Tempat lahir {$nama}", $o, true, self::teks("{$awalan}_tempat_lahir"), $berlaku);
+            $tambah("{$awalan}_tanggal_lahir", "Tanggal lahir {$nama}", $o, true, self::nilai("{$awalan}_tanggal_lahir"), $berlaku);
+            $tambah("{$awalan}_agama", "Agama {$nama}", $o, true, self::teks("{$awalan}_agama"), $berlaku);
+            $tambah("{$awalan}_kewarganegaraan", "Kewarganegaraan {$nama}", $o, true, self::teks("{$awalan}_kewarganegaraan"), $berlaku);
+            $tambah("{$awalan}_domisili", "Domisili {$nama}", $o, true, self::teks("{$awalan}_domisili"), $berlaku);
+            $tambah("{$awalan}_pendidikan", "Pendidikan {$nama}", $o, true, self::teks("{$awalan}_pendidikan"), $berlaku);
+            $tambah("{$awalan}_pekerjaan", "Pekerjaan {$nama}", $o, true, self::teks("{$awalan}_pekerjaan"), $berlaku);
+            $tambah("{$awalan}_penghasilan", "Penghasilan {$nama}", $o, true, self::teks("{$awalan}_penghasilan"), $berlaku);
+            $tambah("{$awalan}_no_hp", "Nomor HP {$nama}", $o, true, self::teks("{$awalan}_no_hp"), $berlaku);
         }
 
         $perluWali = '(`murid`.`ayah_status` IN ('.self::TIDAK_ADA.') AND `murid`.`ibu_status` IN ('.self::TIDAK_ADA.'))';
-        $tambah('wali_nama', 'Nama wali', self::KELOMPOK_WALI, false, self::teks('wali_nama'), $perluWali);
-        $tambah('wali_nik', 'NIK wali', self::KELOMPOK_WALI, false, self::teks('wali_nik'), $perluWali);
-        $tambah('wali_no_hp', 'Nomor HP wali', self::KELOMPOK_WALI, false, self::teks('wali_no_hp'), $perluWali);
+
+        foreach (KelengkapanDataTambahan::WAJIB_WALI as $kolom => $nama) {
+            $kosong = $kolom === 'wali_tanggal_lahir' ? self::nilai($kolom) : self::teks($kolom);
+            $tambah($kolom, ucfirst($nama), self::KELOMPOK_WALI, true, $kosong, $perluWali);
+        }
 
         $a = self::KELOMPOK_ALAMAT;
         $tambah('status_tempat_tinggal', 'Status tempat tinggal', $a, true, self::teks('status_tempat_tinggal'));
@@ -87,8 +96,10 @@ class KelengkapanMurid
         $tambah('jarak_ke_sekolah', 'Jarak tempat tinggal ke sekolah', $a, true, self::teks('jarak_ke_sekolah'));
         $tambah('waktu_tempuh', 'Waktu tempuh', $a, true, self::teks('waktu_tempuh'));
         $tambah('koordinat', 'Koordinat rumah', $a, true, '(`murid`.`lintang` IS NULL OR `murid`.`bujur` IS NULL)');
-        $tambah('kode_wilayah', 'Desa/kelurahan', $a, false, self::teks('kode_wilayah'));
-        $tambah('alamat_jalan', 'Alamat', $a, false, self::teks('alamat_jalan'));
+        $tambah('kode_wilayah', 'Desa/kelurahan', $a, true, self::teks('kode_wilayah'));
+        $tambah('alamat_jalan', 'Alamat', $a, true, self::teks('alamat_jalan'));
+        $tambah('alamat_rt', 'RT', $a, true, self::teks('alamat_rt'));
+        $tambah('alamat_rw', 'RW', $a, true, self::teks('alamat_rw'));
         $tambah('kode_pos', 'Kode pos', $a, false, self::teks('kode_pos'));
 
         return $isian;

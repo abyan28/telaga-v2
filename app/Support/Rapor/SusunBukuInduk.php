@@ -124,7 +124,7 @@ class SusunBukuInduk
             'jenis_kelamin' => $murid->jenis_kelamin->value,
             'agama' => (string) $murid->agama?->label(),
             'kewarganegaraan' => (string) $murid->kewarganegaraan?->value,
-            'saudara_kandung' => (string) $murid->saudara_kandung,
+            'saudara_kandung' => (string) $murid->jumlah_saudara,
             'saudara_tiri' => (string) $murid->saudara_tiri,
             'saudara_angkat' => (string) $murid->saudara_angkat,
             'yatim_piatu' => self::yatimPiatu($murid),

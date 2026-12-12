@@ -4,6 +4,8 @@ namespace App\Livewire\Wali;
 
 use App\Actions\Kesiswaan\AturanIsianMurid;
 use App\Actions\Wali\SimpanDataTambahanMurid;
+use App\Enums\Kesiswaan\DomisiliOrangTua;
+use App\Enums\Kesiswaan\Kewarganegaraan;
 use App\Enums\Kesiswaan\Transportasi;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Murid;
@@ -120,6 +122,10 @@ class DataTambahanMurid extends Component
             'murid' => $murid,
             'perluWali' => AturanIsianMurid::perluWali(['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value]),
             'kosong' => KelengkapanDataTambahan::yangKosong($murid),
+            'orangTuaAda' => [
+                'ayah' => KelengkapanDataTambahan::orangTuaAda($murid->ayah_status),
+                'ibu' => KelengkapanDataTambahan::orangTuaAda($murid->ibu_status),
+            ],
             'titikSekolah' => $pengaturan->ambil(KunciPengaturan::TitikPeta),
             'jarakOtomatisTersedia' => app(HitungJarakSekolah::class)->tersedia(),
         ])->layout('components.layouts.portal', ['judul' => 'Data Tambahan']);
@@ -146,6 +152,14 @@ class DataTambahanMurid extends Component
         foreach ([...Murid::KOLOM_DATA_TAMBAHAN, ...Murid::KOLOM_ORANG_TUA_TAMBAHAN, ...Murid::KOLOM_WALI, ...Murid::KOLOM_BUKU_INDUK_WALI] as $kolom) {
             $nilai = $tersimpan[$kolom] ?? null;
             $this->isian[$kolom] = $kolom === 'imunisasi' ? (is_array($nilai) ? $nilai : []) : (string) ($nilai ?? '');
+        }
+
+        // Bawaan WNI dan Dalam Negeri untuk orang tua yang masih ada. Baru tersimpan saat wali menekan Simpan.
+        foreach (['ayah' => $murid->ayah_status, 'ibu' => $murid->ibu_status] as $orangTua => $status) {
+            if (KelengkapanDataTambahan::orangTuaAda($status)) {
+                $this->isian["{$orangTua}_kewarganegaraan"] = $this->isian["{$orangTua}_kewarganegaraan"] ?: Kewarganegaraan::Wni->value;
+                $this->isian["{$orangTua}_domisili"] = $this->isian["{$orangTua}_domisili"] ?: DomisiliOrangTua::DalamNegeri->value;
+            }
         }
     }
 

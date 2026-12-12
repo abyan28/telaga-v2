@@ -2,12 +2,14 @@
 
 namespace App\Support\Kesiswaan;
 
+use App\Actions\Kesiswaan\AturanIsianMurid;
+use App\Enums\Kesiswaan\StatusOrangTua;
 use App\Models\Kesiswaan\Murid;
 
 /**
- * Kelengkapan data tambahan untuk EMIS (alur 5, spec 4A.2). Isian wajib untuk dianggap lengkap: yang membiayai sekolah,
- * status tempat tinggal, transportasi, jarak, waktu tempuh, dan koordinat rumah. Selebihnya opsional. Kelengkapan
- * ditandai di `murid.data_tambahan_lengkap_pada`: terisi saat semuanya terisi, dan dikosongkan lagi jika ada yang dikosongkan.
+ * Kelengkapan data tambahan untuk EMIS (alur 5, spec 4A.2). Isian wajib untuk dianggap lengkap: WAJIB, ditambah
+ * kewarganegaraan dan domisili ayah dan ibu yang masih ada, dan semua data wali jika bagian wali muncul. Selebihnya
+ * opsional. Kelengkapan ditandai di `murid.data_tambahan_lengkap_pada`: terisi saat semuanya terisi, dan dikosongkan lagi jika ada yang dikosongkan.
  * Kosong berarti banner pengingat tampil ke wali (spec 4A.3).
  */
 class KelengkapanDataTambahan
@@ -20,10 +22,55 @@ class KelengkapanDataTambahan
         'jarak_ke_sekolah' => 'jarak ke sekolah',
         'waktu_tempuh' => 'waktu tempuh',
         'koordinat' => 'koordinat rumah',
+        'nama_kepala_keluarga' => 'nama kepala keluarga',
+        'cita_cita' => 'cita-cita',
+        'hobi' => 'hobi',
+    ];
+
+    /** Isian data wali, semuanya wajib jika bagian wali muncul. */
+    public const WAJIB_WALI = [
+        'wali_nama' => 'nama wali',
+        'wali_nik' => 'NIK wali',
+        'wali_tempat_lahir' => 'tempat lahir wali',
+        'wali_tanggal_lahir' => 'tanggal lahir wali',
+        'wali_pendidikan' => 'pendidikan wali',
+        'wali_pekerjaan' => 'pekerjaan wali',
+        'wali_penghasilan' => 'penghasilan wali',
+        'wali_no_hp' => 'nomor HP wali',
     ];
 
     /**
-     * Nama isian wajib yang masih kosong, berurutan seperti WAJIB. Kosong berarti sudah lengkap.
+     * Isian wajib yang berlaku untuk keadaan orang tua ini: kolom (atau `koordinat`) beserta namanya.
+     *
+     * @param  array<string, mixed>  $isian  isian murid, memuat ayah_status dan ibu_status berupa teks
+     * @return array<string, string>
+     */
+    public static function wajib(array $isian): array
+    {
+        $wajib = self::WAJIB;
+
+        foreach (['ayah', 'ibu'] as $orangTua) {
+            if (self::orangTuaAda($isian["{$orangTua}_status"] ?? null)) {
+                $wajib["{$orangTua}_kewarganegaraan"] = "kewarganegaraan {$orangTua}";
+                $wajib["{$orangTua}_domisili"] = "domisili {$orangTua}";
+            }
+        }
+
+        return AturanIsianMurid::perluWali($isian) ? $wajib + self::WAJIB_WALI : $wajib;
+    }
+
+    /**
+     * Apakah orang tua dengan keadaan ini masih perlu diisi datanya. Keadaan yang belum diisi dianggap masih ada.
+     */
+    public static function orangTuaAda(mixed $status): bool
+    {
+        $status = $status instanceof StatusOrangTua ? $status : StatusOrangTua::tryFrom((string) $status);
+
+        return $status === null || $status === StatusOrangTua::Hidup;
+    }
+
+    /**
+     * Nama isian wajib yang masih kosong, berurutan seperti wajib(). Kosong berarti sudah lengkap.
      *
      * @return list<string>
      */
@@ -31,7 +78,9 @@ class KelengkapanDataTambahan
     {
         $kosong = [];
 
-        foreach (self::WAJIB as $kolom => $nama) {
+        $isian = ['ayah_status' => $murid->ayah_status?->value, 'ibu_status' => $murid->ibu_status?->value];
+
+        foreach (self::wajib($isian) as $kolom => $nama) {
             $terisi = $kolom === 'koordinat'
                 ? filled($murid->lintang) && filled($murid->bujur)
                 : filled($murid->{$kolom});

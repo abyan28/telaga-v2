@@ -152,7 +152,7 @@ class DataLengkapMurid implements DataLengkap
 
         $kolom = [
             ...$kolom,
-            ['Golongan Darah', 'golongan_darah'], ['Saudara Kandung', 'saudara_kandung'], ['Saudara Tiri', 'saudara_tiri'],
+            ['Golongan Darah', 'golongan_darah'], ['Saudara Tiri', 'saudara_tiri'],
             ['Saudara Angkat', 'saudara_angkat'], ['Ciri-ciri Khusus', 'ciri_khusus'], ['Berasal dari RA atau TK', 'asal_ra_tk'],
             ['Melanjutkan ke Sekolah', 'sekolah_lanjutan'], ['Nomor Ijazah', 'no_ijazah'], ['Tanggal Ijazah', 'tanggal_ijazah'],
         ];

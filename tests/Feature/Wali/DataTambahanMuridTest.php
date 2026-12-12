@@ -3,6 +3,7 @@
 namespace Tests\Feature\Wali;
 
 use App\Actions\Wali\SimpanDataTambahanMurid;
+use App\Enums\Kesiswaan\CitaCita;
 use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
@@ -62,6 +63,9 @@ class DataTambahanMuridTest extends TestCase
             'waktu_tempuh' => '1_10_menit',
             'lintang' => '-6.2345678',
             'bujur' => '107.1234567',
+            'nama_kepala_keluarga' => 'Kepala Uji',
+            'cita_cita' => CitaCita::cases()[0]->value,
+            'hobi' => 'olahraga',
         ];
     }
 
@@ -153,6 +157,16 @@ class DataTambahanMuridTest extends TestCase
 
         $this->assertNull($this->anak->fresh()->data_tambahan_lengkap_pada);
         Livewire::test(BerandaWali::class)->assertSee('Lengkapi data tambahan Anak Saya');
+    }
+
+    public function test_kewarganegaraan_dan_domisili_orang_tua_yang_kosong_tampil_dengan_bawaannya(): void
+    {
+        $this->anak->refresh()->forceFill(['ayah_kewarganegaraan' => null, 'ayah_domisili' => null, 'ibu_status' => 'meninggal', 'ibu_kewarganegaraan' => null])->save();
+
+        Livewire::actingAs($this->wali)->test(DataTambahanMurid::class, ['murid' => $this->anak])
+            ->assertSet('isian.ayah_kewarganegaraan', 'wni')
+            ->assertSet('isian.ayah_domisili', 'dalam_negeri')
+            ->assertSet('isian.ibu_kewarganegaraan', '');
     }
 
     public function test_banner_hanya_untuk_murid_yang_diterima_lewat_ppdb(): void

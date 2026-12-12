@@ -131,7 +131,7 @@ class BukuIndukTest extends TestCase
 
     public function test_lembar_profil_memuat_yatim_piatu_kesehatan_dan_pengukuran_terakhir(): void
     {
-        $this->aisyah->update(['ayah_status' => StatusOrangTua::Meninggal, 'saudara_kandung' => 2]);
+        $this->aisyah->update(['ayah_status' => StatusOrangTua::Meninggal, 'jumlah_saudara' => 2]);
         app(SimpanPemeriksaanKesehatan::class)->handle($this->wali, $this->aisyah, $this->kelas, $this->ganjil, $this->periksa(['mata' => 'cukup']));
 
         foreach (['2027-07-14' => [100, 15], '2027-07-20' => [102.5, 16]] as $tanggal => [$tinggi, $berat]) {

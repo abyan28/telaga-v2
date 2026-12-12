@@ -45,7 +45,7 @@ class BetulkanIsianPendaftaran
 
         $isian = AturanFormulirPpdb::bakukan(Validator::make(
             $data,
-            AturanFormulirPpdb::aturanKirim($data),
+            AturanFormulirPpdb::aturanBetulkan($data, AturanFormulirPpdb::isianDari($pendaftaran)),
             AturanFormulirPpdb::pesan(),
             AturanFormulirPpdb::namaIsian(),
         )->validate());

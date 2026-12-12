@@ -474,7 +474,7 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `cita_cita` | VARCHAR(20) | tidak | Kode dari 10 pilihan EMIS |
 | `hobi` | VARCHAR(20) | tidak | Kode dari 6 pilihan EMIS |
 | `imunisasi` | JSON | tidak | Daftar jenis yang sudah: `hepatitis_b`, `polio`, `bcg`, `campak`, `dpt`, `covid` |
-| `data_tambahan_lengkap_pada` | DATETIME | tidak | Diisi saat semua isian wajib data tambahan terisi, dikosongkan jika ada yang dikosongkan lagi. Kosong berarti banner pengingat tampil ke wali. |
+| `data_tambahan_lengkap_pada` | DATETIME | tidak | Diisi saat semua isian wajib data tambahan (alur 5) terisi, dikosongkan jika ada yang dikosongkan lagi. Kosong berarti banner pengingat tampil ke wali. |
 
 **Wali** (hanya terisi jika ayah dan ibu sama-sama `meninggal` atau `tidak_diketahui`): `wali_nama`, `wali_nik`, `wali_tempat_lahir`, `wali_tanggal_lahir`, `wali_pendidikan`, `wali_pekerjaan`, `wali_penghasilan`, `wali_no_hp`. Jenis dan panjangnya sama dengan kolom `ayah_` yang bernama sama, dan semuanya tidak wajib.
 
@@ -489,7 +489,7 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | `alasan_keluar` | VARCHAR(30) | tidak | Kode dari 8 alasan di bagian 4 `docs/alur-dan-aturan.md`. Khusus Pindah dan Keluar. |
 | `keterangan_keluar` | TEXT | tidak | Keterangan bebas tentang pindah atau keluar |
 | `golongan_darah` | VARCHAR(2) | tidak | `A`, `B`, `O`, `AB`. Diisi wali, Operator, atau wali kelas. |
-| `saudara_kandung`, `saudara_tiri`, `saudara_angkat` | TINYINT UNSIGNED | tidak | Lembar buku induk |
+| `saudara_tiri`, `saudara_angkat` | TINYINT UNSIGNED | tidak | Lembar buku induk. Saudara kandung memakai `jumlah_saudara` |
 | `ciri_khusus` | VARCHAR(255) | tidak | Lembar buku induk |
 | `asal_ra_tk`, `sekolah_lanjutan` | VARCHAR(150) | tidak | Diisi staf. Mutasi masuk dan sekolah sesudah tamat. |
 | `no_ijazah` | VARCHAR(50) | tidak | Diisi staf |

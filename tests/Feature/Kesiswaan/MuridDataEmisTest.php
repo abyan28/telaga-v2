@@ -4,7 +4,9 @@ namespace Tests\Feature\Kesiswaan;
 
 use App\Actions\Kesiswaan\SimpanMurid;
 use App\Actions\Ppdb\PeriksaNikAnak;
+use App\Enums\Kesiswaan\CitaCita;
 use App\Enums\Kesiswaan\Disabilitas;
+use App\Enums\Kesiswaan\Hobi;
 use App\Enums\Kesiswaan\JenisImunisasi;
 use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\KebutuhanKhusus;
@@ -54,6 +56,9 @@ class MuridDataEmisTest extends TestCase
             'waktu_tempuh' => '1_10_menit',
             'lintang' => '-6.2345678',
             'bujur' => '107.1234567',
+            'nama_kepala_keluarga' => 'Santoso',
+            'cita_cita' => CitaCita::cases()[0]->value,
+            'hobi' => Hobi::cases()[0]->value,
         ];
     }
 
@@ -101,10 +106,12 @@ class MuridDataEmisTest extends TestCase
         $this->assertSame('luar_negeri', $murid->ayah_domisili->value);
         $this->assertNotNull($murid->data_tambahan_lengkap_pada);
 
-        $murid = app(SimpanMurid::class)->handle($this->operator(), ['jarak_ke_sekolah' => ''], $murid)->fresh();
-
-        $this->assertNull($murid->data_tambahan_lengkap_pada, 'Kelengkapan dicabut jika isian wajib dikosongkan.');
-        $this->assertSame(['jarak ke sekolah'], KelengkapanDataTambahan::yangKosong($murid));
+        try {
+            app(SimpanMurid::class)->handle($this->operator(), ['jarak_ke_sekolah' => ''], $murid);
+            $this->fail('Isian wajib yang sudah terisi tidak boleh dikosongkan.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('jarak_ke_sekolah', $e->errors());
+        }
     }
 
     public function test_murid_tanpa_data_tambahan_belum_lengkap_dan_koordinat_dihitung_berpasangan(): void
@@ -112,7 +119,7 @@ class MuridDataEmisTest extends TestCase
         $murid = app(SimpanMurid::class)->handle($this->operator(), $this->isianMurid())->fresh();
 
         $this->assertNull($murid->data_tambahan_lengkap_pada);
-        $this->assertCount(6, KelengkapanDataTambahan::yangKosong($murid));
+        $this->assertCount(9, KelengkapanDataTambahan::yangKosong($murid));
         $this->assertContains('koordinat rumah', KelengkapanDataTambahan::yangKosong($murid));
     }
 

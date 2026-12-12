@@ -46,7 +46,7 @@ class MuridContohSeeder extends Seeder
         $daftar = [];
 
         foreach (self::MURID as $data) {
-            $murid = $daftar[$data['nama']] = app(SimpanMurid::class)->handle($admin, [
+            $murid = $daftar[$data['nama']] = app(SimpanMurid::class)->buat($admin, [
                 'nama_lengkap' => $data['nama'],
                 'nama_panggilan' => explode(' ', $data['nama'])[0],
                 'jenis_kelamin' => $data['kelamin'],

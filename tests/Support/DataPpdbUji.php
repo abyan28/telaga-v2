@@ -77,7 +77,7 @@ trait DataPpdbUji
             ['32.15.01', '32.15', 'Klari', TingkatWilayah::Kecamatan, null],
             [$this->desaUji, '32.15.01', 'Duren', TingkatWilayah::Desa, '41371'],
         ] as [$kode, $induk, $nama, $tingkat, $pos]) {
-            Wilayah::query()->create(['kode' => $kode, 'kode_induk' => $induk, 'nama' => $nama, 'tingkat' => $tingkat, 'kode_pos' => $pos, 'aktif' => true]);
+            Wilayah::query()->firstOrCreate(['kode' => $kode], ['kode_induk' => $induk, 'nama' => $nama, 'tingkat' => $tingkat, 'kode_pos' => $pos, 'aktif' => true]);
         }
     }
 
@@ -93,7 +93,7 @@ trait DataPpdbUji
             'nama_lengkap' => 'Budi Santoso',
             'nama_panggilan' => 'Budi',
             'nik' => '3215010101220001',
-            'no_kk' => '',
+            'no_kk' => '3215010101220099',
             'jenis_kelamin' => 'L',
             'agama' => 'islam',
             'tempat_lahir' => 'Karawang',
