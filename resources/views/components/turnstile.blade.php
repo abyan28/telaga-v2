@@ -27,7 +27,7 @@
             this.pasang();
         },
     }"
-    x-init="pasang()"
+    x-init="$nextTick(() => pasang())"
     x-on:theme-changed.window="gantiTema()"
     x-on:turnstile-ulang.window="window.turnstile && idWidget !== null && window.turnstile.reset(idWidget)"
     {{ $attributes->class('min-h-16') }}
@@ -35,9 +35,11 @@
     <div x-ref="wadah"></div>
 </div>
 
-@once
+{{-- @assets, bukan @once: di halaman masuk widget baru muncul lewat permintaan Livewire, dan tag script biasa
+     yang disisipkan belakangan tidak pernah dijalankan peramban. --}}
+@assets
     <script src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit" async defer></script>
-@endonce
+@endassets
 
 @error($model)
     <p class="mt-1.5 text-sm text-bahaya" role="alert">{{ $message }}</p>

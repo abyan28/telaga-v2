@@ -121,6 +121,10 @@ class LoginTest extends TestCase
             ->assertSet('tawarkanAktivasiUlang', true)
             ->assertSee('Kirim Tautan Aktivasi Ulang');
         $this->assertGuest();
+        // Kotak Turnstile baru muncul lewat permintaan Livewire, jadi skripnya harus ikut dikirim sebagai aset.
+        // Aset ada di jawaban permintaan, bukan di efek komponen, dan penguji Livewire tidak membukanya.
+        $aset = (fn (): array => $this->lastState->getResponse()->json('assets') ?? [])->call($halaman);
+        $this->assertStringContainsString('challenges.cloudflare.com/turnstile', implode('', $aset));
 
         $halaman->set('turnstile', 'jawaban-uji')->call('mintaAktivasiUlang')
             ->assertSet('aktivasiUlangTerkirim', true)
