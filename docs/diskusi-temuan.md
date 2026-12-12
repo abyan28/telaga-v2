@@ -9,7 +9,7 @@ Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagia
 | Urutan | Kelompok | Model dan effort | Alasan | Status |
 |---|---|---|---|---|
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
-| 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Belum dibahas |
+| 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Poin 43 selesai dibahas 2026-12-12. Sisanya (47, 76, 77) belum dibahas |
 | 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Belum dibahas |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
@@ -118,3 +118,17 @@ Diisi saat kelompok dibahas.
 **Angka merah di profil murid**
 - Tab yang punya isian wajib kosong menampilkan satu baris ringkas "Belum diisi: ..." di atas isinya, dan isian yang kosong bertanda merah "Belum diisi". Baris itu hilang jika sudah lengkap. Tab Orang Tua ikut dihitung.
 - Harus tetap rapi di PC dan ponsel, diperiksa dengan Playwright di kedua ukuran.
+
+### 8. Keamanan, email, dan koreksi skenario uji
+
+**Pemberitahuan email terdaftar (43, 2026-12-12)**
+- Lupa Kata Sandi memberi tahu apakah email terdaftar. Risiko orang luar mengecek pemilik akun diterima karena dibatasi Turnstile dan batas permintaan, dan yang terungkap hanya terdaftar atau tidak. Ini menggantikan aturan "pesan selalu sama" di alur 3.
+- Pesan di layar:
+  - Terdaftar: "Petunjuk sudah dikirim ke [email yang ditulis]. Periksa juga folder spam."
+  - Tidak terdaftar: "Email ini belum terdaftar. Periksa ejaannya, atau hubungi sekolah jika lupa email yang dipakai." Formulir tetap terbuka.
+  - Melewati batas: "Terlalu banyak permintaan. Coba lagi dalam [sisa waktu]." Sekarang layar tetap menulis petunjuk sudah dikirim, padahal emailnya tidak dikirim.
+- Status akun (Belum aktif, nonaktif) dan nama tidak disebut di layar. Penjelasannya tetap lewat isi email seperti sekarang.
+- Batas permintaan tetap 5 per email dan 20 per IP setiap jam. Percobaan dengan email yang tidak terdaftar ikut dihitung.
+- Pendaftaran akun PPDB ikut disesuaikan: email milik akun Aktif langsung mendapat pesan "Email ini sudah punya akun. Silakan masuk." beserta tombol Masuk dan Lupa Kata Sandi. Email baru dan status lain tetap diarahkan mengecek email. Pesan melewati batas sama dengan di atas.
+- Halaman Masuk tidak berubah: "Email/username atau kata sandi salah."
+- Saat dikerjakan, sesuaikan juga alur 3 (Lupa kata sandi dan Penonaktifan), skenario uji A3 dan pendaftaran akun PPDB, serta `LupaKataSandiTest` dan tes pendaftaran akun PPDB.
