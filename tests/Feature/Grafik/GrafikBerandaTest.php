@@ -400,7 +400,7 @@ class GrafikBerandaTest extends TestCase
         $this->assertSame(['Dikirim' => 1, 'Perlu perbaikan' => 0, 'Daftar tunggu' => 1, 'Diterima' => 0, 'Ditolak' => 0, 'Dibatalkan' => 0], $this->isiPanel($panel, 'Menurut Status'));
         $this->assertSame(['Terisi' => 1, 'Sisa' => 9], $this->isiPanel($panel, 'Kursi dari Kuota'));
         $this->assertSame(['Laki-laki' => 1, 'Perempuan' => 1], $this->isiPanel($panel, 'Jenis Kelamin'));
-        $this->assertSame(['5 tahun' => 1, '6 tahun' => 1], $this->isiPanel($panel, 'Usia pada 1 Juli'));
+        $this->assertSame(['5 tahun' => 1, '6 tahun' => 1], $this->isiPanel($panel, 'Usia pada 30 Juni'));
         $this->assertSame(['Klari' => 1, 'Tidak diisi' => 1], $this->isiPanel($panel, 'Asal Kecamatan'));
         $this->assertSame(['M' => 1, 'Tidak diisi' => 1], $this->isiPanel($panel, 'Ukuran Baju Seragam'));
         $this->assertSame(['Sudah' => 1, 'Belum' => 0, 'Tidak diisi' => 1], $this->isiPanel($panel, 'Sudah Mengaji'));

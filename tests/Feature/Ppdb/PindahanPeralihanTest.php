@@ -264,7 +264,7 @@ class PindahanPeralihanTest extends TestCase
 
         $periode = $this->periodePindahan(kuota: 1);
         $this->assertDitolak(fn () => $this->buat(JenisPendaftaran::Pindahan, $this->isianPindahan(['jatuh_tempo_penerimaan' => null])), 'Jatuh Tempo Biaya Penerimaan wajib');
-        $this->assertDitolak(fn () => $this->buat(JenisPendaftaran::Pindahan, $this->isianPindahan(['tanggal_lahir' => '2023-01-01'])), 'Usia anak harus');
+        $this->assertDitolak(fn () => $this->buat(JenisPendaftaran::Pindahan, $this->isianPindahan(['tanggal_lahir' => '2023-01-01'])), 'Anak yang dapat mendaftar lahir');
         $this->assertDitolak(
             fn () => $this->buat(JenisPendaftaran::Pindahan, $this->isianPindahan(['tanggal_lahir' => '2021-03-10', 'tingkat_id' => $this->tingkat('B')->id])),
             'hanya dapat dibuat sampai 07/09/2026',

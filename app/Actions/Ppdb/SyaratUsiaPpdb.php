@@ -2,31 +2,29 @@
 
 namespace App\Actions\Ppdb;
 
-use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Tingkat;
-use App\Support\Pengaturan;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Syarat usia PPDB dan usulan tingkat tujuan (alur 4 dan 5). Usia dihitung per 1 Juli tahun awal tahun ajaran tujuan.
- * Anak harus berumur genap 4, 5, atau 6 tahun pada tanggal itu, yaitu 4 tahun 0 bulan sampai 6 tahun 11 bulan.
+ * Syarat usia PPDB dan usulan tingkat tujuan (alur 4 dan 5). Usia dihitung per 30 Juni tahun awal tahun ajaran tujuan.
+ * Termuda genap 4 tahun pada tanggal itu, dan tertua lahir paling awal 1 Juni enam tahun sebelumnya.
  */
 class SyaratUsiaPpdb
 {
     /** Umur paling muda, dalam tahun. */
     public const USIA_MIN = 4;
 
-    /** Umur genap paling tua, dalam tahun. Anak yang sudah 7 tahun ditolak. */
+    /** Umur genap paling tua, dalam tahun, dengan kelonggaran sampai lahir 1 Juni. */
     public const USIA_MAX = 6;
 
     /**
-     * Tanggal acuan usia: 1 Juli tahun awal tahun ajaran tujuan.
+     * Tanggal acuan usia: 30 Juni tahun awal tahun ajaran tujuan.
      */
     public static function tanggalAcuan(TahunAjaran $tahun): Carbon
     {
-        return Carbon::create($tahun->tanggal_mulai->year, 7, 1)->startOfDay();
+        return Carbon::create($tahun->tanggal_mulai->year, 6, 30)->startOfDay();
     }
 
     /**
@@ -38,7 +36,7 @@ class SyaratUsiaPpdb
     {
         $acuan = self::tanggalAcuan($tahun);
 
-        return [$acuan->copy()->subYears(self::USIA_MAX + 1)->addDay(), $acuan->copy()->subYears(self::USIA_MIN)];
+        return [Carbon::create($acuan->year - self::USIA_MAX, 6, 1)->startOfDay(), $acuan->copy()->subYears(self::USIA_MIN)];
     }
 
     /**
@@ -52,14 +50,33 @@ class SyaratUsiaPpdb
     }
 
     /**
-     * Kalimat syarat usia untuk pesan dan halaman, misalnya "lahir 2 Juli 2020 sampai 1 Juli 2023".
+     * Kalimat syarat usia untuk pesan dan halaman, misalnya "lahir 1 Juni 2021 sampai 30 Juni 2023".
      */
     public static function kalimat(TahunAjaran $tahun): string
     {
         [$awal, $akhir] = self::rentangLahir($tahun);
 
-        return 'Usia anak harus 4 sampai 6 tahun pada '.self::tanggalAcuan($tahun)->translatedFormat('j F Y')
-            .', yaitu lahir '.$awal->translatedFormat('j F Y').' sampai '.$akhir->translatedFormat('j F Y').'.';
+        return 'Anak yang dapat mendaftar lahir '.$awal->translatedFormat('j F Y').' sampai '.$akhir->translatedFormat('j F Y')
+            .', sehingga sudah genap '.self::USIA_MIN.' tahun pada '.self::tanggalAcuan($tahun)->translatedFormat('j F Y').'.';
+    }
+
+    /**
+     * Peringatan (bukan penolakan) saat anak ditempatkan di atas tingkat pertama padahal belum genap 6 tahun pada 30 Juni
+     * saat lulus. Operator tetap bebas memilih tingkat.
+     */
+    public static function peringatanTingkat(Tingkat $tingkat, ?CarbonInterface $lahir, TahunAjaran $tahun): ?string
+    {
+        if ($lahir === null || $tingkat->is(Tingkat::query()->orderBy('urutan')->first())) {
+            return null;
+        }
+
+        if ($lahir->lessThanOrEqualTo(self::batasKelompokB($tahun))) {
+            return null;
+        }
+
+        $lulus = self::tanggalAcuan($tahun)->addYear();
+
+        return "Anak belum genap 6 tahun saat lulus dari {$tingkat->nama} ({$lulus->translatedFormat('j F Y')}). Tingkat tetap dapat dipakai jika ada alasan khusus.";
     }
 
     /**
@@ -71,20 +88,26 @@ class SyaratUsiaPpdb
     }
 
     /**
-     * Tingkat tujuan yang diusulkan: di bawah batas usia Kelompok B (pengaturan, dalam bulan) masuk tingkat pertama,
-     * selebihnya tingkat berikutnya. Tanggal lahir kosong diusulkan tingkat pertama.
+     * Tingkat tujuan yang diusulkan: genap 5 tahun pada 30 Juni masuk tingkat kedua (Kelompok B), sehingga genap 6 tahun
+     * saat lulus. Selebihnya, dan tanggal lahir kosong, diusulkan tingkat pertama.
      */
     public static function usulanTingkat(?CarbonInterface $lahir, TahunAjaran $tahun): Tingkat
     {
         $tingkat = Tingkat::query()->orderBy('urutan')->get();
         $pertama = $tingkat->firstOrFail();
 
-        if ($lahir === null) {
+        if ($lahir === null || $lahir->greaterThan(self::batasKelompokB($tahun))) {
             return $pertama;
         }
 
-        $batas = (int) app(Pengaturan::class)->ambil(KunciPengaturan::BatasUsiaKelompokB);
+        return $tingkat->get(1) ?? $pertama;
+    }
 
-        return self::usiaBulan($lahir, $tahun) < $batas ? $pertama : ($tingkat->get(1) ?? $pertama);
+    /**
+     * Tanggal lahir paling akhir untuk Kelompok B: genap 6 tahun pada 30 Juni saat lulus.
+     */
+    private static function batasKelompokB(TahunAjaran $tahun): Carbon
+    {
+        return self::tanggalAcuan($tahun)->addYear()->subYears(self::USIA_MAX);
     }
 }

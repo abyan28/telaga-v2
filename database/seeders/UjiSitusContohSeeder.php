@@ -64,14 +64,14 @@ class UjiSitusContohSeeder extends Seeder
                 'Mengembangkan kemandirian sosial dan emosional anak',
             ],
             KunciPengaturan::SitusTanyaJawabPpdb->value => [
-                ['pertanyaan' => 'Berapa usia anak untuk mendaftar?', 'jawaban' => 'Usia 4 sampai 6 tahun pada 1 Juli. Anak yang sudah 5 tahun 2 bulan diusulkan masuk Kelompok B.'],
+                ['pertanyaan' => 'Berapa usia anak untuk mendaftar?', 'jawaban' => 'Anak sudah genap 4 tahun pada 30 Juni, dan lahir paling awal 1 Juni enam tahun sebelumnya. Anak yang sudah genap 5 tahun pada 30 Juni diusulkan masuk Kelompok B.'],
                 ['pertanyaan' => 'Apakah bisa mendaftar tanpa datang ke sekolah?', 'jawaban' => 'Bisa. Formulir dan dokumen diisi dari ponsel atau laptop. Sekolah mengabari lewat email.'],
                 ['pertanyaan' => 'Bagaimana jika kuota sudah penuh?', 'jawaban' => 'Formulir tetap dapat dikirim dan masuk daftar tunggu sesuai urutan kirim.'],
                 ['pertanyaan' => 'Berapa biaya setelah anak diterima?', 'jawaban' => 'Rinciannya muncul di akun setelah anak diterima: uang pangkal, seragam, mutu pendidikan, dan SPP Juli. Boleh dicicil.'],
             ],
             KunciPengaturan::SitusProgramKelas->value => [
                 ['usia' => 'Usia 4–5 tahun', 'nama' => 'Kelompok A', 'keterangan' => 'Tahun pertama: mengenal sekolah, teman, dan huruf hijaiyah.', 'poin' => ['Qiraati jilid awal', 'Doa harian dan surat pendek', 'Bermain peran dan motorik']],
-                ['usia' => 'Usia 5 tahun 2 bulan ke atas', 'nama' => 'Kelompok B', 'keterangan' => 'Tahun akhir: bersiap masuk SD atau MI dengan percaya diri.', 'poin' => ['Membaca dan berhitung permulaan', 'Hafalan surat pendek', 'Praktik wudhu dan sholat']],
+                ['usia' => 'Usia 5 tahun ke atas', 'nama' => 'Kelompok B', 'keterangan' => 'Tahun akhir: bersiap masuk SD atau MI dengan percaya diri.', 'poin' => ['Membaca dan berhitung permulaan', 'Hafalan surat pendek', 'Praktik wudhu dan sholat']],
             ],
             KunciPengaturan::SitusKegiatan->value => [
                 ['ikon' => 'book-open', 'judul' => 'Mengaji Qiraati', 'keterangan' => 'Mengenal huruf hijaiyah bertahap, dibimbing guru Qiraati.'],

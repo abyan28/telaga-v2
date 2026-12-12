@@ -30,7 +30,6 @@ enum KunciPengaturan: string
     case Kota = 'kota';
     case KodeWilayahSekolah = 'kode_wilayah_sekolah';
     case HariSekolah = 'hari_sekolah';
-    case BatasUsiaKelompokB = 'batas_usia_kelompok_b';
     case BatasBayarBiayaPendaftaran = 'batas_bayar_biaya_pendaftaran';
     case BatasEmailMassalHarian = 'batas_email_massal_harian';
     case PersenPotonganPengunduranDiri = 'persen_potongan_pengunduran_diri';
@@ -101,7 +100,6 @@ enum KunciPengaturan: string
             self::Kota => 'Kota',
             self::KodeWilayahSekolah => 'Wilayah Sekolah',
             self::HariSekolah => 'Hari Sekolah',
-            self::BatasUsiaKelompokB => 'Batas Usia Kelompok B (Bulan)',
             self::BatasBayarBiayaPendaftaran => 'Batas Bayar Biaya Pendaftaran (Hari)',
             self::BatasEmailMassalHarian => 'Batas Email Massal per Hari',
             self::PersenPotonganPengunduranDiri => 'Potongan Pengunduran Diri (%)',
@@ -159,7 +157,6 @@ enum KunciPengaturan: string
             self::NamaAplikasi => 'TELAGA',
             self::KepanjanganAplikasi => 'Teknologi Layanan Akademik & Guru Al Kautsar',
             self::HariSekolah => ['senin', 'selasa', 'rabu', 'kamis', 'jumat'],
-            self::BatasUsiaKelompokB => 62,
             self::BatasBayarBiayaPendaftaran => 7,
             self::BatasEmailMassalHarian => 170,
             self::PersenPotonganPengunduranDiri, self::PersenSyaratAktif => 30,
@@ -211,7 +208,6 @@ enum KunciPengaturan: string
             self::Kota, self::KontakJamLayanan, self::SitusPpdbBerikutnya => ['' => ['nullable', 'string', 'max:100']],
             self::KodeWilayahSekolah => ['' => ['nullable', 'string', 'max:13', Rule::exists('wilayah', 'kode')->where('tingkat', 'kabupaten')]],
             self::HariSekolah => ['' => ['array', 'min:1'], '*' => ['distinct', 'in:'.implode(',', self::HARI)]],
-            self::BatasUsiaKelompokB => ['' => ['integer', 'between:1,120']],
             self::BatasBayarBiayaPendaftaran => ['' => ['integer', 'between:1,90']],
             self::BatasEmailMassalHarian => ['' => ['integer', 'between:1,200']],
             self::PersenPotonganPengunduranDiri, self::PersenSyaratAktif => ['' => ['integer', 'between:0,100']],

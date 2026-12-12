@@ -45,7 +45,6 @@ class PengaturanTest extends TestCase
     {
         $this->assertSame('TELAGA', $this->pembaca()->namaAplikasi());
         $this->assertSame('', $this->pembaca()->namaSekolah());
-        $this->assertSame(62, $this->pembaca()->ambil(KunciPengaturan::BatasUsiaKelompokB));
         $this->assertSame(['senin', 'selasa', 'rabu', 'kamis', 'jumat'], $this->pembaca()->ambil(KunciPengaturan::HariSekolah));
         $this->assertNull($this->pembaca()->ambil(KunciPengaturan::Nsm));
         $this->assertNull($this->pembaca()->urlLogo());
@@ -58,7 +57,7 @@ class PengaturanTest extends TestCase
             $this->assertArrayHasKey('', $kunci->aturan(), $kunci->value);
         }
 
-        $this->assertCount(61, KunciPengaturan::cases());
+        $this->assertCount(60, KunciPengaturan::cases());
     }
 
     public function test_nilai_tersimpan_menggantikan_bawaan_dan_kosong_kembali_ke_bawaan(): void
@@ -327,7 +326,6 @@ class PengaturanTest extends TestCase
 
         Livewire::test(HalamanPengaturan::class)
             ->fillForm([
-                'batas_usia_kelompok_b' => '60',
                 'batas_bayar_biaya_pendaftaran' => '14',
                 'persen_syarat_aktif' => '40',
                 'persen_potongan_pengunduran_diri' => '0',
@@ -343,7 +341,6 @@ class PengaturanTest extends TestCase
 
         $pembaca = new Pengaturan;
 
-        $this->assertSame(60, $pembaca->ambil(KunciPengaturan::BatasUsiaKelompokB));
         $this->assertSame(14, $pembaca->ambil(KunciPengaturan::BatasBayarBiayaPendaftaran));
         $this->assertSame(40, $pembaca->ambil(KunciPengaturan::PersenSyaratAktif));
         $this->assertSame(0, $pembaca->ambil(KunciPengaturan::PersenPotonganPengunduranDiri));

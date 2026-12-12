@@ -115,7 +115,7 @@
                     </x-isian.pilihan>
 
                     <x-isian nama="isian.tempat_lahir" label="Tempat Lahir" wire:model="isian.tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib petunjuk="Ketik lalu pilih kabupaten/kota. Jika tidak ada, tulis sendiri." />
-                    <x-isian nama="isian.tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model="isian.tanggal_lahir" :max="$hariIni" wajib />
+                    <x-isian nama="isian.tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model.live.blur="isian.tanggal_lahir" :max="$hariIni" wajib />
 
                     <x-isian.pilihan nama="isian.anak_ke" label="Anak ke" wire:model="isian.anak_ke" kosong="Pilih urutan" wajib>
                         @foreach (range(1, 15) as $angka)

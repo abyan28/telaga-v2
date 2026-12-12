@@ -69,7 +69,6 @@ class Pengaturan extends Page
         KunciPengaturan::KontakJamLayanan,
         KunciPengaturan::FormatNomorSurat,
         KunciPengaturan::JabatanPenandaSurat,
-        KunciPengaturan::BatasUsiaKelompokB,
         KunciPengaturan::BatasBayarBiayaPendaftaran,
         KunciPengaturan::PersenSyaratAktif,
         KunciPengaturan::PersenPotonganPengunduranDiri,
@@ -296,8 +295,6 @@ class Pengaturan extends Page
                 ]),
 
                 KerangkaProfil::tabForm('Kelas dan PPDB', 'lucide-user-plus', 'Jika isian dikosongkan, yang dipakai adalah nilai yang tampil samar di kotaknya.', 2, [
-                    $this->angka(KunciPengaturan::BatasUsiaKelompokB, 'Batas Usia Kelompok B (Bulan)', 1, 120)
-                        ->helperText('Anak di bawah usia ini diusulkan masuk Kelompok A. 62 bulan sama dengan 5 tahun 2 bulan.'),
                     $this->angka(KunciPengaturan::BatasBayarBiayaPendaftaran, 'Batas Bayar Biaya Pendaftaran (Hari)', 1, 90)
                         ->helperText('Dihitung sejak tagihan dibuat.'),
                     $this->angka(KunciPengaturan::PersenSyaratAktif, 'Syarat Menjadi Murid Aktif (%)', 0, 100)

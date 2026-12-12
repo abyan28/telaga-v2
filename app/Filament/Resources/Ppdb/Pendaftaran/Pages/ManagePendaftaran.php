@@ -166,15 +166,25 @@ class ManagePendaftaran extends ManageRecords
                         $set('tingkat_id', SyaratUsiaPpdb::usulanTingkat(Carbon::parse($state), $tahun)->id);
                     }
                 })
-                ->helperText(fn (Get $get): ?string => $get('jenis') === JenisPendaftaran::Pindahan->value ? 'Tingkat tujuan diusulkan dari tanggal lahir.' : null),
+                ->helperText(fn (Get $get, ?string $state): ?string => self::keteranganUsia((string) $get('jenis'), $get('periode_ppdb_id'), $state)),
             Select::make('periode_ppdb_id')
                 ->label('Periode')
+                ->live()
                 ->options(fn (): array => self::pilihanPeriodePeralihan())
                 ->required(fn (Get $get): bool => $get('jenis') === JenisPendaftaran::Peralihan->value)
                 ->visible(fn (Get $get): bool => $get('jenis') === JenisPendaftaran::Peralihan->value),
             Select::make('tingkat_id')
                 ->label('Tingkat Tujuan')
                 ->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
+                ->live()
+                ->helperText(function (Get $get, $state): ?string {
+                    $tahun = BuatPendaftaranSekolah::periodePindahan()?->tahunAjaran;
+                    $tingkat = Tingkat::query()->find($state);
+
+                    return $tahun === null || $tingkat === null || blank($get('tanggal_lahir'))
+                        ? null
+                        : SyaratUsiaPpdb::peringatanTingkat($tingkat, Carbon::parse($get('tanggal_lahir')), $tahun);
+                })
                 ->required($pindahan)
                 ->visible($pindahan),
             DatePicker::make('jatuh_tempo_penerimaan')
@@ -202,6 +212,25 @@ class ManagePendaftaran extends ManageRecords
             ->sortByDesc(fn (PeriodePpdb $p): string => $p->tahunAjaran->tanggal_mulai->toDateString())
             ->mapWithKeys(fn (PeriodePpdb $p): array => [$p->id => "{$p->nama()} ({$p->status->label()}) · sisa {$p->sisaKursi()} kursi"])
             ->all();
+    }
+
+    /**
+     * Keterangan di bawah tanggal lahir: syarat usia periode tujuan langsung tampil saat tanggalnya di luar batas.
+     */
+    private static function keteranganUsia(string $jenis, mixed $periodeId, ?string $lahir): ?string
+    {
+        $periode = match ($jenis) {
+            JenisPendaftaran::Pindahan->value => BuatPendaftaranSekolah::periodePindahan(),
+            JenisPendaftaran::Peralihan->value => PeriodePpdb::query()->find((int) $periodeId),
+            default => PeriodePpdb::dibuka(),
+        };
+        $tahun = $periode?->tahunAjaran;
+
+        if ($tahun !== null && filled($lahir) && ! SyaratUsiaPpdb::memenuhi(Carbon::parse($lahir), $tahun)) {
+            return SyaratUsiaPpdb::kalimat($tahun);
+        }
+
+        return $jenis === JenisPendaftaran::Pindahan->value ? 'Tingkat tujuan diusulkan dari tanggal lahir.' : null;
     }
 
     /**

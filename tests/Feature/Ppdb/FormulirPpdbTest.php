@@ -6,6 +6,7 @@ use App\Actions\Ppdb\AturanFormulirPpdb;
 use App\Actions\Ppdb\HapusDrafPendaftaran;
 use App\Actions\Ppdb\KirimPendaftaran;
 use App\Actions\Ppdb\SimpanFormulirPendaftaran;
+use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Actions\Ppdb\UnggahDokumenPendaftaran;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Ppdb\JenisPendaftaran;
@@ -15,6 +16,7 @@ use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
+use App\Livewire\Ppdb\FormulirPendaftaran;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Tingkat;
@@ -30,6 +32,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
+use Livewire\Livewire;
 use Tests\Support\DataAkademikUji;
 use Tests\Support\DataPpdbUji;
 use Tests\TestCase;
@@ -157,7 +160,7 @@ class FormulirPpdbTest extends TestCase
 
     public function test_tingkat_diusulkan_dari_usia_lalu_tidak_dihitung_ulang_setelah_dikirim(): void
     {
-        // 1 Juli 2027: lahir Januari 2023 berumur 53 bulan (Kelompok A), lahir Maret 2022 berumur 63 bulan (Kelompok B).
+        // 30 Juni 2027: lahir Januari 2023 berumur 53 bulan (Kelompok A), lahir Maret 2022 berumur 63 bulan (Kelompok B).
         $pendaftaran = $this->simpan(['tanggal_lahir' => '2023-01-10']);
         $this->assertSame('A', $pendaftaran->tingkat->kode);
 
@@ -226,9 +229,9 @@ class FormulirPpdbTest extends TestCase
         $this->assertSame(StatusPendaftaran::Dikirim, $this->kirim($belum)->status);
     }
 
-    public function test_syarat_usia_umur_genap_empat_sampai_enam_tahun_pada_1_juli(): void
+    public function test_syarat_usia_lahir_1_juni_sampai_30_juni_tepat_di_batasnya(): void
     {
-        foreach (['2020-07-01' => false, '2020-07-02' => true, '2023-07-01' => true, '2023-07-02' => false] as $lahir => $boleh) {
+        foreach (['2021-05-31' => false, '2021-06-01' => true, '2023-06-30' => true, '2023-07-01' => false] as $lahir => $boleh) {
             $pendaftaran = $this->siapKirim(['tanggal_lahir' => $lahir, 'nik' => '32150101'.str_replace('-', '', $lahir)]);
 
             if ($boleh) {
@@ -238,8 +241,46 @@ class FormulirPpdbTest extends TestCase
             }
 
             $galat = $this->galat(fn () => $this->kirim($pendaftaran));
-            $this->assertStringContainsString('lahir 2 Juli 2020 sampai 1 Juli 2023', $galat['tanggal_lahir'][0], "Lahir {$lahir} seharusnya ditolak.");
+            $this->assertStringContainsString('lahir 1 Juni 2021 sampai 30 Juni 2023', $galat['tanggal_lahir'][0], "Lahir {$lahir} seharusnya ditolak.");
         }
+    }
+
+    /**
+     * Batas kelompok tepat di 30 Juni: genap 5 tahun masuk Kelompok B, sehari lebih muda masuk Kelompok A.
+     */
+    public function test_usulan_kelompok_tepat_di_batas_30_juni(): void
+    {
+        $this->assertSame('B', $this->simpan(['tanggal_lahir' => '2022-06-30'])->tingkat->kode);
+        $this->assertSame('A', $this->simpan(['tanggal_lahir' => '2022-07-01', 'nik' => '3215010101220009'])->tingkat->kode);
+    }
+
+    /**
+     * Tanggal lahir di luar batas langsung ditandai saat diisi, sebelum formulir dikirim.
+     */
+    public function test_batas_usia_diperiksa_saat_tanggal_lahir_diisi(): void
+    {
+        Livewire::actingAs($this->wali)->test(FormulirPendaftaran::class)
+            ->set('isian.tanggal_lahir', '2023-07-01')
+            ->assertHasErrors('isian.tanggal_lahir')
+            ->assertSee('lahir 1 Juni 2021 sampai 30 Juni 2023')
+            ->set('isian.tanggal_lahir', '2023-06-30')
+            ->assertHasNoErrors('isian.tanggal_lahir')
+            ->set('isian.tanggal_lahir', '')
+            ->assertHasNoErrors('isian.tanggal_lahir');
+    }
+
+    /**
+     * Kelompok B untuk anak yang belum genap 6 tahun saat lulus hanya diberi peringatan.
+     */
+    public function test_peringatan_saat_anak_terlalu_muda_untuk_kelompok_b(): void
+    {
+        [$a, $b] = Tingkat::query()->orderBy('urutan')->get()->all();
+        $tahun = PeriodePpdb::dibuka()?->tahunAjaran;
+        $this->assertNotNull($tahun);
+
+        $this->assertNull(SyaratUsiaPpdb::peringatanTingkat($b, Carbon::parse('2022-06-30'), $tahun));
+        $this->assertStringContainsString('belum genap 6 tahun', (string) SyaratUsiaPpdb::peringatanTingkat($b, Carbon::parse('2022-07-01'), $tahun));
+        $this->assertNull(SyaratUsiaPpdb::peringatanTingkat($a, Carbon::parse('2023-06-30'), $tahun));
     }
 
     public function test_semua_dokumen_wajib_harus_terunggah(): void

@@ -185,8 +185,8 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Tingkat
 - Tingkat bawaan: **Kelompok A** dan **Kelompok B**. Kelompok B adalah tingkat akhir. Tidak ada Kelompok Bermain.
-- Usia anak dihitung per 1 Juli tahun awal tahun ajaran, sama dengan aturan usia PPDB (lihat bagian 5).
-- Anak yang usianya di bawah batas usia Kelompok B diusulkan masuk Kelompok A. Selebihnya diusulkan masuk Kelompok B. Batas usia diatur di pengaturan, bawaannya 5 tahun 2 bulan.
+- Usia anak dihitung per 30 Juni tahun awal tahun ajaran, sama dengan aturan usia PPDB (lihat bagian 5).
+- Anak yang sudah genap 5 tahun pada tanggal itu diusulkan masuk Kelompok B, sehingga genap 6 tahun saat lulus. Selebihnya diusulkan masuk Kelompok A. Contoh untuk 2027/2028: lahir sampai 30 Juni 2022 ke Kelompok B, lahir 1 Juli 2022 dan sesudahnya ke Kelompok A.
 - Usulan tingkat dapat diubah Operator, misalnya untuk anak yang tinggal kelas.
 
 ### Kelas
@@ -275,7 +275,12 @@ Izin bawaan untuk bagian ini ada di bagian 1. Verifikasi pembayaran, nominal bia
 - Formulir boleh disimpan sebagai draf sebelum dikirim.
 - **Wali yang menunggak** tidak dapat mengirim formulir PPDB untuk pertama kali, siapa pun yang mengirimnya (wali atau Operator atas nama wali). Tunggakan dihitung dari semua anak yang tertaut ke akun itu, apa pun status anaknya, termasuk tagihan yang dicatat lewat wali lain dari anak yang sama. Pesannya menyebut jumlah tunggakan tanpa nama anak dan meminta wali menghubungi Bendahara. Draf tetap dapat disimpan. Kirim ulang setelah perbaikan, murid pindahan, dan pendaftaran formulir kertas tidak diperiksa. Akun yang terhubung ke data pegawai tidak diblokir. Pemegang izin pengecualian dapat mengizinkan satu akun wali untuk periode yang sedang Dibuka, dengan alasan wajib (Kepala RA dan pemilik projek, 2026-12-10).
 - Wali hanya dapat mengubah formulir yang berstatus Draf atau Perlu perbaikan.
-- Usia anak harus 4 sampai 6 tahun pada 1 Juli tahun awal tahun ajaran tujuan, yaitu umur genap 4, 5, atau 6 tahun (sampai 6 tahun 11 bulan). Contoh: untuk 2027/2028, usia dihitung per 1 Juli 2027, sehingga anak lahir 2 Juli 2020 sampai 1 Juli 2023. Formulir tidak dapat dikirim jika usia di luar batas.
+- Batas usia dihitung per 30 Juni tahun awal tahun ajaran tujuan, dan hanya untuk pendaftaran baru (murid yang naik kelompok tidak diperiksa):
+  - Termuda: sudah genap 4 tahun, sehingga genap 6 tahun saat lulus.
+  - Tertua: lahir paling awal 1 Juni, enam tahun sebelum tahun awal.
+  - Contoh untuk 2027/2028: lahir 1 Juni 2021 sampai 30 Juni 2023.
+  - Diperiksa langsung saat tanggal lahir diisi, lalu diperiksa ulang saat dikirim. Formulir tidak dapat dikirim jika di luar batas.
+  - Operator boleh menempatkan anak di Kelompok B walau belum genap 6 tahun saat lulus. Sistem hanya memberi peringatan.
 - Saat dikirim, semua isian yang ada di formulir kertas wajib diisi, ditambah NIK anak, NIK ayah dan ibu, Nomor KK, RT, dan RW. Tempat mengaji, metode, dan jilid wajib jika sudah mengaji, dan nama PAUD atau tempat les wajib jika pernah belajar di sana. Yang tetap opsional hanya kelainan jasmani atau penyakit dan kode pos (terisi otomatis). Untuk ayah atau ibu yang meninggal, cukup keadaan dan namanya. Untuk yang tidak diketahui, cukup keadaannya. Alamat orang tua yang tidak diisi berarti sama dengan alamat anak. Isian yang dapat dipilih memakai pilihan, bukan diketik (keputusan pemilik projek, 2026-12-04).
 - Formulir juga memuat dua isian pilihan untuk EMIS: Kebutuhan khusus (Tidak Ada, Lamban Belajar, Kesulitan Belajar spesifik, Gangguan komunikasi, Berbakat atau kemampuan dan kecerdasan luar biasa, Lainnya) dan Disabilitas (Tidak Ada, Tuna Netra, Tuna Rungu, Tuna Wicara, Tuna Daksa, Tuna Grahita, Tuna Laras, Lainnya). Bawaannya Tidak Ada, dan keduanya tidak wajib diubah. Kelainan jasmani atau penyakit (teks bebas, untuk guru) tetap isian terpisah (keputusan pemilik projek, 2026-12-06).
 - Pilihan pendidikan, pekerjaan, dan penghasilan orang tua di formulir mengikuti EMIS (keputusan pemilik projek, 2026-12-06), sehingga lebih panjang daripada pilihan di formulir kertas lama. Formulir kertas diperbarui menyesuaikan.

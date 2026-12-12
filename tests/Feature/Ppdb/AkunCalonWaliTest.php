@@ -137,7 +137,7 @@ class AkunCalonWaliTest extends TestCase
         $this->get(route('ppdb.daftar'))->assertOk()
             ->assertSee('Nama Lengkap Orang Tua')
             ->assertDontSee('PPDB 2027/2028')
-            ->assertDontSee('lahir 2 Juli 2020 sampai 1 Juli 2023')
+            ->assertDontSee('lahir 1 Juni 2021 sampai 30 Juni 2023')
             ->assertDontSee('Siapkan:')
             ->assertDontSee('Kartu Keluarga');
 

@@ -175,7 +175,7 @@ class GrafikPpdbPeriode implements PenyusunGrafik
             $this->datar(self::ANAK, 'Jenis Kelamin',
                 array_map(fn (JenisKelamin $j): string => $j->label(), JenisKelamin::cases()),
                 array_map(fn (JenisKelamin $j): int => $pendaftar->where('jenis_kelamin', $j->value)->count(), JenisKelamin::cases())),
-            $this->datar(self::ANAK, 'Usia pada 1 Juli', array_values($usia->keys()->map(fn (int $u): string => "{$u} tahun")->all()), array_values($usia->all())),
+            $this->datar(self::ANAK, 'Usia pada 30 Juni', array_values($usia->keys()->map(fn (int $u): string => "{$u} tahun")->all()), array_values($usia->all())),
             $this->kecamatan($pendaftar),
             $this->pilihan(self::ANAK, 'Pernah Belajar Sebelumnya', $pendaftar, 'riwayat_belajar', RiwayatBelajar::pilihan()),
             $this->datar(self::ANAK, 'Sudah Mengaji', ['Sudah', 'Belum', 'Tidak diisi'], [$mengaji['Sudah'] ?? 0, $mengaji['Belum'] ?? 0, $mengaji['Tidak diisi'] ?? 0]),

@@ -10,6 +10,7 @@ use App\Actions\Ppdb\CatatPengunduranDiri;
 use App\Actions\Ppdb\MintaPerbaikan;
 use App\Actions\Ppdb\PeriksaDokumen;
 use App\Actions\Ppdb\PilihDariDaftarTunggu;
+use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Actions\Ppdb\TerimaPendaftaran;
 use App\Actions\Ppdb\TolakPendaftaran;
 use App\Actions\Ppdb\UbahTingkatTujuan;
@@ -316,6 +317,12 @@ class PeriksaPendaftaran extends Page
                         ->label('Tingkat')
                         ->options(fn (): array => Tingkat::query()->orderBy('urutan')->pluck('nama', 'id')->all())
                         ->default(fn (): int => $this->pendaftaran()->tingkat_id)
+                        ->live()
+                        ->helperText(fn (?string $state): ?string => ($tingkat = Tingkat::query()->find($state)) === null ? null : SyaratUsiaPpdb::peringatanTingkat(
+                            $tingkat,
+                            $this->pendaftaran()->tanggal_lahir,
+                            $this->pendaftaran()->periode->tahunAjaran,
+                        ))
                         ->required(),
                 ])
                 ->modalSubmitActionLabel('Simpan')

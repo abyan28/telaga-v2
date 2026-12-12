@@ -29,6 +29,7 @@ use App\Support\Ppdb\TunggakanPendaftar;
 use Filament\Notifications\Notification;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
@@ -159,7 +160,7 @@ class FormulirPendaftaran extends Component
     }
 
     /**
-     * Desa dipilih: kode pos terisi dari data wilayah dan tetap boleh diubah.
+     * Isian berubah: kode pos terisi dari desa, NIK anak diperiksa, dan tanggal lahir diperiksa batas usianya.
      */
     public function updatedIsian(mixed $nilai, string $kunci): void
     {
@@ -169,6 +170,28 @@ class FormulirPendaftaran extends Component
 
         if ($kunci === 'nik') {
             $this->periksaNik();
+        }
+
+        if ($kunci === 'tanggal_lahir') {
+            $this->periksaUsia();
+        }
+    }
+
+    /**
+     * Batas usia langsung ditandai di bawah isian tanggal lahir. Server tetap memeriksa ulang saat dikirim.
+     */
+    private function periksaUsia(): void
+    {
+        $this->resetErrorBag('isian.tanggal_lahir');
+        $tahun = ($this->pendaftaran()->periode ?? PeriodePpdb::dibuka())?->tahunAjaran;
+        $lahir = $this->isian['tanggal_lahir'] ?? null;
+
+        if ($tahun === null || ! is_string($lahir) || preg_match('/^\d{4}-\d{2}-\d{2}$/', $lahir) !== 1) {
+            return;
+        }
+
+        if (! SyaratUsiaPpdb::memenuhi(Carbon::parse($lahir), $tahun)) {
+            $this->addError('isian.tanggal_lahir', SyaratUsiaPpdb::kalimat($tahun));
         }
     }
 
