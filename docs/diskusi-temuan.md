@@ -142,6 +142,13 @@ Diisi saat kelompok dibahas.
 - Tujuannya membantu Operator mengisi EMIS GTK, yang tidak punya formulir tambah atau ubah manual. Kolomnya mengikuti `Daftar_GTK` EMIS.
 - Isi Excel dicocokkan dengan `referensi/bug/daftar-gtk-2026-12-12.xlsx`: pernyataan skenario C12 benar, dan "Bendahara Contoh" ada di lembar Tenaga Kependidikan. Tidak ada bug.
 - Kolom NIP dihapus dari Excel Daftar GTK, mengikuti keputusan kelompok 6.
+- Celah: pegawai tanpa akun selalu masuk lembar Tenaga Kependidikan walau jabatannya guru. Ditutup dengan isian **Fungsi** di data pegawai (Guru atau Tenaga Kependidikan, satu pilihan, wajib):
+  - Akun berperan Guru atau Kepala RA: otomatis Guru dan terkunci, apa pun peran lainnya (Operator, Bendahara, dan seterusnya). Nilainya dibaca dari peran akun, tidak disimpan ganda, sehingga ikut berubah saat peran Guru dicabut atau ditambahkan.
+  - Akun tanpa peran Guru (misalnya hanya Operator atau Bendahara): bawaannya Tenaga Kependidikan, boleh dipilih manual.
+  - Pegawai tanpa akun: dipilih manual.
+  - Tugas rangkapan (bendahara, sekretaris, dan sejenisnya) ditulis di Jabatan, yang tampil di kolom Tugas Excel.
+  - Dampak: pilihan di form Tambah dan Ubah pegawai (bagian Jabatan), kolom dan filter di tabel Pegawai, rincian dan data lengkap pegawai, serta lembar di Excel Daftar GTK. Papan Data (satu lembar) dan absensi tidak berubah. Data lama diisi dari peran akunnya (Guru dan Kepala RA menjadi Guru, sisanya Tenaga Kependidikan), dan Operator dapat mengoreksinya.
+  - Guru yang mengajar sebaiknya selalu diberi peran Guru, karena peran itu juga yang membuatnya wajib absen dan dapat mengisi rapor.
 
 **Skenario C12 langkah 3 (77, 2026-12-12)**
 - Izin operator sudah benar, yang salah skenarionya. Jenis Surat hanya untuk Admin (`surat.atur`), Rekap Bulanan hanya untuk Kepala RA (`absensi_pegawai.lihat`). Skenario sudah diperbaiki di `docs/skenario-uji.md` (langkah 3 sebagai `admin`, langkah 5 dibagi `operator` dan `kepala`), statusnya tetap `[done]`.
