@@ -23,6 +23,18 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 | Guru | `guru` | Absensi kelas, rapor, absen sendiri |
 | Wali | `wali` | Portal wali: tagihan, absensi, rapor |
 
+**Akun tambahan dari data uji banyak.** Kata sandi semuanya `password`.
+
+| Username | Siapa | Dipakai untuk |
+|---|---|---|
+| `wali01` sampai `wali28` | Wali murid (satu akun per keluarga) | Beranda, tagihan, bukti transfer, tunggakan. Tabel di C7 dan D4 menyebut yang cocok |
+| `wali` | Wali Aisyah dan Bima (murid A1), tunggakan Rp1.600.000 | Wali dengan dua anak, bukti transfer yang sudah menunggu |
+| `calonwali1` sampai `calonwali35` | Calon wali dengan pendaftaran PPDB di berbagai status | Memeriksa tampilan wali pada tiap status pendaftaran |
+| `gurua2`, `gurub1`, `gurub2` | Wali kelas A2, B1, B2 | Absensi dan setoran kelas kelas lain |
+| `guru2` | Guru Qiraati kelas A1, belum terhubung ke data pegawai | Menghubungkan akun ke pegawai (C10) |
+
+Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **Dwi Astuti**.
+
 **Cara berpindah akun.** Keluar dulu (menu avatar di kanan atas, lalu Keluar), lalu masuk dengan akun berikutnya. Atau pakai jendela penyamaran browser agar akun tidak tercampur.
 
 **Ukuran layar.** Tandanya di setiap skenario:
@@ -40,7 +52,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 ## A. Masuk, lupa kata sandi, dan keluar (semua peran)
 
-### A1. Masuk berhasil 💻 📱
+### A1. Masuk berhasil 💻 📱 [done]
 
 **Langkah**
 1. Buka halaman masuk.
@@ -51,7 +63,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Langkah 2: Anda masuk ke Beranda panel staf dengan sapaan sesuai jam (pagi, siang, sore, atau malam).
 - Langkah 3: akun `wali` masuk ke portal wali, bukan panel staf.
 
-### A2. Masuk gagal
+### A2. Masuk gagal [done]
 
 **Langkah**
 1. Isi username `admin` dengan kata sandi yang salah, lalu tekan Masuk.
@@ -63,7 +75,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Isian yang kosong diberi tahu sebelum dikirim.
 - Akun tidak terkunci selamanya. Setelah beberapa kali salah beruntun, Anda diminta menunggu sebentar.
 
-### A3. Lupa kata sandi
+### A3. Lupa kata sandi [done]
 
 **Langkah**
 1. Di halaman masuk, tekan Lupa kata sandi.
@@ -74,7 +86,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Kedua kali muncul pesan yang sama: "Silakan cek email Anda". Sistem sengaja tidak memberi tahu email mana yang terdaftar.
 - Email hanya terkirim untuk email yang terdaftar.
 
-### A4. Keluar
+### A4. Keluar [done]
 
 **Langkah**
 1. Buka menu avatar di kanan atas, lalu pilih Keluar.
@@ -84,7 +96,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Anda kembali ke halaman masuk.
 - Tombol Kembali tidak membuka halaman yang butuh login. Anda diminta masuk lagi.
 
-### A5. Mengganti kata sandi sendiri
+### A5. Mengganti kata sandi sendiri [done]
 
 **Langkah**
 1. Masuk sebagai `guru`, buka Profil, lalu ganti kata sandi.
@@ -100,7 +112,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 ## B. Admin
 
-### B1. Membuat akun staf baru 💻
+### B1. Membuat akun staf baru 💻 [done]
 
 **Langkah**
 1. Masuk sebagai `admin`, buka Manajemen Akun, lalu tambah akun.
@@ -115,7 +127,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Pakai email yang sudah dipakai akun lain: ditolak, karena satu email hanya untuk satu akun.
 - Kosongkan nama atau email: ditolak dengan pesan di isian yang kosong.
 
-### B2. Mengatur izin peran
+### B2. Mengatur izin peran [done]
 
 **Langkah**
 1. Buka Manajemen Peran, pilih Bendahara, lalu lihat daftar izin.
@@ -127,7 +139,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Peran Wali tidak ada di daftar, karena izinnya tetap dan tidak diatur dari sini.
 - Peran yang masih dipegang akun tidak memiliki tombol Hapus.
 
-### B3. Menonaktifkan akun dan melihat Log Aktivitas
+### B3. Menonaktifkan akun dan melihat Log Aktivitas [done]
 
 **Langkah**
 1. Nonaktifkan satu akun guru contoh.
@@ -141,7 +153,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Versi gagal**
 - Coba nonaktifkan satu-satunya akun Admin aktif: ditolak, karena minimal harus ada satu Admin aktif.
 
-### B4. Pengaturan 💻
+### B4. Pengaturan 💻 [done]
 
 **Langkah**
 1. Buka Pengaturan. Halaman ini dibagi menjadi tab (Identitas Aplikasi dan Sekolah, Kontak Sekolah, Surat dan Penanda Tangan, Keuangan, Kelas dan PPDB, Hari Sekolah dan Rapor, Email).
@@ -157,7 +169,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 
 ## C. Operator: murid, pegawai, dan PPDB
 
-### C1. Melihat profil murid 💻 📱
+### C1. Melihat profil murid 💻 📱 [done]
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Murid, lalu buka satu murid.
@@ -168,7 +180,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Tab yang masih punya isian wajib kosong diberi angka merah.
 - Di ponsel, tab dapat digeser dan tidak ada tulisan yang terpotong.
 
-### C2. Mengubah data murid
+### C2. Mengubah data murid [done]
 
 **Langkah**
 1. Di profil murid, tekan Ubah.
@@ -180,7 +192,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Perubahan tersimpan dan tercatat di Log Aktivitas.
 - Langkah 3 ditolak dengan pesan di isian yang kosong.
 
-### C3. Daftar murid, saringan, dan unduh 💻
+### C3. Daftar murid, saringan, dan unduh 💻 [done]
 
 **Langkah**
 1. Di daftar Murid, pakai kotak cari lalu saringan kelas.
@@ -194,7 +206,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 **Versi gagal**
 - Masuk sebagai `guru`: menu "Unduh data lengkap" tidak muncul.
 
-### C4. Pendaftaran PPDB: memeriksa dan menerima 💻
+### C4. Pendaftaran PPDB: memeriksa dan menerima 💻 [done]
 
 **Langkah**
 1. Buka PPDB, lalu pilih satu pendaftaran berstatus Dikirim yang biaya pendaftarannya sudah Lunas (lihat tab Tagihan; bila belum ada, buat dan sahkan pembayarannya dulu).
@@ -211,7 +223,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Tolak pendaftaran tanpa mengisi alasan: ditolak, alasan wajib.
 - Coba terima dokumen sebelum biaya pendaftaran Lunas: tidak dapat dilakukan.
 
-### C5. Isi landing page 💻
+### C5. Isi landing page 💻 [done]
 
 **Langkah**
 1. Buka Isi Halaman. Setiap bagian landing page menjadi satu tab.
@@ -222,7 +234,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Perubahan tampil di landing page.
 - Berkas yang bukan gambar atau terlalu besar ditolak dengan pesan yang jelas.
 
-### C6. Pegawai yang juga wali murid 💻
+### C6. Pegawai yang juga wali murid 💻 [done]
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Pegawai, lalu cari "Penjaga Contoh" (pegawai tanpa akun).
@@ -244,24 +256,25 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - Pakai email akun wali yang sudah ada dan belum terhubung ke pegawai: akun itu yang dihubungkan, tidak lahir akun kedua.
 - Masuk sebagai `bendahara` atau `guru`, lalu buka `/staf/pegawai`: ditolak (403).
 
-### C7. Wali menunggak dan formulir PPDB 💻
+### C7. Wali menunggak dan formulir PPDB 💻 [done]
 
 **Langkah**
-1. Siapkan akun wali yang anaknya punya tagihan lewat jatuh tempo, lalu masuk sebagai wali itu dan isi formulir PPDB untuk adiknya sampai lengkap.
+1. Masuk sebagai `wali03` (Rina Hidayat, anaknya Raka Aditya dan Alya Rahmania). Akun ini menunggak **Rp960.000** (6 tagihan SPP lewat jatuh tempo). Wali yang anaknya sudah Aktif belum punya tombol Pendaftaran di portal (celah ini sedang dibahas), jadi sementara buka alamat `/ppdb/formulir/baru` langsung di peramban. Isi formulir PPDB untuk adik: nama `Ayyash Hidayat`, laki-laki, lahir `10-02-2023`, NIK `3215010101230003`. Isian lain bebas, unggah semua dokumen.
 2. Tekan Kirim.
-3. Masuk sebagai `operator`, buka PPDB, Pendaftaran, lalu tekan Izinkan Wali Menunggak. Cari wali itu, isi alasan, lalu simpan.
-4. Masuk lagi sebagai wali itu dan kirim formulirnya.
+3. Masuk sebagai `operator`, buka PPDB, Pendaftaran, lalu tekan Izinkan Wali Menunggak. Pilih `Rina Hidayat` (jumlah tunggakannya tertulis di pilihan), isi alasan `Disetujui Kepala RA, janji lunas akhir bulan`, lalu simpan.
+4. Masuk lagi sebagai `wali03` dan kirim formulirnya.
 
 **Seharusnya**
-- Formulir menampilkan peringatan tunggakan sebelum tombol Kirim. Langkah 2 ditolak dengan jumlah tunggakan, tanpa nama anak, dan drafnya tetap tersimpan.
-- Pilihan wali di langkah 3 hanya memuat akun yang menunggak, lengkap dengan jumlah tunggakannya. Wali menerima notifikasi.
+- Formulir menampilkan peringatan tunggakan sebelum tombol Kirim. Langkah 2 ditolak dengan jumlah Rp960.000, tanpa nama anak, dan drafnya tetap tersimpan.
+- Pilihan wali di langkah 3 hanya memuat akun yang menunggak, lengkap dengan jumlah tunggakannya. Yang menunggak saat ini antara lain `wali` (Rp1.600.000), `wali.ibu` (Rp800.000), `wali03` (Rp960.000), `wali08`, `wali16`, dan `wali24` (masing-masing Rp640.000). Wali yang dipilih menerima notifikasi.
 - Langkah 4 berhasil.
 
 **Versi gagal**
 - Kosongkan alasan di langkah 3: ditolak.
 - Masuk sebagai `bendahara`: tombol Izinkan Wali Menunggak tidak tampil.
+- Masuk sebagai `wali05` (Yuni Pratama, tidak menunggak) dan kirim formulir PPDB lengkap untuk anak lain: langsung terkirim tanpa peringatan.
 
-### C8. Menambah pegawai tanpa akun 💻
+### C8. Menambah pegawai tanpa akun 💻 [done]
 
 Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercatat tanpa akun sama sekali. Skenario C8 sampai C13 saling berkaitan: pegawai yang dibuat di sini dipakai lagi di skenario berikutnya, jadi kerjakan berurutan.
 
@@ -273,7 +286,7 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 **Seharusnya**
 - Jendela Tambah Pegawai hanya mewajibkan Nama. Isian Nomor HP ada, tetapi sakelar Wajib Absen tidak tampil karena pegawai ini belum punya akun.
 - Setelah disimpan muncul pemberitahuan "Pegawai ditambahkan." dan barisnya tampil dengan lencana abu-abu "Tanpa akun".
-- Saringan Akun di daftar memuat Semua, Terhubung, dan Tanpa akun. Pilihan Tanpa akun menampilkan "Pegawai Uji" dan "Penjaga Contoh".
+- Saringan Akun di daftar memuat Semua, Terhubung, dan Tanpa akun. Pilihan Tanpa akun menampilkan "Pegawai Uji", "Suharto", "Anwar Sanusi", "Mulyani", dan "Dwi Astuti". "Penjaga Contoh" dan "Ratmini" tidak ada di sana karena sudah dibuatkan akun wali di C6.
 - Penambahan tercatat di Log Aktivitas.
 
 **Versi gagal**
@@ -283,7 +296,7 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 - Isi NUPTK dengan huruf, atau Nomor HP kurang dari 9 angka: ditolak dengan pesan di isiannya.
 - Buka Tanggal Lahir: tanggal di masa depan tidak dapat dipilih.
 
-### C9. Mengubah pegawai: nama akun ikut berubah 💻
+### C9. Mengubah pegawai: nama akun ikut berubah 💻 [done]
 
 **Langkah**
 1. Di daftar Pegawai, tekan Ubah pada "Pegawai Uji". Ganti Nama menjadi `Pegawai Uji Satu`, isi Gelar `S.Pd.`, lalu simpan.
@@ -303,20 +316,20 @@ Pegawai dicatat terpisah dari akun masuk. Penjaga atau tenaga honor boleh tercat
 - Ubah NIK "Guru Contoh" menjadi NIK milik "Pegawai Uji Satu": ditolak, "NIK ini sudah dipakai pegawai lain."
 - Kosongkan Nama saat mengubah: ditolak, dan nama akun tidak berubah.
 
-### C10. Menghubungkan pegawai ke akun 💻
+### C10. Menghubungkan pegawai ke akun 💻 [done]
 
-Butuh satu akun yang belum terhubung ke pegawai mana pun. Akun guru dari skenario B1 cocok. Jika belum ada, minta `admin` membuat akun staf baru dulu.
+Akun yang dipakai: `guru2` (Guru Qiraati Contoh, peran Guru), satu-satunya akun staf yang belum terhubung ke pegawai mana pun.
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Pegawai, lalu tekan Hubungkan Akun pada "Pegawai Uji Satu".
-2. Ketik sebagian nama atau email akun itu di kotak pilihan, pilih akunnya, lalu tekan Hubungkan.
+2. Ketik `guru2` di kotak pilihan, pilih akunnya, lalu tekan Hubungkan.
 3. Buka rincian "Pegawai Uji Satu", tab Akun dan Absensi.
 4. Buka Absensi, lalu Absensi Pegawai, Kehadiran Harian.
 
 **Seharusnya**
 - Kotak pilihan hanya mencari akun yang belum punya pegawai, dan tiap pilihan memuat nama, username, serta perannya. Akun tanpa peran bertanda "Calon wali".
 - Muncul pemberitahuan bahwa pegawai terhubung ke akun itu. Lencana di daftar berubah menjadi hijau "Terhubung", dan tombol Hubungkan Akun hilang dari barisnya.
-- Nama akun kini sama dengan nama pegawai. Nomor HP pegawai, bila ada, pindah ke akun yang belum punya nomor.
+- Nama akun `guru2` kini berubah menjadi "Pegawai Uji Satu" (sama dengan nama pegawai). Nomor HP pegawai, bila ada, pindah ke akun yang belum punya nomor.
 - Tab Akun dan Absensi memuat email, username, status akun, peran, dan keterangan Wajib Absen. Untuk akun Guru, Wajib Absen tertulis Ya.
 - Pegawai itu kini muncul di Kehadiran Harian (bila akunnya wajib absen dan sudah aktif).
 - Penghubungan tercatat di Log Aktivitas.
@@ -324,13 +337,14 @@ Butuh satu akun yang belum terhubung ke pegawai mana pun. Akun guru dari skenari
 **Versi gagal**
 - Cari akun `guru` (yang sudah terhubung ke "Guru Contoh") di kotak pilihan: akunnya tidak muncul, karena satu akun hanya untuk satu pegawai.
 - Pegawai yang sudah terhubung (misalnya "Guru Contoh") tidak punya tombol Hubungkan Akun.
-- Pilih akun wali, atau akun tanpa peran: boleh. Satu orang cukup satu akun, jadi pegawai yang juga wali murid dihubungkan ke akun walinya, dan ia tidak ikut absensi.
+- Hubungkan akun wali ke pegawai: masuk sebagai `operator`, buka Pegawai, tekan Hubungkan Akun pada "Mulyani", lalu ketik `wali20` dan pilih "Gita Rahmat" (peran Wali). Hasil yang benar: berhasil (boleh), karena pegawai yang juga wali murid cukup punya satu akun. Mulyani menjadi "Terhubung", nama akun `wali20` berubah menjadi "Mulyani", akun tetap berperan Wali, anaknya (Raisa Ramadhani Rahmat) masih tertaut, Wajib Absen tertulis Tidak, dan Mulyani tidak muncul di Kehadiran Harian. Masuk sebagai `wali20` (kata sandi `password`): tetap masuk portal wali, bukan panel staf.
+- Hubungkan akun tanpa peran ke pegawai: tekan Hubungkan Akun pada "Anwar Sanusi", ketik `calonwali6`, dan pilih "Budi Maulana" (bertanda "Calon wali" karena belum punya peran dan anak). Hasil yang benar: berhasil, nama akun `calonwali6` menjadi "Anwar Sanusi", dan akun tetap tanpa peran.
 - Di Manajemen Akun, akun wali tidak menawarkan Lengkapi Profil. Itu hanya untuk akun guru dan staf.
 
-### C11. Halaman rincian pegawai 💻 📱
+### C11. Halaman rincian pegawai 💻 📱 [done]
 
 **Langkah**
-1. Di daftar Pegawai, tekan Lihat pada "Penjaga Contoh" (tanpa akun), lalu telusuri tab Ringkasan, Identitas, serta Akun dan Absensi.
+1. Di daftar Pegawai, tekan Lihat pada "Suharto" (tanpa akun), lalu telusuri tab Ringkasan, Identitas, serta Akun dan Absensi.
 2. Muat ulang halaman saat berada di tab Identitas.
 3. Ulangi langkah 1 untuk "Guru Contoh" (berakun).
 4. Ulangi langkah 1 dan 3 di ponsel (jendela browser sekitar 360 px). Coba juga mode gelap.
@@ -343,31 +357,31 @@ Butuh satu akun yang belum terhubung ke pegawai mana pun. Akun guru dari skenari
 - Untuk pegawai berakun, tab Akun dan Absensi memuat email, username, status akun, login terakhir, peran, dan Wajib Absen. Tombol Hubungkan Akun, Buat Akun, dan Buat Akun Wali tidak tampil.
 - Di ponsel, tab dapat digeser, tombol di kepala halaman tidak terpotong, dan tulisan tidak keluar dari kartu. Kedua mode warna terbaca jelas.
 
-### C12. Pegawai tanpa akun: tampil di mana, dan tidak di mana 💻
+### C12. Pegawai tanpa akun: tampil di mana, dan tidak di mana 💻 [done]
 
 Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi ia tetap tercatat sebagai bagian sekolah.
 
 **Langkah**
 1. Masuk sebagai `operator`, buka Pegawai, tekan ikon unduh, lalu pilih Excel Daftar GTK. Buka berkasnya.
 2. Pilih Excel Papan Data dari menu yang sama, lalu buka berkasnya.
-3. Buka Surat, tab Jenis Surat, dan pastikan ada jenis surat dengan Sumber Data "Data pegawai". Jika belum ada, minta `admin` menambahkannya.
-4. Di tab Surat Keluar, buat surat dengan jenis itu, lalu buka pilihan Pegawai.
-5. Buka Absensi, Absensi Pegawai, tab Kehadiran Harian, lalu tab Rekap Bulanan. Cari "Penjaga Contoh".
+3. Buka Surat, tab Jenis Surat. Jenis "Surat Keterangan Pegawai" (kode SKP, Sumber Data "Data pegawai") sudah disiapkan.
+4. Di tab Surat Keluar, buat surat dengan jenis "Surat Keterangan Pegawai", lalu buka pilihan Pegawai dan pilih "Suharto".
+5. Buka Absensi, Absensi Pegawai, tab Kehadiran Harian, lalu tab Rekap Bulanan. Cari "Suharto".
 
 **Seharusnya**
-- Excel Daftar GTK memuat "Penjaga Contoh" di lembar Tenaga Kependidikan. Akun yang Nonaktif tidak ikut.
-- Excel Papan Data memuat "Penjaga Contoh" di lembar Pendidik dan Tenaga Kependidikan.
-- Pilihan Pegawai di surat memuat "Penjaga Contoh" dan pegawai tanpa akun lain. Surat dapat dibuat untuknya.
-- "Penjaga Contoh" tidak ada di Kehadiran Harian maupun Rekap Bulanan.
+- Excel Daftar GTK memuat "Suharto", "Anwar Sanusi", "Mulyani", dan "Dwi Astuti" di lembar Tenaga Kependidikan. Akun yang Nonaktif tidak ikut.
+- Excel Papan Data memuat keempatnya di lembar Pendidik dan Tenaga Kependidikan.
+- Pilihan Pegawai di surat memuat keempat pegawai tanpa akun itu. Surat untuk "Suharto" dapat dibuat, dan isinya memuat nama serta jabatannya (Penjaga Sekolah).
+- "Suharto" tidak ada di Kehadiran Harian maupun Rekap Bulanan.
 
 **Versi gagal**
 - Masuk sebagai `guru` atau `bendahara`: menu unduh Pegawai tidak dapat dicapai karena halaman Pegawai sendiri ditolak (lihat C14).
 
-### C13. Membuat akun dari baris pegawai 💻
+### C13. Membuat akun dari baris pegawai 💻 [done]
 
 **Langkah**
-1. Masuk sebagai `admin`, buka Pegawai, lalu tekan Buat Akun pada pegawai tanpa akun, misalnya "Penjaga Contoh". Jika semua pegawai sudah terhubung, tambah satu pegawai baru dulu seperti di C8.
-2. Isi email baru (misalnya `uji.pegawai@contoh.test`), pilih peran (misalnya Guru), lalu tekan Buat Akun.
+1. Masuk sebagai `admin`, buka Pegawai, lalu tekan Buat Akun pada "Dwi Astuti" (Tenaga Administrasi, tanpa akun).
+2. Isi email `dwi.astuti@mail.test`, pilih peran Operator, lalu tekan Buat Akun.
 3. Buka rincian pegawai itu, tab Akun dan Absensi.
 4. Masuk sebagai `operator`, buka Pegawai, dan lihat baris pegawai tanpa akun.
 
@@ -377,11 +391,11 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 - Sebagai `operator`, baris pegawai tanpa akun menampilkan Hubungkan Akun dan Buat Akun Wali, tetapi tidak Buat Akun. Membuat akun login staf hanya hak Admin.
 
 **Versi gagal**
-- Pakai email yang sudah dipakai akun lain: ditolak dengan pesan di isian email, dan pegawai tetap Tanpa akun serta tidak ada akun yang tertinggal.
+- Pakai email `operator@contoh.test` (sudah dipakai akun `operator`) pada "Mulyani": ditolak dengan pesan di isian email, dan pegawai tetap Tanpa akun serta tidak ada akun yang tertinggal.
 - Tidak memilih peran, atau email kosong: ditolak dengan pesan di isian itu.
 - Buat Akun Wali (C6) sebagai Operator pada pegawai yang sudah berakun: tombolnya tidak tampil.
 
-### C14. Izin halaman Pegawai
+### C14. Izin halaman Pegawai [done]
 
 **Langkah**
 1. Masuk sebagai `bendahara`. Periksa menu Kepegawaian, lalu ketik alamat `/staf/pegawai` langsung.
@@ -400,24 +414,27 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 ### D1. Memverifikasi bukti transfer 💻
 
 **Langkah**
-1. Masuk sebagai `bendahara`. Di Beranda ada daftar bukti transfer yang menunggu.
-2. Buka satu bukti. Foto bukti tampil di samping rincian.
+1. Masuk sebagai `bendahara`. Di Beranda ada daftar bukti transfer yang menunggu. Ada lima: dari `wali` (Rp50.000, Outbound Aisyah), `wali04` (Zahra Aulia Ramadhan), `wali10` (Syifa Nurhaliza Permana), `wali18` (Qonita Hasna Suryadi), dan `wali26` (Nabila Rahmadani Basuki). Empat yang terakhir masing-masing Rp320.000 untuk SPP November dan Desember.
+2. Buka bukti dari `wali04` (Zahra Aulia Ramadhan). Foto bukti tampil di samping rincian.
 3. Tekan Sahkan.
+4. Buka bukti dari `wali10` (Syifa Nurhaliza Permana), lalu tolak dengan alasan `Nominal tidak sesuai mutasi`.
+5. Masuk sebagai `wali04` dan `wali10`, lalu buka Tagihan.
 
 **Seharusnya**
-- Pembayaran berstatus Sah, tagihan berkurang (menjadi Sebagian atau Lunas), dan wali menerima notifikasi.
+- Pembayaran Zahra berstatus Sah, SPP November dan Desember miliknya menjadi Lunas, dan `wali04` menerima notifikasi.
+- Bukti Syifa berstatus Ditolak beserta alasannya, SPP-nya tetap belum dibayar, dan `wali10` melihat alasan penolakannya.
 - Transaksi yang sudah Sah tidak dapat diubah atau dihapus. Kesalahan dikoreksi dengan pembatalan yang meninggalkan baris pembalik.
 
 **Versi gagal**
-- Tolak bukti tanpa alasan: ditolak, alasan wajib.
+- Pada bukti dari `wali18` (Qonita Hasna Suryadi), tolak tanpa alasan: ditolak, alasan wajib.
 - Masuk sebagai `guru` dan coba membuka menu Pembayaran: menu tidak tampil. Jika alamatnya diketik langsung, sistem menolak.
 
 ### D2. Tagihan dan pembatalan
 
 **Langkah**
-1. Buka Tagihan, lalu cari satu tagihan Belum dibayar.
-2. Batalkan dengan alasan.
-3. Coba batalkan tagihan yang sudah ada pembayaran Sah.
+1. Buka Tagihan, cari `Maryam Husna Halim`, lalu buka tagihan "Buku Kegiatan Kelompok B" (Rp85.000, Belum dibayar).
+2. Batalkan dengan alasan `Buku sudah dibeli sendiri oleh wali`.
+3. Cari `Bima Saputra Contoh`, lalu coba batalkan tagihan "Outbound Contoh" miliknya (Lunas, sudah ada pembayaran Sah).
 
 **Seharusnya**
 - Langkah 2 berhasil, tagihan berstatus Dibatalkan beserta alasannya, dan tidak pernah dihapus.
@@ -426,30 +443,30 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 ### D3. Kas, tabungan, dan unduhan 💻
 
 **Langkah**
-1. Buka Kas, lalu catat satu pemasukan.
-2. Buka Tabungan dan lihat Saldo Tabungan.
+1. Buka Kas, lalu catat pemasukan: tanggal hari ini, akun Kas Tunai, kategori Infak, nominal `200000`, keterangan `Infak Jumat`.
+2. Buka Tabungan dan lihat Saldo Tabungan. Cari `Ahmad Fauzan Santoso` (sudah ada setoran langsung).
 3. Unduh daftar Pembayaran lewat menu unduh.
 
 **Seharusnya**
-- Catatan kas muncul di daftar.
+- Catatan kas muncul di daftar. Tanggal paling awal yang bisa dipilih adalah 1 November 2026 (tanggal saldo awal akun kas).
 - Menu unduh pada Pembayaran memuat "Unduh data lengkap" untuk Bendahara.
 
 ### D4. Keringanan per murid dan keringanan tunggakan 💻
 
 **Langkah**
-1. Masuk sebagai `bendahara`, buka satu murid Aktif, lalu tab Keringanan. Tekan Ajukan Keringanan: SPP, 50%, kategori Yatim, alasan, mulai bulan ini.
-2. Buka Tagihan, Keringanan, tab Menunggu Persetujuan.
-3. Kembali ke tab Keringanan murid lain yang punya beberapa tagihan belum lunas, tekan Ringankan Tunggakan, isi sisa yang harus dibayar lebih kecil dari total, ubah satu baris pembagian, lalu simpan.
-4. Masuk sebagai `wali` yang anaknya mendapat keringanan, lalu buka Tagihan.
+1. Masuk sebagai `bendahara`, buka murid `Naura Anindita Setiawan` (B2), lalu tab Keringanan. Tekan Ajukan Keringanan: SPP, 50%, kategori Yatim, alasan `Ayah meninggal dunia`, mulai bulan ini (Desember 2026).
+2. Buka Tagihan, Keringanan, tab Menunggu Persetujuan. Di sana ada dua pengajuan: milik Naura, dan pengajuan lama untuk `Eka Ramadhan Contoh` (Biaya Masuk 25%, kurang mampu).
+3. Buka murid `Fitri Handayani Kusuma` (B2, 7 tagihan belum lunas, total sekitar Rp1.010.000), tab Keringanan, tekan Ringankan Tunggakan. Isi sisa yang harus dibayar `800000`, ubah satu baris pembagian, lalu simpan.
+4. Setelah Kepala RA menyetujui pengajuan Naura di E3, masuk sebagai `wali08` (Ratna Setiawan, ibu Naura), lalu buka Tagihan.
 
 **Seharusnya**
 - Pengajuan berstatus Menunggu persetujuan dan tagihan belum berubah. Tombol Setujui tidak tampil bagi Bendahara.
 - Pada langkah 3, tagihan terbaru dikurangi lebih dulu. Tagihan yang habis dan belum dibayar menjadi Dibatalkan, yang sudah dicicil menjadi Lunas. Kas tidak berubah.
-- Wali melihat "Keringanan 50% · dari Rp…" pada SPP yang dipotong, tanpa kategori dan alasan.
+- `wali08` melihat "Keringanan 50% · dari Rp…" pada SPP Desember 2026 Naura yang dipotong, tanpa kategori dan alasan.
 
 **Versi gagal**
-- Persen 0 atau 100, atau alasan kosong: ditolak.
-- Ajukan lagi keringanan SPP untuk murid yang sama selama yang pertama menunggu: ditolak.
+- Pada pengajuan Naura: persen 0 atau 100, atau alasan kosong, ditolak.
+- Ajukan lagi keringanan SPP untuk `Naura Anindita Setiawan` selama pengajuan pertama menunggu: ditolak.
 - Di langkah 3, ubah pembagian sehingga jumlahnya tidak sama dengan pengurangan: ditolak.
 - Masuk sebagai `guru`: tab Keringanan tidak tampil.
 
@@ -460,12 +477,16 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 ### E1. Menyetujui rapor 💻
 
 **Langkah**
-1. Masuk sebagai `kepala`. Di Beranda ada kartu rapor yang menunggu persetujuan.
-2. Buka Persetujuan Rapor, pilih satu kelas, lalu tekan Setujui. Coba juga Kembalikan dengan catatan.
+Data sudah disiapkan: semester Ganjil 2026/2027, rapor kelas A1 milik `Bima Saputra Contoh` dan `Citra Lestari Contoh` sudah diajukan guru. Penanda tangan Kepala RA di Pengaturan sudah diisi akun `kepala`, tanggal akhir hitung semester diatur hari ini, dan tanggal pembagian rapor 19 Desember 2026.
+
+**Langkah**
+1. Masuk sebagai `kepala`. Di Beranda ada kartu rapor yang menunggu persetujuan (2 rapor).
+2. Buka Persetujuan Rapor, pilih kelas A1, lalu Setujui rapor `Bima Saputra Contoh`.
+3. Kembalikan rapor `Citra Lestari Contoh` dengan catatan `Refleksi guru perlu diperpanjang`.
 
 **Seharusnya**
-- Rapor yang disetujui bisa terbit dan dilihat wali.
-- Rapor yang dikembalikan kembali ke guru dengan catatan.
+- Rapor Bima berstatus Terbit dan dapat dilihat wali (`wali`, lihat G4).
+- Rapor Citra kembali ke guru dengan catatan, dan `guru` menerima notifikasinya.
 
 **Versi gagal**
 - Kembalikan tanpa catatan: ditolak.
@@ -483,8 +504,8 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 
 **Langkah**
 1. Masuk sebagai `kepala`. Di Beranda ada butir keringanan yang menunggu persetujuan.
-2. Buka butir itu, lalu tekan Setujui pada pengajuan dari D4. Perhatikan daftar tagihan di jendelanya sebelum menyimpan.
-3. Tolak pengajuan lain dengan catatan.
+2. Buka butir itu, lalu tekan Setujui pada pengajuan `Naura Anindita Setiawan` dari D4. Perhatikan daftar tagihan di jendelanya sebelum menyimpan.
+3. Tolak pengajuan `Eka Ramadhan Contoh` (Biaya Masuk 25%) dengan catatan `Berkas pendukung belum ada`.
 4. Buka Laporan Keuangan, Rekap Keringanan.
 
 **Seharusnya**
@@ -499,6 +520,9 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 ## F. Guru
 
 ### F1. Absen masuk dan pulang 📱
+
+**Langkah**
+Titik lokasi sekolah yang tersimpan hanya satu: "Gedung Contoh" (-6.3629569, 107.3782270, radius 20 m). Agar Anda dapat absen dari tempat Anda sekarang, masuk dulu sebagai `admin`, buka Absensi, Absensi Pegawai, Titik Lokasi, lalu tambah titik baru `Lokasi Uji` di posisi Anda dengan radius 100 m. Hapus atau nonaktifkan titik itu setelah selesai.
 
 **Langkah**
 1. Masuk sebagai `guru` dari ponsel, lalu buka Absen Saya.
@@ -516,6 +540,9 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 - Tekan Masuk dua kali: kedua kalinya ditolak.
 
 **Bila lupa absen pulang**
+
+Pengingat ini dikirim oleh tugas terjadwal, dan `composer dev` tidak menjalankannya (hanya server, antrean, dan Vite). Buka satu terminal lagi dan jalankan `php artisan schedule:work` selama pengujian ini. Untuk memeriksa tanpa menunggu 15 menit, jalankan `php artisan telaga:ingatkan-absen-pulang` setelah lewat satu jam dari jam pulang resmi.
+
 1. Absen Masuk pada hari kerja, lalu jangan tekan Pulang.
 2. Tunggu sampai satu jam setelah jam pulang resmi hari itu (jam pulang dapat dilihat di Absensi, Absensi Pegawai, tab Jam Kerja). Pengecekannya berjalan tiap 15 menit, jadi notifikasi bisa terlambat sampai seperempat jam.
 3. Lihat lonceng notifikasi.
@@ -533,30 +560,33 @@ Pegawai tanpa akun tidak ikut absensi karena absen dilakukan lewat login. Tetapi
 ### F2. Mengisi absensi kelas 📱
 
 **Langkah**
-1. Buka Absensi Kelas, pilih kelas yang diampu, lalu tandai status setiap murid.
+1. Masuk sebagai `guru`, buka Absensi Kelas, pilih kelas A1 (11 murid), lalu tandai status setiap murid. Pakai tanggal hari efektif terakhir. Tandai `Aisyah Putri Contoh` Sakit, `Bima Saputra Contoh` Izin, dan `Citra Lestari Contoh` Alpa.
 2. Simpan.
 
 **Seharusnya**
-- Daftar murid hanya dari kelas yang diampu.
+- Daftar murid hanya dari kelas A1: Aisyah, Bima, Citra, Nadia Safitri Santoso, Alya Rahmania Hidayat, Salsabila Putri Pratama, Fathan Ramadhan Saputra, Rafa Pratama Maulana, Alif Firmansyah Gunawan, Ilham Syahputra Susanto, dan Reyhan Kurniawan Mulyadi.
 - Setelah disimpan, status tampil kembali saat halaman dibuka ulang.
 
 **Versi gagal**
-- Coba membuka kelas lain lewat alamat langsung: ditolak.
+- Sebagai `guru`, coba membuka kelas A2 (milik `gurua2`), B1, atau B2 lewat alamat langsung: ditolak.
 
 ### F3. Mengisi rapor
 
 **Langkah**
-1. Buka Pengisian Rapor, pilih satu murid, isi beberapa butir lalu simpan.
-2. Ajukan ke Kepala RA.
+1. Masuk sebagai `guru`, buka Pengisian Rapor kelas A1, lalu pilih `Aisyah Putri Contoh` (rapornya masih kosong, satu-satunya yang belum lengkap). Isi beberapa butir lalu simpan.
+2. Coba Ajukan ke Kepala RA selagi isiannya belum lengkap.
+3. Lengkapi semua butir, catat pengukuran tumbuh kembang, lalu Ajukan lagi.
 
 **Seharusnya**
-- Isian tersimpan. Setelah diajukan, rapor menunggu persetujuan dan tidak dapat diedit sampai dikembalikan.
+- Isian tersimpan. Pengajuan pada langkah 2 ditolak dengan daftar bagian yang belum terisi.
+- Setelah langkah 3, rapor menunggu persetujuan dan tidak dapat diedit sampai dikembalikan. Pengajuan juga ditolak bila ada hari absensi kelas yang belum diisi sampai hari ini.
 
 ### F4. Mengajukan ketidakhadiran sendiri
 
 **Langkah**
-1. Buka Pengajuan Ketidakhadiran, lalu ajukan jenis Sakit satu hari.
-2. Ajukan Sakit lebih dari 3 hari kerja tanpa melampirkan surat dokter.
+1. Masuk sebagai `guru`, buka Pengajuan Ketidakhadiran, lalu ajukan jenis Sakit satu hari: Senin 14 Desember 2026.
+2. Ajukan Sakit dari Selasa 15 sampai Jumat 18 Desember 2026 (4 hari kerja) tanpa melampirkan surat dokter.
+3. Masuk sebagai `kepala`, lalu setujui pengajuan langkah 1.
 
 **Seharusnya**
 - Langkah 1 berhasil dan menunggu keputusan Kepala RA.
@@ -568,8 +598,8 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 
 **Langkah**
 1. Masuk sebagai `guru`, lalu buka menu avatar di kanan atas.
-2. Pilih Daftarkan Anak ke RA, isi formulir PPDB, unggah dokumen, lalu kirim.
-3. Masuk sebagai `operator`, periksa pendaftaran itu sampai diterima.
+2. Pilih Daftarkan Anak ke RA, lalu isi formulir PPDB: nama `Rafi Hidayatullah`, laki-laki, lahir `20-05-2022`, NIK `3215010101220002`. Isian lain bebas, unggah semua dokumen, lalu kirim. Periode PPDB 2027/2028 sudah Dibuka (kuota 60, masih longgar).
+3. Masuk sebagai `operator`, periksa pendaftaran `Rafi Hidayatullah` sampai diterima: sahkan biaya pendaftaran lewat `bendahara` (Catat Pembayaran, tunai), lalu terima ketiga dokumennya.
 4. Masuk lagi sebagai `guru` dan buka menu avatar.
 
 **Seharusnya**
@@ -588,23 +618,25 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 ### G1. Beranda dan perpindahan anak 📱
 
 **Langkah**
-1. Masuk sebagai `wali` dari ponsel.
-2. Lihat Beranda, lalu telusuri menu bawah (Beranda, Tagihan, Absensi, Rapor, Akun).
+1. Masuk sebagai `wali` dari ponsel (anak: Aisyah Putri Contoh dan Bima Saputra Contoh).
+2. Lihat Beranda, lalu telusuri menu bawah (Beranda, Tagihan, Absensi, Rapor, Akun). Pindah anak dari Aisyah ke Bima di bagian atas.
+3. Ulangi sebagai `wali01` (anak: Ahmad Fauzan Santoso dan Nadia Safitri Santoso) dan `wali09` (satu anak: Fathan Ramadhan Saputra).
 
 **Seharusnya**
 - Beranda menampilkan tagihan, kehadiran, tabungan, rapor, dan pengumuman anak.
-- Jika wali punya lebih dari satu anak, anak dipilih di bagian atas.
+- `wali` dan `wali01` punya dua anak, jadi anak dipilih di bagian atas. `wali09` hanya punya satu anak, jadi tidak ada pilihan anak.
 - Tidak ada tulisan yang terpotong dan tombol cukup besar untuk jari.
 
 ### G2. Mengunggah bukti transfer 📱
 
 **Langkah**
-1. Buka Tagihan, tekan Unggah Bukti, lalu centang tagihan.
-2. Pilih foto bukti, lalu kirim.
+1. Masuk sebagai `wali07` (Nurul Kurniawan, anak Kenzo Putra Kurniawan). Buka Tagihan, tekan Unggah Bukti, lalu centang SPP Oktober 2026 dan SPP November 2026 (total Rp320.000).
+2. Pilih satu foto bukti (gambar apa saja), lalu kirim.
+3. Masuk sebagai `bendahara`, lalu sahkan bukti itu.
 
 **Seharusnya**
-- Pembayaran muncul dengan status Menunggu verifikasi.
-- Setelah Bendahara mengesahkan (skenario D1), status berubah menjadi Sah.
+- Pembayaran muncul dengan status Menunggu verifikasi, jumlah Rp320.000.
+- Setelah Bendahara mengesahkan, status berubah menjadi Sah dan kedua SPP itu menjadi Lunas. SPP Desember 2026 tetap Belum dibayar.
 
 **Versi gagal**
 - Kirim tanpa memilih foto: ditolak dengan pesan.
@@ -613,21 +645,26 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 ### G3. Mengajukan izin atau sakit anak
 
 **Langkah**
-1. Buka Absensi, lalu ajukan izin untuk satu hari.
+1. Masuk sebagai `wali`, buka Absensi, lalu ajukan izin sakit untuk `Aisyah Putri Contoh` pada Senin 14 Desember 2026.
+2. Masuk sebagai `operator`, buka Pengajuan Izin, lalu proses pengajuan itu.
+3. Masuk sebagai `guru` (wali kelas A1), lihat lonceng notifikasi.
 
 **Seharusnya**
-- Pengajuan muncul di daftar Pengajuan Izin untuk diproses Operator, dan wali kelas anak menerima notifikasi. Statusnya terlihat oleh wali.
+- Pengajuan muncul di daftar Pengajuan Izin untuk diproses Operator, dan `guru` (wali kelas A1) menerima notifikasi. Statusnya terlihat oleh `wali`, dan berubah setelah diproses.
 
 ### G4. Mengunduh rapor
 
+Kerjakan setelah E1 (rapor `Bima Saputra Contoh` terbit).
+
 **Langkah**
-1. Buka Rapor, lalu unduh PDF rapor yang sudah terbit.
+1. Masuk sebagai `wali`, pilih anak Bima Saputra Contoh, buka Rapor, lalu unduh PDF rapor yang sudah terbit.
 
 **Seharusnya**
 - PDF terunduh dan hanya rapor anak sendiri yang dapat dibuka.
 
 **Versi gagal**
-- Ubah angka di alamat unduhan menjadi nomor rapor anak lain: ditolak.
+- Sebagai `wali09` (anak Fathan Ramadhan Saputra), tempel alamat unduhan rapor Bima yang disalin dari `wali`: ditolak.
+- Rapor Aisyah (masih Draf) tidak muncul di daftar Rapor `wali`.
 
 ### G5. Wali tidak dapat masuk panel staf
 
@@ -645,8 +682,8 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 
 **Langkah**
 1. Dari landing page, tekan Isi Formulir Pendaftaran atau Daftar PPDB.
-2. Isi nama dan email, lalu kirim.
-3. Buka tautan aktivasi dari email, buat kata sandi, lalu isi formulir pendaftaran anak sampai kirim.
+2. Isi nama `Dewi Anggraini` dan email Anda sendiri yang benar-benar dapat dibuka (pengiriman email lokal memakai SMTP sungguhan selama `MAIL_MAILER=smtp`; jika diubah ke `log`, tautan aktivasi ada di `storage/logs/laravel.log`), lalu kirim.
+3. Buka tautan aktivasi dari email, buat kata sandi, lalu isi formulir pendaftaran anak sampai kirim: nama `Alesha Putri Anggraini`, perempuan, lahir `15-03-2022`, NIK `3215010101220004`. Isian lain bebas.
 
 **Seharusnya**
 - Setelah mendaftar muncul pesan "Silakan cek email Anda".
@@ -654,7 +691,7 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 - Formulir dapat disimpan sebagai Draf dan dilanjutkan kemudian.
 
 **Versi gagal**
-- Daftar dengan email yang sama berulang kali: pesan tetap sama, tetapi tidak dibuat akun kedua.
+- Daftar lagi dengan email yang sama, atau dengan `calonwali6@mail.test` (sudah terdaftar): pesan tetap sama, tetapi tidak dibuat akun kedua.
 - Kirim formulir dengan isian wajib kosong: ditolak dengan pesan di isian itu.
 - Saat periode PPDB ditutup, tombol Daftarkan Anak tidak tersedia.
 

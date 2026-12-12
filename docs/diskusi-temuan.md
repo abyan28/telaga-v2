@@ -1,0 +1,120 @@
+# Diskusi temuan pengujian
+
+Pengelompokan temuan di `docs/notes.md` yang belum bertanda `[done]`, dibuat 2026-12-12 setelah pemilik projek menguji sampai poin C di `docs/skenario-uji.md`. Semua temuan terbuka untuk didiskusikan dulu sebelum dibuat rencananya. Angka dalam kurung adalah nomor baris di `docs/notes.md` (sebelum ada baris baru ditambahkan di atasnya).
+
+Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok, lalu ubah Status. Setelah semua keputusan jelas, barulah dibuat task dan spec (lihat `docs/tasks.md`).
+
+## Urutan, model, dan effort
+
+| Urutan | Kelompok | Model dan effort | Alasan | Status |
+|---|---|---|---|---|
+| 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
+| 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Belum dibahas |
+| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Belum dibahas |
+| 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
+| 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
+| 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
+| 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Belum dikerjakan |
+
+## Isi tiap kelompok
+
+### 6. Data dan kewajiban isian
+- Isian wajib di semua form, termasuk form tambah pegawai yang hanya mewajibkan nama (68) dan NIK ayah dan ibu yang tidak wajib (65). Perlu analisis seluruh form lalu usulan per field.
+- Penyimpanan otomatis dengan capitalize each word (tempat lahir dan sejenisnya), dan field mana saja yang cocok (49).
+- Hapus semua atribut NIP dan opsi PNS, pakai NUPTK saja (72). Perlu dicek di mana saja NIP muncul.
+- Foto pegawai (73).
+- Admin tidak bisa mengubah username di Manajemen Akun, sengaja atau tidak (71).
+- Skenario C1: tab dengan angka merah belum menyebut isian wajib mana yang kosong (48).
+
+### 8. Keamanan, email, dan koreksi skenario uji
+- Sistem memberi tahu email terdaftar atau tidak di Lupa Kata Sandi (43). Bertentangan dengan skenario A3 dan pilihan keamanan sebelumnya.
+- Desain email notifikasi: logo, tata letak (47).
+- Unduhan GTK: tujuannya apa, dan Bendahara tidak ikut di lembar Tenaga Kependidikan. Bandingkan dengan `referensi/bug/daftar-gtk-2026-12-12.xlsx` dan pernyataan skenario C12 (76).
+- Skenario C12 langkah 3 menyuruh operator membuka Jenis Surat dan rekap bulanan, padahal operator tidak punya akses. Yang salah skenarionya atau izinnya (77).
+
+### 5. Alur PPDB dan portal wali
+- Pendaftaran yang dibuka kembali atau diubah keputusannya tidak mengirim notifikasi ke akun orang tua. Cek dulu apakah bug atau masih di antrean (55).
+- Dokumen berstatus Diterima kehilangan tombol verifikasi setelah keputusan diubah, dan pada status Perlu Perbaikan dokumen Diterima tidak bisa diunggah ulang (56).
+- Foto anak saat daftar sebagai foto profil awal, dan foto resmi untuk rapor atau buku induk yang bisa ditambah sekolah (51).
+- Berkas KK dan akta yang diunggah saat PPDB belum tampil di profil murid (52).
+- Validasi tanggal lahir pendaftaran, batas hitungan mulai 1 Juli, bukan 2 Juli (64).
+- Wali yang anaknya sudah Aktif tidak punya tombol Pendaftaran. Usulan: menu Pendaftaran permanen di menu bawah semua wali (63).
+- Penanda jumlah di tab bawah portal wali, misalnya tagihan belum dibayar (66).
+
+### 7. Preview dokumen dan keuangan
+- Preview saat menyusun surat (78), isian template rapor (60), dan Isi Halaman landing page yang menunjukkan bagian mana yang sedang diisi (57). Usulan: satu pola preview untuk ketiganya.
+- Filter atau tab tagihan lewat jatuh tempo (62).
+- Bendahara tidak bisa memberi izin wali menunggak, padahal berhak (67).
+- Dropdown di buat surat menampilkan daftar langsung, sedangkan dropdown lain harus dicari dulu. Cek semua field dropdown, putuskan seragam atau ada alasan (79).
+
+### 4. Diksi dan bahasa
+- Tombol "Buka Kembali" dan penjelasannya ("Pendaftaran kembali Dikirim. Keempat tagihan biaya penerimaan dibatalkan...") membingungkan. Usulan awal pemilik projek: "Ubah Keputusan" (53).
+- Kalimat di tombol "Proses Penerimaan" sulit dipahami (54).
+- Nama submenu "Tampilan Rapor" tidak sesuai isinya, yang hanya mengatur latar, watermark, dan logo (83).
+- Label field tidak capitalize each word (65).
+- Cara kerja: sisir semua teks sistem yang ambigu bagi orang awam, sajikan daftar "sekarang menjadi usulan", putuskan bersama.
+
+### 3. Toolbar datatable
+- Toolbar tergeser jadi dua baris dan search tidak bisa diklik, kemungkinan menabrak keluar kartu. Desain dibahas dulu, jangan langsung diubah. Tangkapan layar: `referensi/bug/Screenshot 2026-12-11 194049.jpg` (50).
+- Halaman daftar isian: search dan filter menyatu dengan pill tab. Di Template Rapor dan Butir, posisi kiri sudah dipahami (82).
+
+### 1 dan 2. Bug tampilan dan mobile
+Bug (tanpa diskusi panjang, cukup konfirmasi cakupan):
+- Footer formulir pendaftaran anak dari akun guru, cek halaman lain (45).
+- Tombol tabrakan dengan tulisan, `Screenshot 2026-12-11 221041.jpg`, cek halaman lain (58).
+- Tampilan tidak rapi, `Screenshot 2026-12-11 222403.jpg` dan `222422.jpg` (61).
+- Paginasi: klik angka 4 tidak memunculkan angka berikutnya, dan yang tampil hanya halaman 6, bukan 5, 6, 7. `Screenshot 2026-12-12 093821.jpg` dan `093950.jpg` (80).
+- Tombol Simpan dan Batal di sisi kiri pada sebagian form, harusnya kanan. Cek semua form (70).
+- "Misalnya S.Pd." menjadi "Misalnya S. Pd." (69).
+- Pesan validasi masih berbahasa Inggris di dialog ganti kata sandi, cek field lain (46).
+- Opsi dropdown unduhan yang terpotong tidak punya tooltip saat di-hover, cek komponen sejenis di seluruh sistem (75).
+- "Lupa Kata Sandi" di-center dan kalimat "Tulis email akun Anda..." dihapus (42).
+- Latar air tidak muncul di halaman masuk saat di-serve lewat Apache (44).
+
+Mobile (satu sapuan, audit dengan Playwright dulu):
+- Tombol di atas halaman berantakan, `Screenshot 2026-12-12 090759.jpg`, `090829.jpg`, `095118.jpg`. Rancang ulang posisi tombol khusus mobile (74).
+- Bagian Jelajahi di footer landing tidak dibagi dua kolom seperti di PC, `Screenshot 2026-12-11 222045.jpg` (59).
+- Inspeksi semua halaman di mode mobile (81).
+
+## Keputusan kelompok
+
+Diisi saat kelompok dibahas.
+
+### 6. Data dan kewajiban isian (2026-12-12)
+
+**Isian murid dan orang tua**
+- Patokannya: isian disimpan hanya jika ada di EMIS, buku induk, atau formulir PPDB. Yang masuk EMIS wajib diisi, kecuali yang jawabannya memang boleh kosong.
+- Hasil pencocokan dengan `referensi/emis/laporan.md`, foto buku induk, dan `Formulir PPDB.pdf`: semua isian yang ada sekarang dibutuhkan paling sedikit satu dari ketiganya, jadi tidak ada yang dihapus. NIK ayah dan ibu tidak ada di buku induk dan formulir kertas, tetapi ada di EMIS (tab Data Orang Tua), jadi dipertahankan dan menjadi wajib.
+- Formulir PPDB, tambahan yang wajib saat dikirim: NIK ayah dan ibu (hanya jika masih hidup), Nomor KK, RT, RW, serta tempat mengaji, metode, jilid, dan nama PAUD atau tempat les jika jawaban sebelumnya "sudah". Tetap opsional: penyakit dan kode pos (terisi otomatis).
+- Data Tambahan di portal wali, tambahan yang wajib: nama kepala keluarga, cita-cita, hobi, kewarganegaraan dan domisili ayah dan ibu (bawaan WNI dan Dalam Negeri), serta semua data wali jika bagian wali muncul. Tetap opsional: nomor KIP, KKS, PKH, imunisasi, golongan darah, saudara tiri dan angkat, dan ciri khusus. Wajib di sini berarti pengingat tampil sampai lengkap, tidak memblokir portal (aturan lama tetap).
+- Tambah Murid oleh staf: daftar wajibnya sama dengan formulir PPDB, ditambah tanggal aktif. Isian Data Tambahan (koordinat rumah, transportasi, dan lainnya) tidak menghalangi simpan, cukup dihitung di angka merah, karena biasanya diisi wali.
+- Jumlah saudara kandung cukup ditanyakan sekali, di formulir PPDB (`jumlah_saudara`). Isian `saudara_kandung` di Data Tambahan dihapus, dan buku induk memakai `jumlah_saudara`.
+- Ubah Murid: isian wajib yang sudah terisi tidak boleh dikosongkan, dan yang masih kosong tidak menghalangi simpan.
+- NISN dan NIS tidak menghalangi simpan karena anak baru belum punya. NISN yang kosong tetap dihitung di angka merah dan Kelengkapan Data.
+- Impor Excel tetap longgar.
+
+**Isian lain**
+- Pegawai, wajib: nama, jenis kelamin, NIK, tempat lahir, tanggal lahir, nomor HP, alamat, jabatan, status kepegawaian, dan pendidikan terakhir. Opsional: gelar, NUPTK, jurusan, mulai mengajar, sertifikasi, dan foto. Nomor HP pegawai berakun tersimpan di akunnya, jadi nomor HP di form akun staf juga wajib.
+- Pengumuman: Tingkat, Kelas, atau Periode wajib sesuai sasarannya.
+- Pengaturan: nama sekolah, NSM, NPSN, alamat, dan kota wajib.
+- Transaksi kas: keterangan tetap opsional. Kalimat "mencatat ... keterangan" di alur 7 diperjelas.
+
+**Huruf kapital otomatis**
+- Dirapikan server saat disimpan menjadi huruf besar di awal setiap kata, termasuk dari impor Excel. Hanya untuk teks yang seluruhnya huruf kecil atau seluruhnya kapital. Tulisan campuran dibiarkan.
+- Singkatan dijaga (RA, TK, SDN, PAUD, RT, RW, DKI, dan sejenisnya), dan "bin" serta "binti" tetap huruf kecil.
+- Berlaku untuk nama orang, tempat lahir, alamat, jabatan, jurusan, pekerjaan lainnya, bahasa lainnya, tempat mengaji, dan nama sekolah atau PAUD. Tidak berlaku untuk email, username, gelar, nomor, nama bank, keterangan, alasan, dan catatan.
+
+**NIP, PNS, dan NUPTK**
+- NIP dihapus dari semua halaman, ekspor, isian surat, dan database. Isian surat "NIP" diganti "NUPTK".
+- NUPTK harus tepat 16 angka.
+- Status kepegawaian: PNS dan PPPK dihapus. Pilihannya menjadi GTY/PTY (Guru/Pegawai Tetap Yayasan), GTT/PTT (Guru/Pegawai Tidak Tetap), dan Lainnya. PNS di pekerjaan orang tua dan cita-cita anak tetap ada.
+
+**Foto pegawai**
+- Opsional dan privat, tampil di profil dan daftar pegawai, tidak tampil di landing page. Dipasang Operator atau Admin di halaman pegawai, atau oleh pegawai sendiri di halaman Profil.
+
+**Username**
+- Tetap hanya diganti pemiliknya. Di jendela Ubah akun, username ditampilkan terkunci dengan satu baris penjelasan singkat yang tidak mengganggu tata letak.
+
+**Angka merah di profil murid**
+- Tab yang punya isian wajib kosong menampilkan satu baris ringkas "Belum diisi: ..." di atas isinya, dan isian yang kosong bertanda merah "Belum diisi". Baris itu hilang jika sudah lengkap. Tab Orang Tua ikut dihitung.
+- Harus tetap rapi di PC dan ponsel, diperiksa dengan Playwright di kedua ukuran.
