@@ -10,7 +10,7 @@ Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagia
 |---|---|---|---|---|
 | 1 | 6. Data dan kewajiban isian | Opus high | Berdampak ke banyak form, tabel, dan impor EMIS | Selesai dibahas 2026-12-12 |
 | 2 | 8. Keamanan, email, koreksi skenario | Opus high untuk poin 43, Sonnet high untuk sisanya | Poin 43 menukar kemudahan dengan risiko enumerasi akun | Selesai dibahas 2026-12-12 (poin 43, 47, 76, 77) |
-| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Sedang dibahas 2026-12-12 (tersisa tanggal acuan dan batas umur tertua) |
+| 3 | 5. Alur PPDB dan portal wali | Opus high | Aturan bisnis, status, dan celah alur yang saling terkait | Sedang dibahas 2026-12-12 (tersisa batas umur tertua) |
 | 4 | 7. Preview dokumen dan keuangan | Sonnet high, Opus high untuk pola preview | Pola preview perlu desain yang menyeluruh | Belum dibahas |
 | 5 | 4. Diksi dan bahasa | Sonnet high | Menyisir teks dan menyusun usulan, keputusan di pemilik projek | Belum dibahas |
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Belum dibahas |
@@ -186,4 +186,5 @@ Diisi saat kelompok dibahas.
 **Tanggal lahir (64)**
 - Batas usia langsung diperiksa saat tanggal lahir diisi, tidak menunggu formulir dikirim. Server tetap memeriksa ulang saat dikirim.
 - Jawaban Kepala RA (2026-12-12): acuan batas umur adalah kelulusan. Anak harus sudah genap 6 tahun pada 1 Juni tahun lulusnya. Kelompok A lulus dua tahun ajaran kemudian, Kelompok B satu tahun ajaran.
-- Belum diputuskan: kepastian tanggal acuan (1 Juni atau 1 Juli), batas umur tertua, dan apakah Operator boleh memindahkan anak yang belum cukup umur ke Kelompok B.
+- Tanggal acuannya 1 Juni. Kelompok diusulkan sistem dari umur, dan Operator tetap bebas mengubahnya karena mungkin ada alasan khusus.
+- Belum diputuskan: batas umur tertua.
