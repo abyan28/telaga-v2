@@ -36,6 +36,6 @@ class PendaftaranSaya extends Component
             'periode' => $periode,
             'kuotaPenuh' => $periode?->kuotaPenuh() ?? false,
             'syaratUsia' => $periode === null ? null : SyaratUsiaPpdb::kalimat($periode->tahunAjaran),
-        ])->layout('components.layouts.portal', ['judul' => 'Pendaftaran']);
+        ])->layout('components.layouts.portal', ['judul' => 'PPDB']);
     }
 }

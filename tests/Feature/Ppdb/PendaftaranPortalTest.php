@@ -27,6 +27,7 @@ use App\Models\Sistem\Akun;
 use App\Notifications\Ppdb\PendaftaranDibuatSekolah;
 use App\Notifications\Ppdb\StatusPendaftaranBerubah;
 use App\Support\Portal\KeuanganWali;
+use App\Support\Portal\PenandaMenu;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Notification;
@@ -34,6 +35,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
 use Tests\Support\DataAkademikUji;
 use Tests\Support\DataPpdbUji;
+use Tests\Support\DataTagihanUji;
 use Tests\Support\GambarUji;
 use Tests\TestCase;
 
@@ -46,6 +48,7 @@ class PendaftaranPortalTest extends TestCase
 {
     use DataAkademikUji;
     use DataPpdbUji;
+    use DataTagihanUji;
     use GambarUji;
     use RefreshDatabase;
 
@@ -182,6 +185,47 @@ class PendaftaranPortalTest extends TestCase
             ->assertSee(route('portal.rapor'), false);
     }
 
+    /**
+     * Task 12.15: penanda menu bawah hanya menghitung hal yang perlu ditindak wali.
+     */
+    public function test_penanda_menu_bagi_calon_wali_dan_wali(): void
+    {
+        $penanda = app(PenandaMenu::class);
+        $this->assertSame([], $penanda->untuk($this->calon));
+
+        // Calon wali: biaya pendaftaran belum dibayar ikut dihitung di PPDB, ditambah pendaftaran Perlu perbaikan.
+        $pendaftaran = $this->terkirim(StatusPendaftaran::PerluPerbaikan);
+        $this->assertSame(['portal.pendaftaran' => ['jumlah' => 2, 'lewat' => false]], $penanda->untuk($this->calon));
+
+        $pendaftaran->tagihanBiayaPendaftaran()?->update(['jatuh_tempo' => today()->subDay()]);
+        $this->assertSame(['portal.pendaftaran' => ['jumlah' => 2, 'lewat' => true]], $penanda->untuk($this->calon));
+        $this->actingAs($this->calon)->get(route('portal.beranda'))->assertOk()->assertSee('2 perlu ditindak, ada yang lewat jatuh tempo');
+
+        // Bukti yang menunggu verifikasi tidak lagi perlu ditindak.
+        $tagihan = $pendaftaran->tagihanBiayaPendaftaran();
+        $this->assertInstanceOf(Tagihan::class, $tagihan);
+        $this->bayarUji($tagihan, $tagihan->nominal, ubah: ['status' => StatusPembayaran::MenungguVerifikasi]);
+        $this->assertSame(['portal.pendaftaran' => ['jumlah' => 1, 'lewat' => false]], $penanda->untuk($this->calon));
+    }
+
+    public function test_wali_melihat_enam_menu_dan_penanda_tagihan_anak(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $anak = Murid::factory()->create();
+        $wali->anak()->attach($anak->id);
+        $this->buatTagihanUji($anak, ubah: ['jatuh_tempo' => today()->addWeek()]);
+        $this->terkirim(akun: $wali, ubah: ['nama_lengkap' => 'Adik Bima', 'nomor' => '2027-0002']);
+
+        $this->assertSame([
+            'portal.tagihan' => ['jumlah' => 1, 'lewat' => false],
+            'portal.pendaftaran' => ['jumlah' => 1, 'lewat' => false],
+        ], app(PenandaMenu::class)->untuk($wali));
+
+        $halaman = (string) $this->actingAs($wali)->get(route('portal.pendaftaran'))->assertOk()->getContent();
+        $this->assertStringContainsString('grid-cols-6', $halaman);
+        $this->assertStringContainsString('PPDB', $halaman);
+    }
+
     public function test_beranda_wali_menampilkan_kartu_selama_pendaftaran_belum_selesai(): void
     {
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
@@ -213,7 +257,7 @@ class PendaftaranPortalTest extends TestCase
             ->assertSet('pilihan', [$tagihan->id])
             ->assertSet('jumlah', (string) $tagihan->nominal)
             ->assertSet('akun_kas_id', (string) $this->bank->id)
-            ->assertSee('Kembali ke Pendaftaran')
+            ->assertSee('Kembali ke PPDB')
             ->assertDontSee('Anak Orang Lain')
             ->set('bank_asal', 'BRI')
             ->set('bukti', UploadedFile::fake()->createWithContent('bukti.jpg', $this->jpeg(400, 300)))
@@ -231,7 +275,7 @@ class PendaftaranPortalTest extends TestCase
         $this->actingAs($this->calon)->get(route('portal.tagihan'))->assertOk()->assertSee('Belum ada anak yang tertaut');
 
         $this->terkirim();
-        $this->get(route('portal.tagihan'))->assertOk()->assertSee('Buka Pendaftaran')->assertSee(route('portal.pendaftaran'), false);
+        $this->get(route('portal.tagihan'))->assertOk()->assertSee('Buka PPDB')->assertSee(route('portal.pendaftaran'), false);
     }
 
     public function test_tautan_notifikasi_pendaftaran_ke_rincian_portal(): void

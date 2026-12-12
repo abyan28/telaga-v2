@@ -116,7 +116,7 @@ class UnggahBuktiWali extends Component
         return view('livewire.keuangan.unggah-bukti-wali', [
             'kelompok' => $tagihan->groupBy(fn (Tagihan $t): string => $t->namaAnak()),
             'kembali' => $kembali = $this->halamanKembali($awal),
-            'labelKembali' => $kembali === route('portal.tagihan') ? 'Kembali ke Tagihan' : 'Kembali ke Pendaftaran',
+            'labelKembali' => $kembali === route('portal.tagihan') ? 'Kembali ke Tagihan' : 'Kembali ke PPDB',
             'rekening' => AkunKas::query()->tujuanWali()->orderBy('nama')->get(),
             'totalDipilih' => $this->totalSisa($tagihan->reject(fn (Tagihan $t): bool => (bool) $t->getAttribute('bukti_menunggu'))),
         ]);

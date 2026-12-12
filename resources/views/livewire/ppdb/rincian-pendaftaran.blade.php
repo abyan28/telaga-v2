@@ -6,7 +6,7 @@
 <div class="space-y-5">
     <a href="{{ route('portal.pendaftaran') }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
         <x-heroicon-o-chevron-left class="size-4" aria-hidden="true" />
-        Kembali ke Pendaftaran
+        Kembali ke PPDB
     </a>
 
     <section class="rounded-kartu border border-garis bg-permukaan p-5" aria-labelledby="judul-anak">

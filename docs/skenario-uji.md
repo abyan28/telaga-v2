@@ -261,7 +261,7 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 ### C7. Wali menunggak dan formulir PPDB 💻 [done]
 
 **Langkah**
-1. Masuk sebagai `wali03` (Rina Hidayat, anaknya Raka Aditya dan Alya Rahmania). Akun ini menunggak **Rp960.000** (6 tagihan SPP lewat jatuh tempo). Wali yang anaknya sudah Aktif belum punya tombol Pendaftaran di portal (celah ini sedang dibahas), jadi sementara buka alamat `/ppdb/formulir/baru` langsung di peramban. Isi formulir PPDB untuk adik: nama `Ayyash Hidayat`, laki-laki, lahir `10-02-2023`, NIK `3215010101230003`. Isian lain bebas, unggah semua dokumen.
+1. Masuk sebagai `wali03` (Rina Hidayat, anaknya Raka Aditya dan Alya Rahmania). Akun ini menunggak **Rp960.000** (6 tagihan SPP lewat jatuh tempo). Tekan menu PPDB di bawah, lalu Daftarkan Anak. Isi formulir PPDB untuk adik: nama `Ayyash Hidayat`, laki-laki, lahir `10-02-2023`, NIK `3215010101230003`. Isian lain bebas, unggah semua dokumen.
 2. Tekan Kirim.
 3. Masuk sebagai `operator`, buka PPDB, Pendaftaran, lalu tekan Izinkan Wali Menunggak. Pilih `Rina Hidayat` (jumlah tunggakannya tertulis di pilihan), isi alasan `Disetujui Kepala RA, janji lunas akhir bulan`, lalu simpan.
 4. Masuk lagi sebagai `wali03` dan kirim formulirnya.
@@ -622,7 +622,7 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 - Setelah diterima, menu berganti menjadi Portal Wali. Akun `guru` kini berperan Guru dan Wali, tetap dapat membuka panel staf, dan anaknya tampil di portal.
 
 **Versi gagal**
-- Saat periode PPDB ditutup, membuka alamat `/ppdb/formulir/baru` mengembalikan ke menu Pendaftaran di portal dengan pesan bahwa PPDB belum dibuka.
+- Saat periode PPDB ditutup, membuka alamat `/ppdb/formulir/baru` mengembalikan ke menu PPDB di portal dengan pesan bahwa PPDB belum dibuka.
 - Kirim formulir dengan isian wajib kosong: ditolak dengan pesan di isian yang kosong, dan pendaftaran tidak terkirim.
 
 ---
@@ -633,7 +633,7 @@ Butuh satu periode PPDB berstatus Dibuka (Operator dapat membukanya di Periode P
 
 **Langkah**
 1. Masuk sebagai `wali` dari ponsel (anak: Aisyah Putri Contoh dan Bima Saputra Contoh).
-2. Lihat Beranda, lalu telusuri menu bawah (Beranda, Tagihan, Absensi, Rapor, Akun). Pindah anak dari Aisyah ke Bima di bagian atas.
+2. Lihat Beranda, lalu telusuri menu bawah (Beranda, Tagihan, Absensi, Rapor, PPDB, Akun). Menu Tagihan berangka, merah jika ada yang lewat jatuh tempo. Pindah anak dari Aisyah ke Bima di bagian atas.
 3. Ulangi sebagai `wali01` (anak: Ahmad Fauzan Santoso dan Nadia Safitri Santoso) dan `wali09` (satu anak: Fathan Ramadhan Saputra).
 
 **Seharusnya**
@@ -701,7 +701,7 @@ Kerjakan setelah E1 (rapor `Bima Saputra Contoh` terbit).
 
 **Seharusnya**
 - Setelah mendaftar muncul pesan "Silakan cek email Anda".
-- Setelah aktivasi, calon wali melihat tiga menu saja: Beranda, Pendaftaran, dan Akun.
+- Setelah aktivasi, calon wali melihat tiga menu saja: Beranda, PPDB, dan Akun.
 - Formulir dapat disimpan sebagai Draf dan dilanjutkan kemudian.
 
 **Versi gagal**

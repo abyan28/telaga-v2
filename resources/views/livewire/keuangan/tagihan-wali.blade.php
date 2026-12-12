@@ -1,7 +1,7 @@
 <div class="space-y-5">
     @if ($terpilih === null && $punyaPendaftaran)
-        <x-keadaan.kosong judul="Belum ada tagihan murid" keterangan="Biaya pendaftaran PPDB dan pembayarannya ada di menu Pendaftaran.">
-            <x-tombol :href="route('portal.pendaftaran')">Buka Pendaftaran</x-tombol>
+        <x-keadaan.kosong judul="Belum ada tagihan murid" keterangan="Biaya pendaftaran PPDB dan pembayarannya ada di menu PPDB.">
+            <x-tombol :href="route('portal.pendaftaran')">Buka PPDB</x-tombol>
         </x-keadaan.kosong>
     @elseif ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
