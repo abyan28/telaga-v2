@@ -4,6 +4,8 @@ Pengelompokan temuan di `docs/notes.md` yang belum bertanda `[done]`, dibuat 202
 
 Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok, lalu ubah Status. Setelah semua keputusan jelas, barulah dibuat task dan spec (lihat `docs/tasks.md`).
 
+Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, walau tidak disebut di keputusannya, yaitu `docs/alur-dan-aturan.md`, `docs/database.md`, `docs/ui-ux.md`, dan `docs/skenario-uji.md`, serta `docs/prd.md` dan `docs/arsitektur.md` jika terkait. Aturan lama diganti, bukan ditambah di sampingnya. Daftar dokumen yang diubah ditulis di spec task.
+
 ## Urutan, model, dan effort
 
 | Urutan | Kelompok | Model dan effort | Alasan | Status |
