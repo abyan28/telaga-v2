@@ -90,7 +90,7 @@ class DataUjiBanyakSeeder extends Seeder
     /** @var list<string> */
     private const NAMA_IBU = ['Siti', 'Dewi', 'Rina', 'Wulan', 'Yuni', 'Lilis', 'Nurul', 'Ratna', 'Sri', 'Tuti', 'Uswatun', 'Vina', 'Winda', 'Ani', 'Bunga', 'Citra', 'Dian', 'Eni', 'Fatimah', 'Gita'];
 
-    /** @var array<string, string> */
+    /** @var list<string> */
     private const PEKERJAAN = ['pegawai_swasta', 'wiraswasta', 'pns', 'guru_dosen', 'pedagang', 'buruh', 'petani_peternak', 'sopir', 'tni_polisi', 'kesehatan'];
 
     private Akun $admin;
@@ -247,7 +247,7 @@ class DataUjiBanyakSeeder extends Seeder
         }
 
         // Selang-seling laki-laki dan perempuan agar rata di tiap kelas.
-        $nama = collect($nama)->groupBy(1)->map->values()->pipe(function ($g): array {
+        $nama = collect($nama)->groupBy(fn (array $baris): string => $baris[1])->map->values()->pipe(function ($g): array {
             $hasil = [];
 
             for ($i = 0; $i < 20; $i++) {
@@ -432,6 +432,7 @@ class DataUjiBanyakSeeder extends Seeder
             5 => $bayar(array_slice($spp, 0, 1), 'tunai'),
             6 => [$bayar(array_slice($spp, 0, $jumlah - 1), 'tunai'), $this->unggahBukti($wali, array_slice($spp, -1), $bank, 'sah')],
             7 => [$bayar(array_slice($spp, 0, max(0, $jumlah - 2)), 'tunai'), $this->unggahBukti($wali, array_slice($spp, -2), $bank, 'tunggu')],
+            default => null,
         };
 
         // Sebagian murid pola lunas juga membayar lewat bukti transfer yang langsung disahkan.
@@ -473,10 +474,10 @@ class DataUjiBanyakSeeder extends Seeder
      *
      * @param  list<Tagihan>  $tagihan
      */
-    private function unggahBukti(?Akun $wali, array $tagihan, AkunKas $bank, string $akhir): void
+    private function unggahBukti(?Akun $wali, array $tagihan, AkunKas $bank, string $akhir): bool
     {
         if ($wali === null || $tagihan === []) {
-            return;
+            return false;
         }
 
         $pembayaran = app(UnggahBuktiPembayaran::class)->handle($wali, [
@@ -492,6 +493,8 @@ class DataUjiBanyakSeeder extends Seeder
         } elseif ($akhir === 'tolak') {
             app(TolakPembayaran::class)->handle($this->bendahara, $pembayaran, 'Nominal pada bukti tidak sesuai dengan mutasi rekening.');
         }
+
+        return true;
     }
 
     /**
@@ -680,7 +683,7 @@ class DataUjiBanyakSeeder extends Seeder
 
             $tagihan = $pendaftaran->tagihanBiayaPendaftaran();
 
-            if (in_array($kondisi, ['siap', 'sebagian', 'perbaikan', 'diterima', 'ditolak', 'dibatalkan'], true) && $tagihan !== null) {
+            if ($tagihan !== null) {
                 app(CatatPembayaran::class)->handle($this->bendahara, [
                     'tagihan' => [$tagihan->id], 'jumlah' => $tagihan->nominal, 'metode' => 'tunai',
                     'tanggal_bayar' => today()->subDays(1 + $urut % 5)->toDateString(), 'keterangan' => 'Biaya pendaftaran PPDB',
