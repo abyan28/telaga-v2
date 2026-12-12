@@ -122,7 +122,7 @@ class DaftarRaporResource extends Resource
                         ], $record));
                     }),
             ],
-        ), Datatable::MODE_CARI_TAMBAH)
+        ), Datatable::MODE_IKON)
             ->emptyStateHeading('Belum ada isian')
             ->emptyStateDescription('Pilih tahun ajaran lain atau tambahkan isian.');
     }

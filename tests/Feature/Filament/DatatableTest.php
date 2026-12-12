@@ -46,6 +46,9 @@ class DatatableTest extends TestCase
             ->assertOk()
             ->assertSee('data-mode="ikon"', false)
             ->assertSee('telaga-dt-pil-butir', false)
+            // Task 12.18: dropdown untuk tab yang tidak muat dan menu untuk tombol yang tidak muat.
+            ->assertSee('telaga-dt-lainnya', false)
+            ->assertSee('telaga-dt-lebih', false)
             ->assertSee('Belum aktif')
             ->assertSee('Tambah Akun')
             ->assertSee('telaga-dt-unduh', false)

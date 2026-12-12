@@ -1411,7 +1411,7 @@ a.telaga-lencana-ta-peringatan:hover {
 /* Pembungkus ikut membesar dan rata kanan, agar tombol tetap di pojok kanan saat bilah alat terlipat ke baris kedua
    (temuan gerbang 4.7 T10: Buat NIS di Calon Murid turun ke kiri di 1366 px). */
 .telaga-dt-tambah {
-    order: 4;
+    order: 5;
     display: flex;
     justify-content: flex-end;
     /* Margin otomatis hanya menyerap sisa ruang bila bilah alat terlipat ke baris kedua (tanpa pengisi di baris itu).
@@ -1435,29 +1435,29 @@ a.telaga-lencana-ta-peringatan:hover {
     order: 0;
 }
 
-/* Mode ikon: kotak cari melipat menjadi ikon dan mengembang saat diklik. */
-/* Pembungkus ikon cari selalu 2,25 rem, sehingga tombol di sebelah kanannya tidak bergeser. Kotak cari yang membesar
-   dilepas dari alur (absolut) dan melebar ke kiri dari tepi kanan ikon (Task 11.5). */
+/* Mode ikon: kotak cari melipat menjadi ikon dan mengembang di dalam baris saat diklik (Task 12.18). */
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field {
-    position: relative;
-    width: 2.25rem;
+    flex: 0 0 2.25rem;
+    width: auto;
     height: 2.25rem;
+    min-width: 0;
+    transition: flex-basis 260ms var(--telaga-ease);
+}
+
+.fi-ta-header-toolbar.telaga-cari-buka:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field {
+    flex: 0 1 18.75rem;
+    min-width: 10rem;
 }
 
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp {
-    position: absolute;
-    inset-block-start: 0;
-    inset-inline-end: 0;
-    z-index: 5;
-    flex-direction: row-reverse;
-    width: 2.25rem;
+    width: 100%;
     height: 2.25rem;
     overflow: hidden;
     cursor: pointer;
     background-color: transparent;
     box-shadow: none;
     --tw-ring-shadow: 0 0 #0000;
-    transition: width 260ms var(--telaga-ease), background-color 160ms var(--telaga-ease), box-shadow 160ms var(--telaga-ease);
+    transition: background-color 160ms var(--telaga-ease), box-shadow 160ms var(--telaga-ease);
 }
 
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:hover {
@@ -1474,23 +1474,187 @@ a.telaga-lencana-ta-peringatan:hover {
     padding: 0;
 }
 
-.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:focus-within,
-.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:has(input:not(:placeholder-shown)) {
-    width: min(15rem, calc(100vw - 4rem));
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp-content-ctn {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow: hidden;
+}
+
+.fi-ta-header-toolbar.telaga-cari-buka:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp {
     cursor: text;
     background-color: white;
     box-shadow: inset 0 0 0 1px var(--gray-300);
 }
 
-/* Teks dan caret di kotak cari yang mengembang diberi jarak dari tepi kotak dan dari ikon (Task 11.5). */
+/* Teks dan caret di kotak cari yang mengembang diberi jarak dari ikon dan dari tombol × (Task 11.5). */
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input {
-    padding-inline: 0.75rem;
+    padding-inline: 0.25rem;
 }
 
-.dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:focus-within,
-.dark .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp:has(input:not(:placeholder-shown)) {
+/* Tombol × bawaan isian cari diganti tombol sendiri. */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field input::-webkit-search-cancel-button {
+    display: none;
+}
+
+.dark .fi-ta-header-toolbar.telaga-cari-buka:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field .fi-input-wrp {
     background-color: var(--gray-900);
     box-shadow: inset 0 0 0 1px var(--gray-700);
+}
+
+.telaga-dt-tutup {
+    display: none;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    color: var(--gray-500);
+    cursor: pointer;
+}
+
+.telaga-dt-tutup svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.telaga-cari-buka .telaga-dt-tutup {
+    display: flex;
+}
+
+/* ---- Bilah alat satu baris dan lipatannya (Task 12.18, resources/js/datatable.js) ---- */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode) {
+    flex-wrap: nowrap;
+}
+
+.fi-ta-header-toolbar:has(> .telaga-dt-mode) > .telaga-dt-pil,
+.fi-ta-header-toolbar:has(> .telaga-dt-mode) > .telaga-dt-tambah,
+.fi-ta-header-toolbar:has(> .telaga-dt-mode) > .fi-ta-actions {
+    flex-shrink: 0;
+    flex-wrap: nowrap;
+}
+
+/* Grup cari, saringan, dan atur kolom hanya boleh menyusut saat kotak cari terbuka (lebarnya 160 sampai 300 px). */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode) > div:not([class]) {
+    flex-shrink: 0;
+}
+
+.fi-ta-header-toolbar.telaga-cari-buka > div:not([class]) {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+@media (max-width: 639px) {
+    .fi-ta-header-toolbar:has(> .telaga-dt-mode) {
+        padding-inline: 0.625rem;
+    }
+}
+
+/* Saat lebar diukur, tidak ada yang menyusut atau beranimasi. */
+.fi-ta-header-toolbar.telaga-dt-ukur *,
+.fi-ta-header-toolbar.telaga-dt-ukur {
+    transition: none !important;
+}
+
+.fi-ta-header-toolbar.telaga-dt-ukur > div:not([class]) {
+    flex-shrink: 0;
+}
+
+.fi-ta-header-toolbar.telaga-dt-ukur.telaga-cari-buka .fi-ta-search-field {
+    flex: 0 0 10rem !important;
+}
+
+/* Kotak cari utuh (mode cari dan cari-tambah) menyusut bila sempit. */
+.fi-ta-header-toolbar:has(> .telaga-dt-mode:not([data-mode='ikon'])) .fi-ta-search-field {
+    flex: 0 1 auto;
+    min-width: 7rem;
+}
+
+.telaga-dt-tambah .fi-ac,
+.telaga-dt-tambah .fi-btn,
+.telaga-dt-pil-butir {
+    flex-wrap: nowrap;
+    white-space: nowrap;
+}
+
+.fi-ta-header-toolbar .telaga-dt-tersembunyi,
+.telaga-dt-bilah-tambah .telaga-dt-tersembunyi,
+.telaga-dt-lainnya .telaga-dt-tersembunyi {
+    display: none !important;
+}
+
+.telaga-dt-lainnya,
+.telaga-dt-lebih {
+    display: none;
+}
+
+.telaga-dt-lipat-tab .telaga-dt-lainnya {
+    display: block;
+}
+
+.telaga-dt-lainnya-panah {
+    width: 0.875rem;
+    height: 0.875rem;
+}
+
+.fi-ta-header-toolbar > .telaga-dt-lebih {
+    flex-shrink: 0;
+    order: 4;
+}
+
+.telaga-dt-ada-lebih > .telaga-dt-lebih {
+    display: flex;
+}
+
+/* Langkah terakhir: tombol utama menjadi ikon +. */
+.telaga-dt-ringkas .telaga-dt-tambah .fi-btn {
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0;
+    gap: 0;
+    font-size: 0;
+}
+
+.telaga-dt-ringkas .telaga-dt-tambah .fi-btn > * {
+    display: none;
+}
+
+.telaga-dt-ringkas .telaga-dt-tambah .fi-btn::after {
+    content: '';
+    width: 1.125rem;
+    height: 1.125rem;
+    background-color: currentColor;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 12h14M12 5v14'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Bila satu dropdown tab pun masih terlalu lebar, namanya dipotong. */
+.fi-ta-header-toolbar.telaga-dt-mentok > .telaga-dt-pil {
+    flex-shrink: 1;
+    min-width: 0;
+}
+
+.telaga-dt-mentok .telaga-dt-lainnya,
+.telaga-dt-mentok .telaga-dt-lainnya .fi-dropdown-trigger,
+.telaga-dt-mentok .telaga-dt-lainnya-pemicu {
+    min-width: 0;
+    max-width: 100%;
+}
+
+.telaga-dt-mentok .telaga-dt-lainnya-teks {
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+/* Di ponsel, kotak cari yang terbuka mengambil seluruh baris. */
+@media (max-width: 639px) {
+    .fi-ta-header-toolbar.telaga-cari-buka > :is(.telaga-dt-pil, .telaga-dt-mode, .telaga-dt-tambah, .telaga-dt-lebih, .fi-ta-actions),
+    .fi-ta-header-toolbar.telaga-cari-buka > div:not([class]) > :not(.fi-ta-search-field) {
+        display: none;
+    }
+
+    .fi-ta-header-toolbar.telaga-cari-buka > div:not([class]),
+    .fi-ta-header-toolbar.telaga-cari-buka:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field {
+        flex: 1 1 0;
+    }
 }
 
 /* Ikon saringan, atur kolom, dan unduh: tombol ikon polos seperti di demo. */
@@ -1514,9 +1678,23 @@ a.telaga-lencana-ta-peringatan:hover {
     padding: 0.875rem 1rem;
 }
 
+.telaga-dt-bilah-tambah {
+    align-items: center;
+    gap: 0.25rem;
+}
+
 .telaga-dt-bilah-tambah .fi-ac {
-    flex-wrap: wrap;
     justify-content: flex-end;
+}
+
+.telaga-dt-bilah-tambah > .telaga-dt-lebih {
+    order: 4;
+    flex-shrink: 0;
+}
+
+.telaga-dt-bilah-tambah > .telaga-dt-tambah {
+    flex-shrink: 0;
+    margin-inline-start: 0;
 }
 
 /* ---- Dialog rincian log aktivitas: nilai berkotak, bagian teknis diredupkan ---- */

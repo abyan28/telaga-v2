@@ -201,7 +201,7 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 2. Tekan ikon unduh.
 
 **Seharusnya**
-- Tombol aksi di bilah atas tabel berjarak rapi. Saat ikon cari ditekan, kotak cari melebar ke kiri dan tidak mendorong tombol lain.
+- Bilah atas tabel selalu satu baris. Saat ikon cari ditekan, kotak cari melebar di baris itu tanpa menimpa tab atau keluar kartu, dan tombol × menutupnya. Di layar sempit, sebagian tombol pindah ke menu ⋯ dan sebagian tab ke dropdown Lainnya.
 - Menu unduh berisi "Unduh tabel ini" (sesuai saringan), "Unduh data lengkap", dan "Ekspor EMIS".
 - Berkas Excel terunduh dan dapat dibuka.
 
