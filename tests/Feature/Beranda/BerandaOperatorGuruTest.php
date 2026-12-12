@@ -186,9 +186,10 @@ class BerandaOperatorGuruTest extends TestCase
         $tunai = AkunKas::factory()->create(['nama' => 'Kas Tunai', 'tanggal_saldo_awal' => '2027-01-01']);
         app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['akun_kas_tunai_bawaan_id' => $tunai->id]);
 
+        // Periode 2028 menerima anak kelahiran 1 Juni 2022 sampai 30 Juni 2024 (Task 12.13).
         $kirim = function (string $nik, bool $lunas): void {
             $wali = Akun::factory()->create();
-            $pendaftaran = app(SimpanFormulirPendaftaran::class)->handle($wali, $this->isianFormulirLengkap(['nik' => $nik]));
+            $pendaftaran = app(SimpanFormulirPendaftaran::class)->handle($wali, $this->isianFormulirLengkap(['nik' => $nik, 'tanggal_lahir' => '2023-05-12']));
             $this->unggahSemuaDokumen($pendaftaran);
             $pendaftaran = app(KirimPendaftaran::class)->handle($wali, $pendaftaran->refresh())->refresh();
 
