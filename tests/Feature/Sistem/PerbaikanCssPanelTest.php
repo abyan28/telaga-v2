@@ -55,7 +55,7 @@ class PerbaikanCssPanelTest extends TestCase
         $this->assertMatchesRegularExpression('/\.fi-section-header:has\(> \.fi-icon\)\s*\{[^}]*display:\s*grid;/', $tema);
         $this->assertMatchesRegularExpression('/\.fi-section-header-description\s*\{[^}]*grid-column:\s*2 \/ -1;/', $tema);
         $this->assertMatchesRegularExpression('/\.fi-section-header:has\(> \.fi-icon\) > \.fi-icon\s*\{[^}]*grid-row:\s*1 \/ span 2;[^}]*align-self:\s*center;/', $tema);
-        $this->assertMatchesRegularExpression('/\.fi-input\s*\{[^}]*padding-inline:\s*0\.75rem;/', $tema);
+        $this->assertMatchesRegularExpression('/\.fi-ta-search-field \.fi-input\s*\{[^}]*padding-inline:\s*0\.25rem;/', $tema);
     }
 
     /**
@@ -68,14 +68,14 @@ class PerbaikanCssPanelTest extends TestCase
     }
 
     /**
-     * Ikon cari yang diklik melebar ke kiri sebagai lapisan di atas bilah alat, bukan mendorong tombol di kanannya, Task 11.5.
+     * Ikon cari yang diklik mengembang di dalam baris bilah alat, bukan menimpa tombol lain (Task 12.18).
      */
-    public function test_ikon_cari_melebar_ke_kiri_tanpa_mendorong_tombol_di_kanannya(): void
+    public function test_ikon_cari_mengembang_di_dalam_baris_bilah_alat(): void
     {
         $tema = $this->tema();
 
-        $this->assertMatchesRegularExpression("/data-mode='ikon'\]\) \.fi-ta-search-field\s*\{[^}]*position:\s*relative;[^}]*width:\s*2\.25rem;/", $tema);
-        $this->assertMatchesRegularExpression("/data-mode='ikon'\]\) \.fi-ta-search-field \.fi-input-wrp\s*\{[^}]*position:\s*absolute;[^}]*inset-inline-end:\s*0;/", $tema);
+        $this->assertMatchesRegularExpression("/data-mode='ikon'\]\) \.fi-ta-search-field\s*\{[^}]*flex:\s*0 0 2\.25rem;/", $tema);
+        $this->assertMatchesRegularExpression("/telaga-cari-buka:has\(> \.telaga-dt-mode\[data-mode='ikon'\]\) \.fi-ta-search-field\s*\{[^}]*flex:\s*0 1 18\.75rem;/", $tema);
     }
 
     public function test_tabel_kosong_memakai_ikon_kotak_masuk_bukan_silang(): void
