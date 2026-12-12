@@ -290,7 +290,8 @@ class GrafikBerandaTest extends TestCase
         $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
         $guru = $this->buatGuru();
         $this->buatPenugasan($this->kelas, $guru, JenisPenugasan::WaliKelas, '2027-07-12');
-        $kelasLain = $this->buatKelas($this->tahun, 'B1', 'B');
+        // Nama bertanda hubung: ID acak Livewire hanya huruf dan angka, sehingga tidak bisa kebetulan memuatnya.
+        $kelasLain = $this->buatKelas($this->tahun, 'B-1', 'B');
         $aisyah = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
         $citra = $this->buatMurid(['nama_lengkap' => 'Citra']);
         $this->tempatkan($aisyah, $this->kelas, '2027-07-12');
@@ -305,7 +306,7 @@ class GrafikBerandaTest extends TestCase
         Livewire::actingAs($guru)->test(GrafikBeranda::class, ['jenis' => 'kehadiran'])
             ->set('saringan.kelas', (string) $kelasLain->id)
             ->assertSet('saringan.kelas', 'semua')
-            ->assertDontSee('B1');
+            ->assertDontSee('B-1');
 
         // Guru tanpa kelas melihat grafik kosong.
         $tanpaKelas = $this->buatGuru('Bu Baru');
