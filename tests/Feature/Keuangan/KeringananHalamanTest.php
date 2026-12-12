@@ -115,8 +115,9 @@ class KeringananHalamanTest extends TestCase
         $wali->anak()->attach($anak->id);
         $this->buatTagihanUji($anak, KodeJenisTagihan::BiayaKegiatan, ['jatuh_tempo' => '2027-02-28']);
 
+        // Task 12.16: Bendahara ikut boleh, sedangkan Guru tidak dapat membuka halaman PPDB.
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
-        Livewire::test(ManagePendaftaran::class)->assertActionHidden('izinkanWaliMenunggak');
+        Livewire::test(ManagePendaftaran::class)->assertActionVisible('izinkanWaliMenunggak');
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create());
         Livewire::test(ManagePendaftaran::class)
