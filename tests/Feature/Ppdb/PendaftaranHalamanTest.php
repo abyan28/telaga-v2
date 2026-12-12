@@ -22,6 +22,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Support\DataAkademikUji;
 use Tests\Support\DataPpdbUji;
@@ -210,5 +211,59 @@ class PendaftaranHalamanTest extends TestCase
 
         $this->actingAs($pendaftaran->akun);
         $this->get(PeriksaPendaftaran::getUrl(['record' => $pendaftaran]))->assertForbidden();
+    }
+
+    public function test_tombol_dokumen_mengikuti_statusnya_dan_minta_perbaikan_memilih_dokumen(): void
+    {
+        $pendaftaran = $this->kirim();
+        [$satu, $dua] = $pendaftaran->dokumen()->orderBy('id')->get()->all();
+        $this->sebagai(PeranBawaan::Operator);
+        $aksi = fn (string $nama, int $id): TestAction => TestAction::make($nama)->arguments(['dokumen' => $id]);
+
+        $halaman = Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])
+            ->callAction($aksi('terimaDokumen', $satu->id))
+            ->assertActionHidden($aksi('terimaDokumen', $satu->id))
+            ->assertActionVisible($aksi('tolakDokumen', $satu->id))
+            ->callAction($aksi('tolakDokumen', $dua->id), ['catatan' => 'Terpotong'])
+            ->assertActionHidden($aksi('tolakDokumen', $dua->id))
+            ->assertActionVisible($aksi('terimaDokumen', $dua->id))
+            // Dari tiga dokumen: Terima hilang pada yang Diterima, Tolak hilang pada yang Ditolak.
+            ->tap(function (Testable $halaman): void {
+                $this->assertSame(2, substr_count($halaman->html(), 'wire:click="mountAction(\'terimaDokumen\''));
+                $this->assertSame(2, substr_count($halaman->html(), 'wire:click="mountAction(\'tolakDokumen\''));
+            })
+            ->mountAction('mintaPerbaikan')
+            ->assertActionDataSet(['catatan' => null, 'dokumen' => [$dua->id]])
+            ->fillForm(['catatan' => 'Ganti dua berkas.', 'dokumen' => [$satu->id, $dua->id]])
+            ->callMountedAction()
+            ->assertHasNoActionErrors()
+            ->assertNotified('Wali diminta memperbaiki formulir.')
+            ->assertSee('Menunggu wali memperbaiki dan mengirim ulang.')
+            ->assertActionHidden($aksi('terimaDokumen', $satu->id))
+            ->assertActionHidden($aksi('tolakDokumen', $satu->id));
+
+        $this->assertSame(StatusDokumen::Ditolak, $satu->refresh()->status);
+        $this->assertSame('Terpotong', $dua->refresh()->catatan);
+
+        // Saat Perlu perbaikan, permintaan dapat diulang dengan catatan sebelumnya sudah terisi.
+        $halaman->assertActionVisible('mintaPerbaikan')
+            ->mountAction('mintaPerbaikan')
+            ->assertActionDataSet(['catatan' => 'Ganti dua berkas.']);
+    }
+
+    public function test_daftar_centang_dokumen_tidak_tampil_sebelum_biaya_pendaftaran_lunas(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])
+            ->mountAction('mintaPerbaikan')
+            ->assertDontSee('Dokumen yang Harus Diunggah Ulang')
+            ->fillForm(['catatan' => 'Betulkan nama ayah.'])
+            ->callMountedAction()
+            ->assertHasNoActionErrors();
+
+        $this->assertSame(StatusPendaftaran::PerluPerbaikan, $pendaftaran->refresh()->status);
+        $this->assertSame(StatusDokumen::Menunggu, $pendaftaran->dokumen()->firstOrFail()->status);
     }
 }

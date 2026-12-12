@@ -131,6 +131,8 @@
             <x-slot name="heading">Dokumen</x-slot>
             @if ($pendaftaran->status === \App\Enums\Ppdb\StatusPendaftaran::Dikirim && ! $pendaftaran->biayaPendaftaranLunas())
                 <x-slot name="description">Dokumen diperiksa setelah biaya pendaftaran Lunas.</x-slot>
+            @elseif ($pendaftaran->status === \App\Enums\Ppdb\StatusPendaftaran::PerluPerbaikan)
+                <x-slot name="description">Menunggu wali memperbaiki dan mengirim ulang.</x-slot>
             @endif
 
             <ul class="divide-y divide-gray-100 dark:divide-white/5">
@@ -173,8 +175,12 @@
                         </div>
                         @if ($dokumen && $this->dokumenDapatDiperiksa())
                             <div class="flex gap-2">
-                                {{ ($this->tolakDokumenAction)(['dokumen' => $dokumen->id]) }}
-                                {{ ($this->terimaDokumenAction)(['dokumen' => $dokumen->id]) }}
+                                {{-- Tombol tersembunyi yang dicetak langsung tetap tampil pudar, jadi keterlihatannya diperiksa di sini. --}}
+                                @foreach ([$this->tolakDokumenAction, $this->terimaDokumenAction] as $aksi)
+                                    @if (($tombol = $aksi(['dokumen' => $dokumen->id]))->isVisible())
+                                        {{ $tombol }}
+                                    @endif
+                                @endforeach
                             </div>
                         @endif
                     </li>

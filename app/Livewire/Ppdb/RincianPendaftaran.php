@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Ppdb;
 
-use App\Enums\Ppdb\StatusPendaftaran;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Support\Portal\KeuanganWali;
@@ -47,7 +46,7 @@ class RincianPendaftaran extends Component
         return view('livewire.ppdb.rincian-pendaftaran', [
             'pendaftaran' => $pendaftaran,
             'dapatDiubah' => Gate::forUser($akun)->allows('update', $pendaftaran),
-            'catatanPerbaikan' => $pendaftaran->status === StatusPendaftaran::PerluPerbaikan ? $pendaftaran->riwayat->first()?->catatan : null,
+            'catatanPerbaikan' => $pendaftaran->catatanPerbaikan(),
             'dokumen' => $pendaftaran->dokumen->keyBy('jenis_dokumen_id'),
             'tagihan' => $keuangan->tagihanPendaftaran($akun, $pendaftaran->id),
             'riwayatBayar' => $keuangan->riwayatPendaftaran($akun, $pendaftaran->id),

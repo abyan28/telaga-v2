@@ -6,7 +6,7 @@ use App\Notifications\Sistem\NotifikasiSistem;
 
 /**
  * Kabar perubahan status pendaftaran PPDB untuk calon wali (alur 5 Email ke wali, alur 12): perlu perbaikan, masuk
- * daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan. Dikirimi email.
+ * daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, dibatalkan, atau keputusannya diubah. Dikirimi email.
  */
 class StatusPendaftaranBerubah extends NotifikasiSistem
 {
@@ -22,9 +22,11 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
 
     public const DIBATALKAN = 'dibatalkan';
 
+    public const KEPUTUSAN_DIUBAH = 'keputusan_diubah';
+
     /**
      * @param  string  $kejadian  salah satu konstanta di atas
-     * @param  string|null  $catatan  catatan perbaikan atau alasan penolakan dan pembatalan
+     * @param  string|null  $catatan  catatan perbaikan, atau alasan penolakan, pembatalan, dan perubahan keputusan
      * @param  list<string>  $rincian  kalimat tambahan, misalnya tagihan yang harus dibayar
      */
     public function __construct(
@@ -57,6 +59,7 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
             self::DIPILIH => "Pendaftaran {$this->namaAnak} dipilih dari daftar tunggu",
             self::DITERIMA => "Selamat, {$this->namaAnak} diterima",
             self::DITOLAK => "Pendaftaran {$this->namaAnak} ditolak",
+            self::KEPUTUSAN_DIUBAH => "Keputusan pendaftaran {$this->namaAnak} diubah",
             default => "Pendaftaran {$this->namaAnak} dibatalkan",
         };
     }
@@ -72,6 +75,7 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
             self::DIPILIH => "Ada kursi kosong di {$this->periode}, dan pendaftaran {$this->namaAnak} dipilih dari daftar tunggu. Berkasnya diperiksa setelah biaya pendaftaran dibayar.",
             self::DITERIMA => "{$this->namaAnak} diterima di {$this->periode}. Biaya penerimaan sudah ditagihkan dan boleh dicicil.",
             self::DITOLAK => "Pendaftaran {$this->namaAnak} di {$this->periode} ditolak. Alasan: ".self::kalimat($this->catatan),
+            self::KEPUTUSAN_DIUBAH => "Sekolah mengubah keputusan pendaftaran {$this->namaAnak} di {$this->periode}. Alasan: ".self::kalimat($this->catatan),
             default => "Pendaftaran {$this->namaAnak} di {$this->periode} dibatalkan. Alasan: ".self::kalimat($this->catatan),
         };
 

@@ -60,8 +60,8 @@
                             </x-label-status>
                         @endif
                     </div>
-                    @if ($ada?->status === StatusDokumen::Ditolak && $ada->catatan)
-                        <p class="text-sm text-bahaya">Alasan ditolak: {{ $ada->catatan }}</p>
+                    @if ($ada?->status === StatusDokumen::Ditolak)
+                        <p class="text-sm text-bahaya">{{ filled($ada->catatan) ? 'Alasan ditolak: '.$ada->catatan : 'Sekolah meminta berkas ini diunggah ulang.' }}</p>
                     @endif
                 </li>
             @endforeach

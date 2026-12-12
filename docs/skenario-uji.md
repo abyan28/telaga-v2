@@ -213,17 +213,21 @@ Pegawai tanpa akun saat ini: **Suharto**, **Anwar Sanusi**, **Mulyani**, dan **D
 **Langkah**
 1. Buka PPDB, lalu pilih satu pendaftaran berstatus Dikirim yang biaya pendaftarannya sudah Lunas (lihat tab Tagihan; bila belum ada, buat dan sahkan pembayarannya dulu).
 2. Pada tab Dokumen, terima atau tolak setiap dokumen.
-3. Kembali ke daftar, pilih pendaftaran lain, lalu minta perbaikan dengan catatan.
+3. Buka pendaftaran "Naura Anindita Effendi", tab Dokumen. Tekan Minta Perbaikan, tulis catatan "Foto buram", centang Kartu Keluarga, lalu kirim.
+4. Di halaman yang sama, tekan Minta Perbaikan lagi. Tambahkan "Betulkan nama ibu" pada catatan yang sudah terisi, centang juga Foto Anak, lalu kirim.
+5. Buka pendaftaran "Haikal Prasetyo Firmansyah" (Ditolak), tekan Ubah Keputusan, lalu isi alasan "Keliru menolak".
 
 **Seharusnya**
 - Halaman periksa memiliki bagian atas (nama anak, status, nomor) dan tab: Ringkasan, Dokumen, Identitas Anak, Orang Tua dan Wali, Keterangan Lain, Buku Induk, Riwayat Status, Tagihan.
 - Tab Dokumen memuat angka dokumen yang menunggu pemeriksaan.
 - Dokumen baru diperiksa setelah biaya pendaftaran Lunas. Jika semua dokumen Diterima, pendaftaran otomatis Diterima.
-- Pendaftaran yang diminta diperbaiki berstatus Perlu perbaikan dan wali melihat catatannya.
+- Dokumen Diterima hanya punya tombol Tolak, dan dokumen Ditolak hanya punya tombol Terima.
+- Pendaftaran yang diminta diperbaiki berstatus Perlu perbaikan dan wali melihat catatannya. Kartu Keluarga yang tadinya Diterima menjadi Ditolak, dan tab Dokumen bertuliskan "Menunggu wali memperbaiki dan mengirim ulang."
+- Setelah Ubah Keputusan, pendaftaran kembali ke status sebelum ditolak. Wali mendapat notifikasi dan email berisi status terbaru dan alasannya.
 
 **Versi gagal**
 - Tolak pendaftaran tanpa mengisi alasan: ditolak, alasan wajib.
-- Coba terima dokumen sebelum biaya pendaftaran Lunas: tidak dapat dilakukan.
+- Coba terima dokumen sebelum biaya pendaftaran Lunas: tidak dapat dilakukan. Pada "Qonita Hasna Anggraini", jendela Minta Perbaikan hanya berisi catatan, tanpa daftar dokumen.
 
 ### C5. Isi landing page 💻 [done]
 

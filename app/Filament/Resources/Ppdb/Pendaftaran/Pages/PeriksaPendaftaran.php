@@ -32,6 +32,8 @@ use App\Support\Pengaturan;
 use App\Support\Ppdb\BiayaPenerimaan;
 use App\Support\Rupiah;
 use Filament\Actions\Action;
+use Filament\Forms\Components\CheckboxList;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -270,13 +272,7 @@ class PeriksaPendaftaran extends Page
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('betulkan', $this->pendaftaran()))
                 ->url(fn (): string => route('ppdb.formulir.betulkan', ['pendaftaran' => $this->pendaftaran()->id])),
-            $this->aksiAlasan('mintaPerbaikan', 'Minta Perbaikan', 'lucide-message-square-warning', 'warning', 'catatan', 'Catatan untuk Wali')
-                ->visible(fn (): bool => $this->bolehPeriksa() && $this->status() === StatusPendaftaran::Dikirim)
-                ->modalDescription('Status menjadi Perlu perbaikan. Wali menerima email dan notifikasi portal berisi catatan ini dan dokumen yang ditolak, lalu mengirim ulang formulirnya.')
-                ->action(fn (array $data) => $this->jalankan(
-                    fn () => app(MintaPerbaikan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['catatan'] ?? null),
-                    'Wali diminta memperbaiki formulir.',
-                )),
+            $this->aksiMintaPerbaikan(),
             Action::make('prosesPenerimaan')
                 ->label('Terima Pendaftaran')
                 ->extraAttributes(['data-telaga-utama' => 'true'])
@@ -368,17 +364,61 @@ class PeriksaPendaftaran extends Page
                     ? [
                         'Penerimaan ditarik dan pendaftaran kembali menunggu diperiksa.',
                         'Tagihan biaya penerimaan dibatalkan dan data muridnya berstatus Keluar.',
-                        'Hanya bisa jika biaya penerimaan belum dibayar sama sekali.',
+                        'Hanya bisa jika biaya penerimaan belum dibayar sama sekali dan tidak ada bukti transfernya yang menunggu verifikasi.',
+                        'Alasan Anda dikirim ke wali lewat email dan notifikasi portal.',
                     ]
                     : [
                         'Pendaftaran kembali ke keadaan sebelum keputusan.',
                         'Jika keadaan itu memakai kursi, kuota harus masih ada.',
+                        'Alasan Anda dikirim ke wali lewat email dan notifikasi portal.',
                     ]))
                 ->action(fn (array $data) => $this->jalankan(
                     fn () => app(BukaKembaliKeputusan::class)->handle(JalankanAksi::pelaku(), $this->pendaftaran(), $data['alasan'] ?? null),
-                    'Keputusan diubah.',
+                    'Keputusan diubah. Wali dikabari lewat email dan notifikasi portal.',
                 )),
         ];
+    }
+
+    /**
+     * Minta Perbaikan: catatan untuk wali dan daftar centang dokumen yang harus diunggah ulang (spec 12.12). Daftarnya
+     * tampil setelah biaya pendaftaran Lunas. Saat diulang, catatan sebelumnya sudah terisi agar tetap lengkap.
+     */
+    private function aksiMintaPerbaikan(): Action
+    {
+        return $this->aksiAlasan('mintaPerbaikan', 'Minta Perbaikan', 'lucide-message-square-warning', 'warning', 'catatan', 'Catatan untuk Wali')
+            ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), MintaPerbaikan::statusBoleh(), true))
+            ->modalDescription('Wali menerima email dan notifikasi portal berisi catatan ini dan dokumen yang harus diunggah ulang, lalu mengirim ulang formulirnya.')
+            ->schema([
+                Textarea::make('catatan')
+                    ->label('Catatan untuk Wali')
+                    ->default(fn (): ?string => $this->pendaftaran()->catatanPerbaikan())
+                    ->rows(3)
+                    ->required()
+                    ->maxLength(1000)
+                    ->extraInputAttributes(ValidasiPeramban::atribut()),
+                CheckboxList::make('dokumen')
+                    ->label('Dokumen yang Harus Diunggah Ulang')
+                    ->helperText('Dokumen yang dicentang menjadi Ditolak. Jika centangnya dilepas, dokumen itu kembali menunggu pemeriksaan.')
+                    ->options(fn (): array => $this->pendaftaran()->dokumen
+                        ->mapWithKeys(fn (DokumenPendaftaran $dokumen): array => [$dokumen->id => "{$dokumen->jenisDokumen->nama} ({$dokumen->status->label()})"])
+                        ->all())
+                    ->default(fn (): array => $this->pendaftaran()->dokumen->where('status', StatusDokumen::Ditolak)->modelKeys())
+                    ->visible(fn (): bool => $this->pendaftaran()->biayaPendaftaranLunas() && $this->pendaftaran()->dokumen->isNotEmpty()),
+                Hidden::make('berkasDilihat')
+                    ->default(fn (): array => $this->pendaftaran()->dokumen
+                        ->mapWithKeys(fn (DokumenPendaftaran $dokumen): array => [$dokumen->id => MintaPerbaikan::penandaBerkas($dokumen)])
+                        ->all()),
+            ])
+            ->action(fn (array $data) => $this->jalankan(
+                fn () => app(MintaPerbaikan::class)->handle(
+                    JalankanAksi::pelaku(),
+                    $this->pendaftaran(),
+                    $data['catatan'] ?? null,
+                    $data['dokumen'] ?? null,
+                    (array) ($data['berkasDilihat'] ?? []),
+                ),
+                'Wali diminta memperbaiki formulir.',
+            ));
     }
 
     /**
@@ -398,7 +438,18 @@ class PeriksaPendaftaran extends Page
     }
 
     /**
-     * Tombol Terima pada satu dokumen. Argumen `dokumen` berisi id dokumen.
+     * Apakah tombol yang menandai dokumen `$hasil` perlu tampil: dokumen dapat diperiksa dan belum bertanda itu.
+     *
+     * @param  array<string, mixed>  $arguments
+     */
+    private function dapatDitandai(array $arguments, StatusDokumen $hasil): bool
+    {
+        return $this->dokumenDapatDiperiksa()
+            && $this->pendaftaran()->dokumen->find((int) ($arguments['dokumen'] ?? 0))?->status !== $hasil;
+    }
+
+    /**
+     * Tombol Terima pada satu dokumen, kecuali yang sudah Diterima. Argumen `dokumen` berisi id dokumen.
      */
     public function terimaDokumenAction(): Action
     {
@@ -407,7 +458,7 @@ class PeriksaPendaftaran extends Page
             ->icon('lucide-check')
             ->color('success')
             ->size('sm')
-            ->visible(fn (): bool => $this->dokumenDapatDiperiksa())
+            ->visible(fn (array $arguments): bool => $this->dapatDitandai($arguments, StatusDokumen::Diterima))
             ->action(function (array $arguments): void {
                 $diterima = JalankanAksi::coba(fn () => app(PeriksaDokumen::class)->handle(JalankanAksi::pelaku(), $this->dokumen($arguments), StatusDokumen::Diterima->value));
                 $this->segarkan();
@@ -418,7 +469,7 @@ class PeriksaPendaftaran extends Page
     }
 
     /**
-     * Tombol Tolak pada satu dokumen, dengan catatan wajib.
+     * Tombol Tolak pada satu dokumen, kecuali yang sudah Ditolak, dengan catatan wajib.
      */
     public function tolakDokumenAction(): Action
     {
@@ -427,7 +478,7 @@ class PeriksaPendaftaran extends Page
             ->icon('lucide-x')
             ->color('danger')
             ->size('sm')
-            ->visible(fn (): bool => $this->dokumenDapatDiperiksa())
+            ->visible(fn (array $arguments): bool => $this->dapatDitandai($arguments, StatusDokumen::Ditolak))
             ->modalHeading('Tolak Dokumen')
             ->modalDescription('Catatan ikut dikirim ke wali saat Anda menekan Minta Perbaikan.')
             ->schema([

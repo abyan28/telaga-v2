@@ -314,12 +314,14 @@ Tidak ada seleksi. Anak yang berkasnya lengkap dan terverifikasi selalu diterima
 
 1. Saat formulir dikirim dan kuota belum penuh, tagihan biaya pendaftaran dibuat dan wali membayarnya. Berkas baru dapat diperiksa setelah biaya pendaftaran lunas dan pembayarannya terverifikasi.
 2. Operator memeriksa setiap dokumen dan menandainya diterima atau ditolak dengan catatan. Jika ada dokumen yang ditolak atau data yang perlu dibetulkan, Operator menekan Minta Perbaikan dengan catatan, sehingga status menjadi Perlu perbaikan dan wali menerima satu email berisi semua yang perlu diperbaiki (keputusan pemilik projek, 2026-12-04). Setelah wali memperbaiki dan mengirim ulang, status kembali Dikirim. Dokumen yang sudah diterima tidak perlu diperiksa lagi.
+   - Di jendela Minta Perbaikan, Operator mencentang dokumen yang harus diunggah ulang (keputusan pemilik projek, 2026-12-12). Yang dicentang menjadi Ditolak sehingga dapat diganti wali, termasuk yang sudah Diterima. Dokumen Ditolak yang centangnya dilepas kembali Menunggu. Daftar ini baru tampil setelah biaya pendaftaran Lunas.
+   - Minta Perbaikan dapat ditekan lagi saat Perlu perbaikan, untuk menambah dokumen atau catatan yang terlewat. Catatan sebelumnya sudah terisi, dan wali dikabari lagi.
 3. Saat semua dokumen wajib diterima, sistem otomatis mengubah status menjadi Diterima. Kursinya sudah tertahan sejak tagihan biaya pendaftaran dibuat (lihat Kuota dan daftar tunggu).
 
 - Ditolak hanya dipakai untuk pendaftaran yang tidak dapat diterima, misalnya data tidak benar dan tidak diperbaiki, atau tidak mendapat tempat dari daftar tunggu.
 - Biaya pendaftaran tidak dikembalikan jika pendaftaran ditolak atau dibatalkan.
 - Biaya pendaftaran yang belum dibayar sama sekali ikut dibatalkan saat pendaftaran ditolak atau dibatalkan.
-- Keputusan yang salah dapat diubah Operator lewat tombol Ubah Keputusan selama belum ada pembayaran biaya penerimaan. Perubahan dicatat di log beserta alasannya.
+- Keputusan yang salah dapat diubah Operator lewat tombol Ubah Keputusan selama belum ada pembayaran biaya penerimaan dan tidak ada bukti transfernya yang Menunggu verifikasi. Perubahan dicatat di log beserta alasannya, dan wali dikabari status terbaru, alasannya, serta tagihan yang dibatalkan atau dibuat lagi (keputusan pemilik projek, 2026-12-12).
   - Ditolak atau Dibatalkan sebelum diterima kembali ke status sebelumnya. Jika status itu menahan kursi, kuota harus masih ada.
   - Diterima kembali menjadi Dikirim. Keempat tagihan biaya penerimaan dibatalkan, dan data murid tidak dihapus, tetapi menjadi Keluar dengan keterangan "Penerimaan PPDB ditarik". Jika anak itu diterima lagi, data murid yang sama dipakai (keputusan pemilik projek, 2026-12-04).
   - Pengunduran diri setelah diterima tidak dapat diubah. Anak mendaftar lagi.
@@ -419,7 +421,7 @@ Perbedaannya dengan PPDB biasa:
 - Ayah dan ibu yang ingin akun terpisah ditautkan ke anak oleh Operator (lihat bagian 3).
 
 ### Email ke wali
-Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan. Email pembatalan dikirim untuk semua pembatalan, termasuk yang dilakukan sekolah dan pengunduran diri, dan memuat alasan serta potongan dan pengembalian uang jika ada. Kegagalan kirim email tidak membatalkan perubahan status. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
+Dikirim lewat antrean saat pendaftaran perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, dibatalkan, atau keputusannya diubah. Email pembatalan dikirim untuk semua pembatalan, termasuk yang dilakukan sekolah dan pengunduran diri, dan memuat alasan serta potongan dan pengembalian uang jika ada. Kegagalan kirim email tidak membatalkan perubahan status. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
 
 ## 6. Tagihan dan pembayaran
 
@@ -1070,7 +1072,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 | Penerima | Kejadian | Email |
 |---|---|---|
-| Wali | Pendaftaran PPDB perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, atau dibatalkan (bagian 5) | Ya |
+| Wali | Pendaftaran PPDB perlu perbaikan, masuk daftar tunggu, dipilih dari daftar tunggu, diterima, ditolak, dibatalkan, atau keputusannya diubah (bagian 5) | Ya |
 | Wali | Operator membetulkan isian formulir pendaftaran anaknya (bagian 5) | Tidak |
 | Wali | Sekolah membuatkan pendaftaran untuk akun wali yang sudah Aktif (bagian 5) | Ya |
 | Wali | Pendaftaran Diterima: ajakan melengkapi data tambahan EMIS anak, sekali per anak (bagian 5, Data tambahan untuk EMIS) | Ya |

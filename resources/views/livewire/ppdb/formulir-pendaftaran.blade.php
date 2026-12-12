@@ -351,8 +351,8 @@
                                     <x-heroicon-o-document-text class="size-4" aria-hidden="true" />
                                     {{ $ada->nama_berkas_asli }}
                                 </a>
-                                @if ($ada->status === StatusDokumen::Ditolak && $ada->catatan)
-                                    <p class="text-sm text-bahaya">Alasan ditolak: {{ $ada->catatan }}</p>
+                                @if ($ada->status === StatusDokumen::Ditolak)
+                                    <p class="text-sm text-bahaya">{{ filled($ada->catatan) ? 'Alasan ditolak: '.$ada->catatan : 'Sekolah meminta berkas ini diunggah ulang.' }}</p>
                                 @endif
                             @endif
 

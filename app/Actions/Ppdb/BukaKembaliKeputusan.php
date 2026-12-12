@@ -16,6 +16,7 @@ use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
+use App\Notifications\Ppdb\StatusPendaftaranBerubah;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Validator;
@@ -24,7 +25,8 @@ use Illuminate\Validation\ValidationException;
 /**
  * Membuka kembali keputusan pendaftaran (alur 5; spec 4.3, Keputusan 2). Ditolak atau Dibatalkan sebelum diterima
  * kembali ke status sebelumnya. Diterima kembali Dikirim selama biaya penerimaannya belum dibayar: keempat tagihan
- * Dibatalkan dan murid menjadi Keluar. Pengunduran diri setelah diterima tidak dapat diubah.
+ * Dibatalkan dan murid menjadi Keluar. Pengunduran diri setelah diterima tidak dapat diubah. Wali dikabari status
+ * terbaru beserta alasannya (Task 12.12).
  */
 class BukaKembaliKeputusan
 {
@@ -35,6 +37,7 @@ class BukaKembaliKeputusan
         private UbahStatusPendaftaran $ubahStatus,
         private BuatTagihanPendaftaran $biayaPendaftaran,
         private BatalkanTagihan $batalkanTagihan,
+        private KabariPendaftaran $kabari,
     ) {}
 
     /**
@@ -57,7 +60,7 @@ class BukaKembaliKeputusan
             $alasan = trim((string) $isian['alasan']);
             $lama = $pendaftaran->status;
 
-            $tujuan = match ($lama) {
+            [$tujuan, $rincian] = match ($lama) {
                 StatusPendaftaran::Diterima => $this->bukaPenerimaan($pelaku, $pendaftaran, $alasan),
                 StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan => $this->bukaPenolakan($pelaku, $pendaftaran, $periode),
                 default => throw ValidationException::withMessages(['alasan' => "Pendaftaran berstatus {$lama->label()}, belum ada keputusan yang dapat diubah."]),
@@ -73,18 +76,37 @@ class BukaKembaliKeputusan
             );
 
             $this->ubahStatus->handle($pendaftaran, $tujuan, $pelaku, $alasan);
+            $this->kabari->wali($pendaftaran, StatusPendaftaranBerubah::KEPUTUSAN_DIUBAH, $alasan, [self::kalimatStatus($pendaftaran), ...$rincian]);
 
             return $pendaftaran;
         });
     }
 
     /**
+     * Kalimat status terbaru dan yang perlu dilakukan wali, untuk email dan notifikasi.
+     */
+    private static function kalimatStatus(Pendaftaran $pendaftaran): string
+    {
+        $catatan = $pendaftaran->catatanPerbaikan();
+
+        return "Statusnya sekarang {$pendaftaran->status->label()}. ".match ($pendaftaran->status) {
+            StatusPendaftaran::Draf => 'Lengkapi lalu kirim formulirnya.',
+            StatusPendaftaran::PerluPerbaikan => ($catatan === null ? '' : 'Catatan perbaikan: '.rtrim($catatan, '. ').'. ').'Perbaiki lalu kirim ulang formulirnya.',
+            StatusPendaftaran::DaftarTunggu => 'Anda dikabari jika ada kursi kosong.',
+            default => $pendaftaran->biayaPendaftaranLunas() ? 'Berkasnya diperiksa lagi oleh sekolah.' : 'Berkasnya diperiksa setelah biaya pendaftaran lunas.',
+        };
+    }
+
+    /**
      * Ditolak atau Dibatalkan sebelum diterima: status tujuan dari riwayat. Butuh kursi jika status itu menahan kursi,
-     * dan periode Dibuka jika status itu Daftar tunggu. Biaya pendaftaran yang ikut dibatalkan dibuat lagi.
+     * dan periode Dibuka jika status itu Daftar tunggu. Biaya pendaftaran yang ikut dibatalkan dibuat lagi dan
+     * rinciannya masuk ke kabar perubahan keputusan, sehingga wali cukup menerima satu email.
+     *
+     * @return array{0: StatusPendaftaran, 1: list<string>} status tujuan dan kalimat rincian untuk wali
      *
      * @throws ValidationException
      */
-    private function bukaPenolakan(Akun $pelaku, Pendaftaran $pendaftaran, PeriodePpdb $periode): StatusPendaftaran
+    private function bukaPenolakan(Akun $pelaku, Pendaftaran $pendaftaran, PeriodePpdb $periode): array
     {
         $tujuan = UbahStatusPendaftaran::sebelumKeputusan($pendaftaran);
 
@@ -108,21 +130,25 @@ class BukaKembaliKeputusan
             ->whereHas('jenis', fn ($q) => $q->where('kode', KodeJenisTagihan::BiayaPendaftaran))
             ->exists();
 
-        if ($menahanKursi && $adaYangDibatalkan) {
-            // Biaya pendaftaran peralihan tidak dikabari sebagai tagihan baru (spec 4.4 Keputusan 2).
-            $this->biayaPendaftaran->handle($pendaftaran, $pelaku, kabari: $pendaftaran->jenis !== JenisPendaftaran::Peralihan);
+        if (! $menahanKursi || ! $adaYangDibatalkan) {
+            return [$tujuan, []];
         }
 
-        return $tujuan;
+        $tagihan = $this->biayaPendaftaran->handle($pendaftaran, $pelaku, kabari: false);
+
+        // Biaya pendaftaran peralihan tidak dikabari sebagai tagihan baru (spec 4.4 Keputusan 2).
+        return [$tujuan, $pendaftaran->jenis === JenisPendaftaran::Peralihan ? [] : KabariPendaftaran::rincianTagihan([$tagihan])];
     }
 
     /**
-     * Diterima: hanya jika keempat tagihan biaya penerimaan belum punya pembayaran Sah. Tagihan itu Dibatalkan, murid
-     * menjadi Keluar (datanya tidak dihapus), dan pendaftaran kembali Dikirim.
+     * Diterima: hanya jika keempat tagihan biaya penerimaan belum punya pembayaran Sah atau bukti yang Menunggu
+     * verifikasi. Tagihan itu Dibatalkan, murid menjadi Keluar (datanya tidak dihapus), dan pendaftaran kembali Dikirim.
+     *
+     * @return array{0: StatusPendaftaran, 1: list<string>} status tujuan dan kalimat rincian untuk wali
      *
      * @throws ValidationException
      */
-    private function bukaPenerimaan(Akun $pelaku, Pendaftaran $pendaftaran, string $alasan): StatusPendaftaran
+    private function bukaPenerimaan(Akun $pelaku, Pendaftaran $pendaftaran, string $alasan): array
     {
         $kode = [...BuatTagihanPenerimaan::JENIS_SEKALI, KodeJenisTagihan::Spp];
         $tagihan = Tagihan::query()
@@ -134,6 +160,10 @@ class BukaKembaliKeputusan
 
         if ($tagihan->contains(fn (Tagihan $t): bool => $t->punyaPembayaranSah())) {
             throw ValidationException::withMessages(['alasan' => 'Biaya penerimaan sudah ada yang dibayar, sehingga penerimaan tidak dapat ditarik. Batalkan pembayarannya lebih dulu.']);
+        }
+
+        if ($tagihan->contains(fn (Tagihan $t): bool => $t->punyaBuktiMenunggu())) {
+            throw ValidationException::withMessages(['alasan' => 'Ada bukti transfer biaya penerimaan yang Menunggu verifikasi. Minta Bendahara mengesahkan atau menolaknya lebih dulu.']);
         }
 
         foreach ($tagihan as $satu) {
@@ -150,6 +180,6 @@ class BukaKembaliKeputusan
 
         $pendaftaran->forceFill(['total_biaya_penerimaan' => null])->save();
 
-        return StatusPendaftaran::Dikirim;
+        return [StatusPendaftaran::Dikirim, $tagihan->isEmpty() ? [] : ['Tagihan biaya penerimaan dibatalkan.']];
     }
 }

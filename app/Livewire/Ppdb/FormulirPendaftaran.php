@@ -341,7 +341,7 @@ class FormulirPendaftaran extends Component
             Gate::authorize('betulkan', $pendaftaran);
         }
 
-        $pendaftaran?->load(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'dokumen', 'riwayat' => fn ($kueri) => $kueri->latest('id')]);
+        $pendaftaran?->load(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'dokumen']);
         $periode = $pendaftaran->periode ?? PeriodePpdb::dibuka()?->load(['tahunAjaran', 'dokumenWajib']);
 
         return view('livewire.ppdb.formulir-pendaftaran', [
@@ -351,7 +351,7 @@ class FormulirPendaftaran extends Component
             'dapatDihapus' => ! $this->betulkan && $pendaftaran !== null && Gate::allows('delete', $pendaftaran),
             'syaratUsia' => $periode === null ? null : SyaratUsiaPpdb::kalimat($periode->tahunAjaran),
             'dokumen' => $pendaftaran?->dokumen->keyBy('jenis_dokumen_id') ?? collect(),
-            'catatanPerbaikan' => $pendaftaran?->status === StatusPendaftaran::PerluPerbaikan ? $pendaftaran->riwayat->first()?->catatan : null,
+            'catatanPerbaikan' => $pendaftaran?->catatanPerbaikan(),
             'masukDaftarTunggu' => ! $this->betulkan && $this->masukDaftarTunggu($pendaftaran, $periode),
             'pesanTunggakan' => $this->betulkan ? null : $this->pesanTunggakan($pendaftaran, $periode),
             'pilihanProvinsi' => Wilayah::pilihan(TingkatWilayah::Provinsi),

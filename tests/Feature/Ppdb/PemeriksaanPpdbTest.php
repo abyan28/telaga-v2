@@ -5,6 +5,7 @@ namespace Tests\Feature\Ppdb;
 use App\Actions\Keuangan\BatalkanPembayaran;
 use App\Actions\Keuangan\CatatPembayaran;
 use App\Actions\Keuangan\SahkanPembayaran;
+use App\Actions\Keuangan\TolakPembayaran;
 use App\Actions\Keuangan\UnggahBuktiPembayaran;
 use App\Actions\Ppdb\BatalkanPendaftaran;
 use App\Actions\Ppdb\BuatTagihanPenerimaan;
@@ -18,6 +19,7 @@ use App\Actions\Ppdb\TerimaPendaftaran;
 use App\Actions\Ppdb\TolakPendaftaran;
 use App\Actions\Ppdb\TutupPeriodePpdb;
 use App\Actions\Ppdb\UbahTingkatTujuan;
+use App\Actions\Ppdb\UnggahDokumenPendaftaran;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
@@ -548,5 +550,163 @@ class PemeriksaanPpdbTest extends TestCase
 
         $this->expectException(AuthorizationException::class);
         app(PeriksaDokumen::class)->handle($pendaftaran->akun, $dokumen, StatusDokumen::Diterima->value);
+    }
+
+    /**
+     * Kabar perubahan keputusan yang diterima wali.
+     */
+    private function assertKeputusanDikabari(Pendaftaran $pendaftaran, string ...$potongan): void
+    {
+        Notification::assertSentToTimes($pendaftaran->akun, StatusPendaftaranBerubah::class, $this->kabarKeputusan($pendaftaran)['semua']);
+        $pesan = $this->kabarKeputusan($pendaftaran)['pesan'];
+        $this->assertCount(1, $pesan, 'Wali seharusnya menerima satu kabar perubahan keputusan.');
+
+        foreach ($potongan as $teks) {
+            $this->assertStringContainsString($teks, $pesan[0]);
+        }
+    }
+
+    /**
+     * Jumlah semua kabar status dan isi kabar perubahan keputusan pada akun pendaftar.
+     *
+     * @return array{semua: int, pesan: list<string>}
+     */
+    private function kabarKeputusan(Pendaftaran $pendaftaran): array
+    {
+        $kabar = Notification::sent($pendaftaran->akun, StatusPendaftaranBerubah::class);
+
+        return [
+            'semua' => $kabar->count(),
+            'pesan' => $kabar->filter(fn ($n): bool => $n->kejadian === StatusPendaftaranBerubah::KEPUTUSAN_DIUBAH && $n->punyaEmail())->map(fn ($n): string => $n->pesan())->values()->all(),
+        ];
+    }
+
+    public function test_ubah_keputusan_penerimaan_mengabari_wali(): void
+    {
+        $pendaftaran = $this->terimaSemuaDokumen($this->siapPeriksa());
+
+        app(BukaKembaliKeputusan::class)->handle($this->operator, $pendaftaran, 'Salah terima');
+
+        $this->assertKeputusanDikabari($pendaftaran, 'Salah terima', 'Statusnya sekarang Dikirim.', 'Tagihan biaya penerimaan dibatalkan.');
+    }
+
+    public function test_ubah_keputusan_penolakan_mengabari_wali_sekali_beserta_tagihan_yang_dibuat_lagi(): void
+    {
+        $pendaftaran = $this->kirim();
+        app(TolakPendaftaran::class)->handle($this->operator, $pendaftaran, 'Salah.');
+        $tagihanBaru = Notification::sent($pendaftaran->akun, TagihanBaru::class)->count();
+
+        app(BukaKembaliKeputusan::class)->handle($this->operator, $pendaftaran, 'Keliru menolak');
+
+        $this->assertKeputusanDikabari($pendaftaran, 'Keliru menolak', 'setelah biaya pendaftaran lunas', 'Tagihan: Biaya Pendaftaran', 'Total Rp100.000');
+        Notification::assertSentToTimes($pendaftaran->akun, TagihanBaru::class, $tagihanBaru);
+    }
+
+    public function test_ubah_keputusan_ditolak_selama_bukti_biaya_penerimaan_menunggu_verifikasi(): void
+    {
+        $pendaftaran = $this->terimaSemuaDokumen($this->siapPeriksa());
+        $pangkal = Tagihan::query()->where('pendaftaran_id', $pendaftaran->id)->whereHas('jenis', fn ($q) => $q->where('kode', KodeJenisTagihan::UangPangkal))->firstOrFail();
+        $bukti = app(UnggahBuktiPembayaran::class)->handle($pendaftaran->akun, [
+            'tagihan' => [$pangkal->id], 'jumlah' => 100_000, 'tanggal_bayar' => '2026-10-05', 'bank_asal' => 'BRI', 'akun_kas_id' => $this->bank->id,
+        ], UploadedFile::fake()->createWithContent('bukti.jpg', $this->jpeg()));
+
+        $this->assertDitolak(fn () => app(BukaKembaliKeputusan::class)->handle($this->operator, $pendaftaran, 'Salah terima.'), 'alasan');
+
+        $this->assertSame(StatusPendaftaran::Diterima, $pendaftaran->refresh()->status);
+        $this->assertSame(StatusMurid::Calon, $pendaftaran->murid?->status);
+        $this->assertNotSame(StatusTagihan::Dibatalkan, $pangkal->refresh()->status);
+        $this->assertSame([], $this->kabarKeputusan($pendaftaran)['pesan']);
+
+        app(TolakPembayaran::class)->handle($this->bendahara, $bukti, 'Tidak ada di mutasi.');
+        app(BukaKembaliKeputusan::class)->handle($this->operator, $pendaftaran, 'Salah terima.');
+        $this->assertSame(StatusPendaftaran::Dikirim, $pendaftaran->refresh()->status);
+    }
+
+    public function test_dokumen_diterima_yang_diminta_ulang_dapat_diganti_wali(): void
+    {
+        $pendaftaran = $this->siapPeriksa();
+        [$diterima, $menunggu] = $pendaftaran->dokumen()->with('jenisDokumen')->orderBy('id')->get()->all();
+        app(PeriksaDokumen::class)->handle($this->operator, $diterima, StatusDokumen::Diterima->value);
+
+        app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Foto buram.', [(string) $diterima->id]);
+
+        $this->assertSame(StatusDokumen::Ditolak, $diterima->refresh()->status);
+        $this->assertSame($this->operator->id, $diterima->diperiksa_oleh_id);
+        $this->assertSame(StatusDokumen::Menunggu, $menunggu->refresh()->status);
+        Notification::assertSentTo($pendaftaran->akun, StatusPendaftaranBerubah::class, fn ($n): bool => str_contains($n->pesan(), 'Dokumen yang perlu diganti: '.$diterima->jenisDokumen->nama));
+
+        // Belum dapat dikirim ulang sebelum dokumennya diganti.
+        $this->assertDitolak(fn () => app(KirimPendaftaran::class)->handle($pendaftaran->akun, $pendaftaran->refresh()), 'dokumen');
+        $this->gantiBerkas($pendaftaran, $diterima);
+        app(KirimPendaftaran::class)->handle($pendaftaran->akun, $pendaftaran->refresh());
+
+        $this->assertSame(StatusPendaftaran::Dikirim, $pendaftaran->refresh()->status);
+        $this->assertSame(StatusDokumen::Menunggu, $diterima->refresh()->status);
+    }
+
+    public function test_minta_perbaikan_dapat_diulang_dan_centang_yang_dilepas_membatalkan_penolakan(): void
+    {
+        $pendaftaran = $this->siapPeriksa();
+        [$satu, $dua] = $pendaftaran->dokumen()->orderBy('id')->get()->all();
+        app(PeriksaDokumen::class)->handle($this->operator, $satu, StatusDokumen::Ditolak->value, 'Terpotong');
+        app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Ganti berkas.', [$satu->id]);
+        $this->assertSame('Terpotong', $satu->refresh()->catatan);
+
+        app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Ganti berkas. Betulkan nama ibu.', [$dua->id]);
+
+        $this->assertSame(StatusPendaftaran::PerluPerbaikan, $pendaftaran->refresh()->status);
+        $this->assertSame('Ganti berkas. Betulkan nama ibu.', $pendaftaran->catatanPerbaikan());
+        $this->assertSame(StatusDokumen::Menunggu, $satu->refresh()->status);
+        $this->assertNull($satu->catatan);
+        $this->assertNull($satu->diperiksa_oleh_id);
+        $this->assertSame(StatusDokumen::Ditolak, $dua->refresh()->status);
+        Notification::assertSentToTimes($pendaftaran->akun, StatusPendaftaranBerubah::class, 2);
+    }
+
+    public function test_dokumen_yang_diminta_ulang_diperiksa_batasnya(): void
+    {
+        $belumLunas = $this->kirim();
+        $asing = $belumLunas->dokumen()->firstOrFail();
+        $this->assertDitolak(fn () => app(MintaPerbaikan::class)->handle($this->operator, $belumLunas, 'Ganti.', [$asing->id]), 'dokumen');
+
+        $pendaftaran = $this->siapPeriksa(['nik' => '3215010101220002']);
+        $this->assertDitolak(fn () => app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Ganti.', [$asing->id]), 'dokumen');
+        $this->assertSame(StatusDokumen::Menunggu, $asing->refresh()->status);
+
+        // Berkas yang diganti wali setelah jendela dibuka tidak boleh ikut tertolak.
+        $dokumen = $pendaftaran->dokumen()->firstOrFail();
+        $dilihat = [$dokumen->id => MintaPerbaikan::penandaBerkas($dokumen)];
+        app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Ganti.', [$dokumen->id], $dilihat);
+        $this->gantiBerkas($pendaftaran, $dokumen);
+        $this->assertDitolak(fn () => app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Ganti lagi.', [$dokumen->id], $dilihat), 'dokumen');
+        $this->assertSame(StatusDokumen::Menunggu, $dokumen->refresh()->status);
+        $this->assertSame('Ganti.', $pendaftaran->refresh()->catatanPerbaikan());
+    }
+
+    public function test_catatan_perbaikan_tetap_tampil_setelah_penolakannya_diubah(): void
+    {
+        $pendaftaran = $this->siapPeriksa();
+        app(MintaPerbaikan::class)->handle($this->operator, $pendaftaran, 'Betulkan nama ibu.');
+        app(TolakPendaftaran::class)->handle($this->operator, $pendaftaran, 'Tidak diperbaiki.');
+        $this->assertNull($pendaftaran->refresh()->catatanPerbaikan());
+
+        app(BukaKembaliKeputusan::class)->handle($this->operator, $pendaftaran, 'Diberi waktu lagi.');
+
+        $this->assertSame('Betulkan nama ibu.', $pendaftaran->refresh()->catatanPerbaikan());
+        $this->assertKeputusanDikabari($pendaftaran, 'Diberi waktu lagi.', 'Perlu perbaikan', 'Catatan perbaikan: Betulkan nama ibu. Perbaiki lalu kirim ulang');
+        $this->actingAs($pendaftaran->akun)->get(route('ppdb.formulir.ubah', $pendaftaran))->assertOk()->assertSee('Betulkan nama ibu.')->assertDontSee('Diberi waktu lagi.');
+    }
+
+    /**
+     * Wali mengganti berkas satu dokumen.
+     */
+    private function gantiBerkas(Pendaftaran $pendaftaran, DokumenPendaftaran $dokumen): void
+    {
+        app(UnggahDokumenPendaftaran::class)->handle(
+            $pendaftaran->akun,
+            $pendaftaran->refresh(),
+            $dokumen->jenisDokumen,
+            UploadedFile::fake()->createWithContent('baru.jpg', $this->jpeg()),
+        );
     }
 }

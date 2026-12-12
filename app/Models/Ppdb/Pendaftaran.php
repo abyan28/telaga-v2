@@ -222,6 +222,24 @@ class Pendaftaran extends Model
     }
 
     /**
+     * Catatan permintaan perbaikan terakhir selama statusnya Perlu perbaikan. Dibaca dari Minta Perbaikan, bukan dari
+     * Ubah Keputusan yang mengembalikan status itu, karena catatan di sana berisi alasan perubahan (Task 12.12).
+     */
+    public function catatanPerbaikan(): ?string
+    {
+        if ($this->status !== StatusPendaftaran::PerluPerbaikan) {
+            return null;
+        }
+
+        return RiwayatPendaftaran::query()
+            ->where('pendaftaran_id', $this->id)
+            ->where('status_baru', StatusPendaftaran::PerluPerbaikan)
+            ->whereIn('status_lama', [StatusPendaftaran::Dikirim, StatusPendaftaran::PerluPerbaikan])
+            ->latest('id')
+            ->value('catatan');
+    }
+
+    /**
      * Apakah pendaftaran ini dibuat sekolah (spec 4.4): pindahan, peralihan, atau PPDB yang diisi Operator atas nama wali.
      */
     public function dibuatSekolah(): bool
