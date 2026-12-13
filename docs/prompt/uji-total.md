@@ -231,6 +231,7 @@ Ketiganya tidak terlihat dari tangkapan layar halaman yang baru dimuat. Karena i
 | U5 | Isi panjang (nama 60 huruf, alamat panjang, angka miliaran, banyak baris) dan isi sangat sedikit. |
 | U6 | Lebar **diubah tanpa memuat ulang** (1366 ke 390 ke 320 dan kembali), ponsel diputar (844 x 390), zoom 200%, sidebar diciutkan. |
 | U7 | Setelah pindah halaman lewat menu (tanpa muat ulang), dibandingkan dengan setelah muat ulang. |
+| U8 | **Setiap tab** di halaman bertab (tab filter tabel, profil murid dan pegawai, Periksa Pendaftaran, Pengaturan, Isi Halaman, tab menu seperti Tagihan, Kas, dan Tabungan) dibuka satu per satu dan diperiksa dengan U1 sampai U7: isi, angka di tab, tabel dan tombolnya, keadaan kosong, tab aktif tetap sesudah muat ulang dan tombol kembali, serta deretan tab di layar sempit. Tab dihitung sebagai halaman tersendiri di tabel cakupan. |
 
 Lebar: 320, 360, 390, 768, 1024, 1366, 1536, 1920 px. Halaman guru di ponsel (Absensi Kelas, Absen Saya, Setoran Kelas) harus nyaman di 360 px.
 
