@@ -1,5 +1,7 @@
 # Prompt Gemini: Uji Total Sebelum Pemasangan
 
+> Sudah dijalankan 2026-12-13 dan **digantikan `uji-akhir.md`**. Jangan dijalankan lagi.
+
 Salin seluruh isi file ini ke Gemini sebagai satu prompt. Gemini butuh akses terminal di folder projek dan kendali browser (misalnya Antigravity). Pekerjaannya panjang dan boleh dibagi ke beberapa sesi (lihat Menjaga kemajuan).
 
 Sebelum dimulai, pemilik projek menekan **Start All** di Laragon. Jalankan paling lambat 19 Desember 2026 (akhir semester), karena absensi "hari ini" hanya dapat diisi di dalam semester.
