@@ -27,7 +27,7 @@ Acuan kebenaran (baca sebelum menguji): `docs/alur-dan-aturan.md` (aturan bisnis
 6. Jangan memicu dialog `alert`/`confirm` peramban. Tutup jendela isian sebelum pindah halaman.
 7. Jika satu langkah gagal dua kali, catat **Gagal** atau **Tidak dapat dicek** beserta alasannya, lalu lanjut.
 8. Galat 500, "Server Error", atau jendela Livewire berisi galat adalah temuan **Berat**: catat alamat, tombol yang ditekan, dan jamnya.
-9. PDF, Excel, dan Word diperiksa isinya dan tampilannya (buka atau ubah menjadi gambar), bukan hanya bahwa berkasnya terunduh.
+9. PDF, Excel, dan Word diperiksa isinya dan tampilannya, bukan hanya bahwa berkasnya terunduh (lihat Unduhan dan pemeriksaan berkas).
 10. Tulis fakta yang kamu lihat. Jangan menebak penyebab teknis.
 
 ## Menjaga kemajuan (kuota bisa habis)
@@ -63,7 +63,7 @@ Terakhir diperbarui: <tanggal jam> · Sesi ke-<n>
 
 1. Pastikan `composer dev` dan `npm run dev` tidak berjalan, lalu:
    ```
-   New-Item -ItemType Directory -Force pengujian/uji-total/alat, pengujian/uji-total/layar
+   New-Item -ItemType Directory -Force pengujian/uji-total/alat, pengujian/uji-total/layar, pengujian/uji-total/unduhan/tampil
    php pengujian/uji-total/cadangan.php simpan
    if (Test-Path public/hot) { Remove-Item public/hot }
    if (Test-Path storage/logs/laravel.log) { Move-Item -Force storage/logs/laravel.log pengujian/uji-total/laravel-sebelum-uji.log }
@@ -138,7 +138,47 @@ Untuk setiap fitur uji **jalur berhasil, jalur gagal** (kosong, salah format, ba
 | H2 | Data murid lain | Impor Murid (benar dan salah), Kelengkapan Data, Akun Wali (buat, tautkan, nonaktifkan, aktivasi ulang), Data Tambahan wali, unggah KK dan akta |
 | I1 | Beranda dan grafik | Beranda setiap peran: klik tiap butir dan cocokkan angkanya dengan halaman tujuan; semua grafik beserta filternya |
 | I2 | Notifikasi dan email | Lonceng staf dan portal (tiap notifikasi membuka halaman yang benar), penanda angka di menu bawah portal, setiap jenis email di log: isi, tautan, dan desainnya (buka bagian HTML-nya di peramban, laptop dan 390 px) |
-| I3 | Unduhan | Setiap tombol unduh di setiap tabel, "Unduh data lengkap", Ekspor untuk EMIS: isi, filter yang dipakai, izin, dan catatannya di Log Aktivitas |
+| I3 | Unduhan | Semua butir N1 sampai N11 di Unduhan dan pemeriksaan berkas |
+
+### Unduhan dan pemeriksaan berkas
+
+**Simpan semua hasil unduhan di `D:\Laravel\Telaga\pengujian\uji-total\unduhan\`**, dengan nama `<kode>-<nama asli dari server>`.
+
+- Peramban otomatis biasanya menaruh unduhan di folder sementara yang terhapus saat peramban ditutup. Tangkap kejadian unduhannya dan simpan langsung ke folder di atas.
+- Jika perambanmu menyimpan sendiri, letaknya `$env:USERPROFILE\Downloads`. Salin hanya berkas yang baru saja kamu unduh, dan jangan membuka berkas lain di folder itu.
+- PDF yang terbuka di tab (bukan terunduh): ambil alamatnya dengan sesi masuk yang sama, lalu simpan.
+
+Cara memeriksa (alat sudah ada di komputer ini):
+
+- **PDF:** ubah tiap halaman menjadi gambar dengan Python `fitz` (PyMuPDF) ke `unduhan/tampil/`, lalu **lihat gambarnya**.
+- **Excel:** baca nilai dan jenis selnya dengan `openpyxl`. **Word:** baca dengan `python-docx`.
+- **Tampilan Excel dan Word:** ubah ke PDF, lalu lihat seperti PDF:
+  `& "C:\Program Files\LibreOffice\program\soffice.exe" --headless --convert-to pdf --outdir pengujian/uji-total/unduhan/tampil <berkas>`
+  Lembar Excel yang lebar wajar terpotong ke beberapa halaman saat diubah; yang dinilai lebar kolom, teks terpotong atau `###`, judul kolom, dan kerapian.
+
+| Kode | Unduhan |
+|---|---|
+| N1 | Rapor satu murid dan rapor hafalan (staf dan portal wali; draf bertanda pratinjau) |
+| N2 | PDF satu kelas dan Buku Induk (lewat antrean; periksa setiap halaman, urutan NIS) |
+| N3 | Lihat Contoh Rapor dan contoh rapor hafalan |
+| N4 | Surat PDF dan Word, serta Pratinjau PDF jenis surat (kop, nomor, tanda tangan, stempel) |
+| N5 | Kuitansi (staf dan wali) dan tanda terima pembagian tabungan |
+| N6 | Laporan Kas, Laporan Tabungan, Rekap Tunggakan: Excel dan PDF |
+| N7 | Rekap Absensi murid dan Rekap Pegawai: Excel dan PDF |
+| N8 | "Unduh tabel ini" di **setiap** tabel yang punya tombol unduh, sekali dengan filter, tab, pencarian, urutan, atau kolom tersembunyi |
+| N9 | "Unduh data lengkap" (Murid, Pendaftaran PPDB, Pembayaran, Pegawai), termasuk lembar tambahannya |
+| N10 | Ekspor untuk EMIS, Excel Daftar GTK, dan Excel Papan Data |
+| N11 | Template impor (murid, tunggakan, saldo awal): unduh, isi, unggah kembali |
+
+Untuk tiap berkas periksa:
+
+1. Terbuka tanpa rusak, dan nama berkasnya jelas.
+2. Isinya sama dengan layar: jumlah baris, total, dan saldo dihitung ulang; filter yang dipakai diikuti.
+3. Tanggal `dd/mm/yyyy`, Rupiah benar, NIK, NISN, NIS, dan nomor HP utuh (tidak menjadi `3,2E+15` atau kehilangan angka 0 di depan), huruf beraksen dan tanda petik tidak rusak, tidak ada rumus dari isian pengguna.
+4. Tata letak: tidak ada teks terpotong atau menimpa, halaman tidak terbelah janggal, tidak ada halaman kosong, kop dan tanda tangan di tempatnya.
+5. Peran yang tidak berizin tidak bisa mengunduhnya lewat alamat langsung, dan unduhan data pribadi tercatat di Log Aktivitas.
+
+Di laporan, tulis tabel berkas: kode, nama berkas, akun, Lulus atau Gagal.
 
 ### Hak akses (semua peran)
 
