@@ -36,6 +36,16 @@ function tombolLagi(bilah, label) {
     return lagi;
 }
 
+// Ruang di bawah halaman setinggi bilah, agar isi dan footer tidak tertutup.
+function ukur(bilah) {
+    if (bilah.isConnected && bilah.classList.contains('telaga-bilah-aksi') && ! bilah.classList.contains('telaga-lembar-buka')) {
+        document.documentElement.style.setProperty('--telaga-bilah', `${bilah.offsetHeight}px`);
+    }
+}
+
+// Tinggi bilah berubah saat lebar layar berubah (tombol turun atau kembali sebaris), jadi diukur ulang.
+const pengamat = new ResizeObserver((daftar) => daftar.forEach(({ target }) => ukur(target)));
+
 function tata() {
     const halaman = document.querySelector('.fi-page');
     const bilah = halaman?.querySelector('.fi-header-actions-ctn');
@@ -73,10 +83,8 @@ function tata() {
         deret.append(tombolLagi(bilah, label));
     }
 
-    // Ruang di bawah halaman setinggi bilah, agar isi dan footer tidak tertutup.
-    if (! bilah.classList.contains('telaga-lembar-buka')) {
-        document.documentElement.style.setProperty('--telaga-bilah', `${bilah.offsetHeight}px`);
-    }
+    ukur(bilah);
+    pengamat.observe(bilah);
 }
 
 // Ketukan di luar daftar hanya menutupnya; memilih aksi menutup daftar lalu menjalankan aksinya.

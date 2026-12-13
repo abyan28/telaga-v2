@@ -78,6 +78,15 @@ class PerbaikanCssPanelTest extends TestCase
         $this->assertMatchesRegularExpression("/telaga-cari-buka:has\(> \.telaga-dt-mode\[data-mode='ikon'\]\) \.fi-ta-search-field\s*\{[^}]*flex:\s*0 1 18\.75rem;/", $tema);
     }
 
+    /**
+     * Tombol × tetap 36 px di tepi kanan kotak cari, dan ruang untuk bilah tombol ponsel mengikuti tinggi bilah.
+     */
+    public function test_tombol_tutup_cari_dan_ruang_bilah_aksi_tidak_melebar(): void
+    {
+        $this->assertMatchesRegularExpression('/\.fi-input-wrp > \.telaga-dt-tutup\s*\{[^}]*flex:\s*0 0 2\.25rem;/', $this->tema());
+        $this->assertStringContainsString('new ResizeObserver', (string) file_get_contents(resource_path('js/bilah-aksi.js')));
+    }
+
     public function test_tabel_kosong_memakai_ikon_kotak_masuk_bukan_silang(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());

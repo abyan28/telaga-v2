@@ -45,7 +45,7 @@
         </div>
     </header>
 
-    <main id="isi" class="mx-auto w-full max-w-2xl px-4 pb-28 pt-6">
+    <main id="isi" class="mx-auto w-full max-w-2xl px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6">
         @if ($judul)
             <h1 class="mb-4 text-xl font-bold text-tinta">{{ $judul }}</h1>
         @endif
