@@ -2,7 +2,9 @@
 
 Salin seluruh isi file ini ke Gemini sebagai satu prompt. Gemini butuh akses terminal di folder projek dan kendali browser (misalnya Antigravity). Pekerjaannya panjang dan boleh dibagi ke beberapa sesi (lihat Menjaga kemajuan).
 
-Sebelum dimulai, pemilik projek menekan **Start All** di Laragon. Jalankan pada hari Senin sampai Jumat di dalam semester (sampai 18 Desember 2026), karena absensi "hari ini" hanya dapat diisi pada hari sekolah.
+Sebelum dimulai, pemilik projek menekan **Start All** di Laragon. Jalankan paling lambat 19 Desember 2026 (akhir semester), karena absensi "hari ini" hanya dapat diisi di dalam semester.
+
+**Absensi di hari Sabtu atau Minggu:** centang hari itu di Pengaturan, bagian Hari Sekolah dan Rapor, lalu isi jam kerjanya di Absensi Pegawai, tab Jam Kerja. Berlaku untuk absensi murid dan pegawai. Sebelum dicentang, periksa dulu bahwa aplikasi menolak absensi di hari itu. Sesudah butir E1 dan G2 selesai, kembalikan ke Senin sampai Jumat, karena pengaturan ini juga mengubah rekap hari yang sudah lewat.
 
 ---
 
