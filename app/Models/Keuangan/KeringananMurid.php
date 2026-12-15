@@ -163,6 +163,11 @@ class KeringananMurid extends Model
 
         $mulai = $this->berlaku_mulai->translatedFormat('F Y');
 
+        // Diganti oleh keringanan baru yang mulai di bulan yang sama: berakhir sebelum sempat mulai.
+        if ($this->berlaku_sampai !== null && $this->berlaku_sampai->lt($this->berlaku_mulai)) {
+            return 'Digantikan sebelum berlaku';
+        }
+
         return $this->berlaku_sampai === null ? "mulai {$mulai}" : "{$mulai} – {$this->berlaku_sampai->translatedFormat('F Y')}";
     }
 

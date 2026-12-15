@@ -41,9 +41,9 @@
             if (digit === '') {
                 if (a.wajib) pesan = 'Wajib diisi.';
             } else if (a.min !== null && Number(digit) < a.min) {
-                pesan = 'Nominal minimal Rp ' + this.format(a.min) + '.';
+                pesan = 'Nominal minimal Rp' + this.format(a.min) + '.';
             } else if (a.max !== null && Number(digit) > a.max) {
-                pesan = 'Nominal maksimal Rp ' + this.format(a.max) + '.';
+                pesan = 'Nominal maksimal Rp' + this.format(a.max) + '.';
             }
 
             this.pesanKlien = pesan;
@@ -117,5 +117,8 @@
         class="mt-1.5 text-sm font-medium text-bahaya"
     ></p>
 
-    <x-isian.galat :id="$id" :pesan="$pesan" />
+    {{-- Pesan server disembunyikan selagi pesan peramban tampil, agar satu sebab tidak muncul dua kali. --}}
+    <div x-show="!(disentuh && pesanKlien !== '')">
+        <x-isian.galat :id="$id" :pesan="$pesan" />
+    </div>
 </div>

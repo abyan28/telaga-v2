@@ -371,4 +371,14 @@ class KeringananMuridTest extends TestCase
         $this->assertSame(110_000, $rekap['jumlah']);
         $this->assertSame(0, app(RekapKeringanan::class)->handle(2026)['jumlah']);
     }
+
+    public function test_masa_berlaku_keringanan_yang_digantikan_sebelum_mulai_tidak_terbalik(): void
+    {
+        $biasa = new KeringananMurid(['sasaran' => 'spp', 'berlaku_mulai' => '2026-12-01', 'berlaku_sampai' => '2027-02-01']);
+        $this->assertSame('Desember 2026 – Februari 2027', $biasa->masaBerlaku());
+
+        // Keringanan pengganti mulai di bulan yang sama, sehingga yang lama berakhir sebulan sebelum mulainya.
+        $diganti = new KeringananMurid(['sasaran' => 'spp', 'berlaku_mulai' => '2026-12-01', 'berlaku_sampai' => '2026-11-01']);
+        $this->assertSame('Digantikan sebelum berlaku', $diganti->masaBerlaku());
+    }
 }

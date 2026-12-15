@@ -213,6 +213,14 @@ class KomponenTest extends TestCase
             ->assertSee('\\u0022wajib\\u0022:true', false);
     }
 
+    public function test_pesan_nominal_ditulis_tanpa_spasi_dan_pesan_server_tidak_ganda(): void
+    {
+        $this->blade('<x-isian.nominal nama="nominal" label="Nominal" wajib :minimal="1" galat="Jumlah bayar minimal Rp1." />')
+            ->assertSee("'Nominal minimal Rp' + this.format", false)
+            ->assertDontSee("'Nominal minimal Rp ' + this.format", false)
+            ->assertSee("x-show=\"!(disentuh && pesanKlien !== '')\"", false);
+    }
+
     public function test_unggah_berkas_membawa_daftar_format_dan_pesan_wajib(): void
     {
         $this->blade('<x-unggah-berkas nama="bukti" label="Bukti" wajib accept="image/png,.pdf" format-teks="PNG atau PDF" :batas-mb="2" />')
