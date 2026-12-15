@@ -173,7 +173,7 @@ class AkunStafResource extends Resource
                             default => 'gray',
                         }),
                     TextColumn::make('terakhir_login_pada')
-                        ->label('Login Terakhir')
+                        ->label('Terakhir Masuk')
                         ->dateTime('d/m/Y H:i')
                         ->placeholder('Belum pernah')
                         ->toggleable()

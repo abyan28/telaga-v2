@@ -181,7 +181,7 @@ class LandingPageTest extends TestCase
         $this->atur(KunciPengaturan::Npsn, '12345678');
 
         $this->get('/')->assertSee('Yayasan Contoh')->assertSee('NPSN 12345678')
-            ->assertSee('© '.now()->year.' RA Contoh. All Rights Reserved.')
+            ->assertSee('© '.now()->year.' RA Contoh. Hak cipta dilindungi.')
             ->assertSee('Kenalkan si kecil pada Al Kautsar');
     }
 
@@ -232,7 +232,7 @@ class LandingPageTest extends TestCase
             ->assertSee('aria-label="Bagian halaman"', false)
             ->assertSee('href="'.route('beranda').'#ppdb"', false)
             ->assertSee('role="switch"', false)
-            ->assertSee('All Rights Reserved.');
+            ->assertSee('Hak cipta dilindungi.');
     }
 
     public function test_kalimat_sesudah_kata_berganti_pindah_baris(): void

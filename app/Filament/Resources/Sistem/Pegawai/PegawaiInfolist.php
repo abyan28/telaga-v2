@@ -92,7 +92,7 @@ class PegawaiInfolist
                     self::teks('username', 'Username')->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->username),
                     self::teks('status_akun', 'Status Akun')
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : AkunStafResource::labelStatus($pegawai->akun->status)),
-                    self::teks('login_terakhir', 'Login Terakhir')
+                    self::teks('login_terakhir', 'Terakhir Masuk')
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : ($pegawai->akun->terakhir_login_pada?->format('d/m/Y H:i') ?? 'Belum pernah')),
                     self::teks('peran', 'Peran')
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->peran->pluck('nama')->join(', ') ?: null),

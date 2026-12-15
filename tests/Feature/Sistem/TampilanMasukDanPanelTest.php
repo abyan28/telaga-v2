@@ -170,7 +170,7 @@ class TampilanMasukDanPanelTest extends TestCase
             ->get('/staf/manajemen-akun')
             ->assertOk()
             // Kolom aksi berjudul "Aksi"; tabel lebar dengan banyak aksi memakai menu tiga titik.
-            ->assertSeeInOrder(['Login Terakhir', 'Aksi'])
+            ->assertSeeInOrder(['Terakhir Masuk', 'Aksi'])
             ->assertSee('Aksi Lainnya', false);
     }
 
@@ -229,5 +229,14 @@ class TampilanMasukDanPanelTest extends TestCase
         $tema = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
 
         $this->assertMatchesRegularExpression('/\.fi-btn\.fi-color-primary:not\(\.fi-outlined\)\s*\{[^}]*--text:\s*white;[^}]*--hover-text:\s*white;[^}]*--dark-text:\s*#0b1f1c;[^}]*--dark-hover-text:\s*#0b1f1c;/', $tema);
+    }
+
+    /**
+     * Pengguna yang sesinya habis diarahkan ke halaman masuk dengan pesan berbahasa Indonesia (T12 uji akhir).
+     */
+    public function test_halaman_masuk_menjelaskan_sesi_yang_berakhir(): void
+    {
+        $this->get('/login?sesi=berakhir')->assertOk()->assertSee('Sesi Anda telah berakhir. Silakan masuk kembali.');
+        $this->get('/login')->assertOk()->assertDontSee('Sesi Anda telah berakhir');
     }
 }

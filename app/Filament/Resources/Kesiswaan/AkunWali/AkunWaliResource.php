@@ -233,7 +233,7 @@ class AkunWaliResource extends Resource
                             Akun::STATUS_BELUM_AKTIF => 'warning',
                             default => 'gray',
                         }),
-                    TextColumn::make('terakhir_login_pada')->label('Login Terakhir')->dateTime('d/m/Y H:i')->placeholder('Belum pernah')->toggleable()->sortable(),
+                    TextColumn::make('terakhir_login_pada')->label('Terakhir Masuk')->dateTime('d/m/Y H:i')->placeholder('Belum pernah')->toggleable()->sortable(),
                 ]),
             [
                 EditAction::make()

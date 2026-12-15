@@ -6,6 +6,7 @@ use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Keuangan\JenisAkunKas;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\KerangkaProfil;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Wilayah;
@@ -40,6 +41,8 @@ use UnitEnum;
  */
 class Pengaturan extends Page
 {
+    use DenganBerandaDiRute;
+
     protected static ?string $title = 'Pengaturan';
 
     protected static ?string $slug = 'pengaturan';
@@ -135,7 +138,7 @@ class Pengaturan extends Page
                     TextInput::make(KunciPengaturan::KepanjanganAplikasi->value)
                         ->label('Kepanjangan Nama Aplikasi')
                         ->placeholder((string) KunciPengaturan::KepanjanganAplikasi->bawaan())
-                        ->helperText('Tampil di halaman masuk dan kaki dashboard. Kosongkan untuk memakai bawaan.')
+                        ->helperText('Tampil di halaman masuk dan kaki panel. Kosongkan untuk memakai bawaan.')
                         ->maxLength(150)
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     TextInput::make(KunciPengaturan::NamaSekolah->value)

@@ -67,7 +67,7 @@ class FooterDanJudulTabTest extends TestCase
             ->assertSee('telaga-footer', false)
             ->assertSee("&copy; {$tahun} RA Al Kautsar", false)
             ->assertSee('TELAGA - Teknologi Layanan Akademik &amp; Guru Al Kautsar', false)
-            ->assertSee('All Rights Reserved.')
+            ->assertSee('Hak cipta dilindungi.')
             ->assertSee('telaga-merek-sekolah', false);
     }
 
