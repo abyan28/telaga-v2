@@ -29,7 +29,7 @@
                         @endif
                     </p>
                 </div>
-                <div class="flex shrink-0 flex-col items-end gap-1">
+                <div class="flex max-w-full shrink-0 flex-col items-end gap-1">
                     <span class="angka font-semibold text-tinta">{{ \App\Support\Rupiah::format($belumLunas ? $satu->sisa() : $satu->nominal) }}</span>
                     @if ($satu->getAttribute('bukti_menunggu'))
                         <x-label-status warna="peringatan">Menunggu verifikasi</x-label-status>
