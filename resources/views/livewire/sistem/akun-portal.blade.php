@@ -71,7 +71,12 @@
                     pesan-pola="Hanya huruf, angka, titik, garis bawah, dan tanda minus."
                     :galat="$errors->first('username.username')"
                 />
-                <x-status-username :status="$statusUsername" :awal="$akun->username" class="mt-1.5" />
+                @php
+                    // Galat simpan dan hasil pengecekan memakai kalimat yang sama; cukup satu yang tampil.
+                    $galatUsername = $errors->first('username.username');
+                    $sudahTertulis = $galatUsername !== '' && $galatUsername === \App\Actions\Sistem\UsernameAkun::pesan($statusUsername);
+                @endphp
+                <x-status-username :status="$sudahTertulis ? '' : $statusUsername" :awal="$akun->username" class="mt-1.5" />
             </div>
             <div class="flex flex-wrap justify-end gap-2">
                 <x-tombol jenis="kedua" x-on:click="$dispatch('tutup-dialog', 'ganti-username')">Batal</x-tombol>

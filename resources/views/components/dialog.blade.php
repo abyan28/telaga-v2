@@ -6,9 +6,12 @@
     $this->dispatch('buka-dialog', id: 'id-dialog') (wajib bernama: parameter tanpa nama sampai
     di peramban sebagai larik). Tutup dengan tombol di dalamnya:
     x-on:click="$dispatch('tutup-dialog', 'id-dialog')".
+    wire:ignore.self menjaga atribut open dari penimpaan saat Livewire menggambar ulang isi dialog
+    (misalnya galat validasi), sehingga dialog tetap terbuka dan galatnya terlihat.
 --}}
 <dialog
     id="dialog-{{ $id }}"
+    wire:ignore.self
     x-data
     x-on:buka-dialog.window="if (($event.detail?.id ?? $event.detail) === '{{ $id }}') $el.showModal()"
     x-on:tutup-dialog.window="if (($event.detail?.id ?? $event.detail) === '{{ $id }}') $el.close()"

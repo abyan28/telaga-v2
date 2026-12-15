@@ -219,6 +219,31 @@ class PortalAkunTest extends TestCase
         $this->assertAuthenticatedAs($this->wali);
     }
 
+    public function test_dialog_tidak_ikut_ditimpa_saat_livewire_menggambar_ulang(): void
+    {
+        // Tanpa wire:ignore.self, atribut open dihapus saat galat validasi tampil, sehingga dialog menutup sendiri (T11).
+        $isi = $this->get('/portal/akun')->assertOk()->getContent();
+
+        foreach (['ganti-username', 'ganti-kata-sandi', 'ganti-email', 'keluar-perangkat'] as $dialog) {
+            $this->assertMatchesRegularExpression('/<dialog\s+id="dialog-'.$dialog.'"\s+wire:ignore\.self/', $isi);
+        }
+    }
+
+    public function test_galat_username_dipakai_tidak_tampil_ganda(): void
+    {
+        Akun::factory()->create(['username' => 'dipakai']);
+
+        $halaman = Livewire::test(AkunPortal::class)
+            ->set('username', 'dipakai')
+            ->call('gantiUsername')
+            ->assertHasErrors(['username.username']);
+
+        $this->assertSame(1, substr_count($halaman->html(), 'Username sudah dipakai akun lain.'));
+
+        // Mengetik lagi membersihkan galat lama; hasil pengecekan tampil sendiri.
+        $halaman->set('username', 'bebas.baru')->assertHasNoErrors()->assertSee('Username tersedia.');
+    }
+
     public function test_galat_satu_dialog_tidak_muncul_di_dialog_lain(): void
     {
         // Kata sandi salah di dialog ganti email tidak boleh tampil di isian dialog keluar dari perangkat lain.

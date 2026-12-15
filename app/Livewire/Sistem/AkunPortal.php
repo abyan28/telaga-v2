@@ -56,6 +56,7 @@ class AkunPortal extends Component
      */
     public function updatedUsername(UsernameAkun $pemeriksa): void
     {
+        $this->resetErrorBag('username.username');
         $this->statusUsername = trim($this->username) === '' ? '' : $pemeriksa->status($this->username, $this->akun());
     }
 
