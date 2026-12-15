@@ -98,6 +98,21 @@ class BukaKembaliKeputusan
     }
 
     /**
+     * Apakah keputusan pendaftaran ini dapat dibuka kembali. Diterima selalu diperiksa saat dijalankan. Ditolak atau
+     * Dibatalkan hanya jika sebelumnya belum diterima dan bukan pengunduran diri setelah diterima (ditandai potongan).
+     */
+    public static function dapatDibukaKembali(Pendaftaran $pendaftaran): bool
+    {
+        if ($pendaftaran->status === StatusPendaftaran::Diterima) {
+            return true;
+        }
+
+        $tujuan = UbahStatusPendaftaran::sebelumKeputusan($pendaftaran);
+
+        return $tujuan !== null && $tujuan !== StatusPendaftaran::Diterima && $pendaftaran->persen_potongan === null;
+    }
+
+    /**
      * Ditolak atau Dibatalkan sebelum diterima: status tujuan dari riwayat. Butuh kursi jika status itu menahan kursi,
      * dan periode Dibuka jika status itu Daftar tunggu. Biaya pendaftaran yang ikut dibatalkan dibuat lagi dan
      * rinciannya masuk ke kabar perubahan keputusan, sehingga wali cukup menerima satu email.
@@ -110,7 +125,7 @@ class BukaKembaliKeputusan
     {
         $tujuan = UbahStatusPendaftaran::sebelumKeputusan($pendaftaran);
 
-        if ($tujuan === null || $tujuan === StatusPendaftaran::Diterima || $pendaftaran->persen_potongan !== null) {
+        if (! self::dapatDibukaKembali($pendaftaran)) {
             throw ValidationException::withMessages(['alasan' => 'Pengunduran diri setelah diterima tidak dapat diubah. Anak perlu mendaftar lagi.']);
         }
 

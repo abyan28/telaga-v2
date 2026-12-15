@@ -372,7 +372,7 @@ class PeriksaPendaftaran extends Page
                     'Pengunduran diri dicatat dan tagihan disesuaikan. Wali dikabari lewat email dan notifikasi portal.',
                 )),
             $this->aksiAlasan('bukaKembali', 'Ubah Keputusan', 'lucide-rotate-ccw', 'gray', 'alasan', 'Alasan')
-                ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Diterima, StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan], true))
+                ->visible(fn (): bool => $this->bolehPeriksa() && in_array($this->status(), [StatusPendaftaran::Diterima, StatusPendaftaran::Ditolak, StatusPendaftaran::Dibatalkan], true) && BukaKembaliKeputusan::dapatDibukaKembali($this->pendaftaran()))
                 ->modalDescription(fn (): HtmlString => PoinDialog::buat($this->status() === StatusPendaftaran::Diterima
                     ? [
                         'Penerimaan ditarik dan pendaftaran kembali menunggu diperiksa.',

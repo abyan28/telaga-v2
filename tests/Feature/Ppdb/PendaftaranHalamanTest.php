@@ -167,6 +167,18 @@ class PendaftaranHalamanTest extends TestCase
         $this->assertSame(StatusPendaftaran::Ditolak, $pendaftaran->refresh()->status);
     }
 
+    public function test_ubah_keputusan_tersembunyi_untuk_pengunduran_diri_setelah_diterima(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        // Pengunduran diri setelah diterima ditandai potongan yang tersimpan; keputusannya tidak dapat dibuka kembali.
+        $pendaftaran->forceFill(['status' => StatusPendaftaran::Dibatalkan, 'persen_potongan' => 30, 'nominal_potongan' => 975000])->save();
+
+        Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])
+            ->assertActionHidden('bukaKembali');
+    }
+
     public function test_kepala_ra_dan_bendahara_hanya_melihat(): void
     {
         $pendaftaran = $this->kirim();
