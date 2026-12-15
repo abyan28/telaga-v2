@@ -6,14 +6,16 @@ use App\Actions\Ppdb\BeriNis;
 use App\Actions\Ppdb\TerapkanCalonPpdb;
 use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Rapor\StatusRapor;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Ppdb\Pendaftaran;
+use App\Models\Rapor\Rapor;
 
 /**
  * Peringatan yang ditampilkan sebelum tahun ajaran diaktifkan (alur 4). Peringatan tidak memblokir.
- * Task rapor menambah pemeriksaannya di sini, misalnya rapor yang belum terbit. Calon PPDB diperiksa lewat
+ * Rapor tahun ajaran yang masih Aktif dan belum terbit disebut lewat `raporBelumTerbit()`. Calon PPDB diperiksa lewat
  * `TerapkanCalonPpdb::pilah()`.
  */
 class PeringatanAktivasi
@@ -66,6 +68,12 @@ class PeringatanAktivasi
             $peringatan[] = count($dilewati)." rencana kenaikan akan dilewati: {$this->contoh($dilewati)}.";
         }
 
+        $raporBelumTerbit = $this->raporBelumTerbit($tahun);
+
+        if ($raporBelumTerbit !== null) {
+            $peringatan[] = $raporBelumTerbit;
+        }
+
         array_push($peringatan, ...$this->calonPpdb($tahun));
 
         $terlaluAwal = $this->aktivasiTerlaluAwal($tahun);
@@ -75,6 +83,35 @@ class PeringatanAktivasi
         }
 
         return $peringatan;
+    }
+
+    /**
+     * Rapor tahun ajaran yang masih Aktif yang belum terbit (versi terbaru masih Draf, Diajukan, atau Dikembalikan),
+     * karena tahun itu menjadi Selesai dan datanya dikunci saat `$tahun` diaktifkan. Null jika tidak ada.
+     */
+    private function raporBelumTerbit(TahunAjaran $tahun): ?string
+    {
+        $lama = TahunAjaran::aktif();
+
+        if ($lama === null || $lama->is($tahun)) {
+            return null;
+        }
+
+        $rapor = Rapor::query()
+            ->versiTerbaru()
+            ->where('status', '!=', StatusRapor::Terbit->value)
+            ->whereHas('semester', fn ($semester) => $semester->where('tahun_ajaran_id', $lama->id))
+            ->with('murid:id,nama_lengkap')
+            ->get();
+
+        if ($rapor->isEmpty()) {
+            return null;
+        }
+
+        $nama = $rapor->map(fn (Rapor $r): string => $r->murid->nama_lengkap)->unique()->sort()->values();
+        $jumlah = $rapor->count();
+
+        return "{$jumlah} rapor tahun ajaran {$lama->nama} belum terbit dan akan dikunci: {$this->contoh($nama->all())}.";
     }
 
     /**

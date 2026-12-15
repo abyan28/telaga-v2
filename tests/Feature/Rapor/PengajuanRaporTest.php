@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Rapor;
 
+use App\Actions\Kesiswaan\PeringatanAktivasi;
 use App\Actions\Rapor\AjukanRapor;
 use App\Actions\Rapor\BuatDrafRapor;
 use App\Actions\Rapor\BukaRevisiRapor;
@@ -71,6 +72,29 @@ class PengajuanRaporTest extends TestCase
     {
         Carbon::setTestNow();
         parent::tearDown();
+    }
+
+    // ---- Peringatan aktivasi tahun ajaran ----
+
+    /**
+     * Sebelum tahun ajaran berikutnya diaktifkan, peringatan menyebut rapor tahun yang masih Aktif yang belum terbit
+     * (alur 4, Tahun ajaran). Peringatan hilang setelah semua rapor terbit dan tidak pernah memblokir aktivasi.
+     */
+    public function test_peringatan_aktivasi_menyebut_rapor_tahun_lama_yang_belum_terbit(): void
+    {
+        $berikutnya = $this->buatTahun(2028);
+
+        $rapor = fn (): string => collect(app(PeringatanAktivasi::class)->untuk($berikutnya))->first(fn (string $kalimat): bool => str_contains($kalimat, 'belum terbit')) ?? '';
+
+        $this->assertStringContainsString('2 rapor tahun ajaran 2027/2028 belum terbit', $rapor());
+        $this->assertStringContainsString('Aisyah Putri', $rapor());
+
+        Rapor::query()->where('murid_id', $this->aisyah->id)->update(['status' => StatusRapor::Terbit->value]);
+        $this->assertStringContainsString('1 rapor tahun ajaran 2027/2028 belum terbit', $rapor());
+        $this->assertStringNotContainsString('Aisyah Putri', $rapor());
+
+        Rapor::query()->update(['status' => StatusRapor::Terbit->value]);
+        $this->assertSame('', $rapor());
     }
 
     // ---- Kelengkapan ----
