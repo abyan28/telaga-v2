@@ -137,6 +137,24 @@ class KuitansiTest extends TestCase
         $this->assertStringContainsString('attachment; filename=kuitansi-KW-2027-00001.pdf', (string) $unduh->headers->get('content-disposition'));
     }
 
+    /**
+     * Kuitansi enam baris tagihan tetap satu halaman, tanda tangan tidak terpisah sendirian (T15 uji akhir).
+     */
+    public function test_kuitansi_enam_baris_muat_satu_halaman(): void
+    {
+        $murid = $this->buatMurid();
+        $tagihan = [];
+        foreach (['Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'] as $bulan) {
+            $tagihan[] = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => "SPP {$bulan} 2026", 'nominal' => 160_000]);
+        }
+        $pembayaran = $this->catat($tagihan, 960_000);
+        $this->actingAs($this->bendahara);
+
+        $isi = (string) $this->get(route('kuitansi', $pembayaran))->assertOk()->getContent();
+
+        $this->assertSame(1, preg_match_all('/\/Type\s*\/Page(?![a-z])/', $isi));
+    }
+
     public function test_isi_kuitansi_memuat_nomor_murid_rincian_terbilang_dan_pengesah(): void
     {
         $aisyah = $this->buatMurid(['nama_lengkap' => 'Aisyah Putri']);

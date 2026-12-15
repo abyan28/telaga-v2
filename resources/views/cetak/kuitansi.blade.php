@@ -51,9 +51,9 @@
     <style>
         @font-face { font-family: 'Arimo'; font-style: normal; font-weight: normal; src: url('{{ $huruf('Arimo-Regular.ttf') }}') format('truetype'); }
         @font-face { font-family: 'Arimo'; font-style: normal; font-weight: bold; src: url('{{ $huruf('Arimo-Bold.ttf') }}') format('truetype'); }
-        @page { margin: 10mm 12mm; }
+        @page { margin: 7mm 12mm; }
         * { box-sizing: border-box; }
-        body { font-family: 'Arimo', sans-serif; font-size: 9.5pt; color: #1a1a1a; margin: 0; }
+        body { font-family: 'Arimo', sans-serif; font-size: 9pt; color: #1a1a1a; margin: 0; }
         table { width: 100%; border-collapse: collapse; }
         .kop td { vertical-align: middle; }
         .kop .logo { width: 16mm; }
@@ -64,19 +64,19 @@
         .kop .judul .kata { font-size: 15pt; font-weight: bold; letter-spacing: 2pt; color: #1f5c46; }
         .kop .judul .nomor { font-size: 9pt; }
         .garis { border-bottom: 1.5pt solid #1f5c46; margin: 2mm 0 3mm; }
-        .identitas td { padding: 0.6mm 0; vertical-align: top; }
+        .identitas td { padding: 0.3mm 0; vertical-align: top; }
         .identitas .label { width: 32mm; color: #444; }
         .identitas .titik { width: 3mm; }
         .rincian { margin-top: 2.5mm; }
         .rincian th { text-align: left; font-size: 8.5pt; background: #eef3f0; border-bottom: 0.75pt solid #9bb5a9; padding: 1.2mm 2mm; }
-        .rincian td { padding: 1.2mm 2mm; border-bottom: 0.5pt solid #ddd; }
+        .rincian td { padding: 0.5mm 2mm; border-bottom: 0.5pt solid #ddd; }
         .rincian .angka { text-align: right; white-space: nowrap; }
         .rincian .total td { font-weight: bold; border-bottom: none; border-top: 0.75pt solid #9bb5a9; }
         .terbilang { margin-top: 2mm; padding: 1.5mm 2.5mm; background: #f6f6f1; border-left: 2pt solid #1f5c46; }
-        .kaki { margin-top: 3mm; }
+        .kaki { margin-top: 2mm; page-break-inside: avoid; }
         .kaki td { vertical-align: top; }
         .ttd { width: 55mm; text-align: center; }
-        .ttd .ruang { height: 14mm; }
+        .ttd .ruang { height: 9mm; }
         .ttd .nama { font-weight: bold; text-decoration: underline; }
         .catatan { font-size: 7.5pt; color: #555; }
         .cap { position: absolute; top: 46mm; left: 45mm; width: 100mm; text-align: center; border: 2.5pt solid #b3261e; color: #b3261e; font-size: 26pt; font-weight: bold; letter-spacing: 4pt; padding: 2mm 0 1mm; transform: rotate(-12deg); opacity: 0.55; }
