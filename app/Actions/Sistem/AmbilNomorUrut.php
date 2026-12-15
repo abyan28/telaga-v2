@@ -2,8 +2,8 @@
 
 namespace App\Actions\Sistem;
 
-use App\Models\Sistem\NomorUrut;
 use Illuminate\Support\Facades\DB;
+use RuntimeException;
 
 /**
  * Mengambil nomor berikutnya dari penghitung yang berurutan dan tidak boleh ganda
@@ -21,7 +21,16 @@ class AmbilNomorUrut
     public function handle(string $kunci): int
     {
         return DB::transaction(function () use ($kunci): int {
-            // Dua proses yang sama-sama membuat baris baru: salah satunya diabaikan, lalu keduanya mengunci baris yang sama.
+            // Baris yang sudah ada dinaikkan dengan satu UPDATE yang langsung mengunci eksklusif. Menyisipkan
+            // lebih dulu memegang kunci bersama pada baris itu, sehingga dua proses yang bersamaan saling
+            // menunggu dan salah satunya gagal dengan deadlock.
+            $nomor = $this->naikkan($kunci);
+
+            if ($nomor !== null) {
+                return $nomor;
+            }
+
+            // Masa berlaku baru: dua proses yang sama-sama membuat baris, salah satunya diabaikan.
             DB::table('nomor_urut')->insertOrIgnore([
                 'kunci' => $kunci,
                 'nomor_terakhir' => 0,
@@ -29,11 +38,20 @@ class AmbilNomorUrut
                 'updated_at' => now(),
             ]);
 
-            $baris = NomorUrut::query()->where('kunci', $kunci)->lockForUpdate()->firstOrFail();
-            $baris->nomor_terakhir++;
-            $baris->save();
-
-            return $baris->nomor_terakhir;
+            return $this->naikkan($kunci) ?? throw new RuntimeException("Penghitung {$kunci} tidak dapat dibuat.");
         });
+    }
+
+    /**
+     * Menaikkan penghitung satu angka dan membaca nilainya pada koneksi yang sama. Null jika barisnya belum ada.
+     */
+    private function naikkan(string $kunci): ?int
+    {
+        $berubah = DB::table('nomor_urut')->where('kunci', $kunci)->update([
+            'nomor_terakhir' => DB::raw('LAST_INSERT_ID(nomor_terakhir + 1)'),
+            'updated_at' => now(),
+        ]);
+
+        return $berubah === 0 ? null : (int) DB::selectOne('select LAST_INSERT_ID() as nomor')->nomor;
     }
 }

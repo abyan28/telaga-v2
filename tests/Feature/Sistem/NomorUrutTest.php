@@ -66,4 +66,25 @@ class NomorUrutTest extends TestCase
 
         NomorUrut::create(['kunci' => 'nis:2027', 'nomor_terakhir' => 5]);
     }
+
+    /**
+     * Baris yang sudah ada dinaikkan dengan satu UPDATE yang langsung mengunci eksklusif. Menyisipkan lebih
+     * dulu (INSERT IGNORE) memegang kunci bersama pada baris yang ada, sehingga dua proses yang meminta
+     * bersamaan saling menunggu dan salah satunya gagal dengan deadlock.
+     */
+    public function test_baris_yang_sudah_ada_dinaikkan_tanpa_menyisipkan_lebih_dulu_agar_tidak_deadlock(): void
+    {
+        $ambil = app(AmbilNomorUrut::class);
+        $ambil->handle('surat:2026/2027');
+
+        $perintah = [];
+        DB::listen(function ($query) use (&$perintah): void {
+            $perintah[] = strtolower($query->sql);
+        });
+
+        $this->assertSame(2, $ambil->handle('surat:2026/2027'));
+
+        $this->assertSame([], array_values(array_filter($perintah, fn (string $sql): bool => str_starts_with($sql, 'insert'))));
+        $this->assertNotEmpty(array_filter($perintah, fn (string $sql): bool => str_starts_with($sql, 'update `nomor_urut`')));
+    }
 }
