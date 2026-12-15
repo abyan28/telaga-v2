@@ -336,3 +336,14 @@ Database lokal dicadangkan lalu dipulihkan (satu rapor perlu disetujui untuk men
 | T18 | Lulus. Judul 90 huruf tanpa spasi di 1366, 768, dan 360 px: tidak ada gulir mendatar dan di layar lebar judul berhenti sebelum ilustrasi |
 | T19 | Lulus. Rapor disetujui lewat UI, lalu saringan Status dihapus: 11 baris termasuk 2 Terbit, tanpa 5xx, dan menu baris Terbit memuat Buka Revisi |
 
+## Temuan tambahan dari penyusunan skrip uji akhir (bukan dari Gemini, 2026-12-15)
+Lima poin ini dicatat Claude saat menyusun skrip uji dan tidak ada di laporan Gemini. Semuanya terbukti masih ada, lalu diperbaiki dan dilihat lewat Playwright.
+
+| Poin | Hasil |
+|---|---|
+| Tombol unduh dan tambah hilang di ponsel Firefox dan WebKit (halaman Murid) | Terbukti di 390 px. Penyebab: lebar bawaan isian cari yang tertutup ikut dihitung di grup alat sehingga grup melebar dan tombol terdorong keluar layar. Kotak cari tertutup kini berlebar tetap. Setelah itu Firefox dan WebKit sama dengan Chromium, dan kotak cari tetap terbuka |
+| Excel "Unduh tabel ini" kolomnya sempit | Kolom kini selebar isi terpanjang (8 sampai 60 karakter); tes `ExcelTanpaRumusTest` |
+| "Landing page" tersisa di Isi Halaman | Teks foto pembuka diganti "Situs tampil tanpa foto pembuka." |
+| Tombol Pratinjau menutupi footer di ponsel | Halaman diberi ruang tambahan di bawah; footer tampak utuh |
+| Salah ketik "menerimang" di Setoran Tabungan | Jadi "menerimanya" |
+
