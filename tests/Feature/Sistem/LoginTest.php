@@ -86,6 +86,44 @@ class LoginTest extends TestCase
         $this->masuk('operator@contoh.test')->assertRedirect(url('/staf/profil'));
     }
 
+    public function test_tujuan_panel_staf_tidak_dipakai_untuk_akun_yang_bukan_staf(): void
+    {
+        // T13: staf keluar lalu menekan Back, sehingga /staf tersimpan sebagai tujuan; wali yang masuk sesudahnya
+        // tidak boleh dibawa ke panel yang akan menolaknya (403).
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['email' => 'wali@contoh.test']);
+        $wali->anak()->attach(Murid::factory()->create()->id);
+        Akun::factory()->create(['email' => 'calon@contoh.test']);
+
+        foreach (['/staf', '/staf/murid', '/staf?tab=baru'] as $tujuan) {
+            $this->get($tujuan)->assertRedirect('/login');
+            $this->masuk('wali@contoh.test')->assertRedirect(route('portal.beranda'));
+            Auth::logout();
+
+            $this->get($tujuan)->assertRedirect('/login');
+            $this->masuk('calon@contoh.test')->assertRedirect(route('portal.pendaftaran'));
+            Auth::logout();
+        }
+    }
+
+    public function test_tujuan_di_luar_panel_staf_tetap_dipulihkan_untuk_wali(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['email' => 'wali@contoh.test']);
+        $wali->anak()->attach(Murid::factory()->create()->id);
+
+        $this->get('/portal/akun')->assertRedirect('/login');
+
+        $this->masuk('wali@contoh.test')->assertRedirect(url('/portal/akun'));
+    }
+
+    public function test_tujuan_yang_mirip_nama_panel_staf_tidak_ikut_dibuang(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['email' => 'wali@contoh.test']);
+        $wali->anak()->attach(Murid::factory()->create()->id);
+        session()->put('url.intended', url('/stafku/halaman'));
+
+        $this->masuk('wali@contoh.test')->assertRedirect(url('/stafku/halaman'));
+    }
+
     public function test_kegagalan_mendapat_pesan_yang_sama(): void
     {
         Akun::factory()->create(['email' => 'ada@contoh.test']);

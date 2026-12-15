@@ -60,6 +60,7 @@ class Login extends Component
 
         /** @var Akun $akun */
         $akun = Auth::user();
+        SesiAkun::buangTujuanPanelStafBagiNonStaf($akun);
 
         return $this->redirectIntended(SesiAkun::halamanAwal($akun));
     }

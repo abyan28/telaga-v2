@@ -34,6 +34,27 @@ class SesiAkun
     }
 
     /**
+     * Membuang tujuan tersimpan (url.intended) yang pasti ditolak untuk akun ini: alamat di bawah panel staf
+     * (/staf) bagi akun tanpa peran staf. Tujuan itu dapat tertinggal dari pengguna sebelumnya di peramban yang sama,
+     * misalnya staf yang keluar lalu menekan Back. Tanpa ini, wali yang masuk sesudahnya melihat galat 403.
+     * Setelah dibuang, redirectIntended() jatuh ke halamanAwal().
+     */
+    public static function buangTujuanPanelStafBagiNonStaf(Akun $akun): void
+    {
+        $tujuan = session('url.intended');
+
+        if (! is_string($tujuan) || $akun->punyaPeranStaf()) {
+            return;
+        }
+
+        $jalur = (string) parse_url($tujuan, PHP_URL_PATH);
+
+        if ($jalur === '/staf' || str_starts_with($jalur, '/staf/')) {
+            session()->forget('url.intended');
+        }
+    }
+
+    /**
      * Ke mana akun diarahkan setelah masuk: panel staf jika punya peran staf, formulir PPDB jika belum punya peran apa pun
      * (calon wali yang mendaftar lewat PPDB, spec 4.2), selain itu portal.
      */
