@@ -457,6 +457,12 @@ class PengajuanRaporTest extends TestCase
         Livewire::test(PersetujuanRapor::class)
             ->filterTable('status', StatusRapor::Terbit->value)
             ->assertCanSeeTableRecords([$a])
+            ->assertTableActionVisible('bukaRevisi', $a)
+            ->tap(function ($tes): void {
+                foreach ($tes->instance()->getTableRecords() as $baris) {
+                    $this->assertTrue($baris->relationLoaded('murid') && $baris->kelas->relationLoaded('tahunAjaran'), 'Baris rapor harus memuat murid dan kelas.tahunAjaran sekaligus (T19 uji akhir).');
+                }
+            })
             ->callTableAction('bukaRevisi', $a, ['alasan' => 'Perbaikan nama'])
             ->assertHasNoTableActionErrors();
 

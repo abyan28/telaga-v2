@@ -102,7 +102,7 @@ class PersetujuanRapor extends Page implements HasTable
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->query(fn (): Builder => Rapor::query()->jenis(static::jenis())->versiTerbaru()->with(['murid', 'kelas', 'semester.tahunAjaran']))
+                ->query(fn (): Builder => Rapor::query()->jenis(static::jenis())->versiTerbaru()->with(['murid', 'kelas.tahunAjaran', 'semester.tahunAjaran']))
                 ->defaultSort('diajukan_pada', 'desc')
                 ->paginated([25, 50, 100])
                 ->columns([
