@@ -323,3 +323,16 @@ Dilakukan di database lokal yang dicadangkan lebih dulu, lalu dipulihkan. Tidak 
 | `N:AkunDinonaktifkan`, `L:akun.nonaktifkan_otomatis` | Lulus. Dengan tanggal dimajukan 31 hari, wali12 dan satu wali lain dinonaktifkan; log tampil di Log Aktivitas, dan halaman login wali12 menawarkan aktivasi ulang |
 | `T:Sistem/Pegawai#profil`, `KeringananMurid#ajukanKeringanan`, `#ringankanTunggakan` | Bukan kekurangan: aksinya hanya dipasang di Akun Staf dan tab Keringanan murid, bukan di halaman yang tercantum di inventori. Sudah lulus di tempat pemasangannya |
 
+## Cek ulang perbaikan di browser (Claude, Playwright, 2026-12-15)
+Database lokal dicadangkan lalu dipulihkan (satu rapor perlu disetujui untuk menguji T19).
+
+| Temuan | Hasil |
+|---|---|
+| T5 | Lulus. Rute diawali Beranda di `/staf/pengaturan`, `/staf/profil`, `/staf/impor-murid`, `/staf/murid/1`, dan `/staf/murid/tambah` |
+| T8, T9, T16, T17 | Lulus (lihat status kelompok A) |
+| T12 | Lulus. Sesi dihapus lalu Simpan ditekan: tanpa dialog bawaan peramban, diarahkan ke `/login?sesi=berakhir`, pesan Indonesia tampil |
+| T14 | Lulus. Dialog Bayar Tagihan Ahmad Fauzan Santoso terbuka dan memuat dua pilihan tagihan, tanpa 5xx |
+| T15 | Lulus. `/kuitansi/59` (6 baris) kini 1 halaman |
+| T18 | Lulus. Judul 90 huruf tanpa spasi di 1366, 768, dan 360 px: tidak ada gulir mendatar dan di layar lebar judul berhenti sebelum ilustrasi |
+| T19 | Lulus. Rapor disetujui lewat UI, lalu saringan Status dihapus: 11 baris termasuk 2 Terbit, tanpa 5xx, dan menu baris Terbit memuat Buka Revisi |
+
