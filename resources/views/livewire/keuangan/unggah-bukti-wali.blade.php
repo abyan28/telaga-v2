@@ -51,7 +51,7 @@
 
                     <x-isian nama="tanggal_bayar" label="Tanggal Transfer" jenis="date" wajib wire:model="tanggal_bayar" :max="today()->toDateString()" />
 
-                    <x-isian nama="bank_asal" label="Bank Asal" wajib :panjang-max="50" wire:model="bank_asal" petunjuk="Bank atau dompet digital yang Anda pakai, misalnya BRI atau DANA." />
+                    <x-isian.pilihan-bank nama="bank_asal" label="Bank Asal" wajib :daftar="$daftarBank" wire:model="bank_asal" petunjuk="Bank atau dompet digital yang Anda pakai untuk mengirim. Tidak ada di daftar? Pilih Lainnya." />
 
                     <fieldset>
                         <legend class="mb-1.5 text-sm font-semibold text-tinta">Rekening Tujuan <span class="text-bahaya" aria-hidden="true">*</span><span class="sr-only">(wajib diisi)</span></legend>

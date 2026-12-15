@@ -12,6 +12,7 @@ use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\PilihanBank;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\AkunKas;
@@ -77,7 +78,7 @@ class AkunKasResource extends Resource
                 ->live()
                 ->disabled($terkunci)
                 ->dehydrated(),
-            TextInput::make('nama_bank')->label('Nama Bank')->maxLength(50)->required($bank)->visible($bank)->extraInputAttributes(ValidasiPeramban::atribut()),
+            ...PilihanBank::isian('nama_bank', 'Nama Bank', wajib: $bank, tampil: $bank),
             TextInput::make('nomor_rekening')->label('Nomor Rekening')->maxLength(30)->required($bank)->visible($bank)->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('atas_nama')->label('Atas Nama')->maxLength(100)->required($bank)->visible($bank)->extraInputAttributes(ValidasiPeramban::atribut()),
             Toggle::make('tampil_ke_wali')

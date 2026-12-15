@@ -4,6 +4,7 @@ namespace App\Livewire\Keuangan;
 
 use App\Actions\Keuangan\UnggahBuktiPembayaran;
 use App\Models\Keuangan\AkunKas;
+use App\Models\Keuangan\Bank;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
 use App\Support\Portal\KeuanganWali;
@@ -118,6 +119,7 @@ class UnggahBuktiWali extends Component
             'kembali' => $kembali = $this->halamanKembali($awal),
             'labelKembali' => $kembali === route('portal.tagihan') ? 'Kembali ke Tagihan' : 'Kembali ke PPDB',
             'rekening' => AkunKas::query()->tujuanWali()->orderBy('nama')->get(),
+            'daftarBank' => Bank::pilihanBertingkat(denganDompet: true),
             'totalDipilih' => $this->totalSisa($tagihan->reject(fn (Tagihan $t): bool => (bool) $t->getAttribute('bukti_menunggu'))),
         ]);
     }

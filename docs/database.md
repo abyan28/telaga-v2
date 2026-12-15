@@ -955,6 +955,7 @@ Daftar nama bank dan dompet digital untuk pilihan di isian bank. Disusun dari da
 | `id` | BIGINT UNSIGNED | ya | |
 | `nama` | VARCHAR(50) | ya | Unik. Nama yang dikenal wali, misalnya "Bank BCA" atau "GoPay". |
 | `jenis` | VARCHAR(15) | ya | `bank` atau `dompet_digital` |
+| `kelompok` | VARCHAR(15) | ya | Judul kelompok di pilihan: `bank`, `bank_digital`, `bank_syariah`, `bank_daerah`, atau `dompet_digital` (enum `KelompokBank`, yang juga menurunkan `jenis`) |
 | `created_at`, `updated_at` | | | |
 
 - Tidak merujuk dan tidak dirujuk tabel lain. Kolom `akun_kas.nama_bank` dan `pembayaran.bank_asal` menyimpan teks, bukan `id`, sehingga bank yang kelak dihapus dari daftar tidak mengubah data lama.
