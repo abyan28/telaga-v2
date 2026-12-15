@@ -528,4 +528,4 @@ Catatan yang bukan temuan:
 - Data Bendahara dan Operator dari seeder belum lengkap (NIK, tempat lahir, alamat), sehingga menandai mereka wajib absen di halaman Pegawai tertahan validasi sampai data dilengkapi; itu validasi biasa.
 - Kolom `fungsi` sebagian pegawai di database berisi "tendik" meski perannya Guru; yang dipakai sistem adalah peran akun (Fungsi terkunci Guru di formulir), jadi tidak berpengaruh.
 - Tidak dapat diuji: cadangan terlambat (12.30, belum ada kodenya). Absen Pulang cepat dan Rapor terbit tadinya saya tulis tidak dapat diuji, padahal bisa dengan jam server dimajukan dan melengkapi rapor; keduanya sudah dijalankan.
-- Yang masih "dibuktikan dari kode": butir tampilan dan definisi statis di bagian 8 sampai 13 (tabel status, definisi) dan Beranda.
+- Belum dikerjakan: bagian 1 sampai 4 (56 butir), 8.06, 8.07, 8.08, 8.17, 12.30, dan empat butir T:. Baris "Lulus" per rentang di tabel atas memuat beberapa butir definisi statis (misalnya 10.19, 11.04, 12.04) yang hanya dicocokkan dengan tampilan, tidak dijalankan satu per satu.
