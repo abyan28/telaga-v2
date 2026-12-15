@@ -34,7 +34,7 @@ class PembagianTabungan
      */
     public static function dapatDipotong(Murid $murid): Builder
     {
-        return $murid->tagihanDipotong()->getQuery()->with('jenis');
+        return $murid->tagihanDipotong()->getQuery()->with(['jenis', 'murid']);
     }
 
     /**

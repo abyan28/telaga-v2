@@ -29,6 +29,7 @@ use App\Models\Keuangan\Penagihan;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\BukuTabungan;
+use App\Support\Keuangan\PembagianTabungan;
 use App\Support\Rupiah;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
@@ -177,6 +178,19 @@ class TabunganHalamanTest extends TestCase
             ->assertCanSeeTableRecords([$setoran]);
 
         $this->assertSame(0, $this->saldo($this->aisyah));
+    }
+
+    /**
+     * Pilihan tagihan di aksi Bayar Tagihan memuat murid sekaligus, karena labelnya membaca nama anak (T14 uji akhir).
+     */
+    public function test_pilihan_tagihan_bayar_dari_tabungan_memuat_murid_sekaligus(): void
+    {
+        $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::BiayaKegiatan, ['nominal' => 30_000]);
+
+        $tagihan = PembagianTabungan::dapatDipotong($this->aisyah)->get();
+
+        $this->assertCount(1, $tagihan);
+        $this->assertTrue($tagihan->every(fn ($t): bool => $t->relationLoaded('murid') && $t->relationLoaded('jenis')));
     }
 
     public function test_saldo_tabungan_setoran_langsung_mutasi_bayar_dan_tarik(): void
