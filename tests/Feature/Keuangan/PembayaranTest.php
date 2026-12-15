@@ -216,6 +216,15 @@ class PembayaranTest extends TestCase
         // Usulan tidak dapat membagi Rp30.000 ke kegiatan yang tidak boleh dicicil.
         $this->assertDitolak(fn () => app(CatatPembayaran::class)->handle($this->bendahara, $this->isian([$kegiatan], 30_000)), 'pembagian');
 
+        // Pesannya menjelaskan bahwa tagihan itu tidak boleh dicicil dan menyebut jumlah yang harus dibayar.
+        try {
+            app(CatatPembayaran::class)->handle($this->bendahara, $this->isian([$kegiatan], 30_000));
+            $this->fail('Pembayaran kurang untuk tagihan tidak boleh dicicil seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('tidak boleh dicicil', $e->errors()['pembagian'][0]);
+            $this->assertStringContainsString('Rp', $e->errors()['pembagian'][0]);
+        }
+
         $pembayaran = $catat(90_000, [$kegiatan->id => 50_000, $pangkal->id => 40_000]);
         $this->assertSame(40_000, $pangkal->fresh()->terbayar);
         $this->assertSame(2, $pembayaran->pembagian()->count());

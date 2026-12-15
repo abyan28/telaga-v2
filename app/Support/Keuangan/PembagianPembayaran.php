@@ -170,6 +170,13 @@ class PembagianPembayaran
         }
 
         if ($bersih === []) {
+            // Usulan otomatis mengosongkan bagian tagihan yang tidak boleh dicicil bila uangnya kurang; jelaskan sebabnya.
+            $tidakBolehCicil = $tagihan->first(fn (Tagihan $t): bool => ! $t->bolehDicicil() && $t->sisa() > $jumlah);
+
+            if ($tidakBolehCicil !== null) {
+                throw ValidationException::withMessages([$kunci => "{$tidakBolehCicil->label()} tidak boleh dicicil, jadi jumlah bayarnya harus ".Rupiah::format($tidakBolehCicil->sisa()).'.']);
+            }
+
             throw ValidationException::withMessages([$kunci => 'Pembagian belum diisi.']);
         }
 
