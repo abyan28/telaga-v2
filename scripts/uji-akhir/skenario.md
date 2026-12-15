@@ -245,6 +245,7 @@ Dibaca oleh `alat.php daftar` dan ditampilkan bertahap oleh `uji.mjs lanjut`. Sa
 | P4 | Ciutkan dan buka sidebar di 1366 px, buka menu geser di 360 px, dan gulir menu panjang di tinggi 600 px. | Isi halaman ikut menyesuaikan; semua menu terjangkau. |
 | P5 | Bandingkan semua lembar sekaligus: letak tombol utama, jarak kartu, gaya tabel, lencana status, dan judul halaman. | Seragam; yang berbeda sendiri dicatat sebagai temuan. |
 | P6 | Pesan validasi: kirim kosong setiap formulir panjang (Tambah Murid, formulir PPDB, Pegawai, Pengaturan) di 360 px. | Layar berpindah ke isian salah pertama dan pesannya tidak merusak tata letak. |
+| P7 | Paritas antarperamban: buka halaman utama setiap peran di Chromium, Firefox, dan WebKit pada 390 px dan 1366 px, lalu bandingkan daftar tombol yang terlihat. Periksa juga gulir mendatar dan elemen yang keluar layar. | Daftar tombol sama di ketiga peramban; tidak ada gulir mendatar dan tidak ada elemen di luar layar. Yang berbeda dicatat sebagai temuan. |
 
 ## Q. Aksesibilitas, papan ketik, kemudahan pakai
 
