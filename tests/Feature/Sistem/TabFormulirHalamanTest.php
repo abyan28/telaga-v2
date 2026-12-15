@@ -37,7 +37,7 @@ class TabFormulirHalamanTest extends TestCase
 
     public function test_isian_tak_valid_di_tab_tersembunyi_membuka_tab_itu(): void
     {
-        $js = (string) file_get_contents(resource_path('js/validasi.js'));
+        $js = str_replace("\r\n", "\n", (string) file_get_contents(resource_path('js/validasi.js')));
 
         $this->assertStringContainsString("addEventListener(\n    'invalid'", $js);
         $this->assertStringContainsString('[role="tabpanel"]', $js);

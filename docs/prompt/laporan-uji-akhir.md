@@ -310,7 +310,14 @@ Seluruh tes (2452), Larastan, dan Pint bersih. Satu commit `fix:` per temuan ata
 | T6 | Tidak dikerjakan | Keputusan pemilik projek 2026-12-15: peringatan bawaan peramban dengan pesan Indonesia disengaja (`docs/ui-ux.md` bagian 4) |
 | T16 | Diperbaiki | Direproduksi lewat Playwright: setiap isian tak valid di tab tersembunyi meng-klik tabnya sendiri sehingga tab berpindah bolak-balik. Kini hanya isian tak valid pertama yang membuka tabnya (`resources/js/validasi.js`); layar tetap di Identitas. Galat konsol `not focusable` tetap muncul sekali, itu bawaan peramban dan tidak terlihat pengguna |
 
-Kelompok B (T10, T11, T13) menunggu Sonnet high.
+## Status perbaikan kelompok B (Claude, Sonnet high, 2026-12-15)
+Satu commit `fix:` per temuan. Ketiganya sudah dilihat lewat Playwright (Chromium, 1366 px) di database lokal.
+
+| Temuan | Status | Catatan |
+|---|---|---|
+| T10 | Diperbaiki | Aturan semula (pesan hanya setelah kata sandi benar) tidak dapat terpenuhi karena akun Belum aktif belum punya kata sandi. Pemilik projek memutuskan 2026-12-15: pesan khusus tampil tanpa memeriksa kata sandi (`MasukAkun::BELUM_AKTIF`), dengan risiko akun dapat dikenali diterima dan percobaan tetap dihitung dalam batas masuk. Aturannya ditulis di `docs/alur-dan-aturan.md` (Pesan di layar). Playwright: `wali.ibu` mendapat pesan baru; `wali` dengan kata sandi salah dan `tidakada` tetap mendapat pesan umum |
+| T11 | Diperbaiki | Penyebabnya morph Livewire menghapus atribut `open` dialog pada setiap render ulang, bahkan saat mengetik. `x-dialog` kini memakai `wire:ignore.self`, sehingga empat dialog di `/portal/akun` (dan dialog lain yang memakai komponen itu) tetap terbuka. Pesan username ganda dihilangkan, dan galat username lama dibersihkan saat mengetik. Playwright: dialog tetap terbuka setelah mengetik dan setelah simpan gagal, galat tampil sekali |
+| T13 | Diperbaiki | `SesiAkun::buangTujuanPanelStafBagiNonStaf()` membuang `url.intended` di bawah `/staf` bagi akun tanpa peran staf. Playwright: admin masuk, sesi dibuang, `/staf` dialihkan ke `/login`, lalu `wali` masuk ke `/portal` |
 
 ## Butir terhalang yang diperiksa ulang (Claude, Playwright, 2026-12-15)
 Dilakukan di database lokal yang dicadangkan lebih dulu, lalu dipulihkan. Tidak ada perubahan di `.env`.
@@ -347,3 +354,4 @@ Lima poin ini dicatat Claude saat menyusun skrip uji dan tidak ada di laporan Ge
 | Tombol Pratinjau menutupi footer di ponsel | Halaman diberi ruang tambahan di bawah; footer tampak utuh |
 | Salah ketik "menerimang" di Setoran Tabungan | Jadi "menerimanya" |
 
+Tes penuh setelah kelompok B: 2460 tes, 2459 lulus; satu tes gagal (`TabFormulirHalamanTest`, mencocokkan `\n` padahal berkas di Windows berakhir baris `\r\n`) sudah dibuat tidak bergantung pada akhir baris dan lulus. Larastan dan Pint bersih.
