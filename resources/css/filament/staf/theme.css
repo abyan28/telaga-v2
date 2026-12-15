@@ -462,6 +462,11 @@ a.telaga-lencana-ta-peringatan:hover {
         padding-block-end: var(--telaga-bilah, 4.5rem);
     }
 
+    /* Ruang tambahan di bawah halaman agar tombol Pratinjau yang melayang tidak menutupi footer saat digulir sampai bawah. */
+    .fi-main-ctn:has(.telaga-bilah-aksi):has(.telaga-pratinjau-buka) {
+        padding-block-end: calc(var(--telaga-bilah, 4.5rem) + 3.75rem);
+    }
+
     /* Tombol Pratinjau melayang naik ke atas bilah. */
     .fi-body:has(.telaga-bilah-aksi) .telaga-pratinjau-buka {
         inset-block-end: calc(var(--telaga-bilah, 4.5rem) + 0.75rem);
@@ -1573,7 +1578,9 @@ a.telaga-lencana-ta-peringatan:hover {
 /* Mode ikon: kotak cari melipat menjadi ikon dan mengembang di dalam baris saat diklik (Task 12.18). */
 .fi-ta-header-toolbar:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field {
     flex: 0 0 2.25rem;
-    width: auto;
+    /* Lebar tetap saat tertutup: Firefox dan WebKit menghitung lebar bawaan isian cari ke dalam grup, sehingga grup melebar dan tombol di kanannya terdorong keluar layar. */
+    width: 2.25rem;
+    max-width: 2.25rem;
     height: 2.25rem;
     min-width: 0;
     transition: flex-basis 260ms var(--telaga-ease);
@@ -1581,6 +1588,8 @@ a.telaga-lencana-ta-peringatan:hover {
 
 .fi-ta-header-toolbar.telaga-cari-buka:has(> .telaga-dt-mode[data-mode='ikon']) .fi-ta-search-field {
     flex: 0 1 18.75rem;
+    width: auto;
+    max-width: none;
     min-width: 10rem;
 }
 
