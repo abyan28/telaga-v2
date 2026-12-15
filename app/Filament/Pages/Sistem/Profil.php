@@ -8,6 +8,7 @@ use App\Actions\Sistem\KeluarDariPerangkatLain;
 use App\Actions\Sistem\MintaGantiEmail;
 use App\Actions\Sistem\UsernameAkun;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\ValidasiPeramban;
 use App\Http\SesiAkun;
 use App\Models\Sistem\Akun;
@@ -27,6 +28,8 @@ use Illuminate\Validation\ValidationException;
  */
 class Profil extends Page
 {
+    use DenganBerandaDiRute;
+
     protected static ?string $title = 'Profil';
 
     protected static ?string $slug = 'profil';
@@ -101,9 +104,9 @@ class Profil extends Page
                 ->color('gray')
                 ->modalDescription('Perangkat lain yang masih masuk ke akun ini akan dikeluarkan.')
                 ->schema([
-                    $this->isianKataSandi('kata_sandi_lama', 'Kata sandi lama'),
-                    $this->isianKataSandi('kata_sandi', 'Kata sandi baru')->minLength(8)->helperText('Minimal 8 karakter.'),
-                    $this->isianKataSandi('kata_sandi_confirmation', 'Ulangi kata sandi baru')
+                    $this->isianKataSandi('kata_sandi_lama', 'Kata Sandi Lama'),
+                    $this->isianKataSandi('kata_sandi', 'Kata Sandi Baru')->minLength(8)->helperText('Minimal 8 karakter.'),
+                    $this->isianKataSandi('kata_sandi_confirmation', 'Ulangi Kata Sandi Baru')
                         ->extraInputAttributes(ValidasiPeramban::atribut('kata_sandi', 'Kata sandi belum sama.')),
                 ])
                 ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Kata sandi diganti.', function () use ($data) {

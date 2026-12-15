@@ -3,12 +3,12 @@
         <x-masuk.kepala />
 
         @if (! $berlaku || $errors->has('token'))
-            <h1 class="text-xl font-bold text-tinta">Tautan Tidak Berlaku</h1>
-            <p class="mt-2 text-sm text-redup" role="alert">{{ $errors->first('token') ?: \App\Actions\Sistem\AktifkanAkun::TAUTAN_TIDAK_BERLAKU }}</p>
+            <h1 class="text-center text-xl font-bold text-tinta">Tautan Tidak Berlaku</h1>
+            <p class="mt-2 text-center text-sm text-redup" role="alert">{{ $errors->first('token') ?: \App\Actions\Sistem\AktifkanAkun::TAUTAN_TIDAK_BERLAKU }}</p>
             <x-tombol jenis="kedua" :href="route('login')" class="mt-6 w-full">Ke Halaman Masuk</x-tombol>
         @else
-            <h1 class="text-xl font-bold text-tinta">{{ $ulang ? 'Aktifkan kembali akun' : 'Aktifkan akun' }}</h1>
-            <p class="mt-1 text-sm text-redup">{{ $nama }} · {{ $email }}</p>
+            <h1 class="text-center text-xl font-bold text-tinta">{{ $ulang ? 'Aktifkan Kembali Akun' : 'Aktifkan Akun' }}</h1>
+            <p class="mt-1 text-center text-sm text-redup">{{ $nama }} · {{ $email }}</p>
 
             <form wire:submit="aktifkan" class="mt-6 space-y-4">
                 <div>

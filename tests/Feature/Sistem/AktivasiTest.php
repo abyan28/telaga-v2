@@ -63,7 +63,7 @@ class AktivasiTest extends TestCase
         $akun = Akun::factory()->belumAktif()->berperan(PeranBawaan::Guru)->create(['nama' => 'Bu Siti']);
         $token = $this->tokenDari(app(BuatTautanAktivasi::class)->handle($akun));
 
-        $this->get(route('aktivasi', ['token' => $token]))->assertOk()->assertSee('Bu Siti')->assertSee('Aktifkan akun');
+        $this->get(route('aktivasi', ['token' => $token]))->assertOk()->assertSee('Bu Siti')->assertSee('Aktifkan Akun');
 
         Livewire::test(Aktivasi::class, ['token' => $token])
             ->set('username', 'Bu.Siti')
@@ -218,7 +218,7 @@ class AktivasiTest extends TestCase
         });
 
         Livewire::test(Aktivasi::class, ['token' => $this->tokenDari((string) $url)])
-            ->assertSee('Aktifkan kembali akun')
+            ->assertSee('Aktifkan Kembali Akun')
             ->call('aktifkan')
             ->assertHasNoErrors()
             ->assertRedirect(route('portal.beranda'));
