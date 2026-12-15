@@ -19,6 +19,18 @@ class ValidasiPerambanTest extends TestCase
         $this->assertArrayNotHasKey('x-on:input.window', $atribut);
     }
 
+    /**
+     * Penanda isian yang pesannya dipasang penangan umum tidak boleh disimpan di atribut data: Livewire membuang
+     * atribut itu saat isian dirender ulang, sehingga pesan "Wajib diisi." tertinggal pada isian yang tidak lagi wajib.
+     */
+    public function test_penanda_pesan_umum_tidak_disimpan_di_atribut_yang_dibuang_livewire(): void
+    {
+        $js = file_get_contents(dirname(__DIR__, 2).'/resources/js/validasi.js');
+
+        $this->assertStringNotContainsString('dataset.pesanUmum', $js);
+        $this->assertStringContainsString('new WeakSet()', $js);
+    }
+
     public function test_isian_yang_harus_sama_membandingkan_dengan_isian_lain_dan_memakai_pesannya(): void
     {
         $atribut = ValidasiPeramban::atribut('kata_sandi', 'Kata sandi belum sama.');

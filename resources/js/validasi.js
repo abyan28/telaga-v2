@@ -76,16 +76,23 @@ document.addEventListener('invalid', (event) => {
     }
 
     isian.setCustomValidity(window.pesanBawaanPeramban(isian));
-    isian.dataset.pesanUmum = '1';
+    isianBerpesanUmum.add(isian);
 }, true);
+
+/**
+ * Isian yang pesannya dipasang penangan di atas. Dicatat di sini, bukan di atribut data, karena Livewire membuang
+ * atribut yang tidak ada di HTML server saat isian dirender ulang (misalnya isian yang wajibnya berubah menurut
+ * isian lain), sehingga pesan lama tertinggal dan menahan formulir yang sebenarnya sudah benar.
+ */
+const isianBerpesanUmum = new WeakSet();
 
 /** Melepas pesan dari penangan di atas saat isian berubah, agar peramban memeriksa ulang dari awal. */
 function lepasPesanUmum(event) {
     const isian = event.target;
 
-    if (isian?.dataset?.pesanUmum) {
+    if (isian && isianBerpesanUmum.has(isian)) {
         isian.setCustomValidity('');
-        delete isian.dataset.pesanUmum;
+        isianBerpesanUmum.delete(isian);
     }
 }
 
