@@ -259,7 +259,9 @@ class PembayaranHalamanTest extends TestCase
         $pembayaran->forceFill(['nomor_kuitansi' => null])->save();
 
         $komponen = Livewire::test(ManagePembayaran::class);
-        $judul = $komponen->instance()->getTable()->getAction('batalkan')->record($pembayaran)->getModalHeading();
+        $halaman = $komponen->instance();
+        $this->assertInstanceOf(ManagePembayaran::class, $halaman);
+        $judul = $halaman->getTable()->getAction('batalkan')->record($pembayaran)->getModalHeading();
 
         $this->assertSame('Batalkan Pembayaran?', $judul);
     }
@@ -274,7 +276,7 @@ class PembayaranHalamanTest extends TestCase
         $komponen = Livewire::test(ManagePembayaran::class)
             ->callAction('catatSebelumMulai', ['tanggal_bayar' => '2027-03-05', 'metode' => 'tunai', 'jumlah' => 1000]);
 
-        $pesan = collect($komponen->errors()->all())->implode(' | ');
+        $pesan = implode(' | ', $komponen->errors()->all());
         $this->assertStringContainsString('sebelum tanggal mulai pembukuan', $pesan);
         $this->assertStringNotContainsString('23:59:59', $pesan);
     }

@@ -752,9 +752,11 @@ class PengisianRaporTest extends TestCase
         $this->assertSame(2, $foto->dipakai()->count());
         $this->actingAs($this->wali);
 
-        $galeri = Livewire::withQueryParams(['kelas' => $this->kelas->id, 'semester' => $this->ganjil->id])
+        $halaman = Livewire::withQueryParams(['kelas' => $this->kelas->id, 'semester' => $this->ganjil->id])
             ->test(HalamanFoto::class)
-            ->instance()->galeri();
+            ->instance();
+        $this->assertInstanceOf(HalamanFoto::class, $halaman);
+        $galeri = $halaman->galeri();
 
         $this->assertSame(1, $galeri['foto'][0]['dipakai']);
     }
