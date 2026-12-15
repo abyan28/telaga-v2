@@ -19,6 +19,12 @@ class MasukAkun
     /** Pesan untuk akun yang dinonaktifkan sekolah. Hanya tampil jika kata sandinya benar. */
     public const NONAKTIF_MANUAL = 'Akun Anda dinonaktifkan. Hubungi sekolah untuk mengaktifkannya kembali.';
 
+    /**
+     * Pesan untuk akun yang belum diaktifkan. Berbeda dengan akun nonaktif, tampil tanpa memeriksa kata sandi,
+     * karena akun ini belum punya kata sandi (keputusan pemilik projek, 2026-12-15).
+     */
+    public const BELUM_AKTIF = 'Akun Anda belum diaktifkan. Buka tautan aktivasi di email Anda, atau pakai Lupa Kata Sandi untuk meminta tautan baru.';
+
     /** Login gagal paling banyak untuk satu akun dari satu IP dalam satu menit. */
     public const BATAS_PER_IP = 10;
 
@@ -60,6 +66,15 @@ class MasukAkun
 
         $kolom = str_contains($identitas, '@') ? 'email' : 'username';
         $alasanDitolak = null;
+
+        // Akun belum aktif tidak punya kata sandi, jadi pesannya tidak dapat menunggu kata sandi yang benar.
+        // Percobaan tetap dihitung agar daftar akun tidak dapat disisir.
+        if (Akun::query()->where($kolom, $identitas)->where('status', Akun::STATUS_BELUM_AKTIF)->exists()) {
+            RateLimiter::hit($kunciIp, 60);
+            RateLimiter::hit($kunciAkun, 15 * 60);
+
+            throw ValidationException::withMessages(['identitas' => self::BELUM_AKTIF]);
+        }
 
         $berhasil = Auth::guard('web')->attemptWhen(
             [$kolom => $identitas, 'password' => $kataSandi],

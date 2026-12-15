@@ -131,11 +131,41 @@ class LoginTest extends TestCase
 
         $this->masuk('ada@contoh.test', 'salah-sekali')->assertHasErrors(['identitas' => MasukAkun::GAGAL]);
         $this->masuk('baru@contoh.test', '')->assertHasErrors(['kata_sandi']);
-        $this->masuk('baru@contoh.test', 'apa-saja-123')->assertHasErrors(['identitas' => MasukAkun::GAGAL]);
         $this->masuk('tidak-ada@contoh.test')->assertHasErrors(['identitas' => MasukAkun::GAGAL]);
         $this->masuk('tidakada')->assertHasErrors(['identitas' => MasukAkun::GAGAL]);
 
         $this->assertGuest();
+    }
+
+    public function test_akun_belum_aktif_diberi_tahu_belum_diaktifkan_tanpa_memeriksa_kata_sandi(): void
+    {
+        // T10 (keputusan pemilik projek 2026-12-15): akun belum aktif belum punya kata sandi, jadi pesannya
+        // tidak dapat menunggu kata sandi yang benar. Pesan menyebut sebab dan langkah berikutnya.
+        Akun::factory()->belumAktif()->create(['email' => 'baru@contoh.test', 'username' => 'wali.baru']);
+        Akun::factory()->create(['email' => 'ada@contoh.test']);
+
+        $this->masuk('baru@contoh.test', 'apa-saja-123')->assertHasErrors(['identitas' => MasukAkun::BELUM_AKTIF]);
+        $this->masuk('Wali.Baru', 'apa-saja-123')->assertHasErrors(['identitas' => MasukAkun::BELUM_AKTIF]);
+        $this->assertStringContainsString('belum diaktifkan', MasukAkun::BELUM_AKTIF);
+        $this->assertStringContainsString('Lupa Kata Sandi', MasukAkun::BELUM_AKTIF);
+
+        // Akun aktif dan akun yang tidak ada tetap mendapat pesan umum.
+        $this->masuk('ada@contoh.test', 'salah-sekali')->assertHasErrors(['identitas' => MasukAkun::GAGAL]);
+        $this->masuk('tidak-ada@contoh.test', 'apa-saja-123')->assertHasErrors(['identitas' => MasukAkun::GAGAL]);
+
+        $this->assertGuest();
+    }
+
+    public function test_percobaan_ke_akun_belum_aktif_ikut_dibatasi(): void
+    {
+        Akun::factory()->belumAktif()->create(['email' => 'baru@contoh.test']);
+
+        for ($i = 0; $i < MasukAkun::BATAS_PER_IP; $i++) {
+            $this->masuk('baru@contoh.test', 'apa-saja-123')->assertHasErrors(['identitas' => MasukAkun::BELUM_AKTIF]);
+        }
+
+        $galat = $this->masuk('baru@contoh.test', 'apa-saja-123')->assertHasErrors(['identitas'])->errors()->first('identitas');
+        $this->assertStringContainsString('Terlalu banyak percobaan', $galat);
     }
 
     public function test_nonaktif_manual_dengan_kata_sandi_benar_diminta_menghubungi_sekolah(): void

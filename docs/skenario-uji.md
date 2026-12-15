@@ -85,7 +85,7 @@ Kerjakan sebelum A1.
 2. ❌ Username `admin` dengan kata sandi salah. → Pesan tidak membocorkan apakah username itu ada.
 3. ❌ Username `tidakada`. → Pesannya sama seperti langkah 2.
 4. ❌ Salah berkali-kali sampai diminta menunggu. → Ada lama tunggunya, dan akun tidak terkunci selamanya.
-5. ❌ Masuk sebagai `wali.ibu` (belum aktif). → Ditolak.
+5. ❌ Masuk sebagai `wali.ibu` (belum aktif), kata sandi apa saja. → Ditolak dengan pesan "Akun Anda belum diaktifkan. Buka tautan aktivasi di email Anda, atau pakai Lupa Kata Sandi untuk meminta tautan baru."
 
 ### A1. Masuk berhasil 💻 📱 [done]
 
