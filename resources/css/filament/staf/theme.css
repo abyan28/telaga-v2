@@ -1527,8 +1527,7 @@ a.telaga-lencana-ta-peringatan:hover {
 
 .telaga-dt-pil-jumlah {
     font-size: 0.7rem;
-    font-weight: 600;
-    opacity: 0.7;
+    font-weight: 500;
 }
 
 /* Kelompok cari, saringan, dan atur kolom (satu-satunya div tanpa kelas di bilah alat). */
