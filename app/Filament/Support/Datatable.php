@@ -22,6 +22,7 @@ use Illuminate\Support\Facades\Gate;
 use OpenSpout\Common\Entity\Cell\StringCell;
 use OpenSpout\Common\Entity\Row;
 use OpenSpout\Common\Entity\Style\Style;
+use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -280,7 +281,7 @@ class Datatable
      */
     private static function tulisExcel(array $judul, Collection $isi): void
     {
-        $penulis = new Writer;
+        $penulis = new Writer(self::pilihanLebarKolom($judul, $isi));
         $penulis->openToFile('php://output');
         $penulis->addRow(self::barisTeks($judul, (new Style)->setFontBold()));
 
@@ -289,6 +290,29 @@ class Datatable
         }
 
         $penulis->close();
+    }
+
+    /**
+     * Lebar kolom sesuai isi terpanjang (judul dan semua baris), antara 8 dan 60 karakter, agar nama dan NIS tidak terpotong.
+     *
+     * @param  array<int, string>  $judul
+     * @param  Collection<int, array<int, string>>  $isi
+     */
+    private static function pilihanLebarKolom(array $judul, Collection $isi): Options
+    {
+        $pilihan = new Options;
+
+        foreach (array_values($judul) as $i => $teks) {
+            $terpanjang = mb_strlen($teks);
+
+            foreach ($isi as $baris) {
+                $terpanjang = max($terpanjang, mb_strlen((string) ($baris[$i] ?? '')));
+            }
+
+            $pilihan->setColumnWidth((float) min(60, max(8, $terpanjang + 2)), $i + 1);
+        }
+
+        return $pilihan;
     }
 
     /**

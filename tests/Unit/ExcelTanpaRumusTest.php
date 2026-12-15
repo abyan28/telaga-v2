@@ -48,6 +48,21 @@ class ExcelTanpaRumusTest extends TestCase
         $this->assertStringNotContainsString('<f ', $xml);
     }
 
+    public function test_unduh_datatable_melebarkan_kolom_sesuai_isi(): void
+    {
+        $tulis = new ReflectionMethod(Datatable::class, 'tulisExcel');
+
+        ob_start();
+        $tulis->invoke(null, ['Nama', 'NIS'], collect([['Muhammad Rizky Ramadhan Wijaya Kusuma', '100000000000260001']]));
+        $xml = $this->xmlLembar((string) ob_get_clean());
+
+        preg_match_all('/<col [^>]*width="([0-9.]+)"/', $xml, $lebar);
+
+        $this->assertCount(2, $lebar[1]);
+        $this->assertGreaterThanOrEqual(38, (float) $lebar[1][0]);
+        $this->assertGreaterThanOrEqual(20, (float) $lebar[1][1]);
+    }
+
     public function test_lembar_excel_tidak_menulis_teks_berawalan_rumus_sebagai_rumus(): void
     {
         $buku = new Spreadsheet;
