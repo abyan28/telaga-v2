@@ -483,3 +483,8 @@
         transition: none;
     }
 }
+
+/* Kotak angka yang tersembunyi tetap memakai ruang mendatar; dipotong di tepi bagian grafik agar halaman ponsel tidak melebar. */
+[data-grafik-wali] {
+    overflow-x: clip;
+}

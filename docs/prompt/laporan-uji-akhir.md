@@ -297,17 +297,18 @@ Seluruh tes (2452), Larastan, dan Pint bersih. Satu commit `fix:` per temuan ata
 | Temuan | Status | Catatan |
 |---|---|---|
 | T14 | Diperbaiki | `PembagianTabungan::dapatDipotong()` memuat `murid`; tes memastikan relasinya termuat |
-| T17 | Diperbaiki, belum terbukti | Relasi `murid` dimuat sekaligus. Tes tidak dapat mereproduksi galatnya (di tes, relasi sudah terisi), jadi tes hanya menjaga relasi termuat. Cek ulang di browser |
+| T17 | Diperbaiki | Relasi `murid` dimuat sekaligus. Tes tidak dapat mereproduksi galatnya, jadi tes hanya menjaga relasi termuat. Dilihat lewat Playwright 2026-12-15: tab Riwayat Kelas terbuka tanpa respons 5xx |
 | T19 | Diperbaiki | `kelas.tahunAjaran` ditambahkan di query; tes memeriksa relasi termuat |
-| T1, T3, T4 | Diperbaiki | Teks diganti sesuai tabel Kalimat yang perlu diperbaiki, termasuk `Login Terakhir` jadi `Terakhir Masuk` |
+| T1, T3, T4 | Sebagian | Title Case diterapkan (`Aktifkan Akun`, label Ganti Kata Sandi), `kaki dashboard` jadi `kaki panel`, dan `All Rights Reserved.` jadi `Hak cipta dilindungi.`. Tulisan `Login` dan `Login Terakhir` TIDAK diubah: `docs/notes.md` baris 36 memutuskan memakai `Login`; perubahan sempat dibuat lalu dikembalikan. Terjemahan lain menunggu keputusan pemilik projek apakah istilah Inggris dipertahankan |
 | T2 | Diperbaiki | Judul halaman autentikasi rata tengah, tanda wajib pada Ulangi Kata Sandi di Aktivasi |
 | T5 | Diperbaiki | Trait `DenganBerandaDiRute` dipasang di halaman rincian, ubah, impor, Pengaturan, dan Profil; tes `RuteBerandaTest` |
 | T12 | Diperbaiki | `resources/js/sesi-berakhir.js` mengalihkan status 419 ke `/login?sesi=berakhir`, yang menampilkan pesan Indonesia. Belum dilihat di browser |
 | T15 | Diperbaiki | Jarak kuitansi dirapatkan; tes memastikan enam baris tetap satu halaman |
 | T18 | Diperbaiki | `overflow-wrap: anywhere` pada judul pembuka. Belum dilihat di browser |
-| T8 | Sebagian | Angka pil tab kini tanpa transparansi, judul kegiatan landing dipaksa putih. Kontras belum diukur ulang dengan axe; sumber 4 judul di landing tidak dapat dipastikan tanpa browser (dugaan: keadaan animasi saat diukur) |
-| T9 | Belum terbukti | Kolom kanan daftar tagihan dibatasi `max-w-full`; penyebab pasti +12 px tidak ditemukan tanpa browser. Cek ulang di 320 px |
-| T6, T16 | Belum dikerjakan | Peringatan bawaan peramban dengan pesan Indonesia disengaja (`docs/ui-ux.md` bagian 4), sehingga `novalidate` bertentangan dengan keputusan itu. T16: Filament hanya merender tab aktif, jadi sumber galat konsol belum ditemukan. Keduanya butuh keputusan dan peninjauan di browser |
+| T8 | Diperbaiki | Angka pil tab kini tanpa transparansi, judul kegiatan landing dipaksa putih. axe lewat Playwright 2026-12-15: nol pelanggaran `color-contrast` di `/` dan `/staf/murid` |
+| T9 | Diperbaiki | Penyebabnya kotak angka grafik (`.grafik-tip`) yang tersembunyi tetapi melebar keluar layar. Bagian grafik portal kini `overflow-x: clip`. Playwright 320 px: selisih +12 px jadi tidak ada gulir mendatar |
+| T6 | Tidak dikerjakan | Keputusan pemilik projek 2026-12-15: peringatan bawaan peramban dengan pesan Indonesia disengaja (`docs/ui-ux.md` bagian 4) |
+| T16 | Diperbaiki | Direproduksi lewat Playwright: setiap isian tak valid di tab tersembunyi meng-klik tabnya sendiri sehingga tab berpindah bolak-balik. Kini hanya isian tak valid pertama yang membuka tabnya (`resources/js/validasi.js`); layar tetap di Identitas. Galat konsol `not focusable` tetap muncul sekali, itu bawaan peramban dan tidak terlihat pengguna |
 
 Kelompok B (T10, T11, T13) menunggu Sonnet high.
 
