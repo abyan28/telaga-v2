@@ -19,9 +19,10 @@ class HurufKapital
     ];
 
     /**
-     * Kata yang tetap huruf kecil bila bukan kata pertama.
+     * Kata yang tetap huruf kecil bila bukan kata pertama: "bin" dan "binti" pada nama, serta kata sambung "dan"
+     * (misalnya bahasa sehari-hari "Jawa dan Sunda").
      */
-    private const KATA_KECIL = ['bin', 'binti'];
+    private const KATA_KECIL = ['bin', 'binti', 'dan'];
 
     /**
      * Teks yang sudah dirapikan. Pemisah kata (spasi, baris baru, tanda baca) tidak diubah. Kata yang memuat angka,

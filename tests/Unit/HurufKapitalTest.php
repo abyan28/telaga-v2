@@ -22,6 +22,8 @@ class HurufKapitalTest extends TestCase
             'campuran dibiarkan' => ['siti Aminah McDonald', 'siti Aminah McDonald'],
             'bin dan binti tetap kecil' => ['AHMAD BIN FULAN', 'Ahmad bin Fulan'],
             'binti di tengah' => ['aisyah binti umar', 'Aisyah binti Umar'],
+            'kata sambung dan tetap kecil' => ['JAWA DAN SUNDA', 'Jawa dan Sunda'],
+            'dan di awal tetap kapital' => ['dan sunda', 'Dan Sunda'],
             'singkatan alamat' => ['jalan mawar rt 05/rw 03, dki jakarta', 'Jalan Mawar RT 05/RW 03, DKI Jakarta'],
             'singkatan sekolah' => ['SDN 1 KARAWANG', 'SDN 1 Karawang'],
             'ra dan tk' => ['ra al kautsar', 'RA Al Kautsar'],

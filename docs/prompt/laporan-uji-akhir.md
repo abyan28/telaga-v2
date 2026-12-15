@@ -567,6 +567,6 @@ Temuan (diperbaiki dengan tes dan satu commit `fix:`):
 Catatan yang bukan temuan (untuk Kepala RA atau pemilik projek, tidak diubah):
 - Tanggal pembagian rapor dapat diisi tanggal mana pun (dicoba 01/01/2025), sedangkan batas kehadiran dibatasi di dalam semester. Dokumen tidak menyebut batasnya, jadi dibiarkan; tanyakan bila perlu dibatasi.
 - Pengingat aktivasi tahun ajaran harian dimulai pada hari mulai itu sendiri (08/07/2027), sementara teks bagian 4 berbunyi "setelah tanggal mulainya lewat"; sesuai kode dan spec 2.6 Keputusan 4 (sama dengan catatan di bagian sebelumnya).
-- Pada Bahasa Sehari-hari, kata sambung "dan" ikut berhuruf kapital ("Jawa Dan Sunda").
+- Pada Bahasa Sehari-hari, kata sambung "dan" ikut berhuruf kapital ("Jawa Dan Sunda"). Diperbaiki setelah itu: "dan" kini tetap huruf kecil di tengah teks (`HurufKapital::KATA_KECIL`).
 - Pesan penolakan Simpan absensi saat tanggal dijadikan libur di sesi lain ialah "Kelas ini belum punya murid pada tanggal itu", bukan pesan hari libur, karena pada hari libur formulir tidak memuat baris murid; datanya tetap tidak berubah.
 - Tidak diuji lewat layar: batas tanggal pindahan ke Kelompok B (hanya tes otomatis) dan Jadwal Rapor pada tahun Selesai (tes otomatis).

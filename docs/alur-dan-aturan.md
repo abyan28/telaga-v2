@@ -253,7 +253,7 @@ Saat disimpan, termasuk dari impor Excel, teks yang seluruhnya huruf kecil atau 
 
 - Berlaku untuk nama orang (termasuk nama akun dan penerima uang), tempat lahir, alamat, jabatan (termasuk jabatan penanda surat), jurusan, pekerjaan lainnya, bahasa sehari-hari, tempat mengaji, dan nama sekolah atau PAUD.
 - Tidak berlaku untuk email, username, gelar, nomor, nama bank, keterangan, alasan, dan catatan.
-- Singkatan tetap kapital (misalnya RA, TK, SDN, PAUD, RT, RW, DKI), "bin" dan "binti" tetap huruf kecil, dan kata yang memuat angka (nomor blok atau rumah) ditulis kapital.
+- Singkatan tetap kapital (misalnya RA, TK, SDN, PAUD, RT, RW, DKI), "bin", "binti", dan kata sambung "dan" tetap huruf kecil (kecuali di awal teks), dan kata yang memuat angka (nomor blok atau rumah) ditulis kapital.
 
 ### Papan data sekolah dan kelengkapan data
 - **Excel papan data sekolah** berisi dua tabel yang sama dengan banner sekolah: data pendidik dan tenaga kependidikan (dari data pegawai, bagian 10) dan rekap murid per tahun ajaran (Kelompok A dan B, laki-laki dan perempuan, jumlah, jumlah rombel, dan jumlah anak). Rekap hanya mencakup tahun ajaran yang ada di sistem. Tahun yang lebih lama diketik di Excel oleh Operator. Kepala berkas memuat nama yayasan, akta notaris, nama RA, NSM, dan NPSN dari pengaturan.
