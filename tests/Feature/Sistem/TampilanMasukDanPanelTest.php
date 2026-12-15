@@ -170,7 +170,7 @@ class TampilanMasukDanPanelTest extends TestCase
             ->get('/staf/manajemen-akun')
             ->assertOk()
             // Kolom aksi berjudul "Aksi"; tabel lebar dengan banyak aksi memakai menu tiga titik.
-            ->assertSeeInOrder(['Terakhir Masuk', 'Aksi'])
+            ->assertSeeInOrder(['Login Terakhir', 'Aksi'])
             ->assertSee('Aksi Lainnya', false);
     }
 

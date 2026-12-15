@@ -2,7 +2,7 @@
     <x-kartu class="kartu-kaca">
         <x-masuk.kepala />
 
-        <h1 class="text-center text-xl font-bold text-tinta">Masuk</h1>
+        <h1 class="text-center text-xl font-bold text-tinta">Login</h1>
 
         @if (request()->query('sesi') === 'berakhir')
             <p class="mt-4 rounded-kontrol bg-permukaan-2 px-4 py-3 text-sm text-tinta" role="status">Sesi Anda telah berakhir. Silakan masuk kembali.</p>

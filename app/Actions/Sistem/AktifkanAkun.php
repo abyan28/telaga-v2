@@ -19,7 +19,7 @@ class AktifkanAkun
     public function __construct(private CatatLog $catat) {}
 
     /** Pesan untuk tautan yang salah, sudah dipakai, atau kedaluwarsa. */
-    public const TAUTAN_TIDAK_BERLAKU = 'Tautan ini tidak berlaku lagi. Minta tautan baru ke sekolah, atau pakai "Lupa Kata Sandi" di halaman masuk.';
+    public const TAUTAN_TIDAK_BERLAKU = 'Tautan ini tidak berlaku lagi. Minta tautan baru ke sekolah, atau pakai "Lupa Kata Sandi" di halaman login.';
 
     /**
      * Mencari akun pemilik tautan yang masih dapat dipakai, untuk ditampilkan di halaman aktivasi.
