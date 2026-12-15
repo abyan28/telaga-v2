@@ -125,6 +125,12 @@ document.addEventListener(
             return;
         }
 
+        // Peramban memberi peristiwa invalid ke setiap isian yang salah. Hanya isian pertama yang membuka tabnya;
+        // jika tidak, tab-tab saling berebut dan layar berpindah bolak-balik tanpa menampilkan pesan.
+        if (isian.form?.querySelector(':invalid') !== isian) {
+            return;
+        }
+
         const tombol = document.getElementById(panel.getAttribute('aria-labelledby') ?? '');
 
         if (tombol) {
