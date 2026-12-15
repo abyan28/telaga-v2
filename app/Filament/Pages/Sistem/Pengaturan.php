@@ -138,7 +138,7 @@ class Pengaturan extends Page
                     TextInput::make(KunciPengaturan::KepanjanganAplikasi->value)
                         ->label('Kepanjangan Nama Aplikasi')
                         ->placeholder((string) KunciPengaturan::KepanjanganAplikasi->bawaan())
-                        ->helperText('Tampil di halaman masuk dan kaki panel. Kosongkan untuk memakai bawaan.')
+                        ->helperText('Tampil di halaman masuk dan footer panel. Kosongkan untuk memakai bawaan.')
                         ->maxLength(150)
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     TextInput::make(KunciPengaturan::NamaSekolah->value)

@@ -119,7 +119,7 @@
             </div>
             <div class="isi">
                 <div class="hak">
-                    <span>© {{ now()->year }} {{ $namaSekolah }}. Hak cipta dilindungi.</span>
+                    <span>© {{ now()->year }} {{ $namaSekolah }}. All Rights Reserved.</span>
                     @if ($kerangka['npsn'])
                         <span>NPSN {{ $kerangka['npsn'] }}</span>
                     @endif
