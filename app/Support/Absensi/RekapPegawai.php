@@ -69,14 +69,16 @@ class RekapPegawai
     }
 
     /**
-     * Akun yang muncul di daftar pegawai pada rentang tanggal: wajib absen, atau punya catatan di rentang itu.
+     * Akun yang muncul di daftar pegawai pada rentang tanggal: wajib absen sejak sebelum rentang berakhir,
+     * atau punya catatan di rentang itu. Hari sebelum penandaan bukan hari kerja pegawai (alur 10).
      *
      * @return Builder<Akun>
      */
     public function pegawai(CarbonInterface $mulai, CarbonInterface $selesai): Builder
     {
         return Akun::query()->where(fn (Builder $q) => $q
-            ->where('wajib_absen', true)
+            ->where(fn (Builder $wajib) => $wajib->where('wajib_absen', true)
+                ->where(fn (Builder $sejak) => $sejak->whereNull('wajib_absen_sejak')->orWhereDate('wajib_absen_sejak', '<=', $selesai->toDateString())))
             ->orWhereIn('akun.id', AbsensiPegawai::query()->whereBetween('tanggal', [$mulai->toDateString(), $selesai->toDateString()])->select('akun_id')));
     }
 

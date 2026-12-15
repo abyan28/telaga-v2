@@ -249,4 +249,21 @@ class RekapPegawaiTest extends TestCase
         Livewire::withQueryParams(['tanggal' => '2027-08-24'])->test(KehadiranPegawai::class)
             ->assertSee('Belum waktunya')->assertDontSee('Belum absen');
     }
+
+    /**
+     * Pegawai yang baru ditandai wajib absen tidak muncul pada hari sebelum penandaan: hari itu bukan hari kerjanya (alur 10).
+     */
+    public function test_kehadiran_harian_tidak_memuat_pegawai_pada_hari_sebelum_ditandai_wajib_absen(): void
+    {
+        $this->actingAs($this->operator);
+        $baru = $this->buatPegawai('Bu Baru', sejak: '2027-08-19');
+
+        Livewire::withQueryParams(['tanggal' => '2027-08-18'])->test(KehadiranPegawai::class)
+            ->assertSee('Bu Guru')->assertDontSee('Bu Baru');
+
+        Livewire::withQueryParams(['tanggal' => '2027-08-19'])->test(KehadiranPegawai::class)
+            ->assertSee('Bu Guru')->assertSee('Bu Baru');
+
+        $this->assertSame(0, RekapPegawai::jumlah(app(RekapPegawai::class)->hari($baru, Carbon::parse('2027-08-16'), Carbon::parse('2027-08-18')))['tanpa_keterangan']);
+    }
 }
