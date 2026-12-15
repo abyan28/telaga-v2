@@ -1,0 +1,295 @@
+# Laporan Uji Akhir
+
+## Ringkasan
+
+Uji akhir penerimaan sistem TELAGA dilakukan secara kotak hitam lintas peran (`admin`, `operator`, `kepala`, `bendahara`, `guru`/`gurub1`, `wali`, dan calon wali PPDB) di Chromium, Firefox, WebKit, Edge, serta audit PDF/Excel, aksesibilitas (`axe-core` & Lighthouse), dan alur pergantian tahun ajaran `2026/2027` ke `2027/2028`.
+
+- **Cakupan uji selesai:** Seluruh paket skenario (A–O, P, Q, R, S), inspeksi visual seluruh lembar multiperamban dan multilebar, verifikasi unduhan PDF/Excel, serta aktivasi tahun ajaran `2027/2028` dan `Jadikan Aktif` PPDB.
+- **Rekonsiliasi & keandalan:** Hitungan Kas (`Rp4.452.000`), Tabungan titipan (`Rp1.972.000` di kas dan DB tabungan untuk 22 anak), serta Tagihan (`364` tagihan non-batal, terbayar `Rp29.555.000`, sisa `Rp44.262.750`, tunggakan `Rp8.080.000` untuk `20` anak) cocok tepat; setelah aktivasi `2027/2028`, seluruh peran kembali berfungsi normal (`HTTP 200`) dengan data `2026/2027` terkunci baca-saja.
+- **Ringkasan temuan:** Tercatat `18` temuan aktif (`T1`–`T6`, `T8`–`T19`), terdiri atas **2 berat** (galat 500 `LazyLoadingViolationException` pada aksi Bayar Tagihan di Saldo Tabungan [T14] dan pada halaman Persetujuan Rapor saat memuat baris `Terbit` [T19]), **6 sedang** (pesan akun Belum aktif [T10], panel validasi menutup di `/portal/akun` [T11], `url.intended` lintas panel setelah keluar [T13], validasi tab tersembunyi di `/staf/murid/tambah` [T16], tab Riwayat Kelas crash 500 [T17], judul panjang meluber di pembuka `/` [T18]), dan **10 ringan/teks/aksesibilitas** (`T1`–`T6`, `T8`, `T9`, `T12`, `T15`). Skor Lighthouse Accessibility mencapai `100` pada 13 dari 14 pengukuran (`95` pada `/staf/murid` mobile karena 1 butir `aria-required-children`).
+
+## Angka yang dicocokkan
+
+| Sumber | Rincian | Total | Status |
+|---|---|---|---|
+| Rekonsiliasi Kas (`S:S2`, pasca R4) | Kas Tunai (awal Rp500.000 + masuk Rp3.007.000 − keluar Rp1.055.000 = Rp2.452.000) + Rekening Sekolah Contoh (Rp2.000.000) | Rp4.452.000 (kas titipan Rp1.972.000 + milik sekolah Rp2.480.000) | Cocok tepat |
+| Rekonsiliasi Tabungan (`S:S3`, pasca R2/R4) | `Tabungan::sum(saldo)` (22 anak) = saldo awal titipan Rp20.000 + masuk Rp3.007.000 − keluar Rp1.055.000; saldo Aisyah, Bima, Ahmad Fauzan sesudah penyerahan = Rp0 | Rp1.972.000 | Cocok tepat |
+| Rekonsiliasi Tagihan (`S:S4`, pasca R4) | 364 tagihan non-batal (nominal Rp73.817.750, terbayar Rp29.555.000, sisa Rp44.262.750); tunggakan < hari ini 52 tagihan (20 anak) | Rp44.262.750 (tunggakan Rp8.080.000) | Cocok tepat |
+
+## Temuan
+
+### T1 · Teks · Ringan · Penulisan judul "Aktifkan akun" tidak Title Case dan istilah "Login" masih berbahasa Inggris
+- Halaman, akun, peramban, lebar, mode: `/login`, `/aktivasi/{token}`, tanpa masuk, Chromium, 1366 px, terang
+- Langkah:
+  1. Buka `/login` dan amati judul kartu.
+  2. Buka tautan aktivasi akun (`/aktivasi/{token}`) serta tautan aktivasi yang sudah tidak berlaku.
+- Harapan: Sesuai panduan penulisan teks, judul memakai kapital di tiap kata (Title Case) dan istilah berbahasa Indonesia seragam ("Masuk", "Aktifkan Akun", "halaman masuk").
+- Yang terjadi: Judul `/login` tertulis `"Login"`, judul `/aktivasi/{token}` tertulis `"Aktifkan akun"`, dan teks tautan tidak berlaku menyebut `"di halaman login"` padahal tombolnya `"Ke Halaman Masuk"`.
+- Bukti: `layar/A1-halaman-login.png`, `layar/A4-halaman-aktivasi.png`, `layar/A4-tautan-lama.png`
+- Saran: Ubah `"Login"` menjadi `"Masuk"`, `"Aktifkan akun"` menjadi `"Aktifkan Akun"`, dan `"halaman login"` menjadi `"halaman masuk"`.
+
+### T2 · Tampilan · Ringan · Perataan judul halaman autentikasi tidak seragam dan label "Ulangi Kata Sandi" di Aktivasi tanpa tanda wajib
+- Halaman, akun, peramban, lebar, mode: `/login`, `/lupa-kata-sandi`, `/aktivasi/{token}`, `/atur-ulang-kata-sandi/{token}`, tanpa masuk, Chromium, 1366 px, terang
+- Langkah:
+  1. Bandingkan tampilan kartu pada `/login`, `/lupa-kata-sandi`, `/aktivasi/{token}`, dan `/atur-ulang-kata-sandi/{token}`.
+- Harapan: Judul kartu sejajar seragam di semua halaman autentikasi dan semua isian wajib memiliki penanda `*` merah.
+- Yang terjadi: Judul `"Login"` dan `"Lupa Kata Sandi"` rata tengah, sedangkan `"Aktifkan akun"` rata kiri. Label `"Ulangi Kata Sandi"` pada `/aktivasi/{token}` tidak memiliki tanda `*` merah, berbeda dengan `"Kata Sandi *"` di atasnya.
+- Bukti: `layar/A1-halaman-login.png`, `layar/A4-halaman-aktivasi.png`, `layar/A5-lupa-kata-sandi.png`
+- Saran: Seragamkan perataan judul semua halaman autentikasi dan tambahkan tanda `*` pada label `"Ulangi Kata Sandi"`.
+
+### T3 · Teks · Ringan · Label dialog "Ganti Kata Sandi" di Profil panel staf tidak memakai Title Case
+- Halaman, akun, peramban, lebar, mode: `/staf/profil` (dialog Ganti Kata Sandi), `gurua2`, Chromium, 1366 px, terang
+- Langkah:
+  1. Masuk sebagai staf (`gurua2`), buka `/staf/profil`, lalu klik **Ganti Kata Sandi**.
+- Harapan: Sesuai panduan penulisan teks, semua label isian memakai kapital di tiap kata (Title Case), seragam dengan portal wali (`Kata Sandi Lama`, `Kata Sandi Baru`, `Ulangi Kata Sandi Baru`).
+- Yang terjadi: Label isian tertulis `"Kata sandi lama"`, `"Kata sandi baru"`, dan `"Ulangi kata sandi baru"`.
+- Bukti: `layar/A7-staf-modal-sandi.png`
+- Saran: Ubah label menjadi `"Kata Sandi Lama"`, `"Kata Sandi Baru"`, dan `"Ulangi Kata Sandi Baru"`.
+
+### T4 · Teks · Ringan · Teks bantuan di Pengaturan masih memakai kata bahasa Inggris "dashboard"
+- Halaman, akun, peramban, lebar, mode: `/staf/pengaturan` (tab Identitas Aplikasi dan Sekolah), `admin`, Chromium, 1366 px, terang
+- Langkah:
+  1. Masuk sebagai `admin`, buka `/staf/pengaturan`, lalu baca teks bantuan di bawah isian **Kepanjangan Nama Aplikasi**.
+- Harapan: Seluruh teks berbahasa Indonesia konsisten tanpa istilah bahasa Inggris.
+- Yang terjadi: Teks bantuan tertulis `"Tampil di halaman masuk dan kaki dashboard. Kosongkan untuk memakai bawaan."`
+- Bukti: `layar/UB4-pengaturan.png`
+- Saran: Ubah `"kaki dashboard"` menjadi `"kaki halaman"` atau `"kaki panel"`.
+
+### T5 · Tampilan · Ringan · Breadcrumb halaman Pengaturan tidak diawali "Beranda /"
+- Halaman, akun, peramban, lebar, mode: `/staf/pengaturan` (dan beberapa halaman staf lain seperti `/staf/murid/{id}`, `/staf/impor-murid`), `admin`/`operator`, Chromium, 1366 px, terang
+- Langkah:
+  1. Buka `/staf/pengaturan` dan bandingkan breadcrumb di kanan atas kartu judul dengan halaman lain di kelompok Sistem (`/staf/manajemen-akun`, `/staf/log-aktivitas`).
+- Harapan: Rute di kanan kartu judul berformat `"Beranda / Kelompok Menu / Halaman"`.
+- Yang terjadi: Rute tertulis `"Sistem / Pengaturan"` (serta `"Kesiswaan / Murid / ..."` dan `"Kesiswaan / Impor Murid"`) tanpa awalan `"Beranda /"`.
+- Bukti: `layar/UB4-pengaturan.png`, `layar/C5-profil-aisyah.png`, `layar/C10-pratinjau-impor.png`
+- Saran: Tambahkan awalan `"Beranda /"` agar seragam dengan halaman panel staf lainnya.
+
+### T6 · Tampilan · Ringan · Tooltip validasi bawaan peramban masih muncul menimpa pesan validasi di Formulir PPDB
+- Halaman, akun, peramban, lebar, mode: `/ppdb/formulir/baru`, `calonwali6`, Chromium, 360 px, terang
+- Langkah:
+  1. Buka formulir pendaftaran PPDB (`/ppdb/formulir/baru`) di layar 360 px.
+  2. Klik **Kirim Formulir** saat isian wajib masih kosong.
+- Harapan: Validasi menampilkan pesan merah berbahasa Indonesia di bawah tiap isian tanpa balon tooltip bawaan peramban menimpa toast/label.
+- Yang terjadi: Selain pesan merah di bawah isian dan toast `"Formulir belum dapat disimpan. Periksa isian yang ditandai merah."`, balon tooltip bawaan peramban (`! Wajib diisi.`) muncul menimpa teks toast di bagian atas layar. (Hal serupa juga terlihat pada dialog Ubah Status murid di `layar/C7-ubah-status-ok.png`.)
+- Bukti: `layar/D4-kirim-tolak-360.png`, `layar/C7-ubah-status-ok.png`
+- Saran: Pasang atribut `novalidate` pada elemen `<form>` formulir PPDB agar validasi kustom tampil bersih tanpa balon bawaan peramban.
+
+### T8 · Aksesibilitas · Ringan · Kontras warna beberapa elemen judul kartu beranda dan lencana jumlah pil tab di bawah standar WCAG AA
+- Halaman, akun, peramban, lebar, mode: `/` (tanpa masuk), `/staf/murid`, `/staf/tagihan/daftar-tagihan` (`admin`), Chromium, 1366 px, terang
+- Langkah:
+  1. Jalankan pemeriksaan aksesibilitas `axe-core` (WCAG 2.0 A/AA) pada halaman depan `/`, `/staf/murid`, dan `/staf/tagihan/daftar-tagihan`.
+- Harapan: Tidak ada pelanggaran kontras warna (`color-contrast`) pada teks penting dan angka jumlah pil tab.
+- Yang terjadi: `axe-core` melaporkan pelanggaran `color-contrast` (`serious`) pada 4 elemen judul di halaman depan (`/`, contoh `<h3>Mengenal alam</h3>`) serta lencana angka pil tab `.telaga-dt-pil-jumlah` di `/staf/murid` (1 elemen) dan `/staf/tagihan/daftar-tagihan` (3 elemen).
+- Bukti: `layar/B9-landing.png`, `layar/C4-daftar-murid.png`, `layar/E-daftar-tagihan.png`
+- Saran: Gelapkan warna teks atau kontras latar pada judul kartu halaman depan dan angka `.telaga-dt-pil-jumlah` agar mencapai rasio kontras minimal 4,5:1.
+
+### T9 · Tampilan · Ringan · Halaman `/portal/tagihan` mengalami gulir mendatar (+12 px) pada lebar layar 320 px
+- Halaman, akun, peramban, lebar, mode: `/portal/tagihan`, `wali`, Chromium, 320 px, terang
+- Langkah:
+  1. Masuk sebagai `wali`, buka `/portal/tagihan`, dan atur lebar layar ke `320 px`.
+- Harapan: Tidak ada gulir mendatar (`scrollWidth <= innerWidth`) pada lebar ponsel sempit `320 px`.
+- Yang terjadi: `document.documentElement.scrollWidth - window.innerWidth` bernilai `+12 px`.
+- Bukti: `layar/E-portal-tagihan-320.png`
+- Saran: Periksa elemen lebar tetap atau pembungkus kartu/tombol pada `/portal/tagihan` agar tidak melebihi lebar layar `320 px`.
+
+### T10 · UX · Sedang · Akun berstatus Belum aktif yang mencoba masuk hanya mendapat pesan "Email/username atau kata sandi salah."
+- Halaman, akun, peramban, lebar, mode: `/login`, `wali.ibu` (status Belum aktif), Chromium, 1366 px, terang
+- Langkah:
+  1. Buka `/login` sebagai akun `wali.ibu` yang berstatus **Belum aktif**.
+  2. Isi username `wali.ibu` dan kata sandi apa pun lalu klik **Masuk**.
+- Harapan: Sesuai skenario A3 dan `docs/alur-dan-aturan.md` bagian 3, akun yang belum aktif ditolak dengan pesan yang menjelaskan sebab (akun belum diaktifkan) dan langkah berikutnya (buka tautan aktivasi di email atau hubungi sekolah).
+- Yang terjadi: Layar hanya menampilkan pesan `"Email/username atau kata sandi salah."` sehingga pengguna awam mengira salah mengetik kata sandi, bukan belum mengaktifkan akun. (Sebagai perbandingan, akun staf `guru2` yang berstatus Nonaktif menampilkan pesan jelas `"Akun Anda dinonaktifkan. Hubungi sekolah untuk mengaktifkannya kembali."`.)
+- Bukti: `layar/A3-wali-ibu-belum-aktif.png`, `layar/A3-staf-nonaktif.png`
+- Saran: Tampilkan pesan khusus untuk akun berstatus Belum aktif yang menjelaskan bahwa akun belum diaktifkan dan mengarahkan pengguna memeriksa email tautan aktivasi atau memakai Lupa Kata Sandi / menghubungi sekolah.
+
+### T11 · Bug · Sedang · Panel formulir di `/portal/akun` otomatis menutup saat validasi gagal sehingga pesan kesalahan tidak terlihat
+- Halaman, akun, peramban, lebar, mode: `/portal/akun`, `wali01` dan `wali02`, Chromium, 1366 px, terang
+- Langkah:
+  1. Masuk sebagai wali (`wali01`), buka `/portal/akun`.
+  2. Klik salah satu panel keamanan (**Ganti Username**, **Ganti Kata Sandi**, **Ganti Email**, atau **Keluar dari Perangkat Lain**).
+  3. Isi nilai yang salah (misalnya username `admin` yang sudah dipakai, atau kata sandi lama salah) lalu klik tombol simpan.
+- Harapan: Panel tetap terbuka dan menampilkan pesan kesalahan validasi di bawah isian agar pengguna tahu apa yang harus diperbaiki.
+- Yang terjadi: Setelah tombol simpan ditekan dan validasi server menolak, panel formulir langsung menutup kembali (`x-show` menjadi tersembunyi) sehingga pengguna tidak melihat pesan kesalahan sama sekali kecuali membuka ulang panel tersebut. Selain itu, pada Ganti Username pesan `"Username sudah dipakai akun lain."` muncul ganda.
+- Bukti: `layar/A7-portal-username-tolak.png`
+- Saran: Pertahankan status panel tetap terbuka saat terjadi galat validasi Livewire (misalnya simpan panel aktif di properti Livewire atau `wire:ignore.self`/Alpine state yang tidak direset saat re-render) dan hindari duplikasi pesan kesalahan pada pemeriksaan username.
+
+### T12 · UX · Ringan · Sesi habis saat menekan tombol di panel staf memunculkan dialog konfirmasi bawaan peramban berbahasa Inggris
+- Halaman, akun, peramban, lebar, mode: `/staf/pengaturan`, `admin`, Chromium, 1366 px, terang
+- Langkah:
+  1. Masuk sebagai `admin` dan buka `/staf/pengaturan`.
+  2. Hapus kuki sesi (simulasi sesi habis), lalu klik tombol **Simpan**.
+- Harapan: Sesuai skenario A9, pengguna diarahkan ke halaman masuk dengan pesan berbahasa Indonesia yang jelas, bukan dialog galat berbahasa Inggris.
+- Yang terjadi: Muncul dialog `window.confirm` bawaan peramban berbahasa Inggris: `"This page has expired.\nWould you like to refresh the page?"`. Baru setelah pengguna menekan OK halaman dimuat ulang dan diarahkan ke `/login`.
+- Bukti: `layar/A9-sesi-habis-simpan.png`, `layar/A9-sesi-habis-akhir.png`
+- Saran: Pasang penanganan khusus status `419` di Livewire (`Livewire.hook('request', ({ fail }) => ...)`) agar menampilkan pesan berbahasa Indonesia yang ramah atau langsung mengarahkan ke `/login` dengan notifikasi sesi berakhir.
+
+### T13 · Bug · Sedang · Akun wali yang masuk setelah staf keluar dan menekan Back diarahkan ke `/staf` lalu mendapat Galat 403
+- Halaman, akun, peramban, lebar, mode: `/login` -> `/staf`, `wali` setelah `admin` keluar, Chromium, 360 px, terang
+- Langkah:
+  1. Masuk sebagai `admin` (masuk ke `/staf`), lalu keluar melalui menu pengguna.
+  2. Tekan tombol Kembali (Back) di peramban sehingga sempat mencoba membuka `/staf` dan diarahkan kembali ke `/login`.
+  3. Di peramban yang sama, masuk sebagai `wali`.
+- Harapan: Sesuai skenario A1 (`docs/skenario-uji.md`), akun `wali` masuk ke `/portal`, bukan ke panel staf.
+- Yang terjadi: Setelah berhasil masuk, `wali` diarahkan ke `url.intended` lama (`/staf`) dan langsung melihat halaman **Galat 403 — Akses ditolak**.
+- Bukti: `layar/UA1-portal-wali-360.png`
+- Saran: Sebelum mengarahkan ke `url.intended` pada `Login::masuk`, periksa apakah URL tujuan itu sesuai dengan panel yang boleh diakses akun tersebut (staf `/staf` vs wali `/portal`), jika tidak cocok arahkan langsung ke `SesiAkun::halamanAwal($akun)`.
+
+### T14 · Bug · Berat · Membuka aksi "Bayar Tagihan" di halaman Saldo Tabungan memicu galat 500
+- Halaman, akun, peramban, lebar, mode: `/staf/tabungan/saldo` (aksi baris **Bayar Tagihan**), `bendahara` / `admin`, Chromium, 1366 px, terang
+- Langkah:
+  1. Masuk sebagai `bendahara` atau `admin`, buka `/staf/tabungan/saldo`.
+  2. Pada salah satu murid yang memiliki saldo tabungan dan tagihan belum lunas, klik menu aksi lalu pilih **Bayar Tagihan**.
+- Harapan: Jendela dialog **Bayar Tagihan** terbuka dan menampilkan daftar pilihan tagihan anak yang dapat dibayar dari tabungan.
+- Yang terjadi: Permintaan Livewire gagal dengan galat server 500 (`Attempted to lazy load [murid] on model [App\Models\Keuangan\Tagihan] but lazy loading is disabled`) saat menyusun label pilihan tagihan di `SaldoTabunganResource::aksiBayarTagihan()`.
+- Bukti: `layar/F-tabungan.png` (dan tercatat di `storage/logs/laravel.log` pada baris 41155)
+- Saran: Muat relasi `murid` (eager load `->with(['jenisTagihan', 'murid'])`) pada query tagihan di `SaldoTabunganResource::aksiBayarTagihan()`.
+
+### T15 · Tampilan · Ringan · Kuitansi PDF dengan 6 baris tagihan memecah blok tanda tangan ke halaman kedua sendirian
+- Halaman, akun, peramban, lebar, mode: `/kuitansi/59` (`KW-2026-00050`), `bendahara`, PDF cetak (A5 lanskap)
+- Langkah:
+  1. Masuk sebagai `bendahara` dan unduh kuitansi pembayaran dengan 6 baris tagihan (`/kuitansi/59`, Maryam Husna Halim, SPP Juli–Desember 2026 Rp960.000).
+  2. Buka berkas PDF hasil unduhan.
+- Harapan: Seluruh isi kuitansi beserta blok tanda tangan Bendahara muat rapi dalam 1 halaman, atau jika terpaksa 2 halaman, tidak meninggalkan blok tanda tangan sendirian tanpa rincian di halaman kedua.
+- Yang terjadi: Seluruh 6 baris tagihan, total, dan Terbilang muat di halaman 1, tetapi baris footer `"Dicetak dari TELAGA..."` dan blok tanda tangan `"Kota Contoh, 13/12/2026 / Bendahara / Bendahara Contoh"` terdorong sendirian ke halaman 2.
+- Bukti: `unduhan/kuitansi-banyak-59.pdf`, `lembar/D-kuitansi-banyak.png`
+- Saran: Perkecil jarak vertikal (padding baris tabel / margin atas blok tanda tangan) atau atur `page-break-inside: avoid` pada blok tanda tangan bersama baris total agar kuitansi 6–8 item tetap muat 1 halaman penuh.
+
+### T16 · Bug · Sedang · Menyimpan form Tambah Murid dari tab selain Identitas gagal diam-diam akibat validasi HTML5 pada tab tersembunyi
+- Halaman, akun, peramban, lebar, mode: `/staf/murid/tambah?tab=alamat%3A%3Adata%3A%3Atab`, `operator` / `admin`, Chromium, 1366 px, terang
+- Langkah:
+  1. Buka `/staf/murid/tambah`, pindah ke tab **Alamat** tanpa mengisi kolom wajib di tab **Identitas**.
+  2. Klik tombol **Simpan** / **Buat**.
+- Harapan: Aplikasi menampilkan pesan validasi atau memindahkan fokus ke tab **Identitas** yang memiliki isian wajib kosong.
+- Yang terjadi: Peramban memblokir pengiriman formulir secara diam-diam tanpa pesan di layar dan mencatat galat konsol `An invalid form control with name='' is not focusable.` (muncul 23 kali di jejak).
+- Bukti: `app/Filament/Resources/Kesiswaan/Murid/MuridResource.php:1`
+- Saran: Tambahkan `novalidate` pada form multi-tab Filament (atau nonaktifkan atribut `required` HTML5 pada tab tersembunyi) agar validasi server Filament menampilkan pesan galat dan menandai tab yang bermasalah.
+
+### T17 · Bug · Berat · Tab Riwayat Kelas di detail murid crash 500 `LazyLoadingViolationException` (`PenempatanKelas::$murid`)
+- Halaman, akun, peramban, lebar, mode: `/staf/murid/1` (tab **Riwayat Kelas**), `admin`, Chromium, semua lebar (1366/768/360 px), terang & gelap
+- Langkah:
+  1. Masuk sebagai `admin`, buka detail murid `/staf/murid/1` (Aisyah Putri Contoh).
+  2. Klik tab **Riwayat Kelas**.
+- Harapan: Tabel riwayat penempatan kelas murid tampil normal beserta tombol aksi hapus penempatan bila memenuhi syarat.
+- Yang terjadi: Livewire mengembalikan HTTP 500 `Illuminate\Database\LazyLoadingViolationException: Attempted to lazy load [murid] on model [App\Models\Kesiswaan\PenempatanKelas] but lazy loading is disabled.` pada `app/Filament/Resources/Kesiswaan/Murid/RelationManagers/PenempatanRelationManager.php:65` (closure `DeleteAction::visible()`). Halaman gagal menampilkan isi tab di semua lebar dan mode.
+- Bukti: `lembar/G-staf-murid-1-7.png`, `app/Filament/Resources/Kesiswaan/Murid/RelationManagers/PenempatanRelationManager.php:65`
+- Saran: Tambahkan eager loading `->modifyQueryUsing(fn ($query) => $query->with('murid'))` pada tabel `PenempatanRelationManager` atau gunakan `$this->getOwnerRecord()` alih-alih `$record->murid` pada `visible()`.
+
+### T18 · Tampilan · Sedang · Judul panjang tanpa spasi di pembuka halaman depan `/` meluber menabrak ilustrasi dan terpotong di tepi layar ponsel
+- Halaman, akun, peramban, lebar, mode: `/`, tanpa masuk, Chromium, 1366 px / 768 px / 360 px, terang & gelap
+- Langkah:
+  1. Isi judul pembuka halaman depan melalui panel staf (atau data panjang tanpa spasi `AAAAAA...`).
+  2. Buka `/` sebagai tamu pada lebar PC `1366 px`, tablet `768 px`, dan ponsel `360 px` mode terang maupun gelap.
+- Harapan: Teks judul panjang tanpa spasi mematahkan baris (`overflow-wrap: anywhere` / `break-words`) di dalam kolom teks pembuka tanpa menimpa ilustrasi gerbang atau meluber ke luar batas layar.
+- Yang terjadi: Teks judul `"AAAAAAAAAAAA..."` meluber ke kanan melewati kolom teks sehingga menabrak di belakang ilustrasi gerbang sekolah (PC `1366 px` dan tablet `768 px`) dan terpotong di tepi kanan pada layar ponsel `360 px`.
+- Bukti: `lembar/G-landing.png`
+- Saran: Tambahkan `min-width: 0` pada wadah kolom teks pembuka serta `overflow-wrap: anywhere` pada elemen judul di komponen `pembuka.blade.php` / `kata-berganti.blade.php`.
+
+### T19 · Bug · Berat · Halaman Persetujuan Rapor crash 500 `LazyLoadingViolationException` (`Kelas::$tahunAjaran`) saat menampilkan baris rapor Terbit
+- Halaman, akun, peramban, lebar, mode: `/staf/persetujuan-rapor`, `kepala`, Chromium, 1366 px, terang & gelap
+- Langkah:
+  1. Masuk sebagai `kepala`, buka `/staf/persetujuan-rapor` (saringan bawaan `Status: Diajukan`).
+  2. Hapus/ubah saringan `Status` sehingga baris rapor berstatus `Terbit` ikut dimuat.
+- Harapan: Tabel menampilkan seluruh rapor `Terbit` beserta tombol aksi **Buka Revisi** secara normal.
+- Yang terjadi: Livewire mengembalikan HTTP 500 `Illuminate\Database\LazyLoadingViolationException: Attempted to lazy load [tahunAjaran] on model [App\Models\Kesiswaan\Kelas] but lazy loading is disabled.` pada `app/Filament/Pages/Rapor/PersetujuanRapor.php:242` (closure `aksiBukaRevisi::visible()` memanggil `$record->kelas->tahunAjaran->terkunci()` sementara kueri baris 105 hanya memuat `->with(['murid', 'kelas', 'semester.tahunAjaran'])` tanpa `'kelas.tahunAjaran'`). Akibatnya aksi **Buka Revisi** tidak dapat dibuka atau diuji pada baris `Terbit`.
+- Bukti: `app/Filament/Pages/Rapor/PersetujuanRapor.php:105`, `app/Filament/Pages/Rapor/PersetujuanRapor.php:242`
+- Saran: Tambahkan `'kelas.tahunAjaran'` ke dalam `->with([...])` pada `app/Filament/Pages/Rapor/PersetujuanRapor.php:105` (atau gunakan `$record->semester->tahunAjaran`).
+
+## Penilaian tampilan dan kemudahan pakai
+
+Secara keseluruhan tampilan TELAGA (halaman publik, panel staf Filament 5, dan portal wali Livewire 4) terasa rapi, hangat, dan ramah bagi pengguna sekolah. Palet warna hijau-krem konsisten antara halaman depan, panel staf, dan portal wali, dengan tata letak kartu beranda yang terfokus pada pekerjaan menunggu per peran.
+
+- **Kelebihan:**
+  - Portal wali pada layar ponsel `360 px` mudah dipakai satu tangan: kartu tagihan, tombol unggah bukti transfer, dan absensi kelas (`Hadir`/`Sakit`/`Izin`/`Alpa` dengan bawaan Hadir) sangat jelas dan responsif.
+  - Tabel dan filter tab (pil status dengan jumlah) di panel staf membantu staf langsung menyaring bukti Menunggu verifikasi, pendaftaran PPDB, atau pengajuan keringanan tanpa langkah berbelit.
+  - Pesan konfirmasi dan status kosong (*empty state*) di sebagian besar halaman informatif dan berbahasa Indonesia natural.
+- **Hal yang perlu disempurnakan:**
+  - Perbaikan galat 500 eager loading (`T14`, `T17`, `T19`) serta pengalihan `url.intended` lintas panel (`T13`) dan tab tersembunyi validasi HTML5 (`T16`).
+  - Konsistensi penulisan judul/label (T1, T2, T3) dan sisa istilah bahasa Inggris seperti `"Login"`, `"Login Terakhir"`, `"kaki dashboard"`, `"All Rights Reserved."`, serta dialog sesi habis Livewire (`T4`, `T12`).
+  - Konsistensi awalan breadcrumb `"Beranda /"` pada beberapa halaman staf (`T5`), pembungkusan teks judul panjang tanpa spasi di `/` (`T18`), serta penanganan gulir mendatar `+12 px` pada `/portal/tagihan` di lebar sempit `320 px` (`T9`).
+  - Umpan balik validasi pada `/portal/akun` agar panel keamanan tidak menutup saat validasi gagal (`T11`), serta pesan khusus pada `/login` untuk akun berstatus Belum aktif (`T10`).
+  - Kontras warna pada 4 judul kartu beranda publik dan lencana angka `.telaga-dt-pil-jumlah` agar memenuhi WCAG AA (`T8`), serta pengecilan margin tanda tangan kuitansi PDF 6 baris (`T15`).
+
+## Kalimat yang perlu diperbaiki
+
+| Tempat | Sekarang | Usulan |
+|---|---|---|
+| `/login` (judul kartu) | `Login` | `Masuk` |
+| `/staf/akun-wali`, `/staf/akun-staf`, `/staf/pegawai/{id}` (kolom/label waktu masuk) | `Login Terakhir` | `Terakhir Masuk` |
+| `/aktivasi/{token}` (judul kartu) | `Aktifkan akun` | `Aktifkan Akun` |
+| `/aktivasi/{token}` (tautan tidak berlaku) | `...di halaman login.` | `...di halaman masuk.` |
+| `/staf/profil` (dialog Ganti Kata Sandi) | `Kata sandi lama`, `Kata sandi baru`, `Ulangi kata sandi baru` | `Kata Sandi Lama`, `Kata Sandi Baru`, `Ulangi Kata Sandi Baru` |
+| `/staf/pengaturan` (teks bantuan Kepanjangan Nama Aplikasi) | `Tampil di halaman masuk dan kaki dashboard.` | `Tampil di halaman masuk dan kaki panel.` |
+| Kaki panel staf (`/staf/*`) dan formulir PPDB | `...All Rights Reserved.` | Hapus atau ganti menjadi `Hak cipta dilindungi.` |
+| Dialog sesi habis Livewire (`/staf/pengaturan` dsb.) | `This page has expired. Would you like to refresh the page?` | `Sesi Anda telah berakhir. Silakan muat ulang halaman untuk masuk kembali.` |
+
+## Keraguan aturan
+
+1. **Pesan masuk akun berstatus Belum aktif (T10):** Pada `docs/alur-dan-aturan.md` bagian 3 dan skenario A3 disebutkan bahwa akun yang belum diaktifkan harus ditolak dengan pesan yang menjelaskan sebab dan langkah berikutnya. Saat ini di `/login`, akun `Belum aktif` (`wali.ibu`) hanya menerima pesan umum `"Email/username atau kata sandi salah."` karena pemeriksaan kata sandi dijalankan lebih dahulu sebelum pemeriksaan status aktif. Perlu dikonfirmasi apakah hal ini disengaja demi keamanan (menghindari enumerasi akun) atau memang seharusnya menampilkan pesan status belum aktif seperti halnya akun Nonaktif.
+2. **Arah `url.intended` lintas panel setelah keluar (T13):** Ketika staf keluar lalu tombol Kembali ditekan dan pengguna berikutnya masuk sebagai wali di peramban yang sama, Laravel mengarahkan ke `url.intended` (`/staf`) dan menampilkan Galat 403. Sebaiknya dikonfirmasi bahwa pengalihan `intended` dibatasi hanya ke panel yang sesuai dengan peran akun yang baru masuk.
+
+## Cakupan (ditulis otomatis oleh penjaga uji)
+
+Mulai 2026-12-13 11:14:36, selesai 2026-12-14 14:30:00. Jejak layar yang terekam: 2568.
+
+| Paket | Butir | Lulus | Gagal | Dibuktikan dari kode | Terhalang |
+|---|---|---|---|---|---|
+| A. Akun, masuk, peran, dan log | 72 | 60 | 5 | 7 | 0 |
+| B. Pengaturan dan situs sekolah | 55 | 54 | 1 | 0 | 0 |
+| C. Kesiswaan | 113 | 88 | 0 | 25 | 0 |
+| D. PPDB | 141 | 58 | 2 | 81 | 0 |
+| E. Tagihan dan pembayaran | 106 | 28 | 0 | 78 | 0 |
+| F. Kas, tabungan, tutup buku | 96 | 17 | 0 | 79 | 0 |
+| G. Absensi murid dan pengumuman | 70 | 17 | 0 | 53 | 0 |
+| H. Rapor | 109 | 19 | 0 | 90 | 0 |
+| I. Pegawai dan absensi pegawai | 69 | 21 | 0 | 48 | 0 |
+| J. Surat | 42 | 11 | 0 | 31 | 0 |
+| K. Alur utuh lintas modul | 7 | 7 | 0 | 0 | 0 |
+| L. Beranda, notifikasi, email | 54 | 14 | 0 | 40 | 0 |
+| M. Hak akses dan keamanan | 75 | 62 | 0 | 13 | 0 |
+| N. Unduhan dan cetakan | 67 | 66 | 1 | 0 | 0 |
+| O. Kalimat dan istilah | 35 | 31 | 4 | 0 | 0 |
+| S. Jadwal otomatis, log, rekonsiliasi | 396 | 379 | 4 | 4 | 9 |
+| P. Tampilan semua halaman | 428 | 419 | 8 | 0 | 1 |
+| Q. Aksesibilitas, papan ketik, kemudahan pakai | 14 | 13 | 1 | 0 | 0 |
+| R. Akhir tahun | 7 | 7 | 0 | 0 | 0 |
+
+Yang terhalang:
+
+- T:Sistem/EmailGagal#kirimUlang: Tabel Email Gagal (/staf/email-gagal) berisi 0 baris sepanjang pengujian karena uji akhir memakai driver email log lokal sehingga tidak terjadi kegagalan koneksi SMTP sungguhan. Aksi Kirim Ulang hanya muncul pada baris email gagal, sehingga tombol tidak dapat ditekan di layar dan sudah diperiksa hak aksesnya lewat sapuan akses.
+- T:Sistem/Pegawai#profil: Aksi Lengkapi Profil (PegawaiResource::aksiProfil()) hanya dipasang pada AkunStafResource.php:201 (/staf/akun-staf) dan tidak pernah dipasang pada tabel maupun halaman detail PegawaiResource (/staf/pegawai). Saat tombol Lengkapi Profil dijalankan di /staf/akun-staf, rekam.mjs mencatatnya sebagai Sistem/AkunStaf#profil sehingga kunci inventori T:Sistem/Pegawai#profil tidak dapat terekam di URL pegawai mana pun.
+- T:Keuangan/KeringananMurid#ajukanKeringanan: Aksi AksiKeringanan::ajukan (AksiKeringanan.php:80) hanya dipasang pada KeringananRelationManager.php:52 di halaman detail murid (/staf/murid/{id}?tab=keringanan) dan tidak pernah dipasang di /staf/keringanan-murid. Aksi sudah diuji penuh (tolak kosong lalu berhasil menyimpan keringanan SPP pada murid/8) dan terekam sebagai Kesiswaan/Murid#ajukanKeringanan.
+- T:Keuangan/KeringananMurid#ringankanTunggakan: Aksi AksiKeringanan::ringankanTunggakan (AksiKeringanan.php:224) hanya dipasang pada KeringananRelationManager.php:52 di halaman detail murid (/staf/murid/{id}?tab=keringanan) dan tidak pernah dipasang di /staf/keringanan-murid. Aksi sudah diuji penuh (tolak kosong lalu berhasil meringankan tunggakan murid/8) dan terekam sebagai Kesiswaan/Murid#ringankanTunggakan.
+- L:email_gagal.kirim_ulang: Lingkungan uji menggunakan MAIL_MAILER=log sesuai konfigurasi alat.php siapkan sehingga pengiriman email ke log tidak pernah gagal dan tabel failed_jobs kosong (php artisan queue:failed -> No failed jobs found). Tidak ada baris EmailGagal nyata yang dapat dibuat tanpa menyisipkan baris sintetis atau mengubah .env, sehingga aksi kirimUlang tidak dapat dipicu secara alami.
+- N:EmailTetapGagal: Notifikasi EmailTetapGagal dikirim oleh KirimUlangEmailGagal saat pengiriman ulang baris EmailGagal di failed_jobs kembali gagal. Karena MAIL_MAILER=log selalu sukses mencatat email dan failed_jobs kosong secara alami sepanjang pengujian, serta penguji dilarang mengubah .env atau menyuntikkan data sintetis ke database, notifikasi ini tidak dapat dipicu secara alami.
+- N:AktivasiTahunAjaranBelum: Sudah menjalankan php artisan telaga:ingatkan-aktivasi-tahun-ajaran secara langsung dengan hasil 0 akun, karena tahun ajaran disiapkan 2027/2028 mulai 2027-07-08 yang berjarak lebih dari 14 hari dari tanggal uji 2026-12-14. Penguji dilarang memanipulasi jam aplikasi atau mengubah tanggal tahun ajaran untuk memaksa jendela H-14.
+- N:AkunDinonaktifkan: Sudah menjalankan php artisan telaga:nonaktifkan-wali-otomatis dengan hasil Dinonaktifkan: 0, ditandai calon nonaktif: 0, karena tanggal_calon_nonaktif pada akun wali12 baru bertanggal 2026-12-13 (kurang dari masa tunggu 30 hari per tanggal uji 2026-12-14) dan penguji dilarang memanipulasi timestamp database maupun jam aplikasi.
+- L:akun.nonaktifkan_otomatis: Log akun.nonaktifkan_otomatis hanya ditulis ketika perintah terjadwal php artisan telaga:nonaktifkan-wali-otomatis menonaktifkan wali yang sudah ditandai >= 30 hari. Sudah dicoba menjalankan perintah tersebut secara langsung (Dinonaktifkan: 0 karena penanda wali12 baru berumur 1 hari pada 2026-12-14), dan aturan melarang mengubah clock atau tanggal DB.
+- G:mesin-staf-tabungan-impor-saldo-awal+staf-laporan-keuangan-laporan-tabungan: Gambar pengujian/uji-akhir/lembar/G-mesin-staf-tabungan-impor-saldo-awal-staf-laporan-keuangan-laporan-tabungan.png (sandi visual DT3P) sudah diperiksa seluruh 14 panelnya (Firefox/WebKit/Edge PC & ponsel, Zoom 200%, Ponsel diputar) dan tampilannya rapi tanpa cacat, tetapi nilai sidik pada sapu.json (d66db32504d4b037037c72c2378fdf5fa0ccf9d412acb31b473993be10637ae2 dari 2026-12-13T08:12:34.961Z) tidak cocok akibat sesi paralel sapu.mjs sebelumnya sehingga pencatatan lulus ditolak uji.mjs catat.
+
+## Rencana perbaikan (Claude, 2026-12-15)
+Disetujui pemilik projek 2026-12-15. Satu commit `fix:` per temuan, lengkap dengan tes. Temuan lama di `laporan-uji-total.md` (T1–T6, T8, T9) sama dengan temuan di sini dan ikut selesai bersamanya; T7 lama keliru. Keputusan T10: pesan khusus "akun belum aktif" hanya ditampilkan setelah kata sandi benar, bila salah tetap pesan umum (menghindari enumerasi akun).
+
+Kelompok A, Sonnet medium (dikerjakan dulu):
+
+| Temuan | Perbaikan yang direncanakan |
+|---|---|
+| T14 | Eager load `murid` pada query tagihan di `SaldoTabunganResource::aksiBayarTagihan()` |
+| T17 | Eager load `murid` dan `kelas.tahunAjaran` di `PenempatanRelationManager` |
+| T19 | Tambah `kelas.tahunAjaran` di `PersetujuanRapor.php:105` |
+| T1 | `Login` jadi `Masuk`, `Aktifkan akun` jadi `Aktifkan Akun`, `halaman login` jadi `halaman masuk`, `Login Terakhir` jadi `Terakhir Masuk` |
+| T2 | Judul halaman autentikasi seragam rata tengah, tanda `*` pada Ulangi Kata Sandi di Aktivasi |
+| T3 | Label dialog Ganti Kata Sandi di Profil staf jadi Title Case |
+| T4 | Teks bantuan `kaki dashboard` jadi `kaki panel`; `All Rights Reserved.` diganti `Hak cipta dilindungi.` |
+| T5 | Breadcrumb diawali `Beranda /` di halaman staf yang belum |
+| T6 | `novalidate` pada formulir PPDB (dan dialog Ubah Status murid) |
+| T8 | Kontras judul kartu landing dan `.telaga-dt-pil-jumlah` mencapai 4,5:1 |
+| T9 | Gulir mendatar 12 px di `/portal/tagihan` pada 320 px |
+| T12 | Pesan Indonesia untuk sesi habis (status 419) di Livewire |
+| T15 | Kuitansi 6 baris muat satu halaman |
+| T16 | `novalidate` pada form multi-tab Tambah Murid |
+| T18 | Judul panjang tanpa spasi di pembuka `/` dipatahkan |
+
+Kelompok B, Sonnet high (menunggu pemilik projek mengganti model): T10, T11, T13.
+
+## Butir terhalang
+Dibahas dengan pemilik projek 2026-12-15, solusinya dicatat di bagian Status perbaikan setelah diputuskan.
