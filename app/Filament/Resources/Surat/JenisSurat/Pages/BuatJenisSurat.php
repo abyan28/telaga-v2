@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Surat\JenisSurat\Pages;
 
 use App\Actions\Surat\SimpanJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\JenisSuratResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BuatJenisSurat extends CreateRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = JenisSuratResource::class;
 
     protected static ?string $title = 'Tambah Jenis Surat';

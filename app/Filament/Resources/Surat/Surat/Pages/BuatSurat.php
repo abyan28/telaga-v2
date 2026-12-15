@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Surat\Surat\Pages;
 
 use App\Actions\Surat\BuatDrafSurat;
 use App\Filament\Resources\Surat\Surat\SuratResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BuatSurat extends CreateRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = SuratResource::class;
 
     protected static ?string $title = 'Buat Surat';

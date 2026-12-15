@@ -6,6 +6,7 @@ use App\Actions\Beranda\SimpanBerita;
 use App\Actions\Beranda\UbahStatusBerita;
 use App\Enums\Beranda\StatusBerita;
 use App\Filament\Resources\Beranda\Berita\BeritaResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Beranda\Berita;
 use Filament\Actions\Action;
@@ -18,6 +19,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahBerita extends EditRecord
 {
+    use DenganBerandaDiRute;
     use DenganPratinjauBerita;
 
     protected static string $resource = BeritaResource::class;

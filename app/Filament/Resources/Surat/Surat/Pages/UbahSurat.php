@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Surat\Surat\Pages;
 
 use App\Actions\Surat\UbahDrafSurat;
 use App\Filament\Resources\Surat\Surat\SuratResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Surat\Surat;
 use Filament\Actions\Action;
@@ -16,6 +17,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahSurat extends EditRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = SuratResource::class;
 
     /**

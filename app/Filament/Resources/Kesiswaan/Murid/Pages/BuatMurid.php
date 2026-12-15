@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Kesiswaan\Murid\Pages;
 
 use App\Actions\Kesiswaan\SimpanMurid;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BuatMurid extends CreateRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = MuridResource::class;
 
     protected static ?string $title = 'Tambah Murid';

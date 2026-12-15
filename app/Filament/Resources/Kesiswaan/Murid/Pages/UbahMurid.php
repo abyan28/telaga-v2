@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Kesiswaan\Murid\Pages;
 
 use App\Actions\Kesiswaan\SimpanMurid;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\Murid;
 use Filament\Resources\Pages\EditRecord;
@@ -14,6 +15,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahMurid extends EditRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = MuridResource::class;
 
     protected static ?string $title = 'Ubah Murid';

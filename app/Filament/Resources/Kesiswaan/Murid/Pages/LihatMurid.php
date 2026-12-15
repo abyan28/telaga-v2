@@ -16,6 +16,7 @@ use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Kesiswaan\Kelas;
@@ -47,6 +48,8 @@ use Illuminate\Support\Str;
  */
 class LihatMurid extends ViewRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = MuridResource::class;
 
     /**

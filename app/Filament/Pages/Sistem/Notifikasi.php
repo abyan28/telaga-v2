@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Sistem;
 
+use App\Filament\Support\DenganBerandaDiRute;
 use Filament\Pages\Page;
 
 /**
@@ -10,6 +11,8 @@ use Filament\Pages\Page;
  */
 class Notifikasi extends Page
 {
+    use DenganBerandaDiRute;
+
     protected static ?string $title = 'Notifikasi';
 
     protected static ?string $slug = 'notifikasi';

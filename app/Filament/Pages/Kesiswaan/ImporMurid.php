@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Kesiswaan;
 use App\Actions\Kesiswaan\ImporMurid as SimpanImporMurid;
 use App\Actions\Kesiswaan\PeriksaImporMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
@@ -30,6 +31,7 @@ use UnitEnum;
  */
 class ImporMurid extends Page
 {
+    use DenganBerandaDiRute;
     use WithFileUploads;
 
     protected static ?string $title = 'Impor Murid';

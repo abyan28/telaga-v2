@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Surat\JenisSurat\Pages;
 
 use App\Actions\Surat\SimpanJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\JenisSuratResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Surat\JenisSurat;
 use Filament\Actions\Action;
@@ -15,6 +16,8 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahJenisSurat extends EditRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = JenisSuratResource::class;
 
     protected static ?string $title = 'Ubah Jenis Surat';

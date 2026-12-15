@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Sistem\Pegawai\Pages;
 
 use App\Filament\Resources\Sistem\Pegawai\PegawaiInfolist;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Sistem\Pegawai;
 use Filament\Actions\Action;
@@ -17,6 +18,8 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class LihatPegawai extends ViewRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = PegawaiResource::class;
 
     /**

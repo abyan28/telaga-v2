@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Keuangan;
 
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Akun;
 use App\Support\Impor\BerkasImporTidakSah;
@@ -21,6 +22,7 @@ use Livewire\WithFileUploads;
  */
 abstract class HalamanImporSaldoAwal extends Page
 {
+    use DenganBerandaDiRute;
     use WithFileUploads;
 
     protected string $view = 'filament.pages.keuangan.impor-saldo-awal';

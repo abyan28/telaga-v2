@@ -10,6 +10,7 @@ use App\Enums\Sistem\JenisBerkas;
 use App\Enums\Surat\StatusSurat;
 use App\Enums\Surat\UkuranKertas;
 use App\Filament\Resources\Surat\Surat\SuratResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Surat\Surat;
@@ -35,6 +36,8 @@ use Illuminate\Support\HtmlString;
  */
 class LihatSurat extends ViewRecord
 {
+    use DenganBerandaDiRute;
+
     protected static string $resource = SuratResource::class;
 
     /**

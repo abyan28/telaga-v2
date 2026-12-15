@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Beranda\Berita\Pages;
 
 use App\Actions\Beranda\SimpanBerita;
 use App\Filament\Resources\Beranda\Berita\BeritaResource;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
@@ -13,6 +14,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class BuatBerita extends CreateRecord
 {
+    use DenganBerandaDiRute;
     use DenganPratinjauBerita;
 
     protected static string $resource = BeritaResource::class;

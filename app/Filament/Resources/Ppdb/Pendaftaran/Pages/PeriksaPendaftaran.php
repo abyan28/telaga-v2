@@ -17,6 +17,7 @@ use App\Actions\Ppdb\UbahTingkatTujuan;
 use App\Enums\Ppdb\StatusDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Sistem\KunciPengaturan;
+use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
 use App\Filament\Support\JalankanAksi;
@@ -55,7 +56,19 @@ use Illuminate\Support\HtmlString;
  */
 class PeriksaPendaftaran extends Page
 {
-    use InteractsWithRecord;
+    use InteractsWithRecord {
+        getBreadcrumbs as private ruteBawaanRekam;
+    }
+
+    /**
+     * Rute dengan Beranda di awal, di depan rute bawaan halaman rekam.
+     *
+     * @return array<string|int, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return array_unique([Beranda::getUrl() => 'Beranda'] + $this->ruteBawaanRekam());
+    }
 
     protected static string $resource = PendaftaranResource::class;
 

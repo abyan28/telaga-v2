@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Keuangan\Pembayaran\Pages;
 use App\Actions\Keuangan\SahkanPembayaran;
 use App\Actions\Keuangan\TolakPembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
+use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Keuangan\Pembayaran\PembayaranResource;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
@@ -26,7 +27,19 @@ use Illuminate\Support\Facades\Gate;
  */
 class VerifikasiPembayaran extends Page
 {
-    use InteractsWithRecord;
+    use InteractsWithRecord {
+        getBreadcrumbs as private ruteBawaanRekam;
+    }
+
+    /**
+     * Rute dengan Beranda di awal, di depan rute bawaan halaman rekam.
+     *
+     * @return array<string|int, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return array_unique([Beranda::getUrl() => 'Beranda'] + $this->ruteBawaanRekam());
+    }
 
     protected static string $resource = PembayaranResource::class;
 

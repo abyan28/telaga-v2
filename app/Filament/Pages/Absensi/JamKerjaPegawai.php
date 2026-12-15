@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Absensi;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Clusters\MenuAbsensiPegawai;
+use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
@@ -30,6 +31,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class JamKerjaPegawai extends Page
 {
+    use DenganBerandaDiRute;
+
     protected static ?string $cluster = MenuAbsensiPegawai::class;
 
     protected static ?string $title = 'Jam Kerja';
