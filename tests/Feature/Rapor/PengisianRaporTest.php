@@ -591,6 +591,31 @@ class PengisianRaporTest extends TestCase
         $this->assertSame('2027-12-18', AturanRapor::akhirHitung($this->ganjil->fresh() ?? $this->ganjil)->toDateString());
     }
 
+    /**
+     * Tanggal pembagian rapor tidak boleh sebelum semester mulai dan paling lambat 60 hari setelah semester selesai.
+     */
+    public function test_tanggal_pembagian_rapor_dibatasi_di_sekitar_semester(): void
+    {
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        $paling = $this->ganjil->tanggal_selesai->copy()->addDays(SimpanJadwalRapor::BATAS_HARI_PEMBAGIAN);
+
+        foreach (['2025-01-01', $this->ganjil->tanggal_mulai->copy()->subDay()->toDateString(), $paling->copy()->addDay()->toDateString()] as $tanggal) {
+            try {
+                app(SimpanJadwalRapor::class)->handle($admin, $this->ganjil, ['tanggal_pembagian_rapor' => $tanggal]);
+                $this->fail("Tanggal {$tanggal} seharusnya ditolak.");
+            } catch (ValidationException $e) {
+                $this->assertArrayHasKey('tanggal_pembagian_rapor', $e->errors());
+            }
+        }
+
+        $this->assertNull($this->ganjil->fresh()?->tanggal_pembagian_rapor);
+
+        foreach ([$this->ganjil->tanggal_mulai->toDateString(), $paling->toDateString()] as $tanggal) {
+            app(SimpanJadwalRapor::class)->handle($admin, $this->ganjil, ['tanggal_pembagian_rapor' => $tanggal]);
+            $this->assertSame($tanggal, $this->ganjil->fresh()?->tanggal_pembagian_rapor?->toDateString());
+        }
+    }
+
     public function test_jadwal_tahun_selesai_terkunci(): void
     {
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();

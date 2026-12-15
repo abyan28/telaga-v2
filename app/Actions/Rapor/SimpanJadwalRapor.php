@@ -18,10 +18,16 @@ use Illuminate\Validation\ValidationException;
  */
 class SimpanJadwalRapor
 {
+    /**
+     * Paling lama berapa hari setelah semester selesai rapor boleh dibagikan (keputusan pemilik projek, 2026-12-16).
+     */
+    public const BATAS_HARI_PEMBAGIAN = 60;
+
     public function __construct(private CatatLog $catat) {}
 
     /**
-     * Menyimpan kedua tanggal. Tanggal akhir hitung harus di dalam semester.
+     * Menyimpan kedua tanggal. Tanggal akhir hitung harus di dalam semester. Tanggal pembagian rapor tidak boleh sebelum
+     * semester mulai dan paling lambat `BATAS_HARI_PEMBAGIAN` hari setelah semester selesai.
      *
      * @param  array<string, mixed>  $data  kunci: tanggal_akhir_hitung (boleh kosong), tanggal_pembagian_rapor (boleh kosong)
      */
@@ -47,10 +53,17 @@ class SimpanJadwalRapor
                 throw ValidationException::withMessages(['tanggal_akhir_hitung' => 'Batas tanggal kehadiran harus di dalam semester ('.$semester->tanggal_mulai->format('d/m/Y').' sampai '.$semester->tanggal_selesai->format('d/m/Y').').']);
             }
 
+            $bagi = filled($isian['tanggal_pembagian_rapor'] ?? null) ? Carbon::parse($isian['tanggal_pembagian_rapor'])->startOfDay() : null;
+            $paling = $semester->tanggal_selesai->copy()->startOfDay()->addDays(self::BATAS_HARI_PEMBAGIAN);
+
+            if ($bagi !== null && ($bagi->lt($semester->tanggal_mulai) || $bagi->gt($paling))) {
+                throw ValidationException::withMessages(['tanggal_pembagian_rapor' => 'Tanggal pembagian rapor harus antara '.$semester->tanggal_mulai->format('d/m/Y').' dan '.$paling->format('d/m/Y').' (paling lambat '.self::BATAS_HARI_PEMBAGIAN.' hari setelah semester selesai).']);
+            }
+
             $lama = $this->ringkas($semester);
             $semester->update([
                 'tanggal_akhir_hitung' => $akhir?->toDateString(),
-                'tanggal_pembagian_rapor' => filled($isian['tanggal_pembagian_rapor'] ?? null) ? $isian['tanggal_pembagian_rapor'] : null,
+                'tanggal_pembagian_rapor' => $bagi?->toDateString(),
             ]);
             [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $this->ringkas($semester->refresh()));
 

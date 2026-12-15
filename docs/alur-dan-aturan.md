@@ -185,7 +185,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Sebelum tahun ajaran baru diaktifkan, sistem menampilkan peringatan jika pekerjaan tahun lama belum selesai, misalnya ada murid aktif yang belum ditempatkan di kelas tahun baru atau rapor yang belum terbit. Peringatan ini juga menampilkan Calon yang akan dibatalkan karena belum membayar biaya penerimaan (lihat bagian 5). Peringatan ini tidak memblokir.
 - Saat tahun ajaran baru diaktifkan, tahun lama menjadi Selesai.
 - Jika tahun ajaran diaktifkan sebelum tanggal mulainya, peringatan menjelaskan bahwa murid yang naik atau tinggal kelas baru pindah kelas pada tanggal mulai itu, murid yang lulus langsung berstatus Lulus, dan tahun lama dikunci sebelum tanggal selesainya. Peringatan ini juga tidak memblokir.
-- Aktivasi tidak terjadi otomatis. Sebagai pengingat, Operator menerima notifikasi 14 hari sebelum tanggal mulai tahun ajaran berikutnya, lalu setiap hari setelah tanggal mulainya lewat selama tahun itu belum diaktifkan (lihat bagian 12).
+- Aktivasi tidak terjadi otomatis. Sebagai pengingat, Operator menerima notifikasi 14 hari sebelum tanggal mulai tahun ajaran berikutnya, lalu setiap hari mulai tanggal mulainya selama tahun itu belum diaktifkan (lihat bagian 12).
 - Pada tahun ajaran yang Selesai, data akademik dikunci: kelas, penempatan murid, penugasan guru, absensi, dan rapor. Keuangan tetap berjalan karena tunggakan tahun lama masih dapat dibayar.
 
 ### Tingkat
@@ -878,7 +878,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Rapor di tahun ajaran yang Selesai tidak dapat direvisi (lihat bagian 4).
 
 ### Yang dilihat wali
-- Setiap semester punya **tanggal pembagian rapor**. Wali dapat melihat dan mengunduh PDF rapor anaknya mulai tanggal itu, dan hanya versi yang Terbit.
+- Setiap semester punya **tanggal pembagian rapor**. Wali dapat melihat dan mengunduh PDF rapor anaknya mulai tanggal itu, dan hanya versi yang Terbit. Tanggal ini tidak boleh sebelum semester mulai dan paling lambat 60 hari setelah semester selesai (keputusan pemilik projek, 2026-12-16).
 - Rapor tidak ditahan meskipun anak masih punya tunggakan.
 - Pada tanggal pembagian rapor, sistem otomatis mengirim email lewat antrean ke wali dari murid yang rapornya sudah Terbit. Rapor yang terbit setelah tanggal itu, termasuk hasil revisi, langsung dikirimi email saat terbit. Kegagalan kirim email tidak membatalkan penerbitan. Setiap email ini juga dibuat sebagai notifikasi di sistem (lihat bagian 12).
 

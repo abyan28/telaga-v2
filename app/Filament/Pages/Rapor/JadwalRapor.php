@@ -125,7 +125,7 @@ class JadwalRapor extends Page
                     ->displayFormat('d/m/Y'),
                 DatePicker::make('tanggal_pembagian_rapor')
                     ->label('Tanggal Pembagian Rapor')
-                    ->helperText('Rapor Terbit baru dapat dilihat wali mulai tanggal ini.')
+                    ->helperText('Rapor Terbit baru dapat dilihat wali mulai tanggal ini. Paling lambat '.SimpanJadwalRapor::BATAS_HARI_PEMBAGIAN.' hari setelah semester selesai.')
                     ->native(false)
                     ->displayFormat('d/m/Y'),
             ]);
