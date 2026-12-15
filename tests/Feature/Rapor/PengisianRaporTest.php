@@ -737,6 +737,28 @@ class PengisianRaporTest extends TestCase
         $this->assertFalse(FotoKegiatan::query()->whereKey($foto->id)->exists());
     }
 
+    /** Satu foto yang dipakai di dua dimensi pada rapor yang sama dihitung sebagai satu rapor, bukan dua. */
+    public function test_galeri_menghitung_rapor_yang_memakai_foto_tanpa_menghitung_ganda(): void
+    {
+        $rapor = $this->drafAisyah();
+        $foto = $this->foto();
+        $dimensi = $this->idDaftar(JenisDaftarRapor::DimensiProfil);
+
+        $this->simpanIsi($rapor, ['lampiran' => [
+            $dimensi[0] => ['capaian' => 'Satu.', 'foto_kegiatan_id' => $foto->id],
+            $dimensi[1] => ['capaian' => 'Dua.', 'foto_kegiatan_id' => $foto->id],
+        ]]);
+
+        $this->assertSame(2, $foto->dipakai()->count());
+        $this->actingAs($this->wali);
+
+        $galeri = Livewire::withQueryParams(['kelas' => $this->kelas->id, 'semester' => $this->ganjil->id])
+            ->test(HalamanFoto::class)
+            ->instance()->galeri();
+
+        $this->assertSame(1, $galeri['foto'][0]['dipakai']);
+    }
+
     public function test_halaman_foto_menolak_hapus_oleh_guru_lain(): void
     {
         $foto = $this->foto();

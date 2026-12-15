@@ -133,12 +133,12 @@ class FotoKegiatan extends Page
             return ['foto' => [], 'dapatDiubah' => false, 'pilihan' => false];
         }
 
-        $foto = FotoKegiatanModel::query()->withCount('dipakai')->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)->orderByDesc('id')->get()
+        $foto = FotoKegiatanModel::query()->with('dipakai:id,foto_kegiatan_id,rapor_id')->where('kelas_id', $pilihan[0]->id)->where('semester_id', $pilihan[1]->id)->orderByDesc('id')->get()
             ->map(fn (FotoKegiatanModel $f): array => [
                 'id' => $f->id,
                 'url' => route('berkas', ['jenis' => 'foto-kegiatan', 'id' => $f->id]),
                 'keterangan' => $f->keterangan,
-                'dipakai' => $f->dipakai_count,
+                'dipakai' => $f->dipakai->pluck('rapor_id')->unique()->count(),
             ])->all();
 
         return ['foto' => $foto, 'dapatDiubah' => $this->dapatDiubah(), 'pilihan' => true];
