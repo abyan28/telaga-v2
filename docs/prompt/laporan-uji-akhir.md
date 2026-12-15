@@ -312,3 +312,14 @@ Seluruh tes (2452), Larastan, dan Pint bersih. Satu commit `fix:` per temuan ata
 
 Kelompok B (T10, T11, T13) menunggu Sonnet high.
 
+## Butir terhalang yang diperiksa ulang (Claude, Playwright, 2026-12-15)
+Dilakukan di database lokal yang dicadangkan lebih dulu, lalu dipulihkan. Tidak ada perubahan di `.env`.
+
+| Butir | Hasil |
+|---|---|
+| `T:Sistem/EmailGagal#kirimUlang`, `L:email_gagal.kirim_ulang` | Lulus. Email Lupa Kata Sandi dibuat gagal dengan SMTP salah lewat variabel proses pekerja antrean. Setelah tiga percobaan, baris muncul di `/staf/email-gagal`, tombol Kirim Ulang dan dialognya berfungsi, dan muncul "Email dikirim ulang beberapa saat lagi." |
+| `N:EmailTetapGagal` | Lulus. Pengiriman ulang yang gagal lagi mengirim notifikasi `EmailTetapGagal` ke admin (lonceng menampilkan 1) |
+| `N:AktivasiTahunAjaranBelum` | Lulus. Dijalankan dengan tanggal 24/06/2027 dan 09/07/2027: notifikasi masuk ke `operator` dan tampil di `/staf/notifikasi` |
+| `N:AkunDinonaktifkan`, `L:akun.nonaktifkan_otomatis` | Lulus. Dengan tanggal dimajukan 31 hari, wali12 dan satu wali lain dinonaktifkan; log tampil di Log Aktivitas, dan halaman login wali12 menawarkan aktivasi ulang |
+| `T:Sistem/Pegawai#profil`, `KeringananMurid#ajukanKeringanan`, `#ringankanTunggakan` | Bukan kekurangan: aksinya hanya dipasang di Akun Staf dan tab Keringanan murid, bukan di halaman yang tercantum di inventori. Sudah lulus di tempat pemasangannya |
+

@@ -981,7 +981,7 @@ Berasal dari catatan pemilik projek di `docs/notes.md` (dibahas 2026-12-12). Kep
 Dari `docs/prompt/laporan-uji-akhir.md` (18 temuan aktif), disetujui pemilik projek 2026-12-15. Tidak ikut dihitung di Progress; dikerjakan sebelum Pemasangan. Satu commit `fix:` per temuan beserta tesnya. Daftar perbaikan per temuan ada di bagian Rencana perbaikan laporan itu, dan statusnya dicatat di bagian Status perbaikan laporan yang sama. Temuan lama di `docs/prompt/laporan-uji-total.md` (T1–T6, T8, T9) sama dengan temuan di sini dan ikut selesai.
 - [✓] ✅ Perbaikan uji akhir, kelompok A `[Mudah]` · Model: Sonnet medium (Selesai 2026-12-15): T14, T17, T19, T1 sampai T5, T8, T9, T12, T15, T18 sudah diperbaiki (status per temuan di laporan). T6 tidak dikerjakan (keputusan pemilik projek); T8, T9, T16, dan T17 sudah dibuktikan lewat Playwright; T12 dan T18 masih perlu dilihat di browser.
 - [ ] Perbaikan uji akhir, kelompok B `[Sedang]` · Model: Sonnet high: T10 (pesan akun Belum aktif tampil hanya setelah kata sandi benar, keputusan 2026-12-15), T11 (panel `/portal/akun` menutup saat validasi gagal), T13 (`url.intended` lintas panel).
-- [ ] Butir terhalang di laporan uji akhir (email gagal, jadwal otomatis, dua aksi keringanan): cara memeriksanya diputuskan pemilik projek, lalu dicatat di laporan.
+- [✓] ✅ Butir terhalang di laporan uji akhir diperiksa ulang lewat Playwright di database lokal (2026-12-15); hasilnya di bagian Butir terhalang yang diperiksa ulang pada laporan.
 
 ---
 
