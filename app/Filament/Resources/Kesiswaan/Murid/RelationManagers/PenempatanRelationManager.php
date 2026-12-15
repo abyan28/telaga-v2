@@ -48,7 +48,7 @@ class PenempatanRelationManager extends RelationManager
         return AksiBaris::pada(
             $table
                 ->defaultSort('tanggal_mulai', 'desc')
-                ->modifyQueryUsing(fn ($query) => $query->with('kelas.tahunAjaran'))
+                ->modifyQueryUsing(fn ($query) => $query->with(['murid', 'kelas.tahunAjaran']))
                 ->columns([
                     TextColumn::make('kelas.nama')->label('Kelas')->weight('bold')->sortable(),
                     TextColumn::make('kelas.tahunAjaran.nama')->label('Tahun Ajaran')

@@ -258,4 +258,26 @@ class MuridHalamanTest extends TestCase
 
         $this->assertSame(0, $murid->penempatan()->count());
     }
+
+    /**
+     * Tombol hapus riwayat kelas dinilai per baris tanpa memuat relasi murid dan kelas satu per satu (T17 uji akhir).
+     */
+    public function test_riwayat_kelas_menampilkan_tombol_hapus_tanpa_lazy_loading(): void
+    {
+        $kelas = $this->buatKelas($this->buatTahun(2026, StatusTahunAjaran::Aktif), 'A1');
+        $murid = $this->buatMurid(['nama_lengkap' => 'Budi']);
+        $this->sebagai(PeranBawaan::Admin);
+
+        Livewire::test(LihatMurid::class, ['record' => $murid->id])
+            ->callAction('tempatkan', ['kelas_id' => $kelas->id, 'tanggal_mulai' => '2026-08-03']);
+        $penempatan = $murid->penempatan()->sole();
+
+        Livewire::test(PenempatanRelationManager::class, ['ownerRecord' => $murid->fresh(), 'pageClass' => LihatMurid::class])
+            ->assertTableActionVisible('delete', $penempatan)
+            ->tap(function ($tes): void {
+                foreach ($tes->instance()->getTableRecords() as $baris) {
+                    $this->assertTrue($baris->relationLoaded('murid') && $baris->kelas->relationLoaded('tahunAjaran'), 'Baris riwayat harus memuat murid dan kelas.tahunAjaran sekaligus.');
+                }
+            });
+    }
 }
