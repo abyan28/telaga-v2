@@ -114,7 +114,7 @@ class SetoranTabunganResource extends Resource
             ],
         ), Datatable::MODE_IKON, 'setoran-tabungan')
             ->emptyStateHeading('Belum ada setoran')
-            ->emptyStateDescription('Wali kelas mencatat setoran di halaman Catat Setoran Kelas, lalu Bendahara menerimang setelah menerima uangnya.');
+            ->emptyStateDescription('Wali kelas mencatat setoran di halaman Catat Setoran Kelas, lalu Bendahara menerimanya setelah menerima uangnya.');
     }
 
     /**
