@@ -206,6 +206,7 @@ class PembayaranResource extends Resource
                 ->native(false)
                 ->displayFormat('d/m/Y')
                 ->maxDate(fn (): ?string => app(BukuKas::class)->tanggalMulai()?->subDay()->toDateString())
+                ->validationMessages(['before_or_equal' => 'Tanggal bayar harus sebelum tanggal mulai pembukuan (lihat keterangan di bawah isian).'])
                 ->required()
                 // Menyebut tanggalnya agar jelas sampai kapan boleh dipilih (T6 Task 10.3).
                 ->helperText(function (): string {
@@ -484,7 +485,7 @@ class PembayaranResource extends Resource
                     ->icon('lucide-ban')
                     ->color('danger')
                     ->visible(fn (Pembayaran $record): bool => Gate::allows('batalkan', $record))
-                    ->modalHeading(fn (Pembayaran $record): string => 'Batalkan Pembayaran '.($record->nomor_kuitansi ?? '').'?')
+                    ->modalHeading(fn (Pembayaran $record): string => trim('Batalkan Pembayaran '.($record->nomor_kuitansi ?? '')).'?')
                     ->modalDescription(fn (Pembayaran $record): string => 'Pembayaran '.Rupiah::format($record->jumlah)." untuk {$record->namaMurid()} tidak dihapus, tetapi berstatus Dibatalkan, dan status tagihannya dihitung ulang. Catat ulang jika perlu.")
                     ->schema([
                         Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),

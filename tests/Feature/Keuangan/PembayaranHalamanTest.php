@@ -248,6 +248,37 @@ class PembayaranHalamanTest extends TestCase
         $this->assertSame(StatusTagihan::BelumDibayar, $this->statusTagihan($tagihan));
     }
 
+    public function test_judul_batalkan_tanpa_nomor_kuitansi_tidak_memuat_spasi_sebelum_tanda_tanya(): void
+    {
+        $tagihan = $this->buatTagihanUji($this->buatMurid());
+        $this->sebagai(PeranBawaan::Bendahara);
+        $pembayaran = app(CatatPembayaran::class)->handle(Akun::query()->latest('id')->firstOrFail(), [
+            'tagihan' => [$tagihan->id], 'jumlah' => 50_000, 'metode' => 'tunai', 'tanggal_bayar' => '2027-03-10',
+        ]);
+        // Pembayaran lama tidak punya nomor kuitansi.
+        $pembayaran->forceFill(['nomor_kuitansi' => null])->save();
+
+        $komponen = Livewire::test(ManagePembayaran::class);
+        $judul = $komponen->instance()->getTable()->getAction('batalkan')->record($pembayaran)->getModalHeading();
+
+        $this->assertSame('Batalkan Pembayaran?', $judul);
+    }
+
+    public function test_pesan_tanggal_bayar_pembayaran_lama_tidak_memuat_stempel_waktu_mentah(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+        AkunKas::query()->create([
+            'nama' => 'Kas Uji', 'jenis' => 'tunai', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-01',
+        ]);
+
+        $komponen = Livewire::test(ManagePembayaran::class)
+            ->callAction('catatSebelumMulai', ['tanggal_bayar' => '2027-03-05', 'metode' => 'tunai', 'jumlah' => 1000]);
+
+        $pesan = collect($komponen->errors()->all())->implode(' | ');
+        $this->assertStringContainsString('sebelum tanggal mulai pembukuan', $pesan);
+        $this->assertStringNotContainsString('23:59:59', $pesan);
+    }
+
     public function test_catat_dan_batalkan_pengembalian_dari_halaman(): void
     {
         $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
