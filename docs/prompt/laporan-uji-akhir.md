@@ -291,5 +291,23 @@ Kelompok A, Sonnet medium (dikerjakan dulu):
 
 Kelompok B, Sonnet high (menunggu pemilik projek mengganti model): T10, T11, T13.
 
-## Butir terhalang
-Dibahas dengan pemilik projek 2026-12-15, solusinya dicatat di bagian Status perbaikan setelah diputuskan.
+## Status perbaikan kelompok A (Claude, Sonnet medium, 2026-12-15)
+Seluruh tes (2452), Larastan, dan Pint bersih. Satu commit `fix:` per temuan atau gabungan temuan yang sama.
+
+| Temuan | Status | Catatan |
+|---|---|---|
+| T14 | Diperbaiki | `PembagianTabungan::dapatDipotong()` memuat `murid`; tes memastikan relasinya termuat |
+| T17 | Diperbaiki, belum terbukti | Relasi `murid` dimuat sekaligus. Tes tidak dapat mereproduksi galatnya (di tes, relasi sudah terisi), jadi tes hanya menjaga relasi termuat. Cek ulang di browser |
+| T19 | Diperbaiki | `kelas.tahunAjaran` ditambahkan di query; tes memeriksa relasi termuat |
+| T1, T3, T4 | Diperbaiki | Teks diganti sesuai tabel Kalimat yang perlu diperbaiki, termasuk `Login Terakhir` jadi `Terakhir Masuk` |
+| T2 | Diperbaiki | Judul halaman autentikasi rata tengah, tanda wajib pada Ulangi Kata Sandi di Aktivasi |
+| T5 | Diperbaiki | Trait `DenganBerandaDiRute` dipasang di halaman rincian, ubah, impor, Pengaturan, dan Profil; tes `RuteBerandaTest` |
+| T12 | Diperbaiki | `resources/js/sesi-berakhir.js` mengalihkan status 419 ke `/login?sesi=berakhir`, yang menampilkan pesan Indonesia. Belum dilihat di browser |
+| T15 | Diperbaiki | Jarak kuitansi dirapatkan; tes memastikan enam baris tetap satu halaman |
+| T18 | Diperbaiki | `overflow-wrap: anywhere` pada judul pembuka. Belum dilihat di browser |
+| T8 | Sebagian | Angka pil tab kini tanpa transparansi, judul kegiatan landing dipaksa putih. Kontras belum diukur ulang dengan axe; sumber 4 judul di landing tidak dapat dipastikan tanpa browser (dugaan: keadaan animasi saat diukur) |
+| T9 | Belum terbukti | Kolom kanan daftar tagihan dibatasi `max-w-full`; penyebab pasti +12 px tidak ditemukan tanpa browser. Cek ulang di 320 px |
+| T6, T16 | Belum dikerjakan | Peringatan bawaan peramban dengan pesan Indonesia disengaja (`docs/ui-ux.md` bagian 4), sehingga `novalidate` bertentangan dengan keputusan itu. T16: Filament hanya merender tab aktif, jadi sumber galat konsol belum ditemukan. Keduanya butuh keputusan dan peninjauan di browser |
+
+Kelompok B (T10, T11, T13) menunggu Sonnet high.
+
