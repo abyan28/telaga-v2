@@ -161,6 +161,7 @@ Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti pen
 | `mulai_mengajar` | DATE | tidak | |
 | `sertifikasi_pendidik` | BOOLEAN | tidak | |
 | `alamat` | VARCHAR(255) | tidak | |
+| `kartu_nfc` | VARCHAR(32) | tidak | Unik. Nomor seri kartu atau stiker NFC untuk absen (bagian 10 `docs/alur-dan-aturan.md`), huruf besar heksadesimal tanpa pemisah. Diisi Operator atau Admin, hanya bermakna bagi pegawai berakun yang wajib absen. |
 | `created_at`, `updated_at` | | | |
 
 - Tabel ini sebelumnya bernama `profil_pegawai` (satu baris per akun). Migrasi mengganti namanya, menyalin nama dari akun ke baris yang ada, dan memindahkan rujukan `surat.pegawai_id` dari id akun ke id pegawai.
@@ -276,6 +277,9 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `fase_rapor` | Teks | Fondasi | 9 (kepala rapor) |
 | `logo_qiroati` | Lokasi berkas | kosong | 9 (kop rapor hafalan) |
 | `jam_kerja` | Jam masuk dan pulang per hari | 07.00–12.00 setiap hari kerja | 10 |
+| `absen_ponsel_aktif` | `true` atau `false` | `false` | 10 (jalur ponsel pribadi dengan cek lokasi disembunyikan) |
+| `jeda_tap_kartu` | Menit, 1–240 | 30 | 10 (tap kedua dalam jeda ini ditolak) |
+| `lama_profil_tap` | Detik, 2–30 | 5 | 10 (lama profil tampil di layar absen kartu) |
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
 | `jabatan_penanda_surat` | Teks, paling banyak 100 | `Kepala RA` | 11 |
@@ -943,6 +947,19 @@ erDiagram
     akun_kas |o--o{ mutasi_tabungan : penarikan
 ```
 
+### bank
+Daftar nama bank dan dompet digital untuk pilihan di isian bank. Disusun dari daftar OJK Juni 2026 (`referensi/Daftar Alamat Kantor Pusat Bank Umum Dan Syariah - Juni 2026.xlsx`), tanpa kantor cabang bank asing dan bank kecil yang jarang dipakai wali; yang tidak ada diketik lewat pilihan Lainnya.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(50) | ya | Unik. Nama yang dikenal wali, misalnya "Bank BCA" atau "GoPay". |
+| `jenis` | VARCHAR(15) | ya | `bank` atau `dompet_digital` |
+| `created_at`, `updated_at` | | | |
+
+- Tidak merujuk dan tidak dirujuk tabel lain. Kolom `akun_kas.nama_bank` dan `pembayaran.bank_asal` menyimpan teks, bukan `id`, sehingga bank yang kelak dihapus dari daftar tidak mengubah data lama.
+- Pilihan rekening tujuan sekolah hanya memuat `jenis` `bank`. Pilihan bank asal wali memuat keduanya.
+
 ### akun_kas
 
 | Kolom | Tipe | Wajib | Keterangan |
@@ -950,7 +967,7 @@ erDiagram
 | `id` | BIGINT UNSIGNED | ya | |
 | `nama` | VARCHAR(100) | ya | Unik. Misalnya "Kas tunai", "Kas kecil", "BSI sekolah". |
 | `jenis` | VARCHAR(5) | ya | `tunai` atau `bank` |
-| `nama_bank` | VARCHAR(50) | tidak | Wajib untuk `bank` |
+| `nama_bank` | VARCHAR(50) | tidak | Wajib untuk `bank`. Berupa teks nama bank yang dipilih dari tabel `bank` (jenis `bank`) atau diketik lewat pilihan Lainnya. |
 | `nomor_rekening` | VARCHAR(30) | tidak | Wajib untuk `bank` |
 | `atas_nama` | VARCHAR(100) | tidak | Wajib untuk `bank` |
 | `tampil_ke_wali` | BOOLEAN | ya | Bawaan `false`. Hanya untuk `bank`. Rekening yang ditandai menjadi pilihan rekening tujuan saat wali mengunggah bukti transfer (bagian 6). |
@@ -1511,6 +1528,8 @@ Terkait `docs/alur-dan-aturan.md` bagian 10. Pegawai adalah `akun` dengan `wajib
 ```mermaid
 erDiagram
     akun ||--o{ absensi_pegawai : absen
+    akun ||--o| perangkat_absen : akun_perangkat
+    titik_absen ||--o{ perangkat_absen : lokasi_perangkat
     titik_absen |o--o{ absensi_pegawai : lokasi
     jenis_ketidakhadiran |o--o{ absensi_pegawai : jenis
     akun ||--o{ pengajuan_ketidakhadiran : mengajukan
@@ -1529,6 +1548,21 @@ erDiagram
 | `radius` | SMALLINT UNSIGNED | ya | Dalam meter. Bawaan 20. |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
+
+### perangkat_absen
+Akun perangkat yang dipakai HP absensi kartu NFC (bagian 10 `docs/alur-dan-aturan.md`). Kelak juga dipakai alat ESP32.
+
+| Kolom | Tipe | Wajib | Keterangan |
+|---|---|---|---|
+| `id` | BIGINT UNSIGNED | ya | |
+| `nama` | VARCHAR(100) | ya | Unik. Misalnya "HP absensi pintu depan". |
+| `akun_id` | BIGINT UNSIGNED | ya | Unik. Rujukan ke `akun` perangkat, yang berperan buatan Admin dengan izin memakai layar absen kartu. |
+| `titik_absen_id` | BIGINT UNSIGNED | ya | Rujukan ke `titik_absen`. Titik tempat HP berada. |
+| `aktif` | BOOLEAN | ya | Bawaan `true` |
+| `created_at`, `updated_at` | | | |
+
+- Akun perangkat tidak boleh punya `pegawai` dan tidak diabsen. Menonaktifkan perangkat langsung menolak semua tap.
+- Kolom token untuk alat ESP32 ditambahkan pada task ESP32, bukan sekarang.
 
 ### jenis_ketidakhadiran
 
@@ -1553,10 +1587,12 @@ Satu baris untuk satu pegawai pada satu tanggal. Hari kerja tanpa baris berstatu
 | `titik_masuk_id` | BIGINT UNSIGNED | tidak | Rujukan ke `titik_absen` |
 | `jarak_masuk` | SMALLINT UNSIGNED | tidak | Jarak ke titik, dalam meter |
 | `akurasi_masuk` | SMALLINT UNSIGNED | tidak | Akurasi lokasi yang dilaporkan ponsel, dalam meter |
+| `metode_masuk` | VARCHAR(10) | tidak | `ponsel`, `kartu`, atau `koreksi`. Untuk `kartu`, titik diisi dari perangkat dan jarak serta akurasi dikosongkan. |
 | `jam_pulang` | TIME | tidak | |
 | `titik_pulang_id` | BIGINT UNSIGNED | tidak | Rujukan ke `titik_absen` |
 | `jarak_pulang` | SMALLINT UNSIGNED | tidak | |
 | `akurasi_pulang` | SMALLINT UNSIGNED | tidak | |
+| `metode_pulang` | VARCHAR(10) | tidak | Sama dengan `metode_masuk` |
 | `jam_masuk_resmi` | TIME | tidak | Salinan jam masuk resmi hari itu dari pengaturan `jam_kerja`, disimpan saat baris dibuat |
 | `jam_pulang_resmi` | TIME | tidak | Salinan jam pulang resmi hari itu |
 | `jenis_ketidakhadiran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `jenis_ketidakhadiran`. Diisi jika pegawai tidak hadir dengan keterangan. |
@@ -1729,12 +1765,12 @@ erDiagram
 | Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid`, `dokumen_murid` |
 | PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran`, `pengecualian_tunggakan_ppdb` |
 | Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian`, `keringanan_murid`, `keringanan_tagihan` |
-| Kas dan tabungan | `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
+| Kas dan tabungan | `bank`, `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
 | Absensi murid dan pengumuman | `hari_libur`, `absensi_kelas`, `absensi_murid`, `pengajuan_izin`, `pengumuman`, `lampiran_pengumuman`, `penerima_pengumuman` |
 | Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `bagian_hafalan`, `butir_hafalan`, `rapor_hafalan_nilai`, `pengukuran`, `pemeriksaan_kesehatan`, `standar_antropometri` |
-| Absensi pegawai | `titik_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
+| Absensi pegawai | `titik_absen`, `perangkat_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
 | Surat | `jenis_surat`, `surat` |
 | Situs web | `berita`, `foto_galeri` |
 
-- Jumlahnya 70 tabel, ditambah tabel teknis bawaan Laravel.
-- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `hari_libur`, `tutup_buku`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.
+- Jumlahnya 72 tabel, ditambah tabel teknis bawaan Laravel.
+- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `bank`, `hari_libur`, `tutup_buku`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.

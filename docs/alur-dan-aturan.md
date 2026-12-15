@@ -75,6 +75,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Pengukuran tumbuh kembang | Mencatat pengukuran kelas sendiri | | | | ✓ |
 | | Melihat pengukuran semua kelas | ✓ | ✓ | | |
 | Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |
+| | Memakai layar absen kartu (hanya untuk peran akun perangkat, bagian 10) | | | | |
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
 | | Memproses pengajuan ketidakhadiran pegawai | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
@@ -510,7 +511,7 @@ Keringanan satu tagihan dan keringanan tunggakan dapat dilakukan Bendahara, Oper
 ### Pencatatan pembayaran
 Ada empat cara mencatat pembayaran:
 
-1. **Wali mengunggah bukti transfer.** Wali memilih tagihan, lalu mengisi jumlah, tanggal transfer, bank asal, rekening tujuan, dan foto bukti. Pilihan rekening tujuan diambil dari akun kas berjenis bank yang ditandai tampil ke wali (lihat bagian 7). Status pembayaran menjadi Menunggu verifikasi. Bendahara mencocokkannya dengan mutasi rekening, lalu menandainya Sah atau Ditolak.
+1. **Wali mengunggah bukti transfer.** Wali memilih tagihan, lalu mengisi jumlah, tanggal transfer, bank asal (dipilih dari daftar bank dan dompet digital, atau Lainnya untuk mengetik sendiri), rekening tujuan, dan foto bukti. Pilihan rekening tujuan diambil dari akun kas berjenis bank yang ditandai tampil ke wali (lihat bagian 7). Status pembayaran menjadi Menunggu verifikasi. Bendahara mencocokkannya dengan mutasi rekening, lalu menandainya Sah atau Ditolak.
 2. **Bendahara mencatat langsung**, untuk pembayaran tunai di sekolah atau transfer yang sudah terlihat di mutasi rekening. Pembayaran ini langsung Sah.
 3. **Bendahara membayar dari tabungan murid**, tanpa menunggu permintaan wali. Pembayaran ini langsung Sah. Aturannya ada di bagian 7.
 4. **Bendahara mencatat pembayaran lama**, hanya untuk tagihan pendaftaran formulir kertas (lihat bagian 5). Isinya biaya pendaftaran dan cicilan uang pangkal yang sudah dibayar di luar sistem, dengan jumlah dan tanggal bayar dari buku lama. Tanggal bayar harus sebelum tanggal mulai (lihat bagian 7).
@@ -576,7 +577,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Tanggal mulai untuk RA Al Kautsar tercantum di `docs/prd.md`.
 
 ### Akun kas
-- Kas dicatat per akun. Setiap akun berjenis **tunai** atau **bank**. Akun bank berisi nama bank, nomor rekening, dan atas nama. Daftar akun dibuat Bendahara.
+- Kas dicatat per akun. Setiap akun berjenis **tunai** atau **bank**. Akun bank berisi nama bank (dipilih dari daftar bank, atau Lainnya untuk mengetik sendiri), nomor rekening, dan atas nama. Daftar akun dibuat Bendahara. Daftar bank dan dompet digital berasal dari tabel `bank`, disusun dari daftar OJK Juni 2026 (keputusan pemilik projek 2026-12-16); dompet digital hanya muncul sebagai bank asal, bukan rekening sekolah.
 - Akun bank yang ditandai **tampil ke wali** menjadi pilihan rekening tujuan saat wali mengunggah bukti transfer (lihat bagian 6).
 - Akun hanya dapat dinonaktifkan jika saldonya nol, bukan akun bawaan di pengaturan, dan tidak sedang menjadi rekening tujuan bukti transfer yang Menunggu verifikasi.
 - Dana BOP masuk ke rekening sekolah, sehingga tidak ada akun BOP tersendiri.
@@ -950,6 +951,21 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Absen diterima jika pegawai berada dalam radius salah satu titik. Absen di luar area ditolak dan tidak disimpan.
 - Yang disimpan hanya jam, nama titik, jarak ke titik itu, dan akurasi lokasi. Koordinat pegawai tidak disimpan.
 - Pengecekan lokasi hanya menghalangi kecurangan ringan. Lokasi ponsel dapat dipalsukan dan akun dapat dipakai orang lain. Metode ini dipilih karena rekap absensi tidak memengaruhi honor (lihat Rekap). Jika kelak perlu pencegahan yang lebih kuat, foto selfie saat absen dapat ditambahkan.
+
+### Absen dengan kartu NFC
+Keputusan pemilik projek 2026-12-16. Pegawai absen dengan menempelkan kartu atau stiker NFC ke satu HP milik sekolah yang diletakkan di tempat tetap. Alat khusus (ESP32) menyusul kelak dan memakai aturan yang sama.
+
+- **Kartu.** Tiap pegawai wajib absen yang punya akun diberi satu kartu atau stiker (disarankan NTAG213). Nomor serinya didaftarkan Operator atau Admin di halaman pegawai, lewat tombol pindai atau diketik. Satu nomor hanya untuk satu pegawai, dan kartu yang hilang diganti dengan mendaftarkan nomor baru.
+- **Akun perangkat.** HP absensi masuk dengan akun khusus berperan buatan Admin, misalnya "Perangkat Absensi", yang hanya memegang izin memakai layar absen kartu. Akun ini bukan milik pegawai dan terikat ke satu titik lokasi. Masuknya dibuat tahan lama agar HP jarang keluar sendiri. Pengikatan ke satu HP tertentu tidak dipakai.
+- **Tanpa cek lokasi.** Titik lokasi sudah pasti dari akun perangkat, sehingga GPS tidak dipakai. Yang dicatat tetap jam server dan nama titik.
+- **Masuk atau Pulang ditentukan sistem.** Tap pertama pada hari kerja = Masuk. Tap kedua = Pulang. Penentuannya dari data absensi hari itu di server, bukan dari sesi HP, jadi tetap benar walau HP dimatikan atau akunnya keluar di antara dua tap.
+- **Penolakan.** Layar menolak dengan pesan jelas dan nada berbeda, dan tidak ada data berubah, untuk: tap kedua dalam 30 menit setelah Masuk ("Sudah absen Masuk pukul …"), tap sesudah Pulang ("Sudah absen Pulang"), kartu tidak dikenal, pegawai yang tidak wajib absen atau tidak aktif, pegawai yang hari itu tercatat tidak hadir dengan keterangan, dan hari yang bukan hari kerja. Jeda 30 menit dapat diubah di Pengaturan.
+- **Layar profil.** Setelah tap berhasil, layar menampilkan foto, nama beserta gelar, jabatan, tulisan besar Masuk atau Pulang dengan jam server, serta keterangan Tepat waktu atau Terlambat sekian menit (Masuk), atau Pulang cepat dan lama bekerja hari itu (Pulang). Profil hilang sendiri setelah sekitar 5 detik, dapat diubah di Pengaturan, dan layar kembali ke keadaan siap. Tap berikutnya langsung menggantikannya. Data pribadi lain tidak ditampilkan, karena layar dilihat orang di sekitar. Keadaan siap menampilkan jam server, tanggal, nama titik, dan ringkasan "x dari y pegawai sudah Masuk".
+- **Layar tetap menyala.** Selama layar absen kartu terbuka, layar HP dijaga tidak mati.
+- **Jalur ponsel pribadi disembunyikan.** Pengaturan "Absen dari ponsel pribadi" (bawaan mati) menyembunyikan tombol Masuk dan Pulang dari ponsel pegawai. Kodenya dan daftar titik lokasi tidak dihapus, sehingga jalur itu dapat dinyalakan lagi bila absensi kartu tidak berjalan sesuai rencana.
+- **Tanpa antrean offline.** Bila internet putus saat tap, layar menolak dengan pesan gagal dan pegawai mengulang, atau Operator memakai Koreksi. Antrean offline hanya ditambahkan bila internet sekolah ternyata sering putus.
+- **Batas pengamanan.** Seperti pengecekan lokasi, kartu hanya menghalangi kecurangan ringan: kartu dapat dititipkan. Tampilnya foto dan nama saat tap membuat penitipan mudah terlihat. Rekap absensi tidak memengaruhi honor (lihat Rekap).
+- Absensi dari kartu tercatat di baris `absensi_pegawai` yang sama dengan jalur ponsel, dengan penanda metode. Rekap, Terlambat, dan Pulang cepat dihitung sama.
 
 ### Status harian
 

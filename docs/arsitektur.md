@@ -354,6 +354,14 @@ Aturannya ada di bagian 10 `docs/alur-dan-aturan.md`. Metode yang dipakai adalah
 - Radius bawaan 20 meter. GPS di dalam gedung sering meleset lebih dari itu, sehingga pegawai yang ada di sekolah dapat ditolak. Jika sering terjadi, Admin memperbesar radius titik yang bermasalah.
 - Aplikasi web tidak dapat mendeteksi lokasi palsu.
 
+### Absen kartu NFC (keputusan 2026-12-16)
+Rancangan aturannya ada di bagian 10 `docs/alur-dan-aturan.md`.
+- Pembacaan kartu memakai Web NFC (`NDEFReader`), hanya di Chrome Android dan HTTPS. Yang dibaca nomor seri kartu (`serialNumber`). Pemindaian dimulai dengan satu ketukan manual di layar, karena peramban mewajibkan gerakan pengguna. iPhone dan Firefox tidak didukung, sehingga HP absensi harus Android dengan Chrome.
+- Layar dijaga menyala dengan Screen Wake Lock API. Kunci itu lepas bila layar dikunci atau tab tersembunyi, jadi halaman memintanya lagi saat kembali tampil dan memberi peringatan bila gagal.
+- Layar absen kartu adalah halaman Livewire di panel staf, hanya untuk akun dengan izin memakai layar absen kartu. Nomor seri dikirim ke Action `app/Actions/Absensi/CatatAbsenKartu.php`, yang menentukan Masuk atau Pulang dari data hari itu lalu memakai logika pencatatan yang sama dengan jalur ponsel. Alat ESP32 kelak memanggil Action yang sama lewat endpoint dengan token perangkat.
+- Respons berisi hasil, nama, foto (lewat URL bertanda tangan berumur singkat, karena foto pegawai privat), jabatan, jam, dan keterangan. Tidak ada antrean offline.
+- Tap diberi batas laju per perangkat agar nomor kartu tidak dapat ditebak berulang.
+
 ## 8. Data wilayah
 
 ### Sumber dan versi

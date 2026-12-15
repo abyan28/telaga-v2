@@ -201,7 +201,7 @@ Menu dikelompokkan per modul. Menu yang tidak berhak dibuka tidak ditampilkan (b
 | (tanpa kelompok) | Beranda, Absen Saya |
 | Kesiswaan | Tahun Ajaran dan Kelas, Murid, Kelengkapan Data, Akun Wali, Impor Murid, PPDB |
 | Keuangan | Tagihan, Pembayaran, Kas, Tabungan, Laporan Keuangan |
-| Absensi | Absensi Kelas, Belum Diisi, Hari Libur, Pengajuan Izin (murid), Rekap Absensi, Absensi Pegawai, Pengajuan Ketidakhadiran |
+| Absensi | Absensi Kelas, Belum Diisi, Hari Libur, Pengajuan Izin (murid), Rekap Absensi, Absensi Pegawai, Pengajuan Ketidakhadiran, Perangkat Absensi (Admin), Layar Absen Kartu (hanya akun perangkat) |
 | Rapor | Pengisian Rapor, Persetujuan Rapor (Kepala RA), Kokurikuler Kelas, Foto Kegiatan, Jadwal Rapor (Operator), Pengukuran Tumbuh Kembang, Template Rapor, Daftar Isian Rapor, dan Latar dan Logo Rapor (Admin, Operator, Kepala RA), Butir Hafalan (sama), Rapor Hafalan (diisi Guru Qiraati), Persetujuan Hafalan (Kepala RA), Pemeriksaan Kesehatan (diisi wali kelas), Buku Induk (Admin, Operator, Kepala RA) |
 | Komunikasi | Pengumuman, Surat |
 | Kepegawaian | Pegawai (sebelumnya Profil Pegawai, Task 11.12) |
@@ -221,7 +221,7 @@ Menu yang tampil dengan izin bawaan:
 | Guru | Murid kelas sendiri, Absensi murid kelas sendiri, Pengajuan ketidakhadiran miliknya, Pengajuan izin murid (wali kelas), Setoran tabungan (wali kelas), Rapor dan pengukuran kelas sendiri, Pengumuman kelas (wali kelas) |
 | Admin | Semua menu |
 
-- "Absen saya" dan "Pengajuan Ketidakhadiran" (milik sendiri) tampil untuk akun yang bertanda wajib absen (bagian 10 `docs/alur-dan-aturan.md`).
+- "Absen saya" dan "Pengajuan Ketidakhadiran" (milik sendiri) tampil untuk akun yang bertanda wajib absen (bagian 10 `docs/alur-dan-aturan.md`). "Absen saya" hanya tampil bila pengaturan Absen dari ponsel pribadi menyala (bawaan mati). Akun perangkat hanya melihat Layar Absen Kartu, tanpa menu lain.
 - Lonceng notifikasi ada di bilah atas.
 
 ### Portal wali
@@ -307,7 +307,9 @@ Satu halaman daftar per menu di bagian 6, dengan gaya di bagian 2 (Gaya panel st
 | Periksa pendaftaran | Ringkasan (termasuk Dibuat Oleh dan jatuh tempo biaya penerimaan pindahan) dan peringatan NIK ganda, dokumen wajib dengan pratinjau dan tombol Terima atau Tolak per dokumen (dokumen Diterima hanya punya Tolak, dan yang Ditolak hanya Terima), isian formulir per bagian (baca saja), riwayat status, dan tagihan pendaftaran. Setelah diterima, ringkasan biaya penerimaan (dasar, terbayar, syarat Aktif, atau potongan dan kelebihan setelah mundur). Tombol Isi Formulir (Operator, selama formulir masih dapat diubah), Minta Perbaikan, Terima Pendaftaran, Pilih dari Daftar Tunggu, Ubah Tingkat, Tolak, Batalkan, Pengunduran Diri, dan Ubah Keputusan tampil sesuai status dan izin |
 | Kelengkapan data | Jumlah murid Aktif yang sudah mengisi setiap isian EMIS, dengan penanda wajib dan opsional, saringan kelas, dan daftar murid yang masih kosong beserta tautan ke halaman Murid (alur 4). Hanya melihat |
 | Absensi kelas | Daftar murid satu kelas pada satu tanggal, diisi dari ponsel |
-| Absen saya | Tombol absen masuk dan pulang dengan cek lokasi |
+| Absen saya | Tombol absen masuk dan pulang dengan cek lokasi. Tersembunyi selama Absen dari ponsel pribadi mati. |
+| Layar Absen Kartu | Layar penuh untuk HP absensi: jam besar, ringkasan sudah Masuk, tombol Mulai Pindai (satu ketukan), peringatan layar tetap menyala, dan profil pegawai (foto, nama, jabatan, Masuk atau Pulang, keterangan terlambat) yang hilang sekitar 5 detik. Hijau untuk Masuk, biru untuk Pulang, merah untuk penolakan, disertai nada dan getar. Hanya akun perangkat. |
+| Perangkat Absensi | Daftar akun perangkat dengan titik lokasinya, tambah dan nonaktifkan. Nomor kartu pegawai didaftarkan di halaman pegawai. |
 | Pengisian rapor | Butir capaian per murid, foto lampiran, pengajuan ke Kepala RA |
 | Persetujuan rapor | Per kelas, dengan tombol Setujui dan Kembalikan |
 | Terima setoran tabungan | Aksi Terima Setoran di daftar Setoran: tabel anak satu setoran dengan nominal dicatat, nominal diterima, dan keterangan |
