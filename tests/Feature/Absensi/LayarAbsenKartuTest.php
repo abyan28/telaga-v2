@@ -179,6 +179,16 @@ class LayarAbsenKartuTest extends TestCase
         $this->assertSame(['sudah' => 1, 'dari' => 1], (new LayarAbsenKartu)->ringkasan());
     }
 
+    public function test_akun_perangkat_dapat_keluar_dari_layar_kartu(): void
+    {
+        $this->actingAs($this->perangkat->akun);
+
+        $this->get(LayarAbsenKartu::getUrl())->assertOk()->assertSee('data-keluar', false)->assertSee('Ya, keluar');
+
+        $this->post(route('logout'))->assertRedirect();
+        $this->assertGuest();
+    }
+
     public function test_menu_layar_kartu_tidak_tampil_untuk_peran_biasa(): void
     {
         foreach ([PeranBawaan::Admin, PeranBawaan::Operator, PeranBawaan::KepalaRa, PeranBawaan::Guru] as $peran) {

@@ -137,5 +137,18 @@
                 </div>
             </template>
         </main>
+
+        {{-- Keluar: bilah atas panel disembunyikan di layar ini, jadi tombolnya di sini. Dua langkah agar tidak terpencet tak sengaja. --}}
+        <form method="POST" action="{{ route('logout') }}" x-data="{ yakin: false }" class="lak-baris" style="align-items: center; min-height: 2.25rem;" data-keluar>
+            @csrf
+            <button type="button" class="lak-chip" x-show="! yakin" x-on:click="yakin = true" data-aksi="keluar"><x-filament::icon icon="lucide-log-out" style="width: 1rem; height: 1rem;" /> Keluar</button>
+            <template x-if="yakin">
+                <div style="display: contents;">
+                    <span class="lak-kecil">Keluar dari akun HP absensi ini?</span>
+                    <button type="submit" class="lak-chip" style="background: var(--merah-lembut); color: var(--merah-teks); border-color: var(--merah-lembut);" data-aksi="keluar-ya">Ya, keluar</button>
+                    <button type="button" class="lak-chip" x-on:click="yakin = false">Batal</button>
+                </div>
+            </template>
+        </form>
     </div>
 </x-filament-panels::page>
