@@ -465,6 +465,30 @@ class AbsenKartuTest extends TestCase
         app(AturPeranAkun::class)->handle($this->admin, $akunPerangkat, [Peran::bawaan(PeranBawaan::Operator)->id]);
     }
 
+    /**
+     * Regresi: memeriksa beberapa peran sekaligus untuk akun perangkat tidak boleh memicu lazy loading izin peran
+     * (Laravel hanya menandai lazy loading bila model dimuat bersama model lain dalam satu koleksi).
+     */
+    public function test_peran_akun_perangkat_diperiksa_tanpa_lazy_loading(): void
+    {
+        $akunPerangkat = $this->perangkat->akun;
+        $idPeran = [Peran::bawaan(PeranBawaan::Operator)->id, Peran::bawaan(PeranBawaan::Guru)->id];
+
+        try {
+            app(AturPeranAkun::class)->handle($this->admin, $akunPerangkat, $idPeran);
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('peran', $e->errors());
+        }
+
+        // Jalur SimpanPerangkatAbsen: akun dengan dua peran berizin lebih ditolak dengan pesan validasi, bukan error.
+        $akunLain = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $akunLain->peran()->attach(Peran::bawaan(PeranBawaan::Guru)->id);
+
+        $this->expectException(ValidationException::class);
+        app(SimpanPerangkatAbsen::class)->handle($this->admin, ['nama' => 'Lain', 'akun_id' => $akunLain->id, 'titik_absen_id' => $this->titik->id, 'aktif' => true]);
+    }
+
     public function test_akun_perangkat_diingat_selama_setahun_dan_akun_biasa_tidak(): void
     {
         $this->assertSame(365 * 24 * 60, $this->perangkat->akun->lamaIngatSaya());
