@@ -106,6 +106,7 @@ enum Izin: string
     case AbsensiPegawaiKoreksi = 'absensi_pegawai.koreksi';
     case AbsensiPegawaiProsesPengajuan = 'absensi_pegawai.proses_pengajuan';
     case AbsensiPegawaiAtur = 'absensi_pegawai.atur';
+    case AbsensiPegawaiLayarKartu = 'absensi_pegawai.layar_kartu';
 
     // Surat
     case SuratLihat = 'surat.lihat';
@@ -221,7 +222,8 @@ enum Izin: string
             self::AbsensiPegawaiLihat => 'Melihat absensi semua pegawai dan rekapnya',
             self::AbsensiPegawaiKoreksi => 'Mengoreksi absensi pegawai dan mencatat ketidakhadiran',
             self::AbsensiPegawaiProsesPengajuan => 'Memproses pengajuan ketidakhadiran pegawai',
-            self::AbsensiPegawaiAtur => 'Mengatur titik lokasi, jam kerja, dan jenis ketidakhadiran',
+            self::AbsensiPegawaiAtur => 'Mengatur titik lokasi, jam kerja, jenis ketidakhadiran, dan perangkat absensi',
+            self::AbsensiPegawaiLayarKartu => 'Memakai layar absen kartu (hanya untuk akun perangkat absensi)',
             self::SuratLihat => 'Melihat surat',
             self::SuratKelola => 'Membuat, menerbitkan, dan membatalkan surat, serta mengunggah scan surat',
             self::SuratAtur => 'Mengatur jenis surat dan template',

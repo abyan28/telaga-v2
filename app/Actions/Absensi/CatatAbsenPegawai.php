@@ -3,12 +3,15 @@
 namespace App\Actions\Absensi;
 
 use App\Actions\Sistem\CatatLog;
+use App\Enums\Absensi\MetodeAbsen;
 use App\Enums\Sistem\AksiLog;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\TitikAbsen;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\JarakLokasi;
 use App\Support\Absensi\KalenderSekolah;
+use App\Support\Pengaturan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
@@ -29,7 +32,9 @@ class CatatAbsenPegawai
 
     public const PESAN_TIDAK_AKURAT = 'Lokasi belum akurat, coba lagi di luar ruangan';
 
-    public function __construct(private CatatLog $catat, private KalenderSekolah $kalender) {}
+    public const PESAN_PONSEL_MATI = 'Absen dari ponsel pribadi sedang dimatikan. Tempelkan kartu di HP absensi.';
+
+    public function __construct(private CatatLog $catat, private KalenderSekolah $kalender, private Pengaturan $pengaturan) {}
 
     /**
      * Mencatat absen hari ini untuk akun wajib absen.
@@ -46,6 +51,11 @@ class CatatAbsenPegawai
         }
 
         abort_unless(in_array($arah, [self::MASUK, self::PULANG], true), 404);
+
+        // Menyembunyikan tombol bukan pemeriksaan: server menolak selama pengaturan Absen dari Ponsel Pribadi mati.
+        if (! $this->pengaturan->ambil(KunciPengaturan::AbsenPonselAktif)) {
+            throw ValidationException::withMessages(['lokasi' => self::PESAN_PONSEL_MATI]);
+        }
 
         $isian = Validator::make(['lintang' => $lintang, 'bujur' => $bujur, 'akurasi' => $akurasi], [
             'lintang' => ['required', 'numeric', 'between:-90,90'],
@@ -71,7 +81,7 @@ class CatatAbsenPegawai
 
             $catatan = AbsensiPegawai::query()->where('akun_id', $pegawai->id)->whereDate('tanggal', $sekarang)->first();
             $jam = $sekarang->format('H:i').':00';
-            $lokasi = ["titik_{$arah}_id" => $titik->id, "jarak_{$arah}" => (int) round($jarak), "akurasi_{$arah}" => (int) round((float) $isian['akurasi'])];
+            $lokasi = ["titik_{$arah}_id" => $titik->id, "jarak_{$arah}" => (int) round($jarak), "akurasi_{$arah}" => (int) round((float) $isian['akurasi']), "metode_{$arah}" => MetodeAbsen::Ponsel->value];
 
             if ($arah === self::MASUK) {
                 if ($catatan?->jam_masuk !== null) {

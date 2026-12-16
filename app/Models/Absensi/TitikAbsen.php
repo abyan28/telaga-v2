@@ -46,10 +46,11 @@ class TitikAbsen extends Model
     }
 
     /**
-     * Apakah titik sudah dipakai absensi, sehingga tidak boleh dihapus.
+     * Apakah titik sudah dipakai absensi atau perangkat absensi, sehingga tidak boleh dihapus.
      */
     public function sudahDipakai(): bool
     {
-        return AbsensiPegawai::query()->where('titik_masuk_id', $this->id)->orWhere('titik_pulang_id', $this->id)->exists();
+        return AbsensiPegawai::query()->where('titik_masuk_id', $this->id)->orWhere('titik_pulang_id', $this->id)->exists()
+            || PerangkatAbsen::query()->where('titik_absen_id', $this->id)->exists();
     }
 }

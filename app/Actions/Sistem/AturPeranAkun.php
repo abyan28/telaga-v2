@@ -4,6 +4,7 @@ namespace App\Actions\Sistem;
 
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Absensi\PerangkatAbsen;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
 use Illuminate\Support\Facades\DB;
@@ -36,6 +37,11 @@ class AturPeranAkun
 
         if ($daftarPeran->contains(fn (Peran $peran) => $peran->adalahWali())) {
             throw ValidationException::withMessages(['peran' => 'Peran Wali diberikan otomatis saat akun ditautkan ke anak.']);
+        }
+
+        // Akun perangkat absensi hanya boleh memegang izin layar absen kartu (alur 10).
+        if ($akun->perangkatAbsen()->exists() && PerangkatAbsen::izinMelebihiLayarKartu($daftarPeran)) {
+            throw ValidationException::withMessages(['peran' => 'Akun ini dipakai sebagai perangkat absensi, jadi hanya boleh berperan yang memegang izin layar absen kartu saja. Nonaktifkan perangkatnya lebih dulu bila akun ini mau dipakai lain.']);
         }
 
         DB::transaction(function () use ($pelaku, $akun, $daftarPeran) {

@@ -22,6 +22,7 @@ use App\Filament\Resources\Absensi\HariLibur\Pages\ManageHariLibur;
 use App\Filament\Resources\Absensi\JenisKetidakhadiran\Pages\ManageJenisKetidakhadiran;
 use App\Filament\Resources\Absensi\PengajuanIzin\Pages\ManagePengajuanIzin;
 use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\Pages\ManagePengajuanKetidakhadiran;
+use App\Filament\Resources\Absensi\PerangkatAbsen\Pages\ManagePerangkatAbsen;
 use App\Filament\Resources\Absensi\TitikAbsen\Pages\ManageTitikAbsen;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Kesiswaan\Kelas\Pages\ManageKelas;
@@ -146,6 +147,7 @@ class UrutKolomTabelTest extends TestCase
             'Pengukuran Tumbuh Kembang' => [PengukuranKelas::class, []],
             'Persetujuan Rapor' => [PersetujuanRapor::class, []],
             'Titik Lokasi' => [ManageTitikAbsen::class, []],
+            'Perangkat Absensi' => [ManagePerangkatAbsen::class, ['layar']],
             'Jenis Ketidakhadiran' => [ManageJenisKetidakhadiran::class, []],
             'Kehadiran Pegawai' => [KehadiranPegawai::class, []],
             'Pengajuan Ketidakhadiran' => [ManagePengajuanKetidakhadiran::class, []],

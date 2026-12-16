@@ -235,7 +235,8 @@ class PegawaiHalamanTest extends TestCase
     {
         $pegawai = Pegawai::query()->create(['nama' => 'Pak Penjaga', 'fungsi' => 'tendik']);
 
-        foreach ([PeranBawaan::Bendahara, PeranBawaan::Guru, PeranBawaan::KepalaRa] as $peran) {
+        // Kepala RA memegang pegawai.kelola sejak Task 13.2, jadi tidak lagi ditolak.
+        foreach ([PeranBawaan::Bendahara, PeranBawaan::Guru] as $peran) {
             $this->actingAs(Akun::factory()->berperan($peran)->create());
 
             $this->get('/staf/pegawai')->assertForbidden();

@@ -240,8 +240,10 @@ class KehadiranPegawai extends Page implements HasTable
                         ->color(fn (Akun $record): string => RekapPegawai::status($this->catatanDari($record), $this->tanggal())->warna())
                         ->sortable(query: $this->urutCatatan("if(jam_masuk is not null, '1', concat('2', coalesce((select nama from jenis_ketidakhadiran where jenis_ketidakhadiran.id = absensi_pegawai.jenis_ketidakhadiran_id), '')))")),
                     TextColumn::make('jam_masuk')->label('Masuk')->state(fn (Akun $record): string => AbsensiPegawai::jam($this->catatanDari($record)?->jam_masuk))
+                        ->description(fn (Akun $record): ?string => $this->catatanDari($record)?->metode_masuk?->label())
                         ->sortable(query: $this->urutCatatan('jam_masuk')),
                     TextColumn::make('jam_pulang')->label('Pulang')->state(fn (Akun $record): string => AbsensiPegawai::jam($this->catatanDari($record)?->jam_pulang))
+                        ->description(fn (Akun $record): ?string => $this->catatanDari($record)?->metode_pulang?->label())
                         ->sortable(query: $this->urutCatatan('jam_pulang')),
                     TextColumn::make('tanda')
                         ->label('Tanda')

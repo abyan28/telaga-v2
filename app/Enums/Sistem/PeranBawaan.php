@@ -107,6 +107,7 @@ enum PeranBawaan: string
                 Izin::AbsensiPegawaiLihat,
                 Izin::AbsensiPegawaiProsesPengajuan,
                 Izin::SuratLihat,
+                Izin::PegawaiKelola,
                 Izin::EksporDataLengkap,
             ],
             self::Bendahara => [

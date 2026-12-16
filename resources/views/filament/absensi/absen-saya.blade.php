@@ -53,11 +53,16 @@
         </dl>
 
         @if ($catatan?->titikMasuk)
-            <p class="text-sm text-gray-500 dark:text-gray-400" style="margin-top: 0.75rem;">{{ $catatan->titikMasuk->nama }}, sekitar {{ $catatan->jarak_masuk }} meter saat masuk.</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400" style="margin-top: 0.75rem;">{{ $catatan->titikMasuk->nama }}@if ($catatan->jarak_masuk !== null), sekitar {{ $catatan->jarak_masuk }} meter saat masuk.@else, masuk {{ $catatan->metode_masuk?->label() ?? 'tercatat' }}.@endif</p>
         @endif
     </x-filament::section>
 
-    @if (! $hariKerja)
+    @if (! $ponselAktif)
+        <div class="rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-300" style="padding: 0.75rem 1rem; display: flex; gap: 0.75rem; align-items: flex-start;" data-keadaan="kartu">
+            <x-filament::icon icon="lucide-nfc" class="h-5 w-5" style="flex: none; margin-top: 0.125rem;" />
+            <span>Absen memakai kartu di HP absensi sekolah. Tempelkan kartu Anda di HP itu saat datang dan saat pulang.</span>
+        </div>
+    @elseif (! $hariKerja)
         <div class="rounded-lg border border-gray-200 bg-gray-50 text-sm text-gray-700 dark:border-white/10 dark:bg-white/5 dark:text-gray-300" style="padding: 0.75rem 1rem;" data-keadaan="libur">
             Hari ini bukan hari kerja, jadi tidak perlu absen.
         </div>

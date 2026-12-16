@@ -3,6 +3,7 @@
 namespace App\Actions\Absensi;
 
 use App\Actions\Sistem\CatatLog;
+use App\Enums\Absensi\MetodeAbsen;
 use App\Enums\Sistem\AksiLog;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\JenisKetidakhadiran;
@@ -131,7 +132,7 @@ class KoreksiAbsensiPegawai
 
         foreach (['masuk', 'pulang'] as $arah) {
             if ($catatan?->getAttribute("jam_{$arah}") !== $kolom["jam_{$arah}"]) {
-                $kolom += ["titik_{$arah}_id" => null, "jarak_{$arah}" => null, "akurasi_{$arah}" => null];
+                $kolom += ["titik_{$arah}_id" => null, "jarak_{$arah}" => null, "akurasi_{$arah}" => null, "metode_{$arah}" => $kolom["jam_{$arah}"] === null ? null : MetodeAbsen::Koreksi->value];
             }
         }
 

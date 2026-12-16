@@ -4,6 +4,7 @@ namespace App\Actions\Sistem;
 
 use App\Enums\Sistem\AksiLog;
 use App\Models\Sistem\Akun;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Menyalakan atau mematikan tanda wajib absen satu akun (alur 10). Guru dan Kepala RA selalu wajib absen. Tanggal tanda
@@ -20,6 +21,10 @@ class AturWajibAbsen
     public function handle(Akun $akun, bool $wajib, ?Akun $pelaku = null): void
     {
         $wajib = $wajib || $akun->selaluWajibAbsen();
+
+        if ($wajib && $akun->perangkatAbsen()->exists()) {
+            throw ValidationException::withMessages(['wajib_absen' => 'Akun ini dipakai sebagai perangkat absensi, jadi tidak dapat ditandai wajib absen.']);
+        }
 
         if ($akun->wajib_absen === $wajib && ($akun->wajib_absen_sejak !== null) === $wajib) {
             return;

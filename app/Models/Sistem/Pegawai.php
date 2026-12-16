@@ -8,6 +8,7 @@ use App\Enums\Sistem\FungsiPegawai;
 use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
 use App\Models\Concerns\RapikanHurufKapital;
+use App\Support\Absensi\NomorKartu;
 use BackedEnum;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -41,6 +42,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $mulai_mengajar
  * @property bool|null $sertifikasi_pendidik
  * @property string|null $alamat
+ * @property string|null $kartu_nfc
  * @property-read Akun|null $akun
  */
 #[Table('pegawai')]
@@ -109,6 +111,14 @@ class Pegawai extends Model
         }
 
         return $hasil;
+    }
+
+    /**
+     * Nomor kartu NFC dalam bentuk yang aman ditampilkan: hanya empat karakter terakhir (alur 10).
+     */
+    public function kartuRingkas(): string
+    {
+        return NomorKartu::ringkas($this->kartu_nfc);
     }
 
     /**

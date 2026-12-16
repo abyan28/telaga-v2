@@ -20,6 +20,7 @@ use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Actions;
@@ -80,6 +81,8 @@ class Pengaturan extends Page
         KunciPengaturan::FaseRapor,
         KunciPengaturan::RefleksiGuruBawaan,
         KunciPengaturan::BatasEmailMassalHarian,
+        KunciPengaturan::JedaTapKartu,
+        KunciPengaturan::LamaProfilTap,
     ];
 
     /** @var array<string, mixed> */
@@ -117,6 +120,7 @@ class Pengaturan extends Page
         $isi[KunciPengaturan::NamaAplikasi->value] = $pembaca->ambil(KunciPengaturan::NamaAplikasi);
         // Kotak centang tidak punya petunjuk bawaan, jadi hari yang sedang berlaku langsung tercentang.
         $isi[KunciPengaturan::HariSekolah->value] = $pembaca->ambil(KunciPengaturan::HariSekolah);
+        $isi[KunciPengaturan::AbsenPonselAktif->value] = (bool) $pembaca->ambil(KunciPengaturan::AbsenPonselAktif);
 
         $this->form->fill($isi);
     }
@@ -220,6 +224,17 @@ class Pengaturan extends Page
                         ->directory('logo')
                         ->visibility('public')
                         ->columnSpanFull(),
+                ]),
+
+                KerangkaProfil::tabForm('Absensi Kartu Pegawai', 'lucide-nfc', 'Cara pegawai absen: kartu NFC di HP absensi, atau dari ponsel pribadi. Titik lokasi dan jam kerja diatur di Absensi Pegawai.', 2, [
+                    Toggle::make(KunciPengaturan::AbsenPonselAktif->value)
+                        ->label('Absen dari Ponsel Pribadi')
+                        ->helperText('Mati: tombol Masuk dan Pulang di ponsel pegawai disembunyikan dan absen dari ponsel ditolak. Pegawai absen dengan kartu di HP absensi. Nyalakan lagi bila absensi kartu tidak berjalan.')
+                        ->columnSpanFull(),
+                    $this->angka(KunciPengaturan::JedaTapKartu, 'Jeda Tap Kartu (Menit)', 1, 240)
+                        ->helperText('Tap kedua dalam jeda ini setelah Masuk ditolak. Sesudahnya, tap berikutnya dicatat sebagai Pulang.'),
+                    $this->angka(KunciPengaturan::LamaProfilTap, 'Lama Profil Tampil (Detik)', 2, 30)
+                        ->helperText('Berapa lama profil pegawai tampil di layar absen kartu sebelum kembali ke keadaan siap.'),
                 ]),
 
                 KerangkaProfil::tabForm('Kontak Sekolah', 'lucide-phone', 'Tampil di kaki situs sekolah.', 2, [
@@ -421,6 +436,13 @@ class Pengaturan extends Page
 
         if ($isi[$kunciHari->value] === $kunciHari->bawaan() && app(PembacaPengaturan::class)->tersimpan($kunciHari) === null) {
             unset($isi[$kunciHari->value]);
+        }
+
+        // Saklar yang belum pernah disimpan dan masih sama dengan bawaannya tidak perlu ditulis (dan tidak masuk log).
+        $kunciPonsel = KunciPengaturan::AbsenPonselAktif;
+
+        if ((bool) ($isi[$kunciPonsel->value] ?? false) === $kunciPonsel->bawaan() && app(PembacaPengaturan::class)->tersimpan($kunciPonsel) === null) {
+            unset($isi[$kunciPonsel->value]);
         }
 
         try {

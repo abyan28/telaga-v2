@@ -86,10 +86,12 @@ class IzinPeranTest extends TestCase
         'absensi_pegawai.koreksi' => 'O',
         'absensi_pegawai.proses_pengajuan' => 'K',
         'absensi_pegawai.atur' => '',
+        // Hanya akun perangkat absensi (peran buatan Admin), tidak dipegang peran bawaan mana pun.
+        'absensi_pegawai.layar_kartu' => '',
         'surat.lihat' => 'OK',
         'surat.kelola' => 'O',
         'surat.atur' => '',
-        'pegawai.kelola' => 'O',
+        'pegawai.kelola' => 'OK',
         'situs.kelola' => 'O',
         'ekspor.data_lengkap' => 'OKB',
     ];

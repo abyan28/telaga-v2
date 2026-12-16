@@ -3,6 +3,7 @@
 namespace App\Filament\Pages\Absensi;
 
 use App\Actions\Absensi\CatatAbsenPegawai;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\PengajuanKetidakhadiranResource;
 use App\Filament\Support\JalankanAksi;
@@ -11,6 +12,7 @@ use App\Models\Absensi\JenisKetidakhadiran;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
 use App\Support\Absensi\RekapPegawai;
+use App\Support\Pengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Notifications\Notification;
@@ -95,6 +97,7 @@ class AbsenSaya extends Page
             'hariKerja' => $hariKerja,
             'resmi' => $kalender->jamKerja(today()),
             'catatan' => $catatan,
+            'ponselAktif' => (bool) app(Pengaturan::class)->ambil(KunciPengaturan::AbsenPonselAktif),
             'bolehMasuk' => $hariKerja && $catatan === null,
             'bolehPulang' => $hariKerja && $catatan?->jam_masuk !== null && $catatan->jam_pulang === null,
         ];

@@ -2,6 +2,7 @@
 
 namespace App\Models\Absensi;
 
+use App\Enums\Absensi\MetodeAbsen;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -20,10 +21,12 @@ use Illuminate\Support\Carbon;
  * @property int|null $titik_masuk_id
  * @property int|null $jarak_masuk
  * @property int|null $akurasi_masuk
+ * @property MetodeAbsen|null $metode_masuk
  * @property string|null $jam_pulang
  * @property int|null $titik_pulang_id
  * @property int|null $jarak_pulang
  * @property int|null $akurasi_pulang
+ * @property MetodeAbsen|null $metode_pulang
  * @property string|null $jam_masuk_resmi
  * @property string|null $jam_pulang_resmi
  * @property int|null $jenis_ketidakhadiran_id
@@ -32,7 +35,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $dikoreksi_oleh_id
  */
 #[Table('absensi_pegawai')]
-#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'jenis_ketidakhadiran_id', 'pengajuan_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
+#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'metode_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'metode_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'jenis_ketidakhadiran_id', 'pengajuan_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
 class AbsensiPegawai extends Model
 {
     /**
@@ -42,7 +45,7 @@ class AbsensiPegawai extends Model
      */
     protected function casts(): array
     {
-        return ['tanggal' => 'date:Y-m-d'];
+        return ['tanggal' => 'date:Y-m-d', 'metode_masuk' => MetodeAbsen::class, 'metode_pulang' => MetodeAbsen::class];
     }
 
     /**

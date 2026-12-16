@@ -282,6 +282,25 @@ class PegawaiResource extends Resource
     }
 
     /**
+     * Aksi Kartu Absen (Task 13.2): mendaftarkan, mengganti, atau menghapus kartu NFC pegawai. Jalur utamanya lewat HP
+     * absensi (kartu ditempel di HP itu), cadangannya mengetik nomor. Hanya untuk pegawai yang sudah punya akun.
+     */
+    public static function aksiKartu(): Action
+    {
+        return Action::make('kartu')
+            ->label(fn (Pegawai $record): string => $record->kartu_nfc === null ? 'Daftarkan Kartu' : 'Ganti atau Hapus Kartu')
+            ->icon('lucide-nfc')
+            ->color('gray')
+            ->visible(fn (Pegawai $record): bool => $record->akun_id !== null && Gate::allows('update', $record))
+            ->modalHeading(fn (Pegawai $record): string => "Kartu Absen {$record->nama}")
+            ->modalWidth('lg')
+            ->modalSubmitAction(false)
+            ->modalCancelActionLabel('Tutup')
+            ->after(fn (Pegawai $record) => $record->refresh())
+            ->modalContent(fn (Pegawai $record) => view('filament.pegawai.daftarkan-kartu', ['pegawaiId' => $record->id]));
+    }
+
+    /**
      * Aksi Hubungkan Akun: memilih akun guru atau staf yang belum punya pegawai.
      */
     public static function aksiHubungkan(): Action
@@ -428,6 +447,13 @@ class PegawaiResource extends Resource
                         ->toggleable(isToggledHiddenByDefault: true)
                         ->sortable(),
                     TextColumn::make('mulai_mengajar')->label('Mulai Mengajar')->date('d/m/Y')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    TextColumn::make('kartu_nfc')
+                        ->label('Kartu Absen')
+                        ->badge()
+                        ->state(fn (Pegawai $record): string => $record->kartuRingkas())
+                        ->color(fn (string $state): string => $state === 'Belum ada' ? 'gray' : 'success')
+                        ->toggleable()
+                        ->sortable(query: fn (Builder $query, string $arah): Builder => $query->orderByRaw('pegawai.kartu_nfc IS NULL '.(strtolower($arah) === 'desc' ? 'desc' : 'asc'))),
                     TextColumn::make('akun_id')
                         ->label('Akun')
                         ->badge()
@@ -459,6 +485,7 @@ class PegawaiResource extends Resource
             [
                 ViewAction::make()->label('Lihat'),
                 self::aksiUbah(),
+                self::aksiKartu(),
                 self::aksiHubungkan(),
                 self::aksiBuatAkun(),
                 self::aksiBuatAkunWali(),

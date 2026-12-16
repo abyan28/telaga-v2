@@ -104,6 +104,8 @@ class PegawaiInfolist
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun === null ? null : (self::wajibAbsen($pegawai->akun) ? 'Ya' : 'Tidak')),
                     self::teks('wajib_absen_sejak', 'Wajib Absen Sejak')
                         ->state(fn (Pegawai $pegawai): ?string => $pegawai->akun?->wajib_absen_sejak?->format('d/m/Y')),
+                    self::teks('kartu_absen', 'Kartu Absen')
+                        ->state(fn (Pegawai $pegawai): string => $pegawai->kartuRingkas()),
                 ]),
             ]),
         ];

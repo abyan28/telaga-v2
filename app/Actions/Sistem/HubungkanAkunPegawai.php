@@ -130,6 +130,10 @@ class HubungkanAkunPegawai
             throw ValidationException::withMessages(['akun_id' => 'Akun ini sudah terhubung ke pegawai lain.']);
         }
 
+        if ($akun->perangkatAbsen()->exists()) {
+            throw ValidationException::withMessages(['akun_id' => 'Akun ini dipakai sebagai perangkat absensi, jadi tidak dapat dihubungkan ke pegawai.']);
+        }
+
         $namaAkunLama = $akun->nama;
         $akun->forceFill([
             'nama' => $pegawai->nama,

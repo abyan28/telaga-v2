@@ -45,6 +45,9 @@ enum KunciPengaturan: string
     case LatarDokumentasi = 'latar_dokumentasi';
     case LogoQiroati = 'logo_qiroati';
     case JamKerja = 'jam_kerja';
+    case AbsenPonselAktif = 'absen_ponsel_aktif';
+    case JedaTapKartu = 'jeda_tap_kartu';
+    case LamaProfilTap = 'lama_profil_tap';
     case AkunPenandaTanganId = 'akun_penanda_tangan_id';
     case FormatNomorSurat = 'format_nomor_surat';
     case JabatanPenandaSurat = 'jabatan_penanda_surat';
@@ -115,6 +118,9 @@ enum KunciPengaturan: string
             self::LatarDokumentasi => 'Latar Halaman Dokumentasi Kegiatan',
             self::LogoQiroati => 'Logo Qiroati',
             self::JamKerja => 'Jam Kerja',
+            self::AbsenPonselAktif => 'Absen dari Ponsel Pribadi',
+            self::JedaTapKartu => 'Jeda Tap Kartu (Menit)',
+            self::LamaProfilTap => 'Lama Profil Tampil di Layar Absen Kartu (Detik)',
             self::AkunPenandaTanganId => 'Penanda Tangan',
             self::FormatNomorSurat => 'Format Nomor Surat',
             self::JabatanPenandaSurat => 'Jabatan Penanda Tangan Surat',
@@ -165,6 +171,9 @@ enum KunciPengaturan: string
             self::BulanPembagianTabungan => 5,
             self::FaseRapor => 'Fondasi',
             self::JamKerja => array_fill_keys(['senin', 'selasa', 'rabu', 'kamis', 'jumat'], ['masuk' => '07:00', 'pulang' => '12:00']),
+            self::AbsenPonselAktif => false,
+            self::JedaTapKartu => 30,
+            self::LamaProfilTap => 5,
             self::FormatNomorSurat => '{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}',
             self::JabatanPenandaSurat => 'Kepala RA',
             self::TitikPeta => ['lintang' => -6.3629569, 'bujur' => 107.3782270],
@@ -221,6 +230,9 @@ enum KunciPengaturan: string
             self::FaseRapor => ['' => ['nullable', 'string', 'max:50']],
             self::JabatanPenandaSurat => ['' => ['nullable', 'string', 'max:100']],
             self::JamKerja => ['' => ['array'], '*.masuk' => ['required', 'date_format:H:i'], '*.pulang' => ['required', 'date_format:H:i']],
+            self::AbsenPonselAktif => ['' => ['boolean']],
+            self::JedaTapKartu => ['' => ['integer', 'between:1,240']],
+            self::LamaProfilTap => ['' => ['integer', 'between:2,30']],
             self::FormatNomorSurat => ['' => ['nullable', 'string', 'max:60', 'regex:/^(?=.*\{urut\})(?=.*\{bulan\})(?=.*\{tahun\}).+$/']],
             self::SitusKataBerganti => ['' => ['array', 'min:1'], '*' => ['string', 'max:30']],
             self::SitusKaryaAnak => ['' => ['array', 'max:4'], '*' => ['string', 'max:255']],

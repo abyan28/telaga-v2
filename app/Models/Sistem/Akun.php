@@ -7,6 +7,7 @@ use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Enums\Sistem\PeranBawaan;
+use App\Models\Absensi\PerangkatAbsen;
 use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Kesiswaan\Murid;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
@@ -70,6 +71,9 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public const INGAT_SAYA_WALI = 90 * 24 * 60;
 
     public const INGAT_SAYA_STAF = 14 * 24 * 60;
+
+    /** Akun perangkat absensi dibuat tahan lama agar HP jarang keluar sendiri (alur 10): 365 hari. */
+    public const INGAT_SAYA_PERANGKAT = 365 * 24 * 60;
 
     /**
      * Kode izin akun yang sudah dibaca, lihat kumpulanIzin().
@@ -147,6 +151,10 @@ class Akun extends Authenticatable implements FilamentUser, HasName
      */
     public function lamaIngatSaya(): int
     {
+        if ($this->perangkatAbsen()->exists()) {
+            return self::INGAT_SAYA_PERANGKAT;
+        }
+
         return $this->punyaPeranStaf() ? self::INGAT_SAYA_STAF : self::INGAT_SAYA_WALI;
     }
 
@@ -209,6 +217,16 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public function pegawai(): HasOne
     {
         return $this->hasOne(Pegawai::class, 'akun_id')->chaperone('akun');
+    }
+
+    /**
+     * Perangkat absensi kartu NFC yang memakai akun ini, jika akun ini akun perangkat.
+     *
+     * @return HasOne<PerangkatAbsen, $this>
+     */
+    public function perangkatAbsen(): HasOne
+    {
+        return $this->hasOne(PerangkatAbsen::class, 'akun_id');
     }
 
     /**

@@ -8,6 +8,7 @@ use App\Actions\Absensi\SimpanTitikAbsen;
 use App\Actions\Sistem\AturPeranAkun;
 use App\Actions\Sistem\SimpanPegawai;
 use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Absensi\AbsenSaya;
 use App\Filament\Pages\Absensi\JamKerjaPegawai;
@@ -17,9 +18,11 @@ use App\Models\Absensi\HariLibur;
 use App\Models\Absensi\TitikAbsen;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Models\Sistem\Peran;
 use App\Support\Absensi\JarakLokasi;
 use App\Support\Absensi\KalenderSekolah;
+use App\Support\Pengaturan;
 use Carbon\Carbon;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -51,6 +54,9 @@ class AbsenPegawaiTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow('2027-08-18 06:55:40');
+        // Absen dari ponsel pribadi mati sejak Task 13.2; tes jalur ponsel menyalakannya.
+        BarisPengaturan::query()->updateOrCreate(['kunci' => KunciPengaturan::AbsenPonselAktif->value], ['nilai' => true]);
+        app(Pengaturan::class)->lupakan();
         $this->guru = $this->buatPegawai('Bu Guru');
         $this->titik = TitikAbsen::query()->create(['nama' => 'Gedung 1', 'lintang' => self::LINTANG, 'bujur' => self::BUJUR, 'radius' => 20]);
     }

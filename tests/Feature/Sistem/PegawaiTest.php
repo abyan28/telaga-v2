@@ -340,7 +340,7 @@ class PegawaiTest extends TestCase
         return [
             'Admin' => [PeranBawaan::Admin, true],
             'Operator' => [PeranBawaan::Operator, true],
-            'Kepala RA' => [PeranBawaan::KepalaRa, false],
+            'Kepala RA' => [PeranBawaan::KepalaRa, true],
             'Bendahara' => [PeranBawaan::Bendahara, false],
             'Guru' => [PeranBawaan::Guru, false],
             'Wali' => [PeranBawaan::Wali, false],
