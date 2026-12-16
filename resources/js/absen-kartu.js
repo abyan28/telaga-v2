@@ -158,6 +158,10 @@ export function layarAbsenKartu(konfigurasi) {
             clearTimeout(this.timer.profil);
             this.berhenti?.();
             this.wakeLock?.release?.();
+
+            if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+            }
         },
 
         /** Waktu sekarang menurut jam server. */
@@ -176,6 +180,7 @@ export function layarAbsenKartu(konfigurasi) {
         /** Tombol Mulai: izin NFC dan suara hanya dapat diminta lewat sentuhan pengguna. */
         async mulai() {
             this.galat = '';
+            this.layarPenuh();
 
             try {
                 this.konteksSuara = new (window.AudioContext || window.webkitAudioContext)();
@@ -195,6 +200,17 @@ export function layarAbsenKartu(konfigurasi) {
                     ? 'Izin NFC ditolak. Izinkan NFC untuk situs ini di pengaturan Chrome, lalu muat ulang halaman.'
                     : 'Pembaca NFC tidak dapat dinyalakan. Pastikan NFC menyala di pengaturan HP, lalu coba lagi.';
             }
+        },
+
+        /** Masuk layar penuh (bilah URL hilang). Harus dipanggil langsung dari sentuhan; bila ditolak atau tak didukung, diabaikan. */
+        layarPenuh() {
+            const akar = document.documentElement;
+
+            if (document.fullscreenElement || ! akar.requestFullscreen) {
+                return;
+            }
+
+            akar.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
         },
 
         /** Menjaga layar tetap menyala, dan dipasang ulang saat tab kembali tampil. */
