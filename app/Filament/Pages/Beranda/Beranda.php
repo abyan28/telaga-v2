@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Beranda;
 
 use App\Actions\Beranda\SusunBeranda;
 use App\Enums\Beranda\JenisGrafik;
+use App\Filament\Pages\Absensi\LayarAbsenKartu;
 use App\Models\Sistem\Akun;
 use Filament\Pages\Dashboard;
 use Illuminate\Support\Facades\Auth;
@@ -17,6 +18,16 @@ class Beranda extends Dashboard
     protected static ?string $title = 'Beranda';
 
     protected string $view = 'filament.pages.beranda.beranda';
+
+    /**
+     * Akun perangkat absensi hanya punya satu pekerjaan, jadi langsung dibawa ke layar absen kartu.
+     */
+    public function mount(): void
+    {
+        if (LayarAbsenKartu::canAccess()) {
+            $this->redirect(LayarAbsenKartu::getUrl(), navigate: true);
+        }
+    }
 
     /**
      * Beranda belum memakai widget bawaan Filament.

@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Absensi\FotoLayarAbsenKartu;
 use App\Http\Controllers\Absensi\UnduhRekapAbsensi;
 use App\Http\Controllers\Absensi\UnduhRekapPegawai;
 use Illuminate\Support\Facades\Route;
@@ -13,3 +14,8 @@ Route::get('/unduh/rekap-absensi/{format}', UnduhRekapAbsensi::class)
 Route::get('/unduh/rekap-absensi-pegawai/{format}', UnduhRekapPegawai::class)
     ->middleware(['auth', 'auth.session', 'akun.aktif'])
     ->name('rekap-absensi-pegawai.unduh');
+
+// Foto pegawai di layar absen kartu (spec 13.3): alamat bertanda tangan 60 detik, hanya akun perangkat absensi aktif.
+Route::get('/staf/absen-kartu/foto/{pegawai}', FotoLayarAbsenKartu::class)
+    ->middleware(['auth', 'auth.session', 'akun.aktif', 'signed'])
+    ->name('absen-kartu.foto');

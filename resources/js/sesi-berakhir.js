@@ -11,6 +11,13 @@ function pasang() {
             }
 
             preventDefault();
+            // HP absensi: cookie ingat saya memulihkan sesi, jadi cukup muat ulang tanpa menampilkan halaman masuk.
+            if (document.querySelector('[data-layar-kartu]')) {
+                window.location.reload();
+
+                return;
+            }
+
             window.location.assign('/login?sesi=berakhir');
         });
     });
