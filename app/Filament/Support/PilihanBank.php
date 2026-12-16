@@ -34,6 +34,8 @@ class PilihanBank
                     'Lainnya' => [Bank::LAINNYA => 'Lainnya (ketik sendiri)'],
                 ])
                 ->searchable()
+                // Pilihan Lainnya ikut tersaring saat mengetik, jadi pengguna diberi tahu jalan keluarnya.
+                ->noSearchResultsMessage('Tidak ada yang cocok. Hapus ketikan, lalu pilih Lainnya (ketik sendiri).')
                 ->placeholder('Cari atau pilih bank')
                 ->required($wajib)
                 ->visible($tampil)

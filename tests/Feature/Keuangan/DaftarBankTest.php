@@ -5,6 +5,7 @@ namespace Tests\Feature\Keuangan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
+use App\Filament\Support\PilihanBank;
 use App\Livewire\Keuangan\UnggahBuktiWali;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Bank;
@@ -81,6 +82,17 @@ class DaftarBankTest extends TestCase
 
         $this->assertSame('Bank BCA', AkunKas::query()->where('nama', 'BCA Sekolah')->value('nama_bank'));
         $this->assertSame('BPR Sejahtera', AkunKas::query()->where('nama', 'Bank Kecil')->value('nama_bank'));
+    }
+
+    /**
+     * Mengetik nama yang tidak ada di daftar menyaring pilihan Lainnya juga, jadi pesan "tidak ada yang cocok" harus
+     * menunjukkan jalan keluarnya (temuan gerbang Task 13.4).
+     */
+    public function test_pesan_tanpa_hasil_pencarian_menunjuk_pilihan_lainnya(): void
+    {
+        $pilihan = PilihanBank::isian('nama_bank', 'Nama Bank')[0];
+
+        $this->assertStringContainsString('Lainnya', (string) $pilihan->getNoSearchResultsMessage());
     }
 
     public function test_lainnya_menolak_kosong_dan_lebih_dari_50_karakter(): void
