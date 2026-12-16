@@ -183,7 +183,6 @@ export function layarAbsenKartu(konfigurasi) {
         /** Tombol Mulai: izin NFC dan suara hanya dapat diminta lewat sentuhan pengguna. */
         async mulai() {
             this.galat = '';
-            this.layarPenuh();
 
             try {
                 this.konteksSuara = new (window.AudioContext || window.webkitAudioContext)();
@@ -205,13 +204,15 @@ export function layarAbsenKartu(konfigurasi) {
             }
         },
 
-        /** Masuk layar penuh (bilah URL hilang). Harus dipanggil langsung dari sentuhan; alasan penolakan dicatat agar tampil di layar. */
+        /** Tombol Layar penuh: masuk atau keluar layar penuh (bilah URL hilang). Alasan penolakan dicatat agar tampil di layar. */
         layarPenuh() {
             const akar = document.documentElement;
 
             this.galatLayarPenuh = '';
 
             if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => {});
+
                 return;
             }
 
