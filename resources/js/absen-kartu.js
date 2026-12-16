@@ -126,6 +126,8 @@ export function layarAbsenKartu(konfigurasi) {
         pendaftaran: null,
         suaraAktif: localStorage.getItem('telaga.suara') !== 'mati',
         layarDijaga: false,
+        layarPenuhAktif: false,
+        galatLayarPenuh: '',
         selisihWaktu: konfigurasi.waktuServer - Date.now(),
         konteksSuara: null,
         berhenti: null,
@@ -145,6 +147,7 @@ export function layarAbsenKartu(konfigurasi) {
             this.timer.status = setInterval(() => this.periksaStatus(), 4000);
             this.timer.ringkasan = setInterval(() => this.muatRingkasan(), 60000);
             document.addEventListener('visibilitychange', () => this.jagaLayar());
+            document.addEventListener('fullscreenchange', () => { this.layarPenuhAktif = !! document.fullscreenElement; });
 
             if (! adaNfc()) {
                 this.keadaan = 'tidak-didukung';
@@ -202,15 +205,25 @@ export function layarAbsenKartu(konfigurasi) {
             }
         },
 
-        /** Masuk layar penuh (bilah URL hilang). Harus dipanggil langsung dari sentuhan; bila ditolak atau tak didukung, diabaikan. */
+        /** Masuk layar penuh (bilah URL hilang). Harus dipanggil langsung dari sentuhan; alasan penolakan dicatat agar tampil di layar. */
         layarPenuh() {
             const akar = document.documentElement;
 
-            if (document.fullscreenElement || ! akar.requestFullscreen) {
+            this.galatLayarPenuh = '';
+
+            if (document.fullscreenElement) {
                 return;
             }
 
-            akar.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+            if (! akar.requestFullscreen) {
+                this.galatLayarPenuh = 'Peramban ini tidak mendukung layar penuh.';
+
+                return;
+            }
+
+            akar.requestFullscreen({ navigationUI: 'hide' }).catch((e) => {
+                this.galatLayarPenuh = `Layar penuh ditolak (${e?.name ?? 'galat'}).`;
+            });
         },
 
         /** Menjaga layar tetap menyala, dan dipasang ulang saat tab kembali tampil. */

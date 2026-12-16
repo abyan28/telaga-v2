@@ -82,6 +82,7 @@
                     <div class="lak-kecil" data-ringkasan><strong x-text="ringkasan.sudah"></strong> dari <strong x-text="ringkasan.dari"></strong> pegawai sudah Masuk</div>
                     <div class="lak-baris">
                         <span class="lak-chip"><x-filament::icon icon="lucide-sun" style="width: 1rem; height: 1rem;" /> <span x-text="layarDijaga ? 'Layar dijaga menyala' : 'Layar belum dijaga'"></span></span>
+                        <button type="button" class="lak-chip" x-on:click="layarPenuh()" data-aksi="layar-penuh"><x-filament::icon icon="lucide-maximize" style="width: 1rem; height: 1rem;" /> <span x-text="layarPenuhAktif ? 'Layar penuh' : (galatLayarPenuh || 'Layar penuh: ketuk')"></span></button>
                         <button type="button" class="lak-chip" x-on:click="ubahSuara()" x-bind:aria-pressed="suaraAktif"><x-filament::icon icon="lucide-volume-2" style="width: 1rem; height: 1rem;" /> <span x-text="suaraAktif ? 'Suara menyala' : 'Suara mati'"></span></button>
                     </div>
                 </div>
