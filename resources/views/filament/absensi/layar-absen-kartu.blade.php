@@ -12,6 +12,8 @@
             min-height: 100dvh; background: #FAF7F1; color: var(--tinta); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1rem; box-sizing: border-box; }
         .lak * { box-sizing: border-box; }
         .lak-kepala { width: 100%; max-width: 34rem; display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+        .lak-merek { display: flex; align-items: center; gap: .75rem; min-width: 0; }
+        .lak-logo { width: 2.75rem; height: 2.75rem; flex: none; object-fit: contain; }
         .lak-sekolah { font-size: 0.8125rem; font-weight: 600; color: var(--redup); }
         .lak-tanggal { font-size: 0.8125rem; color: var(--redup); }
         .lak-jam { font-size: 2.25rem; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1; }
@@ -49,9 +51,12 @@
 
     <div class="lak" data-layar-kartu x-data="layarAbsenKartu(@js($konfigurasi))" x-cloak>
         <div class="lak-kepala">
-            <div>
-                <div class="lak-sekolah">{{ $namaSekolah }}</div>
-                <div class="lak-tanggal" x-text="tanggal"></div>
+            <div class="lak-merek">
+                <x-logo class="lak-logo" />
+                <div>
+                    <div class="lak-sekolah">{{ $namaSekolah }}</div>
+                    <div class="lak-tanggal" x-text="tanggal"></div>
+                </div>
             </div>
             <div class="lak-jam" x-text="jam" aria-live="off"></div>
         </div>

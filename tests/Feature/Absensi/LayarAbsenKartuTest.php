@@ -196,7 +196,7 @@ class LayarAbsenKartuTest extends TestCase
             $this->get(LayarAbsenKartu::getUrl())->assertForbidden();
         }
 
-        $this->actingAs($this->perangkat->akun)->get(LayarAbsenKartu::getUrl())->assertOk()->assertSee('data-layar-kartu', false);
+        $this->actingAs($this->perangkat->akun)->get(LayarAbsenKartu::getUrl())->assertOk()->assertSee('data-layar-kartu', false)->assertSee('lak-logo', false);
         $this->assertTrue(Peran::query()->where('nama', 'Layar Kartu')->exists());
     }
 }
