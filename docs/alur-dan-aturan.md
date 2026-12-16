@@ -75,11 +75,11 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Pengukuran tumbuh kembang | Mencatat pengukuran kelas sendiri | | | | ✓ |
 | | Melihat pengukuran semua kelas | ✓ | ✓ | | |
 | Absensi pegawai | Mengoreksi absensi, mencatat ketidakhadiran | ✓ | | | |
-| | Memakai layar absen kartu (hanya untuk peran akun perangkat, bagian 10) | | | | |
+| | Memakai layar absen kartu (izin ini saja belum cukup: akunnya juga harus terdaftar sebagai perangkat absensi, bagian 10; Admin tidak otomatis boleh) | | | | |
 | | Melihat absensi semua pegawai dan rekapnya | | ✓ | | |
 | | Memproses pengajuan ketidakhadiran pegawai | | ✓ | | |
 | Surat | Membuat, menerbitkan, membatalkan surat, mengunggah pindaian | ✓ | L | | |
-| Pegawai | Menambah, melihat, dan mengubah data pegawai (nama, jabatan, data kepegawaian), serta menghubungkan pegawai ke akun | ✓ | | | |
+| Pegawai | Menambah, melihat, dan mengubah data pegawai (nama, jabatan, data kepegawaian), serta menghubungkan pegawai ke akun, dan mendaftarkan kartu absen | ✓ | ✓ | | |
 | Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
 Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
@@ -955,15 +955,18 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 ### Absen dengan kartu NFC
 Keputusan pemilik projek 2026-12-16. Pegawai absen dengan menempelkan kartu atau stiker NFC ke satu HP milik sekolah yang diletakkan di tempat tetap. Alat khusus (ESP32) menyusul kelak dan memakai aturan yang sama.
 
-- **Kartu.** Tiap pegawai wajib absen yang punya akun diberi satu kartu atau stiker (disarankan NTAG213). Nomor serinya didaftarkan Operator atau Admin di halaman pegawai, lewat tombol pindai atau diketik. Satu nomor hanya untuk satu pegawai, dan kartu yang hilang diganti dengan mendaftarkan nomor baru.
-- **Akun perangkat.** HP absensi masuk dengan akun khusus berperan buatan Admin, misalnya "Perangkat Absensi", yang hanya memegang izin memakai layar absen kartu. Akun ini bukan milik pegawai dan terikat ke satu titik lokasi. Masuknya dibuat tahan lama agar HP jarang keluar sendiri. Pengikatan ke satu HP tertentu tidak dipakai.
+- **Kartu.** Tiap pegawai wajib absen yang punya akun diberi satu kartu atau stiker (disarankan NTAG213). Nomor serinya didaftarkan Admin, Operator, atau Kepala RA (pemegang izin pegawai). Satu nomor hanya untuk satu pegawai, dan kartu yang hilang diganti dengan mendaftarkan nomor baru, yang langsung membuat kartu lama tidak berlaku. Nomor tidak ditampilkan utuh: hanya empat karakter terakhir yang terlihat di layar dan log.
+- **Mendaftarkan kartu.** Cara utama: petugas memilih pegawai di laptop lalu menekan Daftarkan Kartu dan memilih HP absensi; HP itu masuk mode pendaftaran selama 90 detik, dan kartu pertama yang ditempel di HP itu menjadi kartu pegawai tersebut, bukan absen. Selama mode itu, pegawai lain yang menempel kartu di HP itu tidak tercatat absen. Cadangan: mengetik nomor, atau tombol Pindai di HP Chrome milik petugas.
+- **Akun perangkat.** HP absensi masuk dengan akun khusus berperan buatan Admin, misalnya "Perangkat Absensi", yang hanya memegang izin memakai layar absen kartu, dan didaftarkan Admin di halaman Perangkat Absensi. Layar hanya terbuka untuk akun yang terdaftar sebagai perangkat aktif; Admin dan pegawai tidak dapat mengabsenkan siapa pun lewat jalur ini. Akun ini bukan milik pegawai dan terikat ke satu titik lokasi. Masuknya dibuat tahan lama agar HP jarang keluar sendiri. Pengikatan ke satu HP tertentu tidak dipakai.
 - **Tanpa cek lokasi.** Titik lokasi sudah pasti dari akun perangkat, sehingga GPS tidak dipakai. Yang dicatat tetap jam server dan nama titik.
 - **Masuk atau Pulang ditentukan sistem.** Tap pertama pada hari kerja = Masuk. Tap kedua = Pulang. Penentuannya dari data absensi hari itu di server, bukan dari sesi HP, jadi tetap benar walau HP dimatikan atau akunnya keluar di antara dua tap.
 - **Penolakan.** Layar menolak dengan pesan jelas dan nada berbeda, dan tidak ada data berubah, untuk: tap kedua dalam 30 menit setelah Masuk ("Sudah absen Masuk pukul …"), tap sesudah Pulang ("Sudah absen Pulang"), kartu tidak dikenal, pegawai yang tidak wajib absen atau tidak aktif, pegawai yang hari itu tercatat tidak hadir dengan keterangan, dan hari yang bukan hari kerja. Jeda 30 menit dapat diubah di Pengaturan.
 - **Layar profil.** Setelah tap berhasil, layar menampilkan foto, nama beserta gelar, jabatan, tulisan besar Masuk atau Pulang dengan jam server, serta keterangan Tepat waktu atau Terlambat sekian menit (Masuk), atau Pulang cepat dan lama bekerja hari itu (Pulang). Profil hilang sendiri setelah sekitar 5 detik, dapat diubah di Pengaturan, dan layar kembali ke keadaan siap. Tap berikutnya langsung menggantikannya. Data pribadi lain tidak ditampilkan, karena layar dilihat orang di sekitar. Keadaan siap menampilkan jam server, tanggal, nama titik, dan ringkasan "x dari y pegawai sudah Masuk".
 - **Layar tetap menyala.** Selama layar absen kartu terbuka, layar HP dijaga tidak mati.
-- **Jalur ponsel pribadi disembunyikan.** Pengaturan "Absen dari ponsel pribadi" (bawaan mati) menyembunyikan tombol Masuk dan Pulang dari ponsel pegawai. Kodenya dan daftar titik lokasi tidak dihapus, sehingga jalur itu dapat dinyalakan lagi bila absensi kartu tidak berjalan sesuai rencana.
+- **Suara.** Layar membunyikan bip lalu mengucapkan kalimat singkat berbahasa Indonesia dengan suara perempuan bila HP menyediakannya (tanpa getar), misalnya "Selamat pagi, Bu Siti. Absen masuk berhasil." Suara dapat dimatikan di HP itu.
+- **Jalur ponsel pribadi disembunyikan.** Pengaturan "Absen dari ponsel pribadi" (bawaan mati) menyembunyikan tombol Masuk dan Pulang dari ponsel pegawai (halaman Absen Saya tetap ada untuk rekap dan pengajuan ketidakhadiran), dan server menolak absen dari ponsel selama pengaturan mati. Kodenya dan daftar titik lokasi tidak dihapus, sehingga jalur itu dapat dinyalakan lagi bila absensi kartu tidak berjalan sesuai rencana.
 - **Tanpa antrean offline.** Bila internet putus saat tap, layar menolak dengan pesan gagal dan pegawai mengulang, atau Operator memakai Koreksi. Antrean offline hanya ditambahkan bila internet sekolah ternyata sering putus.
+- **Penolakan tidak dicatat di log aktivitas** (tidak ada data yang berubah); pengamannya batas laju per perangkat.
 - **Batas pengamanan.** Seperti pengecekan lokasi, kartu hanya menghalangi kecurangan ringan: kartu dapat dititipkan. Tampilnya foto dan nama saat tap membuat penitipan mudah terlihat. Rekap absensi tidak memengaruhi honor (lihat Rekap).
 - Absensi dari kartu tercatat di baris `absensi_pegawai` yang sama dengan jalur ponsel, dengan penanda metode. Rekap, Terlambat, dan Pulang cepat dihitung sama.
 
