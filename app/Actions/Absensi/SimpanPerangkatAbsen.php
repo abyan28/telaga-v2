@@ -81,7 +81,7 @@ class SimpanPerangkatAbsen
             $akun->status !== Akun::STATUS_AKTIF => 'Akun perangkat harus berstatus Aktif.',
             $akun->pegawai()->exists() => 'Akun ini milik seorang pegawai. Akun perangkat harus akun khusus yang bukan milik pegawai.',
             (bool) $akun->wajib_absen => 'Akun ini ditandai wajib absen. Akun perangkat harus akun khusus yang bukan milik pegawai.',
-            PerangkatAbsen::izinMelebihiLayarKartu($akun->peran) => 'Peran akun perangkat hanya boleh memegang izin memakai layar absen kartu, tanpa izin lain. Buat peran khusus di halaman Peran, lalu berikan ke akun ini.',
+            PerangkatAbsen::izinMelebihiLayarKartu($akun->peran->load('barisIzin')) => 'Peran akun perangkat hanya boleh memegang izin memakai layar absen kartu, tanpa izin lain. Buat peran khusus di halaman Peran, lalu berikan ke akun ini.',
             default => null,
         };
 

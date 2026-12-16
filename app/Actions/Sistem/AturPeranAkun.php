@@ -29,7 +29,7 @@ class AturPeranAkun
     {
         Gate::forUser($pelaku)->authorize('berikan', Peran::class);
 
-        $daftarPeran = Peran::query()->whereIn('id', $daftarPeranId)->get();
+        $daftarPeran = Peran::query()->whereIn('id', $daftarPeranId)->with('barisIzin')->get();
 
         if ($daftarPeran->count() !== count(array_unique($daftarPeranId))) {
             throw ValidationException::withMessages(['peran' => 'Peran tidak dikenal.']);
