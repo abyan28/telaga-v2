@@ -14,7 +14,7 @@ Contoh: `[baru] D2: tombol Sahkan tidak muncul, seharusnya muncul`.
 - 💻 dicoba di laptop. 📱 dicoba di ponsel (atau jendela peramban dikecilkan sampai sekitar 360 px).
 - `[done]` pada judul berarti sudah pernah Anda coba.
 
-**Urutan mengerjakan:** A sampai K berurutan, lalu L, dan **M paling akhir** karena mengaktifkan tahun ajaran baru dan tidak dapat dibatalkan.
+**Urutan mengerjakan:** A sampai K berurutan, lalu L, lalu **N** (uji dengan manipulasi database), dan **M paling akhir** karena mengaktifkan tahun ajaran baru dan tidak dapat dibatalkan. Bagian N sengaja ditulis sebelum M di berkas ini.
 
 ---
 
@@ -77,6 +77,8 @@ Pegawai tanpa akun: **Penjaga Contoh**, **Suharto**, **Ratmini**, **Anwar Sanusi
 
 ## A. Masuk, kata sandi, dan keluar
 
+Kata sandi semua akun di bagian ini `password`. Pengecualian: `gurub2` dan `wali.ibu` memakai kata sandi yang Anda buat di skenario ini.
+
 ### A2. Masuk gagal [done]
 
 Kerjakan sebelum A1.
@@ -98,7 +100,7 @@ Kerjakan sebelum A1.
 1. ❌ Tekan Lupa Kata Sandi, isi `salah-format`. → Ditolak di isian.
 2. ❌ Isi `tidakada@contoh.test`. → "Email ini belum terdaftar. Periksa ejaannya, atau hubungi sekolah jika lupa email yang dipakai.", formulir tetap terbuka, tidak ada email.
 3. ✅ Isi `gurub2@mail.test`. → "Petunjuk sudah dikirim ke … Periksa juga folder spam.", dan tautannya ada di log.
-4. ✅ Buka tautan itu, buat kata sandi baru, lalu masuk. → Berhasil.
+4. ✅ Buka tautan itu, buat kata sandi baru `GuruBaru#2026`, lalu masuk sebagai `gurub2`. → Berhasil.
 5. ❌ Buka tautan yang sama sekali lagi. → Ditolak, tautan sudah dipakai.
 
 ### A4. Keluar [done]
@@ -108,23 +110,25 @@ Kerjakan sebelum A1.
 
 ### A5. Mengganti kata sandi sendiri [done]
 
-1. Masuk `gurub2`, buka Profil, Ganti Kata Sandi.
+1. Masuk `gurub2` (kata sandi `GuruBaru#2026` dari A3), buka Profil, Ganti Kata Sandi.
 2. ❌ Kata sandi lama salah. → Ditolak.
 3. ❌ Kata sandi baru kurang dari 8 karakter. → Ditolak.
 4. ❌ Kata sandi baru sama dengan email atau username, lalu `password`. → Ditolak dengan alasannya.
-5. ✅ Kata sandi baru yang kuat. → Tersimpan dan perangkat lain dikeluarkan. Catat kata sandinya, karena tidak bisa dikembalikan ke `password`.
+5. ✅ Kata sandi lama `GuruBaru#2026`, kata sandi baru `GuruBaru#2027`. → Tersimpan dan perangkat lain dikeluarkan. Sejak ini kata sandi `gurub2` adalah `GuruBaru#2027`.
 
 ### A6. Aktivasi akun 💻
 
 1. Di Akun Wali (sebagai `operator`), pada akun `wali.ibu` tekan Kirim Tautan Aktivasi dua kali. Ambil kedua tautan dari log.
 2. ❌ Buka tautan yang **pertama**. → Ditolak, karena tautan baru membatalkan yang lama.
-3. ❌ Buka tautan kedua, isi kata sandi pendek, lalu dua kata sandi yang tidak sama. → Ditolak di isian.
-4. ✅ Isi kata sandi yang kuat. → Akun Aktif dan dapat masuk ke portal.
+3. ❌ Buka tautan kedua, isi kata sandi pendek `abc12`, lalu dua kata sandi yang tidak sama (`WaliIbu#2026` dan `WaliIbu#2027`). → Ditolak di isian.
+4. ✅ Isi kata sandi `WaliIbu#2026` di kedua kolom. → Akun Aktif dan dapat masuk ke portal (username `wali.ibu`).
 5. ❌ Buka tautan itu lagi. → Ditolak dengan jalan keluar yang jelas.
 
 ---
 
 ## B. Admin
+
+Kata sandi semua akun di bagian ini `password`.
 
 ### B1. Membuat akun staf baru 💻 [done]
 
@@ -132,7 +136,8 @@ Kerjakan sebelum A1.
 2. ❌ Simpan kosong. → Pesan di setiap isian wajib.
 3. ❌ Pakai email `operator@contoh.test`. → Ditolak, satu email satu akun.
 4. ❌ Nomor HP `123`. → Ditolak.
-5. ✅ Nama `Siti Aminah`, email `siti.aminah@mail.test`, HP `081234567890`, peran Guru. → Akun Belum aktif, tautan aktivasi ada di log, tersedia tombol kirim ulang dan salin tautan.
+5. ✅ Nama `Siti Aminah`, email `siti.aminah@mail.test`, HP `081234567890`, peran Guru. → Akun Belum aktif, username otomatis `siti.aminah`, tautan aktivasi ada di log, tersedia tombol kirim ulang dan salin tautan.
+6. ✅ Buka tautan aktivasi dari log, isi kata sandi `SitiAminah#2026` di kedua kolom. → Akun Aktif; `siti.aminah` dapat masuk dengan kata sandi itu.
 
 ### B2. Mengatur izin peran [done]
 
@@ -144,7 +149,7 @@ Kerjakan sebelum A1.
 
 1. ❌ Nonaktifkan akun `admin` (satu-satunya Admin). → Ditolak.
 2. ✅ Nonaktifkan `gurub2`.
-3. ❌ Masuk sebagai `gurub2` (kata sandi dari A5). → Ditolak dengan pesan yang jelas.
+3. ❌ Masuk sebagai `gurub2` (kata sandi `GuruBaru#2027`). → Ditolak dengan pesan yang jelas.
 4. ✅ Buka Log Aktivitas. → Tercatat siapa, kapan, dan akun mana. Aktifkan kembali `gurub2`.
 
 ### B4. Pengaturan 💻 [done]
@@ -157,8 +162,8 @@ Kerjakan sebelum A1.
 ### B5. Peran baru dan batas izinnya 💻
 
 1. ❌ Tambah Peran tanpa nama, lalu dengan nama `Guru` (sudah ada). → Ditolak.
-2. ✅ Buat peran `Petugas Arsip` berisi izin melihat semua murid saja. Buat akun `arsip@mail.test` berperan itu (atau pasang ke `siti.aminah`), aktifkan lewat log.
-3. Masuk sebagai akun itu.
+2. ✅ Buat peran `Petugas Arsip` berisi izin melihat semua murid saja. Buat akun: nama `Petugas Arsip`, email `arsip@mail.test`, HP `081234567801`, peran `Petugas Arsip` (username otomatis `arsip`). Aktifkan lewat tautan di log dengan kata sandi `Arsip#2026`.
+3. Masuk `arsip` (kata sandi `Arsip#2026`).
 4. ❌ Ketik `/staf/kas`, `/staf/pegawai`, `/staf/pengaturan`. → Ditolak (403).
 5. ✅ Buka Murid. → Daftar tampil tanpa tombol Tambah, Ubah, atau Hapus.
 6. Biarkan halaman Murid terbuka, lalu lewat `admin` di jendela lain cabut izin itu.
@@ -203,7 +208,7 @@ Persiapan untuk C36 dan F10. HP absensi masuk dengan akun khusus yang bukan mili
 
 1. Masuk `admin`, buka Peran, Tambah Peran.
 2. ✅ Nama `Perangkat Absensi`, centang hanya izin **Memakai layar absen kartu (hanya untuk akun perangkat absensi)**, simpan. → Peran muncul di daftar dengan satu izin.
-3. Buka Manajemen Akun, tambah akun: nama `HP Absensi`, username `hp.absensi`, email `hp.absensi@mail.test`, HP `081234567800`, peran `Perangkat Absensi`. Ambil tautan aktivasi dari log, buka, isi kata sandi `PerangkatAbsen#2026`. → Akun Aktif.
+3. Buka Manajemen Akun, tambah akun: nama `HP Absensi`, email `hp.absensi@mail.test`, HP `081234567800`, peran `Perangkat Absensi`. Username otomatis `hp.absensi`. Ambil tautan aktivasi dari log, buka, isi kata sandi `PerangkatAbsen#2026`. → Akun Aktif.
 4. Buka Absensi Pegawai, tab **Perangkat Absensi**. Tidak ada tombol Hapus di mana pun (perangkat hanya dinonaktifkan).
 5. ❌ Tambah dengan semua isian kosong. → Pesan di isian wajib.
 6. ❌ Nama `HP absensi pintu depan`, akun dengan username `wali` (cari `wali`), titik `Gedung Contoh`, simpan. → Ditolak: "Peran akun perangkat hanya boleh memegang izin memakai layar absen kartu, tanpa izin lain…". Akun milik pegawai (misalnya `guru` atau `bendahara`) tidak muncul di pilihan akun sama sekali.
@@ -219,6 +224,8 @@ Persiapan untuk C36 dan F10. HP absensi masuk dengan akun khusus yang bukan mili
 ---
 
 ## C. Operator: kesiswaan, PPDB, komunikasi, pegawai, dan situs
+
+Kata sandi semua akun di bagian ini `password`.
 
 ### C1. Melihat profil murid 💻 📱 [done]
 
@@ -350,7 +357,8 @@ Jangan menekan **Aktifkan** di sini (itu di M).
 
 1. ❌ Murid, Tambah Murid, simpan kosong. → Pesan di setiap isian wajib, layar pindah ke yang pertama.
 2. ❌ NIK 15 angka, tanggal lahir di masa depan, Nomor HP berisi huruf. → Ditolak.
-3. ✅ Isi lengkap: `hanif abdullah` (huruf kecil), laki-laki, lahir `12-04-2022`, NIK `3215010101220011`, sisanya bebas. → Tersimpan sebagai "Hanif Abdullah", status Aktif, angka merah hanya pada isian yang masih kosong.
+3. ✅ Isi lengkap: `hanif abdullah` (huruf kecil), laki-laki, lahir `12-04-2022`, NIK `3215010101220011`, sisanya bebas. Di tab Orang Tua dan Wali isi nama ayah `ahmad bin salim` dan alamat `JALAN MELATI BLOK A12 RT 03 RW 04` (huruf kapital semua). → Tersimpan sebagai "Hanif Abdullah", "Ahmad bin Salim" ("bin" tetap huruf kecil), dan "Jalan Melati Blok A12 RT 03 RW 04" (RT dan RW tetap kapital). Status Aktif, angka merah hanya pada isian yang masih kosong.
+4. ✅ Ubah nama ayah menjadi `Budi santoso` (campuran), simpan. → Tidak dirapikan, tetap "Budi santoso" (tulisan campuran dibiarkan).
 
 ### C17. Penempatan dan pindah kelas 💻
 
@@ -379,18 +387,21 @@ Jangan menekan **Aktifkan** di sini (itu di M).
 
 ### C21. Impor Murid 💻
 
-1. Unduh Template.
-2. ❌ Unggah `dokumen.pdf`. → Ditolak.
-3. ❌ Isi tiga baris: satu tanpa nama, satu tanggal lahir `31-02-2022`, satu NIK `3215000000000001` (sudah ada). Unggah. → Kesalahan ditunjukkan per baris, tidak ada yang tersimpan.
-4. ✅ Perbaiki menjadi dua baris sah (`Impor Satu`, `Impor Dua`), pratinjau, batalkan. → Tidak ada murid baru.
-5. ✅ Unggah lagi, Simpan Impor. → Dua murid masuk.
-6. ❌ Impor berkas yang sama lagi. → Tidak menjadi murid ganda.
+Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak masuk git). Tahun ajaran impor: 2026/2027.
+
+1. Masuk `operator`, Murid, Impor Murid, Unduh Template. → Berkas template terunduh (lembar Data Murid, Petunjuk).
+2. ❌ Unggah `dokumen.pdf` (berkas uji bersama). → Ditolak.
+3. ❌ Unggah `D:\Laravel\Telaga\pengujian\berkas-impor\impor-murid-kolom-kurang.xlsx`. → Ditolak: "Kolom "Jenis Kelamin" tidak ditemukan di baris 1. Gunakan template yang diunduh dari halaman ini."
+4. ❌ Unggah `D:\Laravel\Telaga\pengujian\berkas-impor\impor-murid-campur-salah.xlsx` (lima baris). → Kesalahan per baris, tidak ada yang tersimpan: baris 2 "Nama lengkap wajib diisi."; baris 3 tanggal lahir `31/02/2022` bukan tanggal sah; baris 4 NIK `3215000000000001` sudah dipakai Aisyah Putri Contoh; baris 5 "Kelas wajib diisi."; baris 6 kelas `Z9` tidak ada di 2026/2027.
+5. ✅ Unggah `D:\Laravel\Telaga\pengujian\berkas-impor\impor-murid-berhasil.xlsx` (`Impor Satu` ke A1, `Impor Dua` ke A2), lihat pratinjau, lalu batalkan. → Tidak ada murid baru.
+6. ✅ Unggah lagi, Simpan Impor. → Dua murid masuk, Impor Satu di A1 dan Impor Dua di A2.
+7. ❌ Impor berkas yang sama lagi. → Kesalahan NIK sudah dipakai, tidak menjadi murid ganda.
 
 ### C22. Akun Wali 💻
 
 1. ❌ Tambah Akun Wali tanpa nomor HP, lalu dengan email `guru@contoh.test`. → Ditolak.
-2. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, HP `081234500001`, anak `Citra Lestari Contoh`. → Akun Belum aktif.
-3. ✅ Kirim Tautan, Salin Tautan, aktifkan lewat tautan. → Portal hanya memuat Citra.
+2. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, HP `081234500001`, anak `Citra Lestari Contoh`. → Akun Belum aktif, username otomatis `wali.uji`.
+3. ✅ Kirim Tautan, Salin Tautan, aktifkan lewat tautan dengan kata sandi `WaliUji#2026`. → Portal (masuk `wali.uji`) hanya memuat Citra.
 4. ✅ Tautkan Anak `Dimas Pratama Contoh`. → Portal memuat dua anak.
 5. ❌ Lepas Anak tanpa konfirmasi (tekan Batal). → Tidak berubah.
 6. ✅ Lepas Dimas. → Hanya Citra.
@@ -435,7 +446,7 @@ Jangan menutup periode 2027/2028 di sini, karena daftar tunggunya masih dipakai 
 1. Buka **Khansa Azzahra Pratama** (Diterima), Pengunduran Diri.
 2. ❌ Tanpa alasan. → Ditolak.
 3. ✅ Alasan `Pindah domisili`. → Dibatalkan, murid Keluar, uang pangkal menjadi Rp875.000, tiga tagihan lain dibatalkan.
-4. ❌ Cari tombol Ubah Keputusan. → Tidak tersedia untuk pengunduran diri.
+4. ❌ Cari tombol Ubah Keputusan pada Khansa (sudah dibatalkan). → Tidak tersedia untuk pengunduran diri.
 
 ### C28. NIS dan menjadi murid aktif 💻
 
@@ -537,6 +548,8 @@ Dikerjakan setelah B10. Bagian ini memakai cara mengetik nomor kartu, jadi hanya
 
 ## D. Bendahara: keuangan
 
+Kata sandi semua akun di bagian ini `password`.
+
 ### D1. Memverifikasi bukti transfer 💻
 
 Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali10` (Syifa), `wali18` (Qonita), dan `wali26` (Nabila), masing-masing Rp320.000.
@@ -596,7 +609,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 
 1. Catat Pembayaran untuk `Najwa Salma Lesmana`.
 2. ❌ Jumlah melebihi sisa tagihan. → Ditolak.
-3. ❌ Bayar SPP sebagian (`50000`). → Ditolak, SPP tidak boleh dicicil.
+3. ❌ Bayar SPP sebagian (`50000`). → Ditolak: "SPP … tidak boleh dicicil, jadi jumlah bayarnya harus Rp160.000." (nominal sesuai sisa tagihan).
 4. ❌ Tanggal besok. → Ditolak.
 5. ❌ Untuk `Aisyah Putri Contoh`, pilih tagihan yang buktinya masih menunggu (Outbound). → Tidak dapat dicatat.
 6. ✅ Bayar penuh satu SPP Najwa. → Lunas, Kuitansi `KW-2026-…` dapat diunduh.
@@ -604,7 +617,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 
 ### D8. Batalkan pembayaran dan pengembalian 💻
 
-1. ❌ Batalkan pembayaran D7 tanpa alasan. → Ditolak.
+1. ❌ Batalkan pembayaran D7 tanpa alasan. → Ditolak. Judul jendelanya "Batalkan Pembayaran KW-2026-…?"; untuk pembayaran lama (tanpa kuitansi, D16) judulnya cukup "Batalkan Pembayaran?".
 2. ✅ Dengan alasan. → Dibatalkan, baris pembalik di kas, tagihan terbuka lagi, data asli tetap ada.
 3. ❌ Batalkan lagi. → Tidak tersedia.
 4. Pembayaran, Pengembalian, Catat Pengembalian dari SPP November `Zahra Aulia Ramadhan` (disahkan di D1).
@@ -653,10 +666,12 @@ Pakai `Zidan Alfarizi Ramadhan` (saldo Rp257.000).
 
 ### D13. Impor tunggakan dan saldo awal 💻
 
-1. ❌ Impor Tunggakan: unggah `dokumen.pdf`; lalu baris dengan nominal `abc`, dan SPP Desember 2026 (bukan sebelum tanggal mulai). → Ditolak per baris.
-2. ✅ Satu baris SPP Oktober 2026 untuk murid `Impor Satu` (dari C21), Simpan. → Masuk tanpa email ke wali.
-3. ✅ Impor Saldo Awal Tabungan `25000` untuk `Impor Satu`. → Saldonya Rp25.000, saldo akun kas tidak berubah.
-4. ❌ Impor saldo awal untuk `Impor Satu` sekali lagi. → Ditolak, sudah punya saldo awal.
+Berkas dibuat oleh Claude dengan `php artisan telaga:siapkan-uji N9` (lihat N9), setelah C21. Folder: `D:\Laravel\Telaga\pengujian\berkas-impor\`.
+
+1. ❌ Masuk `bendahara`, Impor Tunggakan: unggah `dokumen.pdf`; lalu `impor-tunggakan-salah.xlsx`. → Ditolak per baris: nominal `abc` tidak sah, dan SPP Desember 2026 ditolak karena bukan sebelum tanggal mulai pembukuan.
+2. ✅ Unggah `impor-tunggakan-berhasil.xlsx` (SPP 10/2026 sisa Rp160.000 untuk `Impor Satu`), Simpan. → Masuk tanpa email ke wali.
+3. ✅ Impor Saldo Awal Tabungan: `impor-saldo-awal-berhasil.xlsx` (`25000` untuk `Impor Satu`). → Saldonya Rp25.000, saldo akun kas tidak berubah.
+4. ❌ Unggah `impor-saldo-awal-berhasil.xlsx` sekali lagi. → Ditolak, sudah punya saldo awal.
 5. ✅ Saldo Tabungan, Batalkan Saldo Awal (❌ tanpa alasan dulu). → Saldo kembali nol.
 
 ### D14. Laporan keuangan 💻
@@ -681,7 +696,7 @@ Kerjakan sesudah D1 sampai D14.
 
 Memakai pendaftaran formulir kertas `Hafshah Nabila` dari C26.
 
-1. ❌ Catat Pembayaran Lama dengan tanggal `01-12-2026` (sesudah tanggal mulai). → Ditolak.
+1. ❌ Catat Pembayaran Lama dengan tanggal `01-12-2026` (sesudah tanggal mulai pembukuan). → Ditolak: "Tanggal bayar harus sebelum tanggal mulai pembukuan, … Pembayaran sejak tanggal itu dicatat lewat Catat Pembayaran." Tanggal besok → "Tanggal bayar tidak boleh setelah hari ini."
 2. ✅ Biaya pendaftaran, tanggal `15-10-2026`. → Sah tanpa nomor kuitansi, kas tidak berubah, wali tidak dikirimi email.
 
 ### D17. Pilihan bank di akun kas dan pembayaran 💻 📱
@@ -705,6 +720,8 @@ Nama bank dipilih dari daftar yang dapat dicari, bukan diketik bebas. Ada tiga t
 
 ## E. Kepala RA
 
+Kata sandi semua akun di bagian ini `password`.
+
 ### E1. Menyetujui rapor 💻
 
 Persiapan sekaligus uji penolakan. Kerjakan berurutan.
@@ -713,13 +730,14 @@ Persiapan sekaligus uji penolakan. Kerjakan berurutan.
 2. ❌ Masuk `kepala`, Persetujuan Rapor, Setujui rapor Bima selagi Jadwal Rapor kosong (atau penanda tangan belum diisi). → Ditolak dengan alasannya.
 3. Masuk `operator`, Jadwal Rapor, semester Ganjil.
 4. ❌ Batas Tanggal Kehadiran di luar semester. → Ditolak.
-5. ✅ Batas Tanggal Kehadiran = **kemarin dari hari Anda menyiapkan data uji** (absensi dan pengukuran data uji terisi sampai hari itu), Tanggal Pembagian Rapor **hari ini**. Pastikan penanda tangan sudah diisi (B6 langkah 4).
-6. Masuk `kepala`, Persetujuan Rapor, kelas A1.
-7. ❌ Kembalikan rapor Citra tanpa catatan. → Ditolak.
-8. ✅ Kembalikan Citra, catatan `Refleksi guru perlu diperpanjang`. → `guru` dapat notifikasi.
-9. ✅ Setujui Bima. → Terbit, wali dapat melihat (G4).
-10. ❌ Masuk `guru`, ubah rapor Bima. → Tidak dapat diubah.
-11. ❌ Masuk `guru`, ketik `/staf/persetujuan-rapor`. → Ditolak.
+5. ❌ Tanggal Pembagian Rapor `01-07-2026` (sebelum semester mulai), lalu `01-03-2027` (lebih dari 60 hari sesudah semester selesai 19 Desember 2026). → Ditolak: "Tanggal pembagian rapor harus antara 08/07/2026 dan 17/02/2027…". Bantuan di bawah isiannya menyebut batas 60 hari.
+6. ✅ Batas Tanggal Kehadiran = **kemarin dari hari Anda menyiapkan data uji** (absensi dan pengukuran data uji terisi sampai hari itu), Tanggal Pembagian Rapor **hari ini**. Pastikan penanda tangan sudah diisi (B6 langkah 4).
+7. Masuk `kepala`, Persetujuan Rapor, kelas A1.
+8. ❌ Kembalikan rapor Citra tanpa catatan. → Ditolak.
+9. ✅ Kembalikan Citra, catatan `Refleksi guru perlu diperpanjang`. → `guru` dapat notifikasi.
+10. ✅ Setujui Bima. → Terbit, wali dapat melihat (G4).
+11. ❌ Masuk `guru`, ubah rapor Bima. → Tidak dapat diubah.
+12. ❌ Masuk `guru`, ketik `/staf/persetujuan-rapor`. → Ditolak.
 
 ### E2. Melihat laporan dan tunggakan
 
@@ -757,6 +775,8 @@ Kerjakan sesudah F7.
 
 ## F. Guru
 
+Kata sandi semua akun di bagian ini `password`.
+
 ### F1. Absen masuk dan pulang 📱
 
 Kerjakan pada hari kerja. Di hari Sabtu atau Minggu, Absen Saya menolak (itu benar).
@@ -774,11 +794,9 @@ Absen dari ponsel pribadi **mati secara bawaan** sejak ada absensi kartu (F10), 
 9. ❌ Masuk lagi. → Tidak tersedia.
 10. ✅ Tekan Pulang. Hapus `Lokasi Uji` sesudahnya. Di Kehadiran Harian (`operator`), baris `guru` bertuliskan "dari ponsel".
 
-**Pengingat lupa pulang** (perlu terminal tambahan `php artisan schedule:work`, atau jalankan `php artisan telaga:ingatkan-absen-pulang`):
+**Pengingat lupa pulang:**
 
-1. ❌ Jalankan perintah itu sebelum satu jam lewat dari jam pulang resmi. → Tidak ada notifikasi.
-2. ✅ Masuk `gurua2`, absen Masuk, jangan Pulang; jalankan sesudah satu jam lewat. → Satu notifikasi "Anda belum absen pulang".
-3. ❌ Jalankan lagi. → Tidak ada notifikasi kedua.
+Tanpa menunggu jam pulang sungguhan, pengingat ini diuji di N2 dan N3 (data disiapkan dengan satu perintah).
 
 Setelah F1 selesai, sebagai `admin` matikan lagi **Absen dari Ponsel Pribadi** di Pengaturan, tab Absensi Kartu Pegawai (F10 mengandalkan pengaturan itu mati).
 
@@ -898,6 +916,8 @@ Satu-satunya skenario yang butuh perangkat asli. Siapkan: HP Android dengan Chro
 
 ## G. Wali (portal)
 
+Kata sandi semua akun di bagian ini `password`.
+
 ### G1. Beranda dan perpindahan anak 📱
 
 1. ✅ Masuk `wali`, telusuri menu bawah, pindah anak. → Data ikut anak yang dipilih; angka pada menu Tagihan merah.
@@ -966,6 +986,8 @@ Kerjakan sesudah E1.
 
 ## H. Calon wali: mendaftar PPDB
 
+Kata sandi semua akun di bagian ini `password`.
+
 ### H1. Mendaftar akun dan mengisi formulir 📱
 
 1. Dari landing page tekan Daftar PPDB.
@@ -995,6 +1017,8 @@ Kerjakan sesudah E1.
 
 ## I. Landing page dan halaman publik
 
+Kata sandi semua akun di bagian ini `password`.
+
 ### I1. Landing page 💻 📱
 
 1. ✅ Tanpa masuk, buka alamat utama, gulir sampai bawah. → Rapi, gambar muncul, animasi halus, footer beberapa kolom.
@@ -1017,6 +1041,8 @@ Kerjakan sesudah E1.
 ---
 
 ## J. Tampilan, kenyamanan, dan keamanan dasar
+
+Kata sandi semua akun di bagian ini `password`.
 
 ### J1. Mode gelap dan terang 💻 📱
 
@@ -1056,7 +1082,7 @@ Kerjakan sesudah E1.
 ### J6. Sesi habis dan putus jaringan 💻 📱
 
 1. ❌ Matikan jaringan, tekan Simpan. → Ada pesan yang dipahami, data tidak tersimpan setengah.
-2. ❌ Keluar di jendela lain, lalu tekan Simpan di jendela pertama. → Diarahkan masuk tanpa galat.
+2. ❌ Keluar di jendela lain, lalu tekan Simpan di jendela pertama. → Diarahkan ke halaman masuk dengan tulisan "Sesi Anda telah berakhir. Silakan masuk kembali.", tanpa dialog bawaan peramban berbahasa Inggris.
 3. ✅ Tekan Simpan dua kali cepat saat menambah data. → Hanya satu yang jadi.
 
 ---
@@ -1084,6 +1110,8 @@ Hanya untuk produksi atau situs uji dengan dua alamat: alamat utama untuk landin
 
 ## L. Alur utuh lintas modul
 
+Kata sandi semua akun di bagian ini `password`.
+
 Siapkan ulang data uji bila sudah terlalu berantakan.
 
 ### L1. Anak baru dari daftar sampai rapor 💻 📱
@@ -1102,13 +1130,115 @@ Siapkan ulang data uji bila sudah terlalu berantakan.
 
 ### L3. Pegawai yang juga wali murid 💻
 
-1. Aktifkan akun Penjaga Contoh dari C6.
-2. ✅ Masuk portal, bayar tagihan anaknya.
+1. Aktifkan akun Penjaga Contoh dari C6 (email `penjaga@contoh.test`, username otomatis `penjaga`): buka tautan aktivasinya di log, isi kata sandi `Penjaga#2026`.
+2. ✅ Masuk `penjaga` (kata sandi `Penjaga#2026`), portal, bayar tagihan anaknya.
 3. ❌ Buka `/staf`. → Ditolak.
 
 ---
 
+## N. Uji dengan manipulasi database (kerjakan sebelum M)
+
+Bagian ini untuk hal yang bergantung pada waktu atau keadaan data sehingga tidak bisa dicoba dengan klik biasa, misalnya "kemarin tidak absen" atau "tanggal pembagian rapor belum tiba". Tiap butir punya dua bagian:
+
+- **Langkah Claude**: satu perintah yang menyiapkan datanya. Minta Claude menjalankannya, atau salin sendiri ke terminal di folder projek. Perintah ini menolak berjalan di produksi dan di database selain `telaga` atau `telaga_test`.
+- **Langkah Anda**: yang dicoba di peramban, lengkap dengan akun dan hasilnya.
+
+Semua akun memakai kata sandi `password`, kecuali `gurub2` dan `wali.ibu` (A3, A5). Daftar butir: `php artisan telaga:siapkan-uji`. Pastikan pekerja antrean menyala (Menyiapkan data uji, langkah 3), karena email dan notifikasi lewat antrean.
+
+### N1. Pegawai tidak absen sama sekali (Tanpa keterangan) 💻
+
+Langkah Claude: `php artisan telaga:siapkan-uji N1`. Perintah menampilkan tanggalnya (hari kerja terakhir sebelum hari ini), menghapus catatan absen **Hendro Prabowo** (`gurub1`) pada hari itu, dan menandai Hendro wajib absen sejak hari itu.
+
+Langkah Anda:
+
+1. Masuk `operator`, Absensi Pegawai, Kehadiran Harian, pilih tanggal yang disebut perintah. → Baris **Hendro Prabowo** berstatus **Tanpa keterangan** (merah), tanpa jam masuk dan pulang.
+2. ❌ Pilih hari kerja **sebelum** tanggal itu. → Hendro tidak tampil di daftar, karena ia baru wajib absen sejak tanggal tadi.
+3. ✅ Rekap Bulanan (`operator`), bulan tanggal tadi. → Hari itu dihitung **Tanpa keterangan** satu hari untuk Hendro, hari sebelumnya tidak dihitung.
+
+### N2. Pengingat lupa absen pulang: belum waktunya 📱
+
+Langkah Claude: `php artisan telaga:siapkan-uji N2`. Perintah membuat catatan hari ini untuk `gurua2` (Rahma Fitriani): Masuk 06:55, belum Pulang, jam pulang resmi 30 menit dari sekarang, lalu menjalankan pengingat.
+
+Langkah Anda:
+
+1. ❌ Masuk `gurua2`, buka Notifikasi. → Tidak ada notifikasi "Anda belum absen pulang" (keluaran perintah: "terkirim ke 0 pegawai").
+2. ✅ Buka Absen Saya. → Jam masuk 06:55 tampil, belum ada jam pulang.
+
+### N3. Pengingat lupa absen pulang: sudah waktunya 📱
+
+Langkah Claude: `php artisan telaga:siapkan-uji N3`. Jam pulang resmi `gurua2` menjadi 90 menit yang lalu, lalu pengingat dijalankan (keluaran: "terkirim ke 1 pegawai").
+
+Langkah Anda:
+
+1. ✅ Masuk `gurua2`, buka Notifikasi. → Tepat satu notifikasi **Anda belum absen pulang**, memuat jam pulang resmi, tautannya membuka Absen Saya.
+2. ❌ Minta Claude menjalankan `php artisan telaga:ingatkan-absen-pulang` sekali lagi. → Keluaran "terkirim ke 0 pegawai", notifikasi tetap satu.
+
+### N4. Tanggal pembagian rapor belum tiba 💻
+
+Kerjakan sesudah E1 (rapor Bima dan Aisyah sudah Terbit). Langkah Claude: `php artisan telaga:siapkan-uji N4`. Tanggal Pembagian Rapor semester berjalan menjadi **besok**, tanda "sudah dikabari" rapor Terbit dikosongkan, dan notifikasi rapor lama wali dihapus.
+
+Langkah Anda:
+
+1. ❌ Masuk `wali` (wali Aisyah dan Bima), buka Rapor, pilih Bima. → "Belum ada rapor. Rapor Bima … tampil di sini mulai tanggal pembagian rapor." Notifikasi tidak memuat rapor.
+2. ✅ Masuk `kepala`, Persetujuan Rapor. → Rapor masih berstatus Terbit (status tidak berubah, hanya wali yang menunggu tanggal).
+
+### N5. Tanggal pembagian rapor tiba, wali dikabari 💻
+
+Langkah Claude: `php artisan telaga:siapkan-uji N5`. Tanggal Pembagian Rapor menjadi **hari ini**, lalu `telaga:kabari-rapor` dijalankan (keluaran memuat "Dijalankan: telaga:kabari-rapor").
+
+Langkah Anda:
+
+1. ✅ Masuk `wali`, Notifikasi. → Muncul "Rapor … sudah dapat dilihat" untuk Aisyah dan Bima, tautannya membuka menu Rapor anak itu.
+2. ✅ Buka Rapor Bima, unduh PDF. → Terbuka dan isinya sama dengan yang disetujui.
+3. ✅ Email rapor ada di `storage/logs/laravel.log`, satu per rapor.
+4. ❌ Minta Claude menjalankan `php artisan telaga:kabari-rapor` lagi. → Tidak ada notifikasi atau email kedua.
+
+### N6. Pengingat aktivasi tahun ajaran, 14 hari sebelum mulai 💻
+
+Langkah Claude: `php artisan telaga:siapkan-uji N6`. Tanggal mulai tahun ajaran 2027/2028 menjadi **14 hari dari hari ini** (tanggal aslinya disimpan), lalu pengingat dijalankan.
+
+Langkah Anda:
+
+1. ✅ Masuk `operator`, Notifikasi. → Satu notifikasi "Tahun ajaran 2027/2028 belum diaktifkan": "… mulai dd/mm/yyyy. Atur kenaikan kelas, lalu aktifkan di halaman Tahun Ajaran." Tautannya membuka Tahun Ajaran.
+2. ❌ Minta Claude menjalankan `php artisan telaga:ingatkan-aktivasi-tahun-ajaran` lagi. → Tidak ada notifikasi kedua hari ini.
+3. ✅ Di Tahun Ajaran, tekan Aktifkan pada 2027/2028, baca peringatannya, lalu **Batal**. → Tanggal mulai yang tertulis di peringatan adalah tanggal tadi. Tidak ada yang berubah.
+
+### N7. Pengingat aktivasi tahun ajaran yang sudah lewat tanggal mulai 💻
+
+Langkah Claude: `php artisan telaga:siapkan-uji N7`. Tanggal mulai 2027/2028 menjadi **3 hari yang lalu**, lalu pengingat dijalankan (notifikasi N6 hari ini dihapus lebih dulu).
+
+Langkah Anda:
+
+1. ✅ Masuk `operator`, Notifikasi. → "Tahun ajaran 2027/2028 sudah mulai dd/mm/yyyy tetapi belum diaktifkan."
+2. ✅ Tahun Ajaran, Aktifkan, baca peringatan, **Batal**. → Peringatan memuat kalimat bahwa tahun ajaran baru mulai pada tanggal itu dan murid yang naik baru berpindah pada tanggal itu. Jangan menekan Aktifkan (itu M4).
+
+Sesudah N6 dan N7, Claude menjalankan `php artisan telaga:siapkan-uji N6 --pulihkan` agar tanggal mulai 2027/2028 kembali ke aslinya sebelum M.
+
+### N8. Periode PPDB lewat tanggal tutup 💻
+
+Langkah Claude: `php artisan telaga:siapkan-uji N8`. Tanggal tutup periode PPDB 2027/2028 yang Dibuka menjadi **kemarin**, lalu `telaga:tutup-periode-ppdb` dijalankan.
+
+Langkah Anda:
+
+1. ✅ Masuk `operator`, PPDB, Periode. → Periode 2027/2028 berstatus **Ditutup**, pendaftar daftar tunggu yang tersisa Ditolak dengan alasan kuota penuh (seperti C28 langkah 2).
+2. ❌ Buka `/ppdb/daftar` tanpa masuk. → Pendaftaran belum dibuka.
+3. ✅ Claude menjalankan `php artisan telaga:siapkan-uji N8 --pulihkan`, lalu Anda tekan **Buka Kembali** pada periode itu. → Dibuka lagi dengan tanggal tutup semula (dibutuhkan H1).
+
+### N9. Berkas impor tunggakan dan saldo awal (untuk D13) 💻
+
+Kerjakan sesudah C21 (murid `Impor Satu` sudah ada). Langkah Claude: `php artisan telaga:siapkan-uji N9`. Perintah menulis tiga berkas di `D:\Laravel\Telaga\pengujian\berkas-impor\`, berisi teks pilihan murid yang memuat nomor murid `Impor Satu` yang sebenarnya:
+
+- `impor-tunggakan-berhasil.xlsx`: SPP 10/2026 sisa 160000.
+- `impor-tunggakan-salah.xlsx`: satu baris sisa `abc`, satu baris SPP 12/2026.
+- `impor-saldo-awal-berhasil.xlsx`: saldo awal 25000.
+
+Langkah Anda: pakai berkas itu di D13 (langkah 1 sampai 3).
+
+---
+
 ## M. Akhir tahun (paling akhir)
+
+Kata sandi semua akun di bagian ini `password`.
 
 ### M1. Daftar ulang 💻
 
@@ -1130,7 +1260,7 @@ Siapkan ulang data uji bila sudah terlalu berantakan.
 
 ### M4. Aktifkan tahun ajaran 2027/2028 💻
 
-1. ✅ Tekan Aktifkan, baca semua peringatan, lalu **Batal**. → Tidak ada yang berubah.
+1. ✅ Tekan Aktifkan, baca semua peringatan, lalu **Batal**. → Tidak ada yang berubah. Peringatan memuat, antara lain, "… rapor tahun ajaran 2026/2027 belum terbit dan akan dikunci: …" bila masih ada rapor yang belum Terbit (nama murid disebut).
 2. ✅ Aktifkan. → 2026/2027 Selesai, hanya satu tahun Aktif.
 3. ❌ Ubah kelas, penugasan, absensi, atau rapor tahun 2026/2027. → Terkunci.
 4. ✅ Bayar tunggakan lama, buka rapor lama, buka semua menu tiap peran. → Terbaca, tidak ada galat.
