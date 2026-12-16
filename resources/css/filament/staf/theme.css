@@ -795,6 +795,15 @@ a.telaga-lencana-ta-peringatan:hover {
     animation: telaga-jendela 100ms var(--telaga-ease) both;
 }
 
+/* Kolom cari pilihan menempel di tepi atas panel: tanpa ini data bergulir terlihat di celah padding di atasnya. */
+.fi-select-input .fi-dropdown-panel {
+    padding-top: 0;
+}
+
+.fi-select-input .fi-select-input-search-ctn {
+    padding-top: 0.25rem;
+}
+
 .fi-dropdown-list-item {
     border-radius: 0.375rem;
     animation: telaga-butir 200ms var(--telaga-ease) both;
