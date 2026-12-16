@@ -32,7 +32,8 @@
         .lak-batang > span { display: block; height: 100%; background: var(--hijau); border-radius: inherit; transition: width .6s ease; }
         .lak-baris { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; }
         .lak-chip { display: inline-flex; align-items: center; gap: .375rem; border: 1px solid var(--garis); background: #fff; color: var(--redup); font-size: .8125rem; font-weight: 600; padding: .375rem .75rem; border-radius: 999px; min-height: 2.25rem; }
-        button.lak-chip { cursor: pointer; }
+        button.lak-chip { cursor: pointer; min-height: 3rem; padding: .5rem 1.125rem; touch-action: manipulation; -webkit-tap-highlight-color: rgba(14, 107, 99, .18); }
+        button.lak-chip:active { background: var(--hijau-lembut); }
         .lak-lencana { display: inline-flex; align-items: center; gap: .375rem; padding: .375rem .875rem; border-radius: 999px; font-size: .8125rem; font-weight: 700; }
         .lak-foto { position: relative; width: 8.5rem; height: 8.5rem; display: grid; place-items: center; }
         .lak-foto svg { position: absolute; inset: 0; transform: rotate(-90deg); }
