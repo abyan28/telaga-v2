@@ -211,6 +211,7 @@ export function layarAbsenKartu(konfigurasi) {
             this.galatLayarPenuh = '';
 
             if (document.fullscreenElement) {
+                this.layarPenuhAktif = false;
                 document.exitFullscreen().catch(() => {});
 
                 return;
@@ -222,7 +223,9 @@ export function layarAbsenKartu(konfigurasi) {
                 return;
             }
 
+            this.layarPenuhAktif = true;
             akar.requestFullscreen({ navigationUI: 'hide' }).catch((e) => {
+                this.layarPenuhAktif = false;
                 this.galatLayarPenuh = `Layar penuh ditolak (${e?.name ?? 'galat'}).`;
             });
         },
