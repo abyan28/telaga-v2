@@ -197,6 +197,25 @@ Kerjakan per tab. Di tiap tab, coba yang salah dulu baru yang benar.
 2. ❌ Masuk `bendahara`, ketik `/staf/log-aktivitas`. → Ditolak.
 3. ✅ Masuk `admin`, buka Email Gagal. → Kosong dengan tulisan yang jelas, kecuali memang ada email yang gagal.
 
+### B10. Absensi kartu: peran, akun, dan perangkat 💻
+
+Persiapan untuk C36 dan F10. HP absensi masuk dengan akun khusus yang bukan milik pegawai dan hanya boleh memakai layar absen kartu. Pegawai tidak diabsen lewat akun ini; ia hanya membaca kartu.
+
+1. Masuk `admin`, buka Peran, Tambah Peran.
+2. ✅ Nama `Perangkat Absensi`, centang hanya izin **Memakai layar absen kartu (hanya untuk akun perangkat absensi)**, simpan. → Peran muncul di daftar dengan satu izin.
+3. Buka Manajemen Akun, tambah akun: nama `HP Absensi`, username `hp.absensi`, email `hp.absensi@mail.test`, HP `081234567800`, peran `Perangkat Absensi`. Ambil tautan aktivasi dari log, buka, isi kata sandi `PerangkatAbsen#2026`. → Akun Aktif.
+4. Buka Absensi Pegawai, tab **Perangkat Absensi**. Tidak ada tombol Hapus di mana pun (perangkat hanya dinonaktifkan).
+5. ❌ Tambah dengan semua isian kosong. → Pesan di isian wajib.
+6. ❌ Nama `HP absensi pintu depan`, akun dengan username `wali` (cari `wali`), titik `Gedung Contoh`, simpan. → Ditolak: "Peran akun perangkat hanya boleh memegang izin memakai layar absen kartu, tanpa izin lain…". Akun milik pegawai (misalnya `guru` atau `bendahara`) tidak muncul di pilihan akun sama sekali.
+7. ✅ Nama `HP absensi pintu depan`, akun `HP Absensi (hp.absensi)`, titik `Gedung Contoh`, Aktif, simpan. → Tampil di daftar; kolom Layar "Tidak terbuka".
+8. ❌ Tambah perangkat kedua dengan nama `HP absensi pintu depan` lagi. → Ditolak, nama sudah dipakai. Akun `hp.absensi` juga sudah tidak ada di pilihan akun.
+9. ❌ Buka Manajemen Akun, ubah akun `hp.absensi`: tambahkan peran `Guru`. → Ditolak: "Akun ini dipakai sebagai perangkat absensi, jadi hanya boleh berperan yang memegang izin layar absen kartu saja…".
+10. ❌ Buka Pegawai, cari **Penjaga Contoh**, Hubungkan Akun, pilih `hp.absensi`. → Ditolak: "Akun ini dipakai sebagai perangkat absensi, jadi tidak dapat dihubungkan ke pegawai."
+11. ❌ Buka Absensi Pegawai, Titik Lokasi, hapus `Gedung Contoh`. → Ditolak: titik dipakai perangkat absensi.
+12. ✅ Buka Pengaturan, tab **Absensi Kartu Pegawai**. → Ada tiga isian: **Absen dari Ponsel Pribadi** (mati), **Jeda Tap Kartu (Menit)** `30`, **Lama Profil Tampil (Detik)** `5`.
+13. ❌ Jeda `0` lalu `241`, lama profil `1` lalu `31`. → Ditolak di isiannya.
+14. ✅ Muat ulang halaman Pengaturan. → Tab Absensi Kartu Pegawai yang sama terbuka, nilai bawaan tetap.
+
 ---
 
 ## C. Operator: kesiswaan, PPDB, komunikasi, pegawai, dan situs
@@ -493,6 +512,27 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 4. ✅ Catat Ketidakhadiran untuk `Hendro Prabowo` pada hari kerja minggu lalu. → Muncul di rekap.
 5. ❌ Cari `Operator Contoh`. → Bila tampil, koreksi atas dirinya sendiri ditolak.
 
+### C36. Mendaftarkan kartu absen pegawai 💻
+
+Dikerjakan setelah B10. Bagian ini memakai cara mengetik nomor kartu, jadi hanya perlu laptop. Cara menempelkan kartu asli di HP absensi ada di F10. Nomor di bawah hanya karangan; F10 menimpanya dengan kartu asli.
+
+1. Masuk `operator`, buka Pegawai, cari **Hendro Prabowo**. Kolom **Kartu Absen** (nyalakan lewat tombol kolom bila tidak tampil). → "Belum ada".
+2. Tekan **Daftarkan Kartu** di barisnya. → Jendela "Kartu Absen Hendro Prabowo". Perangkat belum membuka layarnya, jadi tertulis "Tidak ada HP absensi dengan layar terbuka…" dan tombol **Mulai Menunggu Kartu** tidak dapat ditekan.
+3. Tekan **Ketik nomor kartu secara manual**.
+4. ❌ Nomor `123`, tekan **Simpan Kartu**. → Peramban menahan: "Minimal 8 karakter." ❌ Nomor `04ZZ11223344AA`. → Ditolak: "Nomor kartu berisi 8 sampai 32 karakter angka 0-9 atau huruf A-F."
+5. ✅ Nomor `04:A1:B2:C3:D4:E5:F6`, **Simpan Kartu**. → "Kartu terdaftar", pesan "Kartu …E5F6 sekarang milik Hendro Prabowo."
+6. ✅ Tutup jendela. → Kolom Kartu Absen "Terdaftar (…E5F6)". Nomor utuh tidak tampil di daftar maupun rincian.
+7. ❌ **Lestari Ningsih**, Daftarkan Kartu, ketik `04a1b2c3d4e5f6` (nomor yang sama, huruf kecil). → Ditolak: "Kartu ini sudah terdaftar atas nama Hendro Prabowo. Hapus kartu itu lebih dulu atau pakai kartu lain."
+8. ✅ Lestari Ningsih, nomor `04 A1 B2 C3 D4 E5 F7` (dengan spasi). → Terdaftar (…E5F7).
+9. ✅ Hendro Prabowo, **Ganti atau Hapus Kartu**, ketik `04A1B2C3D4E5F8`. → Terdaftar (…E5F8); nomor lama tidak berlaku lagi.
+10. ✅ Hendro Prabowo, Ganti atau Hapus Kartu, **Hapus Kartu**, setujui pertanyaan konfirmasi. → "Kartu dihapus", kolom kembali "Belum ada". Daftarkan lagi `04A1B2C3D4E5F6`.
+11. ❌ **Suharto** (pegawai tanpa akun), Daftarkan Kartu, ketik `04A1B2C3D4E5F9`. → Ditolak: "Pegawai ini belum punya akun, jadi belum dapat diabsen dengan kartu. Hubungkan ke akun lebih dulu."
+12. ✅ Buka rincian Hendro Prabowo, kartu Absensi. → "Kartu Absen: Terdaftar (…E5F6)".
+13. ❌ Masuk `guru`, ketik `/staf/pegawai`. → Ditolak (403). Hal yang sama untuk `bendahara`.
+14. ✅ Masuk `kepala`, buka Pegawai. → Tombol Daftarkan Kartu ada (Kepala RA ikut memegang izin kelola pegawai).
+15. ✅ Masuk `admin`, Log Aktivitas, saring jenis kejadian **Atur kartu absen pegawai**. → Ada satu entri untuk tiap perubahan di atas ("mendaftarkan", "mengganti", "menghapus kartu absen …"), nilainya hanya empat karakter terakhir (misalnya `E5F6`), tidak pernah nomor utuh.
+16. ✅ Masuk `operator`, unduh Excel Daftar GTK. → Tidak ada nomor kartu di dalamnya.
+
 ---
 
 ## D. Bendahara: keuangan
@@ -644,6 +684,23 @@ Memakai pendaftaran formulir kertas `Hafshah Nabila` dari C26.
 1. ❌ Catat Pembayaran Lama dengan tanggal `01-12-2026` (sesudah tanggal mulai). → Ditolak.
 2. ✅ Biaya pendaftaran, tanggal `15-10-2026`. → Sah tanpa nomor kuitansi, kas tidak berubah, wali tidak dikirimi email.
 
+### D17. Pilihan bank di akun kas dan pembayaran 💻 📱
+
+Nama bank dipilih dari daftar yang dapat dicari, bukan diketik bebas. Ada tiga tempat: Nama Bank di akun kas, Bank Asal saat Bendahara mencatat transfer, dan Bank Asal saat wali mengunggah bukti (G2).
+
+1. Masuk `bendahara`, Kas, Akun Kas, tambah akun. Jenis **Bank**. → Muncul Nama Bank, Nomor Rekening, dan Atas Nama. Pilih jenis **Tunai**: ketiganya hilang.
+2. Jenis **Bank** lagi. Buka **Nama Bank**, ketik `bca`. → Daftar menyempit ke nama yang memuat "bca" (Bank BCA, Bank BCA Syariah, blu by BCA Digital), dikelompokkan Bank, Bank digital, dan Bank syariah. Tanpa mengetik, semua kelompok tampil.
+3. Hapus ketikan, lalu ketik `gopay`. → Tidak ada yang cocok: dompet digital hanya untuk Bank Asal pembayaran. Tertulis "Tidak ada yang cocok. Hapus ketikan, lalu pilih Lainnya (ketik sendiri)." Hapus ketikannya, ketik `lain`: **Lainnya (ketik sendiri)** muncul.
+4. ❌ Pilih **Lainnya**, biarkan **Nama Bank (Ketik Sendiri)** kosong, isi nomor rekening dan atas nama, simpan. → Ditolak: isian wajib.
+5. ✅ Nama `Rekening BCA Uji`, pilih **Bank BCA**, Nomor Rekening `1234567890`, Atas Nama `RA Al Kautsar`, Tampil ke Wali menyala, Saldo Awal `0`, Tanggal Saldo Awal `01-11-2026`. → Tersimpan; daftar akun memuat "Bank BCA" dan nomor rekening.
+6. ✅ Ubah akun itu, pilih **Lainnya**, ketik `Bank Lokal Karawang`. → Tersimpan. Buka Ubah lagi: pilihan otomatis tertulis Lainnya dengan teks itu. Kembalikan ke **Bank BCA**.
+7. Pembayaran, Catat Pembayaran: **Murid atau Pendaftar** `Gibran Wijaya Hartono`, **Tagihan** Buku Kegiatan Kelompok B (Rp85.000), **Metode** Transfer, **Rekening Tujuan** `Rekening BCA Uji · Bank BCA 1234567890 a.n. RA Al Kautsar`, tanggal hari ini. → Isian **Bank Asal** muncul (hanya untuk Transfer; pilih Tunai dan ia hilang).
+8. ✅ Bank Asal: ketik `gopay`, pilih **GoPay**, simpan. → Lunas; rincian pembayaran memuat Bank Asal `GoPay`, dan kuitansi menyebut "dari GoPay".
+9. Masuk `wali19`, Tagihan, Unggah Bukti, centang **Rekreasi Akhir Semester** (Rp125.000). Jumlah Transfer `125000`, Tanggal Transfer hari ini, Rekening Tujuan `Bank BCA 1234567890 a.n. RA Al Kautsar`, Foto Bukti Transfer `foto.jpg`.
+10. ❌ Pada **Bank Asal** ketik `xyz`. → "Tidak ada yang cocok. Pilih Lainnya untuk mengetik sendiri." Pilih **Lainnya (ketik sendiri)**, ketik `Bank Lokal Karawang`, lalu hapus semua hurufnya dan kirim. → Ditolak: "Wajib diisi."
+11. ✅ Ketuk **Pilih dari daftar** (atau hapus isinya), ketik `mandiri`. → Muncul Bank Mandiri dan Bank Mandiri Taspen. Tekan panah bawah lalu Enter di papan ketik (atau ketuk **Bank Mandiri** di ponsel). → Terisi `Bank Mandiri`. Kirim → menunggu verifikasi. Di 360 px daftar pilihan muat di layar dan dapat digulir.
+12. ✅ `bendahara` mengesahkan bukti itu. → Rincian memuat Bank Asal `Bank Mandiri`.
+
 ---
 
 ## E. Kepala RA
@@ -704,20 +761,26 @@ Kerjakan sesudah F7.
 
 Kerjakan pada hari kerja. Di hari Sabtu atau Minggu, Absen Saya menolak (itu benar).
 
+Absen dari ponsel pribadi **mati secara bawaan** sejak ada absensi kartu (F10), jadi nyalakan dulu untuk skenario ini dan matikan lagi di akhir.
+
 1. Masuk `guru` dari ponsel, Absen Saya.
-2. ❌ Tekan Masuk lalu **tolak** izin lokasi. → Tidak diproses, ada penjelasan.
-3. ❌ Izinkan lokasi, tekan Masuk selagi Anda jauh dari sekolah. → Ditolak, di luar area.
-4. Sebagai `admin`, tambah titik `Lokasi Uji` di posisi Anda, radius 100 m.
-5. ❌ Tekan Pulang sebelum Masuk. → Tidak tersedia.
-6. ✅ Tekan Masuk. → Tercatat dengan jam server.
-7. ❌ Masuk lagi. → Tidak tersedia.
-8. ✅ Tekan Pulang. Hapus `Lokasi Uji` sesudahnya.
+2. ❌ Selagi pengaturan masih mati. → Tidak ada tombol Masuk dan Pulang. Tertulis "Absen memakai kartu di HP absensi sekolah. Tempelkan kartu Anda di HP itu saat datang dan saat pulang." Rekap bulanan dan tombol Pengajuan Ketidakhadiran tetap ada.
+3. Sebagai `admin`, buka Pengaturan, tab **Absensi Kartu Pegawai**, nyalakan **Absen dari Ponsel Pribadi**, simpan. Muat ulang Absen Saya di ponsel. → Tombol Masuk dan Pulang muncul.
+4. ❌ Tekan Masuk lalu **tolak** izin lokasi. → Tidak diproses, ada penjelasan.
+5. ❌ Izinkan lokasi, tekan Masuk selagi Anda jauh dari sekolah. → Ditolak, di luar area.
+6. Sebagai `admin`, tambah titik `Lokasi Uji` di posisi Anda, radius 100 m.
+7. ❌ Tekan Pulang sebelum Masuk. → Tidak tersedia.
+8. ✅ Tekan Masuk. → Tercatat dengan jam server.
+9. ❌ Masuk lagi. → Tidak tersedia.
+10. ✅ Tekan Pulang. Hapus `Lokasi Uji` sesudahnya. Di Kehadiran Harian (`operator`), baris `guru` bertuliskan "dari ponsel".
 
 **Pengingat lupa pulang** (perlu terminal tambahan `php artisan schedule:work`, atau jalankan `php artisan telaga:ingatkan-absen-pulang`):
 
 1. ❌ Jalankan perintah itu sebelum satu jam lewat dari jam pulang resmi. → Tidak ada notifikasi.
 2. ✅ Masuk `gurua2`, absen Masuk, jangan Pulang; jalankan sesudah satu jam lewat. → Satu notifikasi "Anda belum absen pulang".
 3. ❌ Jalankan lagi. → Tidak ada notifikasi kedua.
+
+Setelah F1 selesai, sebagai `admin` matikan lagi **Absen dari Ponsel Pribadi** di Pengaturan, tab Absensi Kartu Pegawai (F10 mengandalkan pengaturan itu mati).
 
 ### F2. Mengisi absensi kelas 📱
 
@@ -784,6 +847,53 @@ Memakai hari yang sama dengan rapor yang sudah diajukan tidak mengubah angka rap
 1. ✅ Masuk `guru`, Pengumuman, buat untuk A1. → Terbit dan tampil di `wali`.
 2. ❌ Pilih sasaran semua wali atau kelas lain. → Tidak tersedia.
 
+### F10. Absen dengan kartu NFC di HP absensi 📱
+
+Satu-satunya skenario yang butuh perangkat asli. Siapkan: HP Android dengan Chrome dan NFC (HP absensi), **dua kartu atau stiker NTAG213** (sebut **kartu A** dan **kartu B**), dan laptop. Syarat lain: B10 dan C36 sudah dikerjakan, hari ini hari kerja, `gurub1` (**Hendro Prabowo**) dan `gurub2` (**Lestari Ningsih**) belum absen hari ini, serta **Absen dari Ponsel Pribadi** mati (matikan sesudah F1). Web NFC hanya jalan di alamat HTTPS, jadi pakai tunnel: nyalakan akses jaringan lokal (`scripts\akses-lan.bat aktif`, lalu Stop dan Start Apache), jalankan `scripts\tunnel-cloudflare.bat`, dan catat alamat `https://….trycloudflare.com` yang muncul. Alamat itu berganti tiap tunnel dijalankan. Tutup tunnel setelah selesai.
+
+**Akses layar**
+
+1. Di laptop, buka `http://telaga.test/login` dan masuk `hp.absensi` (kata sandi `PerangkatAbsen#2026`). → Langsung ke **Layar absen kartu**: tanpa sidebar, hanya logo, jam, dan satu tombol **Mulai Membaca Kartu**.
+2. Tekan tombol itu. → "Peramban belum mendukung NFC" (laptop memang tidak punya NFC). Tekan **Keluar**, lalu **Ya, keluar**.
+3. ❌ Masuk `admin`, ketik `/staf/layar-absen-kartu`. → Ditolak (403). Hal yang sama untuk `gurub1`.
+4. Di HP, buka alamat tunnel, masuk `hp.absensi`. Nyalakan NFC di pengaturan HP. Tekan **Mulai Membaca Kartu**, izinkan NFC bila Chrome bertanya. → "Tempelkan kartu Anda", jam server, "x dari y pegawai sudah Masuk", chip "Layar dijaga menyala", "Layar penuh: ketuk", dan "Suara menyala". Di 360 px semuanya muat tanpa gulir ke samping.
+5. Ketuk **Layar penuh: ketuk**. → Layar penuh, tulisan berubah "Keluar layar penuh". Ketuk lagi untuk keluar.
+
+**Mendaftarkan kartu lewat HP**
+
+6. Di laptop, masuk `operator`, Pegawai, **Hendro Prabowo**, **Ganti atau Hapus Kartu**. → Jendela memilih `HP absensi pintu depan` (Gedung Contoh, "Layar siap"). Tekan **Mulai Menunggu Kartu**. → Jendela "Menunggu kartu ditempelkan" dengan hitung mundur 90 detik. HP berubah jingga "Mode pendaftaran kartu", "Tempelkan kartu Pak Hendro", dan mengucapkannya.
+7. Tekan **Batalkan** di laptop. → HP kembali ke "Tempelkan kartu Anda" dalam beberapa detik. Mulai lagi seperti langkah 6.
+8. ✅ Tempelkan **kartu A** di bagian belakang HP. → HP hijau "Kartu terdaftar", "Kartu …" dan empat karakter terakhir nomornya. Jendela laptop berubah "Kartu terdaftar: Kartu …XXXX sekarang milik Hendro Prabowo." (menimpa nomor karangan dari C36).
+9. ❌ Tempelkan **kartu B** (belum terdaftar) di HP. → Merah "Absen ditolak", "Kartu tidak dikenal.", tanpa nama dan foto, nada rendah panjang.
+10. ✅ Daftarkan **kartu B** untuk **Lestari Ningsih** dengan cara yang sama (langkah 6 dan 8).
+11. ❌ Di laptop, Hendro Prabowo, Ganti atau Hapus Kartu, Mulai Menunggu Kartu, lalu tempelkan **kartu B**. → HP merah: pendaftaran gagal. Laptop: "Kartu ini sudah terdaftar atas nama Lestari Ningsih. Hapus kartu itu lebih dulu atau pakai kartu lain." Kartu Hendro tetap kartu A.
+
+**Absen Masuk dan Pulang**
+
+12. ✅ Tempelkan **kartu A**. → Hijau "Masuk berhasil": foto atau inisial, nama, jabatan "Guru Kelompok B", jam server besar, lencana "Tepat waktu" atau "Terlambat N menit". Terdengar bip dua nada naik lalu suara perempuan berbahasa Indonesia: "Selamat pagi (atau siang), Pak Hendro. Absen masuk berhasil." Bar di bawah menghitung mundur 5 detik, lalu layar kembali "Tempelkan kartu Anda" dan hitungan "x dari y" naik satu.
+13. ❌ Jangan angkat kartu A dari HP. → Tidak muncul penolakan beruntun (kartu yang sama diabaikan selama profil tampil dan 3 detik sesudahnya).
+14. ❌ Angkat, tunggu profil hilang, tempelkan kartu A lagi. → Merah "Sudah absen Masuk pukul …", dengan keterangan kapan Pulang boleh dicatat. Suara: "Maaf Pak Hendro, Anda sudah absen masuk."
+15. ✅ Tempelkan **kartu B** selagi profil Hendro masih tampil. → Profil langsung diganti Lestari Ningsih, hijau "Masuk berhasil", suara "… Bu Lestari …".
+16. ✅ Lihat ringkasan di layar siap. → "x dari y pegawai sudah Masuk" sudah naik dua dibanding langkah 4.
+17. Sebagai `admin`, Pengaturan, tab Absensi Kartu Pegawai, **Jeda Tap Kartu** `1`, simpan. Tunggu dua menit sejak Masuk Hendro. ✅ Tempelkan **kartu A**. → Biru "Pulang berhasil", lencana "Lama bekerja …" (dan "Pulang cepat N menit" bila sebelum jam pulang resmi). Suara: "Terima kasih, Pak Hendro. Absen pulang berhasil. Hati-hati di jalan."
+18. ❌ Tempelkan kartu A lagi. → Merah "Sudah absen Pulang pukul …".
+19. Kembalikan **Jeda Tap Kartu** ke `30`.
+
+**Hasil di sistem**
+
+20. ✅ Masuk `operator`, Absensi Pegawai, Kehadiran Harian. → Hendro Prabowo punya jam masuk dan pulang bertuliskan "lewat kartu". Sebagai `admin`, Perangkat Absensi: kolom Layar "Terbuka" selagi HP menyala.
+21. ✅ Masuk `gurub1` di laptop, Absen Saya. → Jam masuk dan pulang hari ini tampil, "masuk lewat kartu", tanpa tombol Masuk dan Pulang, dengan kalimat "Absen memakai kartu di HP absensi sekolah…". Rekap bulanan dan Pengajuan Ketidakhadiran tetap ada.
+22. ✅ `admin`, Log Aktivitas. → Ada "absen masuk Hendro Prabowo … lewat kartu di HP absensi pintu depan". Tidak ada entri untuk kartu yang ditolak.
+
+**Ketahanan layar**
+
+23. ✅ Biarkan layar absen kartu terbuka di HP tanpa disentuh 10 menit. → Layar HP tidak mati. Berpindah ke aplikasi lain lalu kembali: chip tetap "Layar dijaga menyala" dan kartu masih terbaca.
+24. ❌ Matikan data seluler dan Wi-Fi HP, tempelkan kartu A. → Merah "Kartu tidak dapat diproses. Coba lagi sebentar.", tidak ada absen tersimpan. Nyalakan jaringan lagi dan tempel ulang: berfungsi.
+25. ✅ Tombol **Suara menyala** diketuk. → Berganti "Suara mati" dan hanya bip, tanpa kalimat. Ketuk lagi untuk menyalakan. Bila HP tidak punya suara Indonesia, hanya bip terdengar: catat merek HP-nya di `docs/notes.md`.
+26. ✅ Sebagai `admin`, Perangkat Absensi, Ubah `HP absensi pintu depan`, matikan Aktif. Di HP tempelkan kartu. → Muncul jendela "Akses ditolak" (Galat 403) dan tidak ada absen tercatat. Nyalakan lagi.
+27. Biarkan HP di tempatnya sepanjang hari kerja (colok pengisi daya, layar absen kartu terbuka). Di akhir hari, tempelkan sebuah kartu. → Masih berfungsi tanpa masuk ulang. Bila HP sempat keluar sendiri, ia masuk lagi tanpa kata sandi (masuk tahan lama 365 hari); catat bila tidak.
+28. Tutup tunnel Cloudflare (Ctrl+C di jendelanya).
+
 ---
 
 ## G. Wali (portal)
@@ -800,9 +910,10 @@ Memakai hari yang sama dengan rapor yang sudah diajukan tidak mengubah angka rap
 2. ❌ Kirim tanpa foto. → Ditolak.
 3. ❌ Foto `palsu.jpg`, lalu `besar.jpg`. → Ditolak.
 4. ❌ Jumlah `0`, jumlah melebihi Rp320.000, tanggal besok. → Ditolak.
-5. ✅ Foto `foto.jpg`, kirim. → Menunggu verifikasi, `bendahara` dapat notifikasi.
-6. ❌ Unggah bukti lagi untuk SPP yang sama. → Tidak dapat dipilih.
-7. ✅ `bendahara` mengesahkan. → Kedua SPP Lunas, SPP Desember tetap belum dibayar, kuitansi dapat diunduh wali.
+5. ❌ Kosongkan **Bank Asal**, lalu kirim. → Ditolak: "Wajib diisi." di isian Bank Asal.
+6. ✅ Bank Asal: ketik `bca`, pilih **Bank BCA** dari daftar. Foto `foto.jpg`, kirim. → Menunggu verifikasi, `bendahara` dapat notifikasi. (Cara memakai pilihan bank ada di D17.)
+7. ❌ Unggah bukti lagi untuk SPP yang sama. → Tidak dapat dipilih.
+8. ✅ `bendahara` mengesahkan. → Kedua SPP Lunas, SPP Desember tetap belum dibayar, kuitansi dapat diunduh wali. Rincian pembayaran memuat Bank Asal `Bank BCA`.
 
 ### G3. Mengajukan izin atau sakit anak
 
