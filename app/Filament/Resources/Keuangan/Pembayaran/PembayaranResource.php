@@ -16,6 +16,7 @@ use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\PilihanBank;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -133,11 +134,7 @@ class PembayaranResource extends Resource
                     ->mapWithKeys(fn (AkunKas $akun): array => [$akun->id => $akun->labelPilihan()])->all())
                 ->required()
                 ->visible(fn (Get $get): bool => $get('metode') === MetodePembayaran::Transfer->value),
-            TextInput::make('bank_asal')
-                ->label('Bank Asal')
-                ->maxLength(50)
-                ->visible(fn (Get $get): bool => $get('metode') === MetodePembayaran::Transfer->value)
-                ->extraInputAttributes(ValidasiPeramban::atribut()),
+            ...PilihanBank::isian('bank_asal', 'Bank Asal', denganDompet: true, tampil: fn (Get $get): bool => $get('metode') === MetodePembayaran::Transfer->value),
             Repeater::make('pembagian')
                 ->label('Pembagian ke Tagihan')
                 ->helperText('Diisi otomatis mulai dari tagihan paling lama. Ubah jika perlu. Isi 0 agar tagihan tidak ikut dibayar.')
@@ -214,11 +211,7 @@ class PembayaranResource extends Resource
 
                     return 'Tanggal bayar dari buku lama, sebelum tanggal mulai pembukuan'.($mulai !== null ? ' ('.$mulai->format('d/m/Y').'), jadi paling lambat '.$mulai->subDay()->format('d/m/Y') : '').'.';
                 }),
-            TextInput::make('bank_asal')
-                ->label('Bank Asal')
-                ->maxLength(50)
-                ->visible(fn (Get $get): bool => $get('metode') === MetodePembayaran::Transfer->value)
-                ->extraInputAttributes(ValidasiPeramban::atribut()),
+            ...PilihanBank::isian('bank_asal', 'Bank Asal', denganDompet: true, tampil: fn (Get $get): bool => $get('metode') === MetodePembayaran::Transfer->value),
             Repeater::make('pembagian')
                 ->label('Pembagian ke Tagihan')
                 ->helperText('Diisi otomatis mulai dari tagihan paling lama. Ubah jika perlu. Isi 0 agar tagihan tidak ikut dibayar.')

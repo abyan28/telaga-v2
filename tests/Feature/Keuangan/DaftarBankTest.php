@@ -4,6 +4,7 @@ namespace Tests\Feature\Keuangan;
 
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
+use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Livewire\Keuangan\UnggahBuktiWali;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Bank;
@@ -137,6 +138,27 @@ class DaftarBankTest extends TestCase
         // Ketikan sendiri lewat Lainnya: kosong dan lebih dari 50 karakter ditolak, selebihnya diterima.
         $komponen->set('bank_asal', '')->call('kirim')->assertHasErrors(['bank_asal']);
         $komponen->set('bank_asal', str_repeat('b', 51))->call('kirim')->assertHasErrors(['bank_asal']);
+    }
+
+    public function test_catat_pembayaran_transfer_memakai_pilihan_bank_asal_dengan_lainnya(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
+        $rekening = AkunKas::factory()->bank()->create(['tanggal_saldo_awal' => today()->subYear()->startOfMonth()]);
+        $murid = $this->buatMurid();
+        $dasar = fn (array $ubah): array => ['murid_id' => $murid->id, 'tagihan' => [$this->buatTagihanUji($murid)->id], 'jumlah' => 50_000, 'metode' => 'transfer', 'tanggal_bayar' => today()->toDateString(), 'akun_kas_id' => $rekening->id, ...$ubah];
+
+        Livewire::test(ManagePembayaran::class)
+            ->callAction('create', $dasar(['bank_asal' => 'DANA']))
+
+            ->assertHasNoFormErrors();
+        Livewire::test(ManagePembayaran::class)
+            ->callAction('create', $dasar(['bank_asal' => Bank::LAINNYA, 'bank_asal_lainnya' => ' BPR Sejahtera ']))
+            ->assertHasNoFormErrors();
+        Livewire::test(ManagePembayaran::class)
+            ->callAction('create', $dasar(['bank_asal' => Bank::LAINNYA, 'bank_asal_lainnya' => str_repeat('a', 51)]))
+            ->assertHasFormErrors(['bank_asal_lainnya' => 'max']);
+
+        $this->assertEqualsCanonicalizing(['DANA', 'BPR Sejahtera'], Pembayaran::query()->pluck('bank_asal')->all());
     }
 
     public function test_normalisasi_menyeragamkan_nama_lama_tanpa_mengubah_nominal_atau_status(): void
