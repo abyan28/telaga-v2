@@ -473,7 +473,7 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 2. Tutup periode 2027/2028. → Pendaftar daftar tunggu yang tersisa (`calonwali4`, `26`, `27` yang belum dipilih) menjadi Ditolak dengan alasan kuota penuh.
 3. ❌ Buka `/ppdb/daftar` tanpa masuk. → Pendaftaran belum dibuka.
 4. ❌ Buat NIS selagi NSM di Pengaturan kosong. → Ditolak, diminta mengisi NSM. (Jika NSM sudah terisi, kosongkan dulu.)
-5. Isi NSM `123456789012` (12 digit) di Pengaturan, simpan.
+5. Di Pengaturan, tab yang memuat Nama Sekolah, isi NSM `123456789012` (12 digit), simpan.
 6. ❌ Beri Dispensasi pada **Aqila Zahira Nugraha** tanpa alasan. → Ditolak.
 7. ✅ Beri Dispensasi dengan alasan `Menunggu pelunasan minggu depan`, lalu Buat NIS. → Hanya yang memenuhi syarat atau berdispensasi yang mendapat NIS, urut abjad.
 8. ✅ Cabut Dispensasi pada calon yang belum dijadikan Aktif. → Berhasil.
@@ -490,7 +490,7 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 ### C30. Absensi semua kelas, Belum Diisi, dan Rekap 💻
 
 1. ✅ `operator`, Belum Diisi. → Kelas yang memang belum diisi tampil.
-2. ✅ Absensi Kelas, pilih B1, isi tanggal 30 Oktober 2026, simpan. → Hilang dari Belum Diisi.
+2. ✅ Absensi Kelas, Kelas `B1`, Tanggal `30/10/2026`, tandai semua murid Hadir, simpan. → Hilang dari Belum Diisi.
 3. ✅ Rekap Absensi, unduh Excel dan PDF. → Angkanya sama dengan layar; hitung satu murid secara manual.
 
 ### C31. Pengumuman 💻
@@ -624,7 +624,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 
 ### D7. Catat pembayaran tunai dan kuitansi 💻
 
-1. Catat Pembayaran untuk `Najwa Salma Lesmana`.
+1. Catat Pembayaran: Murid `Najwa Salma Lesmana`, Metode `Tunai`, Tanggal Bayar hari ini (bawaan), Keterangan kosong. Centang tagihan dan isi Jumlah sesuai tiap langkah di bawah.
 2. ❌ Pilih SPP Agustus 2026 (Rp160.000), jumlah `200000`. → Ditolak.
 3. ❌ Bayar SPP sebagian (`50000`). → Ditolak: "SPP … tidak boleh dicicil, jadi jumlah bayarnya harus Rp160.000." (nominal sesuai sisa tagihan).
 4. ❌ Tanggal besok. → Ditolak.
@@ -672,13 +672,13 @@ Sudah ada setoran berstatus Dicatat dari kelas A1, A2, B1, dan B2.
 
 Pakai `Zidan Alfarizi Ramadhan` (saldo Rp257.000).
 
-1. ❌ Setoran Langsung `0`. → Ditolak.
-2. ✅ Setoran Langsung `10000`. → Saldo naik.
-3. ❌ Tarik Tunai `1000000`. → Ditolak.
-4. ❌ Tarik Tunai di luar bulan pembagian tanpa alasan. → Ditolak, ada peringatan.
-5. ✅ Tarik `20000` dengan alasan. → Saldo turun. Batalkan Penarikan → kembali.
-6. ❌ Bayar Tagihan: pada `Fitri Handayani Kusuma` (saldo Rp6.000), pilih satu SPP. → Ditolak, saldo tidak cukup.
-7. ✅ Bayar Tagihan pada Zidan: "Buku Kegiatan Kelompok B". → Lunas, saldo turun, ada kuitansi.
+1. ❌ Setoran Langsung: Murid `Zidan Alfarizi Ramadhan`, Tanggal hari ini, Akun Kas bawaan, Nominal `0`, Keterangan kosong. → Ditolak.
+2. ✅ Setoran Langsung: Nominal `10000`, Keterangan `Setoran tunai`, isian lain sama. → Saldo naik.
+3. ❌ Pada Zidan, Tarik Tunai: Tanggal hari ini, Akun Kas bawaan, Nominal `1000000`, Penerima pilih nama pertama di daftar. → Ditolak.
+4. ❌ Tarik Tunai: Nominal `20000`, Penerima nama pertama, Keterangan dikosongkan (di luar bulan pembagian). → Ditolak, ada peringatan.
+5. ✅ Tarik Tunai: Nominal `20000`, Penerima nama pertama, Keterangan `Keperluan keluarga`. → Saldo turun. Batalkan Penarikan (alasan `Salah catat`) → kembali.
+6. ❌ Bayar Tagihan pada `Fitri Handayani Kusuma` (saldo Rp6.000): Tanggal hari ini, Akun Kas bawaan, centang satu SPP. → Ditolak, saldo tidak cukup.
+7. ✅ Bayar Tagihan pada Zidan: Tanggal hari ini, Akun Kas bawaan, centang "Buku Kegiatan Kelompok B". → Lunas, saldo turun, ada kuitansi.
 8. ✅ Mutasi. → Saldo berjalan benar baris demi baris.
 
 ### D13. Impor tunggakan dan saldo awal 💻
@@ -745,7 +745,7 @@ Persiapan sekaligus uji penolakan. Kerjakan berurutan.
 
 1. Masuk `guru`, Pengisian Rapor A1, ajukan rapor `Bima Saputra Contoh` dan `Citra Lestari Contoh`.
 2. ❌ Masuk `kepala`, Persetujuan Rapor, Setujui rapor Bima selagi Jadwal Rapor kosong (atau penanda tangan belum diisi). → Ditolak dengan alasannya.
-3. Masuk `operator`, Jadwal Rapor, semester Ganjil.
+3. Masuk `operator`, Jadwal Rapor: Tahun Ajaran `2026/2027`, Semester `Ganjil`.
 4. ❌ Batas Tanggal Kehadiran `01-01-2027`. → Ditolak.
 5. ❌ Tanggal Pembagian Rapor `01-07-2026` (sebelum semester mulai), lalu `01-03-2027` (lebih dari 60 hari sesudah semester selesai 19 Desember 2026). → Ditolak: "Tanggal pembagian rapor harus antara 08/07/2026 dan 17/02/2027…". Bantuan di bawah isiannya menyebut batas 60 hari.
 6. ✅ Batas Tanggal Kehadiran `11-12-2026` (absensi data uji terisi sampai tanggal itu; bila data uji disiapkan ulang di hari lain, pakai tanggal absensi terakhir yang tampil di Absensi Kelas), Tanggal Pembagian Rapor **hari ini**. Pastikan penanda tangan sudah diisi (B6 langkah 4).
@@ -831,7 +831,7 @@ Memakai hari yang sama dengan rapor yang sudah diajukan tidak mengubah angka rap
 2. ❌ Ajukan ke Kepala RA selagi kosong. → Ditolak dengan daftar yang belum terisi.
 3. Pada Bagian A pilih **BSH** untuk tiga butir pertama, isi Refleksi Guru `Aisyah aktif mengikuti kegiatan.`, tekan Pratinjau. → Tersimpan lalu PDF terbuka.
 4. ❌ Lengkapi: pilih **BSH** untuk semua butir di semua bagian; Capaian Kokurikuler `Anak antusias membuat kolase daun.`; tiap aspek Panca Cinta pilih predikat pertama dan deskripsi `Anak menunjukkan sikap baik.`; tiap dimensi 8 Dimensi, Capaian Pembelajaran `Anak berani bercerita.`; Simpan Draf. Pengukuran Aisyah belum dicatat, lalu Ajukan. → Ditolak.
-5. ✅ Catat pengukurannya (Pengukuran), lalu Ajukan. → Menunggu persetujuan.
+5. ✅ Pengukuran, Kelas `A1`, Bulan bulan ini, Catat pada Aisyah: Tanggal Ukur hari ini, Tinggi Badan `105`, Berat Badan `17`, Lingkar Kepala `49.5`, tiga Keterangan dibiarkan "Ikuti hitungan sistem", Simpan. Kembali ke Pengisian Rapor, lalu Ajukan. → Menunggu persetujuan.
 6. ❌ Coba ubah isiannya. → Terkunci.
 
 ### F4. Mengajukan ketidakhadiran sendiri
@@ -866,15 +866,15 @@ Memakai hari yang sama dengan rapor yang sudah diajukan tidak mengubah angka rap
 1. ❌ Masuk `guru`, buka Rapor Hafalan kelas A1. → Tidak dapat mengisi (hanya Guru Qiraati).
 2. Masuk `guru2`, Rapor Hafalan, `Bima Saputra Contoh`.
 3. ❌ Ajukan sebelum semua butir, baris Qiraati, dan catatan terisi. → Ditolak.
-4. ✅ Lengkapi (`Jilid 2. Hal 8.`), Pratinjau, Ajukan.
+4. ✅ Pilih predikat pertama untuk semua butir, Qiraati `Jilid 2. Hal 8.`, Catatan Guru `Hafalan Bima berkembang baik.`, Pratinjau, Ajukan.
 
 ### F8. Pendukung rapor 💻
 
-1. ❌ Pengukuran: tinggi `900` atau berat `0`. → Ditolak.
-2. ✅ Catat pengukuran: tinggi `105`, berat `17`, lingkar kepala `49.5`; lihat Riwayat. → Keterangan (misalnya Normal) terhitung.
-3. ✅ Pemeriksaan Kesehatan, satu murid: gigi `Satu gigi berlubang`, catatan `Kontrol ke dokter gigi`, isian lain `Normal`. → Tersimpan.
-4. ❌ Kokurikuler Kelas: simpan uraian kosong. → Ditolak. ✅ Uraian `Anak-anak membuat kolase daun`, simpan.
-5. ❌ Foto Kegiatan: unggah `palsu.jpg`, `besar.jpg`. → Ditolak. ✅ Unggah `foto.jpg`, pakai di satu dimensi rapor Aisyah atau Citra.
+1. ❌ Pengukuran, Kelas `A1`, Bulan bulan ini, Catat pada `Citra Lestari Contoh`: Tanggal Ukur hari ini, Tinggi Badan `900`, Berat Badan `17`, Lingkar Kepala `49.5`; lalu Tinggi `105` dengan Berat `0`. → Ditolak.
+2. ✅ Pada Citra: Tinggi Badan `105`, Berat Badan `17`, Lingkar Kepala `49.5`, Tanggal Ukur hari ini, Simpan; lihat Riwayat. → Keterangan (misalnya Normal) terhitung.
+3. ✅ Pemeriksaan Kesehatan, Kelas `A1`, Semester `Ganjil`, Isi pada Citra: Mata `Baik`, Telinga / Pendengaran `Baik`, Mulut `Baik`, Gigi / Geligi `Kurang`, Hidung / Penciuman `Baik`, Kulit `Baik`, Anggota Badan `Baik`, Golongan Darah `O`, Catatan Khusus `Kontrol ke dokter gigi`. → Tersimpan.
+4. ❌ Kokurikuler Kelas, Kelas `A1`, Semester `Ganjil`: simpan uraian kosong. → Ditolak. ✅ Uraian `Anak-anak membuat kolase daun`, simpan.
+5. ❌ Foto Kegiatan, Kelas `A1`, Semester `Ganjil`: unggah `palsu.jpg`, `besar.jpg`, Keterangan `Kolase daun`. → Ditolak. ✅ Unggah `foto.jpg`, lalu pakai di satu dimensi rapor Aisyah atau Citra (isian Foto pada 8 Dimensi).
 6. ❌ Hapus foto yang dipakai rapor Terbit. → Ditolak.
 
 ### F9. Pengumuman kelas 📱
@@ -1266,8 +1266,8 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### M1. Daftar ulang 💻
 
-1. ❌ Tagih Daftar Ulang dengan jatuh tempo `09-07-2027`. → Ditolak.
-2. ✅ Jatuh tempo `30-06-2027`. → Hanya murid Kelompok A yang ditagih Rp800.000.
+1. ❌ Penagihan, Buat Tagihan Massal: Jenis Tagihan `Daftar Ulang` (Nama dan Nominal `800000` terisi sendiri), Jatuh Tempo `09/07/2027`. → Ditolak.
+2. ✅ Jenis Tagihan `Daftar Ulang`, Jatuh Tempo `30/06/2027`, simpan. → Hanya murid Kelompok A yang ditagih Rp800.000.
 3. ❌ Ulangi. → Tidak ada tagihan ganda.
 
 ### M2. Pembagian tabungan 💻
@@ -1279,7 +1279,7 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### M3. Kenaikan kelas 💻
 
-1. ✅ Atur Kenaikan per kelas: naik, tinggal kelas, lulus. → Belum berlaku; murid tetap di kelas lama.
+1. ✅ Kenaikan Kelas, Atur Kenaikan: kelas `A1` (Kelompok A): Kelas Tujuan untuk Semua `A1`, lalu murid pertama Hasil `Tinggal kelas` dengan Kelas Tujuan `A1`, simpan. Kelas `B1` (Kelompok B): biarkan usulan `Lulus` untuk semua, lalu murid pertama Hasil `Tinggal kelas` dengan Kelas Tujuan `B1`, simpan. → Belum berlaku; murid tetap di kelas lama.
 2. ❌ Coba jadikan murid Kelompok A lulus. → Tidak tersedia.
 
 ### M4. Aktifkan tahun ajaran 2027/2028 💻
