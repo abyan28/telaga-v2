@@ -73,6 +73,19 @@ Pegawai tanpa akun: **Penjaga Contoh**, **Suharto**, **Ratmini**, **Anwar Sanusi
 
 **Berpindah akun:** keluar dulu lewat menu avatar, atau pakai jendela penyamaran.
 
+**Menulis tanggal.** Pada kolom tanggal yang menampilkan `dd/mm/yyyy` (jendela panel staf), ketik dengan garis miring atau pilih dari kalender. Pada formulir PPDB di portal, kolom tanggal mengikuti peramban (ketik angkanya: hari, bulan, tahun).
+
+### Isian baku formulir anak
+
+Dipakai di C7, C16, C26, F5, H1, dan L1. Di tiap skenario hanya nama anak, jenis kelamin, tanggal lahir, NIK, dan nama panggilan yang disebut. Isian lain selalu memakai nilai di bawah ini, ditulis persis seperti pilihan di layar.
+
+- **Anak:** Agama `Islam`, Tempat Lahir `Karawang`, Anak ke `1`, Jumlah Saudara Kandung `1`, Kewarganegaraan `WNI (Indonesia)`, Bahasa Sehari-hari centang `Indonesia` (di formulir Murid panel staf: ketik `Indonesia`), Nomor KK `3215010101900001`. Kelainan Jasmani atau Penyakit dikosongkan.
+- **Alamat anak:** Jalan `Jalan Melati Blok A12`, RT `03`, RW `04`, Provinsi `Jawa Barat`, Kabupaten/Kota `Kabupaten Karawang`, Kecamatan `Banyusari`, Desa/Kelurahan `Banyuasih` (Kode Pos terisi sendiri).
+- **Ayah:** Keadaan `Masih hidup`, Nama `Budi Hartono`, NIK `3215010101850001`, Tempat Lahir `Karawang`, Tanggal Lahir `01-01-1985`, Agama `Islam`, Pendidikan Terakhir `SMA/Sederajat`, Pekerjaan `Wiraswasta`, Penghasilan per Bulan `Rp2.500.001 - Rp3.500.000`, Nomor HP `081234567001`, alamat dicentang sama dengan alamat anak.
+- **Ibu:** Keadaan `Masih hidup`, Nama `Dewi Hartono`, NIK `3215010101880002`, Tempat Lahir `Karawang`, Tanggal Lahir `01-01-1988`, Agama `Islam`, Pendidikan Terakhir `SMA/Sederajat`, Pekerjaan `Tidak Bekerja`, Penghasilan per Bulan `Di bawah Rp800.000`, Nomor HP `081234567002`, alamat dicentang sama dengan alamat anak.
+- **Keterangan Lain:** Sudah Mengaji `Belum`, Sudah Pernah Belajar di `Belum pernah`, Ukuran Baju `M`. Kebutuhan Khusus dan Disabilitas dibiarkan `Tidak Ada`.
+- **Dokumen (hanya formulir PPDB di portal):** Kartu Keluarga `dokumen.pdf`, Akta Kelahiran `dokumen.pdf`, Foto Anak `foto.jpg`, semuanya dari `pengujian/uji-total/`.
+
 ---
 
 ## A. Masuk, kata sandi, dan keluar
@@ -169,7 +182,7 @@ Kata sandi semua akun di bagian ini `password`.
 6. Biarkan halaman Murid terbuka, lalu lewat `admin` di jendela lain cabut izin itu.
 7. ❌ Klik satu murid di jendela pertama. → Ditolak.
 
-### B6. Semua isian Pengaturan 💻
+### B6. Semua isian Pengaturan 💻 [done]
 
 Kerjakan per tab. Di tiap tab, coba yang salah dulu baru yang benar.
 
@@ -181,29 +194,29 @@ Kerjakan per tab. Di tiap tab, coba yang salah dulu baru yang benar.
 6. ❌ Hari Sekolah dan Rapor: lepas semua centang, simpan. → Ditolak, Hari Sekolah wajib diisi.
 7. ✅ Centang Senin sampai Jumat lagi dan tambah Sabtu, simpan, muat ulang. → Sabtu tetap tercentang. Lepas centang Sabtu, simpan (kembali Senin sampai Jumat).
 
-### B7. Tanda Tangan dan Stempel 💻
+### B7. Tanda Tangan dan Stempel 💻 [done]
 
 1. ❌ Unggah `palsu.jpg`, `besar.jpg`, `dokumen.pdf`. → Semua ditolak.
 2. ✅ Unggah `ttd.png` dan `stempel.png`. → Tampil.
 3. ✅ Hapus, lalu unggah lagi. → Berhasil (dibutuhkan C32).
 
-### B8. Absensi pegawai: titik, jam kerja, jenis 💻
+### B8. Absensi pegawai: titik, jam kerja, jenis 💻 [done]
 
 1. Masuk `admin`, Absensi Pegawai.
-2. ❌ Titik Lokasi: tambah dengan radius `0` atau lintang `200`. → Ditolak.
-3. ✅ Tambah titik `Titik Coba`, ubah, lalu hapus.
+2. ❌ Titik Lokasi, Tambah: Nama Titik `Titik Coba`, Lintang `-6.3629569`, Bujur `107.3782270`, Radius `0`, simpan; lalu Radius `100` dengan Lintang `200`. → Ditolak di isian yang salah.
+3. ✅ Tambah: Nama Titik `Titik Coba`, Lintang `-6.3629569`, Bujur `107.3782270`, Radius `100`, Aktif menyala. Ubah Radius menjadi `150`, simpan, lalu hapus.
 4. ❌ Jam Kerja, Senin: masuk `08:00`, pulang `07:00`. → Ditolak.
 5. ✅ Senin: masuk `07:30`, pulang `12:30`, simpan. Lalu kembalikan ke masuk `07:00`, pulang `12:00`.
-6. ❌ Jenis Ketidakhadiran: tambah dengan nama `Sakit`. → Ditolak.
-7. ✅ Tambah `Dinas luar`, ubah, hapus.
+6. ❌ Jenis Ketidakhadiran, Tambah: Nama `Sakit`, Batas Hari Tanpa Bukti kosong, Urutan biarkan angka bawaan, simpan. → Ditolak, nama sudah ada.
+7. ✅ Tambah: Nama `Dinas luar`, Batas Hari Tanpa Bukti kosong, Urutan angka bawaan, Aktif menyala. Ubah Batas Hari Tanpa Bukti menjadi `2`, simpan, lalu hapus.
 
-### B9. Log Aktivitas dan Email Gagal 💻
+### B9. Log Aktivitas dan Email Gagal 💻 [done]
 
 1. ✅ Log Aktivitas: cari `gurub2` (dari B3), saring tanggal hari ini, saring satu jenis kejadian apa saja, buka rincian lima kejadian teratas. → Nilai lama dan baru benar, tidak ada kata sandi atau tautan rahasia.
 2. ❌ Masuk `bendahara`, ketik `/staf/log-aktivitas`. → Ditolak.
 3. ✅ Masuk `admin`, buka Email Gagal. → Kosong dengan tulisan yang jelas, kecuali memang ada email yang gagal.
 
-### B10. Absensi kartu: peran, akun, dan perangkat 💻
+### B10. Absensi kartu: peran, akun, dan perangkat 💻 [done]
 
 Persiapan untuk C36 dan F10. HP absensi masuk dengan akun khusus yang bukan milik pegawai dan hanya boleh memakai layar absen kartu. Pegawai tidak diabsen lewat akun ini; ia hanya membaca kartu.
 
@@ -277,7 +290,7 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### C7. Wali menunggak dan formulir PPDB 💻 [done]
 
-1. Masuk `wali03` (tunggakan Rp960.000), PPDB, Daftarkan Anak. Isi `Ayyash Hidayat`, laki-laki, lahir `10-02-2023`, NIK `3215010101230003`, isian lain bebas, unggah semua dokumen.
+1. Masuk `wali03` (tunggakan Rp960.000), PPDB, Daftarkan Anak. Nama Lengkap `Ayyash Hidayat`, Nama Panggilan `Ayyash`, Jenis Kelamin `Laki-laki`, Tanggal Lahir `10-02-2023`, NIK `3215010101230003`; isian lain dan tiga dokumen sesuai **Isian baku formulir anak**.
 2. ❌ Kirim. → Ditolak dengan jumlah Rp960.000 tanpa nama anak, draf tetap tersimpan.
 3. Masuk `operator`, PPDB, Izinkan Wali Menunggak, pilih `Rina Hidayat`.
 4. ❌ Alasan kosong. → Ditolak.
@@ -289,7 +302,7 @@ Kata sandi semua akun di bagian ini `password`.
 1. Masuk `operator`, Pegawai, Tambah Pegawai.
 2. ❌ Simpan kosong. → Pesan di setiap isian wajib.
 3. ❌ NIK `12345`, NUPTK `123`, Nomor HP `1234`. → Ditolak di isiannya. Tanggal lahir di masa depan tidak dapat dipilih.
-4. ✅ `Pegawai Uji`, NIK `3201010101010001`, tempat lahir `Karawang`, HP `081234567890`, jabatan `Tenaga Honor`, fungsi Tenaga Kependidikan, isian wajib lain bebas; kosongkan gelar, NUPTK, jurusan. → Tersimpan, lencana "Tanpa akun".
+4. ✅ Isi: Nama `Pegawai Uji`, Gelar kosong, Jenis Kelamin `Laki-laki`, NIK `3201010101010001`, NUPTK kosong, Tempat Lahir `Karawang`, Tanggal Lahir `01/01/1990`, Nomor HP `081234567890`, Alamat `Jalan Mawar No. 5, Karawang`, Jabatan `Tenaga Honor`, Fungsi `Tenaga Kependidikan`, Status Kepegawaian `GTT/PTT (Guru/Pegawai Tidak Tetap)`, Mulai Mengajar kosong, Pendidikan Terakhir `SMA/Sederajat`, Jurusan kosong, Sudah Sertifikasi Pendidik mati. → Tersimpan, lencana "Tanpa akun".
 5. ❌ Tambah pegawai lain dengan NIK yang sama. → Ditolak.
 
 ### C9. Mengubah pegawai: nama akun ikut berubah 💻 [done]
@@ -325,7 +338,7 @@ Kata sandi semua akun di bagian ini `password`.
 ### C12. Pegawai tanpa akun: tampil di mana 💻 [done]
 
 1. ✅ `operator`, Pegawai, unduh Excel Daftar GTK dan Excel Papan Data. → Pegawai tanpa akun ikut.
-2. `admin`, Surat, Jenis Surat: buat jenis `Surat Keterangan Pegawai`, kode `SKP`, Sumber Data "Data pegawai". Isinya memuat isian Nomor Surat, nama, dan jabatan.
+2. `admin`, Surat, Jenis Surat, Tambah: Nama `Surat Keterangan Pegawai`, Kode di Nomor Surat `SKP`, Sumber Data `Data pegawai`, Ukuran Kertas biarkan `A4`, Aktif menyala. Template: ketik `Nomor: `, sisipkan isian **Nomor Surat**; baris baru, ketik `Dengan ini menerangkan bahwa `, sisipkan **Nama Pegawai**, ketik `, jabatan `, sisipkan **Jabatan**, ketik `, adalah pegawai `, sisipkan **Nama Sekolah**, ketik `.`. Isian disisipkan lewat tombol **Sisipkan isian** di bilah editor, bukan diketik. Simpan.
 3. ✅ `operator`, Surat, buat surat jenis itu untuk **Suharto**. → Pratinjau bercap DRAF berisi nama dan jabatannya.
 4. ❌ Absensi Pegawai, cari `Suharto` di Kehadiran Harian; lalu sebagai `kepala` di Rekap Bulanan. → Tidak ada.
 
@@ -346,19 +359,22 @@ Kata sandi semua akun di bagian ini `password`.
 
 Jangan menekan **Aktifkan** di sini (itu di M).
 
-1. ❌ Tambah Tahun Ajaran dengan nama `2026/2027`, lalu dengan tanggal selesai sebelum tanggal mulai, lalu semester Genap yang bertumpuk dengan Ganjil. → Ditolak.
-2. ✅ Tekan Buat Tahun Ajaran Berikutnya (2028/2029). → Nama dan tanggal terisi usulan, berstatus Disiapkan.
-3. ❌ Kelas: tambah `A1` di 2027/2028 (sudah ada), lalu nama kosong. → Ditolak.
-4. ✅ Tambah kelas `A3` Kelompok A, ubah, lalu hapus.
+1. ❌ Tahun Ajaran, **Tambah Tahun Ajaran**, tiga kali. Tiap kali **semua** isian wajib diisi (tanggal boleh diketik `dd/mm/yyyy` atau dipilih dari kalender), simpan, lalu tutup jendela bila sudah ditolak:
+   - a. Nama Tahun Ajaran `2026/2027`; Tahun Ajaran: Mulai `08/07/2028`, Selesai `20/06/2029`; Semester Ganjil: Mulai `08/07/2028`, Selesai `19/12/2028`; Semester Genap: Mulai `12/01/2029`, Selesai `20/06/2029`. → "Nama tahun ajaran sudah dipakai."
+   - b. Nama `2028/2029`; Tahun Ajaran: Mulai `08/07/2028`, Selesai `07/07/2028` (sehari sebelum mulai); Ganjil `08/07/2028` sampai `19/12/2028`; Genap `12/01/2029` sampai `20/06/2029`. → "Tanggal selesai tahun ajaran harus setelah tanggal mulainya." (boleh disertai pesan semester di luar rentang).
+   - c. Nama `2028/2029`; Tahun Ajaran `08/07/2028` sampai `20/06/2029`; Ganjil `08/07/2028` sampai `19/12/2028`; Genap: Mulai `01/12/2028` (sebelum Ganjil selesai), Selesai `20/06/2029`. → "Semester Genap harus dimulai setelah semester Ganjil selesai."
+2. ✅ Tekan **Buat Tahun Ajaran Berikutnya**. → Isian terisi usulan: Nama `2028/2029`; Tahun Ajaran `08/07/2028` sampai `20/06/2029`; Ganjil `08/07/2028` sampai `19/12/2028`; Genap `12/01/2029` sampai `20/06/2029`. Biarkan semuanya, biarkan **Salin Struktur Kelas Tahun Sebelumnya** tetap menyala, tekan Simpan. → Muncul di daftar berstatus Disiapkan, pemberitahuan "2 kelas disalin." (A1 dan B1 dari 2027/2028).
+3. ❌ Kelas, **Tambah Kelas**: Tahun Ajaran `2027/2028`, Tingkat `Kelompok A`, Nama Kelas `A1`, simpan. → "Nama kelas sudah dipakai di tahun ajaran 2027/2028." Lalu Tahun Ajaran `2027/2028`, Tingkat `Kelompok A`, Nama Kelas dikosongkan. → Ditolak di isian Nama.
+4. ✅ Tambah Kelas: Tahun Ajaran `2026/2027`, Tingkat `Kelompok A`, Nama Kelas `A3`, simpan. Ubah namanya menjadi `A4`, simpan. Lalu hapus kelas `A4`.
 5. ❌ Hapus kelas `A1` 2026/2027. → Ditolak, sudah berisi murid.
-6. ❌ Penugasan Guru: tambah wali kelas kedua untuk `A1`. → Ditolak.
-7. ✅ Tambah `gurua2` sebagai pendamping A1. Masuk sebagai `gurua2`: murid A1 tampil. Hapus penugasannya: tidak tampil lagi.
+6. ❌ Penugasan Guru, **Tambah**: Kelas `A1 (2026/2027)`, Guru `Rahma Fitriani`, Jenis Penugasan `Wali kelas`, Tanggal Mulai biarkan hari ini, Tanggal Selesai kosong, simpan. → "Kelas A1 sudah punya wali kelas pada tanggal tersebut. Akhiri dulu penugasan wali kelas yang lama."
+7. ✅ Penugasan Guru, Tambah: Kelas `A1 (2026/2027)`, Guru `Rahma Fitriani`, Jenis Penugasan `Guru pendamping`, Guru Qiraati dibiarkan mati, Tanggal Mulai hari ini, Tanggal Selesai kosong, simpan. Masuk sebagai `gurua2`: murid A1 tampil. Kembali sebagai `operator`, hapus penugasan itu; `gurua2` tidak lagi melihat murid A1.
 
 ### C16. Tambah murid 💻
 
 1. ❌ Murid, Tambah Murid, simpan kosong. → Pesan di setiap isian wajib, layar pindah ke yang pertama.
 2. ❌ NIK `321501010122001` (15 angka), tanggal lahir `01-01-2030`, Nomor HP ayah `0812abc4567`. → Ditolak.
-3. ✅ Isi lengkap: `hanif abdullah` (huruf kecil), laki-laki, lahir `12-04-2022`, NIK `3215010101220011`, sisanya bebas. Di tab Orang Tua dan Wali isi nama ayah `ahmad bin salim` dan alamat `JALAN MELATI BLOK A12 RT 03 RW 04` (huruf kapital semua). → Tersimpan sebagai "Hanif Abdullah", "Ahmad bin Salim" ("bin" tetap huruf kecil), dan "Jalan Melati Blok A12 RT 03 RW 04" (RT dan RW tetap kapital). Status Aktif, angka merah hanya pada isian yang masih kosong.
+3. ✅ Isi lengkap sesuai **Isian baku formulir anak**, dengan: Nama Lengkap `hanif abdullah` (huruf kecil), Nama Panggilan `Hanif`, Jenis Kelamin `Laki-laki`, Tanggal Lahir `12/04/2022`, NIK `3215010101220011`, Tanggal Aktif biarkan hari ini. Di tab Ayah isi Nama Ayah `ahmad bin salim` dan Alamat Ayah `JALAN MELATI BLOK A12 RT 03 RW 04` (huruf kapital semua). → Tersimpan sebagai "Hanif Abdullah", "Ahmad bin Salim" ("bin" tetap huruf kecil), dan "Jalan Melati Blok A12 RT 03 RW 04" (RT dan RW tetap kapital). Status Aktif, angka merah hanya pada isian yang masih kosong.
 4. ✅ Ubah nama ayah menjadi `Budi santoso` (campuran), simpan. → Tidak dirapikan, tetap "Budi santoso" (tulisan campuran dibiarkan).
 
 ### C17. Penempatan dan pindah kelas 💻
@@ -410,8 +426,8 @@ Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak mas
 
 ### C23. Periode PPDB dan Jenis Dokumen 💻
 
-1. ❌ Periode, tambah: tahun ajaran 2028/2029, buka `01-03-2028`, tutup `01-02-2028`; lalu buka `01-10-2027`, tutup `30-06-2028`, kuota `0`; lalu tahun ajaran 2027/2028 lagi. → Ditolak.
-2. ✅ Tambah periode 2028/2029: buka `01-10-2027`, tutup `30-06-2028`, kuota `20`, isian lain bebas (status Draf).
+1. ❌ Periode, Tambah Periode, tiga kali (Dokumen Wajib biarkan tercentang semua): (a) Tahun Ajaran Tujuan `2028/2029`, Tanggal Buka `01/03/2028`, Tanggal Tutup `01/02/2028`, Kuota `20`. → "Tanggal tutup tidak boleh sebelum tanggal buka." (b) Tahun `2028/2029`, Buka `01/10/2027`, Tutup `30/06/2028`, Kuota `0`. → Ditolak di Kuota (minimal 1). (c) Buka pilihan Tahun Ajaran Tujuan. → `2027/2028` tidak ada di pilihan, karena sudah punya periode. Tutup jendela.
+2. ✅ Tambah Periode: Tahun Ajaran Tujuan `2028/2029`, Tanggal Buka `01/10/2027`, Tanggal Tutup `30/06/2028`, Kuota `20`, Jatuh Tempo Biaya Penerimaan biarkan terisi sendiri, Dokumen Wajib biarkan tercentang semua. → Berstatus Draf.
 3. ❌ Tekan Buka pada periode itu. → Ditolak, masih ada periode lain yang Dibuka.
 4. ✅ Ubah, lalu Hapus periode 2028/2029.
 5. ❌ Ubah periode 2027/2028: kuota `5`. → Ditolak, di bawah kursi terisi.
@@ -436,11 +452,11 @@ Jangan menutup periode 2027/2028 di sini, karena daftar tunggunya masih dipakai 
 ### C26. Formulir kertas dan murid pindahan 💻
 
 1. PPDB, Buat Pendaftaran, jenis pindahan.
-2. ❌ Simpan pindahan selagi tahun ajaran 2026/2027 belum punya periode PPDB. → Ditolak atau tidak dapat dipilih, dengan penjelasan.
-3. Buat periode PPDB 2026/2027 berkuota 10 (Draf), lalu Tutup.
-4. ❌ Buat pindahan Kelompok B: `Zidane Farhan`, lahir `01-02-2021`, email `zidane@mail.test` (hari ini sudah lewat batas 7 September). → Ditolak.
-5. ✅ Pindahan Kelompok A: `Salman Alfarisi`, lahir `05-05-2022`, email `salman@mail.test`, jatuh tempo bulan depan. → Terbuat, akun wali dibuat.
-6. ✅ Buat pendaftaran formulir kertas (2027/2028): `Hafshah Nabila`, email `hafshah@mail.test`. → Langsung memegang kursi, tagihan pendaftaran dibuat tanpa email tagihan. Isi Formulir sampai terkirim (dipakai D16).
+2. ❌ Pilih jenis `Pindahan`: Nama Orang Tua `Yusuf Alfarisi`, Email Orang Tua `salman@mail.test`, Nama Lengkap Anak `Salman Alfarisi`, Tanggal Lahir `05/05/2022`, Tingkat Tujuan `Kelompok A`, Jatuh Tempo Biaya Penerimaan `31/01/2027`, simpan selagi tahun ajaran 2026/2027 belum punya periode PPDB. → Ditolak atau tidak dapat dipilih, dengan penjelasan.
+3. Periode, Tambah Periode: Tahun Ajaran Tujuan `2026/2027`, Tanggal Buka `01/10/2025`, Tanggal Tutup `30/06/2026`, Kuota `10`, isian lain bawaan, simpan (Draf). Tekan **Tutup** pada barisnya dan setujui. → Berstatus Ditutup.
+4. ❌ Buat Pendaftaran, jenis `Pindahan`: Nama Orang Tua `Hasan Farhan`, Email Orang Tua `zidane@mail.test`, Nama Lengkap Anak `Zidane Farhan`, Tanggal Lahir `01/02/2021`, Tingkat Tujuan `Kelompok B`, Jatuh Tempo Biaya Penerimaan `31/01/2027` (hari ini sudah lewat batas 7 September). → Ditolak.
+5. ✅ Buat Pendaftaran, jenis `Pindahan`: Nama Orang Tua `Yusuf Alfarisi`, Email Orang Tua `salman@mail.test`, Nama Lengkap Anak `Salman Alfarisi`, Tanggal Lahir `05/05/2022`, Tingkat Tujuan `Kelompok A`, Jatuh Tempo Biaya Penerimaan `31/01/2027`. → Terbuat, akun wali dibuat.
+6. ✅ Buat Pendaftaran, jenis `Formulir Kertas`: Nama Orang Tua `Nabil Hartono`, Email Orang Tua `hafshah@mail.test`, Nama Lengkap Anak `Hafshah Nabila`, Tanggal Lahir `20/08/2022`, Periode `2027/2028`. → Langsung memegang kursi, tagihan pendaftaran dibuat tanpa email tagihan. Lalu **Isi Formulir** sampai terkirim (dipakai D16): Jenis Kelamin `Perempuan`, Nama Panggilan `Hafshah`, NIK `3215010101220006`, isian lain sesuai **Isian baku formulir anak**.
 
 ### C27. Pengunduran diri 💻
 
@@ -466,7 +482,7 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 ### C29. Hari libur 💻
 
 1. ❌ Tambah Hari Libur: mulai `10-12-2026`, selesai `05-12-2026`, keterangan `Libur Uji`; lalu mulai dan selesai `10-12-2026` dengan keterangan kosong. → Ditolak.
-2. ✅ Tambah libur `01-12-2026` sampai `01-12-2026`, keterangan `Libur Uji` (hari itu A1 sudah diabsen). → Muncul konfirmasi bahwa absensinya dihapus. Tekan Batal dulu → tidak berubah. Ulangi dan setujui.
+2. ✅ Tambah libur: Keterangan `Libur Uji`, Tanggal Mulai `01/12/2026`, Tanggal Selesai `01/12/2026`, Pegawai Tetap Masuk mati, Hapus Catatan Absensi pada Tanggal Ini dinyalakan (hari itu A1 sudah diabsen). → Muncul konfirmasi bahwa absensinya dihapus. Tekan Batal dulu → tidak berubah. Ulangi dan setujui.
 3. ❌ Masuk `guru`, isi absensi tanggal itu. → Ditolak, bukan hari efektif.
 4. ✅ Hapus hari libur itu.
 5. ✅ Sebagai `operator`, isi lagi absensi kelas A1 untuk 1 Desember 2026. → Tersimpan. (Wajib, agar rapor di E1 tidak dianggap belum lengkap.)
@@ -481,18 +497,18 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 
 1. ❌ Buat Pengumuman tanpa judul atau isi; pilih Per kelas tanpa memilih kelas. → Ditolak.
 2. ❌ Lampirkan `palsu.jpg` atau `besar.jpg`. → Ditolak.
-3. ✅ Semua wali, judul `Libur Semester`, lampiran `dokumen.pdf`, simpan Draf. ❌ Masuk `wali` → belum tampil.
+3. ✅ Buat Pengumuman: Judul `Libur Semester`, Isi `Sekolah libur mulai 21 Desember 2026 sampai 3 Januari 2027.`, Penerima `Semua wali`, Kirim Juga Lewat Email mati, lampiran `dokumen.pdf`, simpan Draf. ❌ Masuk `wali` → belum tampil.
 4. ✅ Terbitkan. → Tampil di beranda `wali`; Pembaca menunjukkan siapa yang sudah membaca.
 5. ✅ Ubah isinya: tambahkan kalimat `Libur mulai 21 Desember.` → Wali melihat tanda Diperbarui.
 6. ✅ Tarik. → Hilang dari portal, tetap tersimpan.
-7. ✅ Buat satu lagi Per kelas A1. ❌ Masuk `wali07` (anak di B1) → tidak tampil.
+7. ✅ Buat Pengumuman lagi: Judul `Bekal Kelas A1`, Isi `Besok anak membawa bekal.`, Penerima `Per kelas`, Kelas `A1`, terbitkan. ❌ Masuk `wali07` (anak di B1) → tidak tampil.
 
 ### C32. Surat 💻
 
 Kerjakan sesudah B6 langkah 4 dan B7.
 
-1. ❌ `admin`, Jenis Surat: simpan tanpa isian Nomor Surat di templatenya. → Ditolak.
-2. ✅ Buat jenis `Surat Keterangan Aktif`, kode `SKA`, Sumber Data murid. Pratinjau. → Sama dengan hasil jadinya.
+1. ❌ `admin`, Jenis Surat, Tambah: Nama `Surat Uji`, Kode `SU`, Sumber Data `Tanpa data`, Ukuran Kertas `A4`, template ketik `Surat tanpa nomor.` (tanpa menyisipkan Nomor Surat), simpan. → Ditolak.
+2. ✅ Jenis Surat, Tambah: Nama `Surat Keterangan Aktif`, Kode di Nomor Surat `SKA`, Sumber Data `Data murid`, Ukuran Kertas `A4`, Aktif menyala. Template: ketik `Nomor: `, sisipkan isian **Nomor Surat**; baris baru, ketik `Yang bertanda tangan di bawah ini, `, sisipkan **Nama Kepala RA**, ketik ` menerangkan bahwa `, sisipkan **Nama Murid**, ketik `, NIS `, sisipkan **NIS**, ketik `, kelas `, sisipkan **Kelas**, ketik `, adalah murid aktif `, sisipkan **Nama Sekolah**, ketik ` tahun ajaran `, sisipkan **Tahun Ajaran**, ketik `.`. Isian disisipkan lewat tombol **Sisipkan isian** di bilah editor. Simpan, lalu Pratinjau. → Sama dengan hasil jadinya.
 3. ✅ `operator`, Buat Surat untuk `Aisyah Putri Contoh`. → Pratinjau dan draf tanpa nomor. Ubah Isi.
 4. ✅ Terbitkan. → Bernomor `001/RA.10.15.027/SKA/…`; Unduh PDF memuat tanda tangan dan stempel; Unduh Word tanpa keduanya.
 5. ❌ Coba ubah atau hapus surat Terbit. → Tidak tersedia.
@@ -503,8 +519,8 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 
 ### C33. Berita 💻
 
-1. ❌ Tambah Berita tanpa judul atau isi; sampul `palsu.jpg`. → Ditolak.
-2. ✅ Simpan Draf berjudul `Kegiatan Manasik`. ❌ Buka alamatnya tanpa masuk → tidak dapat dibuka.
+1. ❌ Tambah Berita: simpan tanpa judul atau isi; lalu Judul `Uji Sampul`, Isi `Isi uji.`, Foto Sampul `palsu.jpg`. → Ditolak.
+2. ✅ Tambah Berita: Judul `Kegiatan Manasik`, Isi `Anak-anak mengikuti manasik haji di halaman sekolah.`, Foto Sampul kosong, simpan sebagai Draf. ❌ Buka alamatnya tanpa masuk → tidak dapat dibuka.
 3. ✅ Terbitkan. → Tampil di `/berita`, paling atas.
 4. ✅ Isi teks berisi `<script>alert(1)</script>`, simpan. → Tampil sebagai teks, tidak ada jendela peringatan.
 5. ✅ Jadikan Draf, lalu Hapus.
@@ -582,7 +598,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 ### D4. Keringanan per murid dan tunggakan 💻
 
 1. Masuk `bendahara`, buka `Naura Anindita Setiawan`, tab Keringanan, Ajukan Keringanan.
-2. ❌ Persen `0`, lalu `100`, lalu alasan kosong. → Ditolak.
+2. ❌ Isi Berlaku Untuk `SPP`, Kategori `Yatim`, Mulai Berlaku `Desember 2026`, Alasan `Ayah meninggal dunia`, lalu Persen `0`; lalu Persen `100`; lalu Persen `50` dengan Alasan dikosongkan. → Ditolak.
 3. ✅ SPP 50%, Yatim, `Ayah meninggal dunia`, mulai Desember 2026. → Menunggu persetujuan, tagihan belum berubah, tombol Setujui tidak ada.
 4. ❌ Ajukan lagi keringanan SPP untuk Naura. → Ditolak.
 5. Buka `Fitri Handayani Kusuma` (7 tagihan, Rp1.010.000), Ringankan Tunggakan.
@@ -593,16 +609,16 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 
 ### D5. Jenis tagihan 💻
 
-1. ❌ Tambah dengan nama `SPP`; lalu nama `Uji Minus` dengan nominal `-5000`. → Ditolak.
-2. ✅ Tambah `Seragam Olahraga` Rp120.000, sekali. Ubah nominalnya. → Tagihan lama tidak berubah.
+1. ❌ Tambah Jenis Tagihan: Nama `SPP`, Sifat `Bulanan`, Nominal Bawaan `160000`; lalu Nama `Uji Minus`, Sifat `Sekali`, Nominal Bawaan `-5000`. → Ditolak.
+2. ✅ Tambah Jenis Tagihan: Nama `Seragam Olahraga`, Sifat `Sekali`, Nominal Bawaan `120000`. Ubah Nominal Bawaan menjadi `130000`. → Tagihan lama tidak berubah.
 3. ✅ Nonaktifkan. → Tidak muncul saat membuat tagihan. Aktifkan Kembali, lalu Hapus.
 4. ❌ Hapus `SPP`. → Ditolak atau tombolnya tidak ada.
 
 ### D6. Membuat tagihan 💻
 
-1. ❌ Tagihan Massal tanpa nama, nominal `0`, atau tanpa jatuh tempo. → Ditolak.
-2. ✅ Biaya kegiatan `Manasik Haji` Rp75.000 untuk kelas A2. → Jumlah tagihan sama dengan jumlah murid A2, wali dikabari.
-3. ✅ Buat SPP bulan ini, dua kali. → Murid yang sudah punya SPP bulan itu tidak ditagih lagi.
+1. ❌ Buat Tagihan Massal: Jenis Tagihan `Biaya Kegiatan`, Ditagihkan Kepada `Per kelas`, Kelas `A2`. Coba: Nama kosong (Nominal `75000`, Jatuh Tempo `31/12/2026`); lalu Nama `Manasik Haji` dengan Nominal `0`; lalu Nominal `75000` dengan Jatuh Tempo kosong. → Ditolak.
+2. ✅ Buat Tagihan Massal: Jenis Tagihan `Biaya Kegiatan`, Nama Tagihan Massal `Manasik Haji`, Nominal per Murid `75000`, Jatuh Tempo `31/12/2026`, Ditagihkan Kepada `Per kelas`, Kelas `A2`. → Jumlah tagihan sama dengan jumlah murid A2, wali dikabari.
+3. ✅ Tekan **Buat SPP**, Bulan biarkan bulan ini (`Desember 2026`), tekan Buat SPP; ulangi sekali lagi. → Murid yang sudah punya SPP bulan itu tidak ditagih lagi.
 4. ✅ Tambah Tagihan satuan untuk `Citra Lestari Contoh`: nama `Seragam Batik`, nominal `95000`, jatuh tempo `31-12-2026`.
 5. ❌ Keringanan pada tagihan `Manasik Haji` (Rp75.000) salah satu murid A2: nominal baru `100000`; lalu `50000` tanpa alasan. → Ditolak. ✅ `50000` dengan alasan `Keringanan khusus` → berubah.
 
@@ -621,24 +637,24 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 1. ❌ Batalkan pembayaran D7 tanpa alasan. → Ditolak. Judul jendelanya "Batalkan Pembayaran KW-2026-…?"; untuk pembayaran lama (tanpa kuitansi, D16) judulnya cukup "Batalkan Pembayaran?".
 2. ✅ Dengan alasan. → Dibatalkan, baris pembalik di kas, tagihan terbuka lagi, data asli tetap ada.
 3. ❌ Batalkan lagi. → Tidak tersedia.
-4. Pembayaran, Pengembalian, Catat Pengembalian dari SPP November `Zahra Aulia Ramadhan` (disahkan di D1).
+4. Pembayaran, Pengembalian, Catat Pengembalian: Tagihan `SPP November 2026` milik `Zahra Aulia Ramadhan` (disahkan di D1; cari namanya), Tanggal hari ini, Akun Kas `Kas Tunai`, Penerima `Wali Zahra`. Jumlah dan Alasan diisi di langkah berikutnya.
 5. ❌ Jumlah `200000` (melebihi yang dibayar, Rp160.000), lalu tanpa alasan. → Ditolak.
-6. ✅ Jumlah `160000` dengan alasan. → Tercatat uang keluar "Pengembalian Uang", tagihan terbuka lagi.
+6. ✅ Jumlah `160000`, Alasan `Salah transfer`. → Tercatat uang keluar "Pengembalian Uang", tagihan terbuka lagi.
 7. ✅ Batalkan pengembalian itu (❌ tanpa alasan dulu). → Tagihan Lunas lagi.
 
 ### D9. Akun kas dan kategori 💻
 
-1. ❌ Tambah akun `Rekening Uji`, jenis Bank, nomor rekening kosong; lalu isi lengkap dengan saldo awal `-1000`. → Ditolak.
-2. ✅ Tambah `Kas Kecil` tunai saldo awal `0`.
+1. ❌ Akun Kas, Tambah: Nama `Rekening Uji`, Jenis `Bank`, Nama Bank `Bank BCA`, Nomor Rekening kosong, Atas Nama `RA Al Kautsar`, Saldo Awal `0`, Tanggal Saldo Awal `01/11/2026`, simpan; lalu isi Nomor Rekening `9876543210` dengan Saldo Awal `-1000`. → Ditolak.
+2. ✅ Tambah: Nama `Kas Kecil`, Jenis `Tunai`, Saldo Awal `0`, Tanggal Saldo Awal `01/11/2026`.
 3. ❌ Nonaktifkan `Kas Tunai` (bersaldo dan bawaan). → Ditolak.
 4. ✅ Nonaktifkan `Kas Kecil`, aktifkan lagi.
-5. ❌ Tambah kategori `Infak` lagi; hapus kategori `SPP`. → Ditolak.
-6. ✅ Tambah `Fotokopi` (keluar), ubah, hapus.
+5. ❌ Kategori, Tambah: Nama `Infak`, Arah `Masuk`; lalu hapus kategori `SPP`. → Ditolak.
+6. ✅ Tambah kategori: Nama `Fotokopi`, Arah `Keluar`; ubah namanya menjadi `Fotokopi dan Cetak`, lalu hapus.
 
 ### D10. Uang keluar, pindah dana, pembatalan 💻
 
 1. ❌ Uang keluar `999999999` dari Kas Tunai. → Ditolak.
-2. ✅ Uang keluar `50000`, ATK, dengan nota `foto.jpg`. → Tersimpan, Nota dapat dibuka.
+2. ✅ Catat Uang Keluar: Tanggal hari ini, Akun Kas `Kas Tunai`, Kategori `ATK`, Nominal `50000`, Keterangan `Beli kertas`, Foto Nota `foto.jpg`. → Tersimpan, Nota dapat dibuka.
 3. ❌ Pindah Dana dari Kas Tunai ke Kas Tunai `10000`; lalu dari Kas Tunai ke `Kas Kecil` `999999999`. → Ditolak.
 4. ✅ Pindah `100000` ke `Kas Kecil`. → Dua saldo bergerak, total tetap.
 5. ✅ Batalkan dengan alasan. → Saldo kembali.
@@ -821,9 +837,9 @@ Memakai hari yang sama dengan rapor yang sudah diajukan tidak mengubah angka rap
 ### F4. Mengajukan ketidakhadiran sendiri
 
 1. Masuk `guru`, Pengajuan Ketidakhadiran.
-2. ❌ Mulai `10-12-2026`, selesai `09-12-2026`; lalu mulai `01-12-2026` (lebih dari 7 hari lalu). → Ditolak.
-3. ❌ Sakit 15 sampai 18 Desember 2026 (4 hari kerja) tanpa surat dokter. → Ditolak.
-4. ✅ Sakit satu hari, 14 Desember 2026. → Menunggu Kepala RA.
+2. ❌ Pengajuan Ketidakhadiran, Ajukan, dengan Jenis `Izin` dan Keterangan `Keperluan keluarga`: Tanggal Mulai `10/12/2026`, Selesai `09/12/2026`; lalu Mulai `01/12/2026` (lebih dari 7 hari lalu). → Ditolak.
+3. ❌ Jenis `Sakit`, Tanggal Mulai `15/12/2026`, Selesai `18/12/2026` (4 hari kerja), Keterangan `Demam`, tanpa lampiran surat dokter. → Ditolak.
+4. ✅ Jenis `Sakit`, Tanggal Mulai dan Selesai `14/12/2026`, Keterangan `Demam`, tanpa lampiran. → Menunggu Kepala RA.
 5. ❌ Ajukan lagi tanggal yang sama. → Ditolak, bertumpuk.
 6. ✅ Ajukan Izin `17-12-2026`, alasan `Keperluan keluarga`, lalu Batalkan.
 7. Masuk `kepala`: ❌ Tolak tanpa alasan → ditolak. ✅ Terima pengajuan langkah 4.
@@ -833,7 +849,7 @@ Memakai hari yang sama dengan rapor yang sudah diajukan tidak mengubah angka rap
 1. Masuk `gurub1`, menu avatar, Daftarkan Anak ke RA.
 2. ❌ Kirim dengan isian wajib kosong. → Ditolak di isiannya.
 3. ❌ Tanggal lahir `01-01-2021`. → Ditolak, di luar batas usia.
-4. ✅ `Rafi Hidayatullah`, lahir `20-05-2022`, NIK `3215010101220002`, unggah dokumen, kirim.
+4. ✅ Nama Lengkap `Rafi Hidayatullah`, Nama Panggilan `Rafi`, Jenis Kelamin `Laki-laki`, Tanggal Lahir `20-05-2022`, NIK `3215010101220002`; isian lain dan tiga dokumen sesuai **Isian baku formulir anak**; kirim.
 5. ✅ `bendahara` mencatat biaya pendaftaran tunai, `operator` menerima ketiga dokumen.
 6. ✅ Masuk `gurub1`. → Menu avatar berisi Portal Wali, anaknya tampil, panel staf tetap bisa dibuka.
 
@@ -939,8 +955,8 @@ Kata sandi semua akun di bagian ini `password`.
 ### G3. Mengajukan izin atau sakit anak
 
 1. Masuk `wali`, Absensi, ajukan untuk Aisyah.
-2. ❌ Mulai `10-12-2026`, selesai `09-12-2026`; lalu mulai `01-12-2026` (lebih dari 7 hari lalu); lalu lampiran `palsu.jpg`. → Ditolak.
-3. ✅ Sakit, 14 Desember 2026 (atau hari sekolah berikutnya). → Diajukan.
+2. ❌ Pilih Anak `Aisyah Putri Contoh`, Jenis `Izin`, Keterangan `Keperluan keluarga`: Tanggal Mulai `10-12-2026`, selesai `09-12-2026`; lalu mulai `01-12-2026` (lebih dari 7 hari lalu); lalu lampiran `palsu.jpg`. → Ditolak.
+3. ✅ Anak `Aisyah Putri Contoh`, Jenis `Sakit`, Tanggal Mulai dan Selesai `14-12-2026` (atau hari sekolah berikutnya), Keterangan `Demam`, tanpa lampiran. → Diajukan.
 4. ❌ Ajukan lagi tanggal yang sama. → Ditolak, bertumpuk.
 5. ✅ Ajukan Izin `15-12-2026`, alasan `Keperluan keluarga`, lalu batalkan.
 6. Masuk `guru`: ❌ Tolak tanpa alasan → ditolak. ✅ Terima. → Wali melihat status dan mendapat notifikasi; absensi hari itu terpilih Sakit.
@@ -995,11 +1011,11 @@ Kata sandi semua akun di bagian ini `password`.
 2. ❌ Kirim kosong; email `salah`. → Ditolak.
 3. ❌ Email `calonwali6@mail.test`. → "Email ini sudah punya akun. Silakan masuk."
 4. ✅ Nama `Dewi Anggraini`, email `dewi.baru@mail.test`. → "Silakan cek email Anda".
-5. ✅ Aktifkan lewat tautan di log. → Hanya menu Beranda, PPDB, Akun.
+5. ✅ Aktifkan lewat tautan di log, kata sandi `DewiAnggr#2026` di kedua kolom. → Hanya menu Beranda, PPDB, Akun.
 6. ❌ Di formulir, tanggal lahir `31-05-2021`, lalu `01-07-2023`. → Ditolak.
 7. ❌ Kirim dengan isian wajib kosong. → Ditolak di isiannya.
 8. ✅ Simpan Draf, keluar, masuk lagi, lanjutkan. → Isian tidak hilang.
-9. ✅ `Alesha Putri Anggraini`, perempuan, lahir `15-03-2022`, NIK `3215010101220004`, lengkapi, kirim. → Terkirim, mendapat nomor pendaftaran dan tagihan biaya pendaftaran.
+9. ✅ Nama Lengkap `Alesha Putri Anggraini`, Nama Panggilan `Alesha`, Jenis Kelamin `Perempuan`, Tanggal Lahir `15-03-2022`, NIK `3215010101220004`; isian lain dan tiga dokumen sesuai **Isian baku formulir anak**; kirim. → Terkirim, mendapat nomor pendaftaran dan tagihan biaya pendaftaran.
 10. ❌ Ubah formulir yang sudah Dikirim. → Hanya bisa dilihat.
 
 ### H2. Tampilan tiap status 📱
@@ -1117,7 +1133,7 @@ Siapkan ulang data uji bila sudah terlalu berantakan.
 
 ### L1. Anak baru dari daftar sampai rapor 💻 📱
 
-1. ✅ Daftar akun baru di ponsel: nama `Rina Setiawati`, email `rina.baru@mail.test`; anak `Kenzo Pratama Setiawan`, laki-laki, lahir `10-06-2022`, NIK `3215010101220005`; isi formulir, kirim.
+1. ✅ Daftar akun baru di ponsel: nama `Rina Setiawati`, email `rina.baru@mail.test`, aktivasi dengan kata sandi `RinaSetia#2026`; anak: Nama Lengkap `Kenzo Pratama Setiawan`, Nama Panggilan `Kenzo`, Jenis Kelamin `Laki-laki`, Tanggal Lahir `10-06-2022`, NIK `3215010101220005`, isian lain dan tiga dokumen sesuai **Isian baku formulir anak**; kirim.
 2. ✅ Wali mengunggah bukti biaya pendaftaran, `bendahara` mengesahkan.
 3. ✅ `operator` menerima ketiga dokumen.
 4. ✅ Wali membayar salah satu biaya penerimaan, `operator` menjadikan Aktif, menempatkan di kelas.
