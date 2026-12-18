@@ -355,7 +355,7 @@ Kata sandi semua akun di bagian ini `password`.
 1. ❌ Sebagai `bendahara`, `guru`, lalu `kepala`, ketik `/staf/pegawai`. → 403, menu Kepegawaian tidak ada.
 2. ✅ Sebagai `operator` dan `admin`. → Dapat dibuka.
 
-### C15. Tahun ajaran, kelas, penugasan guru 💻
+### C15. Tahun ajaran, kelas, penugasan guru 💻 [done]
 
 Jangan menekan **Aktifkan** di sini (itu di M).
 
@@ -1272,10 +1272,16 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### M2. Pembagian tabungan 💻
 
-1. ❌ Tarik tunai di luar bulan pembagian tanpa alasan (bulan bawaan Mei). → Ditolak.
-2. Ubah bulan pembagian di Pengaturan menjadi Desember.
-3. ✅ Pembagian Akhir Tahun: Atur Potongan, Cetak Tanda Terima, Serahkan satu, lalu beberapa. → Tunggakan terpotong, saldo nol, kas dan portal cocok.
-4. ❌ Serahkan anak yang sama lagi. → Tidak tersedia.
+1. ❌ Saldo Tabungan, pada `Najwa Salma Lesmana` (saldo Rp25.000), Tarik Tunai: Tanggal hari ini, Akun Kas bawaan, Nominal `5000`, Penerima nama pertama, Keterangan dikosongkan (bulan pembagian bawaan Mei, sekarang Desember). → Ditolak, ada peringatan.
+2. Masuk `admin`, Pengaturan, isian **Bulan Pembagian Tabungan** diubah menjadi `Desember`, simpan. Masuk `bendahara`.
+3. ✅ Buka menu **Pembagian Akhir Tahun**. → Tidak ada peringatan "Sekarang bukan bulan pembagian" (di bulan lain peringatan itu muncul). Saring Kelas `B2`.
+   - a. Baris `Naura Anindita Setiawan`: Saldo Rp256.000, Potongan Rp160.000 (SPP Agustus 2026), Diterima Orang Tua Rp96.000.
+   - b. Tekan **Atur Potongan** pada Naura, centang juga `SPP September 2026`, tekan Simpan Potongan. → Pemberitahuan kuning "Tidak terpotong: SPP September 2026 (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya)." Potongan tetap Rp160.000.
+   - c. Tekan **Cetak Tanda Terima** (tombol di atas tabel). → Tab baru berisi tanda terima kelas B2, Naura dengan potongan Rp160.000 dan diterima Rp96.000.
+   - d. Tekan **Serahkan** pada Naura: Akun Kas `Kas Tunai`, Penerima `Rudi Setiawan`, tekan Sudah Diserahkan. → "Tabungan Naura Anindita Setiawan diserahkan. Diterima orang tua Rp96.000." Barisnya hilang dari daftar.
+   - e. Centang `Najwa Salma Lesmana` (Rp25.000) dan `Maryam Husna Halim` (Rp5.000), tekan **Serahkan** di bilah atas: Akun Kas `Kas Tunai`, Penerima biarkan pilihan pertama di tiap baris, Sudah Diserahkan. → "2 anak diserahkan."
+   - → Tunggakan SPP Agustus 2026 Naura Lunas; saldo tabungan ketiganya Rp0 (cek di Saldo Tabungan dan di portal `wali08`, wali Naura); Kas Tunai berkurang Rp96.000 + Rp25.000 + Rp5.000 = Rp126.000; Laporan Kas dan Laporan Tabungan cocok.
+4. ❌ Cari `Naura Anindita Setiawan` di Pembagian Akhir Tahun. → Tidak ada, karena saldonya sudah nol, jadi tidak dapat diserahkan lagi.
 
 ### M3. Kenaikan kelas 💻
 
