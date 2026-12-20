@@ -52,7 +52,7 @@ class Datatable
 
     public const MODE_TAMBAH = 'tambah';
 
-    /** @var WeakMap<object, array<class-string, true>>|null kelas halaman yang kait bilah alatnya sudah dipasang, per aplikasi */
+    /** @var WeakMap<object, array<string, bool>>|null kelas halaman yang kait bilah alatnya sudah dipasang, per aplikasi */
     private static ?WeakMap $terpasang = null;
 
     /** @var array<class-string, object> halaman Livewire terkini per kelas, dibaca kait bilah alat */
