@@ -30,7 +30,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Selesai dibahas 2026-12-20 |
 | 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Selesai dibahas 2026-12-20 |
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Selesai dibahas 2026-12-20 |
-| 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
+| 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Selesai dibahas 2026-12-21 |
 | 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Aturan dan istilah selesai dibahas 2026-12-21. Pemilik projek masih meninjau daftar teks, hasilnya ditambahkan di bagian Keputusan kelompok 20 |
 | - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Cakupan dan aturan notifikasi disetujui 2026-12-21. Poin 147 selesai 2026-12-21, sisanya belum dibuat task |
 
@@ -550,6 +550,34 @@ Rancangan email yang disetujui: https://claude.ai/artifact/5Jr9UjGvvZXJ7pNENcysY
 **Saat dikerjakan**
 - Dokumen yang diperbarui: `docs/ui-ux.md` (desain email dan kisi kartu landing), `docs/arsitektur.md` bagian 3 (email), `docs/database.md`, `docs/alur-dan-aturan.md`, `docs/skenario-uji.md`, dan `docs/tasks.md`.
 - Tes: logo bawaan muncul di email saat logo belum diunggah, baris bantuan menurut Pengaturan, urutan galeri menurut waktu unggah, kartu dengan foto sendiri, dan batas jenis serta ukuran berkas.
+
+#### 19. Surat dari Word (2026-12-21)
+
+**Uji kelayakan teknis (2026-12-21)**
+- Diuji dengan `TemplateProcessor` PhpWord 1.4 yang sudah terpasang (PHP murni, berjalan di shared hosting): surat uji bergaya Word dengan kop di header, nomor di tabel, dan penanda yang sengaja dipecah menjadi beberapa run seperti hasil Word. Hasilnya dirender dan dilihat sebagai gambar.
+- Berhasil: penanda yang terpecah tetap terbaca, nomor terisi di isi dan header, gambar tanda tangan yang sudah digabung dengan stempel (GD) tertempel di tempat penanda, format surat lain tidak berubah, dan berkas hasil terbaca ulang.
+- Batasan: format nomor mengikuti format huruf awal penanda. Berkas Word tidak dapat diubah menjadi PDF yang rapi di shared hosting tanpa LibreOffice (arsi 6). Penanda memakai bentuk `${…}` bawaan PhpWord, karena bentuk lain mudah rusak saat Word memecah teks.
+
+**Cara kerja baru (152), hibrida**
+- Jenis Surat (Admin): nama, kode jenis, sumber data (murid, pegawai, atau tanpa data), dan template Word opsional sebagai pengganti editor TipTap. Template dipakai untuk surat berulang (misalnya Surat Keterangan Aktif) dan boleh memuat penanda isian otomatis dari daftar isian yang sudah ada (`${nama_murid}`, `${nis}`, `${kelas}`, dan seterusnya). Sistem menyediakan contoh template dan daftar penanda dengan tombol salin.
+- Buat Surat (Operator): jika jenisnya punya template, Operator memilih murid atau pegawai dan sistem membuat draf Word yang sudah terisi. Jika tidak, Operator mengunggah berkas Word buatannya sendiri.
+- Penanda: `${nomor}` wajib. `${tanggal}` (diisi tanggal terbit, agar sesuai dengan bulan Romawi di nomor), `${ttd}` (tanda tangan dan stempel), `${nama_penanda}`, `${nuptk_penanda}`, dan `${jabatan_penanda}` (dari Pengaturan, sehingga template tidak diubah saat Kepala RA berganti) opsional. Berkas dengan penanda yang tidak dikenal, atau penanda isian murid atau pegawai yang tidak sesuai sumber data jenisnya, ditolak dengan menyebut penandanya.
+- Draf: berkas dapat diunduh, diedit di Word, lalu diunggah ulang untuk menggantinya. Pratinjau lembar surat diganti daftar penanda yang ditemukan (Nomor, Tanda tangan, Tanggal, dan isian lain).
+- Terbit: sistem mengisi nomor, tanggal, dan data penanda tangan, lalu menempel gambar tanda tangan Kepala RA yang digabung dengan stempel di `${ttd}` bila gambar yang cocok dengan penanda tangan sudah diunggah. Tanpa gambar yang cocok, penanda diganti ruang kosong untuk tanda tangan basah. Berkas terbit disimpan dan tidak dapat diubah.
+- Unduhan dan arsip: surat diunduh sebagai Word. PDF dibuat Operator dari Word bila perlu. Scan atau PDF final tetap boleh diunggah ke arsip (tidak wajib).
+- Tetap: aturan nomor surat, status Draf, Terbit, dan Dibatalkan, pembatalan beralasan, log, pencarian arsip, dan surat murid yang tampil di halaman murid.
+- Dihapus: editor TipTap (`EditorSurat`), template HTML, kop dan blok tanda tangan buatan sistem untuk surat, pilihan kertas A4 atau F4 (diatur di Word), PDF surat, PDF bercap DRAF, dan pratinjau surat (keputusan kelompok 7 poin 78 untuk surat diganti). Kop dari Pengaturan tetap dipakai kuitansi, tanda terima, dan laporan.
+- Tidak dipakai: layanan konversi PDF di luar (data murid keluar ke pihak ketiga dan berbiaya) dan pindah ke VPS.
+
+**Keamanan dan performa**
+- Hanya `.docx` sampai 5 MB. `.doc` dan `.docm` (bermakro) ditolak, berkas berisi `vbaProject.bin` ditolak, dan jumlah serta ukuran isi zip setelah dibuka dibatasi agar tidak membengkak. Berkas disimpan privat dan diunduh lewat aplikasi dengan pemeriksaan izin.
+- Pengisian penanda berlangsung di memori, kurang dari satu detik per surat, tanpa antrean dan tanpa layanan luar.
+
+**Saat dikerjakan**
+- Task Sulit (Opus high). Spec ditunjukkan ke pemilik projek dan disetujui sebelum coding.
+- Sistem belum dipakai, jadi data surat lama tidak dipindahkan. Kolom HTML template dan isi surat diganti kolom berkas.
+- Dokumen yang diperbarui: `docs/alur-dan-aturan.md` bagian 11, `docs/arsitektur.md` bagian 6 (Template surat dan tabel PDF lain), `docs/database.md` (`jenis_surat`, `surat`), `docs/ui-ux.md` (halaman Jenis Surat, Buat Surat, dan pratinjau), `docs/skenario-uji.md`, dan `docs/tasks.md`.
+- Tes: penanda terpecah tetap terbaca, `${nomor}` wajib, penanda tak dikenal dan penanda tak sesuai sumber data ditolak, isian otomatis terisi dari murid atau pegawai, gambar hanya tertempel saat terbit dan bila cocok dengan penanda tangan, berkas terbit tidak berubah, penolakan `.docm` dan berkas zip yang membengkak, dan izin unduhan.
 
 #### 20. Diksi dan bahasa (2026-12-21)
 
