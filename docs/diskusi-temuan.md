@@ -23,7 +23,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 1 | 9. Keuangan: alur, tanggal, dan urutan data | Opus high | Menyentuh pembayaran Sah, catatan kas, tutup buku, dan laporan. Salah putus berarti koreksi data uang | Selesai dibahas 2026-12-20 |
 | 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Selesai dibahas 2026-12-20 |
 | 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Selesai dibahas 2026-12-20 |
-| 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Belum dibahas |
+| 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Selesai dibahas 2026-12-20 |
 | 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Belum dibahas |
 | 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Belum dibahas |
 | 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Belum dibahas |
@@ -247,6 +247,51 @@ Rancangan tampilan 175 dan 186 yang disetujui: https://claude.ai/artifact/H4WpM1
 
 **Salman Alfarisi tidak tampil (143)**
 - Tidak dikerjakan. Pemilik projek lupa menghapus poin ini. Penyebabnya saringan periode bawaan Pendaftaran, bukan data hilang.
+
+#### 12. Absensi pegawai dan Guru Qiraati (2026-12-20)
+
+**Toleransi telat dan pulang cepat (102)**
+- Pengaturan Jam Kerja mendapat satu isian "Toleransi (menit)", bawaan 15, berlaku untuk telat dan pulang cepat.
+- Nilainya disalin ke setiap baris `absensi_pegawai` saat baris dibuat (kolom baru), seperti jam resmi, sehingga mengubah toleransi tidak mengubah rekap bulan lalu. Baris yang sudah ada diisi 15.
+- Contoh jam kerja 07.00–12.00: masuk 07.15 masih tepat waktu, 07.16 Terlambat. Pulang 11.45 tidak pulang cepat, 11.44 Pulang cepat. Perbandingan per menit.
+- Jumlah menit telat dihitung dari jam resmi, bukan dari batas toleransi: masuk 07.20 tampil "Terlambat 20 menit" di layar kartu dan laporan.
+- Berlaku untuk absen kartu, ponsel, dan koreksi. Performa: tanpa kueri tambahan.
+
+**Koreksi tanpa mengetik jam (154)**
+- Keadaan Hadir di jendela Koreksi diganti dua pilihan: **Datang** (Tepat waktu, bawaan, atau Terlambat) dan **Pulang** (Sesuai jam pulang, bawaan, Pulang cepat, atau Tidak absen pulang).
+- Tepat waktu dan Sesuai jam pulang menyimpan jam resmi hari itu dengan metode koreksi. Kotak jam hanya muncul dan wajib untuk Terlambat dan Pulang cepat, agar Absen Saya dan laporan tidak menampilkan jam karangan.
+- Jika pegawai sudah absen Masuk lewat kartu atau ponsel, jam masuk aslinya dipertahankan dan Operator cukup memilih bagian Pulang. Jika hari ini belum lewat jam pulang resmi, pilihan Sesuai jam pulang tidak tersedia (jam di masa depan tetap ditolak).
+- Alasan tetap wajib, dan log tetap mencatat nilai lama dan baru.
+
+**Koreksi massal (154)**
+- Untuk kejadian yang menggagalkan absen banyak pegawai sekaligus, misalnya mati listrik, internet putus, atau HP absensi mati. Aksi "Tandai Hadir" di halaman Absensi Pegawai untuk beberapa pegawai pada satu tanggal, dengan satu alasan.
+- Hasilnya sama dengan koreksi satu per satu memakai Tepat waktu dan Sesuai jam pulang. Pegawai yang sudah absen Masuk hanya dilengkapi Pulang-nya. Pegawai yang hari itu tercatat tidak hadir dengan keterangan tidak dapat dipilih.
+- Pemegang izin koreksi tidak dapat memilih dirinya sendiri. Setiap pegawai dicatat terpisah di log. Performa: satu transaksi, sebanyak pegawai yang dipilih.
+
+**Urutan jenis ketidakhadiran (103)**
+- Isian dan kolom `urutan` dihapus. Kolom rekap dan pilihan dropdown mengikuti urutan dibuat: Sakit, Izin, Cuti melahirkan, Cuti kematian, lalu jenis baru di belakang.
+
+**Peta pemilih koordinat (100)**
+- Peta Leaflet dan OpenStreetMap yang sudah dipakai di Data Tambahan portal wali dipasang di:
+  - Titik Absen: pin yang dapat digeser, lingkaran radius, dan tombol "Pakai Lokasi Saya".
+  - Isi Halaman, lokasi peta situs sekolah: pin.
+  - Tambah dan Ubah Murid di panel staf, koordinat rumah: peta yang sama dengan portal wali.
+- Isian lintang dan bujur tetap ada dan ikut berubah saat pin digeser.
+- Performa: skrip peta hanya dimuat di halaman itu, gambar peta diambil peramban dari OpenStreetMap, tanpa beban server.
+
+**Tampilan kalender (101)**
+- Hari Libur: kalender bulanan dengan blok libur. Klik tanggal untuk menambah libur di tanggal itu, klik blok untuk mengubahnya. Daftar tetap ada sebagai tampilan kedua (Kalender | Daftar).
+- Belum Diisi: kalender bulanan berisi jumlah kelas yang belum diisi per hari. Klik tanggal menampilkan daftar kelasnya beserta tombol isi.
+- Absen Saya dan rincian per pegawai di Rekap Absensi Pegawai juga memakai kalender bulanan. Absensi anak di portal wali dibahas di kelompok 14.
+- Kalender dibuat sendiri dengan Blade dan Alpine, tanpa FullCalendar. Rancangannya ditunjukkan di artefak saat task dikerjakan. Performa: satu kueri per bulan yang dibuka.
+
+**Guru Qiraati (187)**
+- Tanda Guru Qiraati dapat dipasang pada wali kelas atau guru pendamping. Tetap satu Guru Qiraati per kelas pada satu tanggal, dan ia tetap tidak bertugas di kelas lain pada tahun ajaran itu.
+- Tanpa perubahan database. Yang disesuaikan: `SimpanPenugasanGuru`, form Penugasan Guru, pesan "Tandai salah satu guru pendampingnya" di Pengisian Rapor hafalan, alur 9, `docs/database.md` kolom `guru_qiraati`, dan tesnya.
+- Wali kelas yang sekaligus Guru Qiraati mengisi, mengajukan, dan menandatangani kedua rapor.
+
+**Istilah "layar kartu" (105)**
+- Dibahas di kelompok 20.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
