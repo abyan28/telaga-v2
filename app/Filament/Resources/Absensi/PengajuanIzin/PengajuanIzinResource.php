@@ -73,6 +73,29 @@ class PengajuanIzinResource extends Resource
     }
 
     /**
+     * Kelas yang muncul di saringan Kelas, sejalan dengan batas data daftar: semua kelas bagi pemegang izin lihat absensi
+     * atau proses izin semua kelas, dan hanya kelas yang diampu sebagai wali kelas bagi yang lain.
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanKelas(): array
+    {
+        $akun = Auth::user();
+
+        if (! $akun instanceof Akun) {
+            return [];
+        }
+
+        $kelas = Kelas::query();
+
+        if (! $akun->can('absensi.lihat')) {
+            $kelas->dapatDipilihOleh($akun, Izin::AbsensiProsesIzinKelas, hanyaWaliKelas: true);
+        }
+
+        return $kelas->orderBy('nama')->pluck('nama', 'id')->all();
+    }
+
+    /**
      * Jumlah pengajuan yang menunggu, sebagai lencana menu.
      */
     public static function getNavigationBadge(): ?string
@@ -116,7 +139,7 @@ class PengajuanIzinResource extends Resource
                 ])
                 ->filters([
                     SelectFilter::make('jenis')->label('Jenis')->options(JenisPengajuanIzin::pilihan()),
-                    SelectFilter::make('kelas_id')->label('Kelas')->options(fn (): array => Kelas::query()->orderBy('nama')->pluck('nama', 'id')->all()),
+                    SelectFilter::make('kelas_id')->label('Kelas')->options(fn (): array => self::pilihanKelas()),
                 ]),
             [
                 Action::make('rincian')

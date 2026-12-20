@@ -109,6 +109,26 @@ class VerifikasiPembayaran extends Page
     }
 
     /**
+     * Membuka jendela Sahkan atau Tolak. Jika pembayaran sudah diproses di jendela lain sejak halaman ini dibuka,
+     * jendela tidak dibuka (tombolnya sudah tersembunyi karena status terbaru). Pengguna diberi tahu dan halaman
+     * disegarkan, bukan memuat ulang diam-diam (catatan 164).
+     *
+     * @param  array<string, mixed>  $arguments
+     * @param  array<string, mixed>  $context
+     */
+    public function mountAction(string $name, array $arguments = [], array $context = []): mixed
+    {
+        if (in_array($name, ['sahkan', 'tolak'], true) && ! $this->bolehVerifikasi() && Gate::allows('pembayaran.verifikasi')) {
+            $this->segarkan();
+            Notification::make()->danger()->title('Pembayaran ini sudah diproses')->body("Pembayaran ini sudah berstatus {$this->pembayaran()->status->label()}. Halaman dimuat ulang dengan status terbarunya.")->persistent()->send();
+
+            return null;
+        }
+
+        return parent::mountAction($name, $arguments, $context);
+    }
+
+    /**
      * Tombol Sahkan: menandai pembayaran Sah dengan pembagian yang sedang diisi.
      */
     public function sahkanAction(): Action

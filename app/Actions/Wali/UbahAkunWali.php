@@ -56,7 +56,15 @@ class UbahAkunWali
             [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $wali->only(['nama', 'no_hp']));
 
             if ($nilaiLama !== [] || $nilaiBaru !== []) {
-                $this->catat->handle(AksiLog::Ubah, "mengubah akun wali {$wali->nama}", $wali, $nilaiLama, $nilaiBaru, pelaku: $pelaku);
+                $this->catat->handle(
+                    AksiLog::Ubah,
+                    "mengubah akun wali {$wali->nama} ({$wali->username})",
+                    $wali,
+                    $nilaiLama,
+                    $nilaiBaru,
+                    dataTambahan: ['username' => $wali->username],
+                    pelaku: $pelaku,
+                );
             }
 
             if ($isian['email'] !== $wali->email) {
@@ -93,11 +101,11 @@ class UbahAkunWali
 
         $this->catat->handle(
             AksiLog::EmailGanti,
-            "mengganti email akun {$wali->nama}",
+            "mengganti email akun {$wali->nama} ({$wali->username})",
             $wali,
             nilaiLama: ['email' => $emailLama, 'status' => $statusLama],
             nilaiBaru: ['email' => $emailBaru, 'status' => $wali->status],
-            dataTambahan: ['oleh_admin' => false],
+            dataTambahan: ['oleh_admin' => false, 'username' => $wali->username],
             pelaku: $pelaku,
         );
 

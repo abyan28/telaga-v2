@@ -333,6 +333,15 @@ class ImporSaldoAwalTest extends TestCase
         $jalur = tempnam(sys_get_temp_dir(), 'tmpl').'.xlsx';
         file_put_contents($jalur, app(TemplateTunggakan::class)->buat());
 
+        // Dropdown harus tampil di sel: di berkas .xlsx, showDropDown="1" justru menyembunyikan panahnya (catatan 188).
+        $zip = new \ZipArchive;
+        $zip->open($jalur);
+        $lembarData = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $this->assertStringContainsString('<dataValidation type="list"', $lembarData);
+        $this->assertSame(2, substr_count($lembarData, 'type="list"'));
+        $this->assertStringNotContainsString('showDropDown="1"', $lembarData);
+
         $buku = IOFactory::load($jalur);
         $this->assertSame(['Tunggakan', 'Petunjuk', 'Pilihan'], $buku->getSheetNames());
         $pilihan = $buku->getSheetByNameOrThrow('Pilihan');

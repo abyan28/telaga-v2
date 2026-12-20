@@ -3,6 +3,7 @@
 namespace Tests\Feature\Keuangan;
 
 use App\Actions\Keuangan\CatatPembayaran;
+use App\Actions\Keuangan\SahkanPembayaran;
 use App\Actions\Keuangan\UnggahBuktiPembayaran;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Keuangan\KodeJenisTagihan;
@@ -19,6 +20,7 @@ use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Pengembalian;
 use App\Models\Keuangan\Tagihan;
+use App\Models\Keuangan\TransaksiKas;
 use App\Models\Sistem\Akun;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
@@ -173,6 +175,47 @@ class PembayaranHalamanTest extends TestCase
 
         $this->assertSame(StatusTagihan::BelumDibayar, $this->statusTagihan($kegiatan));
         $this->assertSame(100_000, $pangkal->fresh()->terbayar);
+    }
+
+    public function test_sahkan_di_jendela_kedua_yang_basi_ditolak_dengan_pesan_dan_kas_tidak_bertambah_dua_kali(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Nabila']);
+        $tagihan = $this->buatTagihanUji($murid);
+        $pembayaran = $this->unggah($this->wali($murid), [$tagihan], 50_000);
+        $bendahara = $this->sebagai(PeranBawaan::Bendahara);
+
+        // Jendela kedua dibuka saat bukti masih menunggu, lalu jendela pertama mengesahkannya lebih dulu (catatan 164).
+        $jendelaKedua = Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])->assertActionVisible('sahkan');
+        app(SahkanPembayaran::class)->handle($bendahara, $pembayaran);
+        $kasSesudahPertama = TransaksiKas::query()->count();
+        $this->assertSame(1, $kasSesudahPertama);
+
+        $jendelaKedua
+            ->callAction('sahkan')
+            ->assertNotified('Pembayaran ini sudah diproses')
+            ->assertActionHidden('sahkan')
+            ->assertActionHidden('tolak')
+            ->assertSee('Sah');
+
+        $jendelaKetiga = Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id]);
+        $this->assertSame($kasSesudahPertama, TransaksiKas::query()->count());
+        $this->assertSame(50_000, $tagihan->fresh()->terbayar);
+        $jendelaKetiga->assertActionHidden('sahkan');
+    }
+
+    public function test_tolak_di_jendela_kedua_yang_basi_ditolak_dengan_pesan(): void
+    {
+        $murid = $this->buatMurid();
+        $tagihan = $this->buatTagihanUji($murid);
+        $pembayaran = $this->unggah($this->wali($murid), [$tagihan], 50_000);
+        $bendahara = $this->sebagai(PeranBawaan::Bendahara);
+
+        $jendelaKedua = Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id]);
+        app(SahkanPembayaran::class)->handle($bendahara, $pembayaran);
+
+        $jendelaKedua->callAction('tolak', ['alasan' => 'Terlambat'])->assertNotified('Pembayaran ini sudah diproses');
+
+        $this->assertSame(StatusPembayaran::Sah, $pembayaran->fresh()->status);
     }
 
     public function test_pilihan_tagihan_catat_pembayaran_menandai_dan_mengunci_tagihan_yang_buktinya_menunggu(): void

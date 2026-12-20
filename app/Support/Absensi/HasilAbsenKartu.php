@@ -72,6 +72,20 @@ final class HasilAbsenKartu
     }
 
     /**
+     * Judul lencana di layar: penolakan saat pendaftaran kartu memakai "Pendaftaran gagal", bukan "Absen ditolak".
+     */
+    public function judul(): string
+    {
+        return match (true) {
+            $this->hasil === self::MASUK => 'Masuk berhasil',
+            $this->hasil === self::PULANG => 'Pulang berhasil',
+            $this->hasil === self::TERDAFTAR => 'Kartu terdaftar',
+            $this->alasan?->saatPendaftaran() === true => 'Pendaftaran gagal',
+            default => 'Absen ditolak',
+        };
+    }
+
+    /**
      * Bentuk larik untuk Livewire dan JavaScript.
      *
      * @return array<string, mixed>
@@ -80,6 +94,7 @@ final class HasilAbsenKartu
     {
         return [
             'hasil' => $this->hasil,
+            'judul' => $this->judul(),
             'alasan' => $this->alasan?->value,
             'pesan' => $this->pesan,
             'suara' => $this->suara,

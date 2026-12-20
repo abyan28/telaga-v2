@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Kesiswaan\Murid;
 
 use App\Enums\Kesiswaan\JenisKelamin;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Enums\Sistem\Izin;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\BuatMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\DaftarMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
@@ -70,6 +71,28 @@ class MuridResource extends Resource
     }
 
     /**
+     * Kelas tahun ajaran Aktif yang muncul di saringan Kelas: semua bagi pemegang izin semua kelas, dan hanya kelas
+     * yang pernah atau sedang diampu bagi guru (sejalan dengan batas data daftar).
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanKelas(): array
+    {
+        $akun = Auth::user();
+
+        if (! $akun instanceof Akun) {
+            return [];
+        }
+
+        return Kelas::query()
+            ->dapatDipilihOleh($akun, Izin::MuridLihatKelas, termasukLampau: true)
+            ->whereHas('tahunAjaran', fn (Builder $tahun) => $tahun->whereKey(TahunAjaran::aktif()?->id))
+            ->orderBy('nama')
+            ->pluck('nama', 'id')
+            ->all();
+    }
+
+    /**
      * Formulir Tambah dan Ubah.
      */
     public static function form(Schema $schema): Schema
@@ -132,12 +155,7 @@ class MuridResource extends Resource
                 ->filters([
                     SelectFilter::make('kelas')
                         ->label('Kelas')
-                        ->options(fn (): array => Kelas::query()
-                            ->with('tahunAjaran')
-                            ->whereHas('tahunAjaran', fn (Builder $tahun) => $tahun->whereKey(TahunAjaran::aktif()?->id))
-                            ->orderBy('nama')
-                            ->pluck('nama', 'id')
-                            ->all())
+                        ->options(fn (): array => self::pilihanKelas())
                         ->query(fn (Builder $query, array $data): Builder => filled($data['value'] ?? null)
                             ? $query->whereHas('penempatanHariIni', fn (Builder $p) => $p->where('kelas_id', $data['value']))
                             : $query),

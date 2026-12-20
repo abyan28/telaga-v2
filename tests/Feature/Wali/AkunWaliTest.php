@@ -263,6 +263,17 @@ class AkunWaliTest extends TestCase
         $this->assertSame(['nama' => 'Nama Baru', 'no_hp' => '085611112222'], LogAktivitas::query()->where('aksi', 'ubah')->sole()->nilai_baru);
     }
 
+    public function test_log_ubah_akun_wali_memuat_username_akun(): void
+    {
+        $wali = $this->wali();
+
+        app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'Nama Baru', 'email' => $wali->email, 'no_hp' => '085611112222']);
+
+        $log = LogAktivitas::query()->where('aksi', 'ubah')->sole();
+        $this->assertStringContainsString($wali->username, $log->keterangan);
+        $this->assertSame($wali->username, $log->data_tambahan['username']);
+    }
+
     public function test_mengganti_email_wali_aktif_membuatnya_belum_aktif_dan_mengirim_tautan_ke_email_baru(): void
     {
         Notification::fake();

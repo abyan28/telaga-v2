@@ -43,7 +43,19 @@ class ImporMuridBerkasTest extends TestCase
         $tahunLain = $this->buatTahun(2027);
         $this->buatKelas($tahunLain, 'A9');
 
-        $buku = $this->bukaTemplate(app(TemplateMurid::class)->buat($tahun));
+        $isiBerkas = app(TemplateMurid::class)->buat($tahun);
+
+        // Panah dropdown harus tampil di sel: showDropDown="1" di berkas .xlsx justru menyembunyikannya (catatan 188).
+        $jalur = tempnam(sys_get_temp_dir(), 'tmpl').'.xlsx';
+        file_put_contents($jalur, $isiBerkas);
+        $zip = new \ZipArchive;
+        $zip->open($jalur);
+        $lembarData = (string) $zip->getFromName('xl/worksheets/sheet1.xml');
+        $zip->close();
+        $this->assertStringContainsString('type="list"', $lembarData);
+        $this->assertStringNotContainsString('showDropDown="1"', $lembarData);
+
+        $buku = $this->bukaTemplate($isiBerkas);
 
         $this->assertSame([TemplateMurid::LEMBAR_DATA, 'Petunjuk', 'Pilihan'], $buku->getSheetNames());
         $this->assertSame(Worksheet::SHEETSTATE_HIDDEN, $buku->getSheetByName('Pilihan')->getSheetState());

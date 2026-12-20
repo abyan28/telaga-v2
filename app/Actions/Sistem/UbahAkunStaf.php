@@ -82,7 +82,15 @@ class UbahAkunStaf
         [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $akun->only(['nama', 'no_hp']));
 
         if ($nilaiLama !== [] || $nilaiBaru !== []) {
-            $this->catat->handle(AksiLog::Ubah, "mengubah akun staf {$akun->nama}", $akun, $nilaiLama, $nilaiBaru, pelaku: $pelaku);
+            $this->catat->handle(
+                AksiLog::Ubah,
+                "mengubah akun staf {$akun->nama} ({$akun->username})",
+                $akun,
+                $nilaiLama,
+                $nilaiBaru,
+                dataTambahan: ['username' => $akun->username],
+                pelaku: $pelaku,
+            );
         }
     }
 
@@ -123,11 +131,11 @@ class UbahAkunStaf
 
         $this->catat->handle(
             AksiLog::EmailGanti,
-            "mengganti email akun {$akun->nama}",
+            "mengganti email akun {$akun->nama} ({$akun->username})",
             $akun,
             nilaiLama: ['email' => $emailLama, 'status' => $statusLama],
             nilaiBaru: ['email' => $emailBaru, 'status' => $akun->status],
-            dataTambahan: ['oleh_admin' => true],
+            dataTambahan: ['oleh_admin' => true, 'username' => $akun->username],
             pelaku: $pelaku,
         );
 

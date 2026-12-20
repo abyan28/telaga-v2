@@ -187,6 +187,7 @@ class AbsenKartuTest extends TestCase
         $hasil = $this->tap('04:00:00:00:00:00:99');
 
         $this->assertSame(AlasanTolakKartu::KartuTidakDikenal, $hasil->alasan);
+        $this->assertSame('Absen ditolak', $hasil->judul());
         $this->assertNull($hasil->nama);
         $this->assertSame(0, AbsensiPegawai::query()->count());
         $this->assertSame(0, LogAktivitas::query()->where('aksi', 'like', 'absensi_pegawai.%')->count());
@@ -389,6 +390,8 @@ class AbsenKartuTest extends TestCase
         $token = app(MintaPendaftaranKartu::class)->handle($operator, $pegawaiRekan, $this->perangkat);
         $hasil = $this->tap(self::KARTU_GURU);
         $this->assertSame(AlasanTolakKartu::NomorGanda, $hasil->alasan);
+        // Penolakan saat mendaftarkan kartu tidak disebut "Absen ditolak" (catatan 159).
+        $this->assertSame('Pendaftaran gagal', $hasil->judul());
         $status = $pendaftaran->status($token);
         $this->assertSame('gagal', $status['status']);
         $this->assertStringContainsString('Ani Lestari', $status['pesan']);
@@ -398,6 +401,7 @@ class AbsenKartuTest extends TestCase
         $operator->peran()->detach();
         $hasil = $this->tap('04:77:88:99:AA:BB:CC');
         $this->assertSame(AlasanTolakKartu::PendaftaranGagal, $hasil->alasan);
+        $this->assertSame('Pendaftaran gagal', $hasil->toArray()['judul']);
         $this->assertSame('gagal', $pendaftaran->status($token)['status']);
         $this->assertNull($pegawaiRekan->fresh()->kartu_nfc);
     }

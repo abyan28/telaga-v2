@@ -225,6 +225,21 @@ class AkunStafTest extends TestCase
         $this->assertSame(['nama' => 'Siti Aminah', 'no_hp' => '082222222222'], $log->nilai_baru);
     }
 
+    public function test_log_ubah_akun_dan_ganti_email_memuat_username_akun(): void
+    {
+        $admin = $this->admin();
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'no_hp' => '081111111111', 'email' => 'siti@contoh.test', 'username' => 'siti.guru']);
+
+        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => 'Siti Aminah', 'email' => 'siti.baru@contoh.test', 'no_hp' => '082222222222']));
+
+        $logUbah = LogAktivitas::query()->where('aksi', 'ubah')->sole();
+        $logEmail = LogAktivitas::query()->where('aksi', 'akun.email_ganti')->sole();
+        $this->assertStringContainsString('siti.guru', $logUbah->keterangan);
+        $this->assertSame('siti.guru', $logUbah->data_tambahan['username']);
+        $this->assertStringContainsString('siti.guru', $logEmail->keterangan);
+        $this->assertSame('siti.guru', $logEmail->data_tambahan['username']);
+    }
+
     public function test_simpan_tanpa_perubahan_tidak_menulis_log(): void
     {
         $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti Aminah', 'no_hp' => '081234567890', 'email' => 'siti.aminah@contoh.test']);

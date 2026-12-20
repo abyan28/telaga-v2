@@ -3,6 +3,8 @@
 namespace App\Models\Kesiswaan;
 
 use App\Enums\Kesiswaan\JenisPenugasan;
+use App\Enums\Sistem\Izin;
+use App\Enums\Sistem\LingkupData;
 use App\Models\Sistem\Akun;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -116,6 +118,24 @@ class Kelas extends Model
                 $penugasan->where('jenis', JenisPenugasan::WaliKelas);
             }
         });
+    }
+
+    /**
+     * Kelas yang boleh dipilih akun di filter atau isian pilihan kelas, menurut lingkup izinnya: semua kelas bagi pemegang
+     * izin semua kelas, kelas yang diampu bagi pemegang izin kelas sendiri (hanya wali kelas jika `$hanyaWaliKelas`,
+     * dan termasuk penugasan yang sudah selesai jika `$termasukLampau`), dan tidak ada bagi akun tanpa izin itu.
+     * Batas data barisnya tetap diperiksa di kueri tabel masing-masing.
+     *
+     * @param  Builder<Kelas>  $query
+     * @return Builder<Kelas>
+     */
+    public function scopeDapatDipilihOleh(Builder $query, Akun $akun, Izin $izin, bool $hanyaWaliKelas = false, bool $termasukLampau = false): Builder
+    {
+        return match ($akun->lingkupIzin($izin)) {
+            LingkupData::Semua => $query,
+            LingkupData::Kelas => $termasukLampau ? $query->pernahDiampuOleh($akun) : $query->diampuOleh($akun, hanyaWaliKelas: $hanyaWaliKelas),
+            null => $query->whereRaw('1 = 0'),
+        };
     }
 
     /**

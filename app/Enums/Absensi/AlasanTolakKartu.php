@@ -16,4 +16,12 @@ enum AlasanTolakKartu: string
     case TerlaluBanyakTap = 'terlalu_banyak_tap';
     case NomorGanda = 'nomor_ganda';
     case PendaftaranGagal = 'pendaftaran_gagal';
+
+    /**
+     * Penolakan yang terjadi pada mode pendaftaran kartu, bukan saat absen. Layar menyebutnya "Pendaftaran gagal".
+     */
+    public function saatPendaftaran(): bool
+    {
+        return in_array($this, [self::NomorGanda, self::PendaftaranGagal], true);
+    }
 }

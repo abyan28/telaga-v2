@@ -75,7 +75,7 @@ class TemplateExcel
         $validasi->setType(DataValidation::TYPE_LIST);
         $validasi->setErrorStyle(DataValidation::STYLE_STOP);
         $validasi->setAllowBlank(true);
-        $validasi->setShowDropDown(false);
+        $validasi->setShowDropDown(true);
         $validasi->setShowErrorMessage(true);
         $validasi->setErrorTitle('Pilihan tidak dikenal');
         $validasi->setError('Pilih salah satu dari daftar.');

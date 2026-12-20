@@ -8,6 +8,7 @@ use App\Actions\Keuangan\BayarDariTabungan;
 use App\Actions\Keuangan\TarikTabungan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Keuangan\JenisMutasiTabungan;
+use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Clusters\MenuTabungan;
 use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
@@ -120,6 +121,28 @@ class SaldoTabunganResource extends Resource
     }
 
     /**
+     * Kelas tahun ajaran Aktif yang muncul di saringan Kelas, sejalan dengan batas data daftar: semua kelas bagi pemegang
+     * izin tabungan semua murid, dan hanya kelas yang diampu sebagai wali kelas bagi yang lain.
+     *
+     * @return array<int, string>
+     */
+    public static function pilihanKelas(): array
+    {
+        $akun = Auth::user();
+
+        if (! $akun instanceof Akun) {
+            return [];
+        }
+
+        return Kelas::query()
+            ->dapatDipilihOleh($akun, Izin::TabunganLihatKelas, hanyaWaliKelas: true)
+            ->where('tahun_ajaran_id', TahunAjaran::aktif()->id ?? 0)
+            ->orderBy('nama')
+            ->pluck('nama', 'id')
+            ->all();
+    }
+
+    /**
      * Daftar saldo per murid dengan aksi tabungan.
      */
     public static function table(Table $table): Table
@@ -158,7 +181,7 @@ class SaldoTabunganResource extends Resource
                 ->filters([
                     SelectFilter::make('kelas')
                         ->label('Kelas')
-                        ->options(fn (): array => Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()->id ?? 0)->orderBy('nama')->pluck('nama', 'id')->all())
+                        ->options(fn (): array => self::pilihanKelas())
                         ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null) ? $query : $query->whereIn(
                             'murid.id',
                             PenempatanKelas::query()->berlakuPada(now())->where('kelas_id', $data['value'])->select('murid_id'),

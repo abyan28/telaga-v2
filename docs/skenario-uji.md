@@ -254,7 +254,7 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### C3. Daftar murid, saringan, dan unduh 💻 [done]
 
-1. ❌ Masuk `guru`, buka Murid. → Menu unduh data lengkap tidak ada, dan hanya murid A1.
+1. ❌ Masuk `guru`, buka Murid, lalu buka saringan Kelas. → Menu unduh data lengkap tidak ada, hanya murid A1 yang tampil, dan pilihan saringan Kelas hanya berisi A1 (kelas yang diajarnya). Hal yang sama berlaku di saringan Kelas halaman Saldo Tabungan dan Pengajuan Izin.
 2. Masuk `operator`, buka Murid.
 3. ✅ Cari `Aisyah` (hanya Aisyah Putri Contoh yang tampil), hapus pencarian, saring kelas `A1`, urutkan Nama dari A ke Z, sembunyikan kolom NIK lewat tombol kolom, buka halaman 2. → Hasilnya benar, bilah atas tetap satu baris.
 4. ✅ Unduh: "Unduh tabel ini", "Unduh data lengkap", "Ekspor EMIS". → Berkas terbuka, isinya sesuai saringan, NIK tidak berubah jadi angka ilmiah.
@@ -578,7 +578,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 5. ✅ Tolak bukti `wali10` dengan alasan `Nominal tidak sesuai mutasi`. → Ditolak, SPP tetap belum dibayar.
 6. ✅ Masuk `wali10`, Tagihan. → Alasan penolakan terlihat.
 7. Buka bukti `wali26` di dua jendela (`bendahara` dan `admin`).
-8. ✅ Sahkan di jendela pertama. ❌ Sahkan di jendela kedua → ditolak; kas tidak bertambah dua kali.
+8. ✅ Sahkan di jendela pertama. ❌ Klik Sahkan di jendela kedua (halamannya masih menampilkan tombol) → muncul pesan "Pembayaran ini sudah diproses" beserta status terbarunya, halaman tersegarkan; kas tidak bertambah dua kali.
 
 ### D2. Tagihan dan pembatalan [done]
 
@@ -901,7 +901,7 @@ Satu-satunya skenario yang butuh perangkat asli. Siapkan: HP Android dengan Chro
 8. ✅ Tempelkan **kartu A** di bagian belakang HP. → HP hijau "Kartu terdaftar", "Kartu …" dan empat karakter terakhir nomornya. Jendela laptop berubah "Kartu terdaftar: Kartu …XXXX sekarang milik Hendro Prabowo." (menimpa nomor karangan dari C36).
 9. ❌ Tempelkan **kartu B** (belum terdaftar) di HP. → Merah "Absen ditolak", "Kartu tidak dikenal.", tanpa nama dan foto, nada rendah panjang.
 10. ✅ Daftarkan **kartu B** untuk **Lestari Ningsih** dengan cara yang sama (langkah 6 dan 8).
-11. ❌ Di laptop, Hendro Prabowo, Ganti atau Hapus Kartu, Mulai Menunggu Kartu, lalu tempelkan **kartu B**. → HP merah: pendaftaran gagal. Laptop: "Kartu ini sudah terdaftar atas nama Lestari Ningsih. Hapus kartu itu lebih dulu atau pakai kartu lain." Kartu Hendro tetap kartu A.
+11. ❌ Di laptop, Hendro Prabowo, Ganti atau Hapus Kartu, Mulai Menunggu Kartu, lalu tempelkan **kartu B**. → HP merah dengan tulisan "Pendaftaran gagal" (bukan "Absen ditolak"). Laptop: "Kartu ini sudah terdaftar atas nama Lestari Ningsih. Hapus kartu itu lebih dulu atau pakai kartu lain." Kartu Hendro tetap kartu A.
 
 **Absen Masuk dan Pulang**
 

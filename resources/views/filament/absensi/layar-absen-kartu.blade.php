@@ -104,7 +104,7 @@
                 <div style="display: contents;" data-keadaan="profil" x-bind:data-hasil="hasil.hasil"
                      x-bind:class="{ 'lak-tema-hijau': hasil.hasil === 'masuk' || hasil.hasil === 'terdaftar', 'lak-tema-biru': hasil.hasil === 'pulang', 'lak-tema-merah': hasil.hasil === 'ditolak' }">
                     <span class="lak-lencana lak-aksen" data-lencana-status
-                          x-text="{ masuk: 'Masuk berhasil', pulang: 'Pulang berhasil', terdaftar: 'Kartu terdaftar', ditolak: 'Absen ditolak' }[hasil.hasil]"></span>
+                          x-text="hasil.judul ?? { masuk: 'Masuk berhasil', pulang: 'Pulang berhasil', terdaftar: 'Kartu terdaftar', ditolak: 'Absen ditolak' }[hasil.hasil]"></span>
                     <template x-if="hasil.nama">
                         <div class="lak-foto">
                             <svg viewBox="0 0 140 140" aria-hidden="true"><circle cx="70" cy="70" r="62" fill="none" stroke="var(--lembut)" stroke-width="6" /><circle cx="70" cy="70" r="62" fill="none" stroke="var(--aksen)" stroke-width="6" stroke-linecap="round" stroke-dasharray="390" x-bind:stroke-dashoffset="390 - cincin" style="transition: stroke-dashoffset 1s linear;" /></svg>
