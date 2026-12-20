@@ -1,12 +1,157 @@
 # Diskusi temuan pengujian
 
-Pengelompokan temuan di `docs/notes.md` yang belum bertanda `[done]`, dibuat 2026-12-12 setelah pemilik projek menguji sampai poin C di `docs/skenario-uji.md`. Semua temuan terbuka untuk didiskusikan dulu sebelum dibuat rencananya. Angka dalam kurung adalah nomor baris di `docs/notes.md` (sebelum ada baris baru ditambahkan di atasnya).
+Pengelompokan temuan di `docs/notes.md` yang belum bertanda `[done]`. Semua temuan terbuka untuk didiskusikan dulu sebelum dibuat rencananya.
+- Putaran 2 dibuat 2026-12-20 setelah pemilik projek menguji sampai D17 di `docs/skenario-uji.md`.
+- Putaran 1 dibuat 2026-12-12 setelah pengujian sampai poin C. Semua kelompoknya sudah menjadi task di Tahap 12 `docs/tasks.md`.
 
-Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok, lalu ubah Status. Semua kelompok sudah menjadi task di Tahap 12 `docs/tasks.md` (2026-12-12).
+Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok putarannya, lalu ubah Status. Sesi baru melanjutkan kelompok Putaran 2 berstatus "Belum dibahas" dengan urutan terkecil. Putaran 1 sudah selesai seluruhnya dan hanya menjadi rujukan keputusan lama.
 
 Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, walau tidak disebut di keputusannya, yaitu `docs/alur-dan-aturan.md`, `docs/database.md`, `docs/ui-ux.md`, dan `docs/skenario-uji.md`, serta `docs/prd.md` dan `docs/arsitektur.md` jika terkait. Aturan lama diganti, bukan ditambah di sampingnya. Daftar dokumen yang diubah ditulis di spec task.
 
-## Urutan, model, dan effort
+Performa: setiap usulan, termasuk usulan pemilik projek, dinilai dampaknya ke performa sistem sebelum disetujui. Usulan yang menambah kueri, permintaan ke server, atau beban halaman secara berarti disebut terang-terangan beserta jalan keluarnya (permintaan pemilik projek, notes baris 121).
+
+## Putaran 2 (2026-12-20)
+
+Angka dalam kurung adalah nomor baris di `docs/notes.md` per 2026-12-20. Baris 86 sampai 88 sudah selesai di Tahap 13 dan tidak dikelompokkan. Baris 121 bukan temuan, melainkan aturan Performa di atas.
+
+Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "meninjau ulang" beserta kelompok asalnya, supaya keputusan lama diganti, bukan ditumpuk.
+
+### Urutan, model, dan effort (putaran 2)
+
+| Urutan | Kelompok | Model dan effort | Alasan | Status |
+|---|---|---|---|---|
+| 1 | 9. Keuangan: alur, tanggal, dan urutan data | Opus high | Menyentuh pembayaran Sah, catatan kas, tutup buku, dan laporan. Salah putus berarti koreksi data uang | Belum dibahas |
+| 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Belum dibahas |
+| 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Belum dibahas |
+| 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Belum dibahas |
+| 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Belum dibahas |
+| 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Belum dibahas |
+| 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Belum dibahas |
+| 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Belum dibahas |
+| 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Belum dibahas |
+| 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Belum dibahas |
+| 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
+| 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Belum dibahas |
+| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Belum dibuat task |
+
+### Isi tiap kelompok (putaran 2)
+
+#### 9. Keuangan: alur, tanggal, dan urutan data
+- Pembayaran yang dibayar lama tetapi baru diverifikasi tidak tampil di atas tab Sah atau Ditolak karena diurutkan menurut tanggal bayar. Usulan pemilik projek: kolom tanggal verifikasi, dan urutan menurut verifikasi terbaru. Pemilik projek minta usulan ini tidak langsung diiyakan (171).
+- Catatan kas memakai tanggal bayar, sehingga pembayaran yang baru disahkan tidak terlihat di atas daftar. Masalahnya sama dengan 171 (172).
+- Urutan bawaan Daftar Tagihan per tab: Semua dan Belum Dibayar menurut tagihan terbaru, Lunas menurut waktu lunas, Dibatalkan menurut waktu batal. Sisir dulu tabel lain yang logikanya mirip, sajikan daftarnya, lalu putuskan bersama (176).
+- Tutup buku ditiadakan, karena Kepala RA tidak butuh laporan bulanan (192). Yang perlu dibahas: aturan koreksi transaksi Sah yang tanggalnya bergantung pada bulan tertutup, dan menu Buka Kembali bulan.
+- Laporan keuangan per tahun, tahun ajaran, atau semester (191).
+- Bayar tagihan dari tabungan diterima berapa pun saldonya, karena uangnya dipegang sekolah (185). Maksudnya perlu dipastikan dulu: boleh melebihi saldo, atau boleh membayar sebagian sebesar saldo.
+- Akun kas pertama: tanggalnya terisi otomatis dengan tanggal mulai pembukuan, kalimat penjelasannya hanya tampil saat belum ada akun kas, dan tanggal akun berikutnya dibatasi di kalender dari tanggal mulai pembukuan sampai hari ini (179).
+- Dugaan cacat dari Claude: mengubah akun kas paling awal bisa ditolak bila sudah ada akun lain yang tanggalnya lebih lambat, walau yang diubah hanya nama. Dibuktikan dulu dengan tes (180).
+- SPP belum ditagih: kalimat tombol diganti (teks usulan di baris 175), dan petugas yang berwenang diberi tahu jika ada murid yang belum punya tagihan SPP bulan itu beserta namanya. Cek dulu apa yang sudah ada (175).
+- Catat Pembayaran: setelah tagihan dicentang, Jumlah dan alokasi ke tagihan terisi otomatis sebesar tagihan yang dicentang (193).
+- Tanda tangan dan logo kuitansi diunggah di mana (186). Pertanyaan, dijawab dari kode.
+
+#### 10. Akun wali dan penautan
+- Satu murid hanya tertaut ke satu akun wali, ayah atau ibu. Saat menautkan, pilihan murid hanya yang belum tertaut, dan tabel Murid punya filter murid tanpa akun wali (137).
+- Penautan dapat dilakukan dari profil murid dan dari halaman akun wali (138).
+- Profil murid menampilkan apakah sudah tertaut, beserta rincian akun walinya (136).
+- Tambah akun wali dengan email yang sudah terdaftar langsung menautkan ke akun lama dan membuang nama serta nomor HP yang diketik. Pilihannya: email dicek langsung saat diketik seperti username, email terdaftar ditolak, atau diberi tahu dulu sebelum menautkan (133).
+- Nomor HP wajib di form tambah akun, padahal menurut pemilik projek nomor HP milik data pegawai (118). Meninjau ulang keputusan kelompok 6 (nomor HP pegawai berakun tersimpan di akunnya).
+
+#### 11. Aturan data murid
+- NIS wajib untuk murid Aktif. NISN tetap dihitung, tetapi ditandai "menunggu EMIS" dengan warna lain, bukan merah, dan ada filter murid yang belum punya NISN (107). Meninjau ulang keputusan kelompok 6.
+- Tambah Murid tidak memblokir simpan, sama seperti Ubah Murid, karena dipakai untuk murid lama dan sisanya dapat diisi wali (130). Meninjau ulang keputusan kelompok 6 yang menyamakan isian wajibnya dengan formulir PPDB.
+- Tulisan campuran pada nama orang ("Budi santoso") ikut dirapikan, sedangkan "bin" dan "binti" tetap huruf kecil (126). Meninjau ulang keputusan kelompok 6 yang membiarkan tulisan campuran.
+- Validasi "Anak Ke" terhadap "Jumlah Saudara Kandung" (144).
+- Skenario C26 langkah 5: Salman Alfarisi (pindahan) tidak tampil di tabel. Diperiksa dulu sengaja atau luput (143).
+
+#### 12. Absensi pegawai dan Guru Qiraati
+- Telat dihitung jika lewat 15 menit dari jam masuk, dan pulang cepat jika lebih dari 15 menit sebelum jam pulang (102).
+- Operator mencatat guru yang lupa absen tanpa mengisi jam, cukup hadir dan tepat waktu atau tidak. Kalimat di notes terpotong ("Biar isi"), perlu dilengkapi pemilik projek (154).
+- Isian Urutan di jenis ketidakhadiran: apa gunanya. Usulan: dihapus, dan urutan mengikuti nama atau waktu dibuat (103).
+- Peta OpenStreetMap untuk memilih koordinat titik lokasi absen, dan cek halaman lain yang butuh peta (100).
+- Tampilan kalender untuk Belum Diisi dan Hari Libur, dan halaman lain yang cocok (101).
+- Guru Qiraati boleh wali kelas atau guru pendamping, tetap satu orang per kelompok (187).
+- Istilah "layar kartu" dibahas di kelompok 20 (105).
+
+#### 13. Tombol halaman, breadcrumb, dan toolbar
+- Tombol aksi halaman ditaruh di kartu breadcrumb. Usulannya dipindah ke kartu masing-masing atau ditata ulang, dengan contoh di artefak lebih dulu. Tangkapan layar: `Screenshot 2026-12-16 193657.jpg`, `193948.jpg`, `203227.jpg`, `2026-12-17 085602.jpg`, `085643.jpg`, `091824.jpg`, `091844.jpg` (98, 99, 108). Bersinggungan dengan keputusan poin 74 (bilah bawah di ponsel).
+- Breadcrumb memuat tab asal yang dapat diklik, misalnya Beranda / PPDB / Pendaftaran / Perlu Perbaikan / nama pendaftar (161).
+- Kotak cari mendorong ke kanan sehingga "Catat Pembayaran Lama" hilang, padahal menurut keputusan kelompok 3 tab yang harus dilipat. `Screenshot 2026-12-20 083124.jpg` (160).
+- Kotak cari bergerak menyusut ke kanan setiap kali diketik (106).
+- Keterangan "(.xlsx, Maksimal 5 MB, 500 Baris)" dipindah ke bawah tombol unggah (132).
+
+#### 14. Portal wali dan pengumuman
+- Rancang ulang portal wali. Di ponsel bilah atas dan bawah tetap, tetapi isinya diperbagus. Di PC menjadi dashboard seperti panel staf (151).
+- Bilah bawah hilang dan bilah atas berubah di halaman formulir pendaftaran. `Screenshot 2026-12-18 153913.jpg`, `153932.jpg` (141).
+- Halaman profil lengkap anak di portal: biodata, data orang tua, dan berkas pendaftaran (135).
+- Pengumuman tidak masuk notifikasi saat terbit, menu Pengumuman tidak tampil sebelum ada pengumuman, dan tampilan kartunya perlu ditinjau. `Screenshot 2026-12-18 204008.jpg` (148).
+- Daftar penerima yang sudah membaca pengumuman ikut menampilkan nama anak (150).
+- Konfirmasi sebelum Keluar di portal wali (168).
+
+#### 15. Profil murid dan pegawai
+- Tab Tagihan di profil murid: riwayat tagihan dan pembayaran, untuk Admin, Operator, Bendahara, dan Kepala RA (127).
+- Tabungan di profil murid: saldo dan mutasinya (183).
+- Tab Dokumen diberi gambar kecil atau pratinjau (128).
+- Guru hanya dapat mengunduh kolom tabel, padahal dapat membuka profil lengkap muridnya. Usulan: guru dapat mengunduh data lengkap murid yang boleh dilihatnya (109).
+- Unduh profil satu murid atau satu pegawai sebagai PDF atau Word dengan tata letak mirip buku induk (110). Fitur baru, dibahas dulu terhadap `docs/prd.md`.
+- Halaman Profil milik pegawai sendiri berbeda tata letak dari Lihat Pegawai. `telaga.test_staf_profil.png` (115).
+- Kolom Foto disembunyikan secara bawaan di tabel Pegawai (158).
+- Kelengkapan Data dirancang ulang karena informasinya terlalu banyak bagi guru. Dibahas bertahap dengan rancangan di artefak (129).
+
+#### 16. Ringkasan dan tampilan keuangan
+- Kartu ringkasan keuangan seperti `Screenshot 2026-12-20 093115.jpg`: saldo per akun, kas tunai, rekening, tabungan, uang masuk, dan uang keluar (165).
+- Mutasi per akun kas, seperti mutasi rekening bank (167).
+- Catatan kas sulit dibedakan antara uang masuk dan keluar karena warna hijau status Berlaku mendominasi (173).
+- Total uang masuk dan keluar di Laporan Kas kurang jelas bedanya, terutama di mode gelap (189).
+- Kolom "Cara" di tabel Pembayaran menjadi "Kanal" berisi Wali, Bendahara, Admin, dan seterusnya, tanpa kata "dicatat" atau "unggahan". Kolom Metode tampil secara bawaan (170).
+- Ikon tabungan berbentuk babi diganti (190).
+
+#### 17. Komponen isian
+- Isian angka masih menerima huruf di peramban: Telepon, WA, NIK, Nomor KK, NISN, NIS, Nomor HP, RT, RW, dan nomor rekening. Sisir semua isian sejenis (96, 125, 166).
+- Telepon dan WA yang sama: perlu tindakan apa (96).
+- Pemisah ribuan di isian nominal (162), dan gulir mouse tidak mengubah nilai isian angka (177).
+- Date picker di panel staf dan formulir PPDB berbeda. Pilihan bentuknya ditunjukkan dulu, lalu pemilik projek memilih. `Screenshot 2026-12-18 161032.jpg`, `161404.jpg` (119).
+- Tanggal selesai tidak dapat dipilih sebelum tanggal mulai, langsung di peramban (120).
+- Dropdown yang tampilannya belum seragam: panah mepet, sudut lancip, daftar keluar kotak. `Screenshot 2026-12-18 100917.jpg`, `100948.jpg` (124). Keputusan kelompok 7 (79) sudah menetapkan satu tampilan, jadi ini sisa yang belum ikut.
+- Tombol × pada dropdown dihilangkan. `Screenshot 2026-12-16 193148.jpg` (97).
+- Tempat lahir di formulir PPDB memakai isian ketik dengan saran, bukan dropdown biasa. `Screenshot 2026-12-18 154626.jpg` (142). Di form pegawai tidak ada saran kota sama sekali (157).
+
+#### 18. Situs sekolah, email, dan galeri
+- Bagian yang dikosongkan hilang dari situs sekolah, tetapi tata letak di sekitarnya tidak menyesuaikan (C5 langkah 6) (113).
+- Daftar ilustrasi di Isi Halaman tidak dapat ditambah atau diubah. Bagaimana caranya jika ingin mengganti (114).
+- Tanggal kegiatan di Galeri wajib diisi tetapi hanya tampil di tabel. Usulan: dihapus (153).
+- Desain email diperbaiki dengan rancangan di artefak dulu, dan logo RA belum tampil (94). Keputusan kelompok 8 mencatat logo baru dapat diperiksa di email sungguhan saat pemasangan, jadi dicek dulu apakah itu penyebabnya.
+
+#### 19. Surat dari Word
+- Surat dibuat di Word dengan penanda untuk nomor surat serta tanda tangan dan stempel, lalu diunggah. Sistem mengisi nomor dan menempel gambar di penanda itu, lalu hanya mengurus nomor, pencatatan, dan arsip (152). Yang dibahas: kelayakan teknis (penanda di .docx, konversi ke PDF di hosting), nasib Jenis Surat dan template, serta keputusan pratinjau surat di kelompok 7.
+
+#### 20. Diksi dan bahasa
+- Daftar semua kalimat dan kata di sistem beserta tempatnya, peran yang melihatnya, dan langkah memunculkannya, agar pemilik projek dapat meninjau semuanya (182, 145).
+- Koma: hapus koma sebelum "atau" dan "dan" kecuali dalam rincian tiga unsur atau lebih (93), serta koma janggal lain, misalnya "Hanya pemilik akun yang dapat menggantinya, lewat Profil." (116).
+- Huruf kapital nama status di tengah kalimat (Disiapkan, Dibuka, Aktif, Diterima): perlu aturan baku yang mengacu KBBI (140, 145). "semester Ganjil" menjadi "Semester Ganjil" (122).
+- Kalimat yang sudah diberi teks pengganti oleh pemilik projek: alasan kuota di Ubah Keputusan (111), ganti email akun (117), alokasi pembayaran ke tagihan (163), dan "Akun tidak boleh sama" (182).
+- Kalimat yang perlu diparafrase: tempatkan kelas di impor murid (131), dan pilihan tahun ajaran di Periode PPDB (140).
+- Istilah: "Selamat Datang di TELAGA" (91), "layar kartu" menjadi "absensi kartu" (105), tab "Periode" menjadi "Periode PPDB" (139), "Ubah Tingkat" menjadi "Ubah Kelompok" (146), "Ubah" di Manajemen Akun menjadi "Ubah Akun" (156), "Sifat" menjadi "Tipe" (169), "pembagian" menjadi "alokasi pembayaran" setelah semua pemakaiannya disisir (178), "Arah" menjadi "Arus Kas" (181), dan "titipan" menjadi "tabungan" (184).
+
+#### 21. Bug
+- Hitung mundur "Coba lagi dalam N detik" tidak berjalan sendiri. Cek semua hitung mundur (92).
+- Notifikasi gagal tidak hilang sendiri, sedangkan notifikasi sukses hilang. Pastikan dulu apakah sengaja, lalu cek semua (95). `Screenshot 2026-12-16 182930.jpg`.
+- Log aktivitas ubah akun tidak mencatat username (104).
+- Tombol Pratinjau di laptop langsung membuka pratinjau satu layar penuh, padahal keputusan kelompok 7 berupa panel di kanan. Cek semua halaman berpratinjau. `Screenshot 2026-12-17 100212.jpg`, `100246.jpg` (112).
+- Pilihan filter kelas di panel guru menampilkan semua kelas, bukan hanya kelas yang diajarnya. Batas datanya di server ikut diperiksa (123).
+- Tombol salin tautan aktivasi tidak menyalin. Cek semua tombol salin. Dugaan awal: fitur salin peramban hanya berjalan di HTTPS atau localhost, sedangkan `telaga.test` memakai HTTP (134).
+- Tooltip "Pengukuran Tumbuh Kembang" muncul di semua titik halaman sampai dimuat ulang, kadang tetap muncul di sidebar walau sudah dimuat ulang. Pernah muncul sebelumnya. `Screenshot 2026-12-18 165610.jpg` (147).
+- Footer naik ke tengah halaman yang isinya pendek. `Screenshot 2026-12-18 203617.jpg`, `203632.jpg` (149).
+- Tombol "Catat Ketidakhadiran" muncul dobel saat pindah tanggal. `Screenshot 2026-12-18 223223.jpg` (155).
+- Pendaftaran kartu yang gagal bertuliskan "Absensi ditolak". `Screenshot 2026-12-18 225851.jpg` (159).
+- Skenario D1 langkah 8: Sahkan di jendela kedua hanya memuat ulang halaman tanpa pesan penolakan. Pastikan juga kas tidak bertambah dua kali (164).
+- Tooltip sakelar aktif atau nonaktif menampilkan keadaan, padahal seharusnya aksinya ("Aktifkan"). Cek semua sakelar. `Screenshot 2026-12-20 104437.jpg` (174).
+- Template impor tunggakan tidak punya dropdown di sel, padahal disebut ada (188).
+
+### Keputusan kelompok (putaran 2)
+
+Diisi saat kelompok dibahas.
+
+## Putaran 1 (selesai): urutan, model, dan effort
 
 | Urutan | Kelompok | Model dan effort | Alasan | Status |
 |---|---|---|---|---|
@@ -18,7 +163,7 @@ Saat dikerjakan: setiap task wajib ikut memperbarui dokumen yang terdampak, wala
 | 6 | 3. Toolbar datatable | Sonnet high | Diskusi desain yang sempit | Selesai dibahas 2026-12-12 (50, 82) |
 | 7 | 1 dan 2. Bug tampilan dan mobile | Sonnet medium atau high | Eksekusi, bukan diskusi. Dikerjakan setelah keputusan lain jelas | Menjadi task di Tahap 12 |
 
-## Isi tiap kelompok
+## Putaran 1 (selesai): isi tiap kelompok
 
 ### 6. Data dan kewajiban isian
 - Isian wajib di semua form, termasuk form tambah pegawai yang hanya mewajibkan nama (68) dan NIK ayah dan ibu yang tidak wajib (65). Perlu analisis seluruh form lalu usulan per field.
@@ -81,9 +226,7 @@ Mobile (satu sapuan, audit dengan Playwright dulu):
 - Bagian Jelajahi di footer landing tidak dibagi dua kolom seperti di PC, `Screenshot 2026-12-11 222045.jpg` (59).
 - Inspeksi semua halaman di mode mobile (81).
 
-## Keputusan kelompok
-
-Diisi saat kelompok dibahas.
+## Putaran 1 (selesai): keputusan kelompok
 
 ### 6. Data dan kewajiban isian (2026-12-12)
 
