@@ -31,7 +31,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Selesai dibahas 2026-12-20 |
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Selesai dibahas 2026-12-20 |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
-| 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Belum dibahas |
+| 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Aturan dan istilah selesai dibahas 2026-12-21. Pemilik projek masih meninjau daftar teks, hasilnya ditambahkan di bagian Keputusan kelompok 20 |
 | - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Belum dibuat task |
 
 ### Isi tiap kelompok (putaran 2)
@@ -550,6 +550,54 @@ Rancangan email yang disetujui: https://claude.ai/artifact/5Jr9UjGvvZXJ7pNENcysY
 **Saat dikerjakan**
 - Dokumen yang diperbarui: `docs/ui-ux.md` (desain email dan kisi kartu landing), `docs/arsitektur.md` bagian 3 (email), `docs/database.md`, `docs/alur-dan-aturan.md`, `docs/skenario-uji.md`, dan `docs/tasks.md`.
 - Tes: logo bawaan muncul di email saat logo belum diunggah, baris bantuan menurut Pengaturan, urutan galeri menurut waktu unggah, kartu dengan foto sendiri, dan batas jenis serta ukuran berkas.
+
+#### 20. Diksi dan bahasa (2026-12-21)
+
+Daftar semua teks sistem (7.303 baris, sekitar 5.200 teks berbeda, dengan jenis, area, menu, peran, dan `file:baris`) dibuat 2026-12-21 sebagai artefak: https://claude.ai/artifact/QKwD3NkSGQU9heLKDuFfSo. Daftar itu turunan dari kode dan tidak disimpan di git. Pemilik projek meninjaunya dan mengirim perbaikan lewat tombol Perbaiki lalu Salin semua perbaikan. Perbaikan itu ditambahkan ke bagian ini sebagai tabel "sekarang menjadi", lalu dikerjakan bersama keputusan di bawah. Skrip pembuat daftar ada di scratchpad sesi dan dapat dijalankan ulang sebelum task dikerjakan, agar daftar mengikuti kode terbaru.
+
+**Aturan koma (93, 116)**
+- Koma sebelum "atau" dan "dan" dihapus, kecuali dalam rincian tiga unsur atau lebih ("a, b, dan c"). Hasil sapuan: 53 kalimat.
+- Koma dihapus sebelum frasa pendek di akhir kalimat ("…lewat Profil") dan sebelum anak kalimat di akhir yang diawali jika, bila, karena, atau agar.
+- Koma tetap ada sebelum "tetapi", "sedangkan", dan "sehingga", setelah keterangan atau anak kalimat di awal, dan di antara unsur rincian.
+
+**Huruf kapital nama status (122, 140, 145)**
+- Di dalam kalimat, nama status ditulis huruf kecil sesuai KBBI: "murid aktif", "periode yang sedang dibuka" (hasil sapuan: 155 kalimat). Huruf kapital tetap dipakai untuk label, lencana status, tab, dan tombol, serta nama halaman atau menu yang disebut ("lewat Profil", "halaman Jadwal Rapor").
+- Pengecualian: "Semester Ganjil" dan "Semester Genap" ditulis kapital di tengah kalimat karena dianggap nama semester resmi.
+
+**Kalimat pengganti (111, 117, 163, 182)**
+| Tempat | Teks baru |
+|---|---|
+| Ubah Keputusan, penjelasan jendela (111) | Jika status sebelumnya menggunakan kuota, kuota harus masih tersedia. |
+| Ubah email akun, penjelasan (117) | Mengganti email akun yang sudah aktif akan membuat akun itu belum aktif kembali sampai email baru diaktivasi. Tautan aktivasi akan dikirim ke alamat email baru. |
+| Verifikasi dan Catat Pembayaran, bagian alokasi (163) | Judul "Alokasi Pembayaran ke Tagihan". Penjelasan: "Sistem menyarankan alokasi pembayaran berdasarkan tagihan terlama. Anda dapat mengubah alokasi sebelum mengesahkan. Total alokasi harus sama dengan nominal transfer." |
+| Pindah Dana (182) | Akun asal dan akun tujuan tidak boleh sama. Pesan aslinya bawaan Laravel (`validation.different`), jadi pesan bawaan sejenis (`same`, `confirmed`, dan lainnya) ikut disisir dan diberi kalimat Indonesia yang menyebut isiannya. |
+
+**Kalimat yang diparafrase (131, 140)**
+| Tempat | Teks baru |
+|---|---|
+| Impor Murid, di bawah pilihan kelas (131) | Setiap murid ditempatkan di kelas yang tertulis di berkas, berlaku sejak tanggal mulai tahun ajaran ini. Pilihan kelas di template sudah mengikuti tahun ajaran ini. |
+| Periode PPDB, penjelasan pilihan Tahun Ajaran (140) | Pilihan hanya memuat tahun ajaran berstatus disiapkan atau aktif yang belum punya periode PPDB. |
+
+**Istilah yang diganti di semua teks**
+| Sekarang | Menjadi |
+|---|---|
+| "Selamat Datang di TELAGA RA Al Kautsar" di halaman masuk, "Selamat datang di {nama}" di beranda staf (91) | "Selamat Datang di TELAGA" (judul) dan "Selamat datang di TELAGA" (kalimat) |
+| Layar Absen Kartu, layar absen kartu, nama izin dan pengaturannya (105) | Absensi Kartu (judul halaman dan menu), "halaman Absensi Kartu" di kalimat. Kolom "Layar" di tabel Perangkat Absensi tetap |
+| Tab "Periode" di PPDB (139) | Periode PPDB |
+| Ubah Tingkat, Ubah Tingkat Tujuan, dan semua "tingkat" di tampilan (form Kelas, Per tingkat di Tagihan Massal dan Pengumuman, Tingkat Tujuan di PPDB) (146) | Ubah Kelompok, Ubah Kelompok Tujuan, dan "kelompok" di semua tampilan (sekitar 34 teks). "Tingkat ketercapaian" (BB, MB, BSH, BSB) tetap. Nama tabel dan kode tidak berubah |
+| Tombol Ubah di Manajemen Akun (label bawaan Filament) (156) | Ubah Akun |
+| Sifat jenis tagihan (Bulanan atau Sekali) (169) | Frekuensi. Pesan "Sifat jenis bawaan … tidak dapat diubah" ikut berubah |
+| pembagian pembayaran ke tagihan (Pembagian ke Tagihan, Jumlah Pembagian, pesan galat) (178 a) | alokasi pembayaran |
+| pembagian pengurangan keringanan ke tagihan (Ringankan Tunggakan) (178 b) | alokasi keringanan |
+| Pembagian Akhir Tahun, Bulan Pembagian Tabungan, Tanda Terima Pembagian Tabungan, dan kalimatnya (178 c) | Pencairan Akhir Tahun, Bulan Pencairan Tabungan, Tanda Terima Pencairan Tabungan |
+| Tanggal pembagian rapor (178 d) | Tetap |
+| Arah (kategori kas) dan "untuk arah yang sama" (181) | Arus Kas dan "untuk arus kas yang sama" |
+| titipan (Titipan masuk dan keluar, Titipan tabungan, saldo titipan, grafik, Laporan Kas) (184) | tabungan. Kalimat "Tabungan adalah titipan: …" ditulis ulang: "Uang tabungan dipegang sekolah, tetapi bukan pemasukan sekolah." |
+
+**Saat dikerjakan**
+- Dokumen yang diperbarui: `docs/alur-dan-aturan.md` (istilah alokasi, pencairan, kelompok, tabungan, frekuensi), `docs/ui-ux.md` bagian Penulisan teks (aturan koma dan huruf kapital status), `docs/database.md` jika kolom atau enum disebut dengan istilah lama, `docs/skenario-uji.md` (nama menu dan tombol), serta `docs/tasks.md`. Aturan lama diganti, bukan ditambah.
+- Teks yang ditulis kelompok lain di putaran 2 (misalnya Kanal, Mutasi per Akun, pemilih tanggal) mengikuti aturan ini.
+- Tes: tes yang memeriksa teks lama (nama menu, judul, pesan galat) disesuaikan, dan satu tes memeriksa bahwa istilah lama tidak muncul lagi di teks tampilan.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
