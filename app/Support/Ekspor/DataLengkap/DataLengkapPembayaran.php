@@ -2,6 +2,7 @@
 
 namespace App\Support\Ekspor\DataLengkap;
 
+use App\Enums\Keuangan\KanalPembayaran;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Support\Ekspor\BukuDataLengkap;
@@ -38,7 +39,7 @@ class DataLengkapPembayaran implements DataLengkap
      */
     public function siapkan(Builder $kueri): Builder
     {
-        return $kueri->with(['akunKas', 'wali', 'dicatatOleh', 'diverifikasiOleh', 'dibatalkanOleh', 'tagihan.murid', 'tagihan.pendaftaran']);
+        return $kueri->with(['akunKas', 'wali', 'dicatatOleh.peran', 'diverifikasiOleh', 'dibatalkanOleh', 'tagihan.murid', 'tagihan.pendaftaran']);
     }
 
     /**
@@ -53,7 +54,7 @@ class DataLengkapPembayaran implements DataLengkap
             /** @var Pembayaran $pembayaran */
             $utama[] = array_map(fn (mixed $nilai): mixed => BukuDataLengkap::nilai($nilai), [
                 $pembayaran->nomor_kuitansi, $pembayaran->tanggal_bayar, $pembayaran->namaMurid(), $pembayaran->wali?->nama,
-                $pembayaran->jumlah, $pembayaran->cara, $pembayaran->metode, $pembayaran->bank_asal, $pembayaran->akunKas?->nama,
+                $pembayaran->jumlah, KanalPembayaran::dari($pembayaran), $pembayaran->metode, $pembayaran->bank_asal, $pembayaran->akunKas?->nama,
                 $pembayaran->status, $pembayaran->dicatatOleh?->nama, $pembayaran->diverifikasiOleh?->nama, $pembayaran->sah_pada,
                 $pembayaran->alasan_tolak, $pembayaran->keterangan, $pembayaran->alasan_batal, $pembayaran->dibatalkanOleh?->nama,
                 $pembayaran->dibatalkan_pada, $pembayaran->created_at,
@@ -71,7 +72,7 @@ class DataLengkapPembayaran implements DataLengkap
             [
                 'nama' => 'Pembayaran',
                 'judul' => [
-                    'Nomor Kuitansi', 'Tanggal Bayar', 'Murid', 'Wali', 'Jumlah', 'Cara', 'Metode', 'Bank Asal', 'Akun Kas', 'Status',
+                    'Nomor Kuitansi', 'Tanggal Bayar', 'Murid', 'Wali', 'Jumlah', 'Kanal', 'Metode', 'Bank Asal', 'Akun Kas', 'Status',
                     'Dicatat Oleh', 'Diverifikasi Oleh', 'Sah Pada', 'Alasan Tolak', 'Keterangan', 'Alasan Batal', 'Dibatalkan Oleh',
                     'Dibatalkan Pada', 'Dibuat Pada',
                 ],

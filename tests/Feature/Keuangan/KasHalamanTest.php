@@ -2,8 +2,10 @@
 
 namespace Tests\Feature\Keuangan;
 
+use App\Actions\Keuangan\BatalkanTransaksiKas;
 use App\Actions\Keuangan\CatatKas;
 use App\Actions\Keuangan\CatatPembayaran;
+use App\Actions\Keuangan\PindahDana;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Keuangan\ArahKategori;
 use App\Enums\Keuangan\JenisTransaksiKas;
@@ -24,9 +26,13 @@ use App\Support\Keuangan\BukuKas;
 use App\Support\Pengaturan;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Contracts\HasTable;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Support\DataMuridUji;
 use Tests\Support\DataPengaturanUji;
@@ -87,7 +93,8 @@ class KasHalamanTest extends TestCase
             ->assertSee('Rp85.000')
             ->assertSee('09/03/2027')
             ->assertSee('Pembayaran KW-2027-00001')
-            ->assertSee('Berlaku')
+            // Baris yang berlaku tidak diberi lencana status (keputusan 173).
+            ->assertDontSee('Berlaku')
             ->assertActionHidden('catatMasuk')
             ->assertActionHidden('pindahDana')
             ->assertActionHidden(TestAction::make('batalkan')->table($manual))
@@ -119,6 +126,57 @@ class KasHalamanTest extends TestCase
             ->assertSee('Dibatalkan');
 
         $this->assertSame(400_000, app(BukuKas::class)->saldo($this->tunai));
+    }
+
+    public function test_catatan_kas_membedakan_masuk_keluar_titipan_koreksi_dan_pindah_dana(): void
+    {
+        $bendahara = $this->sebagai(PeranBawaan::Bendahara);
+        $keluar = app(CatatKas::class)->handle($bendahara, ['jenis' => 'keluar', 'tanggal' => '2027-03-09', 'akun_kas_id' => $this->tunai->id, 'kategori_kas_id' => $this->atk->id, 'nominal' => 85_000]);
+        $batal = app(CatatKas::class)->handle($bendahara, ['jenis' => 'keluar', 'tanggal' => '2027-03-09', 'akun_kas_id' => $this->tunai->id, 'kategori_kas_id' => $this->atk->id, 'nominal' => 40_000]);
+        app(BatalkanTransaksiKas::class)->handle($bendahara, $batal, 'Salah catat');
+        $koreksi = TransaksiKas::query()->where('membatalkan_id', $batal->id)->sole();
+        $pindah = app(PindahDana::class)->handle($bendahara, ['tanggal' => '2027-03-10', 'akun_kas_id' => $this->tunai->id, 'akun_kas_tujuan_id' => $this->bank->id, 'nominal' => 100_000]);
+        $tagihan = $this->buatTagihanUji($this->buatMurid());
+        $pembayaran = app(CatatPembayaran::class)->handle($bendahara, ['tagihan' => [$tagihan->id], 'jumlah' => 50_000, 'metode' => 'tunai', 'tanggal_bayar' => '2027-03-10']);
+        $masuk = TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->sole();
+
+        $halaman = Livewire::test(ManageTransaksiKas::class)
+            // Uang masuk hijau bertanda +, uang keluar merah bertanda −.
+            ->assertTableColumnStateSet('masuk', '+Rp50.000', $masuk)
+            ->assertTableColumnStateSet('keluar', null, $masuk)
+            ->assertTableColumnStateSet('keluar', '−Rp85.000', $keluar)
+            // Lencana status hanya untuk Dibatalkan dan Koreksi, baris koreksi berwarna kuning bertanda −.
+            ->assertTableColumnStateSet('status', null, $keluar)
+            ->assertTableColumnStateSet('status', 'Dibatalkan', $batal->refresh())
+            ->assertTableColumnStateSet('status', 'Koreksi', $koreksi)
+            ->assertTableColumnStateSet('keluar', '−Rp40.000', $koreksi)
+            // Pindah dana mengosongkan Masuk dan Keluar, jumlahnya ada di keterangan.
+            ->assertTableColumnStateSet('masuk', null, $pindah)
+            ->assertTableColumnStateSet('keluar', null, $pindah)
+            ->assertTableColumnHasDescription('keterangan', 'Rp100.000 · tidak dihitung masuk atau keluar', $pindah);
+
+        $this->assertSame('success', $this->warnaKolom($halaman, 'masuk', $masuk));
+        $this->assertSame('danger', $this->warnaKolom($halaman, 'keluar', $keluar));
+        $this->assertSame('warning', $this->warnaKolom($halaman, 'keluar', $koreksi));
+        $this->assertSame('info', $this->warnaKolom($halaman, 'jenis', $pindah));
+        $this->assertSame('success', $this->warnaKolom($halaman, 'jenis', $masuk));
+        $this->assertSame('danger', $this->warnaKolom($halaman, 'jenis', $keluar));
+    }
+
+    /**
+     * Warna kolom tabel untuk satu baris.
+     *
+     * @param  Testable<*>  $halaman
+     */
+    private function warnaKolom(Testable $halaman, string $kolom, Model $baris): mixed
+    {
+        $tabel = $halaman->instance();
+        $this->assertInstanceOf(HasTable::class, $tabel);
+        $kolomTabel = $tabel->getTable()->getColumn($kolom);
+        $this->assertInstanceOf(TextColumn::class, $kolomTabel);
+        $kolomTabel->record($baris);
+
+        return $kolomTabel->getColor($kolomTabel->getState());
     }
 
     public function test_pilihan_kategori_catat_tidak_memuat_kategori_otomatis(): void

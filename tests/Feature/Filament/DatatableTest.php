@@ -103,7 +103,7 @@ class DatatableTest extends TestCase
 
         $tersembunyi = [
             ManageTransaksiKas::class => ['kategori.nama', 'sumber'],
-            ManagePembayaran::class => ['metode', 'akunKas.nama'],
+            ManagePembayaran::class => ['akunKas.nama'],
             ManageAkunKas::class => ['nomor_rekening', 'tampil_ke_wali'],
             ManageSetoranTabungan::class => ['dicatatOleh.nama'],
             // Temuan cek ulang gerbang 3.11 (U1).
@@ -122,6 +122,12 @@ class DatatableTest extends TestCase
                 $this->assertTrue($tabel->isTableColumnToggledHidden($nama), "{$halaman}: {$nama} tersembunyi bawaan");
             }
         }
+
+        // Metode tampil bawaan sejak Task 14.12, tetap dapat disembunyikan.
+        $pembayaran = Livewire::test(ManagePembayaran::class)->instance();
+        $this->assertInstanceOf(HasTable::class, $pembayaran);
+        $this->assertTrue($pembayaran->getTable()->getColumn('metode')?->isToggleable());
+        $this->assertFalse($pembayaran->isTableColumnToggledHidden('metode'));
 
         $this->get('/staf/kas/akun-kas')->assertOk()->assertSee('data-mode="ikon"', false);
     }

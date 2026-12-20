@@ -35,9 +35,13 @@
                     @empty
                         <tr><td class="py-2 ps-3 text-gray-500 dark:text-gray-400" colspan="2">Tidak ada uang masuk.</td></tr>
                     @endforelse
-                    <tr class="border-b border-gray-200 font-medium dark:border-white/10">
-                        <td class="py-2 pe-3">Total uang masuk</td>
-                        <td class="py-2 text-end tabular-nums" data-baris="total-masuk">{{ $rupiah($laporan['totalMasuk']) }}</td>
+                    {{-- Blok total berlatar lembut dengan ikon dan tanda, warna teks dipilih lolos kontras di mode gelap (keputusan 189). --}}
+                    <tr aria-hidden="true"><td class="h-2" colspan="2"></td></tr>
+                    <tr data-blok="total-masuk">
+                        <td class="rounded-s-xl bg-success-50 px-4 py-3 text-base font-extrabold text-success-800 dark:bg-success-500/15 dark:text-success-300">
+                            <span class="flex items-center gap-2"><x-filament::icon icon="lucide-arrow-down-left" class="size-5" />Total uang masuk</span>
+                        </td>
+                        <td class="rounded-e-xl bg-success-50 px-4 py-3 text-end text-base font-extrabold tabular-nums text-success-800 dark:bg-success-500/15 dark:text-success-300" data-baris="total-masuk">+{{ $rupiah($laporan['totalMasuk']) }}</td>
                     </tr>
 
                     <tr><td class="pt-4 pb-1 text-xs font-medium uppercase text-gray-500 dark:text-gray-400" colspan="2">Uang keluar</td></tr>
@@ -49,9 +53,12 @@
                     @empty
                         <tr><td class="py-2 ps-3 text-gray-500 dark:text-gray-400" colspan="2">Tidak ada uang keluar.</td></tr>
                     @endforelse
-                    <tr class="border-b border-gray-200 font-medium dark:border-white/10">
-                        <td class="py-2 pe-3">Total uang keluar</td>
-                        <td class="py-2 text-end tabular-nums" data-baris="total-keluar">{{ $rupiah($laporan['totalKeluar']) }}</td>
+                    <tr aria-hidden="true"><td class="h-2" colspan="2"></td></tr>
+                    <tr data-blok="total-keluar">
+                        <td class="rounded-s-xl bg-danger-50 px-4 py-3 text-base font-extrabold text-danger-800 dark:bg-danger-500/15 dark:text-danger-300">
+                            <span class="flex items-center gap-2"><x-filament::icon icon="lucide-arrow-up-right" class="size-5" />Total uang keluar</span>
+                        </td>
+                        <td class="rounded-e-xl bg-danger-50 px-4 py-3 text-end text-base font-extrabold tabular-nums text-danger-800 dark:bg-danger-500/15 dark:text-danger-300" data-baris="total-keluar">−{{ $rupiah($laporan['totalKeluar']) }}</td>
                     </tr>
 
                     <tr><td class="pt-4 pb-1 text-xs font-medium uppercase text-gray-500 dark:text-gray-400" colspan="2">Titipan tabungan (bukan pemasukan atau pengeluaran sekolah)</td></tr>
@@ -76,9 +83,10 @@
                         </tr>
                     @endif
 
-                    <tr class="text-base font-semibold">
-                        <td class="pt-4 pe-3">Saldo akhir</td>
-                        <td class="pt-4 text-end tabular-nums" data-baris="saldo-akhir">{{ $rupiah($laporan['saldoAkhir']) }}</td>
+                    <tr aria-hidden="true"><td class="h-2" colspan="2"></td></tr>
+                    <tr data-blok="saldo-akhir">
+                        <td class="rounded-s-xl bg-gray-100 px-4 py-4 text-xl font-extrabold text-gray-950 dark:bg-white/10 dark:text-white">Saldo akhir</td>
+                        <td class="rounded-e-xl bg-gray-100 px-4 py-4 text-end text-xl font-extrabold tabular-nums text-gray-950 dark:bg-white/10 dark:text-white" data-baris="saldo-akhir">{{ $rupiah($laporan['saldoAkhir']) }}</td>
                     </tr>
                 </tbody>
             </table>

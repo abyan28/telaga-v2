@@ -2477,6 +2477,15 @@ a.telaga-lencana-ta-peringatan:hover {
     order: 3;
 }
 
+/* Nominal titipan tabungan di Catatan Kas: abu-abu yang lolos kontras di mode terang dan gelap (Task 14.12). */
+.telaga-nominal-redam {
+    color: var(--gray-700);
+}
+
+.dark .telaga-nominal-redam {
+    color: var(--gray-400);
+}
+
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */
 :root {
     --telaga-css-lengkap: 1;

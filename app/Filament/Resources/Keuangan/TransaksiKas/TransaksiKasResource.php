@@ -153,15 +153,76 @@ class TransaksiKasResource extends Resource
     }
 
     /**
-     * Nominal di kolom Masuk atau Keluar. Baris pembalik ditandai minus.
+     * Nominal di kolom Masuk atau Keluar, dengan tanda: + untuk uang masuk, − untuk uang keluar dan baris koreksi. Pindah dana
+     * mengosongkan kedua kolom karena bukan uang masuk atau keluar (jumlahnya ada di keterangan).
      */
     private static function nominalKolom(TransaksiKas $baris, bool $masuk): ?string
     {
-        if (($baris->jenis->tanda() > 0) !== $masuk) {
+        if ($baris->jenis === JenisTransaksiKas::Pindah || ($baris->jenis->tanda() > 0) !== $masuk) {
             return null;
         }
 
-        return ($baris->adalahPembalik() ? '−' : '').Rupiah::format($baris->nominal);
+        return ($baris->adalahPembalik() || ! $masuk ? '−' : '+').Rupiah::format($baris->nominal);
+    }
+
+    /**
+     * Warna nominal: hijau untuk uang masuk, merah untuk uang keluar, abu-abu untuk titipan tabungan, dan kuning
+     * untuk baris koreksi. Warna dipadukan dengan tanda + dan − supaya tidak bergantung pada warna saja. Titipan
+     * tidak diberi warna Filament (abu-abu bawaannya kurang kontras), tetapi kelas `telaga-nominal-redam`.
+     */
+    private static function warnaNominal(TransaksiKas $baris): ?string
+    {
+        return match (true) {
+            $baris->adalahPembalik() => 'warning',
+            $baris->jenis === JenisTransaksiKas::Masuk => 'success',
+            $baris->jenis === JenisTransaksiKas::Keluar => 'danger',
+            default => null,
+        };
+    }
+
+    /**
+     * Kelas tambahan kolom nominal: titipan tabungan memakai abu-abu yang lolos kontras.
+     *
+     * @return array<string, string>
+     */
+    private static function atributNominal(TransaksiKas $baris): array
+    {
+        return ['class' => 'tabular-nums'.(self::warnaNominal($baris) === null ? ' telaga-nominal-redam' : '')];
+    }
+
+    /**
+     * Warna lencana jenis: hijau masuk, merah keluar, biru pindah dana, abu-abu titipan.
+     */
+    private static function warnaJenis(JenisTransaksiKas $jenis): string
+    {
+        return match ($jenis) {
+            JenisTransaksiKas::Masuk => 'success',
+            JenisTransaksiKas::Keluar => 'danger',
+            JenisTransaksiKas::Pindah => 'info',
+            default => 'gray',
+        };
+    }
+
+    /**
+     * Ikon panah lencana jenis: turun-kiri untuk yang masuk, naik-kanan untuk yang keluar, dua arah untuk pindah dana.
+     */
+    private static function ikonJenis(JenisTransaksiKas $jenis): string
+    {
+        return match ($jenis) {
+            JenisTransaksiKas::Masuk, JenisTransaksiKas::TitipanMasuk => 'lucide-arrow-down-left',
+            JenisTransaksiKas::Keluar, JenisTransaksiKas::TitipanKeluar => 'lucide-arrow-up-right',
+            JenisTransaksiKas::Pindah => 'lucide-arrow-left-right',
+        };
+    }
+
+    /**
+     * Baris kedua keterangan: untuk pindah dana, jumlahnya dan penegasan bahwa itu bukan uang masuk atau keluar.
+     */
+    private static function keteranganKedua(TransaksiKas $baris): ?string
+    {
+        return $baris->jenis === JenisTransaksiKas::Pindah
+            ? Rupiah::format($baris->nominal).' · tidak dihitung masuk atau keluar'
+            : null;
     }
 
     /**
@@ -174,6 +235,8 @@ class TransaksiKasResource extends Resource
                 // Catatan terbaru di atas menurut waktu dicatat, supaya catatan bertanggal mundur tetap terlihat (Task 14.7).
                 ->defaultSort(fn (Builder $query) => $query->orderByDesc('created_at')->orderByDesc('id'))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['akunKas', 'akunKasTujuan', 'kategori', 'pembayaran', 'pembalik']))
+                // Catatan yang dibatalkan diredam supaya yang masih berlaku lebih mudah dibaca.
+                ->recordClasses(fn (TransaksiKas $record): ?string => self::status($record) === 'Dibatalkan' ? 'opacity-85' : null)
                 ->columns([
                     TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
                     TextColumn::make('akunKas.nama')
@@ -183,24 +246,39 @@ class TransaksiKasResource extends Resource
                         ->sortable(),
                     TextColumn::make('jenis')
                         ->label('Jenis')
+                        ->badge()
+                        ->icon(fn (JenisTransaksiKas $state): string => self::ikonJenis($state))
+                        ->color(fn (JenisTransaksiKas $state): string => self::warnaJenis($state))
                         ->formatStateUsing(fn (JenisTransaksiKas $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('jenis', JenisTransaksiKas::class)),
                     TextColumn::make('kategori.nama')->label('Kategori')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     UrutanTab::kolomWaktu('created_at', 'Dicatat'),
-                    TextColumn::make('keterangan')->label('Keterangan')->placeholder('-')->limit(30)->tooltip(fn (TransaksiKas $record): ?string => $record->keterangan)->searchable()->sortable(),
+                    TextColumn::make('keterangan')
+                        ->label('Keterangan')
+                        ->placeholder('-')
+                        ->limit(30)
+                        ->description(fn (TransaksiKas $record): ?string => self::keteranganKedua($record))
+                        ->extraAttributes(fn (TransaksiKas $record): array => self::status($record) === 'Dibatalkan' ? ['class' => 'line-through'] : [])
+                        ->tooltip(fn (TransaksiKas $record): ?string => $record->keterangan)
+                        ->searchable()
+                        ->sortable(),
                     TextColumn::make('masuk')
                         ->label('Masuk')
                         ->state(fn (TransaksiKas $record): ?string => self::nominalKolom($record, true))
                         ->placeholder('-')
+                        ->weight('bold')
+                        ->color(fn (TransaksiKas $record): ?string => self::warnaNominal($record))
                         ->alignEnd()
-                        ->extraAttributes(['class' => 'tabular-nums'])
+                        ->extraAttributes(fn (TransaksiKas $record): array => self::atributNominal($record))
                         ->sortable(query: UrutKolom::menurutRumus("(CASE WHEN transaksi_kas.jenis IN ('masuk', 'titipan_masuk') THEN transaksi_kas.nominal ELSE 0 END)")),
                     TextColumn::make('keluar')
                         ->label('Keluar')
                         ->state(fn (TransaksiKas $record): ?string => self::nominalKolom($record, false))
                         ->placeholder('-')
+                        ->weight('bold')
+                        ->color(fn (TransaksiKas $record): ?string => self::warnaNominal($record))
                         ->alignEnd()
-                        ->extraAttributes(['class' => 'tabular-nums'])
+                        ->extraAttributes(fn (TransaksiKas $record): array => self::atributNominal($record))
                         ->sortable(query: UrutKolom::menurutRumus("(CASE WHEN transaksi_kas.jenis IN ('masuk', 'titipan_masuk') THEN 0 ELSE transaksi_kas.nominal END)")),
                     TextColumn::make('sumber')
                         ->label('Sumber')
@@ -210,12 +288,9 @@ class TransaksiKasResource extends Resource
                     TextColumn::make('status')
                         ->label('Status')
                         ->badge()
-                        ->state(fn (TransaksiKas $record): string => self::status($record))
-                        ->color(fn (string $state): string => match ($state) {
-                            'Berlaku' => 'success',
-                            'Dibatalkan' => 'gray',
-                            default => 'warning',
-                        })
+                        // Baris Berlaku tidak diberi lencana; lencana hanya untuk Dibatalkan dan Koreksi (keputusan 173).
+                        ->state(fn (TransaksiKas $record): ?string => self::status($record) === 'Berlaku' ? null : self::status($record))
+                        ->color(fn (?string $state): string => $state === 'Dibatalkan' ? 'gray' : 'warning')
                         ->sortable(query: UrutKolom::menurutRumus(self::RUMUS_STATUS)),
                 ])
                 ->filters([

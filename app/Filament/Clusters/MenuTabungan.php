@@ -15,7 +15,7 @@ class MenuTabungan extends Cluster
 {
     use ClusterBerizin;
 
-    protected static string|BackedEnum|null $navigationIcon = 'lucide-piggy-bank';
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-hand-coins';
 
     protected static string|UnitEnum|null $navigationGroup = 'Keuangan';
 

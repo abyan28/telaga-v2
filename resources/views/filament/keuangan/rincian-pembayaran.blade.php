@@ -9,8 +9,8 @@
         <dd class="font-semibold tabular-nums">{{ $rupiah($pembayaran->jumlah) }}</dd>
         <dt class="text-gray-500 dark:text-gray-400">Tanggal Bayar</dt>
         <dd>{{ $pembayaran->tanggal_bayar->format('d/m/Y') }}</dd>
-        <dt class="text-gray-500 dark:text-gray-400">Cara dan Metode</dt>
-        <dd>{{ $pembayaran->cara->label() }}, {{ $pembayaran->metode->label() }}</dd>
+        <dt class="text-gray-500 dark:text-gray-400">Kanal dan Metode</dt>
+        <dd>{{ \App\Enums\Keuangan\KanalPembayaran::dari($pembayaran)->label() }}, {{ $pembayaran->metode->label() }}</dd>
         <dt class="text-gray-500 dark:text-gray-400">Akun Kas</dt>
         <dd>{{ $pembayaran->akunKas?->labelPilihan() ?? '-' }}</dd>
         @if ($pembayaran->bank_asal)

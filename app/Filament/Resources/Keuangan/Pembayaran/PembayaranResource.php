@@ -4,8 +4,8 @@ namespace App\Filament\Resources\Keuangan\Pembayaran;
 
 use App\Actions\Keuangan\BatalkanPembayaran;
 use App\Enums\Kesiswaan\StatusMurid;
-use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\JenisAkunKas;
+use App\Enums\Keuangan\KanalPembayaran;
 use App\Enums\Keuangan\MetodePembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Ppdb\JenisPendaftaran;
@@ -446,7 +446,7 @@ class PembayaranResource extends Resource
                     'ditolak' => ['ditolak_pada', 'desc'],
                     'dibatalkan' => ['dibatalkan_pada', 'desc'],
                 ], $namaMurid))
-                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas']))
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas', 'dicatatOleh.peran']))
                 ->columns([
                     TextColumn::make('tanggal_bayar')->label('Tanggal Bayar')->date('d/m/Y')->sortable(),
                     TextColumn::make('murid')
@@ -458,13 +458,15 @@ class PembayaranResource extends Resource
                             ->orWhereHas('pendaftaran', fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%"))))
                         ->sortable(query: $namaMurid),
                     TagihanResource::kolomRupiah('jumlah', 'Jumlah'),
-                    TextColumn::make('cara')
-                        ->label('Cara')
-                        ->formatStateUsing(fn (CaraPembayaran $state): string => $state->label())
-                        ->sortable(query: UrutKolom::menurutEnum('cara', CaraPembayaran::class)),
+                    TextColumn::make('kanal')
+                        ->label('Kanal')
+                        ->badge()
+                        ->state(fn (Pembayaran $record): string => KanalPembayaran::dari($record)->label())
+                        ->color(fn (Pembayaran $record): string => KanalPembayaran::dari($record)->warna())
+                        ->sortable(query: UrutKolom::menurutRumus(KanalPembayaran::rumusSql())),
                     TextColumn::make('metode')
                         ->label('Metode')
-                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->toggleable()
                         ->formatStateUsing(fn (MetodePembayaran $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('metode', MetodePembayaran::class)),
                     TextColumn::make('akunKas.nama')->label('Akun Kas')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
@@ -481,7 +483,11 @@ class PembayaranResource extends Resource
                         ->sortable(query: UrutKolom::menurutEnum('status', StatusPembayaran::class)),
                 ])
                 ->filters([
-                    SelectFilter::make('cara')->label('Cara')->options(CaraPembayaran::pilihan()),
+                    SelectFilter::make('kanal')
+                        ->label('Kanal')
+                        ->options(KanalPembayaran::pilihan())
+                        ->query(fn (Builder $query, array $data): Builder => blank($data['value'] ?? null) ? $query
+                            : $query->whereRaw(KanalPembayaran::rumusSql().' = ?', [$data['value']])),
                     SelectFilter::make('metode')->label('Metode')->options(MetodePembayaran::pilihan()),
                     SelectFilter::make('akun_kas_id')->label('Akun Kas')->relationship('akunKas', 'nama'),
                 ]),
@@ -495,7 +501,7 @@ class PembayaranResource extends Resource
                     ->label('Rincian')
                     ->icon('lucide-eye')
                     ->modalHeading(fn (Pembayaran $record): string => 'Rincian Pembayaran '.($record->nomor_kuitansi ?? Rupiah::format($record->jumlah)))
-                    ->modalContent(fn (Pembayaran $record) => view('filament.keuangan.rincian-pembayaran', ['pembayaran' => $record->load(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas', 'dicatatOleh', 'diverifikasiOleh', 'dibatalkanOleh'])]))
+                    ->modalContent(fn (Pembayaran $record) => view('filament.keuangan.rincian-pembayaran', ['pembayaran' => $record->load(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas', 'dicatatOleh.peran', 'diverifikasiOleh', 'dibatalkanOleh'])]))
                     ->modalWidth(Width::TwoExtraLarge)
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup'),

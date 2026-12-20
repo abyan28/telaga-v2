@@ -6,6 +6,8 @@ use App\Actions\Keuangan\CatatPembayaran;
 use App\Actions\Keuangan\SahkanPembayaran;
 use App\Actions\Keuangan\UnggahBuktiPembayaran;
 use App\Actions\Sistem\SimpanPengaturan;
+use App\Enums\Keuangan\CaraPembayaran;
+use App\Enums\Keuangan\KanalPembayaran;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusPengembalian;
@@ -22,10 +24,13 @@ use App\Models\Keuangan\Pengembalian;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Keuangan\TransaksiKas;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Peran;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
+use Filament\Tables\Contracts\HasTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Livewire;
@@ -93,6 +98,71 @@ class PembayaranHalamanTest extends TestCase
             'bank_asal' => 'BRI',
             'akun_kas_id' => $this->bank->id,
         ], UploadedFile::fake()->createWithContent('bukti.jpg', $this->jpeg(800, 600)));
+    }
+
+    public function test_kolom_kanal_menurut_cara_dan_peran_pencatat_tanpa_kueri_per_baris(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+        $murid = $this->buatMurid();
+        $buat = fn (CaraPembayaran $cara, ?Akun $pencatat): Pembayaran => $this->bayarUji(
+            $this->buatTagihanUji($murid), 1_000, null, ['cara' => $cara] + ($pencatat === null ? [] : ['dicatat_oleh_id' => $pencatat->id]),
+        );
+        $bendahara = Akun::factory()->berperan(PeranBawaan::Bendahara)->create();
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        $ganda = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        $ganda->peran()->attach(Peran::query()->where('kode', PeranBawaan::Operator->value)->value('id'));
+        $wali = $buat(CaraPembayaran::UnggahWali, $bendahara);
+        $oleh = [
+            'bendahara' => $buat(CaraPembayaran::DicatatBendahara, $bendahara),
+            'operator' => $buat(CaraPembayaran::DicatatBendahara, $operator),
+            'admin' => $buat(CaraPembayaran::DicatatBendahara, $admin),
+            'ganda' => $buat(CaraPembayaran::DicatatBendahara, $ganda),
+        ];
+        $tabungan = $buat(CaraPembayaran::DariTabungan, $bendahara);
+        $awal = $this->bayarUji($this->buatTagihanUji($murid), 1_000, null, ['cara' => CaraPembayaran::SaldoAwal, 'akun_kas_id' => null, 'dicatat_oleh_id' => $bendahara->id]);
+
+        $this->assertSame(KanalPembayaran::Wali, KanalPembayaran::dari($wali->load('dicatatOleh.peran')));
+        $this->assertSame(KanalPembayaran::Bendahara, KanalPembayaran::dari($oleh['bendahara']->load('dicatatOleh.peran')));
+        $this->assertSame(KanalPembayaran::Operator, KanalPembayaran::dari($oleh['operator']->load('dicatatOleh.peran')));
+        $this->assertSame(KanalPembayaran::Admin, KanalPembayaran::dari($oleh['admin']->load('dicatatOleh.peran')));
+        // Peran ganda memakai urutan Bendahara, Operator, Admin: Admin dan Operator menjadi Operator.
+        $this->assertSame(KanalPembayaran::Operator, KanalPembayaran::dari($oleh['ganda']->load('dicatatOleh.peran')));
+        $this->assertSame(KanalPembayaran::Tabungan, KanalPembayaran::dari($tabungan->load('dicatatOleh.peran')));
+        $this->assertSame(KanalPembayaran::SaldoAwal, KanalPembayaran::dari($awal->load('dicatatOleh.peran')));
+
+        // Rumus SQL (urut dan saring) sepakat dengan penentuan di PHP untuk semua baris.
+        foreach (Pembayaran::query()->with('dicatatOleh.peran')->get() as $pembayaran) {
+            $this->assertSame(
+                KanalPembayaran::dari($pembayaran)->value,
+                DB::table('pembayaran')->where('id', $pembayaran->id)->selectRaw(KanalPembayaran::rumusSql().' AS kanal')->value('kanal'),
+            );
+        }
+
+        $this->sebagai(PeranBawaan::Bendahara);
+        $halaman = Livewire::test(ManagePembayaran::class)
+            ->assertTableColumnStateSet('kanal', 'Wali', $wali)
+            ->assertTableColumnStateSet('kanal', 'Operator', $oleh['operator'])
+            ->assertTableColumnStateSet('kanal', 'Saldo Awal', $awal)
+            ->assertTableColumnVisible('metode')
+            ->assertTableColumnDoesNotExist('cara')
+            ->filterTable('kanal', 'tabungan')
+            ->assertCanSeeTableRecords([$tabungan])
+            ->assertCanNotSeeTableRecords([$wali, $awal, $oleh['operator']])
+            ->resetTableFilters()
+            ->sortTable('kanal');
+
+        $tabel = $halaman->instance();
+        $this->assertInstanceOf(HasTable::class, $tabel);
+        $urut = collect($tabel->getTableRecords()->all())->map(fn (Pembayaran $p): string => KanalPembayaran::dari($p)->value)->all();
+        $this->assertSame(['admin', 'bendahara', 'operator', 'operator', 'saldo_awal', 'tabungan', 'wali'], $urut);
+
+        // Peran pencatat dimuat sekaligus: jumlah kueri tidak bertambah menurut jumlah baris.
+        DB::enableQueryLog();
+        Livewire::test(ManagePembayaran::class)->assertCanSeeTableRecords([$wali, $tabungan]);
+        $peran = collect(DB::getQueryLog())->filter(fn (array $q): bool => str_contains($q['query'], 'from `peran`'))->count();
+        DB::disableQueryLog();
+        $this->assertLessThanOrEqual(3, $peran);
     }
 
     public function test_daftar_pembayaran_menampilkan_rupiah_tanggal_status_dan_tab(): void
