@@ -17,6 +17,7 @@ use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\TabAsal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -203,10 +204,10 @@ class CalonMuridResource extends Resource
                 Action::make('periksa')
                     ->label('Periksa')
                     ->icon('lucide-scan-search')
-                    ->url(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record])),
+                    ->url(fn (Pendaftaran $record, Table $table): string => TabAsal::tautan(PeriksaPendaftaran::getUrl(['record' => $record]), $table, 'calon')),
             ],
         ), Datatable::MODE_IKON, 'calon-murid')
-            ->recordUrl(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record]))
+            ->recordUrl(fn (Pendaftaran $record, Table $table): string => TabAsal::tautan(PeriksaPendaftaran::getUrl(['record' => $record]), $table, 'calon'))
             ->emptyStateHeading('Belum ada calon murid')
             ->emptyStateDescription('Anak tampil di sini setelah pendaftarannya Diterima.');
 

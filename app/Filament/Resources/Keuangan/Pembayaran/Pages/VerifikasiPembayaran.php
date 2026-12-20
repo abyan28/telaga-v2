@@ -7,6 +7,7 @@ use App\Actions\Keuangan\TolakPembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Keuangan\Pembayaran\PembayaranResource;
+use App\Filament\Support\DenganTabAsal;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
@@ -17,6 +18,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
+use Filament\Resources\Resource;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
@@ -28,6 +30,7 @@ use Illuminate\Support\Facades\Gate;
  */
 class VerifikasiPembayaran extends Page
 {
+    use DenganTabAsal;
     use InteractsWithRecord {
         getBreadcrumbs as private ruteBawaanRekam;
     }
@@ -39,7 +42,23 @@ class VerifikasiPembayaran extends Page
      */
     public function getBreadcrumbs(): array
     {
-        return array_unique([Beranda::getUrl() => 'Beranda'] + $this->ruteBawaanRekam());
+        return $this->sisipTabAsal(array_unique([Beranda::getUrl() => 'Beranda'] + $this->ruteBawaanRekam()));
+    }
+
+    /**
+     * Daftar asal: Pembayaran, dengan tab per status. Tanpa petunjuk, tab diturunkan dari status pembayaran.
+     *
+     * @return array{resource: class-string<\Filament\Resources\Resource>, label: array<string, string>, bawaan: string}
+     */
+    protected function daftarAsal(?string $asal): array
+    {
+        $label = ['semua' => 'Semua'];
+
+        foreach (StatusPembayaran::cases() as $status) {
+            $label[$status->value] = $status->label();
+        }
+
+        return ['resource' => PembayaranResource::class, 'label' => $label, 'bawaan' => $this->pembayaran()->status->value];
     }
 
     protected static string $resource = PembayaranResource::class;

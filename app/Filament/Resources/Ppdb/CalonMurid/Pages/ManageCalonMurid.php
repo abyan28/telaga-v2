@@ -34,6 +34,15 @@ class ManageCalonMurid extends ManageRecords
 
     protected static string $resource = CalonMuridResource::class;
 
+    /** Label tab menurut kuncinya; dibaca juga oleh breadcrumb halaman rincian (DenganTabAsal). */
+    public const LABEL_TAB = [
+        'calon' => 'Semua Calon',
+        'memenuhi' => 'Memenuhi Syarat',
+        'sebagian' => 'Sudah Membayar Sebagian',
+        'belum' => 'Belum Membayar',
+        'aktif' => 'Sudah Aktif',
+    ];
+
     /**
      * Isi halaman hanya tabel. Tab dan tombol tampil di bilah alat kartu tabel (App\Filament\Support\Datatable).
      */
@@ -58,11 +67,11 @@ class ManageCalonMurid extends ManageRecords
         $kelompok = fn (string $k, bool $dikecualikan = false): Closure => fn (Builder $query): Builder => BiayaPenerimaan::saring($calon($query), $k, denganDikecualikan: $dikecualikan);
 
         $saringan = [
-            'calon' => ['Semua Calon', $calon],
-            'memenuhi' => ['Memenuhi Syarat', $kelompok(BiayaPenerimaan::MEMENUHI, true)],
-            'sebagian' => ['Sudah Membayar Sebagian', $kelompok(BiayaPenerimaan::SEBAGIAN)],
-            'belum' => ['Belum Membayar', $kelompok(BiayaPenerimaan::BELUM_MEMBAYAR)],
-            'aktif' => ['Sudah Aktif', fn (Builder $query): Builder => $query->whereHas('murid', fn (Builder $murid) => $murid->where('status', StatusMurid::Aktif))],
+            'calon' => [self::LABEL_TAB['calon'], $calon],
+            'memenuhi' => [self::LABEL_TAB['memenuhi'], $kelompok(BiayaPenerimaan::MEMENUHI, true)],
+            'sebagian' => [self::LABEL_TAB['sebagian'], $kelompok(BiayaPenerimaan::SEBAGIAN)],
+            'belum' => [self::LABEL_TAB['belum'], $kelompok(BiayaPenerimaan::BELUM_MEMBAYAR)],
+            'aktif' => [self::LABEL_TAB['aktif'], fn (Builder $query): Builder => $query->whereHas('murid', fn (Builder $murid) => $murid->where('status', StatusMurid::Aktif))],
         ];
 
         $tab = [];

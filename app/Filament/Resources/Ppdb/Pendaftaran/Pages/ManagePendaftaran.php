@@ -49,6 +49,19 @@ class ManagePendaftaran extends ManageRecords
 
     protected static string $resource = PendaftaranResource::class;
 
+    /** Label tab menurut kuncinya; dibaca juga oleh breadcrumb halaman rincian (DenganTabAsal). */
+    public const LABEL_TAB = [
+        'perlu_diperiksa' => 'Perlu Diperiksa',
+        'menunggu_bayar' => 'Menunggu Bayar',
+        'perlu_perbaikan' => 'Perlu Perbaikan',
+        'daftar_tunggu' => 'Daftar Tunggu',
+        'diterima' => 'Diterima',
+        'ditolak' => 'Ditolak',
+        'dibatalkan' => 'Dibatalkan',
+        'belum_dikirim' => 'Belum Dikirim',
+        'semua' => 'Semua',
+    ];
+
     /**
      * Tombol Buat Pendaftaran: PPDB atas nama orang tua, pindahan, atau peralihan. Setelah dibuat, Operator dibawa ke
      * formulirnya. Tampilannya dipindah ke bilah alat kartu tabel oleh Datatable.
@@ -285,14 +298,14 @@ class ManagePendaftaran extends ManageRecords
         $status = fn (StatusPendaftaran $s): Closure => fn (Builder $query): Builder => $query->where('status', $s);
 
         $saringan = [
-            'perlu_diperiksa' => ['Perlu Diperiksa', fn (Builder $query): Builder => (new Pendaftaran)->scopeBiayaPendaftaranLunas($query->where('status', StatusPendaftaran::Dikirim))],
-            'menunggu_bayar' => ['Menunggu Bayar', fn (Builder $query): Builder => (new Pendaftaran)->scopeBiayaPendaftaranLunas($query->where('status', StatusPendaftaran::Dikirim), false)],
-            'perlu_perbaikan' => ['Perlu Perbaikan', $status(StatusPendaftaran::PerluPerbaikan)],
-            'daftar_tunggu' => ['Daftar Tunggu', fn (Builder $query): Builder => $query->where('status', StatusPendaftaran::DaftarTunggu)->reorder('dikirim_pada')],
-            'diterima' => ['Diterima', $status(StatusPendaftaran::Diterima)],
-            'ditolak' => ['Ditolak', $status(StatusPendaftaran::Ditolak)],
-            'dibatalkan' => ['Dibatalkan', $status(StatusPendaftaran::Dibatalkan)],
-            'belum_dikirim' => ['Belum Dikirim', fn (Builder $query): Builder => (new Pendaftaran)->scopeDibuatSekolah($query->where('status', StatusPendaftaran::Draf))->reorder('created_at')],
+            'perlu_diperiksa' => [self::LABEL_TAB['perlu_diperiksa'], fn (Builder $query): Builder => (new Pendaftaran)->scopeBiayaPendaftaranLunas($query->where('status', StatusPendaftaran::Dikirim))],
+            'menunggu_bayar' => [self::LABEL_TAB['menunggu_bayar'], fn (Builder $query): Builder => (new Pendaftaran)->scopeBiayaPendaftaranLunas($query->where('status', StatusPendaftaran::Dikirim), false)],
+            'perlu_perbaikan' => [self::LABEL_TAB['perlu_perbaikan'], $status(StatusPendaftaran::PerluPerbaikan)],
+            'daftar_tunggu' => [self::LABEL_TAB['daftar_tunggu'], fn (Builder $query): Builder => $query->where('status', StatusPendaftaran::DaftarTunggu)->reorder('dikirim_pada')],
+            'diterima' => [self::LABEL_TAB['diterima'], $status(StatusPendaftaran::Diterima)],
+            'ditolak' => [self::LABEL_TAB['ditolak'], $status(StatusPendaftaran::Ditolak)],
+            'dibatalkan' => [self::LABEL_TAB['dibatalkan'], $status(StatusPendaftaran::Dibatalkan)],
+            'belum_dikirim' => [self::LABEL_TAB['belum_dikirim'], fn (Builder $query): Builder => (new Pendaftaran)->scopeDibuatSekolah($query->where('status', StatusPendaftaran::Draf))->reorder('created_at')],
         ];
 
         $tab = [];
@@ -303,7 +316,7 @@ class ManagePendaftaran extends ManageRecords
                 ->modifyQueryUsing($kueri);
         }
 
-        $tab['semua'] = Tab::make('Semua')->badge($this->dasarHitung()->count());
+        $tab['semua'] = Tab::make(self::LABEL_TAB['semua'])->badge($this->dasarHitung()->count());
 
         return $tab;
     }

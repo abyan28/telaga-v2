@@ -64,6 +64,19 @@ class KartuJudulTanpaTombolTest extends TestCase
         $this->assertSame('Siti Aminah', $halaman->getBreadcrumb());
     }
 
+    public function test_breadcrumb_profil_murid_memuat_tab_asal_menurut_petunjuk_atau_status(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Siti Aminah']);
+        $this->sebagai(PeranBawaan::Operator);
+
+        // Tanpa petunjuk: tab dari status murid (Aktif); dengan petunjuk: tab daftar tempat baris diklik.
+        $this->get("/staf/murid/{$murid->id}")->assertOk()->assertSeeInOrder(['Murid', 'Aktif', 'Siti Aminah']);
+        $this->get("/staf/murid/{$murid->id}?dari=".rawurlencode('tab=semua&page=3'))
+            ->assertOk()
+            ->assertSeeInOrder(['Murid', 'Semua', 'Siti Aminah'])
+            ->assertSee('/staf/murid?tab=semua&amp;page=3', false);
+    }
+
     public function test_kartu_judul_profil_pegawai_berjudul_profil_pegawai_dan_berrute_nama_pegawai(): void
     {
         $pegawai = $this->buatPegawaiBaru('Ibu Rahma');

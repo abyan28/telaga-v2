@@ -14,14 +14,18 @@ use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Actions\Ppdb\TerimaPendaftaran;
 use App\Actions\Ppdb\TolakPendaftaran;
 use App\Actions\Ppdb\UbahTingkatTujuan;
+use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Ppdb\StatusDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
+use App\Filament\Resources\Ppdb\CalonMurid\CalonMuridResource;
+use App\Filament\Resources\Ppdb\CalonMurid\Pages\ManageCalonMurid;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
 use App\Filament\Support\DenganAksiDiKartu;
+use App\Filament\Support\DenganTabAsal;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\PoinDialog;
 use App\Filament\Support\ValidasiPeramban;
@@ -41,6 +45,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\Concerns\InteractsWithRecord;
 use Filament\Resources\Pages\Page;
+use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
@@ -58,6 +63,7 @@ use Illuminate\Support\HtmlString;
 class PeriksaPendaftaran extends Page
 {
     use DenganAksiDiKartu;
+    use DenganTabAsal;
     use InteractsWithRecord {
         getBreadcrumbs as private ruteBawaanRekam;
     }
@@ -69,7 +75,34 @@ class PeriksaPendaftaran extends Page
      */
     public function getBreadcrumbs(): array
     {
-        return array_unique([Beranda::getUrl() => 'Beranda'] + $this->ruteBawaanRekam());
+        return $this->sisipTabAsal(array_unique([Beranda::getUrl() => 'Beranda'] + $this->ruteBawaanRekam()));
+    }
+
+    /**
+     * Daftar asal halaman ini: Pendaftaran, atau Calon Murid bila dibuka dari sana. Tanpa petunjuk, tab diturunkan dari
+     * status pendaftaran (Dikirim dibagi dua menurut lunas tidaknya biaya pendaftaran).
+     *
+     * @return array{resource: class-string<\Filament\Resources\Resource>, label: array<string, string>, bawaan: string}
+     */
+    protected function daftarAsal(?string $asal): array
+    {
+        $pendaftaran = $this->pendaftaran();
+
+        if ($asal === 'calon') {
+            return [
+                'resource' => CalonMuridResource::class,
+                'label' => ManageCalonMurid::LABEL_TAB,
+                'bawaan' => $pendaftaran->murid?->status === StatusMurid::Aktif ? 'aktif' : 'calon',
+            ];
+        }
+
+        $bawaan = match ($pendaftaran->status) {
+            StatusPendaftaran::Dikirim => Pendaftaran::query()->whereKey($pendaftaran->getKey())->biayaPendaftaranLunas()->exists() ? 'perlu_diperiksa' : 'menunggu_bayar',
+            StatusPendaftaran::Draf => 'belum_dikirim',
+            default => $pendaftaran->status->value,
+        };
+
+        return ['resource' => PendaftaranResource::class, 'label' => ManagePendaftaran::LABEL_TAB, 'bawaan' => $bawaan];
     }
 
     protected static string $resource = PendaftaranResource::class;

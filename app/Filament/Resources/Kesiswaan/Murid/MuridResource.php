@@ -11,6 +11,7 @@ use App\Filament\Resources\Kesiswaan\Murid\Pages\LihatMurid;
 use App\Filament\Resources\Kesiswaan\Murid\Pages\UbahMurid;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\TabAsal;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
@@ -168,7 +169,7 @@ class MuridResource extends Resource
                     SelectFilter::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan()),
                 ]),
             [
-                ViewAction::make(),
+                ViewAction::make()->url(fn (Murid $record, Table $table): string => TabAsal::tautan(LihatMurid::getUrl(['record' => $record]), $table)),
                 EditAction::make(),
             ],
         ), Datatable::MODE_IKON, 'murid', new DataLengkapMurid, [AksiEksporEmis::buat()])

@@ -169,6 +169,58 @@ class PendaftaranHalamanTest extends TestCase
         $this->assertSame(StatusPendaftaran::Ditolak, $pendaftaran->refresh()->status);
     }
 
+    public function test_tautan_baris_membawa_tab_asal_ke_halaman_periksa(): void
+    {
+        $this->kirim();
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(ManagePendaftaran::class)
+            ->set('activeTab', 'perlu_diperiksa')
+            ->assertSeeHtml('dari=tab%3Dperlu_diperiksa');
+    }
+
+    public function test_breadcrumb_periksa_memuat_tab_asal_yang_dapat_diklik_dan_memulihkan_daftar(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        $this->get("/staf/ppdb/pendaftaran/{$pendaftaran->id}?dari=".rawurlencode('tab=ditolak&search=Nabila&page=2&filters[periode_ppdb_id][value]=1'))
+            ->assertOk()
+            ->assertSeeInOrder(['Pendaftaran', 'Ditolak', $pendaftaran->label()])
+            // Tab menuju daftar dengan pencarian, filter, dan nomor halaman seperti sebelum baris diklik.
+            ->assertSee('/staf/ppdb/pendaftaran?tab=ditolak&amp;search=Nabila&amp;page=2&amp;filters%5Bperiode_ppdb_id%5D%5Bvalue%5D=1', false);
+    }
+
+    public function test_tanpa_petunjuk_tab_asal_diturunkan_dari_status_dan_petunjuk_aneh_diabaikan(): void
+    {
+        $siap = $this->kirim();
+        $belumBayar = $this->kirim(false, '3215010101220002');
+        $this->sebagai(PeranBawaan::Operator);
+
+        $this->get("/staf/ppdb/pendaftaran/{$siap->id}")->assertOk()->assertSeeInOrder(['Pendaftaran', 'Perlu Diperiksa', $siap->label()]);
+        $this->get("/staf/ppdb/pendaftaran/{$belumBayar->id}")->assertOk()->assertSeeInOrder(['Pendaftaran', 'Menunggu Bayar', $belumBayar->label()]);
+
+        // Tab yang tidak dikenal diganti tab dari status; kunci lain di luar daftar tidak ikut ke alamat daftar.
+        $this->get("/staf/ppdb/pendaftaran/{$belumBayar->id}?dari=".rawurlencode('tab=hack&evil=1'))
+            ->assertOk()
+            ->assertSee('Menunggu Bayar')
+            ->assertDontSee('evil=1', false);
+    }
+
+    public function test_tab_asal_tetap_setelah_aksi_mengubah_status(): void
+    {
+        $pendaftaran = $this->kirim(false);
+        $this->sebagai(PeranBawaan::Operator);
+
+        $halaman = Livewire::test(PeriksaPendaftaran::class, ['record' => $pendaftaran->id])->assertSee('Menunggu Bayar');
+        $halaman->callAction('tolak', ['alasan' => 'Data tidak benar.']);
+
+        $this->assertSame(StatusPendaftaran::Ditolak, $pendaftaran->refresh()->status);
+        // Status kini Ditolak, tetapi breadcrumb tetap menunjuk tab asal semula.
+        $halaman->assertSee('Menunggu Bayar');
+        $this->assertSame('tab=menunggu_bayar', $halaman->get('tabAsal'));
+    }
+
     public function test_ubah_keputusan_tersembunyi_untuk_pengunduran_diri_setelah_diterima(): void
     {
         $pendaftaran = $this->kirim(false);

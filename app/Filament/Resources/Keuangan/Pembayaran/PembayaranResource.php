@@ -20,6 +20,7 @@ use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Nominal;
 use App\Filament\Support\PilihanBank;
+use App\Filament\Support\TabAsal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -460,7 +461,7 @@ class PembayaranResource extends Resource
                     ->label('Periksa')
                     ->icon('lucide-scan-search')
                     ->visible(fn (Pembayaran $record): bool => Gate::allows('verifikasi', $record))
-                    ->url(fn (Pembayaran $record): string => VerifikasiPembayaran::getUrl(['record' => $record])),
+                    ->url(fn (Pembayaran $record, Table $table): string => TabAsal::tautan(VerifikasiPembayaran::getUrl(['record' => $record]), $table)),
                 Action::make('rincian')
                     ->label('Rincian')
                     ->icon('lucide-eye')

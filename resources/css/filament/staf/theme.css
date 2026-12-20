@@ -1768,9 +1768,12 @@ a.telaga-lencana-ta-peringatan:hover {
     }
 }
 
-/* Saat lebar diukur, tidak ada yang menyusut atau beranimasi. */
+/* Saat lebar diukur, tidak ada yang menyusut atau beranimasi. `telaga-dt-tenang` menahan transisi satu bingkai lagi
+   setelah pengukuran selesai, supaya lebar yang kembali ke semula tidak tampak menyusut lalu melebar. */
 .fi-ta-header-toolbar.telaga-dt-ukur *,
-.fi-ta-header-toolbar.telaga-dt-ukur {
+.fi-ta-header-toolbar.telaga-dt-ukur,
+.fi-ta-header-toolbar.telaga-dt-tenang *,
+.fi-ta-header-toolbar.telaga-dt-tenang {
     transition: none !important;
 }
 

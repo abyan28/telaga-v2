@@ -9,8 +9,9 @@ use App\Actions\Surat\TerbitkanSurat;
 use App\Enums\Sistem\JenisBerkas;
 use App\Enums\Surat\StatusSurat;
 use App\Enums\Surat\UkuranKertas;
+use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Surat\Surat\SuratResource;
-use App\Filament\Support\DenganBerandaDiRute;
+use App\Filament\Support\DenganTabAsal;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Surat\Surat;
@@ -24,6 +25,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
@@ -36,9 +38,38 @@ use Illuminate\Support\HtmlString;
  */
 class LihatSurat extends ViewRecord
 {
-    use DenganBerandaDiRute;
+    use DenganTabAsal;
 
     protected static string $resource = SuratResource::class;
+
+    /**
+     * Rute dengan Beranda di awal dan tab asal (status surat pada daftar) sebelum nomor atau perihal surat.
+     *
+     * @return array<string|int, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return $this->sisipTabAsal(array_unique([Beranda::getUrl() => 'Beranda'] + parent::getBreadcrumbs()));
+    }
+
+    /**
+     * Daftar asal: Surat Keluar, dengan tab per status. Tanpa petunjuk, tab diturunkan dari status surat.
+     *
+     * @return array{resource: class-string<\Filament\Resources\Resource>, label: array<string, string>, bawaan: string}
+     */
+    protected function daftarAsal(?string $asal): array
+    {
+        $label = ['semua' => 'Semua'];
+
+        foreach (StatusSurat::cases() as $status) {
+            $label[$status->value] = $status->label();
+        }
+
+        /** @var Surat $surat */
+        $surat = $this->getRecord();
+
+        return ['resource' => SuratResource::class, 'label' => $label, 'bawaan' => $surat->status->value];
+    }
 
     /**
      * Judul memuat nomor surat, atau sebutan Draf.

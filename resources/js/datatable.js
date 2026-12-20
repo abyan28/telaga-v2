@@ -154,6 +154,19 @@ function lipatTab(bilah, sempit) {
     labeliDropdownTab(bilah, pil);
 }
 
+/**
+ * Mengakhiri pengukuran tanpa animasi. Selama pengukuran kotak cari yang terbuka dikecilkan sementara (160 px), jadi
+ * begitu kelasnya dilepas lebar kembali ke ukuran semula; tanpa penahan transisi, kembalinya terlihat sebagai kotak cari
+ * yang menyusut lalu melebar setiap kali hasil cari dimuat ulang (Task 14.6, catatan 106).
+ */
+function akhiriUkur(bilah) {
+    bilah.classList.add('telaga-dt-tenang');
+    void bilah.offsetWidth;
+    bilah.classList.remove('telaga-dt-ukur');
+    void bilah.offsetWidth;
+    requestAnimationFrame(() => requestAnimationFrame(() => bilah.classList.remove('telaga-dt-tenang')));
+}
+
 /** Menghitung ulang lipatan bilah alat menurut lebar sebenarnya. */
 function tata(bilah) {
     if (!bilah.matches('.telaga-dt-bilah-tambah') && !bilah.querySelector(':scope > .telaga-dt-mode')) {
@@ -219,8 +232,7 @@ function tata(bilah) {
         void bilah.offsetWidth;
         bilah.classList.add('telaga-cari-buka');
     } else {
-        void bilah.offsetWidth;
-        bilah.classList.remove('telaga-dt-ukur');
+        akhiriUkur(bilah);
     }
 
     sedangTerbuka.set(bilah, terbuka);

@@ -13,6 +13,7 @@ use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Filament\Forms\DatePicker;
 use App\Filament\Forms\Select;
+use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
@@ -20,7 +21,7 @@ use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationMa
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
 use App\Filament\Support\AksiKartu;
 use App\Filament\Support\DenganAksiDiKartu;
-use App\Filament\Support\DenganBerandaDiRute;
+use App\Filament\Support\DenganTabAsal;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Kesiswaan\Kelas;
@@ -36,6 +37,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
+use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
@@ -51,7 +53,7 @@ use Illuminate\Support\Str;
 class LihatMurid extends ViewRecord
 {
     use DenganAksiDiKartu;
-    use DenganBerandaDiRute;
+    use DenganTabAsal;
 
     protected static string $resource = MuridResource::class;
 
@@ -78,6 +80,32 @@ class LihatMurid extends ViewRecord
     public function getHeading(): string|Htmlable
     {
         return 'Profil Murid';
+    }
+
+    /**
+     * Rute dengan Beranda di awal dan tab asal (status murid pada daftar) sebelum nama murid.
+     *
+     * @return array<string|int, string>
+     */
+    public function getBreadcrumbs(): array
+    {
+        return $this->sisipTabAsal(array_unique([Beranda::getUrl() => 'Beranda'] + parent::getBreadcrumbs()));
+    }
+
+    /**
+     * Daftar asal: Murid, dengan tab per status. Tanpa petunjuk, tab diturunkan dari status murid.
+     *
+     * @return array{resource: class-string<\Filament\Resources\Resource>, label: array<string, string>, bawaan: string}
+     */
+    protected function daftarAsal(?string $asal): array
+    {
+        $label = ['semua' => 'Semua'];
+
+        foreach (StatusMurid::cases() as $status) {
+            $label[$status->value] = $status->label();
+        }
+
+        return ['resource' => MuridResource::class, 'label' => $label, 'bawaan' => $this->murid()->status->value];
     }
 
     /**

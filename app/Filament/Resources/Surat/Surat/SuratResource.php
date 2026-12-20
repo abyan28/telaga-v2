@@ -17,6 +17,7 @@ use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\EditorSurat;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\TabAsal;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Pegawai;
@@ -155,7 +156,7 @@ class SuratResource extends Resource
                             ->when($data['sampai'] ?? null, fn (Builder $q, string $sampai) => $q->whereDate('tanggal_surat', '<=', $sampai))),
                 ]),
             [
-                ViewAction::make(),
+                ViewAction::make()->url(fn (Surat $record, Table $table): string => TabAsal::tautan(LihatSurat::getUrl(['record' => $record]), $table)),
                 Action::make('pdf')->label('Unduh PDF')->icon('lucide-download')
                     ->url(fn (Surat $record): string => route('surat.pdf', $record), shouldOpenInNewTab: true),
                 EditAction::make()

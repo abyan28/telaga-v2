@@ -13,6 +13,7 @@ use App\Filament\Resources\Ppdb\Pendaftaran\Pages\ManagePendaftaran;
 use App\Filament\Resources\Ppdb\Pendaftaran\Pages\PeriksaPendaftaran;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\TabAsal;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Ppdb\Pendaftaran;
@@ -146,10 +147,10 @@ class PendaftaranResource extends Resource
                 Action::make('periksa')
                     ->label('Periksa')
                     ->icon('lucide-scan-search')
-                    ->url(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record])),
+                    ->url(fn (Pendaftaran $record, Table $table): string => TabAsal::tautan(PeriksaPendaftaran::getUrl(['record' => $record]), $table)),
             ],
         ), Datatable::MODE_IKON, 'pendaftaran-ppdb', new DataLengkapPendaftaran)
-            ->recordUrl(fn (Pendaftaran $record): string => PeriksaPendaftaran::getUrl(['record' => $record]))
+            ->recordUrl(fn (Pendaftaran $record, Table $table): string => TabAsal::tautan(PeriksaPendaftaran::getUrl(['record' => $record]), $table))
             ->emptyStateHeading('Belum ada pendaftaran')
             ->emptyStateDescription('Pendaftaran tampil di sini setelah calon wali mengirim formulir, atau setelah sekolah membuatnya lewat Buat Pendaftaran.');
     }
