@@ -27,7 +27,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Selesai dibahas 2026-12-20 |
 | 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Selesai dibahas 2026-12-20 |
 | 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Selesai dibahas 2026-12-20 |
-| 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Belum dibahas |
+| 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Selesai dibahas 2026-12-20 |
 | 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Belum dibahas |
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Belum dibahas |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
@@ -428,6 +428,58 @@ Rancangan yang disetujui: baris "Revisi" di https://claude.ai/artifact/B3UxVWh1V
 - Wali kelas dapat membuka halaman ini untuk kelasnya sendiri: judul "Kelengkapan Data Kelas [kelas]", tanpa kolom dan filter kelas, dengan penjelasan "Dapat Anda lengkapi sendiri" dan "Ingatkan orang tua membuka portal". Guru pendamping tidak.
 - **Izin baru**: wali kelas boleh mengubah biodata murid kelasnya sendiri (izin lingkup kelas, khusus wali kelas). Ubah status, NIS, penempatan kelas, foto, dan dokumen tetap hanya pemegang `murid.ubah`. Aturan isian Ubah Murid berlaku sama. Matriks izin alur 1, peran bawaan dan migrasinya, policy murid, skenario uji, dan tesnya disesuaikan.
 - Performa: kueri sama dengan sekarang. Untuk wali kelas lebih ringan karena hanya satu kelas.
+
+#### 16. Ringkasan dan tampilan keuangan (2026-12-20)
+
+Rancangan yang disetujui: https://claude.ai/artifact/VeiLfPRXBNWhB2eFdbzWm8 (artboard Ringkasan Keuangan, Catatan Kas, Mutasi Akun, Laporan Kas, dan Kolom Kanal dan ikon tabungan). Permintaan pemilik projek atas rancangan itu: keterangan halaman hanya di kartu judul (kartu breadcrumb), dan kartu judul tidak berisi tombol apa pun, mengikuti keputusan kelompok 13.
+
+**Kartu judul (berlaku untuk semua halaman di kelompok ini)**
+- Kartu judul hanya berisi judul, keterangan singkat halaman di bawah judul, dan breadcrumb di kanan. Pilihan periode, tombol unduh, dan tombol mode pada artboard bukan bagian kartu judul. Pilihan periode dan filter berada di bilah alat kartu isinya, tombol unduh di bilah alat kartu tabel. Tombol Mode pada artboard hanya alat peraga rancangan dan tidak dibuat.
+- Catatan penjelas di bawah tabel (misalnya soal lencana status) tidak dibuat di halaman. Penjelasan yang perlu dibaca pengguna ditulis sebagai keterangan di kartu judul.
+
+**Halaman Ringkasan (165)**
+- Halaman baru **Ringkasan** di cluster Kas, menjadi halaman pertama menu Keuangan, untuk pemegang izin `laporan_keuangan.lihat` (Admin, Bendahara, Kepala RA).
+- Strip 5 kartu menyatu di atas, seperti demo shadcn: Uang Milik Sekolah (total saldo semua akun dikurangi saldo tabungan murid), Tabungan Murid, Uang Masuk (hijau, tanda +), Uang Keluar (merah, tanda −), dan Arus Kas Bersih (masuk dikurangi keluar). Pindah dana dan titipan tabungan tidak dihitung sebagai masuk atau keluar.
+- Pilihan periode memakai pilihan yang sama dengan Laporan Kas (keputusan 191): Bulan, Semester, Tahun Ajaran, Tahun. Bawaannya bulan ini.
+- Kartu Saldo per Akun Kas: tiap akun dengan ikon, jenis, bilah porsi, dan saldo. Baris akun membuka Mutasi Akun untuk akun itu. Di bawahnya tiga baris: total saldo semua akun, dikurangi saldo tabungan murid, dan uang milik sekolah.
+- Kartu Perlu Ditindaklanjuti, tiap butir membuka halaman yang bersangkutan: bukti transfer menunggu verifikasi (membuka butir paling lama menunggu), tunggakan lewat jatuh tempo (jumlah murid dan nominal), setoran tabungan belum diterima, dan murid yang belum punya SPP bulan ini (butir yang sama dengan Beranda Bendahara, keputusan kelompok 9 poin 175). Setiap butir hanya tampil bagi akun yang berizin untuk halaman tujuannya. Jika semua SPP sudah ditagih, ditulis "Lengkap".
+- Performa: satu kueri agregat per kartu, dihitung saat halaman dibuka, tanpa cache. Tidak ada kueri per baris.
+
+**Strip kartu di Catatan Kas, Mutasi Akun, dan Laporan Kas (165, 167, 189)**
+- Satu komponen Blade bersama untuk strip kartu menyatu. Dipakai di Ringkasan, Catatan Kas, Mutasi Akun, dan Laporan Kas.
+- Catatan Kas: strip 4 kartu (Saldo Akhir, Uang Masuk, Uang Keluar, Selisih) mengikuti filter Akun dan Bulan pada tabel. Tanpa filter bulan, strip memakai seluruh catatan. Performa: satu kueri agregat yang memakai saringan tabel, tanpa memuat baris.
+
+**Mutasi Akun (167)**
+- Halaman baru di cluster Kas, setelah Catatan Kas. Filter: Akun Kas, Dari, dan Sampai (bawaan awal bulan ini sampai hari ini, tanggal dibatasi dari tanggal mulai pembukuan sampai hari ini).
+- Strip 5 kartu: Saldo Awal, Uang Masuk, Uang Keluar, Pindah Dana Bersih (biru), dan Saldo Akhir. Tabel: Tanggal, Keterangan (baris kedua berisi rincian, misalnya nama murid dan nomor kuitansi), Masuk, Keluar, dan Saldo berjalan. Baris Saldo awal di atas dan Saldo akhir di bawah, dengan total masuk dan keluar periode.
+- Urutan tetap tanggal naik, lalu waktu dicatat, agar saldo berjalan selalu benar. Pindah dana masuk dari akun lain tampil biru di kolom Masuk akun tujuan dan tercatat di kedua akun. Baris koreksi tampil sebagai baris tersendiri dengan tanda minus, sesuai aturan Catatan Kas.
+- Tombol Unduh Excel dan Unduh PDF ada di bilah alat kartu tabel, bukan di kartu judul. Excel dan PDF memuat semua baris periode.
+- Performa: saldo awal dari satu `SUM`, saldo berjalan lewat fungsi jendela SQL (`SUM() OVER`) yang dimulai dari saldo awal halaman, dan tabel dipaginasi.
+
+**Catatan Kas: pembeda masuk dan keluar (173)**
+- Penyebab: lencana hijau "Berlaku" di setiap baris. Lencana Status hanya muncul untuk **Dibatalkan** (abu-abu) dan **Koreksi** (kuning). Baris Berlaku tidak diberi lencana. Baris Dibatalkan diredam (transparan dan dicoret).
+- Kolom Jenis berupa lencana berwarna dengan ikon panah: Uang masuk hijau (panah turun), Uang keluar merah (panah naik), Pindah dana biru, Titipan abu-abu.
+- Kolom Masuk berteks hijau tebal dengan awalan +, Keluar berteks merah tebal dengan awalan −. Tanda dan ikon dipakai agar tidak bergantung warna saja. Titipan masuk dan keluar berwarna abu-abu dengan tanda yang sama, karena bukan uang sekolah. Baris koreksi memakai teks kuning dengan tanda minus pada kolom aslinya.
+- Pindah dana: kolom Masuk dan Keluar dikosongkan, jumlahnya ditulis di baris kedua Keterangan ("Rp 3.000.000 · tidak dihitung masuk atau keluar"), dan kolom Akun berbentuk "Kas Tunai → Rekening BSI".
+
+**Laporan Kas (189)**
+- Tiga kartu di atas laporan: Uang Masuk (hijau, bergaris hijau), Uang Keluar (merah, bergaris merah), dan Selisih. Kartunya memakai komponen strip bersama.
+- Baris Total uang masuk dan Total uang keluar berupa blok berlatar warna lembut (hijau dan merah), teks tebal dan lebih besar, dengan ikon panah dan tanda + atau −. Baris Saldo akhir berlatar abu-abu, berukuran paling besar.
+- Kontras warna blok di mode gelap diperiksa dengan axe, karena keluhan pemilik projek ada di mode gelap. Isi dan Excel laporan tidak berubah.
+
+**Kolom Kanal di tabel Pembayaran (170)**
+- Kolom dan filter "Cara" menjadi **Kanal**. Nilainya: **Wali** (unggahan wali), **Bendahara**, **Operator**, atau **Admin** (peran pencatat, tanpa kata "dicatat" atau "unggahan"), **Tabungan** (dari tabungan), dan **Saldo Awal** (pembayaran lama). Tidak ada kolom database baru.
+- Jika pencatat punya lebih dari satu peran, dipakai peran pertama dari urutan Bendahara, Operator, Admin. Kolom dapat diurutkan dan difilter.
+- Kolom Metode tampil secara bawaan. Kolom Akun Kas tetap tersembunyi.
+- Performa: peran pencatat dimuat sekaligus (eager load), tanpa kueri per baris. Kata "Cara" di tempat lain (ekspor, kuitansi, skenario uji) disapu saat dikerjakan.
+
+**Ikon tabungan (190)**
+- Ikon babi (`lucide-piggy-bank`) diganti **`lucide-hand-coins`** di semua tempat: cluster Tabungan, halaman Laporan Tabungan beserta tampilannya, kartu grafik dan aksi di halaman Penagihan, serta dokumen yang menyebutnya.
+
+**Saat dikerjakan**
+- Dokumen yang diperbarui: `docs/ui-ux.md` (menu Kas bertambah Ringkasan dan Mutasi Akun, komponen strip kartu, pola kartu judul), `docs/alur-dan-aturan.md` (istilah Kanal), `docs/skenario-uji.md`, dan `docs/tasks.md`.
+- Menu Kas sesudah keputusan kelompok 9 menjadi Ringkasan, Catatan Kas, Mutasi Akun, Akun Kas, dan Kategori (Tutup Buku dihapus).
+- Dikerjakan setelah task keuangan kelompok 9 dan perapian kartu judul kelompok 13, karena menyentuh halaman dan komponen yang sama. Tes: strip kartu (jumlah, pindah dana dan titipan tidak ikut), saldo berjalan Mutasi Akun termasuk koreksi dan pindah dana, urutan, izin, Kanal per peran pencatat, serta ikon.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
