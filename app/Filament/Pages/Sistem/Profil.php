@@ -8,6 +8,8 @@ use App\Actions\Sistem\KeluarDariPerangkatLain;
 use App\Actions\Sistem\MintaGantiEmail;
 use App\Actions\Sistem\UsernameAkun;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
+use App\Filament\Support\AksiKartu;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
@@ -29,6 +31,7 @@ use Illuminate\Validation\ValidationException;
  */
 class Profil extends Page
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
 
     protected static ?string $title = 'Profil';
@@ -68,7 +71,8 @@ class Profil extends Page
     protected function getHeaderActions(): array
     {
         return [
-            PegawaiResource::aksiGantiFoto(fn (): ?Pegawai => $this->akun()->pegawai),
+            // Foto diganti dengan mengeklik foto di kartu Data Kepegawaian, jadi aksinya tanpa tombol sendiri.
+            PegawaiResource::aksiGantiFoto(fn (): ?Pegawai => $this->akun()->pegawai)->extraAttributes([AksiKartu::TANPA_TOMBOL => 'true'], merge: true),
             PegawaiResource::aksiHapusFoto(fn (): ?Pegawai => $this->akun()->pegawai),
 
             Action::make('gantiUsername')

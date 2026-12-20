@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Keuangan;
 
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Notifikasi;
@@ -23,6 +24,7 @@ use Livewire\WithFileUploads;
  */
 abstract class HalamanImporSaldoAwal extends Page
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
     use WithFileUploads;
 

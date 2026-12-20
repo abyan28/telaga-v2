@@ -4,6 +4,8 @@ namespace App\Filament\Resources\Sistem\Pegawai\Pages;
 
 use App\Filament\Resources\Sistem\Pegawai\PegawaiInfolist;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
+use App\Filament\Support\AksiKartu;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Sistem\Pegawai;
@@ -18,6 +20,7 @@ use Illuminate\Contracts\Support\Htmlable;
  */
 class LihatPegawai extends ViewRecord
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
 
     protected static string $resource = PegawaiResource::class;
@@ -40,11 +43,19 @@ class LihatPegawai extends ViewRecord
     }
 
     /**
-     * Nama pegawai tampil di kepala profil, jadi judul halaman dikosongkan agar tidak ganda.
+     * Judul kartu judul halaman. Nama pegawai tampil di kepala profil, jadi judulnya penanda jenis halaman (Task 14.5).
      */
     public function getHeading(): string|Htmlable
     {
-        return '';
+        return 'Profil Pegawai';
+    }
+
+    /**
+     * Rute terakhir adalah nama pegawai, bukan kata "Lihat".
+     */
+    public function getBreadcrumb(): string
+    {
+        return $this->pegawai()->nama;
     }
 
     /**
@@ -70,7 +81,8 @@ class LihatPegawai extends ViewRecord
     {
         return [
             PegawaiResource::aksiUbah()->record($this->pegawai())->label('Ubah Pegawai')->extraAttributes(['data-telaga-utama' => 'true']),
-            PegawaiResource::aksiGantiFoto(fn (): Pegawai => $this->pegawai()),
+            // Foto diganti dengan mengeklik foto di kepala profil, jadi aksinya tanpa tombol sendiri.
+            PegawaiResource::aksiGantiFoto(fn (): Pegawai => $this->pegawai())->extraAttributes([AksiKartu::TANPA_TOMBOL => 'true'], merge: true),
             PegawaiResource::aksiHapusFoto(fn (): Pegawai => $this->pegawai()),
             PegawaiResource::aksiKartu()->record($this->pegawai())->after(fn () => $this->muatUlang()),
             PegawaiResource::aksiHubungkan()->record($this->pegawai())->after(fn () => $this->muatUlang()),

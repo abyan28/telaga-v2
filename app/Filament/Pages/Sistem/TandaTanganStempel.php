@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Sistem;
 
 use App\Actions\Surat\SimpanGambarSurat;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Akun;
 use App\Support\Surat\GambarSurat;
@@ -24,6 +25,8 @@ use UnitEnum;
  */
 class TandaTanganStempel extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static ?string $title = 'Tanda Tangan & Stempel';
 
     protected static ?string $navigationLabel = 'Tanda Tangan & Stempel';
@@ -87,7 +90,7 @@ class TandaTanganStempel extends Page
     }
 
     /**
-     * Tombol unggah dan hapus untuk kedua gambar.
+     * Tombol unggah dan hapus untuk kedua gambar. Tombolnya tampil di kartu masing-masing (Task 14.5), bukan di kepala halaman.
      *
      * @return array<int, Action>
      */
@@ -102,13 +105,24 @@ class TandaTanganStempel extends Page
     }
 
     /**
+     * Apakah gambar jenis ini sudah tersimpan (tanda tangan dihitung ada bila pemiliknya tercatat).
+     */
+    public function gambarAda(string $jenis): bool
+    {
+        return $jenis === SimpanGambarSurat::STEMPEL
+            ? app(GambarSurat::class)->stempel() !== null
+            : app(GambarSurat::class)->pemilikTandaTangan() !== null;
+    }
+
+    /**
      * Jendela unggah satu gambar.
      */
     private function aksiUnggah(string $nama, string $label, string $jenis): Action
     {
         return Action::make($nama)
-            ->label($label)
+            ->label(fn (): string => $this->gambarAda($jenis) ? 'Ganti' : 'Unggah')
             ->icon('lucide-upload')
+            ->color(fn (): string => $this->gambarAda($jenis) ? 'gray' : 'primary')
             ->modalHeading($label)
             ->modalDescription('PNG berlatar tembus pandang, paling besar 5 MB. Gambar lama diganti.')
             ->modalSubmitActionLabel('Unggah')
@@ -132,12 +146,11 @@ class TandaTanganStempel extends Page
     {
         return Action::make($nama)
             ->label($label)
+            ->tooltip($label)
             ->icon('lucide-trash-2')
+            ->iconButton()
             ->color('danger')
-            ->outlined()
-            ->visible(fn (): bool => $jenis === SimpanGambarSurat::STEMPEL
-                ? app(GambarSurat::class)->stempel() !== null
-                : app(GambarSurat::class)->pemilikTandaTangan() !== null)
+            ->visible(fn (): bool => $this->gambarAda($jenis))
             ->requiresConfirmation()
             ->modalHeading($label.'?')
             ->modalDescription('Surat yang diunduh sesudahnya tidak lagi memuat gambar ini.')

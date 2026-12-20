@@ -1,6 +1,7 @@
 <x-filament-panels::page>
     <x-filament::section icon="lucide-file-spreadsheet">
         <x-slot name="heading">Berkas Impor</x-slot>
+        <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">Unduh template, isi data murid lama, lalu unggah di sini. Impor hanya menambah murid baru dan tidak mengubah murid yang sudah ada.</x-slot>
 
         <div class="grid gap-4 sm:grid-cols-2">

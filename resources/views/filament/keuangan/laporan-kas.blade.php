@@ -6,6 +6,7 @@
 <div class="space-y-4" data-laporan="kas">
     <x-filament::section icon="lucide-landmark">
         <x-slot name="heading">{{ $judul }}</x-slot>
+        <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">
             Buku bulan ini {{ $laporan['ditutup'] ? 'sudah ditutup.' : 'belum ditutup.' }}
             Pembatalan dihitung di bulan pembatalannya, sehingga laporan bulan yang sudah ditutup tidak berubah.

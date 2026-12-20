@@ -15,6 +15,7 @@ use App\Enums\Rapor\TingkatCapaian;
 use App\Enums\Sistem\Izin;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Rapor\BagianCapaian;
@@ -54,6 +55,8 @@ use Illuminate\Validation\ValidationException;
  */
 class IsiRapor extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static ?string $title = 'Isi Rapor';
 
     protected static ?string $slug = 'isi-rapor/{rapor}';

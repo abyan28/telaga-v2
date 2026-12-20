@@ -6,6 +6,8 @@ use App\Actions\Rapor\MintaBukuInduk;
 use App\Enums\Sistem\Izin;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\AksiKartu;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
@@ -32,6 +34,8 @@ use UnitEnum;
  */
 class BukuInduk extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static string|UnitEnum|null $navigationGroup = 'Rapor';
 
     protected static ?string $title = 'Buku Induk';
@@ -104,7 +108,7 @@ class BukuInduk extends Page
     public function content(Schema $schema): Schema
     {
         return $schema->components([
-            Section::make()->schema([EmbeddedSchema::make('form')]),
+            Section::make('Buku Induk')->icon('lucide-book-marked')->afterHeader([AksiKartu::bilah()])->schema([EmbeddedSchema::make('form')]),
             View::make('filament.rapor.buku-induk')->viewData(fn (): array => $this->ringkasan()),
         ]);
     }

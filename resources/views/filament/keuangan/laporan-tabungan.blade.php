@@ -5,6 +5,7 @@
 <div class="space-y-4" data-laporan="tabungan">
     <x-filament::section icon="lucide-piggy-bank">
         <x-slot name="heading">Rekap {{ $laporan['dari']->format('d/m/Y') }} sampai {{ $laporan['sampai']->format('d/m/Y') }}</x-slot>
+        <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">
             Perubahan saldo tabungan semua murid. Pembatalan dihitung bertanda kebalikan di tanggalnya.
             Saldo tiap murid ada di <a class="text-primary-600 underline dark:text-primary-400" href="{{ \App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource::getUrl() }}" wire:navigate>Saldo Tabungan</a>,

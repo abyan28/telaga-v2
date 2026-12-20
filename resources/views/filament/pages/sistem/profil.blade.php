@@ -3,6 +3,7 @@
 
     <x-filament::section icon="lucide-user-round">
         <x-slot name="heading">Data Akun</x-slot>
+        <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">Nama dan nomor HP diubah oleh Admin. Email dapat Anda ganti sendiri lewat tombol Ganti Email.</x-slot>
 
         <dl class="grid gap-4 text-sm sm:grid-cols-2">
@@ -35,9 +36,26 @@
             <x-slot name="heading">Data Kepegawaian</x-slot>
             <x-slot name="description">Diubah oleh Operator atau Admin. Anda hanya dapat mengganti foto lewat tombol Unggah Foto.</x-slot>
 
-            @if ($profil->urlFoto() !== null)
-                <img src="{{ $profil->urlFoto() }}" alt="Foto {{ $profil->nama }}" class="mb-4 size-24 rounded-full object-cover">
-            @endif
+            {{-- Foto diganti dengan mengeklik foto (Task 14.5); tanpa foto, lingkaran berinisial yang diklik. --}}
+            @php($inisial = collect(preg_split('/\s+/', trim((string) $profil->nama)))->filter()->take(2)->map(fn (string $kata): string => mb_strtoupper(mb_substr($kata, 0, 1)))->implode(''))
+            @php($bisaGantiFoto = $this->aksiTerdaftar('gantiFoto')?->isVisible())
+            @capture($gambar)
+                @if ($profil->urlFoto() !== null)
+                    <img src="{{ $profil->urlFoto() }}" alt="Foto {{ $profil->nama }}" class="telaga-profil-foto size-24 rounded-full object-cover">
+                @else
+                    <span class="telaga-profil-foto telaga-profil-inisial flex size-24 items-center justify-center rounded-full bg-primary-50 text-3xl font-semibold text-primary-700 dark:bg-primary-500/15 dark:text-primary-300" aria-hidden="true">{{ $inisial }}</span>
+                @endif
+            @endcapture
+            <div class="mb-4">
+                @if ($bisaGantiFoto)
+                    <button type="button" class="telaga-profil-foto-tombol" wire:click="mountAction('gantiFoto')" aria-label="{{ $profil->urlFoto() !== null ? 'Ganti foto' : 'Unggah foto' }}">
+                        {{ $gambar() }}
+                        <span class="telaga-profil-foto-kamera" aria-hidden="true"><x-filament::icon icon="lucide-camera" class="size-6" /></span>
+                    </button>
+                @else
+                    {{ $gambar() }}
+                @endif
+            </div>
 
             <dl class="grid gap-4 text-sm sm:grid-cols-2">
                 <div>

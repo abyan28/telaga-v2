@@ -48,13 +48,14 @@ const pengamat = new ResizeObserver((daftar) => daftar.forEach(({ target }) => u
 
 function tata() {
     const halaman = document.querySelector('.fi-page');
-    const bilah = halaman?.querySelector('.fi-header-actions-ctn');
+    // Tombol halaman ada di kartu yang dikenai aksinya (Task 14.5); halaman lama masih di kepala halaman.
+    const bilah = halaman?.querySelector('.telaga-aksi-kartu-ponsel, .fi-header-actions-ctn');
     const deret = bilah?.querySelector('.fi-ac');
     const kepala = bilah?.closest('.fi-header');
     const tombol = deret ? [...deret.children].filter((satu) => satu.matches('a, button, .fi-dropdown')) : [];
     const aksi = tombol.filter((satu) => ! satu.classList.contains('telaga-aksi-lagi'));
-    // Halaman berdatatable sudah memindahkan tombolnya ke bilah alat tabel.
-    const pakai = PONSEL.matches && aksi.length > 0 && ! halaman.querySelector('.telaga-dt-mode');
+    // Halaman berdatatable sudah memindahkan tombolnya ke bilah alat tabel. Tombol di kartu (Task 14.5) tidak terpengaruh.
+    const pakai = PONSEL.matches && aksi.length > 0 && (bilah.classList.contains('telaga-aksi-kartu-ponsel') || ! halaman.querySelector('.telaga-dt-mode'));
 
     bilah?.classList.toggle('telaga-bilah-aksi', pakai);
     // Kepala halaman yang tinggal berisi tombol tidak lagi menyisakan kartu kosong.

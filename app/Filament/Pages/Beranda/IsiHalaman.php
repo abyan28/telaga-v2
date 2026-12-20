@@ -382,6 +382,8 @@ class IsiHalaman extends Page
                     ->livewireSubmitHandler('simpan')
                     ->footer([
                         Actions::make([
+                            // Lihat Situs ada di kartu isian (Task 14.5), bukan di kepala halaman.
+                            Action::make('lihat')->label('Lihat Situs')->icon('lucide-external-link')->color('gray')->url(AlamatSitus::urlLanding(), shouldOpenInNewTab: true),
                             Action::make('simpan')->label('Simpan')->icon('lucide-save')->submit('simpan')->keyBindings(['mod+s']),
                         ])->alignEnd(),
                     ]),
@@ -402,18 +404,6 @@ class IsiHalaman extends Page
         $this->form->mutateDehydratedState($isi);
 
         return app(PratinjauSitus::class)->landing((array) ($isi['data'] ?? []));
-    }
-
-    /**
-     * Tautan membuka landing page di tab baru untuk melihat hasilnya.
-     *
-     * @return array<int, Action>
-     */
-    protected function getHeaderActions(): array
-    {
-        return [
-            Action::make('lihat')->label('Lihat Situs')->icon('lucide-external-link')->color('gray')->url(AlamatSitus::urlLanding(), shouldOpenInNewTab: true),
-        ];
     }
 
     /**

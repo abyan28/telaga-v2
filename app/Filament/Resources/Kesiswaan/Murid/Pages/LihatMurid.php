@@ -18,6 +18,8 @@ use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
+use App\Filament\Support\AksiKartu;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
@@ -48,6 +50,7 @@ use Illuminate\Support\Str;
  */
 class LihatMurid extends ViewRecord
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
 
     protected static string $resource = MuridResource::class;
@@ -70,11 +73,19 @@ class LihatMurid extends ViewRecord
     }
 
     /**
-     * Nama murid tampil di kepala profil, jadi judul halaman dikosongkan agar tidak ganda (judul peramban tetap nama).
+     * Judul kartu judul halaman. Nama murid tampil di kepala profil, jadi judulnya penanda jenis halaman (Task 14.5).
      */
     public function getHeading(): string|Htmlable
     {
-        return '';
+        return 'Profil Murid';
+    }
+
+    /**
+     * Rute terakhir adalah nama murid, bukan kata "Lihat".
+     */
+    public function getBreadcrumb(): string
+    {
+        return $this->murid()->nama_lengkap;
     }
 
     /**
@@ -190,7 +201,8 @@ class LihatMurid extends ViewRecord
     {
         return [
             EditAction::make()->label('Ubah Biodata')->icon('lucide-pen')->extraAttributes(['data-telaga-utama' => 'true']),
-            $this->aksiGantiFoto(),
+            // Foto diganti dengan mengeklik foto di kepala profil, jadi aksinya tanpa tombol sendiri.
+            $this->aksiGantiFoto()->extraAttributes([AksiKartu::TANPA_TOMBOL => 'true'], merge: true),
             $this->aksiHapusFoto(),
             $this->aksiTempatkan(),
             $this->aksiUbahStatus(),

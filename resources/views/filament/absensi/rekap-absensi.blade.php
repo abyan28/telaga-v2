@@ -8,6 +8,7 @@
     @php $bagian = $laporan['bagian'][0]; @endphp
     <x-filament::section icon="lucide-chart-no-axes-column" data-halaman="rekap-absensi">
         <x-slot name="heading">{{ $laporan['judul'] }} · {{ $bagian['judul'] }}</x-slot>
+        <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">{{ $laporan['saringan'][1] }}. Hari yang absensinya belum disimpan dihitung Belum diisi.</x-slot>
 
         <div class="overflow-x-auto">

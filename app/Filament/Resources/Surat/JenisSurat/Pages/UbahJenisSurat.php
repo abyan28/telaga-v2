@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Surat\JenisSurat\Pages;
 
 use App\Actions\Surat\SimpanJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\JenisSuratResource;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Surat\JenisSurat;
@@ -16,6 +17,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahJenisSurat extends EditRecord
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
 
     protected static string $resource = JenisSuratResource::class;
@@ -34,7 +36,7 @@ class UbahJenisSurat extends EditRecord
     }
 
     /**
-     * Tombol Pratinjau memakai template yang sudah tersimpan.
+     * Tombol Pratinjau memakai template yang sudah tersimpan. Tampilnya di kepala kartu Template (Task 14.5).
      *
      * @return array<int, Action>
      */

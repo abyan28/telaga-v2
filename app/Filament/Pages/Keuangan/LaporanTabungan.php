@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Keuangan;
 use App\Filament\Clusters\MenuLaporanKeuangan;
 use App\Filament\Forms\DatePicker;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\LaporanTabungan as Laporan;
 use BackedEnum;
@@ -25,6 +26,8 @@ use Throwable;
  */
 class LaporanTabungan extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static ?string $cluster = MenuLaporanKeuangan::class;
 
     protected static ?string $title = 'Laporan Tabungan';

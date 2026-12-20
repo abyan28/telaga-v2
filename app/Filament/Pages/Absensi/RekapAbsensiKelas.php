@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Absensi;
 
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Semester;
 use App\Models\Sistem\Akun;
@@ -29,6 +30,8 @@ use UnitEnum;
  */
 class RekapAbsensiKelas extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static string|UnitEnum|null $navigationGroup = 'Absensi';
 
     protected static ?string $title = 'Rekap Absensi';

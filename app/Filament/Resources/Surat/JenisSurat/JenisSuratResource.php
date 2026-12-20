@@ -11,6 +11,7 @@ use App\Filament\Resources\Surat\JenisSurat\Pages\BuatJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\Pages\DaftarJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\Pages\UbahJenisSurat;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\AksiKartu;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\EditorSurat;
 use App\Filament\Support\JalankanAksi;
@@ -75,7 +76,7 @@ class JenisSuratResource extends Resource
                         Select::make('ukuran_kertas')->label('Ukuran Kertas Bawaan')->options(UkuranKertas::pilihan())->default(UkuranKertas::A4->value)->required()->selectablePlaceholder(false)->live(),
                         Toggle::make('aktif')->label('Aktif')->default(true)->helperText('Jenis yang tidak aktif tidak dapat dipilih untuk surat baru.'),
                     ]),
-                    Section::make('Template')->icon('lucide-file-text')
+                    Section::make('Template')->icon('lucide-file-text')->afterHeader([AksiKartu::bilah()])
                         ->description('Kop surat dan blok tanda tangan dibuat sistem, jadi tidak perlu diketik. Tabel dengan baris judul dicetak bergaris, tanpa baris judul dicetak tanpa garis.')
                         ->schema([
                             EditorSurat::make('template', fn (Get $get): array => IsianSurat::daftar(SumberDataSurat::tryFrom((string) $get('sumber_data')) ?? SumberDataSurat::Tanpa))

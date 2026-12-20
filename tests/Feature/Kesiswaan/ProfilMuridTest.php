@@ -71,7 +71,7 @@ class ProfilMuridTest extends TestCase
             ->assertDontSee('telaga-profil-inisial', false);
     }
 
-    public function test_halaman_memuat_semua_tab_berurutan_dan_judul_halaman_tidak_ganda(): void
+    public function test_halaman_memuat_semua_tab_berurutan_dan_judul_halaman_penanda_jenis(): void
     {
         $murid = $this->buatMurid(['nama_lengkap' => 'Siti Aminah']);
         $this->sebagai(PeranBawaan::Operator);
@@ -83,7 +83,8 @@ class ProfilMuridTest extends TestCase
             ->assertSee('telaga-profil-kartu', false)
             ->assertSee('Kelahiran')
             ->assertSee('Identitas Resmi')
-            ->assertDontSee('fi-header-heading', false);
+            ->assertSee('fi-header-heading', false)
+            ->assertSee('Profil Murid');
     }
 
     public function test_tab_diingat_di_alamat_halaman(): void

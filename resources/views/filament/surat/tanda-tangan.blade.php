@@ -3,6 +3,11 @@
     <x-filament::section icon="lucide-signature">
         <x-slot name="heading">Tanda Tangan Kepala RA</x-slot>
         <x-slot name="description">Penanda tangan sekarang: {{ $penanda ?? 'belum dipilih di Pengaturan' }}</x-slot>
+        @if ($tandaTangan)
+            <x-slot name="afterHeader">
+                <x-filament::actions :actions="array_filter([$this->aksiTerdaftar('unggahTandaTangan'), $this->aksiTerdaftar('hapusTandaTangan')])" />
+            </x-slot>
+        @endif
 
         @if ($tandaTangan)
             <img src="{{ $tandaTangan }}" alt="Gambar tanda tangan" style="max-height: 10rem; max-width: 100%; margin: 0 auto; background: #fff; border-radius: 0.5rem; padding: 0.5rem;">
@@ -13,17 +18,28 @@
             @endif
         @else
             <p class="text-sm text-gray-500 dark:text-gray-400" data-kosong="tanda-tangan">Belum diunggah. PDF surat menyisakan ruang untuk tanda tangan basah.</p>
+            <div class="mt-4 flex justify-center">
+                <x-filament::actions :actions="array_filter([$this->aksiTerdaftar('unggahTandaTangan')])" />
+            </div>
         @endif
     </x-filament::section>
 
     <x-filament::section icon="lucide-stamp">
         <x-slot name="heading">Stempel Sekolah</x-slot>
         <x-slot name="description">Dicetak di PDF surat, menimpa sebagian tanda tangan.</x-slot>
+        @if ($stempel)
+            <x-slot name="afterHeader">
+                <x-filament::actions :actions="array_filter([$this->aksiTerdaftar('unggahStempel'), $this->aksiTerdaftar('hapusStempel')])" />
+            </x-slot>
+        @endif
 
         @if ($stempel)
             <img src="{{ $stempel }}" alt="Gambar stempel" style="max-height: 10rem; max-width: 100%; margin: 0 auto; background: #fff; border-radius: 0.5rem; padding: 0.5rem;">
         @else
             <p class="text-sm text-gray-500 dark:text-gray-400" data-kosong="stempel">Belum diunggah.</p>
+            <div class="mt-4 flex justify-center">
+                <x-filament::actions :actions="array_filter([$this->aksiTerdaftar('unggahStempel')])" />
+            </div>
         @endif
     </x-filament::section>
 </div>

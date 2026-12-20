@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Kesiswaan\Murid\RelationManagers;
 
 use App\Filament\Resources\Keuangan\KeringananMurid\AksiKeringanan;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Datatable;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\KeringananMurid;
 use Filament\Resources\RelationManagers\RelationManager;
@@ -44,8 +45,9 @@ class KeringananRelationManager extends RelationManager
     {
         $murid = fn (): Murid => $this->murid();
 
+        // Judul kartu, ikon cari, atur kolom, dan tombol tampil dalam satu baris bilah tabel (Task 14.5).
         return AksiBaris::pada(
-            $table
+            Datatable::pada($table, Datatable::MODE_IKON)
                 ->defaultSort('diajukan_pada', 'desc')
                 ->modifyQueryUsing(fn ($query) => $query->with(['murid', 'diajukanOleh', 'diputuskanOleh']))
                 ->columns(AksiKeringanan::kolom(denganMurid: false))

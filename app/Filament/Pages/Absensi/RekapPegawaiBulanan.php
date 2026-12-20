@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Absensi;
 use App\Filament\Clusters\MenuAbsensiPegawai;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\BentukRekapPegawai;
@@ -25,6 +26,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class RekapPegawaiBulanan extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static ?string $cluster = MenuAbsensiPegawai::class;
 
     protected static ?string $title = 'Rekap Bulanan';

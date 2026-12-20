@@ -10,6 +10,7 @@
 @source '../../../../resources/views/livewire/sistem/lonceng-notifikasi.blade.php';
 @source '../../../../resources/views/livewire/sistem/daftar-notifikasi.blade.php';
 @source '../../../../resources/views/components/keadaan/**/*';
+@source '../../../../resources/views/components/aksi-kartu.blade.php';
 @source '../../../../resources/views/components/logo.blade.php';
 @source '../../../../resources/views/components/footer-sistem.blade.php';
 @source '../../../../resources/views/components/grafik.blade.php';
@@ -334,6 +335,69 @@ a.telaga-lencana-ta-peringatan:hover {
     align-items: center;
 }
 
+/* Tombol aksi di kartu yang dikenai (Task 14.5): foto profil yang dapat diklik dan menu ⋯ kecil di samping tombol. */
+.telaga-aksi-kartu {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+}
+
+/* Layar lebar memakai deretan dengan menu ⋯, ponsel memakai bilah bawah (resources/js/bilah-aksi.js). */
+@media (max-width: 639px) {
+    .telaga-aksi-kartu {
+        display: none;
+    }
+}
+
+@media (min-width: 640px) {
+    .telaga-aksi-kartu-ponsel {
+        display: none;
+    }
+}
+
+.telaga-profil-foto-tombol {
+    position: relative;
+    display: inline-flex;
+    flex-shrink: 0;
+    border-radius: 9999px;
+    cursor: pointer;
+}
+
+.telaga-profil-foto-kamera {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: rgb(0 0 0 / 0.45);
+    color: white;
+    opacity: 0;
+    transition: opacity 150ms var(--telaga-ease);
+}
+
+.telaga-profil-foto-tombol:hover .telaga-profil-foto-kamera,
+.telaga-profil-foto-tombol:focus-visible .telaga-profil-foto-kamera {
+    opacity: 1;
+}
+
+/* Layar sentuh tidak punya sorotan: ikon kamera kecil selalu terlihat di sudut foto. */
+@media (hover: none) {
+    .telaga-profil-foto-kamera {
+        inset: auto 0 0 auto;
+        width: 1.75rem;
+        height: 1.75rem;
+        opacity: 1;
+        background-color: var(--primary-600);
+        border: 2px solid white;
+    }
+
+    .telaga-profil-foto-kamera svg {
+        width: 0.9rem;
+        height: 0.9rem;
+    }
+}
+
 /* Tombol aksi halaman yang dipindah ke bilah alat kartu tabel disembunyikan di judul. */
 .fi-page:has(.telaga-dt-mode) .fi-header-actions-ctn {
     display: none;
@@ -345,7 +409,8 @@ a.telaga-lencana-ta-peringatan:hover {
         display: contents;
     }
 
-    .fi-header .fi-header-actions-ctn.telaga-bilah-aksi {
+    .fi-header .fi-header-actions-ctn.telaga-bilah-aksi,
+    .telaga-aksi-kartu-ponsel.telaga-bilah-aksi {
         position: fixed;
         inset-inline: 0;
         inset-block-end: 0;
@@ -357,7 +422,8 @@ a.telaga-lencana-ta-peringatan:hover {
         box-shadow: 0 -4px 16px rgb(0 0 0 / 0.08);
     }
 
-    .dark .fi-header .fi-header-actions-ctn.telaga-bilah-aksi {
+    .dark .fi-header .fi-header-actions-ctn.telaga-bilah-aksi,
+    .dark .telaga-aksi-kartu-ponsel.telaga-bilah-aksi {
         background-color: var(--gray-900);
     }
 
@@ -423,7 +489,8 @@ a.telaga-lencana-ta-peringatan:hover {
     }
 
     /* Daftar dari bawah layar: ⋯ menjadi tombol tutup di atas, aksi berbahaya paling bawah. */
-    .fi-header .fi-header-actions-ctn.telaga-lembar-buka {
+    .fi-header .fi-header-actions-ctn.telaga-lembar-buka,
+    .telaga-aksi-kartu-ponsel.telaga-lembar-buka {
         border-radius: 1rem 1rem 0 0;
         box-shadow: 0 0 0 100vmax rgb(0 0 0 / 0.45);
         max-height: 80vh;
@@ -2374,6 +2441,37 @@ a.telaga-lencana-ta-peringatan:hover {
 
 .dark .telaga-belum-diisi {
     color: var(--danger-400);
+}
+
+/* Tabel di dalam tab profil yang punya tombol di kepala kartu (Task 14.5): judul kartu, ikon cari, atur kolom, dan tombol
+   tampil dalam satu baris, bukan dua. Judul di kiri, lalu ikon, lalu tombol di kanan. */
+.fi-ta-header-ctn:has(> .fi-ta-header):has(> .fi-ta-header-toolbar > .telaga-dt-mode[data-mode='ikon']) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    padding-inline: 1.5rem;
+    gap: 0.5rem 0.75rem;
+}
+
+.fi-ta-header-ctn:has(> .fi-ta-header):has(> .fi-ta-header-toolbar > .telaga-dt-mode[data-mode='ikon']) > .fi-ta-header {
+    display: contents;
+}
+
+.fi-ta-header-ctn:has(> .fi-ta-header):has(> .fi-ta-header-toolbar > .telaga-dt-mode[data-mode='ikon']) > .fi-ta-header > :first-child {
+    order: 1;
+    padding-block: 1rem;
+}
+
+.fi-ta-header-ctn:has(> .fi-ta-header):has(> .fi-ta-header-toolbar > .telaga-dt-mode[data-mode='ikon']) > .fi-ta-header-toolbar {
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+}
+
+.fi-ta-header-ctn:has(> .fi-ta-header):has(> .fi-ta-header-toolbar > .telaga-dt-mode[data-mode='ikon']) > .fi-ta-header > .fi-ta-actions {
+    order: 3;
 }
 
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */

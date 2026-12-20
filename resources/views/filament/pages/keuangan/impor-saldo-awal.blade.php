@@ -2,6 +2,7 @@
 <x-filament-panels::page>
     <x-filament::section icon="lucide-file-spreadsheet">
         <x-slot name="heading">Berkas Impor</x-slot>
+        <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">{{ $this->penjelasan() }}</x-slot>
 
         <div class="max-w-xl">

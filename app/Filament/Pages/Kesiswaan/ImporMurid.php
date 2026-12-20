@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Kesiswaan;
 use App\Actions\Kesiswaan\ImporMurid as SimpanImporMurid;
 use App\Actions\Kesiswaan\PeriksaImporMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Notifikasi;
@@ -32,6 +33,7 @@ use UnitEnum;
  */
 class ImporMurid extends Page
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
     use WithFileUploads;
 

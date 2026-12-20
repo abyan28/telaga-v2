@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Keuangan;
 use App\Filament\Clusters\MenuLaporanKeuangan;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\LaporanKas as Laporan;
@@ -25,6 +26,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class LaporanKas extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static ?string $cluster = MenuLaporanKeuangan::class;
 
     protected static ?string $title = 'Laporan Kas';

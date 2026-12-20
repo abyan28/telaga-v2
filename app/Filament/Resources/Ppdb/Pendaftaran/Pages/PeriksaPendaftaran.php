@@ -21,6 +21,7 @@ use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Ppdb\Pendaftaran\PendaftaranResource;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\PoinDialog;
 use App\Filament\Support\ValidasiPeramban;
@@ -56,6 +57,7 @@ use Illuminate\Support\HtmlString;
  */
 class PeriksaPendaftaran extends Page
 {
+    use DenganAksiDiKartu;
     use InteractsWithRecord {
         getBreadcrumbs as private ruteBawaanRekam;
     }
@@ -258,11 +260,11 @@ class PeriksaPendaftaran extends Page
     }
 
     /**
-     * Judul halaman dikosongkan karena nama anak sudah tampil di kepala profil (judul peramban tetap nama anak).
+     * Judul kartu judul halaman. Nama anak tampil di kepala profil, jadi judulnya penanda jenis halaman (Task 14.5).
      */
     public function getHeading(): string|Htmlable
     {
-        return '';
+        return 'Periksa Pendaftaran';
     }
 
     /**

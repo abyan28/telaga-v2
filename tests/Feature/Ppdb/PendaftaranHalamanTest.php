@@ -142,7 +142,9 @@ class PendaftaranHalamanTest extends TestCase
             ->assertSee("tab === 'tagihan'", false)
             ->assertSee('URLSearchParams', false)
             ->assertSee('Identitas Ayah')
-            ->assertDontSee('fi-header-heading', false);
+            // Kartu judul berisi judul penanda jenis halaman, bukan nama anak (Task 14.5).
+            ->assertSee('fi-header-heading', false)
+            ->assertSee('Periksa Pendaftaran');
     }
 
     public function test_tombol_sesuai_status_dan_tolak_dengan_alasan(): void

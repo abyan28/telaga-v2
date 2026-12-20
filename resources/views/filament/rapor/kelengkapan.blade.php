@@ -1,9 +1,11 @@
 {{-- Ringkasan kelengkapan draf rapor di halaman Isi Rapor (spec 7.3, 7.4): kemajuan, isian yang masih kosong, catatan pengembalian, dan alasan revisi. --}}
 {{-- Jarak dipasang inline karena kelas Tailwind kustom tidak selalu ikut dibangun di tema panel. --}}
 <div class="rounded-lg border border-gray-200 bg-gray-50 text-sm dark:border-white/10 dark:bg-white/5" style="padding: 0.75rem 1rem;" data-rapor="kelengkapan">
-    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem;">
+    <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5rem;">
         <span class="font-medium">Status: {{ $status }}@if ($versi > 1) · Versi {{ $versi }}@endif</span>
         <span>{{ $terisi }} dari {{ $total }} isian wajib terisi</span>
+        {{-- Tombol Pratinjau, Ajukan, dan sejenisnya ada di kartu ini (Task 14.5), bukan di kepala halaman. --}}
+        <x-aksi-kartu style="margin-inline-start: auto;" />
     </div>
     <div class="rounded-full bg-gray-200 dark:bg-white/10" style="height: 0.35rem; margin-top: 0.4rem;">
         <div class="rounded-full bg-primary-600" style="height: 0.35rem; width: {{ $total > 0 ? round($terisi / $total * 100) : 0 }}%;"></div>
