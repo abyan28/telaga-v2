@@ -21,7 +21,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | Urutan | Kelompok | Model dan effort | Alasan | Status |
 |---|---|---|---|---|
 | 1 | 9. Keuangan: alur, tanggal, dan urutan data | Opus high | Menyentuh pembayaran Sah, catatan kas, tutup buku, dan laporan. Salah putus berarti koreksi data uang | Selesai dibahas 2026-12-20 |
-| 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Belum dibahas |
+| 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Selesai dibahas 2026-12-20 |
 | 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Belum dibahas |
 | 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Belum dibahas |
 | 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Belum dibahas |
@@ -193,6 +193,36 @@ Rancangan tampilan 175 dan 186 yang disetujui: https://claude.ai/artifact/H4WpM1
 **Kuitansi (186)**
 - Logo kuitansi diambil dari Pengaturan → Logo Sekolah.
 - Kuitansi menjadi kuitansi elektronik tanpa tanda tangan dan stempel, dan tanpa kalimat "sah tanpa tanda tangan". Ruang tanda tangan diganti kotak Pengesahan berisi nama Bendahara yang mengesahkan serta tanggal dan jam sah. Tanggal bayar dan tanggal disahkan sama-sama tercantum. Tampilannya mengikuti rancangan di artefak.
+
+#### 10. Akun wali dan penautan (2026-12-20)
+
+**Satu murid satu akun wali (137)**
+- Satu murid hanya tertaut ke satu akun wali, ayah atau ibu. Satu akun tetap boleh tertaut ke beberapa anak. Tabel `wali_murid` diberi aturan unik pada `murid_id`. Ini menggantikan aturan "satu anak boleh tertaut ke beberapa akun wali" di alur 3.
+- Akibat yang diterima: ayah dan ibu memakai satu login bersama, serta notifikasi dan email hanya sampai ke satu alamat.
+- Saat menautkan, pilihan murid hanya yang belum tertaut. Tabel Murid mendapat filter "Belum punya akun wali" dan kolom Akun Wali (tersembunyi secara bawaan).
+- Saran saudara: saat menautkan, sistem mencari saudara dengan Nomor KK yang sama. Jika saudaranya sudah tertaut, muncul keterangan "Saudaranya, [nama], tertaut ke akun [nama akun]" beserta tombol "Pakai akun ini". Performa: satu kueri saat jendela dibuka.
+- Yang ikut disesuaikan: kalimat alur 6 tentang pembayaran wali lain dari anak yang sama, data uji yang menautkan ayah dan ibu sekaligus, skenario uji, dan tesnya.
+
+**Akun wali di profil murid dan penautan dari dua tempat (136, 138)**
+- Tab Orang Tua di profil murid diberi kartu Akun Wali di paling atas. Jika tertaut: nama, email, username, status, terakhir masuk, dan tautan ke halaman akunnya, dengan aksi Kirim Tautan Aktivasi, Salin Tautan, dan Lepas. Jika belum: "Belum punya akun wali" dan tombol Tautkan Akun Wali, yang cara kerjanya sama dengan Tambah Akun Wali.
+- Isi kartu terlihat oleh pemegang izin akun wali (Operator, Admin, Kepala RA). Aksinya hanya untuk yang berizin mengelola akun wali. Guru tidak melihat kartu ini.
+- Dari halaman Akun Wali, penautan tetap seperti sekarang, dengan pilihan murid yang dibatasi.
+
+**Cek email langsung (133)**
+- Berlaku di Tambah Akun Wali, Tautkan Akun Wali di profil murid, dan Tambah Akun staf. Email baru dicek setelah formatnya benar (`nama@domain.tld`), saat kotak ditinggalkan atau setelah berhenti mengetik. Format yang belum benar tidak dicek ke server.
+- Jika email sudah terdaftar, kotak keterangan muncul tepat di bawah isian Email, misalnya "Email ini sudah dipakai akun Rina Marlina · Aktif · wali dari Aisyah". Isian Nama diganti data akun lama yang tidak dapat diubah di sini. Tombol simpan berubah menjadi "Tautkan ke Akun Ini" di form wali, atau "Tambahkan Peran ke Akun Ini" di form akun staf (misalnya wali murid yang menjadi guru, sesuai satu orang satu akun). Akun yang dinonaktifkan sekolah diberi tahu di kotak itu dan tidak dapat dipakai.
+- Server memeriksa ulang saat simpan. Jika email baru saja dipakai akun lain, simpan ditolak dengan pesan, bukan ditautkan diam-diam.
+- Performa: satu permintaan per pengecekan, hanya untuk staf berizin.
+
+**Nomor HP tidak disimpan di akun (118)**
+- Meninjau ulang keputusan kelompok 6. Kolom `akun.no_hp` dihapus, dan form akun (staf maupun wali, termasuk Admin pertama dan impor murid) tidak meminta nomor HP.
+- Pegawai, berakun atau tidak: nomor HP di data pegawai dan wajib di sana. Akun staf yang belum terhubung ke data pegawai diarahkan ke Lengkapi Profil. Akun staf tanpa data pegawai (misalnya Admin teknis) tidak punya nomor HP.
+- Wali: nomor HP diambil dari data orang tua murid yang tertaut (ibu, lalu ayah, lalu wali, urutan yang sudah dipakai sekarang). Kartu Akun Wali tidak menampilkan nomor HP karena sudah ada di tab Orang Tua. Calon wali yang formulirnya belum dikirim hanya dapat dihubungi lewat email, seperti sekarang.
+- Yang ikut disesuaikan: aturan nomor HP di alur 3, kolom Nomor HP di tabel Akun Wali dan Manajemen Akun (dibaca dari sumber di atas), kolom Nomor HP Wali di impor murid, dan isian nomor HP saat menghubungkan akun ke pegawai.
+- Impor murid: kolom Nomor HP Wali dihapus karena isinya tercakup Nomor HP Ayah dan Nomor HP Ibu, beserta aturan "baris berisi Email Wali tanpa Nomor HP Wali ditolak". Kolom Nama Wali dan Email Wali diganti judulnya menjadi Nama Akun Wali dan Email Akun Wali, agar tidak tertukar dengan data wali pengasuh.
+
+**Nama tab Orang Tua/Wali**
+- Tab "Orang Tua dan Wali" di profil murid dan di Periksa Pendaftaran PPDB diganti menjadi "Orang Tua/Wali". "Tab Orang Tua" di keputusan kelompok ini berarti tab tersebut.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
