@@ -32,7 +32,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Selesai dibahas 2026-12-20 |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
 | 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Aturan dan istilah selesai dibahas 2026-12-21. Pemilik projek masih meninjau daftar teks, hasilnya ditambahkan di bagian Keputusan kelompok 20 |
-| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Cakupan dan aturan notifikasi disetujui 2026-12-21. Belum dibuat task |
+| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Cakupan dan aturan notifikasi disetujui 2026-12-21. Poin 147 selesai 2026-12-21, sisanya belum dibuat task |
 
 ### Isi tiap kelompok (putaran 2)
 
@@ -602,6 +602,10 @@ Daftar semua teks sistem (7.303 baris, sekitar 5.200 teks berbeda, dengan jenis,
 #### 21. Bug (2026-12-21)
 
 Cakupan semua butir di atas disetujui. Dikerjakan sebagai task bug di Tahap 14 (Sonnet high), kecuali poin 147 yang menjadi task terpisah (Opus high) karena butuh akar masalah. Setiap bug diperbaiki bersama tesnya. Butir yang menyentuh batas data atau kas (123, 164) wajib punya tes izin dan tes kas tidak bertambah dua kali.
+
+**Tooltip yang muncul di mana-mana (147), selesai 2026-12-21**
+- Penyebab: `resources/js/teks-terpotong.js` memakai elemen apa pun di bawah kursor bila kursor tidak berada di tombol, tautan, butir daftar, atau sel, lalu mencari teks terpotong di seluruh isinya. Kursor di sela sidebar memasang `title` label menu yang terpotong ("Pengukuran Tumbuh Kembang") pada seluruh `<nav>` sidebar. Mouseover yang sasarannya `<body>` (misalnya saat kursor masuk kembali ke jendela setelah mengunduh) memasangnya pada `<body>`, sehingga tooltip muncul di semua titik.
+- Perbaikan: teks terpotong hanya dicari di pemicu itu sendiri dan isinya yang bukan milik pemicu lain. Di luar pemicu, hanya elemen di bawah kursor yang diperiksa. Dibuktikan dengan Playwright sebelum dan sesudah perbaikan: pembungkus besar tidak lagi mendapat `title`, sedangkan menu dan sel tabel yang terpotong tetap menampilkan isi lengkapnya.
 
 **Aturan notifikasi (95)**
 - Semua notifikasi hilang sendiri dan punya tombol tutup. Notifikasi gagal tampil lebih lama (10 detik). Notifikasi berisi daftar rinci (impor gagal, murid atau tagihan yang dilewati, pencairan sebagian gagal) tetap `persistent` dan punya tombol tutup.
