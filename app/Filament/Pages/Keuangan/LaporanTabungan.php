@@ -3,13 +3,13 @@
 namespace App\Filament\Pages\Keuangan;
 
 use App\Filament\Clusters\MenuLaporanKeuangan;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\LaporanTabungan as Laporan;
 use BackedEnum;
 use Carbon\Carbon;
 use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\View;
@@ -97,7 +97,7 @@ class LaporanTabungan extends Page
             ->columns(['default' => 1, 'sm' => 2])
             ->components([
                 DatePicker::make('dari')->label('Dari')->native(false)->displayFormat('d/m/Y')->maxDate(today())->required()->live(),
-                DatePicker::make('sampai')->label('Sampai')->native(false)->displayFormat('d/m/Y')->maxDate(today())->required()->live(),
+                DatePicker::make('sampai')->label('Sampai')->native(false)->displayFormat('d/m/Y')->maxDate(today())->required()->tidakSebelum('dari')->live(),
             ]);
     }
 

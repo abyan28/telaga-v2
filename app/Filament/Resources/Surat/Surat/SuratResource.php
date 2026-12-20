@@ -7,6 +7,7 @@ use App\Enums\Surat\StatusSurat;
 use App\Enums\Surat\SumberDataSurat;
 use App\Enums\Surat\UkuranKertas;
 use App\Filament\Clusters\MenuSurat;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Surat\Surat\Pages\BuatSurat;
 use App\Filament\Resources\Surat\Surat\Pages\DaftarSurat;
 use App\Filament\Resources\Surat\Surat\Pages\LihatSurat;
@@ -27,7 +28,6 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -148,7 +148,7 @@ class SuratResource extends Resource
                     Filter::make('tanggal_surat')
                         ->schema([
                             DatePicker::make('dari')->label('Tanggal Surat Dari')->native(false)->displayFormat('d/m/Y'),
-                            DatePicker::make('sampai')->label('Sampai')->native(false)->displayFormat('d/m/Y'),
+                            DatePicker::make('sampai')->label('Sampai')->native(false)->displayFormat('d/m/Y')->tidakSebelum('dari'),
                         ])
                         ->query(fn (Builder $query, array $data): Builder => $query
                             ->when($data['dari'] ?? null, fn (Builder $q, string $dari) => $q->whereDate('tanggal_surat', '>=', $dari))

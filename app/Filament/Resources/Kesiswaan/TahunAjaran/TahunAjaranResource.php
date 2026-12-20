@@ -11,6 +11,7 @@ use App\Enums\Kesiswaan\HasilKenaikan;
 use App\Enums\Kesiswaan\JenisSemester;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Clusters\TahunAjaranDanKelas;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Kesiswaan\TahunAjaran\Pages\ManageTahunAjaran;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -25,7 +26,6 @@ use Closure;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -87,15 +87,15 @@ class TahunAjaranResource extends Resource
                 ])),
             Section::make('Tahun Ajaran')->icon('lucide-calendar-range')->columns(2)->schema([
                 $tanggal('tanggal_mulai', 'Tanggal Mulai'),
-                $tanggal('tanggal_selesai', 'Tanggal Selesai'),
+                $tanggal('tanggal_selesai', 'Tanggal Selesai')->tidakSebelum('tanggal_mulai'),
             ]),
             Section::make('Semester Ganjil')->icon('lucide-calendar-days')->columns(2)->schema([
                 $tanggal('ganjil_mulai', 'Tanggal Mulai'),
-                $tanggal('ganjil_selesai', 'Tanggal Selesai'),
+                $tanggal('ganjil_selesai', 'Tanggal Selesai')->tidakSebelum('ganjil_mulai'),
             ]),
             Section::make('Semester Genap')->icon('lucide-calendar-days')->columns(2)->schema([
                 $tanggal('genap_mulai', 'Tanggal Mulai'),
-                $tanggal('genap_selesai', 'Tanggal Selesai'),
+                $tanggal('genap_selesai', 'Tanggal Selesai')->tidakSebelum('genap_mulai'),
             ]),
         ];
     }

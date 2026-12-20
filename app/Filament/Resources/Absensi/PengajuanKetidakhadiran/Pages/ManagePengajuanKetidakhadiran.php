@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Absensi\PengajuanKetidakhadiran\Pages;
 
 use App\Actions\Absensi\AjukanKetidakhadiran;
 use App\Enums\Absensi\StatusPengajuanIzin;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\PengajuanKetidakhadiranResource;
 use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
@@ -11,7 +12,6 @@ use App\Filament\Support\ValidasiPeramban;
 use App\Models\Absensi\JenisKetidakhadiran;
 use App\Models\Absensi\PengajuanKetidakhadiran;
 use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Notifications\Notification;
@@ -73,7 +73,7 @@ class ManagePengajuanKetidakhadiran extends ManageRecords
                     Select::make('jenis_ketidakhadiran_id')->label('Jenis')->required()->options(fn (): array => JenisKetidakhadiran::pilihan()),
                     DatePicker::make('tanggal_mulai')->label('Tanggal Mulai')->native(false)->displayFormat('d/m/Y')->required()
                         ->minDate(fn () => today()->subDays(AjukanKetidakhadiran::BATAS_MUNDUR))->default(fn (): string => today()->toDateString()),
-                    DatePicker::make('tanggal_selesai')->label('Tanggal Selesai')->native(false)->displayFormat('d/m/Y')->required()->afterOrEqual('tanggal_mulai')
+                    DatePicker::make('tanggal_selesai')->label('Tanggal Selesai')->native(false)->displayFormat('d/m/Y')->required()->tidakSebelum('tanggal_mulai')
                         ->validationMessages(['after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.'])
                         ->default(fn (): string => today()->toDateString()),
                     Textarea::make('keterangan')->label('Keterangan')->placeholder('Demam')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),

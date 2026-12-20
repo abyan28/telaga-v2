@@ -1,0 +1,330 @@
+/*
+ * Kalender Telaga (Task 14.3): gaya satu pemilih tanggal untuk panel staf, portal wali, dan formulir PPDB.
+ * Markup di resources/views/components/kalender.blade.php, perilaku di resources/js/kalender.js.
+ * Hanya memakai token warna TELAGA (token.css), sehingga mode terang dan gelap ikut otomatis.
+ */
+
+.telaga-kal {
+    position: relative;
+    width: 100%;
+}
+
+/* Kotak teks: di portal tampil sebagai isian lengkap; di panel staf bingkainya dari pembungkus Filament (.fi-input-wrp). */
+.telaga-kal-teks {
+    width: 100%;
+    padding-inline-end: 2.75rem;
+}
+
+.telaga-kal-teks:not(.fi-input-wrp .telaga-kal-teks) {
+    display: block;
+    min-height: 2.75rem;
+    border: 1px solid var(--c-garis);
+    border-radius: var(--radius-kontrol, 12px);
+    background: var(--c-permukaan);
+    padding-block: 0;
+    padding-inline-start: 0.875rem;
+    font-size: 1rem;
+    color: var(--c-tinta);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.telaga-kal-teks:not(.fi-input-wrp .telaga-kal-teks)::placeholder {
+    color: var(--c-redup);
+}
+
+.telaga-kal-teks:not(.fi-input-wrp .telaga-kal-teks):focus {
+    outline: none;
+    border-color: var(--c-utama-teks);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-utama-teks) 40%, transparent);
+}
+
+.telaga-kal-teks:not(.fi-input-wrp .telaga-kal-teks):disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.telaga-kal-teks:not(.fi-input-wrp .telaga-kal-teks)[aria-invalid='true'],
+.telaga-kal-teks:not(.fi-input-wrp .telaga-kal-teks).telaga-kal-tidak-sah {
+    border-color: var(--c-bahaya);
+}
+
+.telaga-kal-ikon {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    display: flex;
+    width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    background: none;
+    color: var(--c-redup);
+    cursor: pointer;
+    border-start-end-radius: var(--radius-kontrol, 12px);
+    border-end-end-radius: var(--radius-kontrol, 12px);
+}
+
+.telaga-kal-ikon:hover:not(:disabled) {
+    color: var(--c-tinta);
+}
+
+.telaga-kal-ikon:focus-visible,
+.telaga-kal-panah button:focus-visible,
+.telaga-kal-kaki button:focus-visible,
+.telaga-kal-pilih:focus-visible,
+.telaga-kal-hari:focus-visible {
+    outline: 2px solid var(--c-utama-teks);
+    outline-offset: 1px;
+}
+
+.telaga-kal-ikon:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.telaga-kal-ikon svg {
+    width: 1.125rem;
+    height: 1.125rem;
+}
+
+/* Kalender mengambang di bawah isian (di atasnya bila tidak muat di bawah). */
+.telaga-kal-panel {
+    position: absolute;
+    z-index: 60;
+    inset-inline-start: 0;
+    top: calc(100% + 0.5rem);
+    width: 20rem;
+    max-width: calc(100vw - 2rem);
+    padding: 0.75rem;
+    border: 1px solid var(--c-garis);
+    border-radius: 12px;
+    background: var(--c-permukaan);
+    color: var(--c-tinta);
+    font-size: 0.875rem;
+    line-height: 1.45;
+    box-shadow: 0 8px 24px rgb(0 0 0 / 0.14);
+}
+
+.telaga-kal-panel.telaga-kal-ke-atas {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+}
+
+/* Di ponsel: lembar dari bawah layar, bukan jendela mengambang. */
+.telaga-kal-latar {
+    position: fixed;
+    inset: 0;
+    z-index: 9990;
+    background: rgb(0 0 0 / 0.4);
+}
+
+.telaga-kal-panel.telaga-kal-lembar {
+    position: fixed;
+    inset-inline: 0;
+    top: auto;
+    bottom: 0;
+    z-index: 9991;
+    width: auto;
+    max-width: none;
+    padding: 1rem 1rem calc(1rem + env(safe-area-inset-bottom));
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -8px 32px rgb(0 0 0 / 0.25);
+    animation: telaga-kal-naik 0.22s ease-out;
+}
+
+@keyframes telaga-kal-naik {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+.telaga-kal-kepala {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.5rem;
+}
+
+.telaga-kal-pilih {
+    min-height: 2.25rem;
+    min-width: 0;
+    border: 1px solid var(--c-garis);
+    border-radius: 10px;
+    background: var(--c-permukaan);
+    padding: 0 0.5rem;
+    color: var(--c-tinta);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.telaga-kal-pilih:first-child {
+    flex: 1 1 auto;
+}
+
+.telaga-kal-pilih-tahun {
+    flex: 0 0 5.25rem;
+}
+
+.telaga-kal-panah {
+    display: flex;
+    gap: 0.125rem;
+    margin-inline-start: auto;
+}
+
+.telaga-kal-panah button,
+.telaga-kal-kaki button {
+    display: inline-flex;
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--c-redup);
+    cursor: pointer;
+}
+
+.telaga-kal-panah button:hover:not(:disabled) {
+    background: var(--c-permukaan-2);
+    color: var(--c-tinta);
+}
+
+.telaga-kal-panah button:disabled {
+    cursor: not-allowed;
+    opacity: 0.35;
+}
+
+.telaga-kal-panah svg {
+    width: 1rem;
+    height: 1rem;
+}
+
+.telaga-kal-pekan,
+.telaga-kal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 2px;
+    text-align: center;
+}
+
+.telaga-kal-pekan {
+    margin-bottom: 0.25rem;
+    color: var(--c-redup);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.telaga-kal-hari {
+    display: flex;
+    height: 2.25rem;
+    align-items: center;
+    justify-content: center;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--c-tinta);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+}
+
+.telaga-kal-lembar .telaga-kal-hari {
+    height: 2.75rem;
+    font-size: 0.9375rem;
+}
+
+.telaga-kal-hari:hover {
+    background: var(--c-permukaan-2);
+}
+
+.telaga-kal-hari.telaga-kal-luar,
+.telaga-kal-hari[aria-disabled='true'] {
+    opacity: 0.35;
+}
+
+.telaga-kal-hari[aria-disabled='true'] {
+    cursor: not-allowed;
+}
+
+.telaga-kal-hari[aria-disabled='true']:hover {
+    background: transparent;
+}
+
+.telaga-kal-hari.telaga-kal-ini {
+    box-shadow: inset 0 0 0 1.5px var(--c-utama-teks);
+    font-weight: 800;
+}
+
+.telaga-kal-hari.telaga-kal-dipilih,
+.telaga-kal-hari.telaga-kal-dipilih:hover {
+    background: var(--c-utama);
+    box-shadow: none;
+    color: var(--c-di-atas-utama);
+    font-weight: 800;
+    opacity: 1;
+}
+
+.telaga-kal-kaki {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 0.5rem;
+}
+
+.telaga-kal-kaki button {
+    padding: 0 0.5rem;
+    color: var(--c-utama-teks);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.telaga-kal-kaki button:hover {
+    background: var(--c-permukaan-2);
+}
+
+.telaga-kal-lembar .telaga-kal-kaki button,
+.telaga-kal-lembar .telaga-kal-pilih,
+.telaga-kal-lembar .telaga-kal-panah button {
+    min-height: 2.75rem;
+}
+
+/* Animasi muncul dialog (telaga-jendela) menahan transformasi identitas setelah selesai (fill-mode both), sehingga lembar
+   `position: fixed` di dalamnya terkurung di jendela dialog. Selama lembar terbuka, tahanan itu dilepas (tanpa memutar
+   ulang animasinya) agar lembar menempel di dasar layar. */
+.fi-modal-window:has(.telaga-kal-lembar-buka) {
+    animation-fill-mode: none !important;
+}
+
+/* Lapisan hanya pembungkus. */
+.telaga-kal-lapisan {
+    display: contents;
+}
+
+/* Di panel staf pesan berada di dalam pembungkus isian Filament, jadi digeser ke bawah bingkainya. */
+.fi-input-wrp .telaga-kal-pesan {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 0.625rem);
+    margin-top: 0;
+}
+
+.fi-input-wrp:has(.telaga-kal-ada-pesan) {
+    margin-bottom: 1.5rem;
+}
+
+.telaga-kal-pesan {
+    margin-top: 0.375rem;
+    color: var(--c-bahaya);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .telaga-kal-panel.telaga-kal-lembar {
+        animation: none;
+    }
+}

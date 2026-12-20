@@ -6,6 +6,7 @@ use App\Actions\Absensi\CatatKetidakhadiranPegawai;
 use App\Actions\Absensi\KoreksiAbsensiPegawai;
 use App\Enums\Absensi\StatusAbsensiPegawai;
 use App\Filament\Clusters\MenuAbsensiPegawai;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -20,7 +21,6 @@ use App\Support\Absensi\RekapPegawai;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
@@ -163,7 +163,7 @@ class KehadiranPegawai extends Page implements HasTable
                         ->options(fn (): array => Akun::query()->where('wajib_absen', true)->whereKeyNot(Auth::id())->orderBy('nama')->pluck('nama', 'id')->all()),
                     Select::make('jenis_ketidakhadiran_id')->label('Jenis')->required()->options(fn (): array => JenisKetidakhadiran::pilihan()),
                     DatePicker::make('tanggal_mulai')->label('Tanggal Mulai')->native(false)->displayFormat('d/m/Y')->required()->default(fn (): string => $this->tanggal()->toDateString()),
-                    DatePicker::make('tanggal_selesai')->label('Tanggal Selesai')->native(false)->displayFormat('d/m/Y')->required()->afterOrEqual('tanggal_mulai')
+                    DatePicker::make('tanggal_selesai')->label('Tanggal Selesai')->native(false)->displayFormat('d/m/Y')->required()->tidakSebelum('tanggal_mulai')
                         ->validationMessages(['after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.'])
                         ->default(fn (): string => $this->tanggal()->toDateString()),
                     Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),

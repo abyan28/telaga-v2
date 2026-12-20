@@ -183,11 +183,12 @@ class KomponenTest extends TestCase
 
     public function test_isian_email_tanggal_dan_batas_diperiksa_di_peramban_tanpa_aturan_tambahan(): void
     {
-        foreach (['<x-isian nama="e" label="E" jenis="email" />', '<x-isian nama="t" label="T" jenis="date" />', '<x-isian nama="n" label="N" jenis="number" min="1" max="9" />', '<x-isian nama="x" label="X" min="2" />'] as $templat) {
+        foreach (['<x-isian nama="e" label="E" jenis="email" />', '<x-isian nama="n" label="N" jenis="number" min="1" max="9" />', '<x-isian nama="x" label="X" min="2" />'] as $templat) {
             $this->blade($templat)->assertSee('x-on:input="saatDiketik()"', false)->assertSee('window.pesanBawaanPeramban', false);
         }
 
-        $this->blade('<x-isian nama="t" label="T" jenis="date" min="2027-01-01" />')->assertSee('min="2027-01-01"', false);
+        // Tanggal memakai Kalender Telaga (Task 14.3): batas dikirim ke komponen kalender, bukan atribut min bawaan peramban.
+        $this->blade('<x-isian nama="t" label="T" jenis="date" min="2027-01-01" />')->assertSee('telaga-kal-teks', false)->assertSee('min: &#039;2027-01-01&#039;', false);
     }
 
     public function test_isian_pilihan_wajib_memeriksa_di_peramban(): void

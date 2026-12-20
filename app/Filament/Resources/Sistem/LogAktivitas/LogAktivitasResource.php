@@ -3,6 +3,7 @@
 namespace App\Filament\Resources\Sistem\LogAktivitas;
 
 use App\Enums\Sistem\AksiLog;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Sistem\LogAktivitas\Pages\ListLogAktivitas;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -11,7 +12,6 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use BackedEnum;
 use Filament\Actions\ViewAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -107,7 +107,7 @@ class LogAktivitasResource extends Resource
                         ->label('Tanggal')
                         ->schema([
                             DatePicker::make('dari')->label('Dari Tanggal'),
-                            DatePicker::make('sampai')->label('Sampai Tanggal'),
+                            DatePicker::make('sampai')->label('Sampai Tanggal')->tidakSebelum('dari'),
                         ])
                         ->query(fn (Builder $query, array $data): Builder => $query
                             ->when($data['dari'] ?? null, fn (Builder $q, string $tanggal) => $q->whereDate('created_at', '>=', $tanggal))

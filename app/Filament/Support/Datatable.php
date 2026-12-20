@@ -24,6 +24,7 @@ use OpenSpout\Common\Entity\Style\Style;
 use OpenSpout\Writer\XLSX\Options;
 use OpenSpout\Writer\XLSX\Writer;
 use Symfony\Component\HttpFoundation\StreamedResponse;
+use WeakMap;
 
 /**
  * Bilah alat kartu datatable di panel staf (docs/ui-ux.md bagian 2, acuan halaman User Datatable di demo shadcn).
@@ -51,8 +52,8 @@ class Datatable
 
     public const MODE_TAMBAH = 'tambah';
 
-    /** @var array<class-string, true> kelas halaman yang kait bilah alatnya sudah dipasang */
-    private static array $terpasang = [];
+    /** @var WeakMap<object, array<class-string, true>>|null kelas halaman yang kait bilah alatnya sudah dipasang, per aplikasi */
+    private static ?WeakMap $terpasang = null;
 
     /** @var array<class-string, object> halaman Livewire terkini per kelas, dibaca kait bilah alat */
     private static array $halamanSaatIni = [];
@@ -94,8 +95,7 @@ class Datatable
         // Tanpa cari, saringan, atau atur kolom, bilah alat Filament tidak tampil. Tombol tambah lalu dipasang di kepala kartu.
         if ($mode === self::MODE_TAMBAH) {
             $tabel->header($tampilan);
-        } elseif (! isset(self::$terpasang[$kelas])) {
-            self::$terpasang[$kelas] = true;
+        } elseif (self::tandaiTerpasang($kelas)) {
             FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_START, $tampilan, scopes: $kelas);
         }
 
@@ -114,6 +114,27 @@ class Datatable
         }
 
         return $tabel;
+    }
+
+    /**
+     * Menandai bahwa kait bilah alat kelas halaman ini sudah dipasang, dan mengembalikan true hanya pada pemanggilan
+     * pertama. Penandanya per aplikasi (bukan per proses), karena kait tampilan Filament dibuat ulang bersama aplikasi
+     * (misalnya antar tes), dan kait yang sudah ada di aplikasi lama tidak ikut terbawa.
+     */
+    private static function tandaiTerpasang(string $kelas): bool
+    {
+        self::$terpasang ??= new WeakMap;
+        $aplikasi = app();
+        $sudah = self::$terpasang[$aplikasi] ?? [];
+
+        if (isset($sudah[$kelas])) {
+            return false;
+        }
+
+        $sudah[$kelas] = true;
+        self::$terpasang[$aplikasi] = $sudah;
+
+        return true;
     }
 
     /**

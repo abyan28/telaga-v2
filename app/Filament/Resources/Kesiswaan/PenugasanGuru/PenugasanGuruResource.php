@@ -8,6 +8,7 @@ use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Clusters\TahunAjaranDanKelas;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Kesiswaan\PenugasanGuru\Pages\ManagePenugasanGuru;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -20,7 +21,6 @@ use App\Models\Sistem\Akun;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -106,7 +106,7 @@ class PenugasanGuruResource extends Resource
                 ->helperText('Kosongkan jika penugasan masih berlaku.')
                 ->native(false)
                 ->displayFormat('d/m/Y')
-                ->afterOrEqual('tanggal_mulai'),
+                ->tidakSebelum('tanggal_mulai'),
         ];
     }
 

@@ -11,6 +11,7 @@ use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Filament\Clusters\MenuPpdb;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Ppdb\PeriodePpdb\Pages\ManagePeriodePpdb;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -26,7 +27,6 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -89,7 +89,7 @@ class PeriodePpdbResource extends Resource
             $tanggal('tanggal_buka', 'Tanggal Buka')
                 ->helperText('Hanya keterangan. Periode baru dibuka lewat tombol Buka.'),
             $tanggal('tanggal_tutup', 'Tanggal Tutup')
-                ->afterOrEqual('tanggal_buka')
+                ->tidakSebelum('tanggal_buka')
                 ->validationMessages(['after_or_equal' => 'Tanggal tutup tidak boleh sebelum tanggal buka.'])
                 ->helperText('Periode Dibuka tertutup otomatis setelah tanggal ini lewat.'),
             TextInput::make('kuota')

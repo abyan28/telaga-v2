@@ -20,6 +20,7 @@ use App\Filament\Resources\Keuangan\Penagihan\PenagihanResource;
 use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
 use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
+use App\Filament\Support\Notifikasi;
 use App\Http\Controllers\Keuangan\CetakPembagianTabungan;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
@@ -380,7 +381,7 @@ class TabunganHalamanTest extends TestCase
 
         Livewire::test(PembagianAkhirTahun::class)
             ->callAction(TestAction::make('aturPotongan')->table($this->aisyah), ['tagihan' => [$spp->id]])
-            ->assertNotified(NotifikasiFilament::make()->warning()->title('Potongan Aisyah menjadi Rp0.')->body('Tidak terpotong: SPP Mei 2027 (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya).'));
+            ->assertNotified(Notifikasi::lama(NotifikasiFilament::make()->warning()->title('Potongan Aisyah menjadi Rp0.')->body('Tidak terpotong: SPP Mei 2027 (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya).')));
     }
 
     public function test_cetak_tanda_terima_hanya_untuk_pemegang_izin_pembagian(): void

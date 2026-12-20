@@ -73,7 +73,7 @@ Pegawai tanpa akun: **Penjaga Contoh**, **Suharto**, **Ratmini**, **Anwar Sanusi
 
 **Berpindah akun:** keluar dulu lewat menu avatar, atau pakai jendela penyamaran.
 
-**Menulis tanggal.** Pada kolom tanggal yang menampilkan `dd/mm/yyyy` (jendela panel staf), ketik dengan garis miring atau pilih dari kalender. Pada formulir PPDB di portal, kolom tanggal mengikuti peramban (ketik angkanya: hari, bulan, tahun).
+**Menulis tanggal.** Semua kolom tanggal (panel staf, portal wali, dan formulir PPDB) memakai Kalender Telaga: ketik delapan angka (`15122027`, garis miring muncul sendiri) atau klik ikon kalender di kanan kolom. Bulan dan tahun dipilih dari daftar, hari di luar batas tampak pudar dan tidak dapat diklik, dan di bawahnya ada Hapus dan Hari ini. Di ponsel kalender muncul dari bawah layar. Tanggal selesai tidak dapat lebih awal dari tanggal mulai: coba di Absensi, **Hari Libur**, **Tambah Hari Libur**: isi Tanggal Mulai `15/12/2027`, lalu Tanggal Selesai `10/12/2027` (muncul pesan "Tanggal tidak boleh sebelum 15/12/2027.", dan hari 14 Desember 2027 ke belakang pudar di kalender); ubah Tanggal Mulai menjadi `25/12/2027` dan Tanggal Selesai yang terisi otomatis dikosongkan.
 
 ### Isian baku formulir anak
 

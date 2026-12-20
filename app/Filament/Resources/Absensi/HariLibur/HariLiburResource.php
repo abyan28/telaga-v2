@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Absensi\HariLibur;
 
 use App\Actions\Absensi\HapusHariLibur;
 use App\Actions\Absensi\SimpanHariLibur;
+use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Absensi\HariLibur\Pages\ManageHariLibur;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -13,7 +14,6 @@ use App\Models\Absensi\HariLibur;
 use BackedEnum;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
@@ -69,7 +69,7 @@ class HariLiburResource extends Resource
                 ->native(false)
                 ->displayFormat('d/m/Y')
                 ->required()
-                ->afterOrEqual('tanggal_mulai')
+                ->tidakSebelum('tanggal_mulai')
                 ->validationMessages(['after_or_equal' => 'Tanggal selesai tidak boleh sebelum tanggal mulai.'])
                 ->live(),
             Toggle::make('pegawai_tetap_masuk')

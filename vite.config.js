@@ -19,7 +19,7 @@ function alamatLan() {
 export default defineConfig({
     plugins: [
         laravel({
-            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/validasi.js', 'resources/js/sesi-berakhir.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/bilah-aksi.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js', 'resources/js/teks-terpotong.js', 'resources/js/hitung-mundur.js', 'resources/js/salin.js', 'resources/js/gradien.js', 'resources/js/peta-lokasi.js', 'resources/js/landing.js', 'resources/js/absen-kartu.js', 'resources/css/filament/staf/theme.css'],
+            input: ['resources/css/app.css', 'resources/js/app.js', 'resources/js/validasi.js', 'resources/js/sesi-berakhir.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/bilah-aksi.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js', 'resources/js/teks-terpotong.js', 'resources/js/hitung-mundur.js', 'resources/js/salin.js', 'resources/js/kalender.js', 'resources/js/gradien.js', 'resources/js/peta-lokasi.js', 'resources/js/landing.js', 'resources/js/absen-kartu.js', 'resources/css/filament/staf/theme.css'],
             refresh: true,
         }),
         tailwindcss(),

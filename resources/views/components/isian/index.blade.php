@@ -25,6 +25,10 @@
       Ini hanya kemudahan pengguna: server tetap memeriksa ulang semua aturan.
     - Atribut lain, misalnya wire:model, diteruskan ke <input>.
 --}}
+@if ($jenis === 'date')
+    {{-- Tanggal memakai Kalender Telaga (Task 14.3), bukan isian date bawaan peramban. --}}
+    <x-isian.tanggal :nama="$nama" :label="$label" :petunjuk="$petunjuk" :galat="$galat" :wajib="$wajib" {{ $attributes }} />
+@else
 @php
     $id = $attributes->get('id', 'isian-'.str_replace(['.', '[', ']'], '-', $nama));
     $pesan = $galat ?? ($errors ?? new \Illuminate\Support\ViewErrorBag)->first($nama);
@@ -176,3 +180,4 @@
 
     <x-isian.galat :id="$id" :pesan="$pesan" />
 </div>
+@endif

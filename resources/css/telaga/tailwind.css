@@ -3,6 +3,7 @@
  * Dipakai bersama oleh app.css (portal wali, halaman publik) dan tema panel staf.
  */
 @import './token.css';
+@import './kalender.css';
 
 @theme inline {
     --color-latar: var(--c-latar);
