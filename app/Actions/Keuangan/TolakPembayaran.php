@@ -43,6 +43,7 @@ class TolakPembayaran
                 'status' => StatusPembayaran::Ditolak,
                 'diverifikasi_oleh_id' => $pelaku->id,
                 'alasan_tolak' => trim((string) $isian['alasan']),
+                'ditolak_pada' => now(),
             ]);
 
             $this->catat->handle(

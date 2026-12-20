@@ -14,6 +14,7 @@ use App\Filament\Resources\Ppdb\Pendaftaran\Pages\PeriksaPendaftaran;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\TabAsal;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Tingkat;
 use App\Models\Ppdb\Pendaftaran;
@@ -26,6 +27,7 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
+use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\DB;
 
@@ -65,6 +67,14 @@ class PendaftaranResource extends Resource
     }
 
     /**
+     * Ekspresi waktu terakhir pendaftaran mencapai sebuah status, dari riwayat status (urutan tab status akhir).
+     */
+    private static function waktuStatus(StatusPendaftaran $status): Expression
+    {
+        return DB::raw("(SELECT MAX(r.created_at) FROM riwayat_pendaftaran r WHERE r.pendaftaran_id = pendaftaran.id AND r.status_baru = '{$status->value}')");
+    }
+
+    /**
      * Daftar pendaftaran: nomor, nama anak (dengan tanda NIK ganda), jenis, tingkat, status, biaya pendaftaran,
      * dokumen yang Diterima, dan waktu kirim.
      */
@@ -72,7 +82,19 @@ class PendaftaranResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('dikirim_pada', 'desc')
+                // Antrean dan Daftar Tunggu menurut waktu kirim terlama, status akhir menurut waktu status itu tercapai
+                // (riwayat status), Belum Dikirim menurut waktu dibuat terlama, Semua menurut waktu dibuat terbaru (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'perlu_diperiksa' => ['dikirim_pada', 'asc'],
+                    'menunggu_bayar' => ['dikirim_pada', 'asc'],
+                    'perlu_perbaikan' => ['dikirim_pada', 'asc'],
+                    'daftar_tunggu' => ['dikirim_pada', 'asc'],
+                    'diterima' => [self::waktuStatus(StatusPendaftaran::Diterima), 'desc'],
+                    'ditolak' => [self::waktuStatus(StatusPendaftaran::Ditolak), 'desc'],
+                    'dibatalkan' => [self::waktuStatus(StatusPendaftaran::Dibatalkan), 'desc'],
+                    'belum_dikirim' => ['created_at', 'asc'],
+                ], fn (Builder $query): Builder => $query->orderBy('nama_lengkap')))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['tingkat', 'periode.dokumenWajib', 'dokumen']))
                 ->columns([
                     TextColumn::make('nomor')->label('Nomor')->placeholder('-')->searchable()->sortable(),
@@ -124,6 +146,7 @@ class PendaftaranResource extends Resource
                             ->where('dokumen_pendaftaran.status', StatusDokumen::Diterima->value)
                             ->selectRaw('COUNT(*)'))),
                     TextColumn::make('dikirim_pada')->label('Dikirim')->date('d/m/Y')->placeholder('-')->sortable(),
+                    UrutanTab::kolomWaktu('created_at', 'Dibuat'),
                 ])
                 ->filters([
                     SelectFilter::make('periode_ppdb_id')

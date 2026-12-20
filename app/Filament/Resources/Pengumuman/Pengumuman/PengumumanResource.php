@@ -14,6 +14,7 @@ use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\PoinDialog;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -207,7 +208,13 @@ class PengumumanResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('created_at', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'draf' => ['created_at', 'asc'],
+                    'terbit' => ['terbit_pada', 'desc'],
+                    'ditarik' => ['ditarik_pada', 'desc'],
+                ], fn (Builder $query): Builder => $query->orderBy('judul')))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with('pembuat')->withCount(['penerima', 'penerima as sudah_dibaca_count' => fn (Builder $q) => $q->whereNotNull('penerima_pengumuman.dibaca_pada')]))
                 ->columns([
                     TextColumn::make('judul')->label('Judul')->weight('bold')->searchable()->sortable()->limit(50),
@@ -228,6 +235,7 @@ class PengumumanResource extends Resource
                     TextColumn::make('pembuat.nama')->label('Pembuat')->sortable()->toggleable(),
                     TextColumn::make('terbit_pada')->label('Terbit')->dateTime('d/m/Y H:i')->placeholder('-')->sortable(),
                     TextColumn::make('created_at')->label('Dibuat')->dateTime('d/m/Y H:i')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                    UrutanTab::kolomWaktu('ditarik_pada', 'Ditarik'),
                 ]),
             [
                 Action::make('pembaca')

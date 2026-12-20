@@ -35,6 +35,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $diverifikasi_oleh_id
  * @property Carbon|null $sah_pada
  * @property string|null $alasan_tolak
+ * @property Carbon|null $ditolak_pada
  * @property string|null $keterangan
  * @property string|null $alasan_batal
  * @property int|null $dibatalkan_oleh_id
@@ -45,7 +46,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, Tagihan> $tagihan
  */
 #[Table('pembayaran')]
-#[Fillable(['nomor_kuitansi', 'cara', 'metode', 'jumlah', 'tanggal_bayar', 'bank_asal', 'bukti', 'akun_kas_id', 'akun_id', 'dicatat_oleh_id', 'status', 'diverifikasi_oleh_id', 'sah_pada', 'alasan_tolak', 'keterangan', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
+#[Fillable(['nomor_kuitansi', 'cara', 'metode', 'jumlah', 'tanggal_bayar', 'bank_asal', 'bukti', 'akun_kas_id', 'akun_id', 'dicatat_oleh_id', 'status', 'diverifikasi_oleh_id', 'sah_pada', 'alasan_tolak', 'ditolak_pada', 'keterangan', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Pembayaran extends Model
 {
     /**
@@ -62,6 +63,7 @@ class Pembayaran extends Model
             'tanggal_bayar' => 'date',
             'status' => StatusPembayaran::class,
             'sah_pada' => 'datetime',
+            'ditolak_pada' => 'datetime',
             'dibatalkan_pada' => 'datetime',
         ];
     }

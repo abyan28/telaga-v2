@@ -21,6 +21,7 @@ use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Nominal;
 use App\Filament\Support\PilihanBank;
 use App\Filament\Support\TabAsal;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -413,9 +414,23 @@ class PembayaranResource extends Resource
      */
     public static function table(Table $table): Table
     {
+        $namaMurid = UrutKolom::menurutSubkueri(fn () => DB::table('pembayaran_tagihan')
+            ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
+            ->leftJoin('murid', 'murid.id', '=', 'tagihan.murid_id')
+            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 'tagihan.pendaftaran_id')
+            ->whereColumn('pembayaran_tagihan.pembayaran_id', 'pembayaran.id')
+            ->selectRaw('MIN(COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap))'));
+
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('created_at', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'menunggu_verifikasi' => ['created_at', 'asc'],
+                    'sah' => ['sah_pada', 'desc'],
+                    'ditolak' => ['ditolak_pada', 'desc'],
+                    'dibatalkan' => ['dibatalkan_pada', 'desc'],
+                ], $namaMurid))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas']))
                 ->columns([
                     TextColumn::make('tanggal_bayar')->label('Tanggal Bayar')->date('d/m/Y')->sortable(),
@@ -426,12 +441,7 @@ class PembayaranResource extends Resource
                         ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('tagihan', fn (Builder $t) => $t
                             ->whereHas('murid', fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%"))
                             ->orWhereHas('pendaftaran', fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%"))))
-                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('pembayaran_tagihan')
-                            ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
-                            ->leftJoin('murid', 'murid.id', '=', 'tagihan.murid_id')
-                            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 'tagihan.pendaftaran_id')
-                            ->whereColumn('pembayaran_tagihan.pembayaran_id', 'pembayaran.id')
-                            ->selectRaw('MIN(COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap))'))),
+                        ->sortable(query: $namaMurid),
                     TagihanResource::kolomRupiah('jumlah', 'Jumlah'),
                     TextColumn::make('cara')
                         ->label('Cara')
@@ -443,6 +453,10 @@ class PembayaranResource extends Resource
                         ->formatStateUsing(fn (MetodePembayaran $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('metode', MetodePembayaran::class)),
                     TextColumn::make('akunKas.nama')->label('Akun Kas')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    UrutanTab::kolomWaktu('created_at', 'Dibuat'),
+                    UrutanTab::kolomWaktu('sah_pada', 'Disahkan'),
+                    UrutanTab::kolomWaktu('ditolak_pada', 'Ditolak'),
+                    UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                     TextColumn::make('nomor_kuitansi')->label('Kuitansi')->placeholder('-')->searchable()->sortable(),
                     TextColumn::make('status')
                         ->label('Status')

@@ -8,6 +8,7 @@ use App\Filament\Clusters\MenuTagihan;
 use App\Filament\Resources\Keuangan\KeringananMurid\Pages\ManageKeringananMurid;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\UrutanTab;
 use App\Models\Keuangan\KeringananMurid;
 use BackedEnum;
 use Filament\Resources\Resource;
@@ -15,6 +16,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 
 /**
  * Halaman Keringanan (spec 11.14): semua keringanan per murid dengan tab Menunggu Persetujuan, Berlaku, dan Semua.
@@ -59,7 +61,12 @@ class KeringananMuridResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('diajukan_pada', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['diajukan_pada', 'desc'],
+                    'menunggu' => [DB::raw('COALESCE(keringanan_murid.pencabutan_diajukan_pada, keringanan_murid.diajukan_pada)'), 'asc'],
+                    'berlaku' => ['diputuskan_pada', 'desc'],
+                ], fn (Builder $query): Builder => $query->orderByRaw('(select nama_lengkap from murid where murid.id = keringanan_murid.murid_id)')))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'diajukanOleh', 'diputuskanOleh']))
                 ->columns(AksiKeringanan::kolom(denganMurid: true))
                 ->filters([

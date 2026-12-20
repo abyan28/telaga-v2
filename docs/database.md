@@ -804,6 +804,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | `terbayar` | BIGINT | ya | Bawaan 0 |
 | `jatuh_tempo` | DATE | ya | |
 | `status` | VARCHAR(15) | ya | `belum_dibayar` (bawaan), `sebagian`, `lunas`, `dibatalkan` |
+| `lunas_pada` | DATETIME | tidak | Waktu tagihan menjadi `lunas` (juga karena keringanan). Diisi saat hitung ulang status, dikosongkan bila tidak lagi lunas. Dipakai urutan tab Lunas (Task 14.7) |
 | `saldo_awal` | BOOLEAN | ya | `true` untuk tunggakan lama hasil impor |
 | `keterangan` | VARCHAR(255) | tidak | Misalnya "potongan pengunduran diri 30%" |
 | `dibuat_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun`. Kosong jika dibuat otomatis. |
@@ -837,6 +838,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | `diverifikasi_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` yang menandai `sah` atau `ditolak` |
 | `sah_pada` | DATETIME | tidak | Dipakai untuk tahun nomor kuitansi dan tanggal uang masuk jika bulan tanggal bayar sudah ditutup (bagian 7) |
 | `alasan_tolak` | VARCHAR(255) | tidak | Wajib jika `ditolak` |
+| `ditolak_pada` | DATETIME | tidak | Waktu bukti ditolak. Dipakai urutan tab Ditolak (Task 14.7) |
 | `keterangan` | VARCHAR(255) | tidak | |
 | `alasan_batal`, `dibatalkan_oleh_id`, `dibatalkan_pada` | | tidak | Kolom pembatalan bersama |
 | `created_at`, `updated_at` | | | |

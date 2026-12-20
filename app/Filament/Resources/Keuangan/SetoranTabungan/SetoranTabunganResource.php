@@ -18,6 +18,7 @@ use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Nominal;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Keuangan\SetoranTabunganRincian;
@@ -87,7 +88,13 @@ class SetoranTabunganResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort(fn (Builder $query) => $query->orderByDesc('tanggal')->orderByDesc('id'))
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'dicatat' => ['created_at', 'asc'],
+                    'diposting' => ['tanggal_diposting', 'desc'],
+                    'dibatalkan' => ['dibatalkan_pada', 'desc'],
+                ]))
                 ->columns([
                     TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
                     TextColumn::make('kelas.nama')
@@ -101,6 +108,9 @@ class SetoranTabunganResource extends Resource
                     TagihanResource::kolomRupiah('total_dicatat', 'Nominal Dicatat'),
                     TagihanResource::kolomRupiah('total_diterima', 'Nominal Diterima')->placeholder('-'),
                     TextColumn::make('dicatatOleh.nama')->label('Dicatat Oleh')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    UrutanTab::kolomWaktu('created_at', 'Dicatat'),
+                    TextColumn::make('tanggal_diposting')->label('Diposting')->date('d/m/Y')->placeholder('-')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                    UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                     TextColumn::make('status')
                         ->label('Status')
                         ->badge()

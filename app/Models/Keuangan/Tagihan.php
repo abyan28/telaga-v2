@@ -40,6 +40,7 @@ use Illuminate\Support\Carbon;
  * @property bool $saldo_awal
  * @property string|null $keterangan
  * @property int|null $dibuat_oleh_id
+ * @property Carbon|null $lunas_pada
  * @property string|null $alasan_batal
  * @property int|null $dibatalkan_oleh_id
  * @property Carbon|null $dibatalkan_pada
@@ -47,7 +48,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  */
 #[Table('tagihan')]
-#[Fillable(['murid_id', 'jenis_tagihan_id', 'penagihan_id', 'pendaftaran_id', 'nama', 'bulan', 'nominal', 'nominal_penuh', 'keringanan_murid_id', 'potongan_keringanan', 'terbayar', 'jatuh_tempo', 'status', 'saldo_awal', 'keterangan', 'dibuat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
+#[Fillable(['murid_id', 'jenis_tagihan_id', 'penagihan_id', 'pendaftaran_id', 'nama', 'bulan', 'nominal', 'nominal_penuh', 'keringanan_murid_id', 'potongan_keringanan', 'terbayar', 'jatuh_tempo', 'status', 'lunas_pada', 'saldo_awal', 'keterangan', 'dibuat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Tagihan extends Model
 {
     /**
@@ -78,6 +79,7 @@ class Tagihan extends Model
             'jatuh_tempo' => 'date',
             'status' => StatusTagihan::class,
             'saldo_awal' => 'boolean',
+            'lunas_pada' => 'datetime',
             'dibatalkan_pada' => 'datetime',
         ];
     }
@@ -168,7 +170,8 @@ class Tagihan extends Model
 
     /**
      * Status dihitung dari `terbayar` dan `nominal` (alur 6, Status tagihan). Tagihan Dibatalkan tidak berubah.
-     * Dipanggil setiap kali pembayaran, pembatalan pembayaran, atau pengembalian dicatat (Task 3.3).
+     * Dipanggil setiap kali pembayaran, pembatalan pembayaran, atau pengembalian dicatat (Task 3.3). `lunas_pada` diisi
+     * saat tagihan menjadi Lunas (juga karena keringanan) dan dikosongkan bila tidak lagi Lunas (Task 14.7).
      */
     public function perbaruiStatus(): void
     {
@@ -176,11 +179,19 @@ class Tagihan extends Model
             return;
         }
 
+        $sebelumnya = $this->status;
+
         $this->status = match (true) {
             $this->terbayar <= 0 => StatusTagihan::BelumDibayar,
             $this->terbayar >= $this->nominal => StatusTagihan::Lunas,
             default => StatusTagihan::Sebagian,
         };
+
+        if ($this->status !== StatusTagihan::Lunas) {
+            $this->lunas_pada = null;
+        } elseif ($sebelumnya !== StatusTagihan::Lunas || $this->lunas_pada === null) {
+            $this->lunas_pada = now();
+        }
     }
 
     /**

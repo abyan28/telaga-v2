@@ -10,6 +10,7 @@ use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\Pages\ManagePengajuan
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Absensi\JenisKetidakhadiran;
@@ -112,7 +113,14 @@ class PengajuanKetidakhadiranResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('created_at', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'menunggu' => ['created_at', 'asc'],
+                    'diterima' => ['diproses_pada', 'desc'],
+                    'ditolak' => ['diproses_pada', 'desc'],
+                    'dibatalkan' => ['dibatalkan_pada', 'desc'],
+                ], fn (Builder $query): Builder => $query->orderByRaw('(select nama from akun where akun.id = pengajuan_ketidakhadiran.akun_id)')))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['pegawai', 'jenis', 'pemroses']))
                 ->columns([
                     TextColumn::make('created_at')->label('Diajukan')->dateTime('d/m/Y H:i')->sortable(),
@@ -128,6 +136,8 @@ class PengajuanKetidakhadiranResource extends Resource
                         ->color(fn (StatusPengajuanIzin $state): string => $state->warna())
                         ->sortable(query: UrutKolom::menurutEnum('status', StatusPengajuanIzin::class)),
                     TextColumn::make('pemroses.nama')->label('Diproses Oleh')->placeholder('-')->sortable()->toggleable(isToggledHiddenByDefault: true),
+                    UrutanTab::kolomWaktu('diproses_pada', 'Diproses'),
+                    UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                 ])
                 ->filters([
                     SelectFilter::make('jenis_ketidakhadiran_id')->label('Jenis')->options(fn (): array => JenisKetidakhadiran::query()->orderBy('urutan')->pluck('nama', 'id')->all()),

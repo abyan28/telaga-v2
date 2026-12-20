@@ -301,11 +301,11 @@ class ManagePendaftaran extends ManageRecords
             'perlu_diperiksa' => [self::LABEL_TAB['perlu_diperiksa'], fn (Builder $query): Builder => (new Pendaftaran)->scopeBiayaPendaftaranLunas($query->where('status', StatusPendaftaran::Dikirim))],
             'menunggu_bayar' => [self::LABEL_TAB['menunggu_bayar'], fn (Builder $query): Builder => (new Pendaftaran)->scopeBiayaPendaftaranLunas($query->where('status', StatusPendaftaran::Dikirim), false)],
             'perlu_perbaikan' => [self::LABEL_TAB['perlu_perbaikan'], $status(StatusPendaftaran::PerluPerbaikan)],
-            'daftar_tunggu' => [self::LABEL_TAB['daftar_tunggu'], fn (Builder $query): Builder => $query->where('status', StatusPendaftaran::DaftarTunggu)->reorder('dikirim_pada')],
+            'daftar_tunggu' => [self::LABEL_TAB['daftar_tunggu'], fn (Builder $query): Builder => $query->where('status', StatusPendaftaran::DaftarTunggu)],
             'diterima' => [self::LABEL_TAB['diterima'], $status(StatusPendaftaran::Diterima)],
             'ditolak' => [self::LABEL_TAB['ditolak'], $status(StatusPendaftaran::Ditolak)],
             'dibatalkan' => [self::LABEL_TAB['dibatalkan'], $status(StatusPendaftaran::Dibatalkan)],
-            'belum_dikirim' => [self::LABEL_TAB['belum_dikirim'], fn (Builder $query): Builder => (new Pendaftaran)->scopeDibuatSekolah($query->where('status', StatusPendaftaran::Draf))->reorder('created_at')],
+            'belum_dikirim' => [self::LABEL_TAB['belum_dikirim'], fn (Builder $query): Builder => (new Pendaftaran)->scopeDibuatSekolah($query->where('status', StatusPendaftaran::Draf))],
         ];
 
         $tab = [];

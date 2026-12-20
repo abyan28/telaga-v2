@@ -12,6 +12,7 @@ use App\Filament\Resources\Absensi\PengajuanIzin\Pages\ManagePengajuanIzin;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Absensi\PengajuanIzin;
@@ -112,7 +113,14 @@ class PengajuanIzinResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('created_at', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'menunggu' => ['created_at', 'asc'],
+                    'diterima' => ['diproses_pada', 'desc'],
+                    'ditolak' => ['diproses_pada', 'desc'],
+                    'dibatalkan' => ['dibatalkan_pada', 'desc'],
+                ], fn (Builder $query): Builder => $query->orderByRaw('(select nama_lengkap from murid where murid.id = pengajuan_izin.murid_id)')))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['murid', 'kelas', 'pemroses']))
                 ->columns([
                     TextColumn::make('created_at')->label('Diajukan')->dateTime('d/m/Y H:i')->sortable(),
@@ -136,6 +144,8 @@ class PengajuanIzinResource extends Resource
                         ->color(fn (StatusPengajuanIzin $state): string => $state->warna())
                         ->sortable(query: UrutKolom::menurutEnum('status', StatusPengajuanIzin::class)),
                     TextColumn::make('pemroses.nama')->label('Diproses Oleh')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    UrutanTab::kolomWaktu('diproses_pada', 'Diproses'),
+                    UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                 ])
                 ->filters([
                     SelectFilter::make('jenis')->label('Jenis')->options(JenisPengajuanIzin::pilihan()),

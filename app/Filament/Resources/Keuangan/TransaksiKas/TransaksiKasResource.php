@@ -13,6 +13,7 @@ use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Nominal;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\AkunKas;
@@ -170,7 +171,8 @@ class TransaksiKasResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort(fn (Builder $query) => $query->orderByDesc('tanggal')->orderByDesc('id'))
+                // Catatan terbaru di atas menurut waktu dicatat, supaya catatan bertanggal mundur tetap terlihat (Task 14.7).
+                ->defaultSort(fn (Builder $query) => $query->orderByDesc('created_at')->orderByDesc('id'))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['akunKas', 'akunKasTujuan', 'kategori', 'pembayaran', 'pembalik']))
                 ->columns([
                     TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
@@ -184,6 +186,7 @@ class TransaksiKasResource extends Resource
                         ->formatStateUsing(fn (JenisTransaksiKas $state): string => $state->label())
                         ->sortable(query: UrutKolom::menurutEnum('jenis', JenisTransaksiKas::class)),
                     TextColumn::make('kategori.nama')->label('Kategori')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    UrutanTab::kolomWaktu('created_at', 'Dicatat'),
                     TextColumn::make('keterangan')->label('Keterangan')->placeholder('-')->limit(30)->tooltip(fn (TransaksiKas $record): ?string => $record->keterangan)->searchable()->sortable(),
                     TextColumn::make('masuk')
                         ->label('Masuk')

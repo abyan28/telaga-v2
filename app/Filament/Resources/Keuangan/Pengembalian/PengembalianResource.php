@@ -14,6 +14,7 @@ use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Nominal;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\AkunKas;
@@ -93,9 +94,20 @@ class PengembalianResource extends Resource
      */
     public static function table(Table $table): Table
     {
+        $namaAnak = UrutKolom::menurutSubkueri(fn () => DB::table('tagihan')
+            ->leftJoin('murid', 'murid.id', '=', 'tagihan.murid_id')
+            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 'tagihan.pendaftaran_id')
+            ->whereColumn('tagihan.id', 'pengembalian.tagihan_id')
+            ->selectRaw('COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap)'));
+
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('tanggal', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'sah' => ['created_at', 'desc'],
+                    'dibatalkan' => ['dibatalkan_pada', 'desc'],
+                ], $namaAnak))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['tagihan.murid', 'tagihan.pendaftaran', 'akunKas']))
                 ->columns([
                     TextColumn::make('tanggal')->label('Tanggal')->date('d/m/Y')->sortable(),
@@ -106,16 +118,14 @@ class PengembalianResource extends Resource
                         ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas('tagihan', fn (Builder $t) => $t
                             ->whereHas('murid', fn (Builder $m) => $m->where('nama_lengkap', 'like', "%{$search}%"))
                             ->orWhereHas('pendaftaran', fn (Builder $p) => $p->where('nama_lengkap', 'like', "%{$search}%"))))
-                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('tagihan')
-                            ->leftJoin('murid', 'murid.id', '=', 'tagihan.murid_id')
-                            ->leftJoin('pendaftaran', 'pendaftaran.id', '=', 'tagihan.pendaftaran_id')
-                            ->whereColumn('tagihan.id', 'pengembalian.tagihan_id')
-                            ->selectRaw('COALESCE(murid.nama_lengkap, pendaftaran.nama_lengkap)'))),
+                        ->sortable(query: $namaAnak),
                     TextColumn::make('tagihan.nama')->label('Tagihan')->sortable(),
                     TagihanResource::kolomRupiah('jumlah', 'Jumlah'),
                     // Kolom pelengkap disembunyikan bawaan agar Status dan Aksi muat di 1366 px (temuan gerbang 4.7 T5).
                     TextColumn::make('akunKas.nama')->label('Akun Kas')->toggleable(isToggledHiddenByDefault: true)->sortable(),
                     TextColumn::make('penerima')->label('Penerima')->toggleable(isToggledHiddenByDefault: true)->searchable()->sortable(),
+                    UrutanTab::kolomWaktu('created_at', 'Dicatat'),
+                    UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                     TextColumn::make('alasan')->label('Alasan')->limit(40)->tooltip(fn (Pengembalian $record): string => $record->alasan)->sortable(),
                     TextColumn::make('status')
                         ->label('Status')

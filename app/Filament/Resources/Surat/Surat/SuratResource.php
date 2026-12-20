@@ -18,6 +18,7 @@ use App\Filament\Support\Datatable;
 use App\Filament\Support\EditorSurat;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\TabAsal;
+use App\Filament\Support\UrutanTab;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Pegawai;
@@ -125,7 +126,13 @@ class SuratResource extends Resource
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('id', 'desc')
+                // Antrean paling lama di atas, status akhir menurut waktunya, Semua menurut waktu dibuat (Task 14.7).
+                ->defaultSort(UrutanTab::bawaan([
+                    '*' => ['created_at', 'desc'],
+                    'draf' => ['created_at', 'asc'],
+                    'terbit' => ['terbit_pada', 'desc'],
+                    'dibatalkan' => ['dibatalkan_pada', 'desc'],
+                ], UrutKolom::menurutRumus('coalesce((select nama_lengkap from murid where murid.id = surat.murid_id), (select nama from pegawai where pegawai.id = surat.pegawai_id))')))
                 ->modifyQueryUsing(fn (Builder $query) => $query->with(['jenis', 'murid', 'pegawai']))
                 ->columns([
                     TextColumn::make('nomor')->label('Nomor')->placeholder('Belum bernomor')->weight('bold')->searchable()->sortable(),
@@ -142,6 +149,9 @@ class SuratResource extends Resource
                         ->formatStateUsing(fn (StatusSurat $state): string => $state->label())
                         ->color(fn (StatusSurat $state): string => $state->warna())
                         ->sortable(query: UrutKolom::menurutEnum('surat.status', StatusSurat::class)),
+                    UrutanTab::kolomWaktu('created_at', 'Dibuat'),
+                    UrutanTab::kolomWaktu('terbit_pada', 'Terbit'),
+                    UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                 ])
                 ->filters([
                     SelectFilter::make('jenis_surat_id')->label('Jenis')
