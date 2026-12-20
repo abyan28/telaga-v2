@@ -1,7 +1,7 @@
 # Diskusi temuan pengujian
 
 Pengelompokan temuan di `docs/notes.md` yang belum bertanda `[done]`. Semua temuan terbuka untuk didiskusikan dulu sebelum dibuat rencananya.
-- Putaran 2 dibuat 2026-12-20 setelah pemilik projek menguji sampai D17 di `docs/skenario-uji.md`.
+- Putaran 2 dibuat 2026-12-20 setelah pemilik projek menguji sampai D17 di `docs/skenario-uji.md`. Semua kelompoknya menjadi task di Tahap 14 `docs/tasks.md` (disusun 2026-12-21). Tinjauan daftar teks kelompok 20 masih berjalan dan dikerjakan di Task 14.32.
 - Putaran 1 dibuat 2026-12-12 setelah pengujian sampai poin C. Semua kelompoknya sudah menjadi task di Tahap 12 `docs/tasks.md`.
 
 Cara pakai: bahas satu kelompok per sesi sesuai urutan, catat keputusan di bagian Keputusan kelompok putarannya, lalu ubah Status. Sesi baru melanjutkan kelompok Putaran 2 berstatus "Belum dibahas" dengan urutan terkecil. Putaran 1 sudah selesai seluruhnya dan hanya menjadi rujukan keputusan lama.
@@ -32,7 +32,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Selesai dibahas 2026-12-20 |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Selesai dibahas 2026-12-21 |
 | 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Aturan dan istilah selesai dibahas 2026-12-21. Pemilik projek masih meninjau daftar teks, hasilnya ditambahkan di bagian Keputusan kelompok 20 |
-| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Cakupan dan aturan notifikasi disetujui 2026-12-21. Poin 147 selesai 2026-12-21, sisanya belum dibuat task |
+| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Cakupan dan aturan notifikasi disetujui 2026-12-21. Poin 147 selesai 2026-12-21, sisanya menjadi Task 14.1 dan 14.2 |
 
 ### Isi tiap kelompok (putaran 2)
 
