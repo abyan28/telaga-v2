@@ -32,7 +32,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Selesai dibahas 2026-12-20 |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
 | 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Aturan dan istilah selesai dibahas 2026-12-21. Pemilik projek masih meninjau daftar teks, hasilnya ditambahkan di bagian Keputusan kelompok 20 |
-| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Belum dibuat task |
+| - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Cakupan dan aturan notifikasi disetujui 2026-12-21. Belum dibuat task |
 
 ### Isi tiap kelompok (putaran 2)
 
@@ -598,6 +598,26 @@ Daftar semua teks sistem (7.303 baris, sekitar 5.200 teks berbeda, dengan jenis,
 - Dokumen yang diperbarui: `docs/alur-dan-aturan.md` (istilah alokasi, pencairan, kelompok, tabungan, frekuensi), `docs/ui-ux.md` bagian Penulisan teks (aturan koma dan huruf kapital status), `docs/database.md` jika kolom atau enum disebut dengan istilah lama, `docs/skenario-uji.md` (nama menu dan tombol), serta `docs/tasks.md`. Aturan lama diganti, bukan ditambah.
 - Teks yang ditulis kelompok lain di putaran 2 (misalnya Kanal, Mutasi per Akun, pemilih tanggal) mengikuti aturan ini.
 - Tes: tes yang memeriksa teks lama (nama menu, judul, pesan galat) disesuaikan, dan satu tes memeriksa bahwa istilah lama tidak muncul lagi di teks tampilan.
+
+#### 21. Bug (2026-12-21)
+
+Cakupan semua butir di atas disetujui. Dikerjakan sebagai task bug di Tahap 14 (Sonnet high), kecuali poin 147 yang menjadi task terpisah (Opus high) karena butuh akar masalah. Setiap bug diperbaiki bersama tesnya. Butir yang menyentuh batas data atau kas (123, 164) wajib punya tes izin dan tes kas tidak bertambah dua kali.
+
+**Aturan notifikasi (95)**
+- Semua notifikasi hilang sendiri dan punya tombol tutup. Notifikasi gagal tampil lebih lama (10 detik). Notifikasi berisi daftar rinci (impor gagal, murid atau tagihan yang dilewati, pencairan sebagian gagal) tetap `persistent` dan punya tombol tutup.
+- Satu pembantu di `app/Filament/Support/` menetapkan durasi ini, supaya setiap notifikasi baru mengikutinya. Aturannya ditulis di `docs/ui-ux.md`.
+
+**Hitung mundur (92)**
+- Pesan "Coba lagi dalam N" menjadi hitung mundur di peramban tanpa permintaan ke server. Berlaku di halaman masuk, Lupa Kata Sandi, dan ganti kata sandi (`MasukAkun`, `BatasFormulirEmail`, `PeriksaKataSandiSaatIni`). Semua hitung mundur lain disisir.
+
+**Tombol salin (134)**
+- Dugaan penyebab: fitur salin peramban hanya berjalan di HTTPS atau localhost, sedangkan `telaga.test` memakai HTTP. Tombol memakai cara cadangan yang berjalan di HTTP, dan semua tombol salin disisir.
+
+**Template impor tunggakan (188)**
+- Kode sudah memasang dropdown dari lembar tersembunyi "Pilihan" (`TemplateTunggakan.php`). Dibuktikan dulu dengan membuka berkas hasil unduhan. Penyebabnya mungkin Excel tidak membaca rujukan lembar tersembunyi atau dropdown hanya ada di baris contoh, lalu diperbaiki sesuai temuan.
+
+**Saat dikerjakan**
+- Dokumen yang diperbarui: `docs/ui-ux.md` (aturan notifikasi dan hitung mundur), `docs/skenario-uji.md`, dan `docs/tasks.md`. Aturan bisnis tidak berubah.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
