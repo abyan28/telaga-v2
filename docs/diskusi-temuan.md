@@ -25,8 +25,8 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Selesai dibahas 2026-12-20 |
 | 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Selesai dibahas 2026-12-20 |
 | 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Selesai dibahas 2026-12-20 |
-| 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Belum dibahas |
-| 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Belum dibahas |
+| 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Sedang dibahas: usulan Claude ada di artefak, menunggu usulan Gemini (`docs/prompt/desain-portal-wali.md`) |
+| 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Selesai dibahas 2026-12-20 |
 | 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Belum dibahas |
 | 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Belum dibahas |
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Belum dibahas |
@@ -322,6 +322,45 @@ Rancangan yang disetujui: https://claude.ai/artifact/WD8k7UxSVZtRpsJYGMq6nT (art
 
 **Keterangan berkas impor (132)**
 - "(.xlsx, maksimal 5 MB, 500 baris)" menjadi teks kecil di bawah tombol unggah di ketiga halaman impor.
+
+#### 15. Profil murid dan pegawai (2026-12-20)
+
+**Tab Keuangan di profil murid (127, 183)**
+- Satu tab baru, **Keuangan**, bukan dua tab. Isinya ringkasan (belum dibayar, lewat jatuh tempo, saldo tabungan), tabel Tagihan (jenis, periode, nominal, sisa, status), tabel Pembayaran (tanggal, kuitansi, jumlah, status), dan mutasi tabungan 20 terakhir dengan tautan "Lihat semua" ke halaman Saldo Tabungan. Tab Keringanan dipindah ke dalam tab ini jika teknisnya memungkinkan. Jika tidak, tetap tab sendiri.
+- Yang melihat mengikuti izin yang ada: tagihan dan pembayaran untuk pemegang izin lihat tagihan atau pembayaran (Admin, Operator, Bendahara, Kepala RA). Tabungan untuk pemegang `tabungan.lihat`, dan wali kelas untuk murid kelasnya (`tabungan.lihat_kelas`, saldo saja sesuai labelnya). Guru tidak melihat tagihan.
+- Performa: isi tab dimuat saat tab dibuka, sekitar 3 kueri, tiap tabel 10 baris per halaman. Mutasi memakai `BukuTabungan::riwayat()` yang sudah ada.
+
+**Pratinjau dokumen (128)**
+- Dokumen berupa gambar tampil sebagai gambar kecil, diklik untuk dibesarkan di jendela. PDF tampil sebagai kartu berikon PDF dengan ukurannya, dibuka di tab baru. Tidak ada gambar kecil halaman PDF, karena butuh Imagick atau Ghostscript di server.
+- Gambar dimuat lazy, hanya saat tab Dokumen dibuka, lewat rute berkas privat yang sudah ada.
+
+**Unduh data lengkap untuk guru (109)**
+- Izin "Mengunduh data lengkap" (`ekspor.data_lengkap`) diberikan ke peran Guru secara bawaan. Isinya tetap terbatas pada tabel yang boleh dilihat guru, yaitu murid kelasnya. Menggantikan keputusan 2026-12-10 di matriks izin alur 1. Peran bawaan, migrasi untuk data yang sudah ada, skenario uji C3 langkah 1, dan tesnya disesuaikan.
+
+**Unduh Biodata (110)**
+- Fitur baru di luar PRD, disetujui pemilik projek. `docs/prd.md` ditambah.
+- Murid: tombol **Unduh Biodata (PDF)** di profil murid. Tata letaknya memakai halaman profil buku induk (`SusunBukuInduk::profil()`), tanpa lembar rapor, dan namanya bukan "buku induk". Dibuat langsung saat diunduh, tanpa antrean.
+- Pegawai: tombol yang sama di profil pegawai, dengan template baru bergaya sama, untuk berkas sekolah. Isinya identitas, kepegawaian, alamat dan kontak, serta foto.
+- Tanpa versi Word.
+- Yang boleh mengunduh: pemegang izin data lengkap yang boleh melihat orangnya. Pegawai juga boleh mengunduh biodatanya sendiri dari halaman Profil. Setiap unduhan dicatat di log, seperti unduhan buku induk.
+
+**Halaman Profil milik sendiri (115)**
+- Memakai kerangka profil yang sama dengan Lihat Pegawai: kepala berfoto, lalu tab Ringkasan, Identitas, serta Akun dan Absensi. Isinya baca saja, kecuali foto.
+- Tombol Ganti Username, Ganti Kata Sandi, Ganti Email, dan Keluar dari Semua Perangkat pindah ke kartu Akun Masuk, mengikuti keputusan kelompok 13. Foto diganti dengan mengeklik foto.
+- Akun yang belum punya data pegawai, misalnya Admin, hanya melihat tab Akun.
+
+**Kolom Foto di tabel Pegawai (158)**
+- Disembunyikan secara bawaan, tetap dapat dimunculkan lewat atur kolom.
+
+**Kelengkapan Data (129)**
+- Rancangan yang disetujui: https://claude.ai/artifact/TqBGc6PPf1FGWNwSMvDpCE (tampilan operator, wali kelas, dan mode gelap).
+- Susunan dari atas: kartu kemajuan ("28 dari 37 murid Aktif" beserta bilahnya, kotak Menunggu sekolah dan Menunggu wali), lalu daftar murid yang belum lengkap sebagai isi utama, lalu bagian lipat "Rincian per isian" yang tertutup secara bawaan. Tiga kartu angka lama dan tabel hitungan semua isian diganti.
+- Daftar murid: tab Semua, Menunggu Sekolah, dan Menunggu Wali, kotak cari, dan filter kelas (operator saja). Kolom: Murid, Kelas (operator saja), Isian Wajib Kosong, Belum Terisi, dan tombol Lengkapi yang membuka Ubah Murid.
+- Kolom Belum Terisi memisahkan isian wajib menjadi baris "Diisi sekolah" dan "Diisi wali" (isian Data Tambahan yang dilengkapi wali lewat portal). Isian opsional diringkas "+N isian opsional". NISN yang kosong ditulis "NISN · menunggu EMIS" berwarna jingga, tidak merah, sesuai keputusan kelompok 11.
+- Rincian per isian hanya memuat isian wajib yang masih kosong, dari yang paling banyak kosong, dengan kolom Isian, Kelompok, Diisi oleh, Kosong, dan Terisi. Di bawahnya jumlah isian wajib yang sudah lengkap dan jumlah isian opsional yang masih kosong.
+- Wali kelas dapat membuka halaman ini untuk kelasnya sendiri: judul "Kelengkapan Data Kelas [kelas]", tanpa kolom dan filter kelas, dengan penjelasan "Dapat Anda lengkapi sendiri" dan "Ingatkan orang tua membuka portal". Guru pendamping tidak.
+- **Izin baru**: wali kelas boleh mengubah biodata murid kelasnya sendiri (izin lingkup kelas, khusus wali kelas). Ubah status, NIS, penempatan kelas, foto, dan dokumen tetap hanya pemegang `murid.ubah`. Aturan isian Ubah Murid berlaku sama. Matriks izin alur 1, peran bawaan dan migrasinya, policy murid, skenario uji, dan tesnya disesuaikan.
+- Performa: kueri sama dengan sekarang. Untuk wali kelas lebih ringan karena hanya satu kelas.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
