@@ -7,6 +7,7 @@ use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\AksiContohRapor;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Models\Sistem\Akun;
 use App\Support\Rapor\LatarRapor;
 use BackedEnum;
@@ -165,7 +166,7 @@ class TampilanRapor extends Page
         }
 
         if ($diganti === 0) {
-            Notification::make()->warning()->title('Pilih gambar yang akan dipakai.')->send();
+            Notifikasi::peringatan('Pilih gambar yang akan dipakai.')->send();
 
             return;
         }

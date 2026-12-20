@@ -16,6 +16,7 @@ use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\NotifikasiTautanAktivasi;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
@@ -351,8 +352,8 @@ class AkunWaliResource extends Resource
                         Notification::make()
                             ->title("{$hasil['terkirim']} terkirim".($dilewati > 0 ? ", {$dilewati} dilewati" : '').'.')
                             ->body($badan)
-                            ->when($hasil['terkirim'] > 0, fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning())
-                            ->when($dilewati > 0, fn (Notification $n) => $n->persistent())
+                            ->when($hasil['terkirim'] > 0, fn (Notification $n) => $n->success(), fn (Notification $n) => Notifikasi::lama($n->warning()))
+                            ->when($dilewati > 0, fn (Notification $n) => Notifikasi::rinci($n))
                             ->send();
                     }),
             ])

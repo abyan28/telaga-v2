@@ -1,6 +1,6 @@
 @props(['judul' => null, 'tema' => 'telaga'])
 {{-- Kerangka halaman publik: login, aktivasi, lupa kata sandi, formulir PPDB. Situs sekolah memakai layouts.situs. --}}
-<x-layouts.dasar :judul="$judul" :tema="$tema">
+<x-layouts.dasar :judul="$judul" :tema="$tema" class="flex min-h-dvh flex-col">
     <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">
         Lewati ke isi halaman
     </a>
@@ -31,7 +31,7 @@
         </div>
     </header>
 
-    <main id="isi" class="mx-auto w-full max-w-6xl px-4 py-8 sm:py-12">
+    <main id="isi" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-12">
         {{ $slot }}
     </main>
 

@@ -109,7 +109,9 @@ class AksiBaris
 
         return $aksi
             ->iconButton()
-            ->tooltip(fn (): string => (string) $aksi->getLabel())
+            // Label dibaca dari salinan aksi untuk baris itu (yang membawa recordnya), bukan dari aksi asal. Label yang bergantung pada
+            // keadaan data (Nonaktifkan atau Aktifkan Kembali) tetap menyebut aksi yang akan dijalankan (catatan 174).
+            ->tooltip(fn (Action $action): string => (string) $action->getLabel())
             ->extraAttributes(['class' => "telaga-aksi telaga-aksi-{$nada}"], merge: true);
     }
 

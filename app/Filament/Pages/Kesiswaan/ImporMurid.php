@@ -7,6 +7,7 @@ use App\Actions\Kesiswaan\PeriksaImporMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Akun;
 use App\Support\Impor\BerkasImporTidakSah;
@@ -132,7 +133,7 @@ class ImporMurid extends Page
                     $tahun = $this->tahun();
 
                     if ($tahun === null) {
-                        Notification::make()->danger()->title('Pilih tahun ajaran dulu.')->send();
+                        Notifikasi::gagal('Pilih tahun ajaran dulu.')->send();
 
                         return null;
                     }
@@ -233,7 +234,7 @@ class ImporMurid extends Page
         } catch (ValidationException $e) {
             $this->periksaBaris();
 
-            Notification::make()->danger()->title('Impor tidak disimpan')->body(implode("\n", array_slice($e->validator->errors()->all(), 0, 5)))->persistent()->send();
+            Notifikasi::rinci(Notifikasi::gagal('Impor tidak disimpan', implode("\n", array_slice($e->validator->errors()->all(), 0, 5))))->send();
 
             return;
         }

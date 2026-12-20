@@ -11,6 +11,7 @@ use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\UrutKolom;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
@@ -293,7 +294,7 @@ class PembagianAkhirTahun extends Page implements HasTable
 
                 Notification::make()
                     ->title('Potongan '.$record->nama_lengkap.' menjadi '.Rupiah::format(array_sum($rincian)).'.')
-                    ->when($tidakTerpotong->isEmpty(), fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->body('Tidak terpotong: '.$tidakTerpotong->implode(', ').'.'))
+                    ->when($tidakTerpotong->isEmpty(), fn (Notification $n) => $n->success(), fn (Notification $n) => Notifikasi::lama($n->warning()->body('Tidak terpotong: '.$tidakTerpotong->implode(', ').'.')))
                     ->send();
             });
     }
@@ -407,7 +408,7 @@ class PembagianAkhirTahun extends Page implements HasTable
 
                 Notification::make()
                     ->title("{$berhasil} anak diserahkan".($gagal === [] ? '.' : ', '.count($gagal).' gagal: '.implode(', ', $gagal).'.'))
-                    ->when($gagal === [], fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->persistent())
+                    ->when($gagal === [], fn (Notification $n) => $n->success(), fn (Notification $n) => Notifikasi::rinci($n->warning()))
                     ->send();
             });
     }

@@ -19,17 +19,13 @@ class NotifikasiTautanAktivasi
     {
         $tautan = Js::from($url);
 
-        Notification::make()
-            ->success()
-            ->title('Tautan aktivasi siap disalin')
-            ->body($url)
-            ->persistent()
+        Notifikasi::rinci(Notification::make()->success()->title('Tautan aktivasi siap disalin')->body($url))
             ->actions([
                 Action::make('salin')
                     ->label('Salin Tautan')
                     ->icon('lucide-copy')
                     ->button()
-                    ->alpineClickHandler("window.navigator.clipboard.writeText({$tautan}); \$tooltip('Tersalin', { theme: \$store.theme, timeout: 2000 })"),
+                    ->alpineClickHandler("window.navigator.clipboard.writeText({$tautan}).then(() => \$tooltip('Tersalin', { theme: \$store.theme, timeout: 2000 })).catch(() => \$tooltip('Gagal menyalin. Salin tautan di atas secara manual.', { theme: \$store.theme, timeout: 4000 }))"),
             ])
             ->send();
     }

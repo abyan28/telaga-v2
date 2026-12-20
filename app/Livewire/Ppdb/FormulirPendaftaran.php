@@ -19,6 +19,7 @@ use App\Enums\Ppdb\KodeJenisDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
 use App\Enums\Ppdb\StatusPeriodePpdb;
 use App\Enums\Sistem\KunciPengaturan;
+use App\Filament\Support\Notifikasi;
 use App\Models\Kesiswaan\Wilayah;
 use App\Models\Ppdb\JenisDokumen;
 use App\Models\Ppdb\Pendaftaran;
@@ -560,7 +561,7 @@ class FormulirPendaftaran extends Component
 
         if ($pendaftaran->akun_id !== $this->akun()->id) {
             $notifikasi = Notification::make()->title($pesan);
-            ($jenis === 'sukses' ? $notifikasi->success() : $notifikasi->danger())->send();
+            ($jenis === 'sukses' ? $notifikasi->success() : Notifikasi::lama($notifikasi->danger()))->send();
         } else {
             session()->flash('toast', ['pesan' => $pesan, 'jenis' => $jenis]);
         }

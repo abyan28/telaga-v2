@@ -8,6 +8,7 @@ use App\Enums\Keuangan\StatusPembayaran;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Keuangan\Pembayaran\PembayaranResource;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\Pembayaran;
 use App\Support\Rupiah;
@@ -120,7 +121,7 @@ class VerifikasiPembayaran extends Page
     {
         if (in_array($name, ['sahkan', 'tolak'], true) && ! $this->bolehVerifikasi() && Gate::allows('pembayaran.verifikasi')) {
             $this->segarkan();
-            Notification::make()->danger()->title('Pembayaran ini sudah diproses')->body("Pembayaran ini sudah berstatus {$this->pembayaran()->status->label()}. Halaman dimuat ulang dengan status terbarunya.")->persistent()->send();
+            Notifikasi::gagal('Pembayaran ini sudah diproses', "Pembayaran ini sudah berstatus {$this->pembayaran()->status->label()}. Halaman dimuat ulang dengan status terbarunya.")->send();
 
             return null;
         }

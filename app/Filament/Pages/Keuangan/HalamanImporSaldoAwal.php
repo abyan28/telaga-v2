@@ -4,6 +4,7 @@ namespace App\Filament\Pages\Keuangan;
 
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Models\Sistem\Akun;
 use App\Support\Impor\BerkasImporTidakSah;
 use App\Support\Impor\PembacaExcel;
@@ -208,7 +209,7 @@ abstract class HalamanImporSaldoAwal extends Page
             $this->selesai = $this->simpan(JalankanAksi::pelaku(), $this->baris);
         } catch (ValidationException $e) {
             $this->periksaBaris();
-            Notification::make()->danger()->title('Impor tidak disimpan')->body(implode("\n", array_slice($e->validator->errors()->all(), 0, 5)))->persistent()->send();
+            Notifikasi::rinci(Notifikasi::gagal('Impor tidak disimpan', implode("\n", array_slice($e->validator->errors()->all(), 0, 5))))->send();
 
             return;
         }

@@ -12,6 +12,7 @@ use App\Models\Sistem\Akun;
 use App\Notifications\Absensi\LupaAbsenPulang;
 use App\Notifications\Rapor\RaporTerbit;
 use App\Support\Absensi\KalenderSekolah;
+use App\Support\Ekspor\PengikatNilaiAman;
 use App\Support\Impor\PilihanMuridImpor;
 use App\Support\Impor\TemplateSaldoTabungan;
 use App\Support\Impor\TemplateTunggakan;
@@ -21,7 +22,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use InvalidArgumentException;
 use PhpOffice\PhpSpreadsheet\Cell\DataType;
-use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 use RuntimeException;
 
@@ -270,7 +270,7 @@ class SiapkanDataUji
         $laporan = ["Murid: {$label}"];
 
         foreach ($berkas as $nama => [$lembar, $judul, $baris]) {
-            $buku = new Spreadsheet;
+            $buku = PengikatNilaiAman::bukuBaru();
             $buku->getActiveSheet()->setTitle($lembar);
             $buku->createSheet()->setTitle('Petunjuk');
 

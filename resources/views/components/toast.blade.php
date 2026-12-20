@@ -3,7 +3,7 @@
     - Livewire: $this->dispatch('toast', pesan: 'Tersimpan.', jenis: 'sukses');
     - JavaScript: $dispatch('toast', { pesan: 'Gagal menyimpan.', jenis: 'galat' })
     - Setelah pindah halaman: session()->flash('toast', ['pesan' => '...', 'jenis' => 'sukses']).
-    jenis: sukses | galat | info. Hilang sendiri setelah 5 detik, dan dapat ditutup.
+    jenis: sukses | galat | info. Hilang sendiri setelah 5 detik (galat 10 detik), dan dapat ditutup.
 --}}
 <div
     x-data="{
@@ -11,7 +11,7 @@
         tambah(detail) {
             const item = { id: Date.now() + Math.random(), pesan: detail.pesan ?? '', jenis: detail.jenis ?? 'info' };
             this.daftar.push(item);
-            setTimeout(() => this.hapus(item.id), 5000);
+            setTimeout(() => this.hapus(item.id), item.jenis === 'galat' ? 10000 : 5000);
             if (item.jenis === 'galat') this.keIsianBermasalah();
         },
         // Pesan galat dari formulir: gulirkan ke isian pertama yang ditandai bermasalah dan fokuskan (T5).

@@ -28,6 +28,7 @@ use App\Enums\Kesiswaan\UkuranBaju;
 use App\Enums\Kesiswaan\WaktuTempuh;
 use App\Enums\Kesiswaan\YangMembiayai;
 use App\Filament\Forms\AlamatBertingkat;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -322,7 +323,7 @@ class MuridForm
                 $hasil = app(HitungJarakSekolah::class)->usulkan($akun, $get('lintang'), $get('bujur'), Transportasi::tryFrom((string) $get('transportasi')));
 
                 if (! $hasil->berhasilDihitung()) {
-                    Notification::make()->warning()->title((string) $hasil->pesan)->send();
+                    Notifikasi::peringatan((string) $hasil->pesan)->send();
 
                     return;
                 }

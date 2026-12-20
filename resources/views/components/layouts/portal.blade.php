@@ -16,7 +16,7 @@
         ['nama' => 'Akun', 'rute' => 'portal.akun', 'pola' => 'portal.akun', 'ikon' => 'user-circle'],
     ]));
 @endphp
-<x-layouts.dasar :judul="$judul">
+<x-layouts.dasar :judul="$judul" class="flex min-h-dvh flex-col">
     <a href="#isi" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-kontrol focus:bg-permukaan focus:px-4 focus:py-3">
         Lewati ke isi halaman
     </a>
@@ -45,12 +45,14 @@
         </div>
     </header>
 
-    <main id="isi" class="mx-auto w-full max-w-2xl px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6">
+    <main id="isi" class="mx-auto flex w-full max-w-2xl flex-1 flex-col px-4 pb-[calc(4rem+env(safe-area-inset-bottom))] pt-6">
         @if ($judul)
             <h1 class="mb-4 text-xl font-bold text-tinta">{{ $judul }}</h1>
         @endif
 
-        {{ $slot }}
+        <div class="flex-1">
+            {{ $slot }}
+        </div>
 
         <x-footer-sistem class="mt-10" />
     </main>

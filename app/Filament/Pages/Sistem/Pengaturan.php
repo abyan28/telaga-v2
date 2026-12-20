@@ -8,6 +8,7 @@ use App\Enums\Sistem\KunciPengaturan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\KerangkaProfil;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Wilayah;
 use App\Models\Keuangan\AkunKas;
@@ -448,7 +449,7 @@ class Pengaturan extends Page
         try {
             app(SimpanPengaturan::class)->handle($akun, $isi);
         } catch (ValidationException $e) {
-            Notification::make()->danger()->title($e->validator->errors()->first())->send();
+            Notifikasi::gagal($e->validator->errors()->first())->send();
 
             return;
         }

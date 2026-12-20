@@ -7,6 +7,7 @@ use App\Actions\Rapor\UnggahFotoKegiatan;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\PilihanKelasRapor;
 use App\Models\Rapor\FotoKegiatan as FotoKegiatanModel;
 use App\Models\Sistem\Akun;
@@ -166,7 +167,7 @@ class FotoKegiatan extends Page
         $berkas = array_values(array_filter((array) ($isi['berkas'] ?? []), fn (mixed $f): bool => $f instanceof UploadedFile));
 
         if ($pilihan === null || $berkas === []) {
-            Notification::make()->warning()->title('Pilih foto yang akan diunggah.')->send();
+            Notifikasi::peringatan('Pilih foto yang akan diunggah.')->send();
 
             return;
         }

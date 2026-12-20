@@ -10,6 +10,7 @@ use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\PilihanKelasRapor;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Semester;
@@ -234,7 +235,7 @@ class PengisianRapor extends Page
                     $siap = $this->raporSiapDiajukan();
 
                     if ($siap === []) {
-                        Notification::make()->warning()->title('Belum ada rapor lengkap yang dapat diajukan.')->send();
+                        Notifikasi::peringatan('Belum ada rapor lengkap yang dapat diajukan.')->send();
 
                         return;
                     }

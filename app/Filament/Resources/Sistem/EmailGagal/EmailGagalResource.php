@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Sistem\EmailGagal;
 use App\Actions\Sistem\KirimUlangEmailGagal;
 use App\Filament\Resources\Sistem\EmailGagal\Pages\ListEmailGagal;
 use App\Filament\Support\AksiBaris;
+use App\Filament\Support\Notifikasi;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\EmailGagal;
 use BackedEnum;
@@ -89,7 +90,7 @@ class EmailGagalResource extends Resource
                         try {
                             app(KirimUlangEmailGagal::class)->handle($akun, $record->uuid);
                         } catch (ValidationException $e) {
-                            Notification::make()->danger()->title($e->validator->errors()->first())->send();
+                            Notifikasi::gagal($e->validator->errors()->first())->send();
 
                             return;
                         }

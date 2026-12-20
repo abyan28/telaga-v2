@@ -13,6 +13,7 @@ use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -189,7 +190,7 @@ class PenagihanResource extends Resource
                         Notification::make()
                             ->title("{$hasil['dibayar']} murid dibayar dari tabungan".($dilewati > 0 ? ", {$dilewati} dilewati" : '').'.')
                             ->body($dilewati === 0 ? null : self::daftarDilewati($hasil['dilewati']))
-                            ->when($dilewati === 0, fn (Notification $n) => $n->success(), fn (Notification $n) => $n->warning()->persistent())
+                            ->when($dilewati === 0, fn (Notification $n) => $n->success(), fn (Notification $n) => Notifikasi::rinci($n->warning()))
                             ->send();
                     }),
             ],

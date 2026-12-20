@@ -2288,13 +2288,15 @@ a.telaga-lencana-ta-peringatan:hover {
     padding-block-end: 4.5rem;
 }
 
-@media (min-width: 1280px) {
+/* Panel di kanan mulai lebar laptop (1024 px), bukan hanya layar lebar. Di bawahnya (tablet dan ponsel) menjadi
+   tombol yang membuka pratinjau satu layar penuh (Task 14.2, catatan 112). */
+@media (min-width: 1024px) {
     .fi-main-ctn:has(.telaga-pratinjau) {
         padding-block-end: 0;
     }
 
     .telaga-berpratinjau > .fi-grid {
-        grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+        grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
         align-items: start;
     }
 
@@ -2331,6 +2333,16 @@ a.telaga-lencana-ta-peringatan:hover {
     .telaga-pratinjau-tutup .telaga-pratinjau-buka {
         position: static;
         display: inline-flex;
+    }
+}
+
+@media (min-width: 1280px) {
+    .telaga-berpratinjau > .fi-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 31rem);
+    }
+
+    .telaga-berpratinjau > .fi-grid:has(.telaga-pratinjau-tutup) {
+        grid-template-columns: minmax(0, 1fr) auto;
     }
 }
 

@@ -4,7 +4,6 @@ namespace App\Filament\Support;
 
 use App\Models\Sistem\Akun;
 use Closure;
-use Filament\Notifications\Notification;
 use Filament\Support\Exceptions\Halt;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
@@ -44,12 +43,7 @@ class JalankanAksi
                 $saatGagal();
             }
 
-            Notification::make()
-                ->danger()
-                ->title('Tidak dapat diproses')
-                ->body(implode("\n", $e->validator->errors()->all()))
-                ->persistent()
-                ->send();
+            Notifikasi::gagal('Tidak dapat diproses', implode("\n", $e->validator->errors()->all()))->send();
 
             throw new Halt;
         }

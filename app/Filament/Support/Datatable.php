@@ -8,7 +8,6 @@ use App\Enums\Sistem\AksiLog;
 use App\Support\Ekspor\DataLengkap;
 use Filament\Actions\Action;
 use Filament\Actions\ActionGroup;
-use Filament\Notifications\Notification;
 use Filament\Support\Facades\FilamentView;
 use Filament\Tables\Columns\Column;
 use Filament\Tables\Columns\ImageColumn;
@@ -52,6 +51,15 @@ class Datatable
 
     public const MODE_TAMBAH = 'tambah';
 
+    /** @var array<class-string, true> kelas halaman yang kait bilah alatnya sudah dipasang */
+    private static array $terpasang = [];
+
+    /** @var array<class-string, object> halaman Livewire terkini per kelas, dibaca kait bilah alat */
+    private static array $halamanSaatIni = [];
+
+    /** @var array<class-string, string> mode bilah alat terkini per kelas halaman */
+    private static array $modeSaatIni = [];
+
     /** Jumlah baris terbanyak yang ikut terunduh, agar berkas dan memori tetap kecil. */
     public const MAKS_BARIS_UNDUH = 5000;
 
@@ -66,18 +74,29 @@ class Datatable
     {
         $livewire = $tabel->getLivewire();
 
-        $tampilan = fn (): View => view('filament.tabel.bilah-awal', [
-            'mode' => $mode,
-            'tab' => self::tabDari($livewire),
-            'tabAktif' => $livewire->activeTab ?? null,
-            'aksi' => method_exists($livewire, 'getCachedHeaderActions') ? $livewire->getCachedHeaderActions() : [],
-        ]);
+        $kelas = $livewire::class;
+        self::$halamanSaatIni[$kelas] = $livewire;
+
+        // Kait tampilan bersifat global dan bertahan selama proses PHP, sedangkan tabel dibuat ulang setiap halaman
+        // memuat ulang tabelnya. Karena itu kait dipasang sekali per kelas halaman dan selalu membaca halaman terkini.
+        $tampilan = function () use ($kelas): View {
+            $halaman = self::$halamanSaatIni[$kelas];
+
+            return view('filament.tabel.bilah-awal', [
+                'mode' => self::$modeSaatIni[$kelas] ?? self::MODE_TAMBAH,
+                'tab' => self::tabDari($halaman),
+                'tabAktif' => $halaman->activeTab ?? null,
+                'aksi' => method_exists($halaman, 'getCachedHeaderActions') ? $halaman->getCachedHeaderActions() : [],
+            ]);
+        };
+        self::$modeSaatIni[$kelas] = $mode;
 
         // Tanpa cari, saringan, atau atur kolom, bilah alat Filament tidak tampil. Tombol tambah lalu dipasang di kepala kartu.
         if ($mode === self::MODE_TAMBAH) {
             $tabel->header($tampilan);
-        } else {
-            FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_START, $tampilan, scopes: $livewire::class);
+        } elseif (! isset(self::$terpasang[$kelas])) {
+            self::$terpasang[$kelas] = true;
+            FilamentView::registerRenderHook(TablesRenderHook::TOOLBAR_START, $tampilan, scopes: $kelas);
         }
 
         // Ikon Lucide untuk saringan dan atur kolom, seperti ikon di bilah alat demo.
@@ -174,17 +193,13 @@ class Datatable
                 $hasil = JalankanAksi::coba(fn (): ?array => app(UnduhDataLengkap::class)->handle(JalankanAksi::pelaku(), $lengkap, $livewire->getTableQueryForExport()));
 
                 if ($hasil === null) {
-                    Notification::make()->warning()->title('Tidak ada data untuk diunduh.')->send();
+                    Notifikasi::peringatan('Tidak ada data untuk diunduh.')->send();
 
                     return null;
                 }
 
                 if ($hasil['terpotong']) {
-                    Notification::make()
-                        ->warning()
-                        ->title('Unduhan dibatasi '.number_format(UnduhDataLengkap::MAKS_BARIS, 0, ',', '.').' baris pertama.')
-                        ->body('Persempit data dengan cari atau filter untuk mengunduh sisanya.')
-                        ->send();
+                    Notifikasi::peringatan('Unduhan dibatasi '.number_format(UnduhDataLengkap::MAKS_BARIS, 0, ',', '.').' baris pertama.', 'Persempit data dengan cari atau filter untuk mengunduh sisanya.')->send();
                 }
 
                 return response()->streamDownload(function () use ($hasil): void {
@@ -222,17 +237,13 @@ class Datatable
         $total = (clone $kueri)->count();
 
         if ($total === 0) {
-            Notification::make()->warning()->title('Tidak ada data untuk diunduh.')->send();
+            Notifikasi::peringatan('Tidak ada data untuk diunduh.')->send();
 
             return null;
         }
 
         if ($total > self::MAKS_BARIS_UNDUH) {
-            Notification::make()
-                ->warning()
-                ->title('Unduhan dibatasi '.number_format(self::MAKS_BARIS_UNDUH, 0, ',', '.').' baris pertama.')
-                ->body('Persempit data dengan cari atau filter untuk mengunduh sisanya.')
-                ->send();
+            Notifikasi::peringatan('Unduhan dibatasi '.number_format(self::MAKS_BARIS_UNDUH, 0, ',', '.').' baris pertama.', 'Persempit data dengan cari atau filter untuk mengunduh sisanya.')->send();
         }
 
         $baris = $kueri->limit(self::MAKS_BARIS_UNDUH)->get();

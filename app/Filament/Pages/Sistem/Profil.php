@@ -9,6 +9,7 @@ use App\Actions\Sistem\MintaGantiEmail;
 use App\Actions\Sistem\UsernameAkun;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
 use App\Filament\Support\DenganBerandaDiRute;
+use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Http\SesiAkun;
 use App\Models\Sistem\Akun;
@@ -181,7 +182,7 @@ class Profil extends Page
         try {
             $kerja();
         } catch (ValidationException $galat) {
-            Notification::make()->danger()->title(collect($galat->errors())->flatten()->first())->send();
+            Notifikasi::gagal(collect($galat->errors())->flatten()->first())->send();
             $action->halt();
         }
 
