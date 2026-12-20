@@ -25,7 +25,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Selesai dibahas 2026-12-20 |
 | 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Selesai dibahas 2026-12-20 |
 | 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Selesai dibahas 2026-12-20 |
-| 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Sedang dibahas: usulan Claude ada di artefak, menunggu usulan Gemini (`docs/prompt/desain-portal-wali.md`) |
+| 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Selesai dibahas 2026-12-20 |
 | 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Selesai dibahas 2026-12-20 |
 | 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Belum dibahas |
 | 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Belum dibahas |
@@ -322,6 +322,68 @@ Rancangan yang disetujui: https://claude.ai/artifact/WD8k7UxSVZtRpsJYGMq6nT (art
 
 **Keterangan berkas impor (132)**
 - "(.xlsx, maksimal 5 MB, 500 baris)" menjadi teks kecil di bawah tombol unggah di ketiga halaman impor.
+
+#### 14. Portal wali dan pengumuman (2026-12-20)
+
+Rancangan yang disetujui: baris "Revisi" di https://claude.ai/artifact/B3UxVWh1VrJyvd8JhTyyRN (Beranda ponsel, pemilih anak, Beranda PC), ditambah prototipe Gemini untuk halaman lain (`pengujian/desain-portal-gemini/*.html` beserta `catatan.md`, hanya di komputer pengembang karena `pengujian/` tidak masuk git; prompt: `docs/prompt/desain-portal-wali.md`). Baris pertama artefak (usulan awal Claude) tidak dipakai, kecuali yang disebut di bawah.
+
+**Kerangka (151)**
+- Ponsel dan PC memakai kode yang sama. Mulai 1024 px, menu bawah berubah menjadi sidebar kiri.
+- Ponsel: bilah atas dan menu bawah tetap. Menu bawah tetap 6 butir (Beranda, Tagihan, Absensi, Rapor, PPDB, Akun), dan calon wali tetap 3 butir (Beranda, PPDB, Akun).
+- PC, mengikuti Gemini: sidebar di atas latar krem, dan isi halaman di dalam kartu putih membulat seperti `/staf`. Sidebar berisi Beranda, Tagihan, Absensi, Rapor, Tabungan, Pengumuman, lalu PPDB dan Akun, dengan Keluar di paling bawah. Bilah atas isi berisi breadcrumb.
+- Urutan tombol di kanan bilah atas, dari kiri ke kanan: mode gelap, lonceng notifikasi, pemilih anak di pojok paling kanan. Berlaku di ponsel dan PC. Tidak ada lencana tahun ajaran, dan tidak ada avatar wali.
+- Tidak ada footer "All Rights Reserved" atau kepanjangan karangan untuk TELAGA di prototipe Gemini.
+
+**Pemilih anak di bilah atas**
+- Pil pemilih anak di atas halaman (Beranda, Absensi, Tagihan, Profil Anak) dihapus. Penggantinya chip anak aktif di pojok kanan atas: inisial dan nama depan di ponsel ("Aisyah ▾"), ditambah kelas di PC ("Aisyah · A1 ▾").
+- Chip membuka daftar anak (inisial, nama lengkap, kelas, tanda anak aktif). Setiap baris punya tombol Profil yang membuka Profil Anak. Di ponsel berupa lembar dari bawah layar, di PC berupa menu kecil di bawah chip.
+- Pindah anak tetap di halaman yang sama, dan datanya berganti ke anak yang dipilih.
+- Anak aktif harus selalu terlihat. Judul halaman atau kartu yang isinya per anak menyebut nama anak, misalnya "Tagihan Aisyah" dan "Tagihan Aisyah Belum Dibayar".
+- Wali dengan satu anak: chip tetap ada, menunya hanya Profil. Calon wali tanpa anak terdaftar: chip tidak tampil.
+- Menu Profil Anak di sidebar PC dihapus karena sudah ada di chip.
+- Performa: tanpa kueri tambahan, karena daftar anak sudah dimuat bilah atas untuk penanda menu.
+
+**Kartu sambutan**
+- Beranda wali dibuka dengan kartu sambutan beranimasi yang sama dengan panel staf (`sambutan.blade.php` dan `sambutan-ilustrasi.blade.php`). CSS-nya dipindah dari tema panel staf ke berkas yang dipakai bersama. Salam memakai nama wali, misalnya "Selamat pagi, Bu Rina", ditulis seperti kalimat biasa.
+- Ponsel: versi pendek (sekitar 124 px), salam dan tanggal tanpa jam, sehingga kartu tagihan tetap terlihat tanpa menggulir. PC: ukuran penuh dengan jam berdetak.
+- Mengikuti setelan kurangi gerakan. Tanpa pustaka atau kueri tambahan.
+
+**Beranda**
+- Urutan ponsel: kartu sambutan, kartu tagihan lengkung, grid 2×2 (Kehadiran, Saldo Tabungan, Rapor, Pengumuman belum dibaca), bagian Pengumuman Terbaru yang selalu tampil (dengan tampilan kosong jika belum ada pengumuman), pengingat Data Tambahan, lalu kartu Pendaftaran PPDB.
+- Keterangan tunggakan di kartu tagihan berupa lencana berlatar terang, misalnya "Rp800.000 lewat jatuh tempo".
+- Kartu Kehadiran menyebut hari yang belum diisi guru, misalnya "7 dari 14 hari, 1 sakit, 1 alpa, 5 belum diisi".
+- PC: dua kolom. Kiri: kartu tagihan, lalu Pengumuman Terbaru. Kanan: grid 2×2, Data Tambahan, dan Pendaftaran PPDB. Tidak ada tabel tagihan di Beranda.
+
+**Tagihan**
+- Mengikuti Gemini: daftar kartu di ponsel, tabel di PC, dengan tab Semua, Belum Dibayar, Menunggu Verifikasi, dan Lunas beserta jumlahnya. Jatuh tempo yang lewat ditulis merah "lewat N hari". Ada riwayat pembayaran.
+- Tidak ada tombol bayar per baris. Tetap satu tombol Unggah Bukti Transfer, dan pembayaran dialokasikan seperti sekarang.
+
+**Absensi**
+- Kalender bulanan (keputusan kelompok 12), mengikuti Gemini: warna dan huruf per status (H, S, I, A, Libur), hari belum diisi bergaris putus-putus bertanda "-", rekap lima kotak (Hadir, Sakit, Izin, Alpa, Belum). Mengetuk tanggal menyorotnya dan mengganti kartu keterangan di bawahnya.
+- Riwayat pengajuan izin dan sakit beserta pembatalannya tetap ada. PC: kalender di kiri, rekap dan pengajuan di kanan.
+- Performa: satu kueri absensi satu murid per bulan, ditambah hari libur bulan itu.
+
+**Profil Anak (135)**
+- Halaman baca saja dengan lima tab: Biodata, Orang Tua dan Wali, Keterangan Lain, Data Tambahan, dan Dokumen. Dibuka dari tombol Profil di pemilih anak. Ada keterangan "Hubungi sekolah untuk memperbaiki data". Data Tambahan tetap diubah wali di halamannya sendiri, lewat tombol Ubah Data Tambahan di tabnya.
+- Dokumen (KK dan akta) dibuka lewat rute berkas privat, dengan pola pratinjau yang sama dengan keputusan 128 kelompok 15.
+- PC: kartu Ayah dan Ibu berdampingan.
+
+**Pengumuman (148, 150)**
+- Saat pengumuman terbit, setiap wali penerima juga mendapat notifikasi "Pengumuman baru: [judul]", dikirim lewat antrean (sekitar 150 baris sekali terbit). Membuka pengumuman atau notifikasinya menandai keduanya terbaca. Ini mengganti aturan "pengumuman tanpa notifikasi" di alur 12.
+- Halaman Pengumuman mengikuti Gemini: di PC daftar di kiri dan isi di kanan, di ponsel dari daftar langsung ke isi. Ada tab Semua, Belum Dibaca, dan Sudah Dibaca, tanda Baru dan Diperbarui, serta lampiran. Isi penuh diambil saat pengumuman diklik.
+- Menu Pengumuman selalu ada di sidebar PC, dan kartu Pengumuman selalu ada di Beranda, walau belum ada pengumuman.
+- Daftar pembaca di panel staf menampilkan anaknya: "Rina Marlina · wali Aisyah (A1)", hanya anak yang termasuk penerima pengumuman itu. Satu kueri tambahan.
+
+**Akun dan Keluar (168)**
+- Mengikuti Gemini: Data Akun (nama, email, username, nomor HP, status, dan keterangan "Nama dan nomor HP diubah oleh sekolah"), Anak Tertaut yang menaut ke Profil Anak, dan Keamanan (Ganti Username, Ubah Kata Sandi, Ganti Email, Keluar dari Semua Perangkat). PC: dua kolom.
+- Tombol Keluar pindah dari bilah atas ke paling bawah halaman Akun (ponsel) dan paling bawah sidebar (PC), berwarna merah, dengan konfirmasi "Keluar dari TELAGA?": lembar dari bawah di ponsel, jendela di tengah di PC.
+
+**Formulir PPDB di portal (141)**
+- Wali yang sudah masuk membuka formulir di dalam kerangka portal. Bilah atasnya sama dengan halaman portal lain, menu PPDB aktif. Tautan "Kembali ke Daftar Pendaftaran", status Draf, dan penanda "Perubahan belum disimpan" ada di dalam isi halaman.
+- Pil lompat bagian A sampai E di atas formulir.
+- Bilah Simpan Draf dan Kirim Formulir menempel tepat di atas menu bawah di ponsel, dan di dasar kartu isi di PC, sehingga tidak pernah tertutup.
+- Meninggalkan formulir dengan isian yang belum disimpan memunculkan dialog dengan tiga pilihan: Simpan Draf dan Lanjutkan (pilihan utama, memanggil simpan draf lalu pindah halaman), Tetap di Sini, dan Tinggalkan Tanpa Menyimpan.
+- Tampilan formulir untuk Operator tidak berubah.
 
 #### 15. Profil murid dan pegawai (2026-12-20)
 
