@@ -7,10 +7,12 @@ use App\Enums\Keuangan\ArahKategori;
 use App\Enums\Keuangan\JenisTransaksiKas;
 use App\Filament\Clusters\MenuKas;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\AkunKas;
@@ -20,7 +22,6 @@ use App\Support\Rupiah;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -92,7 +93,7 @@ class TransaksiKasResource extends Resource
                 ->options(fn (): array => KategoriKas::query()->manual()->where('arah', $arah)->orderBy('nama')->pluck('nama', 'id')->all())
                 ->required()
                 ->helperText('Kategori dari jenis tagihan dicatat otomatis lewat pembayaran, jadi tidak ada di sini.'),
-            TextInput::make('nominal')->label('Nominal')->prefix('Rp')->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('nominal')->label('Nominal')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
             Textarea::make('keterangan')->label('Keterangan')->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
             FileUpload::make('nota')
                 ->label('Foto Nota')
@@ -120,7 +121,7 @@ class TransaksiKasResource extends Resource
                 ->required(),
             Select::make('akun_kas_id')->label('Dari Akun')->options(fn (): array => self::pilihanAkun())->required(),
             Select::make('akun_kas_tujuan_id')->label('Ke Akun')->options(fn (): array => self::pilihanAkun())->required()->different('akun_kas_id'),
-            TextInput::make('nominal')->label('Nominal')->prefix('Rp')->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('nominal')->label('Nominal')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
             Textarea::make('keterangan')->label('Keterangan')->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
         ];
     }

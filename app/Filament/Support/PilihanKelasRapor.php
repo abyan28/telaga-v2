@@ -4,10 +4,10 @@ namespace App\Filament\Support;
 
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\Izin;
+use App\Filament\Forms\Select;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Semester;
 use App\Models\Sistem\Akun;
-use Filament\Forms\Components\Select;
 use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Illuminate\Support\Facades\Auth;

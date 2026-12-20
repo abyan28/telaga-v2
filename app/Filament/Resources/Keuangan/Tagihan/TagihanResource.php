@@ -9,10 +9,12 @@ use App\Enums\Keuangan\SifatTagihan;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Filament\Clusters\MenuTagihan;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -21,7 +23,6 @@ use App\Models\Keuangan\Tagihan;
 use App\Support\Rupiah;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -90,7 +91,7 @@ class TagihanResource extends Resource
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('nominal')
                 ->label('Nominal')
-                ->prefix('Rp')
+                ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                 ->integer()
                 ->minValue(1)
                 ->required()
@@ -213,7 +214,7 @@ class TagihanResource extends Resource
                     ->schema([
                         TextInput::make('nominal')
                             ->label('Nominal Baru')
-                            ->prefix('Rp')
+                            ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                             ->integer()
                             ->minValue(fn (?Tagihan $record): int => max(1, (int) $record?->terbayar))
                             ->maxValue(fn (?Tagihan $record): ?int => $record === null ? null : $record->nominal - 1)

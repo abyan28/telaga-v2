@@ -9,6 +9,7 @@ use App\Enums\Keuangan\CaraSetoran;
 use App\Enums\Keuangan\StatusSetoran;
 use App\Filament\Clusters\MenuTabungan;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Pages\Keuangan\CatatSetoranKelas;
 use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
@@ -16,6 +17,7 @@ use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\UrutKolom;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Keuangan\SetoranTabunganRincian;
@@ -25,7 +27,6 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -148,8 +149,8 @@ class SetoranTabunganResource extends Resource
                     ->schema([
                         Hidden::make('id'),
                         TextInput::make('nama')->hiddenLabel()->disabled()->dehydrated(false),
-                        TextInput::make('dicatat')->hiddenLabel()->prefix('Rp')->disabled()->dehydrated(false),
-                        TextInput::make('nominal_diterima')->hiddenLabel()->prefix('Rp')->integer()->minValue(0)->required(),
+                        TextInput::make('dicatat')->hiddenLabel()->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->disabled()->dehydrated(false),
+                        TextInput::make('nominal_diterima')->hiddenLabel()->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(0)->required(),
                         TextInput::make('keterangan')->hiddenLabel()->maxLength(255),
                     ]),
             ])

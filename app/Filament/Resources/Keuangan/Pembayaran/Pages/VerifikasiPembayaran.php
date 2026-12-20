@@ -106,7 +106,18 @@ class VerifikasiPembayaran extends Page
      */
     public function totalPembagian(): string
     {
-        return Rupiah::format((int) array_sum(array_map(fn (mixed $n): int => is_numeric($n) ? (int) $n : 0, $this->pembagian)));
+        return Rupiah::format(array_sum($this->pembagianBersih()));
+    }
+
+    /**
+     * Pembagian sebagai bilangan bulat. Isiannya bertitik ribuan (150.000, lihat Nominal), jadi semua yang bukan
+     * angka dibuang dan isian kosong dihitung 0.
+     *
+     * @return array<int|string, int>
+     */
+    private function pembagianBersih(): array
+    {
+        return array_map(fn (mixed $n): int => (int) preg_replace('/\D/', '', (string) $n), $this->pembagian);
     }
 
     /**
@@ -144,7 +155,7 @@ class VerifikasiPembayaran extends Page
             ->modalDescription(fn (): string => 'Pastikan '.Rupiah::format($this->pembayaran()->jumlah).' sudah masuk di mutasi rekening. Wali dikabari lewat notifikasi portal dan email, dan kuitansi dibuat.')
             ->modalSubmitActionLabel('Sahkan')
             ->action(function (): void {
-                JalankanAksi::coba(fn () => app(SahkanPembayaran::class)->handle(JalankanAksi::pelaku(), $this->pembayaran(), $this->pembagian));
+                JalankanAksi::coba(fn () => app(SahkanPembayaran::class)->handle(JalankanAksi::pelaku(), $this->pembayaran(), $this->pembagianBersih()));
                 $this->segarkan();
                 Notification::make()->success()->title("Pembayaran Sah dengan kuitansi {$this->pembayaran()->nomor_kuitansi}.")->send();
             });

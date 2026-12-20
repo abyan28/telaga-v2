@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Absensi\PerangkatAbsen;
 
 use App\Actions\Absensi\SimpanPerangkatAbsen;
 use App\Filament\Clusters\MenuAbsensiPegawai;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Absensi\PerangkatAbsen\Pages\ManagePerangkatAbsen;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -16,7 +17,6 @@ use App\Models\Sistem\Akun;
 use App\Support\Absensi\PendaftaranKartu;
 use BackedEnum;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;

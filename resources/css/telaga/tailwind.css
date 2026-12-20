@@ -4,6 +4,7 @@
  */
 @import './token.css';
 @import './kalender.css';
+@import './isian.css';
 
 @theme inline {
     --color-latar: var(--c-latar);

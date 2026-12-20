@@ -7,10 +7,12 @@ use App\Actions\Keuangan\HapusJenisTagihan;
 use App\Actions\Keuangan\SimpanJenisTagihan;
 use App\Enums\Keuangan\SifatTagihan;
 use App\Filament\Clusters\MenuTagihan;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\JenisTagihan\Pages\ManageJenisTagihan;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\JenisTagihan;
@@ -19,7 +21,6 @@ use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -72,7 +73,7 @@ class JenisTagihanResource extends Resource
                 ->dehydrated(),
             TextInput::make('nominal_bawaan')
                 ->label('Nominal Bawaan')
-                ->prefix('Rp')
+                ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                 ->integer()
                 ->minValue(1)
                 ->helperText('Kosongkan jika nominal diisi setiap kali menagih, misalnya biaya kegiatan.')

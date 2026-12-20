@@ -82,12 +82,6 @@
         <p class="rounded-kontrol bg-bahaya-muda px-3 py-2 text-sm font-medium text-bahaya" role="alert">{{ $message }}</p>
     @enderror
 
-    <datalist id="daftar-tempat-lahir">
-        @foreach ($tempatLahir as $tempat)
-            <option value="{{ $tempat }}"></option>
-        @endforeach
-    </datalist>
-
     <form wire:submit="{{ $betulkan ? 'simpanPembetulan' : 'kirim' }}" class="space-y-5">
         <fieldset @disabled(! $dapatDiubah) class="space-y-5">
             <x-kartu judul="A. Identitas Anak">
@@ -114,7 +108,7 @@
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian nama="isian.tempat_lahir" label="Tempat Lahir" wire:model="isian.tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib petunjuk="Ketik lalu pilih kabupaten/kota. Jika tidak ada, tulis sendiri." />
+                    <x-isian nama="isian.tempat_lahir" label="Tempat Lahir" wire:model="isian.tempat_lahir" data-saran-kota :panjang-max="100" wajib petunjuk="Ketik lalu pilih kota atau kabupaten. Jika tidak ada, tulis sendiri." />
                     <x-isian nama="isian.tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model.live.blur="isian.tanggal_lahir" :max="$hariIni" wajib />
 
                     <x-isian.pilihan nama="isian.anak_ke" label="Anak ke" wire:model="isian.anak_ke" kosong="Pilih urutan" wajib>
@@ -211,7 +205,7 @@
 
                         @if ($hidup)
                             <x-isian.nik nama="isian.{{ $orangTua }}_nik" label="NIK {{ $sebutan }}" wire:model="isian.{{ $orangTua }}_nik" wajib petunjuk="Tepat 16 digit angka." />
-                            <x-isian nama="isian.{{ $orangTua }}_tempat_lahir" label="Tempat Lahir" wire:model="isian.{{ $orangTua }}_tempat_lahir" list="daftar-tempat-lahir" :panjang-max="100" wajib />
+                            <x-isian nama="isian.{{ $orangTua }}_tempat_lahir" label="Tempat Lahir" wire:model="isian.{{ $orangTua }}_tempat_lahir" data-saran-kota :panjang-max="100" wajib />
                             <x-isian nama="isian.{{ $orangTua }}_tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model="isian.{{ $orangTua }}_tanggal_lahir" :max="$hariIni" wajib />
 
                             <x-isian.pilihan nama="isian.{{ $orangTua }}_agama" label="Agama" wire:model="isian.{{ $orangTua }}_agama" kosong="Pilih agama" wajib>

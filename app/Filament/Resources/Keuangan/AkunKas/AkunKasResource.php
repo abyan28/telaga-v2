@@ -13,6 +13,7 @@ use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\PilihanBank;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
@@ -79,7 +80,7 @@ class AkunKasResource extends Resource
                 ->disabled($terkunci)
                 ->dehydrated(),
             ...PilihanBank::isian('nama_bank', 'Nama Bank', wajib: $bank, tampil: $bank),
-            TextInput::make('nomor_rekening')->label('Nomor Rekening')->maxLength(30)->required($bank)->visible($bank)->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('nomor_rekening')->label('Nomor Rekening')->inputMode('numeric')->regex('/^[0-9]+$/')->validationMessages(['regex' => 'Nomor rekening hanya berisi angka.'])->maxLength(30)->required($bank)->visible($bank)->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('atas_nama')->label('Atas Nama')->maxLength(100)->required($bank)->visible($bank)->extraInputAttributes(ValidasiPeramban::atribut()),
             Toggle::make('tampil_ke_wali')
                 ->label('Tampil ke Wali')
@@ -87,7 +88,7 @@ class AkunKasResource extends Resource
                 ->visible($bank),
             TextInput::make('saldo_awal')
                 ->label('Saldo Awal')
-                ->prefix('Rp')
+                ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                 ->integer()
                 ->minValue(0)
                 ->default(0)

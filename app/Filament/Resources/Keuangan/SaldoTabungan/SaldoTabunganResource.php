@@ -12,10 +12,12 @@ use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Clusters\MenuTabungan;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Kelas;
@@ -34,7 +36,6 @@ use App\Support\Rupiah;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -331,7 +332,7 @@ class SaldoTabunganResource extends Resource
                 Select::make('akun_kas_id')->label('Akun Kas')->options(self::pilihanAkun())->default(self::akunBawaan())->required(),
                 TextInput::make('nominal')
                     ->label('Nominal')
-                    ->prefix('Rp')
+                    ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                     ->integer()
                     ->minValue(1)
                     ->maxValue((int) $record->getAttribute('saldo_tabungan'))

@@ -29,6 +29,7 @@ use App\Enums\Kesiswaan\WaktuTempuh;
 use App\Enums\Kesiswaan\YangMembiayai;
 use App\Filament\Forms\AlamatBertingkat;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Kesiswaan\Murid;
@@ -37,7 +38,6 @@ use App\Support\Peta\HitungJarakSekolah;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\CheckboxList;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -127,7 +127,7 @@ class MuridForm
                 TextInput::make('nama_panggilan')->required(self::wajib('nama_panggilan'))->label('Nama Panggilan')->maxLength(50),
                 self::pilih('jenis_kelamin', 'Jenis Kelamin', JenisKelamin::class)->required(),
                 self::pilih('agama', 'Agama', Agama::class)->required(self::wajib('agama')),
-                TextInput::make('tempat_lahir')->required(self::wajib('tempat_lahir'))->label('Tempat Lahir')->maxLength(100),
+                TextInput::make('tempat_lahir')->required(self::wajib('tempat_lahir'))->label('Tempat Lahir')->maxLength(100)->extraInputAttributes(['data-saran-kota' => '', 'autocomplete' => 'off']),
                 DatePicker::make('tanggal_lahir')->required(self::wajib('tanggal_lahir'))->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 TextInput::make('anak_ke')->required(self::wajib('anak_ke'))->label('Anak Ke')->numeric()->minValue(1)->maxValue(30),
                 TextInput::make('jumlah_saudara')->required(self::wajib('jumlah_saudara'))->label('Jumlah Saudara Kandung')->numeric()->minValue(0)->maxValue(30),
@@ -143,6 +143,9 @@ class MuridForm
                 self::nomor('nisn', 'NISN', '[0-9]{10}', 'NISN harus 10 angka.', 10),
                 TextInput::make('nis')
                     ->label('NIS')
+                    ->inputMode('numeric')
+                    ->regex('/^[0-9]+$/')
+                    ->validationMessages(['regex' => 'NIS hanya berisi angka.'])
                     ->maxLength(20)
                     ->disabled(fn (?Murid $record): bool => filled($record?->nis))
                     ->helperText('NIS yang sudah terbit tidak dapat diubah. Calon baru mendapat NIS dari PPDB.'),
@@ -186,7 +189,7 @@ class MuridForm
                 self::pilih("{$awalan}_status", "Keadaan {$nama}", StatusOrangTua::class)->required(self::wajib("{$awalan}_status"))->live(),
                 TextInput::make("{$awalan}_nama")->required(self::wajib("{$awalan}_nama"))->label("Nama {$nama}")->maxLength(100),
                 self::nomor("{$awalan}_nik", "NIK {$nama}", '[0-9]{16}', 'NIK harus 16 angka.', 16)->required(self::wajib("{$awalan}_nik")),
-                TextInput::make("{$awalan}_tempat_lahir")->required(self::wajib("{$awalan}_tempat_lahir"))->label('Tempat Lahir')->maxLength(100),
+                TextInput::make("{$awalan}_tempat_lahir")->required(self::wajib("{$awalan}_tempat_lahir"))->label('Tempat Lahir')->maxLength(100)->extraInputAttributes(['data-saran-kota' => '', 'autocomplete' => 'off']),
                 DatePicker::make("{$awalan}_tanggal_lahir")->required(self::wajib("{$awalan}_tanggal_lahir"))->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 self::pilih("{$awalan}_agama", 'Agama', Agama::class)->required(self::wajib("{$awalan}_agama")),
                 self::pilih("{$awalan}_kewarganegaraan", 'Kewarganegaraan', Kewarganegaraan::class)->default(Kewarganegaraan::Wni->value)->required(self::wajib("{$awalan}_kewarganegaraan")),
@@ -345,7 +348,7 @@ class MuridForm
             Section::make('Identitas Wali')->icon('lucide-contact')->columns(2)->schema([
                 TextInput::make('wali_nama')->required(self::wajib('wali_nama'))->label('Nama Wali')->maxLength(100),
                 self::nomor('wali_nik', 'NIK Wali', '[0-9]{16}', 'NIK harus 16 angka.', 16)->required(self::wajib('wali_nik')),
-                TextInput::make('wali_tempat_lahir')->required(self::wajib('wali_tempat_lahir'))->label('Tempat Lahir')->maxLength(100),
+                TextInput::make('wali_tempat_lahir')->required(self::wajib('wali_tempat_lahir'))->label('Tempat Lahir')->maxLength(100)->extraInputAttributes(['data-saran-kota' => '', 'autocomplete' => 'off']),
                 DatePicker::make('wali_tanggal_lahir')->required(self::wajib('wali_tanggal_lahir'))->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 self::pilih('wali_pendidikan', 'Pendidikan Akhir', PendidikanOrangTua::class)->required(self::wajib('wali_pendidikan')),
                 self::pilih('wali_pekerjaan', 'Pekerjaan', PekerjaanOrangTua::class)->required(self::wajib('wali_pekerjaan')),

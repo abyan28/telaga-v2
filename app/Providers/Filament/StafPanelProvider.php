@@ -60,7 +60,7 @@ class StafPanelProvider extends PanelProvider
     public function boot(): void
     {
         // Semua dropdown memakai tampilan panel, bukan bawaan peramban (ui-ux bagian 2, Dropdown).
-        Select::configureUsing(fn (Select $isian) => $isian->native(false));
+        Select::configureUsing(fn (Select $isian) => $isian->native(false)->selectablePlaceholder(false));
         SelectFilter::configureUsing(fn (SelectFilter $saring) => $saring->native(false));
 
         // Pesan tolak jenis berkas bawaan FilePond menyebut jenis MIME, diganti nama berkas yang dikenal pengguna.
@@ -187,7 +187,7 @@ class StafPanelProvider extends PanelProvider
                     ->visible(fn () => Auth::user() instanceof Akun && ! Auth::user()->adalahWali() && PeriodePpdb::dibuka() !== null),
             ])
             // Pesan validasi peramban berbahasa Indonesia untuk isian di panel (ui-ux bagian 4).
-            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/sesi-berakhir.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/bilah-aksi.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js', 'resources/js/teks-terpotong.js', 'resources/js/hitung-mundur.js', 'resources/js/salin.js', 'resources/js/kalender.js', 'resources/js/absen-kartu.js']))
+            ->renderHook(PanelsRenderHook::HEAD_END, fn (): Htmlable => app(Vite::class)(['resources/js/validasi.js', 'resources/js/sesi-berakhir.js', 'resources/js/tema.js', 'resources/js/sidebar-geser.js', 'resources/js/datatable.js', 'resources/js/bilah-aksi.js', 'resources/js/pratinjau-situs.js', 'resources/js/pulih-css.js', 'resources/js/teks-terpotong.js', 'resources/js/hitung-mundur.js', 'resources/js/salin.js', 'resources/js/kalender.js', 'resources/js/isian.js', 'resources/js/absen-kartu.js']))
             ->renderHook(PanelsRenderHook::SIDEBAR_LOGO_AFTER, fn (): Htmlable => view('filament.logo-ciut'))
             // Bilah atas dalam kartu isi: tombol sidebar, sakelar mode, dan lonceng notifikasi (alur 12).
             ->renderHook(PanelsRenderHook::CONTENT_BEFORE, fn (): string => Blade::render('@include("filament.bilah-atas", ["urlNotifikasi" => $url])', ['url' => Notifikasi::getUrl()]))

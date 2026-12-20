@@ -191,8 +191,10 @@ class AlamatBertingkatTest extends TestCase
     public function test_pilihan_bertingkat_mengikuti_induk(): void
     {
         $komponen = Livewire::test(FormAlamatUji::class);
-        $pilihan = fn (string $nama): array => $this->isian($komponen, $nama)->getOptions();
+        // Isian opsional mendapat baris kosong "Tidak dipilih" di depan (Task 14.4); yang dibandingkan hanya pilihannya.
+        $pilihan = fn (string $nama): array => array_filter($this->isian($komponen, $nama)->getOptions(), fn (int|string $kunci): bool => $kunci !== '', ARRAY_FILTER_USE_KEY);
 
+        $this->assertSame('Tidak dipilih', $this->isian($komponen, AlamatBertingkat::ISIAN_PROVINSI)->getOptions()['']);
         $this->assertSame(['11' => 'Aceh', '32' => 'Jawa Barat'], $pilihan(AlamatBertingkat::ISIAN_PROVINSI));
         $this->assertSame([], $pilihan(AlamatBertingkat::ISIAN_KABUPATEN));
 

@@ -11,12 +11,14 @@ use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Ppdb\JenisPendaftaran;
 use App\Filament\Clusters\MenuPembayaran;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\VerifikasiPembayaran;
 use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\PilihanBank;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
@@ -36,7 +38,6 @@ use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -106,7 +107,7 @@ class PembayaranResource extends Resource
                 ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
             TextInput::make('jumlah')
                 ->label('Jumlah')
-                ->prefix('Rp')
+                ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                 ->integer()
                 ->minValue(1)
                 ->required()
@@ -141,7 +142,7 @@ class PembayaranResource extends Resource
                 ->schema([
                     Hidden::make('tagihan_id'),
                     TextInput::make('label')->label('Tagihan')->disabled()->dehydrated(false),
-                    TextInput::make('jumlah')->label('Bagian')->prefix('Rp')->integer()->minValue(0)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+                    TextInput::make('jumlah')->label('Bagian')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(0)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
                 ])
                 ->columns(2)
                 ->addable(false)
@@ -184,7 +185,7 @@ class PembayaranResource extends Resource
                 ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
             TextInput::make('jumlah')
                 ->label('Jumlah')
-                ->prefix('Rp')
+                ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                 ->integer()
                 ->minValue(1)
                 ->required()
@@ -218,7 +219,7 @@ class PembayaranResource extends Resource
                 ->schema([
                     Hidden::make('tagihan_id'),
                     TextInput::make('label')->label('Tagihan')->disabled()->dehydrated(false),
-                    TextInput::make('jumlah')->label('Bagian')->prefix('Rp')->integer()->minValue(0)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+                    TextInput::make('jumlah')->label('Bagian')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(0)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
                 ])
                 ->columns(2)
                 ->addable(false)

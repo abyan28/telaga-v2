@@ -4,13 +4,14 @@ namespace App\Filament\Resources\Keuangan\SaldoTabungan\Pages;
 
 use App\Actions\Keuangan\SetoranLangsung;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\ValidasiPeramban;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
@@ -43,7 +44,7 @@ class ManageSaldoTabungan extends ManageRecords
                 ->schema([
                     TagihanResource::pilihanMurid('murid_id', 'Murid')->required(),
                     DatePicker::make('tanggal')->label('Tanggal')->native(false)->displayFormat('d/m/Y')->default(today())->maxDate(today())->required(),
-                    TextInput::make('nominal')->label('Nominal')->prefix('Rp')->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+                    TextInput::make('nominal')->label('Nominal')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
                     Select::make('akun_kas_id')->label('Akun Kas')->options(SaldoTabunganResource::pilihanAkun())->default(SaldoTabunganResource::akunBawaan())->required(),
                     TextInput::make('keterangan')->label('Keterangan')->maxLength(255),
                 ])

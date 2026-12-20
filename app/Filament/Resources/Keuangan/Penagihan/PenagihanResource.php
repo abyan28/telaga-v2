@@ -8,12 +8,14 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\SifatTagihan;
 use App\Filament\Clusters\MenuTagihan;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\Penagihan\Pages\ManagePenagihan;
 use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
@@ -24,7 +26,6 @@ use App\Models\Keuangan\JenisTagihan;
 use App\Models\Keuangan\Penagihan;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -90,7 +91,7 @@ class PenagihanResource extends Resource
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('nominal')
                 ->label('Nominal per Murid')
-                ->prefix('Rp')
+                ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
                 ->integer()
                 ->minValue(1)
                 ->required()

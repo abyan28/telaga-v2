@@ -1,0 +1,233 @@
+/*
+ * Isian bersama (Task 14.4): dropdown buatan sendiri, saran Tempat Lahir, dan isian angka.
+ * Markup dropdown di resources/views/components/isian/pilihan.blade.php, perilaku di resources/js/isian.js.
+ * Hanya memakai token warna TELAGA (token.css), sehingga mode terang dan gelap ikut otomatis.
+ * Tampilannya disamakan dengan dropdown Filament di panel staf: sudut bulat, panah berjarak dari tepi,
+ * daftar selebar kotak, dan baris yang disorot berwarna hangat.
+ */
+
+/* Isian type="number": tanpa tombol naik turun (angka kecil seperti kuota, jumlah, jam). */
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+    appearance: none;
+}
+
+input[type='number'] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+/* Tombol dropdown: tinggi dan bingkainya sama dengan isian teks portal. */
+.telaga-pil {
+    position: relative;
+}
+
+.telaga-pil-tombol {
+    position: relative;
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border: 1px solid var(--c-garis);
+    border-radius: var(--radius-kontrol, 12px);
+    background: var(--c-permukaan);
+    padding-block: 0;
+    padding-inline: 0.875rem 0.75rem;
+    text-align: start;
+    font-size: 1rem;
+    color: var(--c-tinta);
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.telaga-pil-tombol:focus-visible,
+.telaga-pil-tombol[aria-expanded='true'] {
+    outline: none;
+    border-color: var(--c-utama-teks);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-utama-teks) 40%, transparent);
+}
+
+.telaga-pil-tombol:disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.telaga-pil-tombol[aria-invalid='true'] {
+    border-color: var(--c-bahaya);
+}
+
+.telaga-pil-teks {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.telaga-pil-teks-kosong {
+    color: var(--c-redup);
+}
+
+.telaga-pil-panah {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex: none;
+    color: var(--c-redup);
+    transition: transform 0.15s ease;
+}
+
+.telaga-pil-tombol[aria-expanded='true'] .telaga-pil-panah {
+    transform: rotate(180deg);
+}
+
+/* <select> asli tetap ada sebagai sumber nilai, tetapi tidak terlihat dan tidak dapat diklik. */
+.telaga-pil-asli {
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+/* Panel daftar: dipakai dropdown pilihan dan saran Tempat Lahir. */
+.telaga-pil-panel {
+    z-index: 60;
+    max-height: 16rem;
+    margin: 0;
+    overflow-y: auto;
+    border-radius: var(--radius-kontrol, 12px);
+    background: var(--c-permukaan);
+    padding: 0.25rem;
+    list-style: none;
+    box-shadow:
+        0 0 0 1px color-mix(in srgb, var(--c-tinta) 8%, transparent),
+        0 10px 15px -3px rgb(0 0 0 / 0.12),
+        0 4px 6px -4px rgb(0 0 0 / 0.12);
+}
+
+.telaga-pil-panel:focus {
+    outline: none;
+}
+
+/* Dropdown pilihan: panel menempel di bawah (atau di atas) tombol, selebar tombol. */
+.telaga-pil > .telaga-pil-panel {
+    position: absolute;
+    inset-inline: 0;
+    top: calc(100% + 0.25rem);
+}
+
+.telaga-pil > .telaga-pil-panel.telaga-pil-ke-atas {
+    top: auto;
+    bottom: calc(100% + 0.25rem);
+}
+
+/* Saran Tempat Lahir: ditaruh di <body>, jadi posisinya dihitung lewat JavaScript. */
+.telaga-saran {
+    position: fixed;
+    z-index: 200;
+}
+
+.telaga-saran[hidden] {
+    display: none;
+}
+
+.telaga-pil-cari {
+    margin: 0 0 0.25rem;
+    border-bottom: 1px solid var(--c-garis);
+    padding: 0.25rem 0.25rem 0.5rem;
+}
+
+.telaga-pil-cari input {
+    display: block;
+    width: 100%;
+    min-height: 2.25rem;
+    border: 1px solid var(--c-garis);
+    border-radius: 8px;
+    background: var(--c-permukaan);
+    padding-inline: 0.625rem;
+    font-size: 0.9375rem;
+    color: var(--c-tinta);
+}
+
+.telaga-pil-cari input:focus {
+    outline: none;
+    border-color: var(--c-utama-teks);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-utama-teks) 40%, transparent);
+}
+
+.telaga-pil-judul {
+    padding: 0.5rem 0.75rem 0.25rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--c-redup);
+}
+
+.telaga-pil-opsi {
+    display: flex;
+    min-height: 2.25rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    border-radius: 8px;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.9375rem;
+    color: var(--c-tinta);
+}
+
+@media (pointer: coarse) {
+    .telaga-pil-opsi {
+        min-height: 2.75rem;
+    }
+}
+
+.telaga-pil-opsi:hover,
+.telaga-pil-opsi[data-aktif='true'] {
+    background: var(--c-permukaan-2);
+}
+
+.telaga-pil-opsi[aria-selected='true'] {
+    font-weight: 600;
+    color: var(--c-utama-teks);
+}
+
+.telaga-pil-opsi[aria-disabled='true'] {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.telaga-pil-opsi-kosong {
+    color: var(--c-redup);
+    font-style: italic;
+}
+
+.telaga-pil-centang {
+    width: 1rem;
+    height: 1rem;
+    flex: none;
+}
+
+.telaga-pil-tidak-ada {
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--c-redup);
+}
+
+/* Tombol × pada dropdown Filament tidak dipakai: isian opsional mengosongkan pilihan lewat baris "Tidak dipilih". */
+.fi-select-input-value-remove-btn {
+    display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .telaga-pil-tombol,
+    .telaga-pil-panah {
+        transition: none;
+    }
+}

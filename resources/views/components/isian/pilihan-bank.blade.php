@@ -168,11 +168,11 @@
         x-show="buka && ! lainnya"
         x-transition.opacity.duration.150ms
         role="listbox"
-        class="absolute inset-x-0 z-20 mt-1 max-h-64 overflow-y-auto rounded-kontrol border border-garis bg-permukaan py-1 shadow-lg"
+        class="telaga-pil-panel absolute inset-x-0 mt-1"
     >
         <template x-for="(kelompok, i) in hasil" :key="kelompok.judul">
             <li role="presentation">
-                <p class="px-3.5 pb-1 pt-2 text-xs font-semibold uppercase tracking-wide text-redup" x-text="kelompok.judul"></p>
+                <p class="telaga-pil-judul" x-text="kelompok.judul"></p>
                 <ul role="group" x-bind:aria-label="kelompok.judul">
                     <template x-for="satu in kelompok.nama" :key="satu">
                         <li
@@ -180,21 +180,19 @@
                             x-bind:aria-selected="satu === nilai ? 'true' : 'false'"
                             x-bind:data-aktif="rata[aktif] === satu ? 'true' : 'false'"
                             x-on:mousedown.prevent="pilih(satu)"
-                            class="transisi-warna flex min-h-11 cursor-pointer items-center px-3.5 text-base text-tinta hover:bg-permukaan-2"
-                            x-bind:class="{ 'bg-utama-muda': rata[aktif] === satu, 'font-semibold': satu === nilai }"
+                            class="telaga-pil-opsi"
                             x-text="satu"
                         ></li>
                     </template>
                 </ul>
             </li>
         </template>
-        <li x-show="hasil.length === 0" class="px-3.5 py-2 text-sm text-redup">Tidak ada yang cocok. Pilih Lainnya untuk mengetik sendiri.</li>
+        <li x-show="hasil.length === 0" class="telaga-pil-tidak-ada">Tidak ada yang cocok. Pilih Lainnya untuk mengetik sendiri.</li>
         <li
             role="option"
             x-bind:data-aktif="rata[aktif] === '__lainnya' ? 'true' : 'false'"
             x-on:mousedown.prevent="pilih('__lainnya')"
-            class="transisi-warna flex min-h-11 cursor-pointer items-center border-t border-garis px-3.5 text-base font-semibold text-utama-teks hover:bg-permukaan-2"
-            x-bind:class="{ 'bg-utama-muda': rata[aktif] === '__lainnya' }"
+            class="telaga-pil-opsi font-semibold text-utama-teks"
         >Lainnya (ketik sendiri)</li>
     </ul>
 

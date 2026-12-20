@@ -24,6 +24,13 @@ function angkaBatas(el, nilai) {
 window.pesanBawaanPeramban = function (el) {
     const v = el.validity;
 
+    // Isian nominal rupiah Filament bertopeng uang (type text): batasnya diperiksa di isian.js.
+    const nominal = window.pesanNominal?.(el) ?? '';
+
+    if (nominal !== '') {
+        return nominal;
+    }
+
     if (v.valid) {
         return '';
     }

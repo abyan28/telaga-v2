@@ -113,10 +113,13 @@ class KomponenTest extends TestCase
 
     public function test_isian_pilihan_wajib_diperiksa_setelah_nilai_dari_livewire_terpasang(): void
     {
-        // wire:model baru mengisi nilai setelah x-init induknya berjalan (laporan 4.7 T1).
+        // wire:model baru mengisi nilai setelah komponen dipasang (laporan 4.7 T1): pemeriksaan wajib ditunda satu langkah
+        // di init() komponen pilihanTelaga, dan dapat dipicu ulang lewat peristiwa periksa-ulang.
         $this->blade('<x-isian.pilihan nama="kelas" label="Kelas" kosong="Pilih kelas" wajib><option value="1">A1</option></x-isian.pilihan>')
-            ->assertSee('x-init="$nextTick(() => periksa())"', false)
+            ->assertSee('x-data="pilihanTelaga(', false)
             ->assertSee('x-on:periksa-ulang="periksa()"', false);
+
+        $this->assertStringContainsString('this.$nextTick(() => this.periksa())', file_get_contents(resource_path('js/isian.js')));
     }
 
     public function test_formulir_meminta_setiap_isian_memeriksa_ulang_sebelum_peramban_memeriksa(): void
@@ -197,7 +200,7 @@ class KomponenTest extends TestCase
             ->assertSee('required', false)
             ->assertSee('id="isian-kelas-klien"', false)
             ->assertSee('x-on:change="diubah = true; periksa()"', false)
-            ->assertSee('x-on:blur="if (diubah) disentuh = true; periksa()"', false)
+            ->assertSee('x-on:blur="if (diubah && ! buka) { disentuh = true; periksa() }"', false)
             ->assertSee('aria-describedby="isian-kelas-klien"', false);
 
         $this->blade('<x-isian.pilihan nama="kelas" label="Kelas"><option value="1">A1</option></x-isian.pilihan>')
@@ -258,7 +261,7 @@ class KomponenTest extends TestCase
     public function test_isian_pilihan_memiliki_label_pilihan_awal_dan_galat(): void
     {
         $this->blade('<x-isian.pilihan nama="kelas" label="Kelas" kosong="Pilih kelas" galat="Kelas wajib dipilih."><option value="1">A1</option></x-isian.pilihan>')
-            ->assertSee('<label for="isian-kelas"', false)
+            ->assertSee('for="isian-kelas"', false)
             ->assertSee('Pilih kelas')
             ->assertSee('A1')
             ->assertSee('Kelas wajib dipilih.');

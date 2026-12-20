@@ -5,9 +5,11 @@ namespace App\Filament\Pages\Keuangan;
 use App\Actions\Keuangan\SimpanSetoranKelas;
 use App\Filament\Clusters\MenuTabungan;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Keuangan\SetoranTabungan\SetoranTabunganResource;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -17,7 +19,6 @@ use Filament\Actions\Action;
 use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Repeater\TableColumn;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -148,7 +149,7 @@ class CatatSetoranKelas extends Page
                 ->schema([
                     Hidden::make('murid_id'),
                     TextInput::make('nama')->hiddenLabel()->disabled()->dehydrated(false),
-                    TextInput::make('nominal')->hiddenLabel()->prefix('Rp')->integer()->minValue(1)->inputMode('numeric'),
+                    TextInput::make('nominal')->hiddenLabel()->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(1)->inputMode('numeric'),
                 ]),
         ];
     }

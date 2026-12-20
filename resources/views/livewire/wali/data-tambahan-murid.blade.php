@@ -218,7 +218,7 @@
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian nama="isian.wali_nama" label="Nama Wali *" wire:model="isian.wali_nama" :panjang-max="100" />
                     <x-isian.nik nama="isian.wali_nik" label="NIK Wali *" wire:model="isian.wali_nik" petunjuk="Tepat 16 digit angka." />
-                    <x-isian nama="isian.wali_tempat_lahir" label="Tempat Lahir *" wire:model="isian.wali_tempat_lahir" :panjang-max="100" />
+                    <x-isian nama="isian.wali_tempat_lahir" label="Tempat Lahir *" wire:model="isian.wali_tempat_lahir" data-saran-kota :panjang-max="100" />
                     <x-isian nama="isian.wali_tanggal_lahir" label="Tanggal Lahir *" jenis="date" wire:model="isian.wali_tanggal_lahir" :max="today()->toDateString()" />
                     <x-isian.pilihan nama="isian.wali_pendidikan" label="Pendidikan Akhir *" wire:model="isian.wali_pendidikan" kosong="Pilih salah satu">
                         @foreach (PendidikanOrangTua::cases() as $pilihan)

@@ -5,3 +5,4 @@ import './teks-terpotong';
 import './hitung-mundur';
 import './salin';
 import './kalender';
+import './isian';

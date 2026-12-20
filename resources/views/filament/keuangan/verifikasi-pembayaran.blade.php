@@ -85,7 +85,7 @@
                                     <td class="py-2 text-end">
                                         @if ($this->bolehVerifikasi())
                                             <x-filament::input.wrapper prefix="Rp" class="ms-auto w-40">
-                                                <x-filament::input type="number" min="0" step="1" inputmode="numeric" class="text-end tabular-nums"
+                                                <x-filament::input type="text" inputmode="numeric" x-data x-mask:dynamic="$money($input, ',', '.', 0)" class="text-end tabular-nums"
                                                     wire:model.live.debounce.400ms="pembagian.{{ $tagihan->id }}" aria-label="Bagian untuk {{ $tagihan->label() }}" />
                                             </x-filament::input.wrapper>
                                         @else

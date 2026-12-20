@@ -258,6 +258,22 @@ class PembayaranHalamanTest extends TestCase
         $this->assertSame(StatusPembayaran::Ditolak, $pembayaran->fresh()->status);
     }
 
+    public function test_pembagian_bertitik_ribuan_dari_isian_panel_dibaca_sebagai_bilangan_bulat(): void
+    {
+        $murid = $this->buatMurid();
+        $tagihan = $this->buatTagihanUji($murid);
+        $pembayaran = $this->unggah($this->wali($murid), [$tagihan], 50_000);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        // Isiannya bertopeng uang (50.000), jadi yang dikirim peramban berupa teks bertitik.
+        Livewire::test(VerifikasiPembayaran::class, ['record' => $pembayaran->id])
+            ->set("pembagian.{$tagihan->id}", '50.000')
+            ->assertSee('Rp50.000')
+            ->callAction('sahkan');
+
+        $this->assertSame(StatusPembayaran::Sah, $pembayaran->fresh()->status);
+    }
+
     public function test_kepala_ra_hanya_melihat_verifikasi_dan_guru_ditolak(): void
     {
         $murid = $this->buatMurid();

@@ -7,11 +7,13 @@ use App\Enums\Keuangan\StatusPengembalian;
 use App\Enums\Keuangan\StatusTagihan;
 use App\Filament\Clusters\MenuPembayaran;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\Pengembalian\Pages\ManagePengembalian;
 use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Keuangan\AkunKas;
@@ -20,7 +22,6 @@ use App\Models\Keuangan\Tagihan;
 use App\Support\Rupiah;
 use BackedEnum;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
@@ -69,7 +70,7 @@ class PengembalianResource extends Resource
                 ->getSearchResultsUsing(fn (string $search): array => self::cariTagihan($search))
                 ->getOptionLabelUsing(fn (mixed $value): ?string => ($t = Tagihan::query()->with(['murid', 'pendaftaran'])->find($value)) ? self::labelTagihan($t) : null)
                 ->helperText('Cari nama tagihan atau nama murid. Hanya tagihan yang sudah ada pembayarannya.'),
-            TextInput::make('jumlah')->label('Jumlah')->prefix('Rp')->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
+            TextInput::make('jumlah')->label('Jumlah')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(1)->required()->extraInputAttributes(ValidasiPeramban::atribut()),
             DatePicker::make('tanggal')
                 ->label('Tanggal')
                 ->native(false)

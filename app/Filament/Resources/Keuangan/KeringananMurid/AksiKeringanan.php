@@ -10,7 +10,9 @@ use App\Actions\Keuangan\TerapkanKeringananMurid;
 use App\Enums\Keuangan\KategoriKeringanan;
 use App\Enums\Keuangan\SasaranKeringanan;
 use App\Enums\Keuangan\StatusKeringanan;
+use App\Filament\Forms\Select;
 use App\Filament\Support\JalankanAksi;
+use App\Filament\Support\Nominal;
 use App\Filament\Support\PoinDialog;
 use App\Filament\Support\UrutKolom;
 use App\Filament\Support\ValidasiPeramban;
@@ -21,7 +23,6 @@ use App\Policies\Keuangan\KeringananMuridPolicy;
 use App\Support\Rupiah;
 use Closure;
 use Filament\Actions\Action;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\TextEntry;
@@ -252,14 +253,14 @@ class AksiKeringanan
                     TextEntry::make('total')->label('Total Sisa Sekarang')->state(Rupiah::format($total)),
                     ...($tertahan->isEmpty() ? [] : [TextEntry::make('tertahan')->label('Tidak Diikutkan (bukti transfer menunggu verifikasi)')
                         ->state($tertahan->map(fn (Tagihan $t): string => "{$t->nama} ".Rupiah::format($t->sisa()))->implode(', '))]),
-                    TextInput::make('sisa')->label('Sisa yang Harus Dibayar')->prefix('Rp')->integer()->minValue(1)->maxValue(max(1, $total - 1))->required()
+                    TextInput::make('sisa')->label('Sisa yang Harus Dibayar')->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(1)->maxValue(max(1, $total - 1))->required()
                         ->live(onBlur: true)
                         ->afterStateUpdated(fn (Set $set, mixed $state) => $isiPembagian($set, $state))
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
                     Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     Fieldset::make('Pengurangan per Tagihan')->columns(1)->schema($ikut->map(fn (Tagihan $t) => TextInput::make("pembagian.{$t->id}")
                         ->label("{$t->nama} (sisa ".Rupiah::format($t->sisa()).", jatuh tempo {$t->jatuh_tempo->format('d/m/Y')})")
-                        ->prefix('Rp')->integer()->minValue(0)->maxValue($t->sisa())->default(0)
+                        ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)->integer()->minValue(0)->maxValue($t->sisa())->default(0)
                         ->extraInputAttributes(ValidasiPeramban::atribut()))->all()),
                 ];
             })

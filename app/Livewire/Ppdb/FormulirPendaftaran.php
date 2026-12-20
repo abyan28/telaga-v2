@@ -32,7 +32,6 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 use Livewire\Attributes\Locked;
@@ -359,7 +358,6 @@ class FormulirPendaftaran extends Component
             'pilihanKabupaten' => Wilayah::pilihan(TingkatWilayah::Kabupaten, $this->provinsi ?: null),
             'pilihanKecamatan' => Wilayah::pilihan(TingkatWilayah::Kecamatan, $this->kabupaten ?: null),
             'pilihanDesa' => Wilayah::pilihan(TingkatWilayah::Desa, $this->kecamatan ?: null),
-            'tempatLahir' => $this->daftarTempatLahir(),
             'halamanKembali' => $this->halamanKembali($pendaftaran),
             'atasNama' => $pendaftaran !== null && $pendaftaran->akun_id !== $this->akun()->id ? $pendaftaran->akun : null,
         ])->layout('components.layouts.publik', ['judul' => 'Formulir PPDB']);
@@ -517,24 +515,6 @@ class FormulirPendaftaran extends Component
         $this->provinsi = (string) $induk['provinsi'];
         $this->kabupaten = (string) $induk['kabupaten'];
         $this->kecamatan = $this->isian['kode_wilayah'] !== '' ? (string) $induk['kecamatan'] : '';
-    }
-
-    /**
-     * Nama kabupaten/kota tanpa awalan, untuk saran tempat lahir. Disimpan sehari karena data wilayah jarang berubah.
-     *
-     * @return list<string>
-     */
-    private function daftarTempatLahir(): array
-    {
-        return Cache::remember('ppdb.tempat-lahir', now()->addDay(), fn (): array => Wilayah::query()
-            ->aktif()
-            ->tingkat(TingkatWilayah::Kabupaten)
-            ->pluck('nama')
-            ->map(fn (string $nama): string => (string) preg_replace('/^(Kabupaten|Kota) /', '', $nama))
-            ->unique()
-            ->sort()
-            ->values()
-            ->all());
     }
 
     /**

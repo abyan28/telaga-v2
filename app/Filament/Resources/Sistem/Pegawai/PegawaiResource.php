@@ -13,6 +13,7 @@ use App\Enums\Sistem\FungsiPegawai;
 use App\Enums\Sistem\PeranBawaan;
 use App\Enums\Sistem\StatusKepegawaian;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Kesiswaan\AkunWali\AkunWaliResource;
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
@@ -32,7 +33,6 @@ use Filament\Actions\Action;
 use Filament\Actions\EditAction;
 use Filament\Actions\ViewAction;
 use Filament\Forms\Components\FileUpload;
-use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
@@ -132,7 +132,7 @@ class PegawaiResource extends Resource
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NIK harus 16 angka.'])),
                 TextInput::make('nuptk')->label('NUPTK')->inputMode('numeric')->maxLength(16)
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{16}', 'title' => 'NUPTK harus 16 angka.'])),
-                TextInput::make('tempat_lahir')->label('Tempat Lahir')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+                TextInput::make('tempat_lahir')->label('Tempat Lahir')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut() + ['data-saran-kota' => '', 'autocomplete' => 'off']),
                 DatePicker::make('tanggal_lahir')->label('Tanggal Lahir')->required()->native(false)->displayFormat('d/m/Y')->maxDate(now()),
                 TextInput::make('no_hp')->label('Nomor HP')
                     ->required()
