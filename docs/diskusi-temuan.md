@@ -332,7 +332,7 @@ Rancangan yang disetujui: baris "Revisi" di https://claude.ai/artifact/B3UxVWh1V
 - Ponsel: bilah atas dan menu bawah tetap. Menu bawah tetap 6 butir (Beranda, Tagihan, Absensi, Rapor, PPDB, Akun), dan calon wali tetap 3 butir (Beranda, PPDB, Akun).
 - PC, mengikuti Gemini: sidebar di atas latar krem, dan isi halaman di dalam kartu putih membulat seperti `/staf`. Sidebar berisi Beranda, Tagihan, Absensi, Rapor, Tabungan, Pengumuman, lalu PPDB dan Akun, dengan Keluar di paling bawah. Bilah atas isi berisi breadcrumb.
 - Urutan tombol di kanan bilah atas, dari kiri ke kanan: mode gelap, lonceng notifikasi, pemilih anak di pojok paling kanan. Berlaku di ponsel dan PC. Tidak ada lencana tahun ajaran, dan tidak ada avatar wali.
-- Tidak ada footer "All Rights Reserved" atau kepanjangan karangan untuk TELAGA di prototipe Gemini.
+- Footer tetap ada di semua halaman portal, memakai footer sistem yang sudah ada (`footer-sistem.blade.php`). PC memakai versi panjang (tahun, nama sekolah, nama dan kepanjangan aplikasi dari Pengaturan). Ponsel memakai versi pendek (tahun dan nama sekolah), letaknya di atas menu bawah dan tidak tertutup olehnya.
 
 **Pemilih anak di bilah atas**
 - Pil pemilih anak di atas halaman (Beranda, Absensi, Tagihan, Profil Anak) dihapus. Penggantinya chip anak aktif di pojok kanan atas: inisial dan nama depan di ponsel ("Aisyah ▾"), ditambah kelas di PC ("Aisyah · A1 ▾").
@@ -415,11 +415,16 @@ Rancangan yang disetujui: baris "Revisi" di https://claude.ai/artifact/B3UxVWh1V
 - Disembunyikan secara bawaan, tetap dapat dimunculkan lewat atur kolom.
 
 **Kelengkapan Data (129)**
-- Rancangan yang disetujui: https://claude.ai/artifact/TqBGc6PPf1FGWNwSMvDpCE (tampilan operator, wali kelas, dan mode gelap).
-- Susunan dari atas: kartu kemajuan ("28 dari 37 murid Aktif" beserta bilahnya, kotak Menunggu sekolah dan Menunggu wali), lalu daftar murid yang belum lengkap sebagai isi utama, lalu bagian lipat "Rincian per isian" yang tertutup secara bawaan. Tiga kartu angka lama dan tabel hitungan semua isian diganti.
-- Daftar murid: tab Semua, Menunggu Sekolah, dan Menunggu Wali, kotak cari, dan filter kelas (operator saja). Kolom: Murid, Kelas (operator saja), Isian Wajib Kosong, Belum Terisi, dan tombol Lengkapi yang membuka Ubah Murid.
-- Kolom Belum Terisi memisahkan isian wajib menjadi baris "Diisi sekolah" dan "Diisi wali" (isian Data Tambahan yang dilengkapi wali lewat portal). Isian opsional diringkas "+N isian opsional". NISN yang kosong ditulis "NISN · menunggu EMIS" berwarna jingga, tidak merah, sesuai keputusan kelompok 11.
-- Rincian per isian hanya memuat isian wajib yang masih kosong, dari yang paling banyak kosong, dengan kolom Isian, Kelompok, Diisi oleh, Kosong, dan Terisi. Di bawahnya jumlah isian wajib yang sudah lengkap dan jumlah isian opsional yang masih kosong.
+- Acuan tampilan: prototipe Gemini `pengujian/desain-portal-gemini/kelengkapan-data.html` beserta tangkapan layarnya (hanya di komputer pengembang). Artefak Claude https://claude.ai/artifact/TqBGc6PPf1FGWNwSMvDpCE tetap menjadi acuan tampilan wali kelas.
+- Kartu judul mengikuti keputusan kelompok 13: judul di kiri, breadcrumb di kanan.
+- Susunan dari atas: kartu kemajuan ("28 dari 37 murid Aktif" beserta bilah dan persennya, kotak Menunggu Sekolah dan Menunggu Wali), lalu daftar murid yang belum lengkap sebagai isi utama, lalu bagian lipat "Rincian per Isian". Tiga kartu angka lama dan tabel hitungan semua isian diganti.
+- Di bawah kedua kotak ada satu baris kecil bahwa satu murid dapat masuk kedua kelompok, beserta jumlahnya, karena 6 + 8 tidak sama dengan 9.
+- Warna: Menunggu Sekolah memakai hijau Telaga, Menunggu Wali memakai jingga. Tidak memakai biru, karena tidak ada di palet `docs/ui-ux.md`.
+- Daftar murid: tab Semua, Menunggu Sekolah, dan Menunggu Wali, kotak cari, dan filter kelas (operator saja). Kolom: Murid (dengan "+N isian opsional kosong" di bawah nama), Kelas (operator saja), Isian Wajib Kosong, Belum Terisi, dan tombol Lengkapi yang membuka Ubah Murid. Diurutkan dari yang paling banyak isian wajib kosong.
+- Kolom Belum Terisi memisahkan isian wajib menjadi baris "Diisi Sekolah" dan "Diisi Wali" (isian Data Tambahan yang dilengkapi wali lewat portal). Setiap baris paling banyak 3 isian, sisanya "+N lainnya" yang dapat dibuka dan diringkas lagi.
+- NISN tetap dihitung sesuai keputusan kelompok 11, ditulis "NISN · menunggu EMIS" berwarna jingga, tidak merah. Murid yang hanya kurang NISN diurutkan paling bawah. Tidak ada kotak centang untuk mengecualikan NISN.
+- Rincian per Isian tertutup secara bawaan, dan saat tertutup menampilkan jumlah isian yang masih kosong serta tiga isian yang paling banyak kosong. Saat dibuka, isinya hanya isian wajib yang masih kosong, dari yang paling banyak kosong, dengan kolom Isian, Kelompok, Diisi oleh, Kosong, dan Terisi. Mengklik satu baris menyaring tabel murid ke murid yang isian itu kosong (satu syarat tambahan di kueri tabel).
+- Di ponsel, baris tabel menjadi kartu dengan tombol "Lengkapi Data Murid" selebar kartu.
 - Wali kelas dapat membuka halaman ini untuk kelasnya sendiri: judul "Kelengkapan Data Kelas [kelas]", tanpa kolom dan filter kelas, dengan penjelasan "Dapat Anda lengkapi sendiri" dan "Ingatkan orang tua membuka portal". Guru pendamping tidak.
 - **Izin baru**: wali kelas boleh mengubah biodata murid kelasnya sendiri (izin lingkup kelas, khusus wali kelas). Ubah status, NIS, penempatan kelas, foto, dan dokumen tetap hanya pemegang `murid.ubah`. Aturan isian Ubah Murid berlaku sama. Matriks izin alur 1, peran bawaan dan migrasinya, policy murid, skenario uji, dan tesnya disesuaikan.
 - Performa: kueri sama dengan sekarang. Untuk wali kelas lebih ringan karena hanya satu kelas.
