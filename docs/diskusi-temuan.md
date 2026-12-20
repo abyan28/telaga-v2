@@ -20,7 +20,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 
 | Urutan | Kelompok | Model dan effort | Alasan | Status |
 |---|---|---|---|---|
-| 1 | 9. Keuangan: alur, tanggal, dan urutan data | Opus high | Menyentuh pembayaran Sah, catatan kas, tutup buku, dan laporan. Salah putus berarti koreksi data uang | Belum dibahas |
+| 1 | 9. Keuangan: alur, tanggal, dan urutan data | Opus high | Menyentuh pembayaran Sah, catatan kas, tutup buku, dan laporan. Salah putus berarti koreksi data uang | Selesai dibahas 2026-12-20 |
 | 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Belum dibahas |
 | 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Belum dibahas |
 | 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Belum dibahas |
@@ -149,7 +149,50 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 
 ### Keputusan kelompok (putaran 2)
 
-Diisi saat kelompok dibahas.
+#### 9. Keuangan: alur, tanggal, dan urutan data (2026-12-20)
+
+Rancangan tampilan 175 dan 186 yang disetujui: https://claude.ai/artifact/H4WpM1qwXWi7wUpjiWbjf7 (artboard Beranda Bendahara, Jendela Buat SPP Bulanan, dan Kuitansi elektronik). Artboard Tagihan Massal tidak dipakai.
+
+**Urutan bawaan tabel bertab status (171, 176)**
+- Aturan baku untuk semua tabel bertab status: tab antrean (Menunggu Verifikasi, Dikirim, Dicatat, Menunggu Persetujuan, dan sejenisnya) paling lama di atas. Tab status akhir (Sah, Lunas, Diterima, Ditolak, Dibatalkan, Terbit, Ditarik, dan sejenisnya) menurut waktu status itu tercapai, terbaru di atas. Tab Semua menurut waktu dibuat terbaru. Data yang waktunya sama diurutkan menurut nama.
+- Tabel yang terdata 2026-12-20: Pembayaran, Daftar Tagihan, Pendaftaran PPDB, Setoran Tabungan, Pengembalian, Keringanan Murid, Pengajuan Izin wali, Pengajuan Ketidakhadiran, Surat, dan Pengumuman. Daftar lengkap tab beserta kolom waktunya disusun di spec. Tab yang sudah punya urutan khusus karena aturan bisnis (Tunggakan, Daftar Tunggu PPDB) tetap.
+- Pembayaran: tanggal bayar tidak diganti, karena dipakai mencocokkan mutasi rekening. Tab Sah diurutkan menurut `sah_pada`, Ditolak menurut kolom baru `ditolak_pada`, Dibatalkan menurut `dibatalkan_pada`.
+- Daftar Tagihan: Semua dan Belum Dibayar menurut waktu dibuat terbaru. Lunas menurut kolom baru `lunas_pada`, yang diisi saat hitung ulang tagihan sehingga mencakup lunas karena keringanan. Dibatalkan menurut `dibatalkan_pada`. Sebagian menurut waktu pembayaran Sah terakhir.
+- Kolom waktu tambahan (misalnya Disahkan, Ditolak, Lunas, Dicatat) disembunyikan secara bawaan dan dapat dimunculkan lewat tombol kolom di atas tabel.
+- Performa: setiap urutan baru diberi indeks (status, kolom waktu).
+
+**Tanggal Catatan Kas (172)**
+- Tanggal uang masuk tetap tanggal bayar, agar kas cocok dengan mutasi bank dan laporan per periode benar.
+- Urutan bawaan Catatan Kas menjadi waktu dicatat terbaru, dengan kolom Dicatat (tersembunyi secara bawaan). Kolom Tanggal tetap dapat diurutkan. Urutan menurut tanggal dengan saldo berjalan menjadi tugas halaman Mutasi per Akun (kelompok 16, poin 167).
+
+**Tutup buku dihapus (192)**
+- Halaman Tutup Buku, Buka Kembali, peringatan sebelum tutup, butir tutup buku di Beranda Bendahara, izin `kas.tutup_buku`, tabel `tutup_buku`, dan semua pemeriksaan bulan tertutup di kas, tabungan, pembayaran, dan akun kas dihapus.
+- Catatan baru boleh bertanggal dari tanggal mulai pembukuan sampai hari ini. Pembatalan selalu memakai tanggal catatan semula. Uang masuk dari pembayaran selalu memakai tanggal bayar.
+- Pengganti fungsi pengamannya: Catatan Kas diurutkan menurut waktu dicatat sehingga catatan bertanggal mundur tetap terlihat di atas, dan semuanya tercatat di Log Aktivitas.
+- Laporan per semester yang mungkin diminta Kepala RA dipenuhi lewat pilihan periode (191), tanpa tutup buku.
+
+**Laporan per periode (191)**
+- Laporan Kas dan Laporan Tabungan mendapat pilihan periode Bulan, Semester, Tahun Ajaran, dan Tahun (Januari sampai Desember). Isinya tetap: saldo awal periode, masuk dan keluar per kategori, titipan tabungan, dan saldo akhir. Untuk periode lebih dari sebulan, Excel diberi kolom per bulan.
+
+**Bayar dari tabungan (185)**
+- Tabungan boleh membayar sebagian sebesar saldo untuk semua jenis tagihan, termasuk yang tidak boleh dicicil. Sisanya dibayar wali seperti biasa (bagian dari wali tetap harus sama dengan sisa tagihan jika jenisnya tidak boleh dicicil). Saldo tabungan tetap tidak boleh kurang dari nol. Status Sebagian kini dapat terjadi pada jenis yang tidak boleh dicicil, dan aturan pembagian akhir tahun ikut memakai aturan ini.
+
+**Akun kas (179, 180)**
+- Saat belum ada akun kas, isian tanggal berupa pilihan bulan berlabel "Bulan Mulai Pembukuan" dengan penjelasan "Saldo awal dihitung per tanggal 1 bulan ini. Tanggal ini menjadi tanggal mulai pembukuan untuk semua akun." Tanggal mulai pembukuan tetap ditentukan oleh akun kas pertama, tidak disimpan di tempat lain.
+- Akun berikutnya: tanggal terisi hari ini, kalender dibatasi dari tanggal mulai pembukuan sampai hari ini, tanpa kalimat penjelasan. Server menolak tanggal di masa depan.
+- Cacat 180 dibuktikan dengan tes lalu diperbaiki: pemeriksaan tanggal hanya saat tanggal berubah, dan batasnya dihitung dari semua akun.
+
+**SPP belum ditagih (175)**
+- Teks jendela Buat SPP: "Tombol ini hanya membuat tagihan SPP untuk murid yang belum memiliki tagihan SPP pada bulan yang dipilih." Jendela menampilkan daftar murid yang akan ditagih setelah bulan dipilih.
+- Peringatan murid yang belum punya SPP bulan ini hanya dipasang di Beranda Bendahara, menggantikan butir tutup buku, untuk akun berizin membuat tagihan. Halaman Tagihan Massal tidak diberi kotak peringatan. Butir berisi jumlah dan nama murid, dan saat diklik membuka jendela Buat SPP dengan bulan itu terpilih. Jika semua sudah ditagih, butir menampilkan "Lengkap".
+- Butir dihitung setelah tanggal pembuatan SPP di Pengaturan lewat (sebelum itu yang diperiksa bulan lalu). Murid yang SPP-nya Dibatalkan dianggap sudah punya. Performa: satu kueri saat Beranda dibuka.
+
+**Isi otomatis Catat Pembayaran (193)**
+- Saat tagihan dicentang, Jumlah terisi total sisa tagihan yang dicentang dan setiap bagian terisi sebesar sisanya. Jika Jumlah dikecilkan, bagian dihitung ulang mulai dari tagihan paling lama. Berlaku juga di form unggah bukti wali dan Catat Pembayaran Lama.
+
+**Kuitansi (186)**
+- Logo kuitansi diambil dari Pengaturan → Logo Sekolah.
+- Kuitansi menjadi kuitansi elektronik tanpa tanda tangan dan stempel, dan tanpa kalimat "sah tanpa tanda tangan". Ruang tanda tangan diganti kotak Pengesahan berisi nama Bendahara yang mengesahkan serta tanggal dan jam sah. Tanggal bayar dan tanggal disahkan sama-sama tercantum. Tampilannya mengikuti rancangan di artefak.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
