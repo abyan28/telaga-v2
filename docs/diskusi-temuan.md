@@ -24,7 +24,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Selesai dibahas 2026-12-20 |
 | 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Selesai dibahas 2026-12-20 |
 | 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Selesai dibahas 2026-12-20 |
-| 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Belum dibahas |
+| 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Selesai dibahas 2026-12-20 |
 | 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Belum dibahas |
 | 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Belum dibahas |
 | 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Belum dibahas |
@@ -292,6 +292,36 @@ Rancangan tampilan 175 dan 186 yang disetujui: https://claude.ai/artifact/H4WpM1
 
 **Istilah "layar kartu" (105)**
 - Dibahas di kelompok 20.
+
+#### 13. Tombol halaman, breadcrumb, dan toolbar (2026-12-20)
+
+Rancangan yang disetujui: https://claude.ai/artifact/WD8k7UxSVZtRpsJYGMq6nT (artboard A, Tanda Tangan & Stempel, dan Tab Keringanan). Artboard B dan baris "Usulan" di artboard Pembayaran tidak dipakai. Acuannya demo shadcn, yang kartu judulnya hanya berisi judul dan breadcrumb, sedangkan tombol ada di kartu isinya.
+
+**Kartu judul tanpa tombol (98, 99, 108)**
+- Di panel staf, kartu judul halaman hanya berisi judul di kiri dan breadcrumb di kanan. Tombol aksi halaman pindah ke kartu yang dikenai aksinya.
+- Halaman rincian berkerangka profil (Periksa Pendaftaran, Lihat Murid, Lihat Pegawai, dan sejenisnya): tombol di kanan kartu profil. Paling banyak dua tombol terlihat, yaitu tombol utama dan satu tombol kedua yang paling sering dipakai. Sisanya di menu ⋯. Aksi berbahaya (Tolak, Batalkan, dan sejenisnya) selalu di menu ⋯, paling bawah, berwarna merah. Tombol utama mengikuti penanda `data-telaga-utama` yang sudah ada.
+- Unggah Foto keluar dari deretan tombol. Foto diganti dengan mengeklik foto profil, yang menampilkan ikon kamera saat disorot.
+- Judul halaman rincian muncul lagi (misalnya "Profil Murid", "Profil Pegawai", "Periksa Pendaftaran"). Breadcrumb diakhiri nama orangnya, tanpa "Lihat".
+- Tanda Tangan & Stempel: tombol di kepala kartu masing-masing. Jika sudah ada gambar: Ganti dan ikon Hapus. Jika belum: tombol Unggah di tengah kartu.
+- Tab Keringanan di profil murid (dan tab lain berisi tabel dengan tombol di kepala kartu): judul kartu, ikon cari, atur kolom, dan tombol digabung dalam satu baris bilah tabel. Baris yang hanya berisi kotak cari hilang.
+- Halaman lain yang punya tombol di atas halaman (daftar keputusan 74: Profil, Isi Rapor, Ubah Jenis Surat, Rekap Absensi Pegawai, Laporan Kas, Laporan Tabungan, Buku Induk, Isi Halaman, tiga halaman impor) disapu, dan tombolnya dipindah ke kepala kartu yang dikenai.
+- Ponsel: keputusan 74 tetap (bilah bawah). `resources/js/bilah-aksi.js` disesuaikan agar mengambil tombol dari kartu, bukan dari kepala halaman. Diperiksa dengan Playwright di PC dan ponsel.
+- Bagian 2 `docs/ui-ux.md` (Kerangka profil dan Tombol halaman di ponsel) diganti.
+
+**Urutan lipatan bilah tabel (160)**
+- Tidak berubah. "Catat Pembayaran Lama" masuk ke menu ⋯ saat kotak cari dibuka sesuai urutan lipatan keputusan kelompok 3, bukan cacat.
+
+**Breadcrumb dengan tab asal (161)**
+- Halaman rincian yang dibuka dari tabel bertab memuat tab asal di breadcrumb, misalnya "Beranda / PPDB / Pendaftaran / Perlu Diperiksa / Kayla Maharani Siregar". Tab itu dapat diklik untuk kembali ke tabel dengan tab tersebut.
+- Tab asal dibawa lewat tautan baris. Jika halaman dibuka dari notifikasi atau tautan langsung, tab diambil dari status datanya. Setelah aksi yang mengubah status, breadcrumb tetap menunjuk tab asal.
+- Saat kembali, pencarian, filter, dan nomor halaman tabel dipulihkan seperti sebelum baris diklik.
+- Berlaku untuk semua tabel bertab yang barisnya membuka halaman rincian. Performa: tanpa kueri tambahan.
+
+**Kotak cari menyusut (106)**
+- Cacat, diperbaiki langsung di task. Dugaan dari kode: saat hasil cari dimuat ulang, bilah diukur ulang dengan kotak cari dikecilkan sementara menjadi 160 px (`theme.css`, kelas `telaga-dt-ukur`), lalu beranimasi kembali ke 300 px. Dibuktikan dulu.
+
+**Keterangan berkas impor (132)**
+- "(.xlsx, maksimal 5 MB, 500 baris)" menjadi teks kecil di bawah tombol unggah di ketiga halaman impor.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
