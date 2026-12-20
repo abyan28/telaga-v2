@@ -29,7 +29,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Selesai dibahas 2026-12-20 |
 | 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Selesai dibahas 2026-12-20 |
 | 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Selesai dibahas 2026-12-20 |
-| 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Belum dibahas |
+| 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Selesai dibahas 2026-12-20 |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
 | 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Belum dibahas |
 | - | 21. Bug | Sonnet high, Opus high untuk 147 | Tidak perlu diskusi, cukup konfirmasi cakupan. Boleh menjadi task kapan saja | Belum dibuat task |
@@ -517,6 +517,39 @@ Rancangan pemilih tanggal yang disetujui: https://claude.ai/artifact/DVfGeESR8sJ
 - Dokumen yang diperbarui: `docs/ui-ux.md` (pola isian: tanggal, angka saja, nominal, dropdown, tempat lahir), `docs/skenario-uji.md`, dan `docs/tasks.md`. Aturan bisnis tidak berubah.
 - Pemeriksaan wajib: tampilan semua isian baru di PC dan ponsel, mode terang dan gelap, dengan Playwright (Chromium, Firefox, WebKit), termasuk navigasi keyboard dan pembaca layar untuk dropdown dan kalender.
 - Tes: pembersihan isian angka, pembatasan tanggal selesai, nominal bertitik tetap disimpan sebagai bilangan bulat, dan kolom opsional dapat dikosongkan.
+
+#### 18. Situs sekolah, email, dan galeri (2026-12-20)
+
+Rancangan email yang disetujui: https://claude.ai/artifact/5Jr9UjGvvZXJ7pNENcysYQ (versi kedua, sesudah penilaian Gemini atas versi pertama; enam catatan Gemini diperiksa terhadap kode dan dokumen, semuanya berlaku dan dimasukkan).
+
+**Desain email notifikasi (94), meninjau ulang keputusan kelompok 8 poin 47**
+- Penyebab logo tidak tampil: `Pengaturan::urlLogo()` hanya mengembalikan logo yang diunggah di Pengaturan, Logo Sekolah, dan di database lokal logo itu belum diunggah. Kop surat sudah memakai logo bawaan `public/images/logo-ra.png` sebagai cadangan, sedangkan email tidak. Perbaikannya: email memakai logo bawaan yang sama bila logo belum diunggah, lewat alamat mutlak dari `APP_URL`. Di lokal gambar baru terbuka bila `APP_URL` sama dengan alamat yang dipakai membuka situs (`telaga.test`), dan di hosting memakai alamat `https://`.
+- Tata letak mengganti keputusan kelompok 8 (latar hijau muda, kepala hanya logo dan nama): kepala berupa pita hijau Telaga dengan logo di lingkaran putih, nama sekolah, dan subjudul "Sistem Administrasi Sekolah TELAGA" berwarna `#E6F2EF`. Isi berupa kartu putih. Tombol utama besar di tengah, dengan tautan cadangan di bawahnya dalam teks kecil yang dapat dipatahkan (`word-break`) agar token panjang tidak melebarkan email di ponsel.
+- Warna mengikuti kertas hangat TELAGA, bukan hijau muda: latar luar `#FAF7F1`, kotak rincian `#F3EEE4`, garis `#E4DDCF`. Tampilan terang saja, tanpa mode gelap, seperti keputusan lama.
+- Kotak rincian dipakai untuk email yang memuat data (misalnya Tagihan Baru dan pembayaran Sah atau Ditolak). Label di kiri, nilai di kanan dengan perataan atas, sehingga nama panjang tidak menempel ke label. Isi tiap email diatur saat dikerjakan.
+- Sapaan seragam: "Assalamu'alaikum, [nama]" (sudah dipakai di kode notifikasi). Label "Username", bukan "Nama pengguna", sesuai halaman masuk. Judul memakai kapital di tiap kata sesuai `docs/ui-ux.md` bagian 4, misalnya "Tagihan Baru". Nominal ditulis `Rp250.000` tanpa spasi (`Rupiah::format`). Ini berlaku juga untuk rancangan kelompok 16, yang di artefaknya masih memakai spasi.
+- Footer: nama dan alamat sekolah, satu baris bantuan "Butuh bantuan? Hubungi sekolah di WhatsApp [nomor]" dari Pengaturan (WhatsApp, atau telepon bila WhatsApp kosong, dan tanpa baris itu bila keduanya kosong), lalu "Email ini dikirim otomatis oleh TELAGA. Mohon tidak membalas email ini."
+- Contoh email kedua di rancangan awal (pengingat jatuh tempo) bukan jenis email yang aktif di `docs/alur-dan-aturan.md` bagian 12, jadi diganti Tagihan Baru. Pengingat jatuh tempo tidak ditambah.
+- Email baru tetap hanya dapat diperiksa di kotak surat sungguhan saat pemasangan (Task P.6). Di lokal, pemeriksaannya lewat `storage/logs/laravel.log`.
+
+**Galeri tanpa tanggal kegiatan (153)**
+- Tanggal kegiatan hanya dipakai untuk mengurutkan foto dan tampil di tabel. Landing page hanya menampilkan nama kegiatan. Kolom `tanggal_kegiatan` dihapus dari form unggah, tabel, tindakan hapus, dan database.
+- Urutan galeri di landing page dan tabel menjadi waktu unggah terbaru, dan kolom tabel menjadi "Diunggah". Foto yang diunggah dalam satu kali unggahan tetap berurutan. Tanggal kegiatan foto yang sudah ada hilang, dan tidak memengaruhi apa pun yang tampil.
+- Dokumen yang menyebut tanggal kegiatan (`docs/database.md`, `docs/alur-dan-aturan.md`, `docs/skenario-uji.md`) disesuaikan.
+
+**Foto sendiri untuk kartu (114)**
+- Kartu Pembiasaan Islami dan Fasilitas di Isi Halaman mendapat pilihan **Ilustrasi bawaan** atau **Foto sendiri**. Foto diunggah per kartu, dikecilkan dan dikompres saat diunggah, dengan batas ukuran dan jenis berkas seperti foto galeri, dan disimpan di folder publik situs. Kartu tanpa foto tetap memakai ilustrasi bawaan.
+- Performa: gambar dimuat tertunda (`loading="lazy"`) dengan ukuran tetap supaya halaman tidak bergeser.
+- Foto yang menampilkan wajah anak mengikuti kebijakan yang sama dengan Galeri (sekolah yang menentukan). Teks petunjuk di form mengingatkan hal ini.
+
+**Kisi kartu menyesuaikan jumlah kartu (113)**
+- Yang tidak menyesuaikan adalah kolom kisi kartu yang jumlahnya tetap (3 atau 4 kolom): bila kartu sedikit, kolom tersisa kosong dan kartu tidak terpusat. Gelombang pemisah dan menu atas sudah menyesuaikan sendiri.
+- Perbaikan: semua bagian berkisi kartu (fakta, program kelas, kegiatan belajar, pembiasaan, fasilitas, karya murid, galeri) memakai kolom otomatis sesuai jumlah isi, dengan lebar kartu tetap dan baris yang tidak penuh terpusat. Untuk 1 atau 2 kartu, kartu tidak melebar memenuhi baris.
+- Diperiksa dengan Playwright pada jumlah kartu 1, 2, 3, 4, dan jumlah maksimum di PC dan ponsel, termasuk di Pratinjau Isi Halaman.
+
+**Saat dikerjakan**
+- Dokumen yang diperbarui: `docs/ui-ux.md` (desain email dan kisi kartu landing), `docs/arsitektur.md` bagian 3 (email), `docs/database.md`, `docs/alur-dan-aturan.md`, `docs/skenario-uji.md`, dan `docs/tasks.md`.
+- Tes: logo bawaan muncul di email saat logo belum diunggah, baris bantuan menurut Pengaturan, urutan galeri menurut waktu unggah, kartu dengan foto sendiri, dan batas jenis serta ukuran berkas.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
