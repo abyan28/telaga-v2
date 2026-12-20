@@ -28,7 +28,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 | 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Selesai dibahas 2026-12-20 |
 | 7 | 15. Profil murid dan pegawai | Sonnet high, Opus high untuk 110 | Sebagian besar tampilan. Poin 110 fitur baru di luar PRD | Selesai dibahas 2026-12-20 |
 | 8 | 16. Ringkasan dan tampilan keuangan | Sonnet high, contoh di artefak | Tampilan, bukan aturan uang. Dibahas setelah kelompok 9 karena isinya bergantung pada keputusan urutan dan tutup buku | Selesai dibahas 2026-12-20 |
-| 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Belum dibahas |
+| 9 | 17. Komponen isian | Sonnet high, date picker lewat artefak | Menyisir semua form dan memilih satu pola per jenis isian | Selesai dibahas 2026-12-20 |
 | 10 | 18. Situs sekolah, email, dan galeri | Sonnet high | Diskusi sempit | Belum dibahas |
 | 11 | 19. Surat dari Word | Opus high | Mengganti cara kerja fitur surat dan perlu uji kelayakan teknis. Boleh ditunda | Belum dibahas |
 | 12 | 20. Diksi dan bahasa | Sonnet high | Dimulai dari daftar semua teks, keputusan di pemilik projek. Dibahas terakhir karena kelompok lain dapat mengubah atau menambah teks | Belum dibahas |
@@ -480,6 +480,43 @@ Rancangan yang disetujui: https://claude.ai/artifact/VeiLfPRXBNWhB2eFdbzWm8 (art
 - Dokumen yang diperbarui: `docs/ui-ux.md` (menu Kas bertambah Ringkasan dan Mutasi Akun, komponen strip kartu, pola kartu judul), `docs/alur-dan-aturan.md` (istilah Kanal), `docs/skenario-uji.md`, dan `docs/tasks.md`.
 - Menu Kas sesudah keputusan kelompok 9 menjadi Ringkasan, Catatan Kas, Mutasi Akun, Akun Kas, dan Kategori (Tutup Buku dihapus).
 - Dikerjakan setelah task keuangan kelompok 9 dan perapian kartu judul kelompok 13, karena menyentuh halaman dan komponen yang sama. Tes: strip kartu (jumlah, pindah dana dan titipan tidak ikut), saldo berjalan Mutasi Akun termasuk koreksi dan pindah dana, urutan, izin, Kanal per peran pencatat, serta ikon.
+
+#### 17. Komponen isian (2026-12-20)
+
+Rancangan pemilih tanggal yang disetujui: https://claude.ai/artifact/DVfGeESR8sJ2G14Z6ESGaH (pilihan B, Kalender Telaga). Pilihan A (bawaan peramban) dan C (tiga pilihan hari, bulan, tahun) tidak dipakai.
+
+**Pemilih tanggal (119, 120)**
+- Satu komponen kalender Telaga untuk panel staf, portal wali, dan formulir PPDB, di mode terang dan gelap. Isian boleh diketik `dd/mm/yyyy` (garis miring muncul sendiri), ada ikon kalender, dan format yang salah ditolak dengan pesan Indonesia. Bulan dan tahun berupa pilihan, sehingga tanggal lahir lama dicapai dua ketukan. Pintasan bawah: Hari ini dan Hapus. Hari di luar batas (`minDate`, `maxDate`) diredam dan tidak dapat diklik.
+- Di ponsel kalender muncul sebagai lembar dari bawah, bukan jendela mengambang.
+- Isian tanggal bawaan peramban (`type="date"`) tidak dipakai lagi. Di panel staf, 27 pemakaian `DatePicker` Filament disamakan tampilannya. Cara pastinya (menyesuaikan gaya `DatePicker` Filament atau menggantinya dengan isian buatan sendiri) ditentukan saat dikerjakan, tetapi hasil akhirnya harus tampak sama di ketiga tempat.
+- Tanggal selesai dibatasi dari tanggal mulai langsung di peramban, tanpa kirim data ke server: hari sebelum tanggal mulai diredam, dan jika tanggal mulai diubah melewati tanggal selesai, tanggal selesai dikosongkan. Berlaku untuk semua pasangan mulai–selesai (daftarnya disisir saat dikerjakan: hari libur, periode PPDB, tahun ajaran, ketidakhadiran, laporan per periode, dan sejenisnya). Server tetap memeriksa ulang.
+- Performa: komponen dimuat sekali sebagai bagian dari skrip halaman, tanpa pustaka tambahan yang berat dan tanpa permintaan ke server saat memilih tanggal.
+
+**Isian angka saja (96, 125, 166)**
+- Untuk isian bertanda "angka saja", huruf tidak dapat diketik. Isi yang ditempel dibersihkan otomatis (`0812-3456` menjadi `08123456`), dan nol di depan dipertahankan. `inputmode="numeric"` tetap dipasang untuk papan ketik ponsel. Panjang minimum dan maksimum dari aturan yang sudah ada tetap berlaku dengan pesan Indonesia, dan server memeriksa ulang.
+- Daftar awal: NIK, Nomor KK, NISN, NIS, Nomor HP, telepon dan WA, RT, RW, kode pos, dan nomor rekening. Daftar lengkap hasil sapuan semua form (panel staf, portal wali, PPDB, Pengaturan) ditulis di spec.
+- Satu pola untuk dua tumpukan: komponen `x-isian` (portal dan PPDB) dan isian Filament (pembantu di `app/Filament/Support/`, seperti `ValidasiPeramban`).
+- Telepon dan WA sama (96): tidak ada pemicu di sistem. Keduanya isian terpisah dan boleh sama. Tidak ada yang ditambah.
+
+**Isian nominal rupiah (162, 177)**
+- Semua isian rupiah, di panel staf, portal wali, dan PPDB, memakai kotak teks bertitik ribuan (`150.000`) tanpa tombol spinner. Nilai yang dikirim dan disimpan tetap bilangan bulat. Tampilannya sama dengan komponen `x-isian.nominal` yang sudah ada di portal wali (misalnya Unggah Bukti).
+- Isian rupiah baru di portal wali wajib memakai komponen itu. Isian rupiah di panel staf (misalnya Catat Uang Masuk, Catat Pembayaran, dan isian Verifikasi Pembayaran) dipindah dari `TextInput` bertipe angka ke pembantu bersama di `app/Filament/Support/` yang memasang titik ribuan.
+- Isian angka kecil lain yang masih bertipe `number` (kuota, jumlah, jam): spinner disembunyikan dan gulir mouse tidak mengubah nilainya, lewat satu aturan global (CSS dan JS). Tanpa beban tambahan.
+
+**Dropdown seragam (97, 124)**
+- Dropdown buatan sendiri di semua perangkat, termasuk ponsel, untuk komponen `x-isian.pilihan` dan `x-isian.pilihan-bank`. Tampilannya sama dengan dropdown Filament: sudut bulat, panah ada jarak dari tepi, daftar selebar kotak, membuka ke atas jika tidak muat di bawah, dan tidak keluar dari layar. Dapat dipakai dengan keyboard, dibaca pembaca layar (peran listbox), dan ada kotak cari untuk daftar panjang (bank, pekerjaan, kota).
+- Tombol × dihapus di semua dropdown, di panel staf maupun portal. Isian opsional diberi baris pertama "Tidak dipilih" untuk mengosongkan pilihan.
+- Semua dropdown disisir (portal, PPDB, panel staf) agar tidak ada lagi `<select>` bawaan peramban atau dropdown Filament yang tampil berbeda.
+
+**Tempat lahir (142, 157)**
+- Kotak ketik dengan saran buatan sendiri, bertampilan sama dengan dropdown lain, menggantikan `<datalist>` bawaan peramban. Mengetik menyaring kota. Kota lain (luar negeri atau kecamatan) tetap boleh diketik sendiri.
+- Dipakai di semua isian Tempat Lahir: PPDB (anak dan orang tua), Data Tambahan wali, form Murid, dan form Pegawai. Ini menjawab 157: form Pegawai kini ikut memiliki saran kota.
+- Performa: daftar kota diambil dari satu berkas statis yang disimpan peramban dan baru dimuat saat isian disentuh, bukan sekitar 500 `<option>` di setiap halaman PPDB seperti sekarang. Berkas dibuat dari data wilayah yang sudah ada.
+
+**Saat dikerjakan**
+- Dokumen yang diperbarui: `docs/ui-ux.md` (pola isian: tanggal, angka saja, nominal, dropdown, tempat lahir), `docs/skenario-uji.md`, dan `docs/tasks.md`. Aturan bisnis tidak berubah.
+- Pemeriksaan wajib: tampilan semua isian baru di PC dan ponsel, mode terang dan gelap, dengan Playwright (Chromium, Firefox, WebKit), termasuk navigasi keyboard dan pembaca layar untuk dropdown dan kalender.
+- Tes: pembersihan isian angka, pembatasan tanggal selesai, nominal bertitik tetap disimpan sebagai bilangan bulat, dan kolom opsional dapat dikosongkan.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
