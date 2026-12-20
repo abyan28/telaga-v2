@@ -11,6 +11,7 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Sistem\Pengaturan as HalamanPengaturan;
+use App\Filament\Resources\Keuangan\AkunKas\AkunKasResource;
 use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
 use App\Filament\Resources\Keuangan\KategoriKas\Pages\ManageKategoriKas;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
@@ -153,6 +154,53 @@ class KasHalamanTest extends TestCase
 
         $this->assertFalse($kecil->fresh()?->aktif);
         $this->assertTrue($this->tunai->fresh()?->aktif);
+    }
+
+    public function test_isian_tanggal_akun_kas_pertama_memilih_bulan_dan_akun_berikutnya_memilih_tanggal(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        // Akun berikutnya: tanggal, bukan bulan; tanggal di masa depan ditolak.
+        $this->assertFalse(AkunKasResource::akunPertama(null));
+        Livewire::test(ManageAkunKas::class)
+            ->callAction('create', ['nama' => 'Kas Kecil', 'jenis' => 'tunai', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-11'])
+            ->assertHasActionErrors(['tanggal_saldo_awal']);
+        $this->assertSame('2027-03-10', Livewire::test(ManageAkunKas::class)->mountAction('create')->get('mountedActions.0.data.tanggal_saldo_awal'));
+
+        // Belum ada akun: pilihan bulan mulai pembukuan, tanggal 1 saja.
+        TransaksiKas::query()->toBase()->delete();
+        AkunKas::query()->toBase()->delete();
+        $this->assertTrue(AkunKasResource::akunPertama(null));
+        $pilihan = AkunKasResource::pilihanBulanMulai(null);
+        $this->assertSame('Maret 2027', $pilihan['2027-03-01']);
+        $this->assertArrayHasKey('2024-03-01', $pilihan);
+        $this->assertArrayHasKey('2028-03-01', $pilihan);
+        $this->assertArrayNotHasKey('2028-04-01', $pilihan);
+
+        Livewire::test(ManageAkunKas::class)
+            ->callAction('create', ['nama' => 'Kas Tunai Baru', 'jenis' => 'tunai', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-01'])
+            ->assertHasNoActionErrors();
+        $this->assertSame('2027-03-01', AkunKas::query()->where('nama', 'Kas Tunai Baru')->sole()->tanggal_saldo_awal->toDateString());
+    }
+
+    public function test_mengubah_nama_akun_paling_awal_dari_halaman_tidak_ditolak(): void
+    {
+        $this->sebagai(PeranBawaan::Bendahara);
+        $this->tunai->update(['tanggal_saldo_awal' => '2027-01-01']);
+        $this->bank->update(['tanggal_saldo_awal' => '2027-03-01']);
+
+        // Akun paling awal memilih bulan, dan akun yang tanggalnya lebih lambat memilih tanggal.
+        $this->assertTrue(AkunKasResource::akunPertama($this->tunai->refresh()));
+        $this->assertFalse(AkunKasResource::akunPertama($this->bank->refresh()));
+        $this->assertArrayNotHasKey('2027-04-01', AkunKasResource::pilihanBulanMulai($this->tunai));
+
+        Livewire::test(ManageAkunKas::class)
+            ->callAction(TestAction::make('edit')->table($this->tunai), ['nama' => 'Kas Tunai Utama'])
+            ->assertHasNoFormErrors()
+            ->assertNotified();
+
+        $this->assertSame('Kas Tunai Utama', $this->tunai->fresh()?->nama);
+        $this->assertSame('2027-01-01', $this->tunai->refresh()->tanggal_saldo_awal->toDateString());
     }
 
     public function test_kategori_otomatis_tampil_tanpa_aksi_dan_kategori_manual_dapat_dikelola(): void

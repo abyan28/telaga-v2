@@ -9,6 +9,7 @@ use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\PenempatanKelas;
 use App\Models\Keuangan\JenisTagihan;
 use App\Models\Keuangan\Penagihan;
 use App\Models\Keuangan\Tagihan;
@@ -18,6 +19,7 @@ use App\Support\Pengaturan;
 use Carbon\CarbonImmutable;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
@@ -151,6 +153,51 @@ class BuatSppBulanan
         }
 
         return $daftar;
+    }
+
+    /**
+     * Bulan yang diperiksa untuk peringatan "SPP belum ditagih": bulan ini jika tanggal pembuatan SPP di Pengaturan
+     * sudah tiba, selain itu bulan lalu (Task 14.10, catatan 175).
+     */
+    public function bulanDiperiksa(): CarbonImmutable
+    {
+        $hariIni = CarbonImmutable::today();
+        $tanggal = (int) $this->pengaturan->ambil(KunciPengaturan::TanggalBuatSpp);
+
+        return $hariIni->day >= $tanggal ? $hariIni->startOfMonth() : $hariIni->startOfMonth()->subMonthNoOverflow();
+    }
+
+    /**
+     * Ringkasan SPP yang akan dibuat untuk satu bulan, untuk jendela Buat SPP dan butir Beranda Bendahara: nama
+     * tagihan, murid yang belum punya SPP bulan itu (urut nama, beserta kelasnya), nominal, dan jatuh tempo. Hanya
+     * dua kueri, berapa pun muridnya. Bulan yang tidak sah memberi daftar kosong dan nama kosong.
+     *
+     * @return array{nama: string, murid: Collection<int, array{nama: string, kelas: string|null}>, nominal: int|null, jatuh_tempo: CarbonImmutable|null}
+     */
+    public function ringkasan(mixed $bulan): array
+    {
+        try {
+            $awal = $this->awalBulan($bulan);
+        } catch (ValidationException) {
+            return ['nama' => '', 'murid' => collect(), 'nominal' => null, 'jatuh_tempo' => null];
+        }
+
+        $jenis = JenisTagihan::query()->where('kode', KodeJenisTagihan::Spp)->firstOrFail();
+        $akhir = $awal->endOfMonth()->startOfDay();
+        $murid = $this->muridWajib($jenis, $awal, $akhir)->orderBy('nama_lengkap')->get(['murid.id', 'murid.nama_lengkap']);
+        $kelas = PenempatanKelas::query()
+            ->berlakuPada(now())
+            ->whereIn('murid_id', $murid->modelKeys())
+            ->with('kelas')
+            ->get()
+            ->keyBy('murid_id');
+
+        return [
+            'nama' => BuatTagihan::namaBulanan($jenis, $awal),
+            'murid' => $murid->map(fn (Murid $m): array => ['nama' => $m->nama_lengkap, 'kelas' => $kelas->get($m->id)?->kelas?->nama]),
+            'nominal' => $jenis->nominal_bawaan,
+            'jatuh_tempo' => $akhir,
+        ];
     }
 
     /**

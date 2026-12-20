@@ -323,7 +323,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 | PDF | Kertas |
 |---|---|
 | Surat | A4 atau F4, dipilih per surat |
-| Kuitansi | A5 mendatar. Sekolah tidak punya bentuk kuitansi sendiri, sehingga dipakai bentuk standar: kop sekolah, nomor kuitansi, tanggal, nama murid, rincian tagihan yang dibayar, jumlah dalam angka dan huruf, cara bayar, dan nama Bendahara. |
+| Kuitansi | A5 mendatar. Sekolah tidak punya bentuk kuitansi sendiri, sehingga dipakai bentuk standar: kop sekolah, nomor kuitansi, tanggal, nama murid, rincian tagihan yang dibayar, jumlah dalam angka dan huruf, cara bayar, dan kotak Pengesahan berisi nama Bendahara beserta tanggal dan jam sah. Kuitansi elektronik: tanpa tanda tangan dan stempel, logo dari Pengaturan. |
 | Tanda terima pembagian tabungan | A4 tegak: kop sekolah di setiap halaman, judul, tahun ajaran, kelas dan wali kelasnya, tabel anak (saldo, potongan beserta tagihannya, diterima, nama penerima, tanda tangan), baris Jumlah, tanda tangan Kepala RA dari pengaturan penanda tangan, dan nomor halaman. |
 | Laporan dan rekap | A4, mendatar untuk tabel yang lebar |
 

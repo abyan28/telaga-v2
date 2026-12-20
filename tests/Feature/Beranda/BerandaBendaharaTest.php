@@ -3,7 +3,9 @@
 namespace Tests\Feature\Beranda;
 
 use App\Actions\Beranda\SusunBeranda;
+use App\Actions\Keuangan\BuatSppBulanan;
 use App\Actions\Keuangan\TutupBulan;
+use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Keuangan\CaraSetoran;
 use App\Enums\Keuangan\StatusPembayaran;
@@ -79,6 +81,7 @@ class BerandaBendaharaTest extends TestCase
             ->assertSee('Bukti transfer menunggu verifikasi')
             ->assertSee('Setoran tabungan belum diterima')
             ->assertSee('Tutup buku bulanan')
+            ->assertSee('SPP April 2027')
             ->assertDontSee('Selamat datang di');
 
         $bagian = app(SusunBeranda::class)->handle($this->bendahara);
@@ -146,13 +149,57 @@ class BerandaBendaharaTest extends TestCase
         Gate::before(fn (Akun $akun, string $izin) => $izin === 'tabungan.posting' ? false : null);
 
         $this->assertSame(
-            ['Bukti transfer menunggu verifikasi', 'Tutup buku bulanan'],
+            ['Bukti transfer menunggu verifikasi', 'Tutup buku bulanan', 'SPP April 2027'],
             array_map(fn ($butir) => $butir->label, $this->bagian()->butir),
         );
 
-        Gate::before(fn (Akun $akun, string $izin) => in_array($izin, ['pembayaran.verifikasi', 'kas.tutup_buku'], true) ? false : null);
+        Gate::before(fn (Akun $akun, string $izin) => $izin === 'tagihan.kelola' ? false : null);
+
+        $this->assertNotContains('SPP April 2027', array_map(fn ($butir) => $butir->label, $this->bagian()->butir));
+
+        Gate::before(fn (Akun $akun, string $izin) => in_array($izin, ['pembayaran.verifikasi', 'kas.tutup_buku', 'tagihan.kelola'], true) ? false : null);
 
         $this->assertNull(app(BerandaBendahara::class)->bagian($this->bendahara));
+    }
+
+    /**
+     * Butir SPP bulan berjalan (Task 14.10, catatan 175): setelah tanggal buat SPP di Pengaturan, bulan ini yang diperiksa.
+     */
+    public function test_butir_spp_belum_ditagih_menyebut_murid_dan_membuka_jendela_buat_spp(): void
+    {
+        $this->buatMurid(['nama_lengkap' => 'Zahra Nur']);
+        $this->buatMurid(['nama_lengkap' => 'Aisyah Putri']);
+        $this->buatMurid(['nama_lengkap' => 'Muhammad Fathan']);
+        $this->buatMurid(['nama_lengkap' => 'Bima Sakti']);
+
+        $butir = collect($this->bagian()->butir)->firstWhere('label', 'SPP April 2027 belum ditagih');
+
+        $this->assertNotNull($butir);
+        $this->assertTrue($butir->peringatan);
+        $this->assertSame('4 murid', $butir->nilai);
+        $this->assertSame('Aisyah Putri, Bima Sakti, Muhammad Fathan dan 1 lainnya.', $butir->keterangan);
+        $this->assertStringContainsString('action=buatSpp', (string) $butir->url);
+        $this->assertStringContainsString(urlencode('actionArguments[bulan]').'=2027-04', (string) $butir->url);
+    }
+
+    public function test_butir_spp_lengkap_bila_semua_sudah_ditagih_dan_memeriksa_bulan_lalu_sebelum_tanggal_buat(): void
+    {
+        $this->buatMurid(['nama_lengkap' => 'Aisyah Putri']);
+        app(BuatSppBulanan::class)->handle(null, '2027-04');
+
+        $butir = collect($this->bagian()->butir)->firstWhere('label', 'SPP April 2027');
+
+        $this->assertNotNull($butir);
+        $this->assertSame('Lengkap', $butir->nilai);
+        $this->assertFalse($butir->peringatan);
+        $this->assertNull($butir->url);
+
+        // Tanggal buat SPP 15: tanggal 10 April belum tiba, jadi yang diperiksa bulan lalu (Maret), yang belum ditagih.
+        app(SimpanPengaturan::class)->handle(Akun::factory()->berperan(PeranBawaan::Admin)->create(), ['tanggal_buat_spp' => 15]);
+        $this->assertSame('SPP Maret 2027 belum ditagih', collect($this->bagian()->butir)->last()->label);
+
+        Carbon::setTestNow('2027-04-16 09:00:00');
+        $this->assertSame('SPP April 2027', collect($this->bagian()->butir)->last()->label);
     }
 
     public function test_peran_lain_tidak_mendapat_bagian_bendahara(): void

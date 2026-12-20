@@ -395,6 +395,43 @@ class KasTest extends TestCase
         $this->assertDitolak(fn () => $simpan([...$data, 'saldo_awal' => 10], $bank), 'saldo_awal');
     }
 
+    public function test_mengubah_nama_akun_paling_awal_tidak_ditolak_walau_ada_akun_yang_lebih_lambat(): void
+    {
+        // Cacat 180: akun paling awal dibandingkan dengan akun lain yang lebih lambat, sehingga ganti nama pun ditolak.
+        $this->tunai->update(['tanggal_saldo_awal' => '2027-01-01']);
+        $this->bank->update(['tanggal_saldo_awal' => '2027-03-01']);
+
+        $ubah = app(SimpanAkunKas::class)->handle($this->bendahara, [
+            'nama' => 'Kas Tunai Utama', 'jenis' => 'tunai', 'saldo_awal' => 100_000, 'tanggal_saldo_awal' => '2027-01-01',
+        ], $this->tunai);
+
+        $this->assertSame('Kas Tunai Utama', $ubah->nama);
+        $this->assertSame('2027-01-01', $ubah->tanggal_saldo_awal->toDateString());
+    }
+
+    public function test_tanggal_akun_kas_diperiksa_saat_berubah_menurut_semua_akun(): void
+    {
+        $this->tunai->update(['tanggal_saldo_awal' => '2027-01-01']);
+        $this->bank->update(['tanggal_saldo_awal' => '2027-03-01']);
+        $baru = fn (string $tanggal): AkunKas => app(SimpanAkunKas::class)->handle($this->bendahara, [
+            'nama' => 'Kas Kecil', 'jenis' => 'tunai', 'saldo_awal' => 0, 'tanggal_saldo_awal' => $tanggal,
+        ]);
+
+        // Akun berikutnya: dari tanggal mulai pembukuan (akun paling awal, bukan akun yang paling lambat) sampai hari ini.
+        $this->assertDitolak(fn () => $baru('2026-12-31'), 'tanggal_saldo_awal');
+        $this->assertDitolak(fn () => $baru('2027-03-11'), 'tanggal_saldo_awal');
+        $kecil = $baru('2027-02-15');
+        $this->assertSame('2027-02-15', $kecil->tanggal_saldo_awal->toDateString());
+
+        // Akun paling awal menentukan tanggal mulai: tanggal 1, dan tidak melewati akun lain.
+        $simpanTunai = fn (string $tanggal): AkunKas => app(SimpanAkunKas::class)->handle($this->bendahara, [
+            'nama' => 'Kas Tunai', 'jenis' => 'tunai', 'saldo_awal' => 100_000, 'tanggal_saldo_awal' => $tanggal,
+        ], $this->tunai);
+        $this->assertDitolak(fn () => $simpanTunai('2027-01-05'), 'tanggal_saldo_awal');
+        $this->assertDitolak(fn () => $simpanTunai('2027-02-16'), 'tanggal_saldo_awal');
+        $this->assertSame('2026-12-01', $simpanTunai('2026-12-01')->tanggal_saldo_awal->toDateString());
+    }
+
     public function test_akun_pertama_memakai_tanggal_satu(): void
     {
         TransaksiKas::query()->toBase()->delete();

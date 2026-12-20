@@ -303,6 +303,55 @@ class SppBulananTest extends TestCase
         $this->assertCount(2, $this->muridBerSpp('2027-02'));
     }
 
+    public function test_jendela_buat_spp_menampilkan_daftar_murid_yang_akan_ditagih(): void
+    {
+        $this->buatMurid(['nama_lengkap' => 'Zahra Nur']);
+        $sudah = $this->buatMurid(['nama_lengkap' => 'Aisyah Putri']);
+        $this->buat('2027-03');
+        Tagihan::query()->where('murid_id', $sudah->id)->delete();
+        $this->buatMurid(['nama_lengkap' => 'Bima Sakti']);
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
+
+        // Hanya murid yang belum punya SPP Maret yang tampil; Zahra sudah ditagih.
+        $halaman = Livewire::test(ManagePenagihan::class)->mountAction('buatSpp')->assertSchemaStateSet(['bulan' => '2027-03']);
+        $instance = $halaman->instance();
+        $this->assertInstanceOf(ManagePenagihan::class, $instance);
+        $this->assertSame(
+            'Tombol ini hanya membuat tagihan SPP untuk murid yang belum memiliki tagihan SPP pada bulan yang dipilih.',
+            $instance->getAction('buatSpp')?->getModalDescription(),
+        );
+
+        $html = view('filament.keuangan.daftar-spp-ditagih', ['ringkasan' => app(BuatSppBulanan::class)->ringkasan('2027-03')])->render();
+        $this->assertStringContainsString('Akan ditagih: 2 murid', $html);
+        $this->assertStringContainsString('Aisyah Putri', $html);
+        $this->assertStringContainsString('Bima Sakti', $html);
+        $this->assertStringNotContainsString('Zahra Nur', $html);
+        $this->assertStringContainsString('Rp160.000 per murid, jatuh tempo 31/03/2027.', preg_replace('/\s+/', ' ', $html));
+
+        $ringkasan = app(BuatSppBulanan::class)->ringkasan('2027-04');
+        $this->assertSame('SPP April 2027', $ringkasan['nama']);
+        $this->assertCount(3, $ringkasan['murid']);
+        $this->assertSame([], app(BuatSppBulanan::class)->ringkasan('bukan bulan')['murid']->all());
+    }
+
+    public function test_tautan_dari_beranda_membuka_jendela_buat_spp_dengan_bulan_terpilih(): void
+    {
+        $this->buatMurid(['nama_lengkap' => 'Aisyah Putri']);
+        $tautan = ['action' => 'buatSpp', 'actionArguments' => ['bulan' => '2027-02']];
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
+
+        // Filament membuka jendela dari tautan lewat `wire:init="mountDefaultActions"` setelah halaman dimuat.
+        $halaman = Livewire::withQueryParams($tautan)->test(ManagePenagihan::class)
+            ->assertSee('wire:init="mountDefaultActions"', false)
+            ->call('mountDefaultActions')
+            ->assertSchemaStateSet(['bulan' => '2027-02']);
+        $this->assertSame('buatSpp', $halaman->get('mountedActions.0.name'));
+
+        // Peran tanpa izin tidak mendapat jendelanya.
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::KepalaRa)->create());
+        Livewire::withQueryParams($tautan)->test(ManagePenagihan::class)->call('mountDefaultActions')->assertSet('mountedActions', []);
+    }
+
     public function test_tanggal_pembuatan_spp_disimpan_dari_halaman_pengaturan(): void
     {
         $this->isiIdentitas();

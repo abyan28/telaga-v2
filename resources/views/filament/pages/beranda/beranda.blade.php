@@ -8,13 +8,18 @@
             <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 @foreach ($bagian->butir as $butir)
                     @if ($butir->url)
-                        <a href="{{ $butir->url }}" class="block rounded-xl border border-gray-200 p-4 transition hover:border-primary-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600 dark:border-white/10 dark:hover:border-primary-400">
+                        <a href="{{ $butir->url }}" @class(['block rounded-xl border p-4 transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary-600', 'border-gray-200 hover:border-primary-500 dark:border-white/10 dark:hover:border-primary-400' => ! $butir->peringatan, 'border-amber-300 bg-amber-50 hover:border-amber-500 dark:border-amber-500/40 dark:bg-amber-500/10' => $butir->peringatan])>
                     @else
-                        <div class="rounded-xl border border-gray-200 p-4 dark:border-white/10">
+                        <div @class(['rounded-xl border p-4', 'border-gray-200 dark:border-white/10' => ! $butir->peringatan, 'border-amber-300 bg-amber-50 dark:border-amber-500/40 dark:bg-amber-500/10' => $butir->peringatan])>
                     @endif
-                        <p class="text-sm font-medium text-gray-950 dark:text-white">{{ $butir->label }}</p>
+                        <p class="flex items-center gap-1.5 text-sm font-medium text-gray-950 dark:text-white">
+                            @if ($butir->peringatan)
+                                <x-filament::icon icon="lucide-triangle-alert" class="size-4 shrink-0 text-amber-600 dark:text-amber-400" />
+                            @endif
+                            {{ $butir->label }}
+                        </p>
                         @if ($butir->jumlah !== null || $butir->nilai !== null)
-                            <p class="mt-1 break-words text-3xl font-semibold text-primary-600 dark:text-primary-400">{{ $butir->nilai ?? number_format($butir->jumlah, 0, ',', '.') }}</p>
+                            <p @class(['mt-1 break-words text-3xl font-semibold', 'text-primary-600 dark:text-primary-400' => ! $butir->peringatan, 'text-amber-700 dark:text-amber-400' => $butir->peringatan])>{{ $butir->nilai ?? number_format($butir->jumlah, 0, ',', '.') }}</p>
                         @endif
                         @if ($butir->keterangan)
                             <p class="mt-1 text-sm text-gray-500 dark:text-gray-400">{{ $butir->keterangan }}</p>

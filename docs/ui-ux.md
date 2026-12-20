@@ -257,7 +257,7 @@ Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00
 |---|---|
 | Wali | Kartu Pendaftaran PPDB selama ada pendaftaran yang belum selesai, tagihan belum dibayar dengan tombol unggah bukti (atau keadaan "Semua tagihan lunas"), kehadiran bulan ini, saldo tabungan, rapor terbit, pengumuman belum dibaca |
 | Calon wali | Kartu Pendaftaran: pendaftaran terbaru dengan statusnya, atau tombol Daftarkan Anak saat periode Dibuka |
-| Bendahara | Bukti transfer yang menunggu verifikasi beserta panel periksa, setoran tabungan belum diterima, keadaan tutup buku bulan lalu |
+| Bendahara | Bukti transfer yang menunggu verifikasi beserta panel periksa, setoran tabungan belum diterima, keadaan tutup buku bulan lalu, SPP bulan berjalan yang belum ditagih (butir kuning berisi jumlah dan nama murid; saat diklik membuka jendela Buat SPP dengan bulan itu terpilih, dan menjadi "Lengkap" bila semua sudah ditagih) |
 | Operator | Pendaftaran PPDB yang menunggu pemeriksaan, kelas yang absensinya belum diisi hari ini, pengajuan izin murid yang menunggu, surat draf |
 | Kepala RA | Rapor yang menunggu persetujuan, pengajuan ketidakhadiran pegawai yang menunggu, keringanan yang menunggu persetujuan, kehadiran pegawai hari ini, total tunggakan |
 | Guru | Absensi kelas hari ini, tombol absen pegawai, pengajuan izin dari wali dan setoran tabungan (wali kelas), keadaan draf rapor |

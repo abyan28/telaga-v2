@@ -72,7 +72,7 @@ class DaftarBankTest extends TestCase
     {
         $bendahara = Akun::factory()->berperan(PeranBawaan::Bendahara)->create();
         $this->actingAs($bendahara);
-        $dasar = ['jenis' => 'bank', 'nomor_rekening' => '0123', 'atas_nama' => 'RA Al Kautsar', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-01'];
+        $dasar = ['jenis' => 'bank', 'nomor_rekening' => '0123', 'atas_nama' => 'RA Al Kautsar', 'saldo_awal' => 0, 'tanggal_saldo_awal' => today()->startOfMonth()->toDateString()];
 
         Livewire::test(ManageAkunKas::class)
             ->callAction('create', ['nama' => 'BCA Sekolah', 'nama_bank' => 'Bank BCA', ...$dasar])
@@ -98,7 +98,7 @@ class DaftarBankTest extends TestCase
     public function test_lainnya_menolak_kosong_dan_lebih_dari_50_karakter(): void
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Bendahara)->create());
-        $dasar = ['nama' => 'Rekening Baru', 'jenis' => 'bank', 'nomor_rekening' => '0123', 'atas_nama' => 'RA', 'saldo_awal' => 0, 'tanggal_saldo_awal' => '2027-03-01'];
+        $dasar = ['nama' => 'Rekening Baru', 'jenis' => 'bank', 'nomor_rekening' => '0123', 'atas_nama' => 'RA', 'saldo_awal' => 0, 'tanggal_saldo_awal' => today()->startOfMonth()->toDateString()];
 
         Livewire::test(ManageAkunKas::class)
             ->callAction('create', [...$dasar, 'nama_bank' => Bank::LAINNYA, 'nama_bank_lainnya' => ''])

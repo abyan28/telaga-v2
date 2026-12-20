@@ -19,7 +19,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Menambah atau mengubah akun kas (alur 7, Akun kas; spec 3.5). Akun pertama memakai tanggal 1 suatu bulan
- * (tanggal mulai), akun berikutnya tidak sebelum tanggal mulai. Saldo awal, tanggalnya, dan jenis hanya dapat
+ * (tanggal mulai), akun berikutnya dari tanggal mulai sampai hari ini. Saldo awal, tanggalnya, dan jenis hanya dapat
  * diubah selama akun belum dipakai.
  */
 class SimpanAkunKas
@@ -82,7 +82,11 @@ class SimpanAkunKas
                 $this->periksaPerubahan($akun, $kolom);
             }
 
-            $this->periksaTanggal(Carbon::parse($kolom['tanggal_saldo_awal']), $akun);
+            // Tanggal hanya diperiksa saat akun baru atau tanggalnya berubah, jadi mengganti nama atau data bank saja tidak
+            // tersangkut aturan tanggal (Task 14.10, cacat 180).
+            if ($akun === null || $akun->tanggal_saldo_awal->toDateString() !== $kolom['tanggal_saldo_awal']) {
+                $this->periksaTanggal(Carbon::parse($kolom['tanggal_saldo_awal']), $akun);
+            }
 
             if ($akun === null) {
                 $akun = AkunKas::query()->create($kolom);
@@ -136,18 +140,32 @@ class SimpanAkunKas
     }
 
     /**
-     * Akun pertama memakai tanggal 1 suatu bulan (tanggal mulai). Akun berikutnya tidak sebelum tanggal mulai.
+     * Memeriksa tanggal saldo awal terhadap semua akun lain (Task 14.10, catatan 179 dan 180):
+     * - akun pertama, atau akun paling awal, menentukan tanggal mulai pembukuan: tanggal 1 suatu bulan, dan tidak
+     *   melewati tanggal akun lain;
+     * - akun berikutnya: dari tanggal mulai pembukuan sampai hari ini, tidak di masa depan.
      */
     private function periksaTanggal(Carbon $tanggal, ?AkunKas $akun): void
     {
-        $mulai = AkunKas::query()->when($akun !== null, fn ($q) => $q->whereKeyNot($akun->id))->min('tanggal_saldo_awal');
+        $lain = AkunKas::query()->when($akun !== null, fn ($q) => $q->whereKeyNot($akun->id))->min('tanggal_saldo_awal');
+        $lain = $lain === null ? null : Carbon::parse($lain);
 
-        if ($mulai === null && $tanggal->day !== 1) {
-            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Akun kas pertama memakai tanggal 1 suatu bulan, yaitu tanggal mulai pembukuan.']);
-        }
+        if ($lain === null) {
+            if ($tanggal->day !== 1) {
+                throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Akun kas pertama memakai tanggal 1 suatu bulan, yaitu tanggal mulai pembukuan.']);
+            }
+        } elseif ($akun !== null && $akun->tanggal_saldo_awal->lte($lain)) {
+            if ($tanggal->day !== 1 || $tanggal->gt($lain)) {
+                throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Akun kas paling awal menentukan tanggal mulai pembukuan: pakai tanggal 1 suatu bulan, dan tidak setelah akun lain ('.$lain->format('d/m/Y').').']);
+            }
+        } else {
+            if ($tanggal->lt($lain)) {
+                throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Tanggal saldo awal tidak boleh sebelum tanggal mulai pembukuan, '.$lain->format('d/m/Y').'.']);
+            }
 
-        if ($mulai !== null && $tanggal->lt(Carbon::parse($mulai))) {
-            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Tanggal saldo awal tidak boleh sebelum tanggal mulai pembukuan, '.Carbon::parse($mulai)->format('d/m/Y').'.']);
+            if ($tanggal->gt(today())) {
+                throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Tanggal saldo awal tidak boleh di masa depan.']);
+            }
         }
 
         // Saldo awal di bulan yang sudah ditutup akan mengubah laporan bulan itu (alur 7, Tutup buku bulanan).

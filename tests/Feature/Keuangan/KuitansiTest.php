@@ -8,6 +8,7 @@ use App\Actions\Keuangan\SahkanPembayaran;
 use App\Actions\Keuangan\UnggahBuktiPembayaran;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Keuangan\KodeJenisTagihan;
+use App\Enums\Sistem\KunciPengaturan;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Resources\Keuangan\Pembayaran\Pages\ManagePembayaran;
 use App\Http\Controllers\Keuangan\UnduhKuitansi;
@@ -16,6 +17,8 @@ use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pengaturan as BarisPengaturan;
+use App\Support\Pengaturan;
 use App\Support\Terbilang;
 use Carbon\Carbon;
 use Filament\Actions\Testing\TestAction;
@@ -168,10 +171,32 @@ class KuitansiTest extends TestCase
 
         $html = view('cetak.kuitansi', UnduhKuitansi::data($pembayaran))->render();
 
-        foreach (['KW-2027-00001', 'RA Contoh', 'Aisyah Putri', 'Bima Sakti', 'Outbound', 'Pentas Seni', 'Rp100.000', 'Rp60.000', 'Rp160.000', 'Seratus enam puluh ribu rupiah', '09/03/2027', 'Kota Contoh, 10/03/2027', 'Bu Bendahara', 'Tunai'] as $teks) {
+        foreach (['KW-2027-00001', 'RA Contoh', 'Aisyah Putri', 'Bima Sakti', 'Outbound', 'Pentas Seni', 'Rp100.000', 'Rp60.000', 'Rp160.000', 'Seratus enam puluh ribu rupiah', '09/03/2027', 'PENGESAHAN', 'Bu Bendahara', 'Bendahara RA Contoh', 'Disahkan 10/03/2027 pukul 09.00', 'Tunai'] as $teks) {
             $this->assertStringContainsString($teks, $html);
         }
         $this->assertStringNotContainsString('DIBATALKAN', $html);
+        // Kuitansi elektronik: tidak ada ruang tanda tangan atau kalimat sah tanpa tanda tangan.
+        $this->assertStringNotContainsString('tanda tangan', $html);
+        $this->assertStringNotContainsString('Kota Contoh, 10/03/2027', $html);
+    }
+
+    public function test_kuitansi_memakai_logo_dari_pengaturan_dan_memuat_tanggal_bayar_serta_waktu_sah(): void
+    {
+        Storage::fake('public');
+        $logo = 'logo/sekolah-uji.png';
+        Storage::disk('public')->put($logo, base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='));
+        BarisPengaturan::query()->updateOrCreate(['kunci' => KunciPengaturan::Logo->value], ['nilai' => $logo]);
+        app(Pengaturan::class)->lupakan();
+
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah Putri']);
+        $pembayaran = $this->catat([$this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'Outbound', 'nominal' => 100_000])], 100_000);
+        $pembayaran->update(['tanggal_bayar' => '2027-03-08', 'sah_pada' => '2027-03-10 14:05:00']);
+
+        $html = view('cetak.kuitansi', UnduhKuitansi::data($pembayaran->refresh()))->render();
+
+        $this->assertStringContainsString('data:image/png;base64,iVBORw0KGgo', $html);
+        $this->assertStringContainsString('08/03/2027', $html);
+        $this->assertStringContainsString('Disahkan 10/03/2027 pukul 14.05', $html);
     }
 
     public function test_kuitansi_dibatalkan_bercap_untuk_staf_dan_tertutup_bagi_wali(): void

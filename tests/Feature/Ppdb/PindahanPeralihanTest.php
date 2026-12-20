@@ -469,6 +469,20 @@ class PindahanPeralihanTest extends TestCase
         $this->assertSame(StatusPendaftaran::Dikirim, $pendaftaran->refresh()->status);
     }
 
+    public function test_pembayaran_lama_mengisi_jumlah_dan_bagian_saat_tagihan_dicentang(): void
+    {
+        $pendaftaran = $this->buat(JenisPendaftaran::Peralihan);
+        $biaya = $this->tagihan($pendaftaran, KodeJenisTagihan::BiayaPendaftaran);
+        $this->actingAs($this->bendahara);
+
+        Livewire::test(ManagePembayaran::class)
+            ->mountAction('catatSebelumMulai')
+            ->fillForm(['pendaftaran_id' => $pendaftaran->id])
+            ->fillForm(['tagihan' => [$biaya->id]])
+            ->assertSchemaStateSet(fn (array $state): bool => (int) $state['jumlah'] === $biaya->sisa()
+                && array_column($state['pembagian'], 'jumlah', 'tagihan_id') === [$biaya->id => $biaya->sisa()]);
+    }
+
     public function test_halaman_pembayaran_mencatat_sebelum_tanggal_mulai(): void
     {
         $pendaftaran = $this->buat(JenisPendaftaran::Peralihan);

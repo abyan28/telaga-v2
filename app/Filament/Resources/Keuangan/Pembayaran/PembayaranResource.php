@@ -106,7 +106,7 @@ class PembayaranResource extends Resource
                 ->disableOptionWhen(fn (string $value): bool => in_array((int) $value, self::idTagihanMenunggu([(int) $value]), true))
                 ->visible(fn (Get $get): bool => filled($get('murid_id')))
                 ->live()
-                ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
+                ->afterStateUpdated(fn (Get $get, Set $set) => self::isiDariTagihan($get, $set)),
             TextInput::make('jumlah')
                 ->label('Jumlah')
                 ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
@@ -184,7 +184,7 @@ class PembayaranResource extends Resource
                 ->options(fn (Get $get): array => filled($get('pendaftaran_id')) ? self::pilihanTagihanPeralihan((int) $get('pendaftaran_id')) : [])
                 ->visible(fn (Get $get): bool => filled($get('pendaftaran_id')))
                 ->live()
-                ->afterStateUpdated(fn (Get $get, Set $set) => self::isiPembagian($get, $set)),
+                ->afterStateUpdated(fn (Get $get, Set $set) => self::isiDariTagihan($get, $set)),
             TextInput::make('jumlah')
                 ->label('Jumlah')
                 ->prefix('Rp')->mask(Nominal::topeng())->stripCharacters(Nominal::PEMISAH)
@@ -378,12 +378,27 @@ class PembayaranResource extends Resource
     }
 
     /**
-     * Mengisi ulang tabel pembagian dari usulan (tagihan paling lama lebih dulu).
+     * Setelah tagihan dicentang: Jumlah terisi total sisa tagihan yang dicentang dan setiap bagian terisi sebesar
+     * sisanya (Task 14.10, catatan 193). Mengecilkan Jumlah sesudahnya menghitung ulang bagian dari tagihan paling
+     * lama (`isiPembagian`). Tanpa tagihan yang dicentang, Jumlah dikosongkan.
      */
-    private static function isiPembagian(Get $get, Set $set): void
+    private static function isiDariTagihan(Get $get, Set $set): void
+    {
+        $tagihan = Tagihan::query()->whereKey((array) ($get('tagihan') ?? []))->get();
+        $total = (int) $tagihan->sum(fn (Tagihan $t): int => $t->sisa());
+
+        $set('jumlah', $total > 0 ? $total : null);
+        self::isiPembagian($get, $set, $total);
+    }
+
+    /**
+     * Mengisi ulang tabel pembagian dari usulan (tagihan paling lama lebih dulu). Jumlah yang dibagi diambil dari isian
+     * Jumlah, kecuali diberikan (setelah Jumlah baru saja diisi otomatis).
+     */
+    private static function isiPembagian(Get $get, Set $set, ?int $jumlah = null): void
     {
         $tagihan = Tagihan::query()->with(['jenis', 'murid', 'pendaftaran'])->whereKey((array) ($get('tagihan') ?? []))->get();
-        $usulan = PembagianPembayaran::usulan($tagihan, (int) $get('jumlah'));
+        $usulan = PembagianPembayaran::usulan($tagihan, $jumlah ?? (int) $get('jumlah'));
 
         $set('pembagian', PembagianPembayaran::urutkan($tagihan)
             ->map(fn (Tagihan $t): array => [

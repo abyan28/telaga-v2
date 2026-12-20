@@ -13,6 +13,8 @@ use Filament\Actions\CreateAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
+use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
@@ -24,6 +26,23 @@ class ManagePenagihan extends ManageRecords
     use DenganRuteHalaman;
 
     protected static string $resource = PenagihanResource::class;
+
+    /**
+     * Penanda untuk membuka jendela dari tautan (`?action=buatSpp&actionArguments[bulan]=2027-04`), dipakai butir "SPP
+     * belum ditagih" di Beranda Bendahara (Task 14.10). Filament membukanya sekali setelah halaman dimuat.
+     */
+    public function getDefaultActionUrlIdentifier(): ?string
+    {
+        return 'penagihan';
+    }
+
+    /**
+     * Halaman ini satu-satunya sasaran tautan aksi, jadi sasarannya sama dengan penandanya.
+     */
+    protected function getDefaultActionUrlTarget(): mixed
+    {
+        return 'penagihan';
+    }
 
     /**
      * Tombol Buat SPP (cadangan proses terjadwal) dan Buat Penagihan (massal). Tampilannya dipindah ke bilah alat
@@ -40,15 +59,18 @@ class ManagePenagihan extends ManageRecords
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('create', Penagihan::class))
                 ->modalHeading('Buat SPP Bulanan')
-                ->modalDescription('SPP biasanya dibuat otomatis pada tanggal di pengaturan. Tombol ini membuatnya sekarang untuk murid yang belum punya SPP bulan itu.')
+                ->modalDescription('Tombol ini hanya membuat tagihan SPP untuk murid yang belum memiliki tagihan SPP pada bulan yang dipilih.')
                 ->modalSubmitActionLabel('Buat SPP')
+                ->fillForm(fn (array $arguments): array => ['bulan' => is_string($arguments['bulan'] ?? null) ? $arguments['bulan'] : now()->format('Y-m')])
                 ->schema([
                     TextInput::make('bulan')
                         ->label('Bulan')
                         ->type('month')
                         ->required()
-                        ->default(fn (): string => now()->format('Y-m'))
+                        ->live()
                         ->extraInputAttributes(['max' => now()->format('Y-m')]),
+                    View::make('filament.keuangan.daftar-spp-ditagih')
+                        ->viewData(fn (Get $get): array => ['ringkasan' => app(BuatSppBulanan::class)->ringkasan($get('bulan'))]),
                 ])
                 ->action(function (array $data): void {
                     $jumlah = JalankanAksi::coba(fn (): int => app(BuatSppBulanan::class)->handle(JalankanAksi::pelaku(), $data['bulan'] ?? null));

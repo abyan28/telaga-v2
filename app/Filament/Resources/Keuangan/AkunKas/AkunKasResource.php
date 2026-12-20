@@ -8,6 +8,7 @@ use App\Actions\Keuangan\SimpanAkunKas;
 use App\Enums\Keuangan\JenisAkunKas;
 use App\Filament\Clusters\MenuKas;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\Select;
 use App\Filament\Resources\Keuangan\AkunKas\Pages\ManageAkunKas;
 use App\Filament\Resources\Keuangan\Tagihan\TagihanResource;
 use App\Filament\Support\AksiBaris;
@@ -33,6 +34,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Gate;
 
 /**
@@ -97,15 +99,65 @@ class AkunKasResource extends Resource
                 ->dehydrated()
                 ->helperText('Uang yang benar-benar ada pada tanggal saldo awal, termasuk uang tabungan di dalamnya.')
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
-            DatePicker::make('tanggal_saldo_awal')
-                ->label('Tanggal Saldo Awal')
-                ->native(false)
-                ->displayFormat('d/m/Y')
+            // Akun pertama (atau akun paling awal) memilih bulan mulai pembukuan; akun berikutnya memilih tanggal dari
+            // tanggal mulai sampai hari ini (Task 14.10, catatan 179).
+            Select::make('tanggal_saldo_awal')
+                ->label('Bulan Mulai Pembukuan')
+                ->options(fn (?AkunKas $record): array => self::pilihanBulanMulai($record))
+                ->formatStateUsing(fn (mixed $state): ?string => filled($state) ? Carbon::parse($state)->toDateString() : null)
                 ->required()
+                ->visible(fn (?AkunKas $record): bool => self::akunPertama($record))
                 ->disabled($terkunci)
                 ->dehydrated()
-                ->helperText('Akun pertama memakai tanggal 1 suatu bulan (tanggal mulai pembukuan). Akun berikutnya tidak sebelum tanggal itu.'),
+                ->helperText('Saldo awal dihitung per tanggal 1 bulan ini. Tanggal ini menjadi tanggal mulai pembukuan untuk semua akun.'),
+            DatePicker::make('tanggal_saldo_awal')
+                ->label('Tanggal Saldo Awal')
+                ->default(fn (): string => today()->toDateString())
+                ->minDate(fn (): ?Carbon => app(BukuKas::class)->tanggalMulai())
+                ->maxDate(today())
+                ->required()
+                ->visible(fn (?AkunKas $record): bool => ! self::akunPertama($record))
+                ->disabled($terkunci)
+                ->dehydrated(),
         ];
+    }
+
+    /**
+     * Apakah akun ini yang menentukan tanggal mulai pembukuan: akun baru saat belum ada akun, atau akun yang tanggalnya
+     * paling awal (juga bila satu-satunya).
+     */
+    public static function akunPertama(?AkunKas $record): bool
+    {
+        if ($record === null) {
+            return ! AkunKas::query()->exists();
+        }
+
+        $lain = AkunKas::query()->whereKeyNot($record->id)->min('tanggal_saldo_awal');
+
+        return $lain === null || $record->tanggal_saldo_awal->lte(Carbon::parse($lain));
+    }
+
+    /**
+     * Pilihan bulan mulai pembukuan: tanggal 1 dari tiga tahun terakhir sampai satu tahun ke depan, tidak melewati akun
+     * lain yang lebih lambat. Bulan akun yang sedang diubah selalu ada.
+     *
+     * @return array<string, string>
+     */
+    public static function pilihanBulanMulai(?AkunKas $record): array
+    {
+        $lain = AkunKas::query()->when($record !== null, fn (Builder $q) => $q->whereKeyNot($record->id))->min('tanggal_saldo_awal');
+        $akhir = $lain === null ? today()->startOfMonth()->addYear() : Carbon::parse($lain)->startOfMonth();
+        $pilihan = [];
+
+        for ($bulan = today()->startOfMonth()->subYears(3); $bulan->lte($akhir); $bulan = $bulan->copy()->addMonth()) {
+            $pilihan[$bulan->toDateString()] = $bulan->translatedFormat('F Y');
+        }
+
+        if ($record !== null) {
+            $pilihan[$record->tanggal_saldo_awal->toDateString()] ??= $record->tanggal_saldo_awal->translatedFormat('F Y');
+        }
+
+        return $pilihan;
     }
 
     /**

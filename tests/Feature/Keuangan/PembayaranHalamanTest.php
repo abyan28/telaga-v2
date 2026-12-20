@@ -138,6 +138,32 @@ class PembayaranHalamanTest extends TestCase
         $this->assertSame(100_000, $pangkal->fresh()->terbayar);
     }
 
+    public function test_mencentang_tagihan_mengisi_jumlah_dan_bagian_otomatis(): void
+    {
+        $murid = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
+        $kegiatan = $this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['jatuh_tempo' => '2027-01-31']);
+        $pangkal = $this->buatTagihanUji($murid, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 300_000, 'terbayar' => 100_000, 'jatuh_tempo' => '2027-02-28']);
+        $this->sebagai(PeranBawaan::Bendahara);
+
+        Livewire::test(ManagePembayaran::class)
+            ->mountAction('create')
+            ->fillForm(['murid_id' => $murid->id])
+            // Jumlah terisi total sisa (50.000 + 200.000) dan tiap bagian sebesar sisanya (Task 14.10, catatan 193).
+            ->fillForm(['tagihan' => [$kegiatan->id, $pangkal->id]])
+            ->assertSchemaStateSet(fn (array $state): bool => (int) $state['jumlah'] === 250_000
+                && array_column($state['pembagian'], 'jumlah', 'tagihan_id') === [$kegiatan->id => 50_000, $pangkal->id => 200_000])
+            // Jumlah dikecilkan: bagian dihitung ulang dari tagihan paling lama.
+            ->fillForm(['jumlah' => 80_000])
+            ->assertSchemaStateSet(fn (array $state): bool => array_column($state['pembagian'], 'jumlah', 'tagihan_id') === [$kegiatan->id => 50_000, $pangkal->id => 30_000])
+            // Satu tagihan dilepas: jumlah dan bagian mengikuti sisa yang tinggal.
+            ->fillForm(['tagihan' => [$pangkal->id]])
+            ->assertSchemaStateSet(fn (array $state): bool => (int) $state['jumlah'] === 200_000
+                && array_column($state['pembagian'], 'jumlah', 'tagihan_id') === [$pangkal->id => 200_000])
+            // Semua dilepas: jumlah kosong lagi.
+            ->fillForm(['tagihan' => []])
+            ->assertSchemaStateSet(fn (array $state): bool => blank($state['jumlah']));
+    }
+
     public function test_catat_pembayaran_yang_salah_ditolak_dengan_pesan(): void
     {
         $murid = $this->buatMurid();

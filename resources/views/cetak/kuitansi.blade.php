@@ -17,7 +17,6 @@
     $logo = is_file($berkasLogo) ? 'data:'.(mime_content_type($berkasLogo) ?: 'image/png').';base64,'.base64_encode((string) file_get_contents($berkasLogo)) : null;
 
     $alamat = $pengaturan->ambil(KunciPengaturan::Alamat);
-    $kota = $pengaturan->ambil(KunciPengaturan::Kota);
     $kontak = collect([
         ($t = $pengaturan->ambil(KunciPengaturan::KontakTelepon)) ? 'Telp. '.$t : null,
         ($w = $pengaturan->ambil(KunciPengaturan::KontakWhatsapp)) ? 'WA '.$w : null,
@@ -75,9 +74,10 @@
         .terbilang { margin-top: 2mm; padding: 1.5mm 2.5mm; background: #f6f6f1; border-left: 2pt solid #1f5c46; }
         .kaki { margin-top: 2mm; page-break-inside: avoid; }
         .kaki td { vertical-align: top; }
-        .ttd { width: 55mm; text-align: center; }
-        .ttd .ruang { height: 9mm; }
-        .ttd .nama { font-weight: bold; text-decoration: underline; }
+        .pengesahan { width: 62mm; border: 0.75pt solid #1a1a1a; padding: 1.8mm 3mm; }
+        .pengesahan .judul-kotak { font-size: 7.5pt; font-weight: bold; letter-spacing: 1pt; color: #444; }
+        .pengesahan .nama { font-size: 10pt; font-weight: bold; margin-top: 0.8mm; }
+        .pengesahan .keterangan { font-size: 8pt; color: #333; }
         .catatan { font-size: 7.5pt; color: #555; }
         .cap { position: absolute; top: 46mm; left: 45mm; width: 100mm; text-align: center; border: 2.5pt solid #b3261e; color: #b3261e; font-size: 26pt; font-weight: bold; letter-spacing: 4pt; padding: 2mm 0 1mm; transform: rotate(-12deg); opacity: 0.55; }
         .cap .kecil { display: block; font-size: 9pt; letter-spacing: 0; font-weight: normal; }
@@ -145,11 +145,14 @@
                 @if ($pembayaran->keterangan)Keterangan: {{ $pembayaran->keterangan }}<br>@endif
                 Dicetak dari {{ $pengaturan->namaAplikasi() }} pada {{ now()->format('d/m/Y H:i') }}.
             </td>
-            <td class="ttd">
-                <div>{{ $kota ? $kota.', ' : '' }}{{ $tanggalSah->format('d/m/Y') }}</div>
-                <div>Bendahara</div>
-                <div class="ruang"></div>
-                <div class="nama">{{ $pengesah->nama ?? '-' }}</div>
+            {{-- Kuitansi elektronik: tanpa tanda tangan dan stempel; pengesahan berupa nama Bendahara beserta waktu sah (Task 14.10, catatan 186). --}}
+            <td style="width: 62mm;">
+                <div class="pengesahan">
+                    <div class="judul-kotak">PENGESAHAN</div>
+                    <div class="nama">{{ $pengesah->nama ?? '-' }}</div>
+                    <div class="keterangan">Bendahara {{ $pengaturan->namaSekolah() }}</div>
+                    <div class="keterangan">Disahkan {{ $tanggalSah->format('d/m/Y') }}@if ($pembayaran->sah_pada) pukul {{ $pembayaran->sah_pada->format('H.i') }}@endif</div>
+                </div>
             </td>
         </tr>
     </table>

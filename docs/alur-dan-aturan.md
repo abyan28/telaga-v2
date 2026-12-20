@@ -545,6 +545,8 @@ Ada empat cara mencatat pembayaran:
 ### Kuitansi
 Setiap pembayaran Sah, kecuali pembayaran lama, mendapat nomor kuitansi dengan format `KW-<tahun>-<nomor urut lima digit>`, misalnya `KW-2027-00001`. Tahun diambil dari saat pembayaran menjadi Sah, dan nomor urut mulai dari 00001 lagi setiap 1 Januari. Kuitansi dapat dicetak atau diunduh sebagai PDF oleh Bendahara dan wali.
 
+Kuitansi berupa kuitansi elektronik: tanpa tanda tangan dan stempel, dan tanpa kalimat "sah tanpa tanda tangan". Kepalanya memakai logo dari Pengaturan (Logo Sekolah). Tanggal bayar dan tanggal disahkan sama-sama tercantum. Ruang tanda tangan diganti kotak Pengesahan berisi nama Bendahara yang mengesahkan beserta tanggal dan jam pembayaran menjadi Sah (Task 14.10).
+
 ### Hubungan dengan kas sekolah
 Pembayaran yang Sah otomatis tercatat sebagai uang masuk di kas sekolah, kecuali pembayaran lama. Pembatalan dan pengembalian otomatis dicatat sebagai koreksinya. Rinciannya ada di bagian 7.
 
@@ -582,7 +584,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Akun hanya dapat dinonaktifkan jika saldonya nol, bukan akun bawaan di pengaturan, dan tidak sedang menjadi rekening tujuan bukti transfer yang Menunggu verifikasi.
 - Dana BOP masuk ke rekening sekolah, sehingga tidak ada akun BOP tersendiri.
 - Kas kecil yang dipegang Kepala RA dibuat sebagai akun tunai sendiri, dan diisi dengan pindah dana dari akun lain.
-- Setiap akun punya saldo awal per tanggal mulai. Saldo awal diisi dari uang yang benar-benar ada pada tanggal itu: hasil hitung kotak kas atau saldo rekening, termasuk uang tabungan yang tersimpan di dalamnya. Akun yang dibuat setelah tanggal mulai diisi saldo awal per tanggal pembuatannya.
+- Setiap akun punya saldo awal per tanggal mulai. Saldo awal diisi dari uang yang benar-benar ada pada tanggal itu: hasil hitung kotak kas atau saldo rekening, termasuk uang tabungan yang tersimpan di dalamnya. Akun yang dibuat setelah tanggal mulai diisi saldo awal per tanggal pembuatannya. Akun kas pertama memilih Bulan Mulai Pembukuan (tanggal 1 bulan itu menjadi tanggal mulai untuk semua akun). Akun berikutnya memilih tanggal dari tanggal mulai sampai hari ini, terisi hari ini, dan server menolak tanggal di masa depan. Tanggal hanya diperiksa saat akun baru atau tanggalnya berubah, jadi mengganti nama akun paling awal tidak tersangkut aturan tanggal (Task 14.10).
 - Saldo akun dihitung sistem dari saldo awal, ditambah uang masuk dan titipan tabungan masuk, dikurangi uang keluar dan titipan tabungan keluar (lihat Tabungan di akun kas). Saldo tidak diketik manual. Dengan begitu, saldo akun sama dengan isi kotak kas atau saldo bank.
 - Saldo akun tidak boleh kurang dari nol, karena kotak kas dan rekening tidak pernah minus. Uang keluar, pindah dana, pengembalian, dan penarikan tabungan yang membuat saldo akun kurang dari nol ditolak. Begitu pula pembatalan uang masuk yang uangnya sudah terpakai. Yang diperiksa saldo akun setelah semua catatan, bukan saldo pada tanggal catatan, agar catatan susulan dapat diketik tanpa urutan. Jika uang masuknya belum diketik, Bendahara mengetiknya dulu.
 

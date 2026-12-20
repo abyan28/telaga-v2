@@ -13,6 +13,7 @@ final readonly class ButirBeranda
      * @param  string|null  $url  halaman tujuan saat butir diklik
      * @param  string|null  $keterangan  kalimat pendek di bawah label
      * @param  string|null  $nilai  teks yang tampil besar jika butir bukan hitungan, misalnya nominal rupiah
+     * @param  bool  $peringatan  butir yang perlu perhatian, ditampilkan dengan warna kuning dan ikon peringatan
      */
     public function __construct(
         public string $label,
@@ -20,5 +21,6 @@ final readonly class ButirBeranda
         public ?string $url = null,
         public ?string $keterangan = null,
         public ?string $nilai = null,
+        public bool $peringatan = false,
     ) {}
 }
