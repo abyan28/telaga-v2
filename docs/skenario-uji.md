@@ -370,39 +370,39 @@ Jangan menekan **Aktifkan** di sini (itu di M).
 6. ❌ Penugasan Guru, **Tambah**: Kelas `A1 (2026/2027)`, Guru `Rahma Fitriani`, Jenis Penugasan `Wali kelas`, Tanggal Mulai biarkan hari ini, Tanggal Selesai kosong, simpan. → "Kelas A1 sudah punya wali kelas pada tanggal tersebut. Akhiri dulu penugasan wali kelas yang lama."
 7. ✅ Penugasan Guru, Tambah: Kelas `A1 (2026/2027)`, Guru `Rahma Fitriani`, Jenis Penugasan `Guru pendamping`, Guru Qiraati dibiarkan mati, Tanggal Mulai hari ini, Tanggal Selesai kosong, simpan. Masuk sebagai `gurua2`: murid A1 tampil. Kembali sebagai `operator`, hapus penugasan itu; `gurua2` tidak lagi melihat murid A1.
 
-### C16. Tambah murid 💻
+### C16. Tambah murid 💻 [done]
 
 1. ❌ Murid, Tambah Murid, simpan kosong. → Pesan di setiap isian wajib, layar pindah ke yang pertama.
 2. ❌ NIK `321501010122001` (15 angka), tanggal lahir `01-01-2030`, Nomor HP ayah `0812abc4567`. → Ditolak.
 3. ✅ Isi lengkap sesuai **Isian baku formulir anak**, dengan: Nama Lengkap `hanif abdullah` (huruf kecil), Nama Panggilan `Hanif`, Jenis Kelamin `Laki-laki`, Tanggal Lahir `12/04/2022`, NIK `3215010101220011`, Tanggal Aktif biarkan hari ini. Di tab Ayah isi Nama Ayah `ahmad bin salim` dan Alamat Ayah `JALAN MELATI BLOK A12 RT 03 RW 04` (huruf kapital semua). → Tersimpan sebagai "Hanif Abdullah", "Ahmad bin Salim" ("bin" tetap huruf kecil), dan "Jalan Melati Blok A12 RT 03 RW 04" (RT dan RW tetap kapital). Status Aktif, angka merah hanya pada isian yang masih kosong.
 4. ✅ Ubah nama ayah menjadi `Budi santoso` (campuran), simpan. → Tidak dirapikan, tetap "Budi santoso" (tulisan campuran dibiarkan).
 
-### C17. Penempatan dan pindah kelas 💻
+### C17. Penempatan dan pindah kelas 💻 [done]
 
 1. ❌ Pada Hanif, Tempatkan di Kelas A2 dengan tanggal `01-01-2025`. → Ditolak.
 2. ✅ Tempatkan di A2 per hari ini. → Tampil di Riwayat Kelas dan di absensi A2.
 3. ✅ Pindahkan ke A1. → Penempatan lama ditutup, riwayat memuat keduanya.
 
-### C18. Status Pindah, Keluar, dan pembatalannya 💻
+### C18. Status Pindah, Keluar, dan pembatalannya 💻 [done]
 
 1. ❌ Pada Hanif, Ubah Status ke Pindah tanpa tanggal, alasan, atau sekolah tujuan. → Ditolak.
 2. ✅ Tanggal hari ini, alasan `Pindah domisili`, sekolah tujuan `RA Nurul Huda`. → Status Pindah, hilang dari absensi kelas.
 3. ✅ Batalkan Status. → Aktif kembali, tercatat di log.
 4. ✅ Ubah status Hanif ke Keluar. → Tidak dibuatkan tagihan baru.
 
-### C19. Foto dan dokumen murid 💻
+### C19. Foto dan dokumen murid 💻 [done]
 
 1. ❌ Pada **Aisyah Putri Contoh**, unggah Foto `palsu.jpg`, `besar.jpg`. → Ditolak.
 2. ✅ Unggah `foto.jpg`; tab Dokumen: unggah `dokumen.pdf` sebagai Kartu Keluarga dan `foto.jpg` sebagai Akta. → Dapat dilihat dan diganti.
 3. ❌ Salin alamat berkasnya, buka tanpa masuk dan sebagai `wali01`. → Ditolak.
 4. ❌ Masuk `guru`, buka Aisyah. → Tab Dokumen tidak ada.
 
-### C20. Kelengkapan Data 💻
+### C20. Kelengkapan Data 💻 [done]
 
 1. ✅ Buka Kelengkapan Data, saring per kelas, Buka satu isian yang kurang. → Daftar muridnya benar.
 2. ✅ Lengkapi isian itu pada satu murid. → Angkanya bertambah satu.
 
-### C21. Impor Murid 💻
+### C21. Impor Murid 💻 [done]
 
 Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak masuk git). Tahun ajaran impor: 2026/2027.
 
@@ -414,7 +414,7 @@ Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak mas
 6. ✅ Unggah lagi, Simpan Impor. → Dua murid masuk, Impor Satu di A1 dan Impor Dua di A2.
 7. ❌ Impor berkas yang sama lagi. → Kesalahan NIK sudah dipakai, tidak menjadi murid ganda.
 
-### C22. Akun Wali 💻
+### C22. Akun Wali 💻 [done]
 
 1. ❌ Tambah Akun Wali tanpa nomor HP, lalu dengan email `guru@contoh.test`. → Ditolak.
 2. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, HP `081234500001`, anak `Citra Lestari Contoh`. → Akun Belum aktif, username otomatis `wali.uji`.
@@ -424,7 +424,7 @@ Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak mas
 6. ✅ Lepas Dimas. → Hanya Citra.
 7. ✅ Nonaktifkan. ❌ Masuk sebagai akun itu → ditolak. ✅ Aktifkan Kembali.
 
-### C23. Periode PPDB dan Jenis Dokumen 💻
+### C23. Periode PPDB dan Jenis Dokumen 💻 [done]
 
 1. ❌ Periode, Tambah Periode, tiga kali (Dokumen Wajib biarkan tercentang semua): (a) Tahun Ajaran Tujuan `2028/2029`, Tanggal Buka `01/03/2028`, Tanggal Tutup `01/02/2028`, Kuota `20`. → "Tanggal tutup tidak boleh sebelum tanggal buka." (b) Tahun `2028/2029`, Buka `01/10/2027`, Tutup `30/06/2028`, Kuota `0`. → Ditolak di Kuota (minimal 1). (c) Buka pilihan Tahun Ajaran Tujuan. → `2027/2028` tidak ada di pilihan, karena sudah punya periode. Tutup jendela.
 2. ✅ Tambah Periode: Tahun Ajaran Tujuan `2028/2029`, Tanggal Buka `01/10/2027`, Tanggal Tutup `30/06/2028`, Kuota `20`, Jatuh Tempo Biaya Penerimaan biarkan terisi sendiri, Dokumen Wajib biarkan tercentang semua. → Berstatus Draf.
@@ -435,21 +435,21 @@ Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak mas
 
 Jangan menutup periode 2027/2028 di sini, karena daftar tunggunya masih dipakai C24 dan H2.
 
-### C24. Kuota penuh dan daftar tunggu 💻
+### C24. Kuota penuh dan daftar tunggu 💻 [done]
 
 1. Ubah kuota 2027/2028 dari 60 menjadi `28` (kursi terisi saat ini; bila kolom Kursi Terisi di daftar periode menunjukkan angka lain, pakai angka itu).
 2. ✅ Buka `/ppdb/daftar` dan formulir. → Ada peringatan kuota penuh.
 3. ❌ Pada **Dimas Pratama Contoh** (daftar tunggu), Pilih dari Daftar Tunggu selagi penuh. → Ditolak.
 4. ✅ Naikkan kuota ke 60, lalu pilih Dimas. → Menjadi Dikirim dan dibuat tagihan biaya pendaftaran.
 
-### C25. Betulkan isian pendaftaran 💻
+### C25. Betulkan isian pendaftaran 💻 [done]
 
 1. Buka **Zahra Aulia Anggraini** (Dikirim), Betulkan Isian.
 2. ❌ Simpan tanpa mengubah apa pun. → Ditolak.
 3. ❌ Ubah nama ibu menjadi `Siti Rohmah`, alasan dikosongkan. → Ditolak.
 4. ✅ Nama ibu `Siti Rohmah` dengan alasan `Salah ketik`. → Tersimpan, wali `calonwali8` dapat notifikasi berisi nama isian tanpa nilainya.
 
-### C26. Formulir kertas dan murid pindahan 💻
+### C26. Formulir kertas dan murid pindahan 💻 [done]
 
 1. PPDB, Buat Pendaftaran, jenis pindahan.
 2. ❌ Pilih jenis `Pindahan`: Nama Orang Tua `Yusuf Alfarisi`, Email Orang Tua `salman@mail.test`, Nama Lengkap Anak `Salman Alfarisi`, Tanggal Lahir `05/05/2022`, Tingkat Tujuan `Kelompok A`, Jatuh Tempo Biaya Penerimaan `31/01/2027`, simpan selagi tahun ajaran 2026/2027 belum punya periode PPDB. → Ditolak atau tidak dapat dipilih, dengan penjelasan.
@@ -458,14 +458,14 @@ Jangan menutup periode 2027/2028 di sini, karena daftar tunggunya masih dipakai 
 5. ✅ Buat Pendaftaran, jenis `Pindahan`: Nama Orang Tua `Yusuf Alfarisi`, Email Orang Tua `salman@mail.test`, Nama Lengkap Anak `Salman Alfarisi`, Tanggal Lahir `05/05/2022`, Tingkat Tujuan `Kelompok A`, Jatuh Tempo Biaya Penerimaan `31/01/2027`. → Terbuat, akun wali dibuat.
 6. ✅ Buat Pendaftaran, jenis `Formulir Kertas`: Nama Orang Tua `Nabil Hartono`, Email Orang Tua `hafshah@mail.test`, Nama Lengkap Anak `Hafshah Nabila`, Tanggal Lahir `20/08/2022`, Periode `2027/2028`. → Langsung memegang kursi, tagihan pendaftaran dibuat tanpa email tagihan. Lalu **Isi Formulir** sampai terkirim (dipakai D16): Jenis Kelamin `Perempuan`, Nama Panggilan `Hafshah`, NIK `3215010101220006`, isian lain sesuai **Isian baku formulir anak**.
 
-### C27. Pengunduran diri 💻
+### C27. Pengunduran diri 💻 [done]
 
 1. Buka **Khansa Azzahra Pratama** (Diterima), Pengunduran Diri.
 2. ❌ Tanpa alasan. → Ditolak.
 3. ✅ Alasan `Pindah domisili`. → Dibatalkan, murid Keluar, uang pangkal menjadi Rp875.000, tiga tagihan lain dibatalkan.
 4. ❌ Cari tombol Ubah Keputusan pada Khansa (sudah dibatalkan). → Tidak tersedia untuk pengunduran diri.
 
-### C28. NIS dan menjadi murid aktif 💻
+### C28. NIS dan menjadi murid aktif 💻 [done]
 
 Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 
@@ -479,7 +479,7 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 8. ✅ Cabut Dispensasi pada calon yang belum dijadikan Aktif. → Berhasil.
 9. ✅ Buka Kembali periode 2027/2028 (dibutuhkan H1).
 
-### C29. Hari libur 💻
+### C29. Hari libur 💻 [done]
 
 1. ❌ Tambah Hari Libur: mulai `10-12-2026`, selesai `05-12-2026`, keterangan `Libur Uji`; lalu mulai dan selesai `10-12-2026` dengan keterangan kosong. → Ditolak.
 2. ✅ Tambah libur: Keterangan `Libur Uji`, Tanggal Mulai `01/12/2026`, Tanggal Selesai `01/12/2026`, Pegawai Tetap Masuk mati, Hapus Catatan Absensi pada Tanggal Ini dinyalakan (hari itu A1 sudah diabsen). → Muncul konfirmasi bahwa absensinya dihapus. Tekan Batal dulu → tidak berubah. Ulangi dan setujui.
@@ -487,13 +487,13 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 4. ✅ Hapus hari libur itu.
 5. ✅ Sebagai `operator`, isi lagi absensi kelas A1 untuk 1 Desember 2026. → Tersimpan. (Wajib, agar rapor di E1 tidak dianggap belum lengkap.)
 
-### C30. Absensi semua kelas, Belum Diisi, dan Rekap 💻
+### C30. Absensi semua kelas, Belum Diisi, dan Rekap 💻 [done]
 
 1. ✅ `operator`, Belum Diisi. → Kelas yang memang belum diisi tampil.
 2. ✅ Absensi Kelas, Kelas `B1`, Tanggal `30/10/2026`, tandai semua murid Hadir, simpan. → Hilang dari Belum Diisi.
 3. ✅ Rekap Absensi, unduh Excel dan PDF. → Angkanya sama dengan layar; hitung satu murid secara manual.
 
-### C31. Pengumuman 💻
+### C31. Pengumuman 💻 [done]
 
 1. ❌ Buat Pengumuman tanpa judul atau isi; pilih Per kelas tanpa memilih kelas. → Ditolak.
 2. ❌ Lampirkan `palsu.jpg` atau `besar.jpg`. → Ditolak.
@@ -503,7 +503,7 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 6. ✅ Tarik. → Hilang dari portal, tetap tersimpan.
 7. ✅ Buat Pengumuman lagi: Judul `Bekal Kelas A1`, Isi `Besok anak membawa bekal.`, Penerima `Per kelas`, Kelas `A1`, terbitkan. ❌ Masuk `wali07` (anak di B1) → tidak tampil.
 
-### C32. Surat 💻
+### C32. Surat 💻 [done]
 
 Kerjakan sesudah B6 langkah 4 dan B7.
 
@@ -517,7 +517,7 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 8. ✅ Unggah Scan Surat (`dokumen.pdf`), Lihat. → Surat juga tampil di profil Aisyah.
 9. ❌ Jenis Surat: hapus jenis yang sudah dipakai. → Ditolak.
 
-### C33. Berita 💻
+### C33. Berita 💻 [done]
 
 1. ❌ Tambah Berita: simpan tanpa judul atau isi; lalu Judul `Uji Sampul`, Isi `Isi uji.`, Foto Sampul `palsu.jpg`. → Ditolak.
 2. ✅ Tambah Berita: Judul `Kegiatan Manasik`, Isi `Anak-anak mengikuti manasik haji di halaman sekolah.`, Foto Sampul kosong, simpan sebagai Draf. ❌ Buka alamatnya tanpa masuk → tidak dapat dibuka.
@@ -525,14 +525,14 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 4. ✅ Isi teks berisi `<script>alert(1)</script>`, simpan. → Tampil sebagai teks, tidak ada jendela peringatan.
 5. ✅ Jadikan Draf, lalu Hapus.
 
-### C34. Galeri dan karya anak 💻
+### C34. Galeri dan karya anak 💻 [done]
 
 1. ❌ Unggah Foto galeri tanpa nama kegiatan; lalu `palsu.jpg`. → Ditolak.
 2. ✅ Unggah `foto.jpg` tiga kali dengan nama kegiatan `Pentas Seni`. → Tampil di landing page; penampil foto bisa ditutup dan digeser.
 3. ✅ Hapus salah satunya.
 4. ❌ Isi Halaman, karya anak: unggah gambar kelima. → Paling banyak 4.
 
-### C35. Koreksi absensi pegawai 💻
+### C35. Koreksi absensi pegawai 💻 [done]
 
 1. `operator`, Absensi Pegawai, Kehadiran Harian.
 2. ❌ Koreksi `Guru Contoh`: jam masuk `07:05`, jam pulang `12:00`, alasan kosong; lalu alasan `Lupa tap kartu` dengan jam masuk `08:00` dan jam pulang `07:00`. → Ditolak.
@@ -540,7 +540,7 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 4. ✅ Catat Ketidakhadiran untuk `Hendro Prabowo`, jenis `Sakit`, pada hari kerja minggu lalu. → Muncul di rekap.
 5. ❌ Cari `Operator Contoh`. → Bila tampil, koreksi atas dirinya sendiri ditolak.
 
-### C36. Mendaftarkan kartu absen pegawai 💻
+### C36. Mendaftarkan kartu absen pegawai 💻 [done]
 
 Dikerjakan setelah B10. Bagian ini memakai cara mengetik nomor kartu, jadi hanya perlu laptop. Cara menempelkan kartu asli di HP absensi ada di F10. Nomor di bawah hanya karangan; F10 menimpanya dengan kartu asli.
 
@@ -567,7 +567,7 @@ Dikerjakan setelah B10. Bagian ini memakai cara mengetik nomor kartu, jadi hanya
 
 Kata sandi semua akun di bagian ini `password`.
 
-### D1. Memverifikasi bukti transfer 💻
+### D1. Memverifikasi bukti transfer 💻 [done]
 
 Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali10` (Syifa), `wali18` (Qonita), dan `wali26` (Nabila), masing-masing Rp320.000.
 
@@ -580,7 +580,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 7. Buka bukti `wali26` di dua jendela (`bendahara` dan `admin`).
 8. ✅ Sahkan di jendela pertama. ❌ Sahkan di jendela kedua → ditolak; kas tidak bertambah dua kali.
 
-### D2. Tagihan dan pembatalan
+### D2. Tagihan dan pembatalan [done]
 
 1. Buka Tagihan, `Maryam Husna Halim`, "Buku Kegiatan Kelompok B".
 2. ❌ Batalkan tanpa alasan. → Ditolak.
@@ -588,14 +588,14 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 4. ✅ Batalkan tagihan Maryam, alasan `Buku sudah dibeli sendiri`. → Dibatalkan, tidak terhapus.
 5. ✅ Tab Tunggakan. → Hanya yang lewat jatuh tempo, dengan "lewat … hari".
 
-### D3. Kas dan unduhan 💻
+### D3. Kas dan unduhan 💻 [done]
 
 1. Kas, catat uang masuk.
 2. ❌ Simpan kosong, nominal `0`, tanggal besok, tanggal `31-10-2026` (sebelum tanggal mulai). → Ditolak.
 3. ✅ Hari ini, Kas Tunai, Infak, `200000`, `Infak Jumat`. → Muncul di daftar, saldo bertambah.
 4. ✅ Unduh daftar Pembayaran. → Ada "Unduh data lengkap".
 
-### D4. Keringanan per murid dan tunggakan 💻
+### D4. Keringanan per murid dan tunggakan 💻 [done]
 
 1. Masuk `bendahara`, buka `Naura Anindita Setiawan`, tab Keringanan, Ajukan Keringanan.
 2. ❌ Isi Berlaku Untuk `SPP`, Kategori `Yatim`, Mulai Berlaku `Desember 2026`, Alasan `Ayah meninggal dunia`, lalu Persen `0`; lalu Persen `100`; lalu Persen `50` dengan Alasan dikosongkan. → Ditolak.
@@ -607,14 +607,14 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 8. ✅ Sisa `800000`, pembagian usulan dibiarkan (total pengurangan Rp210.000). → Tagihan terbaru dikurangi dulu, kas tidak berubah.
 9. ❌ Masuk `guru`, buka murid. → Tab Keringanan tidak ada.
 
-### D5. Jenis tagihan 💻
+### D5. Jenis tagihan 💻 [done]
 
 1. ❌ Tambah Jenis Tagihan: Nama `SPP`, Sifat `Bulanan`, Nominal Bawaan `160000`; lalu Nama `Uji Minus`, Sifat `Sekali`, Nominal Bawaan `-5000`. → Ditolak.
 2. ✅ Tambah Jenis Tagihan: Nama `Seragam Olahraga`, Sifat `Sekali`, Nominal Bawaan `120000`. Ubah Nominal Bawaan menjadi `130000`. → Tagihan lama tidak berubah.
 3. ✅ Nonaktifkan. → Tidak muncul saat membuat tagihan. Aktifkan Kembali, lalu Hapus.
 4. ❌ Hapus `SPP`. → Ditolak atau tombolnya tidak ada.
 
-### D6. Membuat tagihan 💻
+### D6. Membuat tagihan 💻 [done]
 
 1. ❌ Buat Tagihan Massal: Jenis Tagihan `Biaya Kegiatan`, Ditagihkan Kepada `Per kelas`, Kelas `A2`. Coba: Nama kosong (Nominal `75000`, Jatuh Tempo `31/12/2026`); lalu Nama `Manasik Haji` dengan Nominal `0`; lalu Nominal `75000` dengan Jatuh Tempo kosong. → Ditolak.
 2. ✅ Buat Tagihan Massal: Jenis Tagihan `Biaya Kegiatan`, Nama Tagihan Massal `Manasik Haji`, Nominal per Murid `75000`, Jatuh Tempo `31/12/2026`, Ditagihkan Kepada `Per kelas`, Kelas `A2`. → Jumlah tagihan sama dengan jumlah murid A2, wali dikabari.
@@ -622,7 +622,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 4. ✅ Tambah Tagihan satuan untuk `Citra Lestari Contoh`: nama `Seragam Batik`, nominal `95000`, jatuh tempo `31-12-2026`.
 5. ❌ Keringanan pada tagihan `Manasik Haji` (Rp75.000) salah satu murid A2: nominal baru `100000`; lalu `50000` tanpa alasan. → Ditolak. ✅ `50000` dengan alasan `Keringanan khusus` → berubah.
 
-### D7. Catat pembayaran tunai dan kuitansi 💻
+### D7. Catat pembayaran tunai dan kuitansi 💻 [done]
 
 1. Catat Pembayaran: Murid `Najwa Salma Lesmana`, Metode `Tunai`, Tanggal Bayar hari ini (bawaan), Keterangan kosong. Centang tagihan dan isi Jumlah sesuai tiap langkah di bawah.
 2. ❌ Pilih SPP Agustus 2026 (Rp160.000), jumlah `200000`. → Ditolak.
@@ -632,7 +632,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 6. ✅ Bayar penuh SPP Agustus 2026 Najwa (`160000`, Tunai). → Lunas, Kuitansi `KW-2026-…` dapat diunduh.
 7. ✅ Satu pembayaran `480000` untuk SPP September, Oktober, dan November 2026 Najwa. → Dibagi dari yang paling lama (September dulu), ketiganya Lunas.
 
-### D8. Batalkan pembayaran dan pengembalian 💻
+### D8. Batalkan pembayaran dan pengembalian 💻 [done]
 
 1. ❌ Batalkan pembayaran D7 tanpa alasan. → Ditolak. Judul jendelanya "Batalkan Pembayaran KW-2026-…?"; untuk pembayaran lama (tanpa kuitansi, D16) judulnya cukup "Batalkan Pembayaran?".
 2. ✅ Dengan alasan. → Dibatalkan, baris pembalik di kas, tagihan terbuka lagi, data asli tetap ada.
@@ -642,7 +642,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 6. ✅ Jumlah `160000`, Alasan `Salah transfer`. → Tercatat uang keluar "Pengembalian Uang", tagihan terbuka lagi.
 7. ✅ Batalkan pengembalian itu (❌ tanpa alasan dulu). → Tagihan Lunas lagi.
 
-### D9. Akun kas dan kategori 💻
+### D9. Akun kas dan kategori 💻 [done]
 
 1. ❌ Akun Kas, Tambah: Nama `Rekening Uji`, Jenis `Bank`, Nama Bank `Bank BCA`, Nomor Rekening kosong, Atas Nama `RA Al Kautsar`, Saldo Awal `0`, Tanggal Saldo Awal `01/11/2026`, simpan; lalu isi Nomor Rekening `9876543210` dengan Saldo Awal `-1000`. → Ditolak.
 2. ✅ Tambah: Nama `Kas Kecil`, Jenis `Tunai`, Saldo Awal `0`, Tanggal Saldo Awal `01/11/2026`.
@@ -651,7 +651,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 5. ❌ Kategori, Tambah: Nama `Infak`, Arah `Masuk`; lalu hapus kategori `SPP`. → Ditolak.
 6. ✅ Tambah kategori: Nama `Fotokopi`, Arah `Keluar`; ubah namanya menjadi `Fotokopi dan Cetak`, lalu hapus.
 
-### D10. Uang keluar, pindah dana, pembatalan 💻
+### D10. Uang keluar, pindah dana, pembatalan 💻 [done]
 
 1. ❌ Uang keluar `999999999` dari Kas Tunai. → Ditolak.
 2. ✅ Catat Uang Keluar: Tanggal hari ini, Akun Kas `Kas Tunai`, Kategori `ATK`, Nominal `50000`, Keterangan `Beli kertas`, Foto Nota `foto.jpg`. → Tersimpan, Nota dapat dibuka.
@@ -659,7 +659,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 4. ✅ Pindah `100000` ke `Kas Kecil`. → Dua saldo bergerak, total tetap.
 5. ✅ Batalkan dengan alasan. → Saldo kembali.
 
-### D11. Menerima setoran tabungan 💻
+### D11. Menerima setoran tabungan 💻 [done]
 
 Sudah ada setoran berstatus Dicatat dari kelas A1, A2, B1, dan B2.
 
@@ -668,7 +668,7 @@ Sudah ada setoran berstatus Dicatat dari kelas A1, A2, B1, dan B2.
 3. ✅ Nominal anak pertama `5000`, keterangan `Koreksi hitung`, pilih Kas Tunai. → Diterima, saldo anak bertambah sebesar yang diterima.
 4. ✅ Batalkan setoran A2 yang Dicatat, dengan alasan. → Saldo tidak berubah.
 
-### D12. Saldo tabungan 💻
+### D12. Saldo tabungan 💻 [done]
 
 Pakai `Zidan Alfarizi Ramadhan` (saldo Rp257.000).
 
@@ -681,7 +681,7 @@ Pakai `Zidan Alfarizi Ramadhan` (saldo Rp257.000).
 7. ✅ Bayar Tagihan pada Zidan: Tanggal hari ini, Akun Kas bawaan, centang "Buku Kegiatan Kelompok B". → Lunas, saldo turun, ada kuitansi.
 8. ✅ Mutasi. → Saldo berjalan benar baris demi baris.
 
-### D13. Impor tunggakan dan saldo awal 💻
+### D13. Impor tunggakan dan saldo awal 💻 [done]
 
 Berkas dibuat oleh Claude dengan `php artisan telaga:siapkan-uji N9` (lihat N9), setelah C21. Folder: `D:\Laravel\Telaga\pengujian\berkas-impor\`.
 
@@ -691,14 +691,14 @@ Berkas dibuat oleh Claude dengan `php artisan telaga:siapkan-uji N9` (lihat N9),
 4. ❌ Unggah `impor-saldo-awal-berhasil.xlsx` sekali lagi. → Ditolak, sudah punya saldo awal.
 5. ✅ Saldo Tabungan, Batalkan Saldo Awal (❌ tanpa alasan dulu). → Saldo kembali nol.
 
-### D14. Laporan keuangan 💻
+### D14. Laporan keuangan 💻 [done]
 
 1. ✅ Rekap Tunggakan: saring, Rincian, unduh Excel dan PDF. → Hitung manual `wali03` dan `wali08`, angkanya sama.
 2. ✅ Laporan Kas bulan ini per akun dan semua akun. → Saldo awal + masuk − keluar ± titipan = saldo akhir, dan sama dengan saldo di Akun Kas.
 3. ✅ Laporan Tabungan. → Total sama dengan jumlah Saldo Tabungan.
 4. ✅ Rekap Keringanan. → Memuat keringanan dari D4 dan E3.
 
-### D15. Tutup buku 💻
+### D15. Tutup buku 💻 [done]
 
 Kerjakan sesudah D1 sampai D14.
 
@@ -709,14 +709,14 @@ Kerjakan sesudah D1 sampai D14.
 5. ❌ Sebagai `bendahara` cari tombol Buka Kembali. → Tidak ada.
 6. ✅ Sebagai `admin` Buka Kembali. → Berhasil, tercatat di log.
 
-### D16. Pembayaran lama 💻
+### D16. Pembayaran lama 💻 [done]
 
 Memakai pendaftaran formulir kertas `Hafshah Nabila` dari C26.
 
 1. ❌ Catat Pembayaran Lama dengan tanggal `01-12-2026` (sesudah tanggal mulai pembukuan). → Ditolak: "Tanggal bayar harus sebelum tanggal mulai pembukuan, … Pembayaran sejak tanggal itu dicatat lewat Catat Pembayaran." Tanggal besok → "Tanggal bayar tidak boleh setelah hari ini."
 2. ✅ Biaya pendaftaran, tanggal `15-10-2026`. → Sah tanpa nomor kuitansi, kas tidak berubah, wali tidak dikirimi email.
 
-### D17. Pilihan bank di akun kas dan pembayaran 💻 📱
+### D17. Pilihan bank di akun kas dan pembayaran 💻 📱 [done]
 
 Nama bank dipilih dari daftar yang dapat dicari, bukan diketik bebas. Ada tiga tempat: Nama Bank di akun kas, Bank Asal saat Bendahara mencatat transfer, dan Bank Asal saat wali mengunggah bukti (G2).
 
