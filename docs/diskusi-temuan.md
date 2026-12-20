@@ -22,7 +22,7 @@ Beberapa temuan meninjau ulang keputusan putaran 1. Yang seperti itu ditandai "m
 |---|---|---|---|---|
 | 1 | 9. Keuangan: alur, tanggal, dan urutan data | Opus high | Menyentuh pembayaran Sah, catatan kas, tutup buku, dan laporan. Salah putus berarti koreksi data uang | Selesai dibahas 2026-12-20 |
 | 2 | 10. Akun wali dan penautan | Opus high | Satu akun wali per murid mengubah relasi wali dan anak, impor, PPDB, dan portal | Selesai dibahas 2026-12-20 |
-| 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Belum dibahas |
+| 3 | 11. Aturan data murid | Opus high | Meninjau ulang keputusan kelompok 6 (isian wajib, NIS dan NISN, huruf kapital) | Selesai dibahas 2026-12-20 |
 | 4 | 12. Absensi pegawai dan Guru Qiraati | Opus high untuk 102, 154, 187; Sonnet high sisanya | Aturan hitung telat dan penugasan memengaruhi rekap dan rapor | Belum dibahas |
 | 5 | 13. Tombol halaman, breadcrumb, dan toolbar | Opus high, contoh di artefak dulu | Berlaku di semua halaman, bersinggungan dengan keputusan kelompok 3 dan poin 74 | Belum dibahas |
 | 6 | 14. Portal wali dan pengumuman | Opus high, ide desain boleh minta Gemini | Rancang ulang menyeluruh, dan pemilik projek minta usulannya boleh ditolak | Belum dibahas |
@@ -223,6 +223,30 @@ Rancangan tampilan 175 dan 186 yang disetujui: https://claude.ai/artifact/H4WpM1
 
 **Nama tab Orang Tua/Wali**
 - Tab "Orang Tua dan Wali" di profil murid dan di Periksa Pendaftaran PPDB diganti menjadi "Orang Tua/Wali". "Tab Orang Tua" di keputusan kelompok ini berarti tab tersebut.
+
+#### 11. Aturan data murid (2026-12-20)
+
+**NIS dan NISN (107)**
+- Meninjau ulang keputusan kelompok 6. NIS wajib untuk murid Aktif dan dihitung merah di profil serta Kelengkapan Data. Murid Calon tidak dihitung karena NIS-nya belum terbit. NIS tetap tidak menghalangi simpan (lihat 130).
+- NISN yang kosong tidak lagi merah dan tidak ikut angka merah tab. Isiannya ditandai "Menunggu EMIS" berwarna kuning.
+- Filter "Belum punya NISN" ditambahkan di tabel Murid dan Kelengkapan Data.
+
+**Tambah Murid tidak memblokir simpan (130)**
+- Meninjau ulang keputusan kelompok 6 yang menyamakan isian wajib Tambah Murid dengan formulir PPDB. Isian minimum disamakan dengan impor Excel: Nama Lengkap, Jenis Kelamin, dan Tanggal Aktif. Isian wajib lain tidak menghalangi simpan dan langsung dihitung merah setelah disimpan, seperti Ubah Murid.
+- Format tetap diperiksa jika diisi, misalnya NIK 16 angka dan NIK yang tidak boleh ganda.
+
+**Huruf kapital per kata (126)**
+- Meninjau ulang keputusan kelompok 6. Aturan huruf kapital otomatis berlaku per kata, bukan per teks: kata yang seluruhnya huruf kecil diberi huruf besar di awal ("Budi santoso" menjadi "Budi Santoso"), kata yang seluruhnya kapital dirapikan kecuali singkatan terdaftar, dan kata campuran ("McDonald") dibiarkan.
+- Huruf setelah tanda hubung ikut besar ("al-fatih" menjadi "Al-Fatih"), huruf setelah apostrof tidak ("nur'aini" menjadi "Nur'aini"). "bin", "binti", dan "dan" tetap huruf kecil.
+- Berlaku untuk semua isian di daftar huruf kapital otomatis (alur 4), termasuk dari impor. Data lama yang tidak diubah tetap tidak disentuh.
+
+**Anak Ke dan Jumlah Saudara Kandung (144)**
+- Jumlah Saudara Kandung berarti saudara tanpa menghitung anak itu. Anak Ke paling besar Jumlah Saudara Kandung + 1.
+- Diperiksa langsung di peramban saat keduanya terisi dan diperiksa ulang di server, dengan pesan "Anak Ke paling besar [N], karena jumlah saudara kandung [M]." Di bawah Jumlah Saudara Kandung ditambah keterangan "Tidak termasuk anak ini."
+- Berlaku di formulir PPDB, Tambah dan Ubah Murid, dan setiap form lain yang memuat kedua isian. Baris impor Excel yang bertentangan ditolak.
+
+**Salman Alfarisi tidak tampil (143)**
+- Tidak dikerjakan. Pemilik projek lupa menghapus poin ini. Penyebabnya saringan periode bawaan Pendaftaran, bukan data hilang.
 
 ## Putaran 1 (selesai): urutan, model, dan effort
 
