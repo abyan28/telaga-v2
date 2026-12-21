@@ -49,7 +49,8 @@ class PembagianTabungan
 
     /**
      * Potongan per tagihan dari tagihan terpilih dan saldo, mengikuti aturan bayar dari tabungan: dari tagihan paling
-     * lama, tagihan yang tidak boleh dicicil hanya jika saldo cukup melunasinya. Hasilnya id tagihan ke jumlah.
+     * lama, dan tagihan terakhir yang terjangkau dibayar sebagian sebesar sisa saldo, termasuk tagihan yang tidak boleh
+     * dicicil (keputusan 185). Hasilnya id tagihan ke jumlah.
      *
      * @param  list<int>  $idTagihan
      * @return array<int, int>
@@ -62,6 +63,6 @@ class PembagianTabungan
 
         $tagihan = self::tagihanAnak($murid)->only($idTagihan)->values();
 
-        return PembagianPembayaran::usulan($tagihan, min($saldo, (int) $tagihan->sum(fn (Tagihan $t): int => $t->sisa())));
+        return PembagianPembayaran::usulan($tagihan, min($saldo, (int) $tagihan->sum(fn (Tagihan $t): int => $t->sisa())), true);
     }
 }

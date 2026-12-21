@@ -8,6 +8,7 @@ use App\Actions\Keuangan\BatalkanSetoran;
 use App\Actions\Keuangan\BayarDariTabungan;
 use App\Actions\Keuangan\BayarPenagihanDariTabungan;
 use App\Actions\Keuangan\CatatKas;
+use App\Actions\Keuangan\CatatPembayaran;
 use App\Actions\Keuangan\PostingSetoran;
 use App\Actions\Keuangan\SerahkanTabungan;
 use App\Actions\Keuangan\SetoranLangsung;
@@ -355,24 +356,36 @@ class TabunganTest extends TestCase
         Notification::assertSentTo($wali, PembayaranSah::class);
     }
 
-    public function test_bayar_dari_tabungan_mengikuti_aturan_cicil_dan_bukti_menunggu(): void
+    public function test_bayar_dari_tabungan_boleh_sebagian_untuk_semua_jenis_dan_menolak_bukti_menunggu(): void
     {
         $this->setorLangsung($this->aisyah, 100_000);
         $pangkal = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::UangPangkal, ['nama' => 'Uang Pangkal', 'nominal' => 300_000]);
         $spp = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP Maret 2027', 'bulan' => '2027-03-01', 'nominal' => 160_000]);
         $bayar = fn (array $tagihan) => app(BayarDariTabungan::class)->handle($this->bendahara, ['murid_id' => $this->aisyah->id, 'tagihan' => $tagihan]);
 
-        // Tidak boleh dicicil dan saldo kurang: ditolak.
-        $this->assertDitolak(fn () => $bayar([$spp->id]), 'tagihan');
         // Tagihan murid lain: ditolak.
         $this->assertDitolak(fn () => $bayar([$this->buatTagihanUji($this->bima)->id]), 'tagihan');
 
-        // Boleh dicicil: dibayar sebesar saldo.
-        $pembayaran = $bayar([$pangkal->id]);
+        // Tidak boleh dicicil dan saldo kurang: dibayar sebagian sebesar saldo (keputusan 185, Task 14.9).
+        $pembayaran = $bayar([$spp->id]);
         $this->assertSame(100_000, $pembayaran->jumlah);
+        $this->assertSame(StatusTagihan::Sebagian, $this->statusTagihan($spp));
+        $this->assertSame(0, $this->saldo($this->aisyah));
+        // Saldo nol: ditolak, saldo tidak pernah di bawah nol.
+        $this->assertDitolak(fn () => $bayar([$pangkal->id]), 'tagihan');
+
+        // Sisa SPP dibayar wali dengan aturan cicil biasa: bagian harus sama dengan sisanya.
+        $sppSegar = Tagihan::query()->findOrFail($spp->id);
+        $this->assertSame(60_000, $sppSegar->sisa());
+        $this->assertDitolak(fn () => app(CatatPembayaran::class)->handle($this->bendahara, ['tagihan' => [$spp->id], 'jumlah' => 30_000, 'metode' => 'tunai', 'tanggal_bayar' => '2027-03-10', 'pembagian' => [$spp->id => 30_000]]), 'pembagian');
+        app(CatatPembayaran::class)->handle($this->bendahara, ['tagihan' => [$spp->id], 'jumlah' => 60_000, 'metode' => 'tunai', 'tanggal_bayar' => '2027-03-10']);
+        $this->assertSame(StatusTagihan::Lunas, $this->statusTagihan($spp));
+
+        // Boleh dicicil: dibayar sebesar saldo.
+        $this->setorLangsung($this->aisyah, 100_000);
+        $this->assertSame(100_000, $bayar([$pangkal->id])->jumlah);
         $this->assertSame(StatusTagihan::Sebagian, $this->statusTagihan($pangkal));
         $this->assertSame(0, $this->saldo($this->aisyah));
-        $this->assertDitolak(fn () => $bayar([$pangkal->id]), 'tagihan');
 
         // Tagihan berbukti Menunggu verifikasi: ditolak.
         $this->setorLangsung($this->aisyah, 50_000);
@@ -385,7 +398,45 @@ class TabunganTest extends TestCase
         $this->assertDitolak(fn () => $bayar([$kegiatan->id]), 'tagihan');
     }
 
-    public function test_bayar_sekaligus_satu_penagihan_melewati_murid_yang_tidak_dapat_dibayar(): void
+    /**
+     * Semua kemungkinan bayar sebagian dari tabungan (Task 14.9): beberapa tagihan tidak boleh dicicil dari yang paling
+     * lama, saldo habis sebelum tagihan terakhir, pembatalan mengembalikan saldo dan status, serta pencairan akhir tahun.
+     */
+    public function test_bayar_sebagian_dari_tabungan_beberapa_tagihan_pembatalan_dan_pencairan(): void
+    {
+        $maret = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP Maret 2027', 'bulan' => '2027-03-01', 'nominal' => 160_000, 'jatuh_tempo' => '2027-03-10']);
+        $april = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP April 2027', 'bulan' => '2027-04-01', 'nominal' => 160_000, 'jatuh_tempo' => '2027-04-10']);
+        $kegiatan = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::BiayaKegiatan, ['nominal' => 50_000, 'jatuh_tempo' => '2027-05-31']);
+        $bayar = fn (array $tagihan) => app(BayarDariTabungan::class)->handle($this->bendahara, ['murid_id' => $this->aisyah->id, 'tagihan' => $tagihan]);
+
+        // Saldo 200.000: Maret lunas, April sebagian 40.000, walau keduanya tidak boleh dicicil.
+        $this->setorLangsung($this->aisyah, 200_000);
+        $pembayaran = $bayar([$april->id, $maret->id]);
+        $this->assertSame([$maret->id => 160_000, $april->id => 40_000], $pembayaran->pembagian()->pluck('jumlah', 'tagihan_id')->all());
+        $this->assertSame(StatusTagihan::Lunas, $this->statusTagihan($maret));
+        $this->assertSame(StatusTagihan::Sebagian, $this->statusTagihan($april));
+        $this->assertSame(0, $this->saldo($this->aisyah));
+
+        // Pembatalan mengembalikan saldo dan status, dan kas tetap seimbang.
+        $kasSebelum = $this->saldoKas($this->tunai);
+        app(BatalkanPembayaran::class)->handle($this->bendahara, $pembayaran, 'Salah pilih');
+        $this->assertSame(200_000, $this->saldo($this->aisyah));
+        $this->assertSame(StatusTagihan::BelumDibayar, $this->statusTagihan($april));
+        $this->assertSame($kasSebelum, $this->saldoKas($this->tunai));
+
+        // Saldo habis sebelum sampai ke tagihan terakhir yang dipilih: ditolak tanpa mengubah apa pun.
+        $this->assertDitolak(fn () => $bayar([$maret->id, $april->id, $kegiatan->id]), 'tagihan');
+        $this->assertSame(200_000, $this->saldo($this->aisyah));
+
+        // Pencairan akhir tahun memakai aturan yang sama: April dipotong sebagian, orang tua menerima nol.
+        Carbon::setTestNow('2027-05-20 09:00:00');
+        $hasil = app(SerahkanTabungan::class)->handle($this->bendahara, $this->aisyah, ['tagihan' => [$maret->id, $april->id], 'akun_kas_id' => $this->tunai->id, 'penerima' => 'Ibu Aisyah']);
+        $this->assertSame(['potongan' => 200_000, 'diterima' => 0], $hasil);
+        $this->assertSame(StatusTagihan::Sebagian, $this->statusTagihan($april));
+        $this->assertSame(0, $this->saldo($this->aisyah));
+    }
+
+    public function test_bayar_sekaligus_satu_penagihan_membayar_sebagian_dan_melewati_saldo_nol(): void
     {
         $penagihan = Penagihan::query()->create(['jenis_tagihan_id' => $this->jenis(KodeJenisTagihan::BiayaKegiatan)->id, 'nama' => 'Outbound', 'nominal' => 50_000, 'jatuh_tempo' => '2027-05-31', 'sasaran' => ['label' => 'Kelas A1']]);
         $tagihan = [];
@@ -399,15 +450,14 @@ class TabunganTest extends TestCase
 
         $hasil = app(BayarPenagihanDariTabungan::class)->handle($this->bendahara, $penagihan);
 
-        $this->assertSame(1, $hasil['dibayar']);
-        $this->assertSame(['Bima', 'Citra'], array_keys($hasil['dilewati']));
+        // Bima (saldo 30.000 untuk tagihan 50.000 yang tidak boleh dicicil) kini dibayar sebagian (Task 14.9).
+        $this->assertSame(2, $hasil['dibayar']);
         // Temuan gerbang 3.11 (T11): alasan singkat tanpa mengulang nama murid, karena nama sudah jadi judul butir.
-        $namaTagihan = $tagihan[$this->bima->id]->nama;
-        $this->assertSame("Saldo Rp30.000 belum cukup untuk melunasi {$namaTagihan} Rp50.000 (tidak boleh dicicil).", $hasil['dilewati']['Bima']);
-        $this->assertSame('Saldo tabungan nol.', $hasil['dilewati']['Citra']);
+        $this->assertSame(['Citra' => 'Saldo tabungan nol.'], $hasil['dilewati']);
         $this->assertSame(StatusTagihan::Lunas, $this->statusTagihan($tagihan[$this->aisyah->id]));
+        $this->assertSame(StatusTagihan::Sebagian, $this->statusTagihan($tagihan[$this->bima->id]));
         $this->assertSame(20_000, $this->saldo($this->aisyah));
-        $this->assertSame(30_000, $this->saldo($this->bima));
+        $this->assertSame(0, $this->saldo($this->bima));
     }
 
     // Penarikan
@@ -551,9 +601,11 @@ class TabunganTest extends TestCase
         $this->assertEqualsCanonicalizing([$sppLama->id, $sppApril->id], $usulan);
         $this->assertSame([$sppLama->id => 160_000, $sppApril->id => 160_000], PembagianTabungan::potongan($this->aisyah, $usulan, 500_000));
 
-        // Bendahara boleh menambah SPP Mei yang belum jatuh tempo. Jika saldo tidak cukup melunasinya, Mei tidak dipotong.
+        // Bendahara boleh menambah SPP Mei yang belum jatuh tempo. Jika saldo tidak cukup melunasinya, Mei dipotong sebagian
+        // sebesar sisa saldo walau SPP tidak boleh dicicil (Task 14.9).
         $this->assertSame([$sppLama->id => 160_000, $sppApril->id => 160_000, $sppMei->id => 160_000], PembagianTabungan::potongan($this->aisyah, [...$usulan, $sppMei->id], 500_000));
-        $this->assertSame([$sppLama->id => 160_000, $sppApril->id => 160_000], PembagianTabungan::potongan($this->aisyah, [...$usulan, $sppMei->id], 400_000));
+        $this->assertSame([$sppLama->id => 160_000, $sppApril->id => 160_000, $sppMei->id => 80_000], PembagianTabungan::potongan($this->aisyah, [...$usulan, $sppMei->id], 400_000));
+        $this->assertSame([$sppLama->id => 100_000], PembagianTabungan::potongan($this->aisyah, $usulan, 100_000));
 
         $hasil = app(SerahkanTabungan::class)->handle($this->bendahara, $this->aisyah, ['tagihan' => $usulan, 'akun_kas_id' => $this->tunai->id, 'penerima' => 'Ibu Aisyah']);
 

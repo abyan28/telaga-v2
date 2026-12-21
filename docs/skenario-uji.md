@@ -681,7 +681,7 @@ Pakai `Zidan Alfarizi Ramadhan` (saldo Rp257.000).
 3. ❌ Pada Zidan, Tarik Tunai: Tanggal hari ini, Akun Kas bawaan, Nominal `1000000`, Penerima pilih nama pertama di daftar. → Ditolak.
 4. ❌ Tarik Tunai: Nominal `20000`, Penerima nama pertama, Keterangan dikosongkan (di luar bulan pembagian). → Ditolak, ada peringatan.
 5. ✅ Tarik Tunai: Nominal `20000`, Penerima nama pertama, Keterangan `Keperluan keluarga`. → Saldo turun. Batalkan Penarikan (alasan `Salah catat`) → kembali.
-6. ❌ Bayar Tagihan pada `Fitri Handayani Kusuma` (saldo Rp6.000): Tanggal hari ini, Akun Kas bawaan, centang satu SPP. → Ditolak, saldo tidak cukup.
+6. ✅ Bayar Tagihan pada `Fitri Handayani Kusuma` (saldo Rp6.000): Tanggal hari ini, Akun Kas bawaan, centang satu SPP. → SPP itu berstatus Sebagian dengan terbayar Rp6.000, saldo tabungan Rp0. Membayar sisanya di Catat Pembayaran dengan jumlah kurang dari sisa tetap ditolak (SPP tidak boleh dicicil).
 7. ✅ Bayar Tagihan pada Zidan: Tanggal hari ini, Akun Kas bawaan, centang "Buku Kegiatan Kelompok B". → Lunas, saldo turun, ada kuitansi.
 8. ✅ Mutasi. → Saldo berjalan benar baris demi baris.
 
@@ -1280,7 +1280,7 @@ Kata sandi semua akun di bagian ini `password`.
 2. Masuk `admin`, Pengaturan, isian **Bulan Pembagian Tabungan** diubah menjadi `Desember`, simpan. Masuk `bendahara`.
 3. ✅ Buka menu **Pembagian Akhir Tahun**. → Tidak ada peringatan "Sekarang bukan bulan pembagian" (di bulan lain peringatan itu muncul). Saring Kelas `B2`.
    - a. Baris `Naura Anindita Setiawan`: Saldo Rp256.000, Potongan Rp160.000 (SPP Agustus 2026), Diterima Orang Tua Rp96.000.
-   - b. Tekan **Atur Potongan** pada Naura, centang juga `SPP September 2026`, tekan Simpan Potongan. → Pemberitahuan kuning "Tidak terpotong: SPP September 2026 (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya)." Potongan tetap Rp160.000.
+   - b. Tekan **Atur Potongan** pada Naura, centang juga `SPP September 2026`, tekan Simpan Potongan. → Potongan menjadi Rp256.000: SPP Agustus 2026 Rp160.000 dan SPP September 2026 sebagian Rp96.000, Diterima Orang Tua Rp0. Buka lagi Atur Potongan, hapus centang SPP September 2026, simpan. → Potongan kembali Rp160.000.
    - c. Tekan **Cetak Tanda Terima** (tombol di atas tabel). → Tab baru berisi tanda terima kelas B2, Naura dengan potongan Rp160.000 dan diterima Rp96.000.
    - d. Tekan **Serahkan** pada Naura: Akun Kas `Kas Tunai`, Penerima `Rudi Setiawan`, tekan Sudah Diserahkan. → "Tabungan Naura Anindita Setiawan diserahkan. Diterima orang tua Rp96.000." Barisnya hilang dari daftar.
    - e. Centang `Najwa Salma Lesmana` (Rp25.000) dan `Maryam Husna Halim` (Rp5.000), tekan **Serahkan** di bilah atas: Akun Kas `Kas Tunai`, Penerima biarkan pilihan pertama di tiap baris, Sudah Diserahkan. → "2 anak diserahkan."

@@ -31,13 +31,14 @@ class PembagianPembayaran
 
     /**
      * Usulan pembagian: mulai dari tagihan paling lama, setiap tagihan mendapat sisanya jika uang cukup. Jika tidak cukup,
-     * tagihan yang boleh dicicil mendapat sisa uang, sedangkan yang tidak boleh dicicil dilewati. Hasilnya id tagihan ke
-     * jumlah bagian, hanya yang lebih dari 0. Uang yang tidak terbagi dibiarkan (pemeriksaan akan menolaknya).
+     * tagihan yang boleh dicicil mendapat sisa uang, sedangkan yang tidak boleh dicicil dilewati. Dengan `$semuaBolehSebagian`
+     * (bayar dari tabungan, keputusan 185), semua tagihan boleh mendapat sisa uang. Hasilnya id tagihan ke jumlah bagian,
+     * hanya yang lebih dari 0. Uang yang tidak terbagi dibiarkan (pemeriksaan akan menolaknya).
      *
      * @param  Collection<int, Tagihan>  $tagihan
      * @return array<int, int>
      */
-    public static function usulan(Collection $tagihan, int $jumlah): array
+    public static function usulan(Collection $tagihan, int $jumlah, bool $semuaBolehSebagian = false): array
     {
         $hasil = [];
         $uang = max(0, $jumlah);
@@ -52,7 +53,7 @@ class PembagianPembayaran
             if ($uang >= $sisa) {
                 $hasil[$satu->id] = $sisa;
                 $uang -= $sisa;
-            } elseif ($satu->bolehDicicil()) {
+            } elseif ($semuaBolehSebagian || $satu->bolehDicicil()) {
                 $hasil[$satu->id] = $uang;
                 $uang = 0;
             }

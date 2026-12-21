@@ -365,23 +365,19 @@ class TabunganHalamanTest extends TestCase
     }
 
     /**
-     * Temuan gerbang 3.11 (T8): tagihan yang tidak boleh dicicil dan lebih besar dari saldo diberi keterangan di Atur
-     * Potongan, dan pesan hasilnya menyebut tagihan yang tidak terpotong beserta alasannya.
+     * Temuan gerbang 3.11 (T8), diganti Task 14.9: tagihan yang tidak boleh dicicil dan lebih besar dari saldo kini
+     * dipotong sebagian sebesar saldo; tagihan yang tidak kebagian saldo disebut di pesan hasilnya.
      */
-    public function test_atur_potongan_menjelaskan_tagihan_yang_tidak_terpotong(): void
+    public function test_atur_potongan_memotong_sebagian_dan_menyebut_tagihan_yang_tidak_terpotong(): void
     {
-        $spp = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP Mei 2027', 'bulan' => '2027-05-01', 'nominal' => 160_000, 'jatuh_tempo' => '2027-05-31']);
+        $april = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP April 2027', 'bulan' => '2027-04-01', 'nominal' => 160_000, 'jatuh_tempo' => '2027-04-30']);
+        $mei = $this->buatTagihanUji($this->aisyah, KodeJenisTagihan::Spp, ['nama' => 'SPP Mei 2027', 'bulan' => '2027-05-01', 'nominal' => 160_000, 'jatuh_tempo' => '2027-05-31']);
         $this->setor($this->aisyah, 30_000);
         $this->actingAs($this->bendahara);
 
-        $this->assertSame(
-            [$spp->id => 'Tidak boleh dicicil, dan saldo Rp30.000 belum cukup melunasinya.'],
-            PembagianAkhirTahun::keteranganPilihanPotongan($this->aisyah->fresh(), 30_000),
-        );
-
         Livewire::test(PembagianAkhirTahun::class)
-            ->callAction(TestAction::make('aturPotongan')->table($this->aisyah), ['tagihan' => [$spp->id]])
-            ->assertNotified(Notifikasi::lama(NotifikasiFilament::make()->warning()->title('Potongan Aisyah menjadi Rp0.')->body('Tidak terpotong: SPP Mei 2027 (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya).')));
+            ->callAction(TestAction::make('aturPotongan')->table($this->aisyah), ['tagihan' => [$april->id, $mei->id]])
+            ->assertNotified(Notifikasi::lama(NotifikasiFilament::make()->warning()->title('Potongan Aisyah menjadi Rp30.000.')->body('Tidak terpotong: SPP Mei 2027 (sisa saldo sudah habis).')));
     }
 
     public function test_cetak_tanda_terima_hanya_untuk_pemegang_izin_pembagian(): void

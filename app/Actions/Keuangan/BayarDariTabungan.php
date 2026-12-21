@@ -26,7 +26,9 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Bendahara membayar tagihan dari tabungan murid (alur 7, Bayar tagihan dari tabungan). Pembayarannya langsung Sah
+ * Bendahara membayar tagihan dari tabungan murid (alur 7, Bayar tagihan dari tabungan). Tabungan boleh membayar
+ * sebagian sebesar saldo untuk semua jenis tagihan, termasuk yang tidak boleh dicicil (keputusan 185, Task 14.9); sisanya
+ * dibayar wali dengan aturan cicil biasa, dan saldo tidak pernah kurang dari nol. Pembayarannya langsung Sah
  * lewat `CatatPembayaran::simpanSah()`, lalu saldo tabungan berkurang dan akun kas mendapat titipan keluar sebesar uang
  * masuknya, sehingga saldo akun tidak berubah.
  */
@@ -66,9 +68,9 @@ class BayarDariTabungan
     }
 
     /**
-     * Inti bayar dari tabungan untuk tagihan yang sudah dikunci. Jumlahnya usulan 3.3 yang dibatasi saldo: tagihan yang
-     * tidak boleh dicicil hanya dibayar jika saldo cukup melunasinya, dan setiap tagihan yang dipilih harus mendapat
-     * bagian. Dipakai juga bayar sekaligus satu penagihan dan pembagian akhir tahun (tanpa pemeriksaan izin).
+     * Inti bayar dari tabungan untuk tagihan yang sudah dikunci. Jumlahnya usulan 3.3 yang dibatasi saldo, dengan semua
+     * tagihan boleh dibayar sebagian, dan setiap tagihan yang dipilih harus mendapat bagian. Dipakai juga bayar sekaligus
+     * satu penagihan dan pencairan akhir tahun (tanpa pemeriksaan izin).
      *
      * @param  Collection<int, Tagihan>  $tagihan
      */
@@ -90,13 +92,11 @@ class BayarDariTabungan
         }
 
         $totalSisa = (int) $tagihan->sum(fn (Tagihan $t): int => $t->sisa());
-        $pembagian = PembagianPembayaran::usulan($tagihan, min($rekening->saldo, $totalSisa));
+        $pembagian = PembagianPembayaran::usulan($tagihan, min($rekening->saldo, $totalSisa), true);
 
         foreach (PembagianPembayaran::urutkan($tagihan) as $satu) {
             if (! isset($pembagian[$satu->id])) {
-                throw ValidationException::withMessages(['tagihan' => $satu->bolehDicicil()
-                    ? 'Saldo '.Rupiah::format($rekening->saldo)." sudah habis sebelum sampai ke {$satu->nama}."
-                    : 'Saldo '.Rupiah::format($rekening->saldo)." belum cukup untuk melunasi {$satu->nama} ".Rupiah::format($satu->sisa()).' (tidak boleh dicicil).']);
+                throw ValidationException::withMessages(['tagihan' => 'Saldo '.Rupiah::format($rekening->saldo)." sudah habis sebelum sampai ke {$satu->nama}."]);
             }
         }
 

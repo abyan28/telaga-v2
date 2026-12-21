@@ -479,7 +479,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Status | Arti |
 |---|---|
 | Belum dibayar | Belum ada pembayaran yang Sah |
-| Sebagian | Sudah dicicil, belum lunas (khusus jenis yang boleh dicicil) |
+| Sebagian | Sudah dicicil, belum lunas. Jenis yang tidak boleh dicicil hanya dapat berstatus ini karena sebagian sisanya dibayar dari tabungan (bagian 7) |
 | Lunas | Total pembayaran yang Sah sama dengan nominal tagihan |
 | Dibatalkan | Tagihan salah dibuat. Wajib diisi alasannya. |
 
@@ -537,7 +537,7 @@ Ada empat cara mencatat pembayaran:
 - Satu pembayaran boleh mencakup beberapa tagihan, termasuk tagihan beberapa anak dari wali yang sama.
 - Sistem membagi jumlah bayar mulai dari tagihan yang paling lama. Bendahara boleh mengubah pembagian itu sebelum menandai pembayaran Sah.
 - Jumlah bayar tidak boleh melebihi total sisa tagihan yang dipilih. Tidak ada saldo titipan.
-- Untuk jenis yang tidak boleh dicicil, bagian yang masuk ke satu tagihan harus sama dengan sisa tagihan itu.
+- Untuk jenis yang tidak boleh dicicil, bagian yang masuk ke satu tagihan harus sama dengan sisa tagihan itu. Pengecualiannya bayar dari tabungan (bagian 7).
 - Satu tagihan hanya boleh punya satu bukti yang Menunggu verifikasi. Selama bukti itu belum disahkan atau ditolak, tagihan itu juga tidak dapat dicatat langsung oleh Bendahara atau dibayar dari tabungan, agar tidak terbayar dua kali. Tagihan lain milik anak yang sama tetap dapat dibayar, termasuk dengan bukti baru. Contoh: bukti SPP masih menunggu, lalu tagihan rekreasi terbit. Wali tetap dapat mengunggah bukti untuk tagihan rekreasi.
 
 ### Koreksi dan pengembalian
@@ -653,9 +653,9 @@ Tabungan hanya dapat keluar dengan dua cara: membayar tagihan, atau ditarik tuna
 - Bendahara memilih tagihan, lalu membayarnya dari tabungan murid. Sekolah tidak menunggu permintaan wali.
 - Dapat dilakukan untuk satu murid, atau sekaligus untuk satu tagihan banyak murid, misalnya biaya kegiatan satu kelas.
 - Pembayarannya langsung Sah, mendapat kuitansi, dan wali menerima email seperti pembayaran biasa (lihat bagian 6).
-- Tagihan yang tidak boleh dicicil hanya dapat dibayar dari tabungan jika saldo cukup untuk melunasinya.
+- Tabungan boleh membayar sebagian sebesar saldo untuk semua jenis tagihan, termasuk yang tidak boleh dicicil. Tagihan dibayar dari yang paling lama, dan tagihan terakhir yang terjangkau dibayar sebagian sebesar sisa saldo. Setiap tagihan yang dipilih harus kebagian saldo. Sisanya dibayar wali seperti biasa: untuk jenis yang tidak boleh dicicil, bagian dari wali tetap harus sama dengan sisa tagihan (keputusan 185, Task 14.9).
 - Tagihan yang masih punya bukti transfer Menunggu verifikasi tidak dapat dibayar dari tabungan, agar tidak terbayar dua kali.
-- Pada pembayaran sekaligus, murid yang saldonya kurang atau tagihannya masih punya bukti Menunggu verifikasi dilewati, lalu ditampilkan ke Bendahara.
+- Pada pembayaran sekaligus, murid yang saldonya kurang dibayar sebagian sebesar saldonya. Murid yang saldonya nol atau tagihannya masih punya bukti Menunggu verifikasi dilewati, lalu ditampilkan ke Bendahara.
 - Kegiatan sekolah yang dibiayai dari tabungan tetap ditagih sebagai Biaya kegiatan (lihat bagian 6), lalu dibayar dengan cara ini. Dengan begitu, uangnya tercatat sebagai uang masuk sekolah.
 
 **Penarikan tunai**

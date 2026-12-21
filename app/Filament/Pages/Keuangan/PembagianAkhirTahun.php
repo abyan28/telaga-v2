@@ -275,14 +275,14 @@ class PembagianAkhirTahun extends Page implements HasTable
             ->icon('lucide-scissors')
             ->color('gray')
             ->modalHeading(fn (Murid $record): string => "Atur Potongan {$record->nama_lengkap}")
-            ->modalDescription(fn (Murid $record): string => 'Saldo '.Rupiah::format((int) $record->getAttribute('saldo_tabungan')).'. Tagihan dipotong dari yang paling lama. Tagihan yang tidak boleh dicicil hanya dipotong jika saldo cukup melunasinya.')
+            ->modalDescription(fn (Murid $record): string => 'Saldo '.Rupiah::format((int) $record->getAttribute('saldo_tabungan')).'. Tagihan dipotong dari yang paling lama. Jika saldo tidak cukup, tagihan terakhir dipotong sebagian sebesar sisa saldo.')
             ->modalSubmitActionLabel('Simpan Potongan')
             ->schema(fn (Murid $record): array => [
                 CheckboxList::make('tagihan')
                     ->label('Tagihan yang Dipotong')
                     ->options(PembagianTabungan::dapatDipotong($record)->orderBy('jatuh_tempo')->get()
-                        ->mapWithKeys(fn (Tagihan $t): array => [$t->id => "{$t->nama} · jatuh tempo {$t->jatuh_tempo->format('d/m/Y')} · sisa ".Rupiah::format($t->sisa())])->all())
-                    ->descriptions(self::keteranganPilihanPotongan($record, (int) $record->getAttribute('saldo_tabungan'))),
+                        ->mapWithKeys(fn (Tagihan $t): array => [$t->id => "{$t->nama} · jatuh tempo {$t->jatuh_tempo->format('d/m/Y')} · sisa ".Rupiah::format($t->sisa())])->all()),
+
             ])
             ->fillForm(fn (Murid $record): array => ['tagihan' => $this->tagihanPotongan($record)])
             ->action(function (Murid $record, array $data): void {
@@ -290,27 +290,13 @@ class PembagianAkhirTahun extends Page implements HasTable
                 $rincian = $this->rincianPotongan($record);
                 $tidakTerpotong = Tagihan::query()->with('jenis')->whereKey($this->potongan[$record->id])->orderBy('jatuh_tempo')->get()
                     ->reject(fn (Tagihan $t): bool => ($rincian[$t->id] ?? 0) > 0)
-                    ->map(fn (Tagihan $t): string => $t->nama.($t->bolehDicicil() ? ' (sisa saldo sudah habis)' : ' (tidak boleh dicicil, dan sisa saldo belum cukup melunasinya)'));
+                    ->map(fn (Tagihan $t): string => $t->nama.' (sisa saldo sudah habis)');
 
                 Notification::make()
                     ->title('Potongan '.$record->nama_lengkap.' menjadi '.Rupiah::format(array_sum($rincian)).'.')
                     ->when($tidakTerpotong->isEmpty(), fn (Notification $n) => $n->success(), fn (Notification $n) => Notifikasi::lama($n->warning()->body('Tidak terpotong: '.$tidakTerpotong->implode(', ').'.')))
                     ->send();
             });
-    }
-
-    /**
-     * Keterangan di bawah pilihan Atur Potongan: tagihan yang tidak boleh dicicil dan sisanya melebihi saldo anak
-     * tidak akan terpotong (alur 7, Bayar tagihan dari tabungan).
-     *
-     * @return array<int, string>
-     */
-    public static function keteranganPilihanPotongan(Murid $murid, int $saldo): array
-    {
-        return PembagianTabungan::dapatDipotong($murid)->get()
-            ->filter(fn (Tagihan $t): bool => ! $t->bolehDicicil() && $t->sisa() > $saldo)
-            ->mapWithKeys(fn (Tagihan $t): array => [$t->id => 'Tidak boleh dicicil, dan saldo '.Rupiah::format($saldo).' belum cukup melunasinya.'])
-            ->all();
     }
 
     /**

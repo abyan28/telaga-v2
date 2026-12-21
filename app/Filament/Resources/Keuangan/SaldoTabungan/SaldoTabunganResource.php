@@ -286,7 +286,7 @@ class SaldoTabunganResource extends Resource
             ->icon('lucide-receipt')
             ->visible(fn (Murid $record): bool => Gate::allows('tabungan.transaksi') && (int) $record->getAttribute('saldo_tabungan') > 0)
             ->modalHeading(fn (Murid $record): string => "Bayar Tagihan dari Tabungan {$record->nama_lengkap}")
-            ->modalDescription(fn (Murid $record): string => 'Saldo '.Rupiah::format((int) $record->getAttribute('saldo_tabungan')).'. Tagihan dibayar dari yang paling lama. Tagihan yang tidak boleh dicicil hanya dibayar jika saldo cukup melunasinya. Pembayaran langsung Sah dan wali dikabari.')
+            ->modalDescription(fn (Murid $record): string => 'Saldo '.Rupiah::format((int) $record->getAttribute('saldo_tabungan')).'. Tagihan dibayar dari yang paling lama. Jika saldo tidak cukup, tagihan terakhir dibayar sebagian sebesar sisa saldo, dan sisanya dibayar wali seperti biasa. Pembayaran langsung Sah dan wali dikabari.')
             ->modalSubmitActionLabel('Bayar dari Tabungan')
             ->schema(fn (Murid $record): array => [
                 CheckboxList::make('tagihan')
