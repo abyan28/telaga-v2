@@ -13,6 +13,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Absensi\AbsenSaya;
 use App\Filament\Pages\Absensi\JamKerjaPegawai;
 use App\Filament\Resources\Absensi\TitikAbsen\Pages\ManageTitikAbsen;
+use App\Filament\Resources\Absensi\TitikAbsen\TitikAbsenResource;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\HariLibur;
 use App\Models\Absensi\TitikAbsen;
@@ -24,6 +25,7 @@ use App\Support\Absensi\JarakLokasi;
 use App\Support\Absensi\KalenderSekolah;
 use App\Support\Pengaturan;
 use Carbon\Carbon;
+use Filament\Schemas\Schema;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -226,6 +228,22 @@ class AbsenPegawaiTest extends TestCase
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());
         Livewire::test(ManageTitikAbsen::class)->assertOk()->assertSee('Gedung 1');
         Livewire::test(JamKerjaPegawai::class)->assertOk()->assertSee('Rabu')->call('simpan')->assertHasNoFormErrors();
+    }
+
+    public function test_formulir_titik_lokasi_memuat_peta_dengan_radius_dan_lokasi_saya(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());
+
+        // Isi jendela Filament tidak terbaca dari html() Livewire, jadi formulirnya dirender langsung dengan jalur state tertentu.
+        $halaman = Livewire::test(ManageTitikAbsen::class)->instance();
+        $this->assertInstanceOf(ManageTitikAbsen::class, $halaman);
+        $html = Schema::make($halaman)->statePath('mountedActions.0.data')->components(TitikAbsenResource::formulir())->toHtml();
+
+        // Peta Leaflet (Task 14.18): jalur isian mengikuti state formulir jendela, dengan radius dan tombol lokasi saya.
+        $this->assertStringContainsString('Peta untuk memilih titik absen', $html);
+        $this->assertStringContainsString('Pakai Lokasi Saya', $html);
+        $this->assertStringContainsString('\u0022radius\u0022:\u0022mountedActions.0.data.radius\u0022', $html);
+        $this->assertStringContainsString('\u0022lintang\u0022:\u0022mountedActions.0.data.lintang\u0022', $html);
     }
 
     public function test_absen_lewat_halaman_menyimpan_catatan_dan_penolakan_tidak_menyimpan(): void

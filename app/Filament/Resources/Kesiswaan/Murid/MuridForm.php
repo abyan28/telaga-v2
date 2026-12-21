@@ -29,6 +29,7 @@ use App\Enums\Kesiswaan\WaktuTempuh;
 use App\Enums\Kesiswaan\YangMembiayai;
 use App\Filament\Forms\AlamatBertingkat;
 use App\Filament\Forms\DatePicker;
+use App\Filament\Forms\PetaKoordinat;
 use App\Filament\Forms\Select;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
@@ -284,11 +285,12 @@ class MuridForm
                     ->helperText('Tombol Hitung Otomatis mengirim lokasi rumah ke layanan peta OpenRouteService untuk memperkirakan jarak dan waktu tempuh, boleh diubah. © openrouteservice.org by HeiGIT | Map data © OpenStreetMap contributors'),
                 self::pilih('waktu_tempuh', 'Waktu Tempuh', WaktuTempuh::class)->required(self::wajib('waktu_tempuh')),
                 TextInput::make('nama_kepala_keluarga')->required(self::wajib('nama_kepala_keluarga'))->label('Nama Kepala Keluarga')->maxLength(100),
+                PetaKoordinat::make()->isian()->denganLokasiSaya()->hanyaIndonesia()->judul('Geser pin ke rumah anak', 'Peta untuk memilih lokasi rumah anak', 'rumah anak'),
                 TextInput::make('lintang')
                     ->required(self::wajib('lintang'))
                     ->label('Lintang')
                     ->numeric()
-                    ->helperText('Koordinat rumah, di wilayah Indonesia ('.AturanIsianMurid::LINTANG_MIN.' sampai '.AturanIsianMurid::LINTANG_MAKS.'). Wali biasanya mengisinya lewat peta di portal.')
+                    ->helperText('Koordinat rumah, di wilayah Indonesia ('.AturanIsianMurid::LINTANG_MIN.' sampai '.AturanIsianMurid::LINTANG_MAKS.'). Terisi dari peta di atas, yang juga dipakai wali di portal.')
                     ->extraInputAttributes(['inputmode' => 'decimal']),
                 TextInput::make('bujur')
                     ->required(self::wajib('bujur'))

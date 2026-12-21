@@ -73,6 +73,14 @@ class IsiSitusTest extends TestCase
         }
     }
 
+    public function test_tab_kontak_memuat_peta_lokasi_sekolah_tanpa_tombol_lokasi_saya(): void
+    {
+        $this->actingAs($this->operator)->get(IsiHalaman::getUrl())->assertOk()
+            ->assertSee('Peta untuk memilih lokasi sekolah di situs')
+            ->assertSee('data.titik_peta.lintang')
+            ->assertDontSee('Pakai Lokasi Saya');
+    }
+
     public function test_peran_lain_tidak_dapat_menyimpan_lewat_action(): void
     {
         $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();

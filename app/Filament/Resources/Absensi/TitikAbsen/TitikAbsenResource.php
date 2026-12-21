@@ -5,6 +5,7 @@ namespace App\Filament\Resources\Absensi\TitikAbsen;
 use App\Actions\Absensi\HapusTitikAbsen;
 use App\Actions\Absensi\SimpanTitikAbsen;
 use App\Filament\Clusters\MenuAbsensiPegawai;
+use App\Filament\Forms\PetaKoordinat;
 use App\Filament\Resources\Absensi\TitikAbsen\Pages\ManageTitikAbsen;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
@@ -53,9 +54,10 @@ class TitikAbsenResource extends Resource
     {
         return [
             TextInput::make('nama')->label('Nama Titik')->placeholder('Gedung 1')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+            PetaKoordinat::make()->isian('lintang', 'bujur', 'radius')->denganLokasiSaya()->judul('Geser pin ke titik absen', 'Peta untuk memilih titik absen', 'titik absen'),
             TextInput::make('lintang')
                 ->label('Lintang')
-                ->helperText('Misalnya -6.3629569. Klik kanan titik di Google Maps, lalu salin angka pertama.')
+                ->helperText('Terisi dari peta. Dapat juga disalin dari Google Maps: klik kanan titik, lalu salin angka pertama, misalnya -6.3629569.')
                 ->required()
                 ->numeric()
                 ->minValue(-90)
@@ -63,7 +65,7 @@ class TitikAbsenResource extends Resource
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('bujur')
                 ->label('Bujur')
-                ->helperText('Misalnya 107.3782270 (angka kedua).')
+                ->helperText('Terisi dari peta. Dari Google Maps, angka kedua, misalnya 107.3782270.')
                 ->required()
                 ->numeric()
                 ->minValue(-180)
@@ -71,7 +73,7 @@ class TitikAbsenResource extends Resource
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
             TextInput::make('radius')
                 ->label('Radius (Meter)')
-                ->helperText('Perbesar jika pegawai di dalam gedung sering ditolak.')
+                ->helperText('Lingkaran di peta mengikuti radius. Perbesar jika pegawai di dalam gedung sering ditolak.')
                 ->required()
                 ->integer()
                 ->minValue(5)

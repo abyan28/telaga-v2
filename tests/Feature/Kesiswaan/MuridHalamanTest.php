@@ -177,6 +177,16 @@ class MuridHalamanTest extends TestCase
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'tambah')->count());
     }
 
+    public function test_formulir_murid_memuat_peta_koordinat_rumah_terbatas_indonesia(): void
+    {
+        $this->sebagai(PeranBawaan::Operator);
+
+        $this->get('/staf/murid/tambah')->assertOk()
+            ->assertSee('Peta untuk memilih lokasi rumah anak')
+            ->assertSee('Pakai Lokasi Saya')
+            ->assertSee('data.lintang');
+    }
+
     public function test_tambah_murid_dengan_isian_minimum_dan_anak_ke_melebihi_batas_ditolak(): void
     {
         $this->sebagai(PeranBawaan::Operator);

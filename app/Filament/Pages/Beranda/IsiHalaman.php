@@ -11,6 +11,7 @@ use App\Enums\Beranda\GambarPembiasaan;
 use App\Enums\Beranda\IkonKegiatan;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\KunciPengaturan;
+use App\Filament\Forms\PetaKoordinat;
 use App\Filament\Forms\Select;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
@@ -316,6 +317,7 @@ class IsiHalaman extends Page
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
                     TextInput::make(KunciPengaturan::KontakJamLayanan->value)->label('Jam Layanan')->placeholder('Senin–Jumat, 07.00–12.00')->maxLength(100)
                         ->extraInputAttributes(ValidasiPeramban::atribut()),
+                    PetaKoordinat::make()->isian(KunciPengaturan::TitikPeta->value.'.lintang', KunciPengaturan::TitikPeta->value.'.bujur')->judul('Geser pin ke lokasi sekolah', 'Peta untuk memilih lokasi sekolah di situs', 'lokasi sekolah'),
                     TextInput::make(KunciPengaturan::TitikPeta->value.'.lintang')->label('Lintang Peta')
                         ->placeholder((string) KunciPengaturan::TitikPeta->bawaan()['lintang'])
                         ->helperText('Salin dari Google Maps. Kosongkan keduanya untuk memakai titik bawaan.')
