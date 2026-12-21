@@ -288,4 +288,25 @@ class BeritaGaleriTest extends TestCase
             ->assertDontSee('data-karya', false);
         $this->get(route('berita.daftar'))->assertOk()->assertSee('Belum ada berita');
     }
+
+    public function test_simpan_dan_terbitkan_ada_di_bawah_formulir_dan_hanya_untuk_draf(): void
+    {
+        $this->actingAs($this->operator);
+        $berita = Berita::query()->create([
+            'judul' => 'Berita Draf', 'slug' => 'berita-draf', 'isi' => '<p>Halo.</p>', 'status' => StatusBerita::Draf, 'dibuat_oleh_id' => $this->operator->id,
+        ]);
+
+        $uji = Livewire::test(UbahBerita::class, ['record' => $berita->id])
+            ->assertDontSeeHtml('fi-header-actions-ctn')
+            ->assertSee('Simpan dan Terbitkan');
+        $halaman = $uji->instance();
+        $this->assertInstanceOf(UbahBerita::class, $halaman);
+        $this->assertSame([], $halaman->getCachedHeaderActions());
+
+        $uji->callAction('terbitkan');
+        $this->assertSame(StatusBerita::Terbit, $berita->refresh()->status);
+
+        // Berita yang sudah terbit tidak menawarkan Simpan dan Terbitkan lagi.
+        Livewire::test(UbahBerita::class, ['record' => $berita->id])->assertDontSee('Simpan dan Terbitkan');
+    }
 }

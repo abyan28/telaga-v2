@@ -6,6 +6,7 @@ use App\Actions\Rapor\SimpanLatarRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\AksiContohRapor;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Notifikasi;
 use App\Models\Sistem\Akun;
@@ -34,6 +35,8 @@ use UnitEnum;
  */
 class TampilanRapor extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static string|UnitEnum|null $navigationGroup = 'Rapor';
 
     protected static ?string $title = 'Latar dan Logo Rapor';

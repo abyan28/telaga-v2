@@ -403,4 +403,24 @@ class SuratKeluarTest extends TestCase
         $this->assertSame(1, $butir->jumlah);
         $this->assertStringContainsString('tab=draf', (string) $butir->url);
     }
+
+    public function test_tombol_surat_ada_di_kartu_bukan_di_kepala_halaman(): void
+    {
+        $surat = $this->draf();
+        $this->actingAs($this->operator);
+
+        // Lihat Surat: tombol di kepala kartu Rincian, kepala halaman kosong.
+        Livewire::test(LihatSurat::class, ['record' => $surat->id])
+            ->assertSeeHtml('telaga-aksi-kartu')
+            ->assertDontSeeHtml('fi-header-actions-ctn')
+            ->assertActionVisible('terbitkan');
+
+        // Ubah Surat: Pratinjau PDF di bawah formulir, tidak di kepala halaman.
+        $ubah = Livewire::test(UbahSurat::class, ['record' => $surat->id])
+            ->assertDontSeeHtml('fi-header-actions-ctn')
+            ->assertSee('Pratinjau PDF');
+        $halaman = $ubah->instance();
+        $this->assertInstanceOf(UbahSurat::class, $halaman);
+        $this->assertSame([], $halaman->getCachedHeaderActions());
+    }
 }

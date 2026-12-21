@@ -110,8 +110,7 @@ class IsiSitusTest extends TestCase
                 'situs_misi' => [['teks' => 'Misi satu'], ['teks' => 'Misi dua']],
                 'situs_ppdb_berikutnya' => 'Oktober 2027',
                 'situs_tanya_jawab_ppdb' => [['pertanyaan' => 'Usia berapa?', 'jawaban' => 'Empat tahun.']],
-                'kontak_telepon' => '0267 123456',
-                'kontak_whatsapp' => '0812-3456-7890',
+                'kontak_whatsapp' => '081234567890',
                 'kontak_email' => 'info@contoh.sch.id',
                 'kontak_jam_layanan' => 'Senin–Jumat',
                 'titik_peta' => ['lintang' => '-6.3', 'bujur' => '107.3'],
@@ -192,6 +191,8 @@ class IsiSitusTest extends TestCase
             ['situs_tanya_jawab_ppdb' => [['pertanyaan' => 'Apa?', 'jawaban' => '']]],
             ['kontak_email' => 'bukan-email'],
             ['kontak_whatsapp' => 'abc'],
+            ['kontak_whatsapp' => '0812-3456-7890'],
+            ['kontak_whatsapp' => '+6281234567890'],
             ['titik_peta' => ['lintang' => '100', 'bujur' => '0']],
         ] as $nilai) {
             try {

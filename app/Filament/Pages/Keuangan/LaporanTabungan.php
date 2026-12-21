@@ -36,7 +36,7 @@ class LaporanTabungan extends Page
 
     protected static ?string $slug = 'laporan-tabungan';
 
-    protected static string|BackedEnum|null $navigationIcon = 'lucide-hand-coins';
+    protected static string|BackedEnum|null $navigationIcon = 'lucide-vault';
 
     protected static ?int $navigationSort = 3;
 

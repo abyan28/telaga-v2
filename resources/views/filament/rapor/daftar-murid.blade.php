@@ -1,6 +1,9 @@
 {{-- Daftar rapor murid di halaman Pengisian Rapor (spec 7.3): status, kemajuan, dan tautan ke isian. --}}
 {{-- Jarak dipasang inline karena kelas Tailwind kustom tidak selalu ikut dibangun di tema panel. --}}
 <div style="display: flex; flex-direction: column; gap: 0.75rem;" data-rapor="daftar">
+    {{-- Tombol PDF kelas dan Ajukan Semua (Task 14.5 lanjutan): di kartu daftar, bukan di kepala halaman. --}}
+    <x-aksi-kartu style="justify-content: flex-end;" />
+
     @if ($pesan)
         <div class="rounded-lg border border-warning-300 bg-warning-50 text-sm text-warning-800 dark:border-warning-500/30 dark:bg-warning-500/10 dark:text-warning-300" style="padding: 0.75rem 1rem;" data-keadaan="pesan">{{ $pesan }}</div>
     @endif

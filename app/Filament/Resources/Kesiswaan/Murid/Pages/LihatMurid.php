@@ -199,7 +199,7 @@ class LihatMurid extends ViewRecord
                 ], 3)->columnSpanFull(),
                 $manager(TagihanRelationManager::class),
                 $manager(PembayaranRelationManager::class),
-                KerangkaProfil::kartu('Mutasi Tabungan (20 Terakhir)', 'lucide-hand-coins', [
+                KerangkaProfil::kartu('Mutasi Tabungan (20 Terakhir)', 'lucide-vault', [
                     View::make('filament.keuangan.mutasi-tabungan')
                         ->viewData(fn (): array => ['baris' => array_slice(app(BukuTabungan::class)->riwayat($murid), 0, 20)]),
                 ], 1)->columnSpanFull()

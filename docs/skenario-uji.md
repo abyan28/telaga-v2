@@ -189,7 +189,7 @@ Kerjakan per tab. Di tiap tab, coba yang salah dulu baru yang benar.
 
 1. ❌ Tab Keuangan, Tanggal Pembuatan SPP: isi `0`, simpan; lalu `29`, simpan. Tab Kelas dan PPDB, Batas Bayar Biaya Pendaftaran (Hari): isi `-5`, simpan; lalu `91`, simpan. → Ditolak, tiap isian ditandai di tabnya (batas yang sah: 1 sampai 28, dan 1 sampai 90).
 2. ✅ Tanggal Pembuatan SPP `15` dan Batas Bayar Biaya Pendaftaran `10`, simpan, muat ulang. → Nilainya tetap 15 dan 10. Kembalikan: kosongkan keduanya, simpan (kosong berarti bawaan 1 dan 7).
-3. ❌ Tab Kontak Sekolah: Email Sekolah `sekolah.mail.test` (tanpa @), simpan; lalu `sekolah@`. Telepon `0267abc123`. WhatsApp `08123x56789`. → Ditolak, tiap isian ditandai (peramban bisa menahan lebih dulu; nomor hanya boleh angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter).
+3. ❌ Tab Kontak Sekolah: Email Sekolah `sekolah.mail.test` (tanpa @), simpan; lalu `sekolah@`. WhatsApp `08123x56789`, lalu `0812-3456-7890`. → Ditolak, tiap isian ditandai (peramban bisa menahan lebih dulu; nomor hanya boleh angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter).
 4. ✅ Isi **Surat dan Penanda Tangan**: penanda tangan = akun `kepala`, jabatan `Kepala RA`. → Tersimpan. (Dipakai E1 dan surat.)
 5. ❌ Surat: Format Nomor Surat `SURAT/{kode}/{bulan}/{tahun}` (tanpa `{urut}`), simpan. → Ditolak: "Format nomor surat wajib memuat {urut}, {bulan}, dan {tahun}, agar nomor tidak ganda." Kosongkan isiannya lagi (kosong berarti bawaan).
 6. ❌ Hari Sekolah dan Rapor: lepas semua centang, simpan. → Ditolak, Hari Sekolah wajib diisi.

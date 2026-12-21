@@ -316,7 +316,7 @@ class SaldoTabunganResource extends Resource
 
         return Action::make('tarik')
             ->label('Tarik Tunai')
-            ->icon('lucide-hand-coins')
+            ->icon('lucide-vault')
             ->color('warning')
             ->visible(fn (Murid $record): bool => Gate::allows('tabungan.transaksi') && (int) $record->getAttribute('saldo_tabungan') > 0)
             ->modalHeading(fn (Murid $record): string => "Tarik Tunai Tabungan {$record->nama_lengkap}")

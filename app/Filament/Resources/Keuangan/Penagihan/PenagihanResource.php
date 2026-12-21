@@ -172,7 +172,7 @@ class PenagihanResource extends Resource
                     ->url(fn (Penagihan $record): string => TagihanResource::getUrl('index', ['filters' => ['penagihan_id' => ['value' => $record->id]]])),
                 Action::make('bayarDariTabungan')
                     ->label('Bayar dari Tabungan')
-                    ->icon('lucide-hand-coins')
+                    ->icon('lucide-vault')
                     ->visible(fn (Penagihan $record): bool => Gate::allows('tabungan.transaksi') && $record->tagihan()->belumLunas()->exists())
                     ->modalHeading(fn (Penagihan $record): string => "Bayar {$record->nama} dari Tabungan")
                     ->modalDescription('Setiap tagihan yang belum lunas dibayar dari tabungan muridnya, satu pembayaran per murid. Murid yang saldonya nol, saldonya kurang untuk tagihan yang tidak boleh dicicil, atau tagihannya masih punya bukti Menunggu verifikasi dilewati.')

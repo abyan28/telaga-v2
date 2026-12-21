@@ -68,7 +68,6 @@ class Pengaturan extends Page
         KunciPengaturan::SkIzinOperasional,
         KunciPengaturan::Alamat,
         KunciPengaturan::Kota,
-        KunciPengaturan::KontakTelepon,
         KunciPengaturan::KontakWhatsapp,
         KunciPengaturan::KontakEmail,
         KunciPengaturan::KontakJamLayanan,
@@ -239,21 +238,14 @@ class Pengaturan extends Page
                 ]),
 
                 KerangkaProfil::tabForm('Kontak Sekolah', 'lucide-phone', 'Tampil di kaki situs sekolah.', 2, [
-                    TextInput::make(KunciPengaturan::KontakTelepon->value)
-                        ->label('Telepon')
-                        ->tel()
-                        ->maxLength(30)
-                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
-                            'pattern' => '[0-9+\-\s()]{6,30}',
-                            'title' => 'Nomor telepon berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.',
-                        ])),
                     TextInput::make(KunciPengaturan::KontakWhatsapp->value)
                         ->label('WhatsApp')
-                        ->tel()
-                        ->maxLength(30)
+                        ->inputMode('numeric')
+                        ->maxLength(14)
+                        ->helperText('Angka saja, tanpa spasi, tanda + atau -. Tanda baca ditambahkan otomatis saat tampil.')
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
-                            'pattern' => '[0-9+\-\s()]{6,30}',
-                            'title' => 'Nomor WhatsApp berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.',
+                            'pattern' => '[0-9]{9,14}',
+                            'title' => 'Nomor WhatsApp hanya berisi angka, 9 sampai 14 digit.',
                         ])),
                     TextInput::make(KunciPengaturan::KontakEmail->value)
                         ->label('Email Sekolah')

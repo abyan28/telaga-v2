@@ -71,11 +71,11 @@ class PratinjauSitusTest extends TestCase
             'situs_fasilitas' => [['gambar' => null, 'nama' => 'Ruang baca']],
             'situs_jadwal_harian' => [['jam' => null, 'kegiatan' => 'Ikrar pagi']],
             'situs_program_kelas' => [['nama' => null, 'usia' => 'Usia 4 tahun']],
-            'kontak_telepon' => '0267 123456',
+            'kontak_whatsapp' => '026712345678',
             'titik_peta' => ['lintang' => '-6.3', 'bujur' => null],
         ]);
 
-        foreach (['Menanam', 'Memberi salam', 'Ruang baca', 'Ikrar pagi', 'Usia 4 tahun', '0267 123456', 'Peta Google Maps tampil di situs.'] as $teks) {
+        foreach (['Menanam', 'Memberi salam', 'Ruang baca', 'Ikrar pagi', 'Usia 4 tahun', '0267-1234-5678', 'Peta Google Maps tampil di situs.'] as $teks) {
             $this->assertStringContainsString($teks, $html);
         }
     }

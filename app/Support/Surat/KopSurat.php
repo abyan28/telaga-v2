@@ -4,6 +4,7 @@ namespace App\Support\Surat;
 
 use App\Enums\Sistem\KunciPengaturan;
 use App\Support\Pengaturan;
+use App\Support\Sistem\FormatNomorTelepon;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Drivers\Gd\Driver;
 use Intervention\Image\ImageManager;
@@ -42,7 +43,7 @@ class KopSurat
             ]),
             'alamat' => $teks(KunciPengaturan::Alamat) === '' ? '' : 'Alamat : '.$teks(KunciPengaturan::Alamat),
             'kontak' => $gabung([
-                $teks(KunciPengaturan::KontakTelepon) === '' ? '' : 'Telp. '.$teks(KunciPengaturan::KontakTelepon),
+                $teks(KunciPengaturan::KontakWhatsapp) === '' ? '' : 'WA '.FormatNomorTelepon::tampil($teks(KunciPengaturan::KontakWhatsapp)),
                 $teks(KunciPengaturan::KontakEmail),
             ]),
             'kota' => $teks(KunciPengaturan::Kota),

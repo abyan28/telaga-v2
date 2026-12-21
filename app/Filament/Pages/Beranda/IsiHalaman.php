@@ -309,10 +309,9 @@ class IsiHalaman extends Page
 
                 KerangkaProfil::tabForm('Kontak', 'lucide-phone', 'Alamat diambil dari Pengaturan. Bagian ini tidak tampil jika alamat dan semua kontak kosong. Nomor WhatsApp juga dipakai tombol WhatsApp.', 2, [
                     $this->isianJudul(BagianSitus::Kontak)->columnSpanFull(),
-                    TextInput::make(KunciPengaturan::KontakTelepon->value)->label('Telepon')->tel()->maxLength(30)
-                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9+\-\s()]{6,30}', 'title' => 'Nomor telepon berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.'])),
-                    TextInput::make(KunciPengaturan::KontakWhatsapp->value)->label('WhatsApp')->tel()->maxLength(30)
-                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9+\-\s()]{6,30}', 'title' => 'Nomor WhatsApp berisi angka, spasi, dan tanda + - ( ), 6 sampai 30 karakter.'])),
+                    TextInput::make(KunciPengaturan::KontakWhatsapp->value)->label('WhatsApp')->inputMode('numeric')->maxLength(14)
+                        ->helperText('Angka saja. Tanda baca ditambahkan otomatis saat tampil.')
+                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor WhatsApp hanya berisi angka, 9 sampai 14 digit.'])),
                     TextInput::make(KunciPengaturan::KontakEmail->value)->label('Email Sekolah')->email()->maxLength(150)
                         ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['autocapitalize' => 'none', 'spellcheck' => 'false'])),
                     TextInput::make(KunciPengaturan::KontakJamLayanan->value)->label('Jam Layanan')->placeholder('Senin–Jumat, 07.00–12.00')->maxLength(100)

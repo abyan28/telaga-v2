@@ -16,8 +16,7 @@
     $alamat = $pengaturan->ambil(KunciPengaturan::Alamat);
     $kota = $pengaturan->ambil(KunciPengaturan::Kota);
     $kontak = collect([
-        ($t = $pengaturan->ambil(KunciPengaturan::KontakTelepon)) ? 'Telp. '.$t : null,
-        ($w = $pengaturan->ambil(KunciPengaturan::KontakWhatsapp)) ? 'WA '.$w : null,
+        ($w = $pengaturan->ambil(KunciPengaturan::KontakWhatsapp)) ? 'WA '.\App\Support\Sistem\FormatNomorTelepon::tampil($w) : null,
         $pengaturan->ambil(KunciPengaturan::KontakEmail) ?: null,
     ])->filter()->implode(' · ');
 

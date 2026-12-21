@@ -6,6 +6,7 @@ use App\Actions\Absensi\CatatAbsenPegawai;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\PengajuanKetidakhadiranResource;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\JenisKetidakhadiran;
@@ -29,6 +30,8 @@ use Illuminate\Support\Facades\Auth;
  */
 class AbsenSaya extends Page
 {
+    use DenganAksiDiKartu;
+
     protected static ?string $title = 'Absen Saya';
 
     protected static ?string $navigationLabel = 'Absen Saya';

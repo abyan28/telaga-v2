@@ -9,6 +9,7 @@ use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
 use App\Enums\Sistem\Izin;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\PilihanKelasRapor;
@@ -40,6 +41,7 @@ use UnitEnum;
  */
 class PengisianRapor extends Page
 {
+    use DenganAksiDiKartu;
     use PilihanKelasRapor;
 
     protected static string|UnitEnum|null $navigationGroup = 'Rapor';

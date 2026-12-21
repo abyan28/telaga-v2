@@ -143,7 +143,7 @@ class LandingPageTest extends TestCase
     {
         $this->assertSame(['whatsapp', 'instagram', 'facebook', 'youtube'], array_column(app(IsiSitus::class)->medsos(), 'jenis'));
 
-        $this->atur(KunciPengaturan::KontakWhatsapp, '0812 3456 7890');
+        $this->atur(KunciPengaturan::KontakWhatsapp, '081234567890');
         $this->atur(KunciPengaturan::MedsosInstagram, 'https://www.instagram.com/akun_uji');
 
         $this->get('/')->assertSee('href="https://wa.me/6281234567890"', false)

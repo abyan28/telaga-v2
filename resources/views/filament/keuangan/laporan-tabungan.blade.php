@@ -3,7 +3,7 @@
     $rupiah = fn (?int $n): string => \App\Support\Rupiah::format($n);
 @endphp
 <div class="space-y-4" data-laporan="tabungan">
-    <x-filament::section icon="lucide-hand-coins">
+    <x-filament::section icon="lucide-vault">
         <x-slot name="heading">Rekap {{ $laporan['dari']->format('d/m/Y') }} sampai {{ $laporan['sampai']->format('d/m/Y') }}</x-slot>
         <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">

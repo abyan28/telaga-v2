@@ -6,6 +6,7 @@ use App\Actions\Beranda\SimpanBerita;
 use App\Actions\Beranda\UbahStatusBerita;
 use App\Enums\Beranda\StatusBerita;
 use App\Filament\Resources\Beranda\Berita\BeritaResource;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Beranda\Berita;
@@ -19,6 +20,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahBerita extends EditRecord
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
     use DenganPratinjauBerita;
 
@@ -35,6 +37,19 @@ class UbahBerita extends EditRecord
     {
         /** @var Berita $record */
         return JalankanAksi::coba(fn () => app(SimpanBerita::class)->handle(JalankanAksi::pelaku(), $data, $record));
+    }
+
+    /**
+     * Tombol di bawah formulir: Simpan, Simpan dan Terbitkan (hanya draf), dan Batal. Aksinya didaftarkan lewat
+     * getHeaderActions() tetapi digambar di sini, bukan di kepala halaman (Task 14.5 lanjutan).
+     *
+     * @return array<int, Action>
+     */
+    protected function getFormActions(): array
+    {
+        $terbitkan = $this->aksiTerdaftar('terbitkan');
+
+        return array_values(array_filter([$this->getSaveFormAction(), $terbitkan, $this->getCancelFormAction()]));
     }
 
     /**

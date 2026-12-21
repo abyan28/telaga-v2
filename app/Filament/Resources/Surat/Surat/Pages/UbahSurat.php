@@ -4,6 +4,7 @@ namespace App\Filament\Resources\Surat\Surat\Pages;
 
 use App\Actions\Surat\UbahDrafSurat;
 use App\Filament\Resources\Surat\Surat\SuratResource;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Surat\Surat;
@@ -17,6 +18,7 @@ use Illuminate\Database\Eloquent\Model;
  */
 class UbahSurat extends EditRecord
 {
+    use DenganAksiDiKartu;
     use DenganBerandaDiRute;
 
     protected static string $resource = SuratResource::class;
@@ -41,6 +43,17 @@ class UbahSurat extends EditRecord
     {
         /** @var Surat $record */
         return JalankanAksi::coba(fn () => app(UbahDrafSurat::class)->handle(JalankanAksi::pelaku(), $record, $data));
+    }
+
+    /**
+     * Tombol di bawah formulir: Simpan, Pratinjau PDF (memakai isi yang sudah tersimpan), dan Batal. Aksinya
+     * didaftarkan lewat getHeaderActions() tetapi digambar di sini, bukan di kepala halaman (Task 14.5 lanjutan).
+     *
+     * @return array<int, Action>
+     */
+    protected function getFormActions(): array
+    {
+        return array_values(array_filter([$this->getSaveFormAction(), $this->aksiTerdaftar('pratinjau'), $this->getCancelFormAction()]));
     }
 
     /**

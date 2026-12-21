@@ -11,6 +11,8 @@ use App\Enums\Surat\StatusSurat;
 use App\Enums\Surat\UkuranKertas;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Surat\Surat\SuratResource;
+use App\Filament\Support\AksiKartu;
+use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganTabAsal;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
@@ -38,6 +40,7 @@ use Illuminate\Support\HtmlString;
  */
 class LihatSurat extends ViewRecord
 {
+    use DenganAksiDiKartu;
     use DenganTabAsal;
 
     protected static string $resource = SuratResource::class;
@@ -96,7 +99,7 @@ class LihatSurat extends ViewRecord
     public function infolist(Schema $schema): Schema
     {
         return $schema->columns(1)->components([
-            Section::make('Rincian')->icon('lucide-info')->columns(3)->schema([
+            Section::make('Rincian')->icon('lucide-info')->columns(3)->afterHeader([AksiKartu::bilah()])->schema([
                 TextEntry::make('status')->label('Status')->badge()
                     ->formatStateUsing(fn (StatusSurat $state): string => $state->label())
                     ->color(fn (StatusSurat $state): string => $state->warna()),

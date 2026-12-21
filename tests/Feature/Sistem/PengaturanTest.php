@@ -57,7 +57,7 @@ class PengaturanTest extends TestCase
             $this->assertArrayHasKey('', $kunci->aturan(), $kunci->value);
         }
 
-        $this->assertCount(63, KunciPengaturan::cases());
+        $this->assertCount(62, KunciPengaturan::cases());
     }
 
     public function test_nilai_tersimpan_menggantikan_bawaan_dan_kosong_kembali_ke_bawaan(): void
@@ -117,7 +117,9 @@ class PengaturanTest extends TestCase
             'NSM kurang dari 12 digit' => [['nsm' => '1012321'], 'nsm'],
             'NSM lebih dari 12 digit' => [['nsm' => '1012332150027'], 'nsm'],
             'jabatan penanda tangan terlalu panjang' => [['jabatan_penanda_surat' => str_repeat('a', 101)], 'jabatan_penanda_surat'],
-            'telepon berisi huruf' => [['kontak_telepon' => 'abc123'], 'kontak_telepon'],
+            'WhatsApp berisi huruf' => [['kontak_whatsapp' => 'abc123'], 'kontak_whatsapp'],
+            'WhatsApp bertanda baca' => [['kontak_whatsapp' => '0812-3456-7890'], 'kontak_whatsapp'],
+            'WhatsApp terlalu pendek' => [['kontak_whatsapp' => '0812345'], 'kontak_whatsapp'],
             'batas pindahan pada tanggal yang tidak ada' => [['batas_pindahan_kelompok_b' => ['hari' => 31, 'bulan' => 2]], 'batas_pindahan_kelompok_b.hari'],
             'hari sekolah tidak dikenal' => [['hari_sekolah' => ['senin', 'bukanhari']], 'hari_sekolah.1'],
             'format nomor surat tanpa urut' => [['format_nomor_surat' => 'tanpa-penanda'], 'format_nomor_surat'],
@@ -152,7 +154,7 @@ class PengaturanTest extends TestCase
             'titik_peta' => ['lintang' => -8.65, 'bujur' => 115.21],
             'situs_fakta' => [['nilai' => '2002', 'keterangan' => 'mendidik anak usia dini sejak']],
             'format_nomor_surat' => '{urut}/RA/{kode}/{bulan}/{tahun}',
-            'kontak_telepon' => '+62 361 123-456',
+            'kontak_whatsapp' => '08123456789',
         ]);
 
         $this->assertSame(['senin', 'selasa'], $this->pembaca()->ambil(KunciPengaturan::HariSekolah));

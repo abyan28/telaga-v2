@@ -128,7 +128,7 @@ class SimpanPengaturan
             KunciPengaturan::SitusTanyaJawabPpdb, KunciPengaturan::SitusPpdbBerikutnya,
             KunciPengaturan::SitusJudulBagian, KunciPengaturan::SitusProgramKelas, KunciPengaturan::SitusKegiatan,
             KunciPengaturan::SitusJadwalHarian, KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas,
-            KunciPengaturan::KontakTelepon, KunciPengaturan::KontakWhatsapp, KunciPengaturan::KontakEmail,
+            KunciPengaturan::KontakWhatsapp, KunciPengaturan::KontakEmail,
             KunciPengaturan::KontakJamLayanan, KunciPengaturan::MedsosInstagram, KunciPengaturan::MedsosFacebook,
             KunciPengaturan::MedsosYoutube, KunciPengaturan::TitikPeta,
         ];

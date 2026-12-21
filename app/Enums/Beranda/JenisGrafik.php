@@ -66,7 +66,7 @@ enum JenisGrafik: string
             self::KemajuanRapor => 'lucide-notebook-pen',
             self::ArusKas => 'lucide-arrow-left-right',
             self::SaldoKas => 'lucide-landmark',
-            self::UangKas => 'lucide-hand-coins',
+            self::UangKas => 'lucide-vault',
             self::Tunggakan => 'lucide-circle-alert',
             self::PpdbTahunan => 'lucide-trending-up',
             self::PpdbPeriode => 'lucide-clipboard-list',

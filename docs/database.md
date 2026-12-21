@@ -307,8 +307,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `situs_jadwal_harian` | Daftar jadwal sehari, paling banyak 10: jam, kegiatan, dan keterangan. Ditampilkan urut jam | kosong | 13 |
 | `situs_pembiasaan` | Daftar pembiasaan islami, paling banyak 8: ilustrasi, judul, dan keterangan | kosong | 13 |
 | `situs_fasilitas` | Daftar fasilitas, paling banyak 8: ilustrasi, nama, dan keterangan | kosong | 13 |
-| `kontak_telepon` | Teks | kosong | 13 |
-| `kontak_whatsapp` | Teks | 0851-1950-0027 | 13 (juga tombol WhatsApp, lewat `https://wa.me/6285119500027`) |
+| `kontak_whatsapp` | Teks, angka saja 9 sampai 14 digit | 085119500027 | 13 (tampil sebagai `0851-1950-0027` lewat `FormatNomorTelepon`; juga tombol WhatsApp, lewat `https://wa.me/6285119500027`). Sekolah tidak punya isian telepon terpisah |
 | `kontak_email` | Teks | kosong | 13 |
 | `kontak_jam_layanan` | Teks | kosong | 13 |
 | `medsos_instagram` | Alamat lengkap akun | https://www.instagram.com/alkautsarceria_ | 13 (tombol media sosial) |

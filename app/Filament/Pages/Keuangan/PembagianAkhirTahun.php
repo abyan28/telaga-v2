@@ -320,7 +320,7 @@ class PembagianAkhirTahun extends Page implements HasTable
     {
         return Action::make('serahkan')
             ->label('Serahkan')
-            ->icon('lucide-hand-coins')
+            ->icon('lucide-vault')
             ->color('success')
             ->modalHeading(fn (Murid $record): string => "Serahkan Tabungan {$record->nama_lengkap}")
             ->modalDescription(fn (Murid $record): string => 'Potongan '.Rupiah::format(array_sum($this->rincianPotongan($record))).' dicatat sebagai pembayaran dari tabungan. Sisanya, '
@@ -343,7 +343,7 @@ class PembagianAkhirTahun extends Page implements HasTable
     {
         return BulkAction::make('serahkanMassal')
             ->label('Serahkan')
-            ->icon('lucide-hand-coins')
+            ->icon('lucide-vault')
             ->modalHeading('Serahkan Tabungan Anak yang Dicentang')
             ->modalDescription('Potongan setiap anak dicatat sebagai pembayaran dari tabungan, dan sisanya sebagai penarikan tunai.')
             ->modalWidth(Width::ThreeExtraLarge)

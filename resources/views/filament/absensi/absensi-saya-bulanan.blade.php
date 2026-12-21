@@ -1,6 +1,7 @@
 {{-- Rekap dan rincian bulanan milik pegawai sendiri di halaman Absen Saya (spec 8.2). --}}
 <x-filament::section icon="lucide-history" data-halaman="absensi-saya">
     <x-slot name="heading">Absensi Saya per Bulan</x-slot>
+    <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
 
     <div style="display: flex; flex-direction: column; gap: 1rem;">
         <label class="text-sm" style="display: flex; align-items: center; gap: 0.5rem;">

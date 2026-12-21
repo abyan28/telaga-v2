@@ -107,9 +107,6 @@
                             @if ($kontak['whatsapp'])
                                 <li>WhatsApp {{ $kontak['whatsapp'] }}</li>
                             @endif
-                            @if ($kontak['telepon'])
-                                <li>Telepon {{ $kontak['telepon'] }}</li>
-                            @endif
                             @if ($kontak['jam'])
                                 <li>{{ $kontak['jam'] }}</li>
                             @endif

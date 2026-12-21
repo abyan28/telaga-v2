@@ -13,6 +13,7 @@ use App\Models\Keuangan\JenisTagihan;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Support\Pengaturan;
 use App\Support\Rupiah;
+use App\Support\Sistem\FormatNomorTelepon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Storage;
 
@@ -306,13 +307,12 @@ class IsiSitus
      * Isi bagian Kontak beserta tautannya, atau null jika alamat dan semua kontak kosong. Titik peta punya nilai
      * bawaan, sehingga tidak membuat bagian ini tampil sendirian.
      *
-     * @return array{alamat: ?string, telepon: ?string, urlTelepon: ?string, whatsapp: ?string, urlWhatsapp: ?string, email: ?string, jam: ?string, urlPeta: string, urlBingkaiPeta: string}|null
+     * @return array{alamat: ?string, whatsapp: ?string, urlWhatsapp: ?string, email: ?string, jam: ?string, urlPeta: string, urlBingkaiPeta: string}|null
      */
     public function kontak(): ?array
     {
         $isi = [
             'alamat' => $this->teks(KunciPengaturan::Alamat),
-            'telepon' => $this->teks(KunciPengaturan::KontakTelepon),
             'whatsapp' => $this->teks(KunciPengaturan::KontakWhatsapp),
             'email' => $this->teks(KunciPengaturan::KontakEmail),
             'jam' => $this->teks(KunciPengaturan::KontakJamLayanan),
@@ -322,13 +322,17 @@ class IsiSitus
             return null;
         }
 
+        $nomorWa = $isi['whatsapp'];
+
         /** @var array{lintang: float|int, bujur: float|int} $titik */
         $titik = $this->pengaturan->ambil(KunciPengaturan::TitikPeta);
         [$lintang, $bujur] = [(float) $titik['lintang'], (float) $titik['bujur']];
 
+        // Nomor tersimpan sebagai angka; tanda baca baru ditambahkan untuk tampilan.
+        $isi['whatsapp'] = $isi['whatsapp'] === null ? null : FormatNomorTelepon::tampil($isi['whatsapp']);
+
         return $isi + [
-            'urlTelepon' => $isi['telepon'] === null ? null : 'tel:'.preg_replace('/[^0-9+]/', '', $isi['telepon']),
-            'urlWhatsapp' => $this->urlWhatsapp($isi['whatsapp']),
+            'urlWhatsapp' => $this->urlWhatsapp($nomorWa),
             'urlPeta' => "https://www.google.com/maps/search/?api=1&query={$lintang},{$bujur}",
             'urlBingkaiPeta' => "https://maps.google.com/maps?q={$lintang},{$bujur}&z=17&hl=id&output=embed",
         ];

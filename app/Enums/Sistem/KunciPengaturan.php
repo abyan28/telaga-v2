@@ -70,7 +70,6 @@ enum KunciPengaturan: string
     case SitusJadwalHarian = 'situs_jadwal_harian';
     case SitusPembiasaan = 'situs_pembiasaan';
     case SitusFasilitas = 'situs_fasilitas';
-    case KontakTelepon = 'kontak_telepon';
     case KontakWhatsapp = 'kontak_whatsapp';
     case KontakEmail = 'kontak_email';
     case KontakJamLayanan = 'kontak_jam_layanan';
@@ -143,7 +142,6 @@ enum KunciPengaturan: string
             self::SitusJadwalHarian => 'Jadwal Sehari',
             self::SitusPembiasaan => 'Pembiasaan Islami',
             self::SitusFasilitas => 'Fasilitas',
-            self::KontakTelepon => 'Telepon',
             self::KontakWhatsapp => 'WhatsApp',
             self::KontakEmail => 'Email Sekolah',
             self::KontakJamLayanan => 'Jam Layanan',
@@ -179,7 +177,7 @@ enum KunciPengaturan: string
             self::TitikPeta => ['lintang' => -6.3629569, 'bujur' => 107.3782270],
             self::SitusJudul => 'Tempat anak {kata} dengan gembira',
             self::SitusKataBerganti => ['belajar', 'bermain', 'mengaji', 'bertumbuh'],
-            self::KontakWhatsapp => '0851-1950-0027',
+            self::KontakWhatsapp => '085119500027',
             self::MedsosInstagram => 'https://www.instagram.com/alkautsarceria_',
             self::MedsosFacebook => 'https://www.facebook.com/share/19sN6WQiit/',
             self::MedsosYoutube => 'https://youtube.com/@al-kautsarceria',
@@ -241,7 +239,7 @@ enum KunciPengaturan: string
             self::SitusMisi => ['' => ['array'], '*' => ['string', 'max:500']],
             self::SitusProfil => ['' => ['nullable', 'string', 'max:5000']],
             self::SitusTanyaJawabPpdb => ['' => ['array'], '*.pertanyaan' => ['required', 'string', 'max:300'], '*.jawaban' => ['required', 'string', 'max:2000']],
-            self::KontakTelepon, self::KontakWhatsapp => ['' => ['nullable', 'string', 'max:30', 'regex:/^[0-9+\-\s()]{6,30}$/']],
+            self::KontakWhatsapp => ['' => ['nullable', 'string', 'regex:/^[0-9]{9,14}$/']],
             self::SitusJudulBagian => array_merge(
                 ['' => ['array:'.implode(',', array_column(BagianSitus::cases(), 'value'))]],
                 ...array_map(fn (BagianSitus $bagian): array => [

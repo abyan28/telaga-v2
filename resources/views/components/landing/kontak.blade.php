@@ -13,9 +13,6 @@
                 @if ($kontak['alamat'])
                     <div class="baris-kontak"><div class="ik"><x-lucide-map-pin aria-hidden="true" /></div><div><span>Alamat</span><b>{{ $kontak['alamat'] }}</b></div></div>
                 @endif
-                @if ($kontak['telepon'])
-                    <div class="baris-kontak" data-kontak="telepon"><div class="ik"><x-lucide-phone aria-hidden="true" /></div><div><span>Telepon</span><a href="{{ $kontak['urlTelepon'] }}">{{ $kontak['telepon'] }}</a></div></div>
-                @endif
                 @if ($kontak['whatsapp'])
                     <div class="baris-kontak"><div class="ik"><x-lucide-message-circle aria-hidden="true" /></div><div><span>WhatsApp</span><a href="{{ $kontak['urlWhatsapp'] }}" target="_blank" rel="noopener">{{ $kontak['whatsapp'] }}</a></div></div>
                 @endif
