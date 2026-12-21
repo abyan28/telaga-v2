@@ -251,13 +251,56 @@ class RekapAbsensi
     }
 
     /**
+     * Status satu murid pada setiap hari efektifnya dalam satu bulan, untuk kalender portal wali (Task 14.19). Status
+     * null berarti Belum diisi (kelasnya belum disimpan atau murid belum punya catatan). Aturannya sama dengan
+     * `perMuridBulan()`: hanya hari efektif sampai hari ini dan hanya hari murid itu berpenempatan.
+     *
+     * @return list<array{tanggal: Carbon, status: StatusAbsensi|null, keterangan: string|null, dariPengajuan: bool}>
+     */
+    public function hariMurid(Murid $murid, CarbonInterface $bulan): array
+    {
+        $hari = $this->hariEfektif($bulan->copy()->startOfMonth(), $bulan->copy()->endOfMonth());
+
+        if ($hari === []) {
+            return [];
+        }
+
+        $penempatan = PenempatanKelas::query()->where('murid_id', $murid->id)->bertumpuk($hari[0], $hari[array_key_last($hari)])->get();
+        $disimpan = $this->absensiKelasDisimpan($penempatan->pluck('kelas_id')->unique()->all(), $hari);
+        $catatan = $this->catatan([$murid->id], $hari);
+        $hasil = [];
+
+        foreach ($hari as $tanggal) {
+            $p = $penempatan->first(fn (PenempatanKelas $p): bool => $this->berlaku($p, $tanggal));
+
+            if ($p === null) {
+                continue;
+            }
+
+            $tgl = $tanggal->toDateString();
+            $baris = $catatan[$murid->id.'|'.$tgl] ?? null;
+            $sudah = $baris !== null && isset($disimpan[$p->kelas_id.'|'.$tgl]);
+
+            $hasil[] = [
+                'tanggal' => $tanggal,
+                'status' => $sudah ? StatusAbsensi::from($baris->status) : null,
+                'keterangan' => $sudah ? $baris->keterangan : null,
+                'dariPengajuan' => $sudah && $baris->pengajuan_izin_id !== null,
+            ];
+        }
+
+        return $hasil;
+    }
+
+    /**
      * Kelas dan tanggal hari efektif yang absensinya belum disimpan, terbaru dulu. Hanya kelas di tahun ajaran yang belum
-     * Selesai, dan hanya tanggal yang kelasnya punya murid Aktif. `$idKelas` kosong berarti semua kelas.
+     * Selesai, dan hanya tanggal yang kelasnya punya murid Aktif. `$idKelas` kosong berarti semua kelas. `$bulan`
+     * membatasi hasil pada satu bulan, sehingga kalender membaca satu bulan saja (Task 14.19).
      *
      * @param  list<int>|null  $idKelas
      * @return list<array{kelas: Kelas, tanggal: Carbon}>
      */
-    public function belumDiisi(?array $idKelas = null): array
+    public function belumDiisi(?array $idKelas = null, ?CarbonInterface $bulan = null): array
     {
         $kelas = Kelas::query()->with('tahunAjaran')
             ->whereHas('tahunAjaran', fn ($t) => $t->where('status', '!=', StatusTahunAjaran::Selesai))
@@ -269,7 +312,10 @@ class RekapAbsensi
         }
 
         $dari = $kelas->map(fn (Kelas $k): Carbon => $k->tahunAjaran->tanggal_mulai)->sort()->first();
-        $hari = $this->hariEfektif($dari, today());
+        $awalBulan = $bulan === null ? null : Carbon::instance($bulan)->startOfMonth();
+        $hari = $awalBulan === null
+            ? $this->hariEfektif($dari, today())
+            : $this->hariEfektif($dari->gt($awalBulan) ? $dari : $awalBulan, $awalBulan->copy()->endOfMonth());
         $disimpan = $this->absensiKelasDisimpan($kelas->pluck('id')->all(), $hari);
         $penempatan = PenempatanKelas::query()->whereIn('kelas_id', $kelas->pluck('id'))
             ->whereHas('murid', fn ($m) => $m->where('status', StatusMurid::Aktif))->get()->groupBy('kelas_id');

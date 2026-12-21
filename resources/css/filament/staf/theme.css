@@ -15,6 +15,7 @@
 @source '../../../../resources/views/components/logo.blade.php';
 @source '../../../../resources/views/components/footer-sistem.blade.php';
 @source '../../../../resources/views/components/grafik.blade.php';
+@source '../../../../resources/views/components/kalender-bulan.blade.php';
 @source '../../../../resources/views/components/pratinjau.blade.php';
 @source '../../../../resources/views/components/grafik-tumbuh-kembang.blade.php';
 @source '../../../../resources/views/livewire/beranda/grafik-beranda.blade.php';

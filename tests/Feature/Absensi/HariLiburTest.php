@@ -160,6 +160,7 @@ class HariLiburTest extends TestCase
         $libur = HariLibur::query()->sole();
 
         Livewire::test(ManageHariLibur::class)
+            ->set('tampilan', 'daftar')
             ->assertCanSeeTableRecords([$libur])
             ->callAction(TestAction::make('edit')->table($libur), ['keterangan' => 'Libur Semester', 'tanggal_mulai' => '2027-09-06', 'tanggal_selesai' => '2027-09-07'])
             ->assertHasNoActionErrors()
@@ -176,6 +177,7 @@ class HariLiburTest extends TestCase
         $this->sebagai(PeranBawaan::KepalaRa);
 
         Livewire::test(ManageHariLibur::class)
+            ->set('tampilan', 'daftar')
             ->assertCanSeeTableRecords([$libur])
             ->assertActionHidden('create')
             ->assertActionHidden(TestAction::make('edit')->table($libur))

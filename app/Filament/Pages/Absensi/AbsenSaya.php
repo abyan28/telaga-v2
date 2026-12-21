@@ -7,12 +7,14 @@ use App\Enums\Sistem\KunciPengaturan;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Absensi\PengajuanKetidakhadiran\PengajuanKetidakhadiranResource;
 use App\Filament\Support\DenganAksiDiKartu;
+use App\Filament\Support\DenganKalenderBulan;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Absensi\AbsensiPegawai;
 use App\Models\Absensi\JenisKetidakhadiran;
 use App\Models\Sistem\Akun;
 use App\Support\Absensi\KalenderSekolah;
 use App\Support\Absensi\RekapPegawai;
+use App\Support\Kalender\KalenderPegawai;
 use App\Support\Pengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
@@ -21,7 +23,6 @@ use Filament\Pages\Page;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Support\Exceptions\Halt;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -31,6 +32,7 @@ use Illuminate\Support\Facades\Auth;
 class AbsenSaya extends Page
 {
     use DenganAksiDiKartu;
+    use DenganKalenderBulan;
 
     protected static ?string $title = 'Absen Saya';
 
@@ -42,15 +44,14 @@ class AbsenSaya extends Page
 
     protected static ?int $navigationSort = 1;
 
-    /** Bulan rincian yang dilihat, "YYYY-MM". */
-    public string $bulan = '';
-
     /**
-     * Mulai dari bulan ini.
+     * Bulan paling akhir yang dapat dibuka adalah bulan ini.
+     *
+     * @return array{0: string|null, 1: string|null}
      */
-    public function mount(): void
+    protected function batasBulanKalender(string $properti): array
     {
-        $this->bulan = today()->format('Y-m');
+        return [null, today()->format('Y-m')];
     }
 
     /**
@@ -123,16 +124,15 @@ class AbsenSaya extends Page
     }
 
     /**
-     * Rekap dan rincian satu bulan milik akun sendiri (alur 10, Yang dilihat pegawai).
+     * Rekap dan kalender satu bulan milik akun sendiri (alur 10, Yang dilihat pegawai; Task 14.19).
      *
      * @return array<string, mixed>
      */
     public function rincianBulan(): array
     {
-        $pilihan = RekapPegawaiBulanan::pilihanBulan((int) Auth::id());
-        $mulai = Carbon::parse((array_key_exists($this->bulan, $pilihan) ? $this->bulan : today()->format('Y-m')).'-01');
-        $hari = app(RekapPegawai::class)->hari(JalankanAksi::pelaku(), $mulai, $mulai->copy()->endOfMonth()->startOfDay());
-        $jumlah = RekapPegawai::jumlah($hari);
+        $bulan = $this->awalBulanKalender();
+        $kalender = app(KalenderPegawai::class)->susun(JalankanAksi::pelaku(), $bulan);
+        $jumlah = RekapPegawai::jumlah($kalender['hari']);
         $namaJenis = JenisKetidakhadiran::query()->orderBy('id')->pluck('nama', 'id')->all();
         $angka = [
             'Hari kerja' => $jumlah['hari_kerja'],
@@ -147,7 +147,7 @@ class AbsenSaya extends Page
             $angka[$namaJenis[$id] ?? 'Lainnya'] = $n;
         }
 
-        return ['pilihan' => $pilihan, 'hari' => array_reverse($hari), 'angka' => $angka];
+        return ['bulan' => $bulan, 'maks' => today()->format('Y-m'), 'angka' => $angka, 'sel' => $kalender['sel'], 'ket' => $kalender['ket'], 'jenis' => $kalender['jenis']];
     }
 
     /**

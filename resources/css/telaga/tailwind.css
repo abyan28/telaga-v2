@@ -4,6 +4,7 @@
  */
 @import './token.css';
 @import './kalender.css';
+@import './kalender-bulan.css';
 @import './isian.css';
 
 @theme inline {
