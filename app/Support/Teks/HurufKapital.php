@@ -3,8 +3,9 @@
 namespace App\Support\Teks;
 
 /**
- * Merapikan huruf kapital nama dan alamat (Task 12.7): huruf besar di awal setiap kata, hanya untuk teks yang
- * seluruhnya huruf kecil atau seluruhnya kapital. Tulisan campuran dianggap disengaja dan dibiarkan.
+ * Merapikan huruf kapital nama dan alamat per kata (Task 12.7, diperluas di Task 14.15): kata yang seluruhnya huruf
+ * kecil atau seluruhnya kapital diberi huruf besar di awal, sedangkan kata campuran (misalnya "McDonald" atau "Budi")
+ * dianggap disengaja dan dibiarkan.
  */
 class HurufKapital
 {
@@ -25,21 +26,25 @@ class HurufKapital
     private const KATA_KECIL = ['bin', 'binti', 'dan'];
 
     /**
-     * Teks yang sudah dirapikan. Pemisah kata (spasi, baris baru, tanda baca) tidak diubah. Kata yang memuat angka,
-     * misalnya nomor blok, ditulis kapital.
+     * Teks yang sudah dirapikan kata demi kata. Pemisah kata (spasi, baris baru, tanda baca, tanda hubung) tidak diubah,
+     * sehingga "al-fatih" menjadi "Al-Fatih" dan "nur'aini" menjadi "Nur'aini" (huruf setelah apostrof tetap kecil).
+     * Kata campuran dibiarkan, singkatan terdaftar memakai bentuk bakunya, dan kata yang memuat angka (nomor blok atau
+     * rumah) ditulis kapital.
      */
     public static function rapikan(string $teks): string
     {
-        if ($teks !== mb_strtolower($teks) && $teks !== mb_strtoupper($teks)) {
-            return $teks;
-        }
-
         $singkatan = array_combine(array_map('mb_strtolower', self::SINGKATAN), self::SINGKATAN);
         $urut = 0;
 
         return preg_replace_callback("/[\p{L}\p{N}'’]+/u", function (array $cocok) use ($singkatan, &$urut): string {
-            $kata = mb_strtolower($cocok[0]);
+            $asli = $cocok[0];
             $pertama = $urut++ === 0;
+            $kata = mb_strtolower($asli);
+
+            // Kata campuran dibiarkan: penulisnya sengaja.
+            if ($asli !== $kata && $asli !== mb_strtoupper($asli)) {
+                return $asli;
+            }
 
             if (isset($singkatan[$kata])) {
                 return $singkatan[$kata];

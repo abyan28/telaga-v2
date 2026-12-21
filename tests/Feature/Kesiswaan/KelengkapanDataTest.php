@@ -181,7 +181,8 @@ class KelengkapanDataTest extends TestCase
 
         $this->assertSame(75, $this->baris($hitungan, 'nisn')['persen']);
         $this->assertTrue($this->baris($hitungan, 'nik')['wajib']);
-        $this->assertFalse($this->baris($hitungan, 'nis')['wajib']);
+        $this->assertTrue($this->baris($hitungan, 'nis')['wajib'], 'NIS wajib bagi murid Aktif (Task 14.15).');
+        $this->assertFalse($this->baris($hitungan, 'nisn')['wajib'], 'NISN menunggu EMIS, bukan kekurangan wajib.');
     }
 
     public function test_ringkasan_menghitung_murid_aktif_saja(): void
@@ -273,6 +274,29 @@ class KelengkapanDataTest extends TestCase
             ->filterTable('wajib_kosong')
             ->assertCanSeeTableRecords([$murid['m2'], $murid['m3'], $murid['m4']])
             ->assertCanNotSeeTableRecords([$murid['m1']]);
+    }
+
+    public function test_saringan_belum_punya_nisn_dan_nisn_kosong_dihitung_menunggu_emis(): void
+    {
+        $murid = $this->empatMurid();
+        $this->actingAs($this->operator);
+
+        $tanpaNisn = Murid::query()->where(fn ($q) => $q->whereNull('nisn')->orWhere('nisn', ''))->pluck('id')->all();
+        $this->assertNotEmpty($tanpaNisn);
+
+        $hasil = Livewire::test(KelengkapanData::class)->filterTable('belum_nisn');
+
+        foreach ($murid as $satu) {
+            if (in_array($satu->id, $tanpaNisn, true)) {
+                $hasil->assertCanSeeTableRecords([$satu]);
+            } else {
+                $hasil->assertCanNotSeeTableRecords([$satu]);
+            }
+        }
+
+        // NISN yang kosong tidak ikut hitungan wajib kosong, hanya opsional.
+        $this->assertNotContains('nisn', array_column(KelengkapanMurid::namaKosong('nisn'), 'wajib'));
+        $this->assertSame([['nama' => 'NISN', 'wajib' => false]], KelengkapanMurid::namaKosong('nisn'));
     }
 
     public function test_tabel_dapat_diurutkan_menurut_jumlah_kosong_wajib(): void

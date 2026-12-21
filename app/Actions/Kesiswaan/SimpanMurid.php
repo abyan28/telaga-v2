@@ -80,9 +80,10 @@ class SimpanMurid
     }
 
     /**
-     * Kolom yang wajib diisi staf (Task 12.5). Saat menambah, sama dengan formulir PPDB. Saat mengubah, isian wajib
-     * (formulir PPDB dan data tambahan) yang sudah terisi tidak boleh dikosongkan, dan yang masih kosong tidak
-     * menghalangi simpan.
+     * Kolom yang wajib diisi staf (Task 12.5, diubah Task 14.15). Saat menambah, hanya isian minimum yang sama dengan
+     * impor Excel (Nama Lengkap dan Jenis Kelamin; Tanggal Aktif ditambahkan terpisah), karena isian wajib lain tidak
+     * menghalangi simpan dan langsung dihitung merah di Kelengkapan Data. Saat mengubah, isian wajib (formulir PPDB dan
+     * data tambahan) yang sudah terisi tidak boleh dikosongkan, dan yang masih kosong tidak menghalangi simpan.
      *
      * @param  array<string, mixed>  $isian  isian yang akan disimpan
      * @return list<string>
@@ -92,7 +93,7 @@ class SimpanMurid
         $formulir = AturanFormulirPpdb::wajibSaatDikirim($isian);
 
         if ($murid === null) {
-            return $formulir;
+            return ['nama_lengkap', 'jenis_kelamin'];
         }
 
         $tambahan = array_keys(KelengkapanDataTambahan::wajib($isian));

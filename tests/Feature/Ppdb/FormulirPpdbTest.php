@@ -151,6 +151,15 @@ class FormulirPpdbTest extends TestCase
         $this->assertSame(['ayah_nama' => 'Santoso Wijaya'], $log->nilai_baru);
     }
 
+    public function test_anak_ke_paling_besar_jumlah_saudara_ditambah_satu(): void
+    {
+        $galat = $this->galat(fn () => app(SimpanFormulirPendaftaran::class)->handle($this->wali, ['nama_lengkap' => 'Budi', 'anak_ke' => 4, 'jumlah_saudara' => 2]));
+        $this->assertSame(['Anak Ke paling besar 3, karena jumlah saudara kandung 2.'], $galat['anak_ke']);
+
+        $draf = app(SimpanFormulirPendaftaran::class)->handle($this->wali, ['nama_lengkap' => 'Budi', 'anak_ke' => 3, 'jumlah_saudara' => 2]);
+        $this->assertSame(3, $draf->data_formulir['anak_ke']);
+    }
+
     public function test_formulir_baru_ditolak_tanpa_periode_dibuka(): void
     {
         $this->periode->update(['status' => StatusPeriodePpdb::Ditutup]);

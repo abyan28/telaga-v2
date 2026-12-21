@@ -155,6 +155,16 @@ class ImporMuridTest extends TestCase
         $this->assertSame([], $hasil['baris'][0]['kesalahan']);
     }
 
+    public function test_anak_ke_melebihi_jumlah_saudara_ditambah_satu_menjadi_kesalahan(): void
+    {
+        $hasil = $this->periksa([
+            $this->barisImpor(['nama_lengkap' => 'Pas', 'anak_ke' => '3', 'jumlah_saudara' => '2']),
+            $this->barisImpor(['nama_lengkap' => 'Lebih', 'anak_ke' => '4', 'jumlah_saudara' => '2']),
+        ]);
+
+        $this->assertSame(['Baris 3: Anak Ke paling besar 3, karena jumlah saudara kandung 2.'], $this->kesalahan($hasil));
+    }
+
     public function test_isian_wajib_pilihan_tidak_dikenal_tanggal_dan_kelas_menjadi_kesalahan(): void
     {
         $hasil = $this->periksa([

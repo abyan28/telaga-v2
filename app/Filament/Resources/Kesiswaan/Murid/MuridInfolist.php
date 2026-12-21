@@ -27,7 +27,7 @@ class MuridInfolist
 {
     /** Isian wajib kelengkapan yang menjadi lencana tiap tab (kunci tab ke kunci `KelengkapanMurid::isian()`). */
     private const KUNCI_LENCANA = [
-        'ringkasan' => ['nisn', 'nik', 'no_kk', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'agama', 'kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw'],
+        'ringkasan' => ['nis', 'nik', 'no_kk', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'agama', 'kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw'],
         'orang-tua' => [
             'ayah_status', 'ayah_nama', 'ayah_nik', 'ayah_tempat_lahir', 'ayah_tanggal_lahir', 'ayah_agama', 'ayah_kewarganegaraan', 'ayah_domisili', 'ayah_pendidikan', 'ayah_pekerjaan', 'ayah_penghasilan', 'ayah_no_hp',
             'ibu_status', 'ibu_nama', 'ibu_nik', 'ibu_tempat_lahir', 'ibu_tanggal_lahir', 'ibu_agama', 'ibu_kewarganegaraan', 'ibu_domisili', 'ibu_pendidikan', 'ibu_pekerjaan', 'ibu_penghasilan', 'ibu_no_hp',
@@ -123,7 +123,8 @@ class MuridInfolist
                 ]),
                 KerangkaProfil::kartu('Identitas Resmi', 'lucide-id-card', [
                     ...($denganStatus ? [self::teks('nis', 'NIS')] : []),
-                    self::teks('nisn', 'NISN'),
+                    // NISN terbit dari EMIS, jadi yang kosong bukan kekurangan merah melainkan menunggu (Task 14.15).
+                    self::teks('nisn', 'NISN')->placeholder(new HtmlString('<span class="telaga-menunggu-emis">Menunggu EMIS</span>')),
                     self::teks('nik', 'NIK'),
                     self::teks('no_kk', 'Nomor KK'),
                 ]),

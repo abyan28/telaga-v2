@@ -113,14 +113,15 @@ class ProfilMuridTest extends TestCase
 
     public function test_lencana_tab_menghitung_isian_wajib_yang_belum_lengkap(): void
     {
-        $lengkap = $this->buatMurid(['nama_lengkap' => 'Lengkap', 'nisn' => '0012345678', 'nik' => '3215010101200002']);
-        $kosong = $this->buatMurid(['nama_lengkap' => 'Kosong', 'nisn' => null, 'nik' => null]);
+        $lengkap = $this->buatMurid(['nama_lengkap' => 'Lengkap', 'nis' => '2601', 'nisn' => '0012345678', 'nik' => '3215010101200002']);
+        $kosong = $this->buatMurid(['nama_lengkap' => 'Kosong', 'nis' => null, 'nisn' => null, 'nik' => null]);
 
-        $this->assertEqualsCanonicalizing(['nisn', 'nik'], array_values(array_intersect(app(KelengkapanMurid::class)->kunciWajibKosong($kosong), ['nisn', 'nik'])));
-        $this->assertNotContains('nisn', app(KelengkapanMurid::class)->kunciWajibKosong($lengkap));
+        // NIS wajib bagi murid Aktif, sedangkan NISN yang kosong menunggu EMIS dan tidak dihitung merah (Task 14.15).
+        $this->assertEqualsCanonicalizing(['nis', 'nik'], array_values(array_intersect(app(KelengkapanMurid::class)->kunciWajibKosong($kosong), ['nis', 'nisn', 'nik'])));
+        $this->assertNotContains('nis', app(KelengkapanMurid::class)->kunciWajibKosong($lengkap));
 
         $this->sebagai(PeranBawaan::Operator);
-        $kunciRingkasan = ['nisn', 'nik', 'no_kk', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'agama', 'kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw'];
+        $kunciRingkasan = ['nis', 'nik', 'no_kk', 'tempat_lahir', 'tanggal_lahir', 'anak_ke', 'jumlah_saudara', 'kewarganegaraan', 'agama', 'kode_wilayah', 'alamat_jalan', 'alamat_rt', 'alamat_rw'];
 
         // Lencana Ringkasan sama dengan jumlah isian wajib ringkasan yang kosong, dan hilang bila tidak ada yang kosong.
         foreach ([$kosong, $lengkap] as $murid) {

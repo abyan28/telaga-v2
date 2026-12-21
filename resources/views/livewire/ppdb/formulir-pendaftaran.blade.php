@@ -111,13 +111,13 @@
                     <x-isian nama="isian.tempat_lahir" label="Tempat Lahir" wire:model="isian.tempat_lahir" data-saran-kota :panjang-max="100" wajib petunjuk="Ketik lalu pilih kota atau kabupaten. Jika tidak ada, tulis sendiri." />
                     <x-isian nama="isian.tanggal_lahir" label="Tanggal Lahir" jenis="date" wire:model.live.blur="isian.tanggal_lahir" :max="$hariIni" wajib />
 
-                    <x-isian.pilihan nama="isian.anak_ke" label="Anak ke" wire:model="isian.anak_ke" kosong="Pilih urutan" wajib>
+                    <x-isian.pilihan nama="isian.anak_ke" label="Anak ke" wire:model="isian.anak_ke" kosong="Pilih urutan" wajib batas-dari="isian-isian-jumlah_saudara" pesan-batas="Anak Ke paling besar :maks, karena jumlah saudara kandung :dasar.">
                         @foreach (range(1, 15) as $angka)
                             <option value="{{ $angka }}">{{ $angka }}</option>
                         @endforeach
                     </x-isian.pilihan>
 
-                    <x-isian.pilihan nama="isian.jumlah_saudara" label="Jumlah Saudara Kandung" wire:model="isian.jumlah_saudara" kosong="Pilih jumlah" wajib>
+                    <x-isian.pilihan nama="isian.jumlah_saudara" label="Jumlah Saudara Kandung" wire:model="isian.jumlah_saudara" kosong="Pilih jumlah" wajib petunjuk="Tidak termasuk anak ini.">
                         @foreach (range(0, 15) as $angka)
                             <option value="{{ $angka }}">{{ $angka }}</option>
                         @endforeach

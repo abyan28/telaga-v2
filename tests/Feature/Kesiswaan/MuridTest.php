@@ -8,6 +8,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Support\Kesiswaan\KelengkapanMurid;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Validation\ValidationException;
@@ -54,24 +55,47 @@ class MuridTest extends TestCase
         $this->assertSame(4, (int) $murid->tanggal_lahir->diffInYears('2025-03-04'));
     }
 
-    public function test_menambah_murid_mewajibkan_isian_formulir_ppdb_tetapi_bukan_data_tambahan_dan_nisn(): void
+    public function test_menambah_murid_hanya_mewajibkan_nama_jenis_kelamin_dan_tanggal_aktif(): void
     {
-        $murid = app(SimpanMurid::class)->handle($this->operator(), $this->isianMurid());
-        $this->assertNull($murid->nisn);
-        $this->assertNull($murid->transportasi);
+        // Isian minimum sama dengan impor Excel (Task 14.15). Isian wajib lain dihitung merah di Kelengkapan Data.
+        $murid = app(SimpanMurid::class)->handle($this->operator(), ['nama_lengkap' => 'budi santoso', 'jenis_kelamin' => 'L', 'tanggal_aktif' => '2026-07-12', 'sudah_mengaji' => true])->fresh();
+        $this->assertSame('Budi Santoso', $murid->nama_lengkap);
+        $this->assertNull($murid->nik);
+        $this->assertNull($murid->tempat_mengaji);
+        $this->assertContains('nik', app(KelengkapanMurid::class)->kunciWajibKosong($murid));
 
         try {
-            app(SimpanMurid::class)->handle($this->operator(), ['nama_lengkap' => 'Budi', 'jenis_kelamin' => 'L', 'tanggal_aktif' => '2026-07-12', 'sudah_mengaji' => true]);
+            app(SimpanMurid::class)->handle($this->operator(), ['nik' => '123']);
             $this->fail('Seharusnya ditolak.');
         } catch (ValidationException $e) {
-            foreach (['nik', 'no_kk', 'alamat_rt', 'alamat_rw', 'ayah_status', 'ibu_status', 'tempat_mengaji', 'metode_mengaji', 'jilid_mengaji'] as $kolom) {
-                $this->assertArrayHasKey($kolom, $e->errors(), "{$kolom} seharusnya wajib.");
-            }
-
-            foreach (['nisn', 'nis', 'kode_pos', 'riwayat_penyakit', 'transportasi', 'tempat_belajar'] as $kolom) {
-                $this->assertArrayNotHasKey($kolom, $e->errors(), "{$kolom} seharusnya tidak wajib.");
-            }
+            $this->assertEqualsCanonicalizing(['nama_lengkap', 'jenis_kelamin', 'tanggal_aktif', 'nik'], array_keys($e->errors()));
         }
+    }
+
+    public function test_anak_ke_tidak_boleh_melebihi_jumlah_saudara_ditambah_satu_dan_data_lama_tidak_terkunci(): void
+    {
+        $dasar = ['nama_lengkap' => 'Cici', 'jenis_kelamin' => 'P', 'tanggal_aktif' => '2026-07-12'];
+
+        // Dua saudara kandung berarti paling besar anak ke-3.
+        $this->assertSame(3, app(SimpanMurid::class)->handle($this->operator(), $dasar + ['anak_ke' => 3, 'jumlah_saudara' => 2])->anak_ke);
+
+        try {
+            app(SimpanMurid::class)->handle($this->operator(), $dasar + ['anak_ke' => 4, 'jumlah_saudara' => 2]);
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['anak_ke' => ['Anak Ke paling besar 3, karena jumlah saudara kandung 2.']], $e->errors());
+        }
+
+        // Salah satunya kosong: tidak diperiksa.
+        app(SimpanMurid::class)->handle($this->operator(), $dasar + ['anak_ke' => 9]);
+
+        // Data lama yang sudah bertentangan tidak mengunci perubahan isian lain, tetapi mengubah salah satunya diperiksa.
+        $lama = $this->buatMurid(['anak_ke' => 5, 'jumlah_saudara' => 1]);
+        app(SimpanMurid::class)->handle($this->operator(), ['tempat_lahir' => 'Karawang'], $lama);
+        $this->assertSame('Karawang', $lama->fresh()->tempat_lahir);
+
+        $this->expectException(ValidationException::class);
+        app(SimpanMurid::class)->handle($this->operator(), ['jumlah_saudara' => 2], $lama->fresh());
     }
 
     public function test_mengubah_murid_menolak_pengosongan_isian_wajib_dan_membiarkan_yang_memang_kosong(): void

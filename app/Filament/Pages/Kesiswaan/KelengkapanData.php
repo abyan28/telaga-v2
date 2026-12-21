@@ -126,11 +126,11 @@ class KelengkapanData extends Page implements HasTable
                     TextColumn::make('kosong_daftar')
                         ->label('Yang Masih Kosong')
                         ->state(fn (Murid $record): array => array_map(
-                            fn (array $isian): string => $isian['wajib'] ? $isian['nama'].' (wajib)' : $isian['nama'],
+                            fn (array $isian): string => $isian['wajib'] ? $isian['nama'].' (wajib)' : ($isian['nama'] === 'NISN' ? 'NISN (menunggu EMIS)' : $isian['nama']),
                             KelengkapanMurid::namaKosong((string) $record->getAttribute('kosong_daftar')),
                         ))
                         ->badge()
-                        ->color(fn (mixed $state): string => str_ends_with((string) $state, '(wajib)') ? 'danger' : 'gray')
+                        ->color(fn (mixed $state): string => str_ends_with((string) $state, '(wajib)') ? 'danger' : (str_contains((string) $state, 'menunggu EMIS') ? 'warning' : 'gray'))
                         ->wrap()
                         ->sortable(query: UrutKolom::menurutRumus("({$rumusWajib} + {$rumusOpsional})")),
                 ])
@@ -139,6 +139,10 @@ class KelengkapanData extends Page implements HasTable
                         ->label('Kelas')
                         ->options(fn (): array => Kelas::query()->where('tahun_ajaran_id', TahunAjaran::aktif()->id ?? 0)->orderBy('nama')->pluck('nama', 'id')->all())
                         ->query(fn (Builder $query): Builder => $query),
+                    Filter::make('belum_nisn')
+                        ->label('Belum Punya NISN')
+                        ->toggle()
+                        ->query(fn (Builder $query): Builder => $query->where(fn (Builder $kosong) => $kosong->whereNull('murid.nisn')->orWhere('murid.nisn', ''))),
                     Filter::make('wajib_kosong')
                         ->label('Hanya yang Isian Wajibnya Kosong')
                         ->toggle()

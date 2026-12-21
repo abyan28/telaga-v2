@@ -2446,6 +2446,17 @@ a.telaga-lencana-ta-peringatan:hover {
     color: var(--danger-400);
 }
 
+/* NISN yang belum terbit dari EMIS (Task 14.15): kuning, bukan merah, karena bukan kekurangan yang harus segera dilengkapi.
+   Warna gelap di mode terang agar kontrasnya cukup di atas putih. */
+.telaga-menunggu-emis {
+    color: var(--warning-700);
+    font-weight: 500;
+}
+
+.dark .telaga-menunggu-emis {
+    color: var(--warning-400);
+}
+
 /* Tabel di dalam tab profil yang punya tombol di kepala kartu (Task 14.5): judul kartu, ikon cari, atur kolom, dan tombol
    tampil dalam satu baris, bukan dua. Judul di kiri, lalu ikon, lalu tombol di kanan. */
 .fi-ta-header-ctn:has(> .fi-ta-header):has(> .fi-ta-header-toolbar > .telaga-dt-mode[data-mode='ikon']) {

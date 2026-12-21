@@ -12,7 +12,9 @@ use Illuminate\Database\Eloquent\Builder;
  * EMIS beserta syarat kosong dan syarat berlaku ditulis sekali dalam SQL, lalu dipakai oleh hitungan per isian, ringkasan,
  * dan daftar murid yang masih kosong, sehingga ketiganya tidak dapat berbeda.
  *
- * Isian wajib sama dengan daftar wajib formulir PPDB dan data tambahan (Task 12.5) yang masuk EMIS, ditambah NISN.
+ * Isian wajib sama dengan daftar wajib formulir PPDB dan data tambahan (Task 12.5) yang masuk EMIS, ditambah NIS untuk
+ * murid Aktif. NISN opsional: nomornya terbit dari EMIS setelah murid didaftarkan, jadi yang kosong ditandai "Menunggu EMIS"
+ * dan tidak dihitung sebagai kekurangan wajib (Task 14.15).
  * Isian detail ayah atau ibu hanya berlaku jika orang tua itu tidak Meninggal atau Tidak diketahui, namanya tetap
  * berlaku untuk yang Meninggal, dan isian wali hanya berlaku jika ayah dan ibu sama-sama demikian
  * (AturanIsianMurid::perluWali).
@@ -45,14 +47,14 @@ class KelengkapanMurid
         };
 
         $s = self::KELOMPOK_SISWA;
-        $tambah('nisn', 'NISN', $s, true, self::teks('nisn'));
+        $tambah('nisn', 'NISN', $s, false, self::teks('nisn'));
         $tambah('nik', 'NIK', $s, true, self::teks('nik'));
         $tambah('tempat_lahir', 'Tempat lahir', $s, true, self::teks('tempat_lahir'));
         $tambah('tanggal_lahir', 'Tanggal lahir', $s, true, self::nilai('tanggal_lahir'));
         $tambah('kewarganegaraan', 'Kewarganegaraan', $s, true, self::teks('kewarganegaraan'));
         $tambah('agama', 'Agama', $s, true, self::teks('agama'));
         $tambah('yang_membiayai', 'Yang membiayai sekolah', $s, true, self::teks('yang_membiayai'));
-        $tambah('nis', 'NIS lokal', $s, false, self::teks('nis'));
+        $tambah('nis', 'NIS', $s, true, self::teks('nis'), "`murid`.`status` = 'aktif'");
         $tambah('anak_ke', 'Anak ke', $s, true, self::nilai('anak_ke'));
         $tambah('jumlah_saudara', 'Jumlah saudara kandung', $s, true, self::nilai('jumlah_saudara'));
         $tambah('cita_cita', 'Cita-cita', $s, true, self::teks('cita_cita'));

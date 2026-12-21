@@ -97,6 +97,8 @@ document.addEventListener('alpine:init', () => {
         daftar: [],
         adaKosong: false,
         tulisanKosong: opsi.kosong ?? 'Pilih salah satu',
+        batasDari: opsi.batasDari ?? null,
+        pesanBatas: opsi.pesanBatas ?? '',
         nilai: '',
         teks: '',
         buka: false,
@@ -247,6 +249,7 @@ document.addEventListener('alpine:init', () => {
             el.value = baris.nilai;
             el.dispatchEvent(new Event('input', { bubbles: true }));
             el.dispatchEvent(new Event('change', { bubbles: true }));
+            window.dispatchEvent(new CustomEvent('isian-pilihan-berubah', { detail: { id: el.id } }));
             this.selaraskan();
             this.tutup(true);
         },
@@ -327,8 +330,24 @@ document.addEventListener('alpine:init', () => {
         periksa() {
             const el = this.$refs.isian;
             el.setCustomValidity('');
-            this.pesanKlien = window.pesanBawaanPeramban?.(el) ?? '';
+            this.pesanKlien = (window.pesanBawaanPeramban?.(el) ?? '') || this.pesanBatasan();
             el.setCustomValidity(this.pesanKlien);
+        },
+
+        /**
+         * Pesan bila nilai pilihan ini melebihi isian lain ditambah satu (Anak Ke paling besar Jumlah Saudara + 1,
+         * Task 14.15), atau '' bila lolos atau salah satunya masih kosong.
+         */
+        pesanBatasan() {
+            if (! this.batasDari) return '';
+
+            const lain = document.getElementById(this.batasDari);
+            const dasar = lain?.value ?? '';
+            const nilai = this.$refs.isian.value;
+
+            if (dasar === '' || nilai === '' || Number(nilai) <= Number(dasar) + 1) return '';
+
+            return this.pesanBatas.replace(':maks', Number(dasar) + 1).replace(':dasar', dasar);
         },
     }));
 });

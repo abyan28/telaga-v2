@@ -26,6 +26,7 @@ use Filament\Actions\ViewAction;
 use Filament\Resources\Resource;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Filters\Filter;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -167,6 +168,10 @@ class MuridResource extends Resource
                             ? $query->whereHas('penempatanHariIni', fn (Builder $p) => $p->whereHas('kelas', fn (Builder $k) => $k->where('tingkat_id', $data['value'])))
                             : $query),
                     SelectFilter::make('jenis_kelamin')->label('Jenis Kelamin')->options(JenisKelamin::pilihan()),
+                    Filter::make('belum_nisn')
+                        ->label('Belum Punya NISN')
+                        ->toggle()
+                        ->query(fn (Builder $query): Builder => $query->where(fn (Builder $kosong) => $kosong->whereNull('murid.nisn')->orWhere('murid.nisn', ''))),
                 ]),
             [
                 ViewAction::make()->url(fn (Murid $record, Table $table): string => TabAsal::tautan(LihatMurid::getUrl(['record' => $record]), $table)),

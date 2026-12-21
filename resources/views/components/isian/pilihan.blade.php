@@ -5,6 +5,8 @@
     'galat' => null,
     'wajib' => false,
     'kosong' => null,
+    'batasDari' => null,
+    'pesanBatas' => null,
 ])
 {{--
     Isian pilihan (dropdown). Isi <option> diberikan lewat slot. $kosong = tulisan pilihan awal, misalnya "Pilih kelas".
@@ -22,8 +24,9 @@
 @endphp
 <div
     {{ $attributes->only('class') }}
-    x-data="pilihanTelaga(@js(['wajib' => (bool) $wajib, 'kosong' => $kosong ?? 'Pilih salah satu']))"
+    x-data="pilihanTelaga(@js(['wajib' => (bool) $wajib, 'kosong' => $kosong ?? 'Pilih salah satu', 'batasDari' => $batasDari, 'pesanBatas' => $pesanBatas]))"
     x-on:click.outside="tutup()"
+    @if ($batasDari) x-on:isian-pilihan-berubah.window="if (diubah) { disentuh = true; periksa() }" @endif
 >
     <label id="{{ $id }}-label" for="{{ $id }}" class="mb-1.5 block text-sm font-semibold text-tinta">
         {{ $label }}

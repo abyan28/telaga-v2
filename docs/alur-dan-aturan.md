@@ -243,15 +243,16 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 
 ### Isian wajib biodata murid
 - Patokannya (keputusan pemilik projek, 2026-12-12): isian disimpan hanya jika ada di EMIS, buku induk, atau formulir PPDB, dan yang masuk EMIS wajib kecuali yang jawabannya memang boleh kosong.
-- **Tambah Murid** oleh staf mewajibkan isian yang sama dengan formulir PPDB (bagian 5), ditambah tanggal aktif. Isian data tambahan, NISN, dan NIS tidak menghalangi simpan.
+- **Tambah Murid** oleh staf hanya mewajibkan isian minimum yang sama dengan impor Excel: Nama Lengkap, Jenis Kelamin, dan Tanggal Aktif (keputusan pemilik projek, 2026-12-20, meninjau ulang keputusan 2026-12-12). Isian wajib lain, data tambahan, NISN, dan NIS tidak menghalangi simpan, dan yang masih kosong langsung dihitung merah seperti pada Ubah Murid. Format tetap diperiksa jika diisi, misalnya NIK 16 angka dan NIK yang tidak boleh ganda.
 - **Ubah Murid:** isian wajib (formulir PPDB dan data tambahan) yang sudah terisi tidak boleh dikosongkan, dan yang masih kosong tidak menghalangi simpan. Aturan ini juga berlaku saat Operator membetulkan formulir PPDB yang dikirim sebelum NIK orang tua, Nomor KK, RT, RW, dan rincian mengaji diwajibkan.
 - **Impor Excel** tetap longgar.
-- Isian wajib yang masih kosong (termasuk NISN) dihitung di angka merah tab profil murid dan di panel Kelengkapan Data.
+- Isian wajib yang masih kosong dihitung di angka merah tab profil murid dan di panel Kelengkapan Data. NIS wajib bagi murid Aktif (murid Calon tidak dihitung karena NIS-nya belum terbit). NISN tidak wajib: nomornya terbit dari EMIS, jadi yang kosong ditandai kuning "Menunggu EMIS", tidak ikut angka merah, dan dapat disaring lewat "Belum Punya NISN" di tabel Murid dan Kelengkapan Data.
+- **Anak Ke dan Jumlah Saudara Kandung:** jumlah saudara kandung tidak menghitung anak itu sendiri, sehingga Anak Ke paling besar Jumlah Saudara Kandung + 1 ("Anak Ke paling besar 3, karena jumlah saudara kandung 2."). Diperiksa di peramban saat keduanya terisi dan ulang di server, di formulir PPDB, Tambah dan Ubah Murid, serta impor Excel (baris yang bertentangan ditolak). Data lama yang sudah bertentangan tidak mengunci perubahan isian lain.
 - Jumlah saudara kandung hanya ditanyakan sekali (`jumlah_saudara`), dan dipakai juga di buku induk.
 
 ### Huruf kapital otomatis
 
-Saat disimpan, termasuk dari impor Excel, teks yang seluruhnya huruf kecil atau seluruhnya kapital dirapikan menjadi huruf besar di awal setiap kata. Tulisan campuran dibiarkan, dan isian lama yang tidak diubah tidak disentuh.
+Saat disimpan, termasuk dari impor Excel, huruf kapital dirapikan per kata (keputusan pemilik projek, 2026-12-20): kata yang seluruhnya huruf kecil diberi huruf besar di awal ("Budi santoso" menjadi "Budi Santoso"), kata yang seluruhnya kapital dirapikan kecuali singkatan terdaftar, dan kata campuran ("McDonald") dibiarkan. Huruf setelah tanda hubung ikut besar ("al-fatih" menjadi "Al-Fatih"), huruf setelah apostrof tidak ("nur'aini" menjadi "Nur'aini"). Isian lama yang tidak diubah tidak disentuh.
 
 - Berlaku untuk nama orang (termasuk nama akun dan penerima uang), tempat lahir, alamat, jabatan (termasuk jabatan penanda surat), jurusan, pekerjaan lainnya, bahasa sehari-hari, tempat mengaji, dan nama sekolah atau PAUD.
 - Tidak berlaku untuk email, username, gelar, nomor, nama bank, keterangan, alasan, dan catatan.

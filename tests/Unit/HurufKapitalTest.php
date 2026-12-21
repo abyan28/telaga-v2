@@ -19,7 +19,12 @@ class HurufKapitalTest extends TestCase
         return [
             'huruf kecil' => ['siti aminah', 'Siti Aminah'],
             'kapital semua' => ['BUDI SANTOSO', 'Budi Santoso'],
-            'campuran dibiarkan' => ['siti Aminah McDonald', 'siti Aminah McDonald'],
+            'kata campuran dibiarkan, kata kecil dirapikan' => ['siti Aminah McDonald', 'Siti Aminah McDonald'],
+            'budi santoso per kata' => ['Budi santoso', 'Budi Santoso'],
+            'kata kapital dalam teks campuran' => ['Ahmad FULAN al-fatih', 'Ahmad Fulan Al-Fatih'],
+            'kata campuran tidak disentuh' => ['McDonald budi', 'McDonald Budi'],
+            'apostrof huruf kecil' => ["nur'aini", "Nur'aini"],
+            'singkatan dalam teks campuran' => ['Jalan Mawar rt 05', 'Jalan Mawar RT 05'],
             'bin dan binti tetap kecil' => ['AHMAD BIN FULAN', 'Ahmad bin Fulan'],
             'binti di tengah' => ['aisyah binti umar', 'Aisyah binti Umar'],
             'kata sambung dan tetap kecil' => ['JAWA DAN SUNDA', 'Jawa dan Sunda'],

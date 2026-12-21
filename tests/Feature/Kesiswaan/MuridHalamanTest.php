@@ -94,6 +94,23 @@ class MuridHalamanTest extends TestCase
         }
     }
 
+    public function test_saringan_belum_punya_nisn_dan_tanda_menunggu_emis_di_profil(): void
+    {
+        $ada = $this->buatMurid(['nama_lengkap' => 'Sudah Ber Nisn', 'nisn' => '0011223344']);
+        $belum = $this->buatMurid(['nama_lengkap' => 'Belum Ber Nisn', 'nisn' => null]);
+        $kosong = $this->buatMurid(['nama_lengkap' => 'Nisn Kosong Teks', 'nisn' => '']);
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(DaftarMurid::class)
+            ->filterTable('belum_nisn')
+            ->assertCanSeeTableRecords([$belum, $kosong])
+            ->assertCanNotSeeTableRecords([$ada]);
+
+        // NISN kosong bukan "Belum diisi" merah, melainkan "Menunggu EMIS" (Task 14.15).
+        $this->get("/staf/murid/{$belum->id}")->assertOk()->assertSee('Menunggu EMIS');
+        $this->get("/staf/murid/{$ada->id}")->assertOk()->assertDontSee('Menunggu EMIS');
+    }
+
     public function test_saringan_kelas_hanya_menampilkan_murid_kelas_itu(): void
     {
         $tahun = $this->buatTahun(2026, StatusTahunAjaran::Aktif);
@@ -158,6 +175,23 @@ class MuridHalamanTest extends TestCase
         $this->assertSame(StatusMurid::Aktif, $murid->status);
         $this->assertSame('3215010101200001', $murid->nik);
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'tambah')->count());
+    }
+
+    public function test_tambah_murid_dengan_isian_minimum_dan_anak_ke_melebihi_batas_ditolak(): void
+    {
+        $this->sebagai(PeranBawaan::Operator);
+
+        Livewire::test(BuatMurid::class)
+            ->fillForm(['nama_lengkap' => 'Rani Minimal', 'jenis_kelamin' => 'P', 'tanggal_aktif' => '2026-07-12'])
+            ->call('create')
+            ->assertHasNoFormErrors();
+        $this->assertSame(1, Murid::query()->where('nama_lengkap', 'Rani Minimal')->count());
+
+        Livewire::test(BuatMurid::class)
+            ->fillForm(['nama_lengkap' => 'Rani Ganda', 'jenis_kelamin' => 'P', 'tanggal_aktif' => '2026-07-12', 'anak_ke' => 5, 'jumlah_saudara' => 1])
+            ->call('create')
+            ->assertNotified();
+        $this->assertSame(0, Murid::query()->where('nama_lengkap', 'Rani Ganda')->count());
     }
 
     public function test_tambah_murid_dengan_nik_ganda_ditolak_dengan_pemberitahuan(): void

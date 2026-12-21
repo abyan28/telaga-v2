@@ -35,6 +35,9 @@ use Illuminate\Validation\Rule;
  */
 class AturanIsianMurid
 {
+    /** Pola kalimat galat Anak Ke melebihi batas; `:maks` dan `:dasar` diganti angkanya (juga dipakai peramban). */
+    public const POLA_PESAN_ANAK_KE = 'Anak Ke paling besar :maks, karena jumlah saudara kandung :dasar.';
+
     /** Batas koordinat rumah: seluruh wilayah Indonesia (spec 4A.2). */
     public const LINTANG_MIN = -11;
 
@@ -148,7 +151,41 @@ class AturanIsianMurid
         $aturan['nisn'][] = self::tidakGanda('nisn', 'NISN', $murid);
         $aturan['nis'] = ['nullable', 'string', 'max:20', self::tidakGanda('nis', 'NIS', $murid)];
 
+        $aturan['anak_ke'][] = self::anakKeDalamBatas($murid, $isian);
+
         return $aturan;
+    }
+
+    /**
+     * Anak Ke paling besar Jumlah Saudara Kandung + 1 (Task 14.15): jumlah saudara tidak menghitung anak itu sendiri.
+     * Diperiksa hanya jika kedua isian terisi, dan dilewati bila keduanya sama dengan data yang tersimpan sehingga
+     * data lama yang sudah bertentangan tidak menghalangi perubahan isian lain.
+     *
+     * @param  array<string, mixed>  $isian
+     */
+    private static function anakKeDalamBatas(?Murid $murid, array $isian): Closure
+    {
+        return function (string $atribut, mixed $nilai, Closure $gagal) use ($murid, $isian): void {
+            $jumlah = $isian['jumlah_saudara'] ?? null;
+
+            if (! is_numeric($nilai) || ! is_numeric($jumlah) || (int) $nilai <= (int) $jumlah + 1) {
+                return;
+            }
+
+            if ($murid !== null && $murid->anak_ke === (int) $nilai && $murid->jumlah_saudara === (int) $jumlah) {
+                return;
+            }
+
+            $gagal(self::pesanAnakKe((int) $jumlah));
+        };
+    }
+
+    /**
+     * Kalimat galat Anak Ke yang melebihi batas, juga dipakai peramban.
+     */
+    public static function pesanAnakKe(int $jumlahSaudara): string
+    {
+        return str_replace([':maks', ':dasar'], [(string) ($jumlahSaudara + 1), (string) $jumlahSaudara], self::POLA_PESAN_ANAK_KE);
     }
 
     /**

@@ -129,8 +129,9 @@ class MuridForm
                 self::pilih('agama', 'Agama', Agama::class)->required(self::wajib('agama')),
                 TextInput::make('tempat_lahir')->required(self::wajib('tempat_lahir'))->label('Tempat Lahir')->maxLength(100)->extraInputAttributes(['data-saran-kota' => '', 'autocomplete' => 'off']),
                 DatePicker::make('tanggal_lahir')->required(self::wajib('tanggal_lahir'))->label('Tanggal Lahir')->native(false)->displayFormat('d/m/Y')->maxDate(now()),
-                TextInput::make('anak_ke')->required(self::wajib('anak_ke'))->label('Anak Ke')->numeric()->minValue(1)->maxValue(30),
-                TextInput::make('jumlah_saudara')->required(self::wajib('jumlah_saudara'))->label('Jumlah Saudara Kandung')->numeric()->minValue(0)->maxValue(30),
+                TextInput::make('anak_ke')->required(self::wajib('anak_ke'))->label('Anak Ke')->numeric()->minValue(1)->maxValue(30)
+                    ->extraInputAttributes(ValidasiPeramban::batasDariIsian('jumlah_saudara', AturanIsianMurid::POLA_PESAN_ANAK_KE)),
+                TextInput::make('jumlah_saudara')->required(self::wajib('jumlah_saudara'))->label('Jumlah Saudara Kandung')->numeric()->minValue(0)->maxValue(30)->helperText('Tidak termasuk anak ini.'),
                 self::pilih('kewarganegaraan', 'Kewarganegaraan', Kewarganegaraan::class)->required(self::wajib('kewarganegaraan')),
                 TextInput::make('bahasa_sehari_hari')->required(self::wajib('bahasa_sehari_hari'))->label('Bahasa Sehari-hari')->maxLength(100),
                 Textarea::make('riwayat_penyakit')->label('Kelainan Jasmani atau Penyakit yang Pernah Dialami')->maxLength(255)->columnSpanFull(),
