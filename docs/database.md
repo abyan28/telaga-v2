@@ -121,7 +121,6 @@ Semua pengguna: Admin, guru dan staf, wali, dan calon wali.
 | `nama` | VARCHAR(100) | ya | |
 | `email` | VARCHAR(255) | ya | Unik. Disimpan dalam huruf kecil. |
 | `username` | VARCHAR(50) | ya | Unik. Tidak boleh berisi `@`. Dibuat otomatis dari bagian depan email saat akun dibuat. |
-| `no_hp` | VARCHAR(20) | tidak | Untuk menghubungi pemilik akun, termasuk mengirim tautan secara manual. Wajib saat akun wali atau staf dibuat atau diubah. Akun calon wali terisi dari formulir pendaftaran |
 | `password` | VARCHAR(255) | tidak | Hash kata sandi. Kosong sampai akun diaktifkan. |
 | `remember_token` | VARCHAR(100) | tidak | Bawaan Laravel untuk "ingat saya" |
 | `status` | VARCHAR(20) | ya | `belum_aktif` (bawaan), `aktif`, `nonaktif` |
@@ -145,7 +144,7 @@ Satu baris untuk satu pegawai sekolah: guru, staf, atau tenaga honor seperti pen
 | `id` | BIGINT UNSIGNED | ya | |
 | `nama` | VARCHAR(100) | ya | Tanpa gelar. Mengubahnya mengubah `akun.nama` pegawai yang terhubung, dan sebaliknya. |
 | `foto` | VARCHAR(255) | tidak | Lokasi berkas foto pegawai di folder privat |
-| `no_hp` | VARCHAR(20) | tidak | Hanya untuk pegawai tanpa akun. Pegawai berakun memakai `akun.no_hp`. Pindah ke akun saat dihubungkan bila akun belum punya. |
+| `no_hp` | VARCHAR(20) | tidak | Nomor HP pegawai, wajib diisi, juga untuk pegawai berakun. Akun tidak menyimpan nomor HP (Task 14.14); akun staf membaca dari sini, akun wali dari orang tua anak. |
 | `akun_id` | BIGINT UNSIGNED | tidak | Unik. Rujukan ke `akun`. Kosong untuk pegawai yang hanya dicatat. Dapat diisi belakangan lewat Hubungkan Akun. |
 | `fungsi` | VARCHAR(10) | ya | `guru` atau `tendik` (bawaan). Akun berperan Guru atau Kepala RA selalu dibaca Guru, apa pun isi kolom ini |
 | `jabatan` | VARCHAR(100) | tidak | Teks bebas, misalnya Kepala RA atau Guru. Dipakai di surat dan papan data sekolah. |

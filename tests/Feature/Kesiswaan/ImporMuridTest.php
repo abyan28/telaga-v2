@@ -16,6 +16,7 @@ use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Kesiswaan\Wilayah;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Support\Impor\KolomImporMurid;
 use App\Support\Impor\PembacaMurid;
 use Carbon\CarbonInterface;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -120,8 +121,8 @@ class ImporMuridTest extends TestCase
     public function test_berkas_bersih_tidak_menghasilkan_kesalahan(): void
     {
         $hasil = $this->periksa([
-            $this->barisImpor(['nik' => '3215010101200001', 'tanggal_lahir' => '14/02/2021', 'agama' => 'Islam', 'sudah_mengaji' => 'Tidak', 'wali_nama' => 'Ahmad', 'wali_email' => 'ahmad@contoh.id', 'wali_no_hp' => '081234567890']),
-            $this->barisImpor(['nama_lengkap' => 'Bima', 'jenis_kelamin' => 'Laki-laki', 'kelas' => 'b1', 'wali_nama' => 'Siti', 'wali_email' => 'siti@contoh.id', 'wali_no_hp' => '081234567890']),
+            $this->barisImpor(['nik' => '3215010101200001', 'tanggal_lahir' => '14/02/2021', 'agama' => 'Islam', 'sudah_mengaji' => 'Tidak', 'wali_nama' => 'Ahmad', 'wali_email' => 'ahmad@contoh.id']),
+            $this->barisImpor(['nama_lengkap' => 'Bima', 'jenis_kelamin' => 'Laki-laki', 'kelas' => 'b1', 'wali_nama' => 'Siti', 'wali_email' => 'siti@contoh.id']),
         ]);
 
         $this->assertSame(0, $hasil['jumlah_kesalahan']);
@@ -133,7 +134,7 @@ class ImporMuridTest extends TestCase
         $this->assertSame('2021-02-14', $satu['isian']['tanggal_lahir']);
         $this->assertFalse($satu['isian']['sudah_mengaji']);
         $this->assertSame($this->kelasA1->id, $satu['kelas_id']);
-        $this->assertSame(['nama' => 'Ahmad', 'email' => 'ahmad@contoh.id', 'no_hp' => '081234567890'], $satu['wali']);
+        $this->assertSame(['nama' => 'Ahmad', 'email' => 'ahmad@contoh.id'], $satu['wali']);
         $this->assertSame(now()->toDateString(), $hasil['baris'][1]['isian']['tanggal_aktif']);
     }
 
@@ -150,7 +151,7 @@ class ImporMuridTest extends TestCase
         $this->assertContains('Baris 3: NISN harus 10 angka.', $kesalahan);
         $this->assertContains('Baris 3: Nomor KK harus 16 angka.', $kesalahan);
         $this->assertContains('Baris 3: Kode pos harus 5 angka.', $kesalahan);
-        $this->assertTrue(collect($kesalahan)->contains(fn (string $pesan): bool => str_starts_with($pesan, 'Baris 3: Email wali ')));
+        $this->assertTrue(collect($kesalahan)->contains(fn (string $pesan): bool => str_starts_with($pesan, 'Baris 3: Email akun wali ')));
         $this->assertSame([], $hasil['baris'][0]['kesalahan']);
     }
 
@@ -258,21 +259,15 @@ class ImporMuridTest extends TestCase
         $hasil = $this->periksa([$this->barisImpor(['wali_nama' => 'Ahmad'])]);
 
         $this->assertSame(0, $hasil['jumlah_kesalahan']);
-        $this->assertSame(['Baris 2: Email wali kosong, akun wali tidak dibuat.'], $hasil['baris'][0]['peringatan']);
+        $this->assertSame(['Baris 2: Email akun wali kosong, akun wali tidak dibuat.'], $hasil['baris'][0]['peringatan']);
         $this->assertNull($hasil['baris'][0]['wali']);
     }
 
-    public function test_wali_beremail_tanpa_nama_atau_nomor_hp_salah_menjadi_kesalahan(): void
+    public function test_akun_wali_beremail_tanpa_nama_menjadi_kesalahan(): void
     {
-        $hasil = $this->periksa([
-            $this->barisImpor(['wali_email' => 'a@contoh.id']),
-            $this->barisImpor(['nama_lengkap' => 'Hp Salah', 'wali_email' => 'b@contoh.id', 'wali_nama' => 'B', 'wali_no_hp' => '12ab']),
-        ]);
+        $hasil = $this->periksa([$this->barisImpor(['wali_email' => 'a@contoh.id'])]);
 
-        $kesalahan = $this->kesalahan($hasil);
-
-        $this->assertContains('Baris 2: Nama wali wajib diisi jika email wali diisi.', $kesalahan);
-        $this->assertContains('Baris 3: Nomor HP hanya boleh berisi angka, sepanjang 9 sampai 14 digit.', $kesalahan);
+        $this->assertContains('Baris 2: Nama akun wali wajib diisi jika email akun wali diisi.', $this->kesalahan($hasil));
     }
 
     public function test_email_yang_sudah_dipakai_akun_wali_menjadi_catatan_dan_akun_staf_atau_nonaktif_manual_ditolak(): void
@@ -282,12 +277,12 @@ class ImporMuridTest extends TestCase
         $dibekukan = Akun::factory()->berperan(PeranBawaan::Wali)->create(['email' => 'beku@contoh.id', 'status' => Akun::STATUS_NONAKTIF, 'nonaktif_karena' => Akun::NONAKTIF_MANUAL]);
 
         $hasil = $this->periksa([
-            $this->barisImpor(['wali_email' => 'SITI@contoh.id', 'wali_nama' => 'Siti', 'wali_no_hp' => '081234567890']),
-            $this->barisImpor(['nama_lengkap' => 'B', 'wali_email' => $guru->email, 'wali_nama' => 'Guru', 'wali_no_hp' => '081234567890']),
-            $this->barisImpor(['nama_lengkap' => 'C', 'wali_email' => $dibekukan->email, 'wali_nama' => 'Beku', 'wali_no_hp' => '081234567890']),
+            $this->barisImpor(['wali_email' => 'SITI@contoh.id', 'wali_nama' => 'Siti']),
+            $this->barisImpor(['nama_lengkap' => 'B', 'wali_email' => $guru->email, 'wali_nama' => 'Guru']),
+            $this->barisImpor(['nama_lengkap' => 'C', 'wali_email' => $dibekukan->email, 'wali_nama' => 'Beku']),
         ]);
 
-        $this->assertSame(['Baris 2: Email wali siti@contoh.id sudah dipakai akun Ibu Siti, murid ditautkan ke akun itu.'], $hasil['baris'][0]['peringatan']);
+        $this->assertSame(['Baris 2: Email akun wali siti@contoh.id sudah dipakai akun Ibu Siti, murid ditautkan ke akun itu.'], $hasil['baris'][0]['peringatan']);
         $this->assertSame([], $hasil['baris'][0]['kesalahan']);
         $this->assertStringContainsString('juga berperan sebagai staf', $hasil['baris'][1]['kesalahan'][0]);
         $this->assertStringContainsString('dinonaktifkan oleh sekolah', $hasil['baris'][2]['kesalahan'][0]);
@@ -300,7 +295,7 @@ class ImporMuridTest extends TestCase
         $akun = Akun::query()->count();
         $log = LogAktivitas::query()->count();
 
-        $this->periksa([$this->barisImpor(['wali_email' => 'baru@contoh.id', 'wali_nama' => 'Baru', 'wali_no_hp' => '081234567890'])]);
+        $this->periksa([$this->barisImpor(['wali_email' => 'baru@contoh.id', 'wali_nama' => 'Baru'])]);
 
         $this->assertSame($murid, Murid::query()->count());
         $this->assertSame($akun, Akun::query()->count());
@@ -371,7 +366,7 @@ class ImporMuridTest extends TestCase
 
         try {
             app(ImporMurid::class)->handle($this->operator(), $this->tahun, $this->baca([
-                $this->barisImpor(['wali_email' => 'baru@contoh.id', 'wali_nama' => 'Baru', 'wali_no_hp' => '081234567890']),
+                $this->barisImpor(['wali_email' => 'baru@contoh.id', 'wali_nama' => 'Baru']),
                 $this->barisImpor(['nama_lengkap' => 'Salah', 'nik' => '123']),
             ]));
         } finally {
@@ -409,7 +404,7 @@ class ImporMuridTest extends TestCase
 
         try {
             app(ImporMurid::class)->handle($this->operator(), $this->tahun, $this->baca([
-                $this->barisImpor(['wali_email' => 'pertama@contoh.id', 'wali_nama' => 'Pertama', 'wali_no_hp' => '081234567890']),
+                $this->barisImpor(['wali_email' => 'pertama@contoh.id', 'wali_nama' => 'Pertama']),
                 $this->barisImpor(['nama_lengkap' => 'Kedua']),
             ]));
             $this->fail('Seharusnya gagal.');
@@ -428,9 +423,9 @@ class ImporMuridTest extends TestCase
         $adaWali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Ibu Lama', 'email' => 'lama@contoh.id']);
 
         $hasil = app(ImporMurid::class)->handle($this->operator(), $this->tahun, $this->baca([
-            $this->barisImpor(['nama_lengkap' => 'Kakak', 'wali_email' => 'Ayah@Contoh.id', 'wali_nama' => 'Ayah', 'wali_no_hp' => '081234567890']),
-            $this->barisImpor(['nama_lengkap' => 'Adik', 'wali_email' => 'ayah@contoh.id', 'wali_nama' => 'Ayah Lagi', 'wali_no_hp' => '081234567890']),
-            $this->barisImpor(['nama_lengkap' => 'Sepupu', 'wali_email' => 'lama@contoh.id', 'wali_nama' => 'Nama Lain', 'wali_no_hp' => '081234567890']),
+            $this->barisImpor(['nama_lengkap' => 'Kakak', 'wali_email' => 'Ayah@Contoh.id', 'wali_nama' => 'Ayah']),
+            $this->barisImpor(['nama_lengkap' => 'Adik', 'wali_email' => 'ayah@contoh.id', 'wali_nama' => 'Ayah Lagi']),
+            $this->barisImpor(['nama_lengkap' => 'Sepupu', 'wali_email' => 'lama@contoh.id', 'wali_nama' => 'Nama Lain']),
             $this->barisImpor(['nama_lengkap' => 'Tanpa Wali']),
         ]));
 
@@ -482,10 +477,20 @@ class ImporMuridTest extends TestCase
         $this->assertSame(1, Murid::query()->count());
     }
 
-    public function test_email_wali_tanpa_nomor_hp_ditolak(): void
+    public function test_template_tidak_punya_kolom_nomor_hp_wali_dan_judul_akun_wali_baru(): void
     {
+        $judul = array_column(KolomImporMurid::semua(), 'judul');
+
+        $this->assertContains('Nama Akun Wali', $judul);
+        $this->assertContains('Email Akun Wali', $judul);
+        $this->assertNotContains('Nomor HP Wali', $judul);
+        $this->assertNotContains('Nama Wali', $judul);
+        $this->assertNotContains('Email Wali', $judul);
+
+        // Akun wali dibuat tanpa nomor HP: nomornya dibaca dari Nomor HP Ayah atau Ibu.
         $hasil = $this->periksa([$this->barisImpor(['wali_email' => 'baru@contoh.id', 'wali_nama' => 'Baru'])]);
 
-        $this->assertSame(['Baris 2: Nomor HP wali wajib diisi jika email wali diisi.'], $hasil['baris'][0]['kesalahan']);
+        $this->assertSame([], $hasil['baris'][0]['kesalahan']);
+        $this->assertSame(['nama' => 'Baru', 'email' => 'baru@contoh.id'], $hasil['baris'][0]['wali']);
     }
 }

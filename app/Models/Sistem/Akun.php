@@ -42,7 +42,7 @@ use Illuminate\Support\Str;
 #[Table('akun')]
 #[UseFactory(AkunFactory::class)]
 #[Fillable([
-    'nama', 'email', 'username', 'no_hp', 'password', 'status', 'wajib_absen',
+    'nama', 'email', 'username', 'password', 'status', 'wajib_absen',
 ])]
 #[Hidden(['password', 'remember_token'])]
 class Akun extends Authenticatable implements FilamentUser, HasName
@@ -227,6 +227,31 @@ class Akun extends Authenticatable implements FilamentUser, HasName
     public function perangkatAbsen(): HasOne
     {
         return $this->hasOne(PerangkatAbsen::class, 'akun_id');
+    }
+
+    /**
+     * Nomor HP akun (Task 14.14, keputusan 118): akun tidak menyimpan nomor sendiri. Akun pegawai memakai nomor di data
+     * pegawai. Akun wali memakai nomor orang tua anak yang tertaut: ibu, lalu ayah, lalu wali, dari anak pertama yang
+     * punya nomor. Akun lain, termasuk calon wali, tidak punya nomor. Relasi `pegawai` dan `anak` sebaiknya dimuat
+     * lebih dulu bila dipakai untuk banyak akun.
+     */
+    public function nomorHp(): ?string
+    {
+        $pegawai = $this->pegawai;
+
+        if ($pegawai !== null) {
+            return filled($pegawai->no_hp) ? $pegawai->no_hp : null;
+        }
+
+        foreach ($this->anak as $murid) {
+            foreach ([$murid->ibu_no_hp, $murid->ayah_no_hp, $murid->wali_no_hp] as $nomor) {
+                if (filled($nomor)) {
+                    return (string) $nomor;
+                }
+            }
+        }
+
+        return null;
     }
 
     /**

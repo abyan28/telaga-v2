@@ -48,7 +48,7 @@ class HubungkanAkunPegawai
      * Membuat akun staf dari pegawai tanpa akun, lalu menghubungkannya. Namanya diambil dari pegawai, dan izin membuat
      * akun (Admin) diperiksa oleh BuatAkunStaf.
      *
-     * @param  array{email?: mixed, no_hp?: mixed, peran?: mixed}  $data
+     * @param  array{email?: mixed, peran?: mixed}  $data
      */
     public function buatAkun(Akun $pelaku, Pegawai $pegawai, array $data): Akun
     {
@@ -64,7 +64,6 @@ class HubungkanAkunPegawai
             $akun = $this->buatAkun->handle($pelaku, [
                 'nama' => $pegawai->nama,
                 'email' => $data['email'] ?? '',
-                'no_hp' => filled($data['no_hp'] ?? null) ? $data['no_hp'] : $pegawai->no_hp,
                 'peran' => $data['peran'] ?? [],
             ]);
 
@@ -80,7 +79,7 @@ class HubungkanAkunPegawai
      * Email yang sudah dipakai akun lain menautkan akun itu, selama akun itu belum terhubung ke pegawai lain. Tautan
      * aktivasi dikirim ke akun yang baru dibuat. Semuanya satu transaksi: yang gagal tidak meninggalkan akun atau tautan.
      *
-     * @param  array{email?: mixed, no_hp?: mixed}  $data
+     * @param  array{email?: mixed}  $data
      * @param  list<Murid>  $anak
      */
     public function buatAkunWali(Akun $pelaku, Pegawai $pegawai, array $data, array $anak = []): Akun
@@ -99,7 +98,6 @@ class HubungkanAkunPegawai
             $akun = $this->buatAkunWali->handle($pelaku, [
                 'nama' => $pegawai->nama,
                 'email' => $data['email'] ?? '',
-                'no_hp' => filled($data['no_hp'] ?? null) ? $data['no_hp'] : $pegawai->no_hp,
             ], $anak, kirim: false, anakWajib: false);
 
             $baru = $akun->wasRecentlyCreated;
@@ -135,12 +133,9 @@ class HubungkanAkunPegawai
         }
 
         $namaAkunLama = $akun->nama;
-        $akun->forceFill([
-            'nama' => $pegawai->nama,
-            'no_hp' => filled($akun->no_hp) ? $akun->no_hp : $pegawai->no_hp,
-        ])->save();
+        $akun->forceFill(['nama' => $pegawai->nama])->save();
 
-        $pegawai->forceFill(['akun_id' => $akun->id, 'no_hp' => null])->save();
+        $pegawai->forceFill(['akun_id' => $akun->id])->save();
 
         $this->catat->handle(
             AksiLog::PegawaiHubungkan,

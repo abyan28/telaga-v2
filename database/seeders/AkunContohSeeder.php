@@ -40,7 +40,6 @@ class AkunContohSeeder extends Seeder
                 [
                     'nama' => "{$kode->nama()} Contoh",
                     'email' => "{$username}@contoh.test",
-                    'no_hp' => '0812000010'.str_pad((string) array_search($username, array_keys(self::USERNAME), true), 2, '0', STR_PAD_LEFT),
                     'password' => 'password',
                     'status' => Akun::STATUS_AKTIF,
                 ],
@@ -51,7 +50,9 @@ class AkunContohSeeder extends Seeder
             app(AturWajibAbsen::class)->sinkron($akun);
 
             if ($kode !== PeranBawaan::Wali) {
-                Pegawai::query()->firstOrCreate(['akun_id' => $akun->id], ['nama' => $akun->nama, 'jabatan' => $kode->nama()]);
+                // Nomor HP milik data pegawai, bukan akun (Task 14.14).
+                $noHp = '0812000010'.str_pad((string) array_search($username, array_keys(self::USERNAME), true), 2, '0', STR_PAD_LEFT);
+                Pegawai::query()->firstOrCreate(['akun_id' => $akun->id], ['nama' => $akun->nama, 'jabatan' => $kode->nama(), 'no_hp' => $noHp]);
             }
         }
 

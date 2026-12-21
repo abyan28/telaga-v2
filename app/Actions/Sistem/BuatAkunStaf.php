@@ -24,7 +24,7 @@ class BuatAkunStaf
      * Membuat akun dari isian: nama, email, nomor HP, dan peran (satu atau lebih, tanpa Wali).
      * Username dibuat otomatis dari email. Pemberian peran tetap khusus Admin (alur 1).
      *
-     * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed, peran?: mixed}  $data
+     * @param  array{nama?: mixed, email?: mixed, peran?: mixed}  $data
      */
     public function handle(Akun $pelaku, array $data): Akun
     {
@@ -35,20 +35,17 @@ class BuatAkunStaf
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255', Rule::unique('akun', 'email')],
-                'no_hp' => AturanIsianAkun::noHpWajib(),
                 'peran' => ['required', 'array', 'min:1'],
                 'peran.*' => ['integer', 'distinct'],
             ],
-            ['email.unique' => 'Email ini sudah dipakai akun lain.', 'peran.required' => 'Pilih minimal satu peran.', 'peran.min' => 'Pilih minimal satu peran.']
-                + AturanIsianAkun::pesanNoHp(),
-            ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP', 'peran' => 'peran'],
+            ['email.unique' => 'Email ini sudah dipakai akun lain.', 'peran.required' => 'Pilih minimal satu peran.', 'peran.min' => 'Pilih minimal satu peran.'],
+            ['nama' => 'nama', 'email' => 'email', 'peran' => 'peran'],
         )->validate();
 
         return DB::transaction(function () use ($pelaku, $isian) {
             $akun = Akun::query()->create([
                 'nama' => trim($isian['nama']),
                 'email' => $isian['email'],
-                'no_hp' => $isian['no_hp'],
                 'status' => Akun::STATUS_BELUM_AKTIF,
             ]);
 
@@ -58,7 +55,7 @@ class BuatAkunStaf
                 AksiLog::Tambah,
                 "menambah akun staf {$akun->nama}",
                 $akun,
-                nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username, 'no_hp' => $akun->no_hp],
+                nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username],
                 pelaku: $pelaku,
             );
 

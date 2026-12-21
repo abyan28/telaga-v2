@@ -148,12 +148,12 @@ class PegawaiWaliTest extends TestCase
 
         $this->assertSame('Pak Penjaga', $akun->nama);
         $this->assertSame('penjaga@contoh.test', $akun->email);
-        $this->assertSame('081234567890', $akun->no_hp);
+        $this->assertSame('081234567890', $akun->fresh()->nomorHp());
         $this->assertSame(Akun::STATUS_BELUM_AKTIF, $akun->status);
         $this->assertTrue($akun->fresh()->adalahWali());
         $this->assertTrue($akun->anak()->whereKey($anak->id)->exists());
         $this->assertSame($akun->id, $penjaga->fresh()->akun_id);
-        $this->assertNull($penjaga->fresh()->no_hp, 'Nomor HP pindah ke akun.');
+        $this->assertSame('081234567890', $penjaga->fresh()->no_hp, 'Nomor HP tetap di data pegawai.');
         Notification::assertSentToTimes($akun, TautanAktivasi::class, 1);
         $this->assertGreaterThan($log, LogAktivitas::query()->count());
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'pegawai.hubungkan')->count());
@@ -219,9 +219,9 @@ class PegawaiWaliTest extends TestCase
         $penjaga = $this->penjaga();
         $jumlahAkun = Akun::query()->count();
 
-        foreach (['', 'bukan-email', 'a@b.test'] as $email) {
+        foreach (['', 'bukan-email'] as $email) {
             try {
-                $this->buatAkunWali($this->operator, $penjaga, ['email' => $email, 'no_hp' => $email === 'a@b.test' ? '0812abc' : null]);
+                $this->buatAkunWali($this->operator, $penjaga, ['email' => $email]);
                 $this->fail('Seharusnya ditolak.');
             } catch (ValidationException $e) {
                 $this->assertNotEmpty($e->errors());
@@ -302,9 +302,10 @@ class PegawaiWaliTest extends TestCase
         $penjaga = $this->penjaga('Pak Penjaga', '081234567890');
         $anak = $this->buatMurid();
 
+        // Isian Nomor HP tidak ada: nomornya sudah di data pegawai.
         Livewire::test(DaftarPegawai::class)
             ->mountAction(TestAction::make('buatAkunWali')->table($penjaga))
-            ->assertSchemaStateSet(['no_hp' => '081234567890']);
+            ->assertSchemaComponentDoesNotExist('no_hp', 'mountedActionSchema0');
 
         Livewire::test(DaftarPegawai::class)
             ->callAction(TestAction::make('buatAkunWali')->table($penjaga), ['email' => 'penjaga@contoh.test', 'anak' => [$anak->id]])

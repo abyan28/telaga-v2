@@ -24,6 +24,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\Support\DataMuridUji;
@@ -66,7 +67,7 @@ class AkunWaliTest extends TestCase
      */
     private function isian(array $ubah = []): array
     {
-        return array_merge(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.id', 'no_hp' => '081234567890'], $ubah);
+        return array_merge(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.id'], $ubah);
     }
 
     public function test_membuat_akun_wali_baru_belum_aktif_berperan_wali_dan_tertaut_ke_anak(): void
@@ -167,7 +168,6 @@ class AkunWaliTest extends TestCase
             'nama' => [$this->isian(['nama' => '']), [$murid], 'nama'],
             'email kosong' => [$this->isian(['email' => '']), [$murid], 'email'],
             'email tidak sah' => [$this->isian(['email' => 'bukan-email']), [$murid], 'email'],
-            'nomor HP' => [$this->isian(['no_hp' => '12ab']), [$murid], 'no_hp'],
             'tanpa anak' => [$this->isian(), [], 'anak'],
         ];
 
@@ -252,22 +252,21 @@ class AkunWaliTest extends TestCase
         app(LepasWali::class)->handle($this->operator, $this->wali(), $this->buatMurid());
     }
 
-    public function test_ubah_nama_dan_nomor_hp_dicatat_di_log(): void
+    public function test_ubah_nama_dicatat_di_log(): void
     {
         $wali = $this->wali();
 
-        $hasil = app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'Nama Baru', 'email' => $wali->email, 'no_hp' => '085611112222']);
+        $hasil = app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'Nama Baru', 'email' => $wali->email]);
 
         $this->assertSame('Nama Baru', $hasil->nama);
-        $this->assertSame('085611112222', $hasil->no_hp);
-        $this->assertSame(['nama' => 'Nama Baru', 'no_hp' => '085611112222'], LogAktivitas::query()->where('aksi', 'ubah')->sole()->nilai_baru);
+        $this->assertSame(['nama' => 'Nama Baru'], LogAktivitas::query()->where('aksi', 'ubah')->sole()->nilai_baru);
     }
 
     public function test_log_ubah_akun_wali_memuat_username_akun(): void
     {
         $wali = $this->wali();
 
-        app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'Nama Baru', 'email' => $wali->email, 'no_hp' => '085611112222']);
+        app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'Nama Baru', 'email' => $wali->email]);
 
         $log = LogAktivitas::query()->where('aksi', 'ubah')->sole();
         $this->assertStringContainsString($wali->username, $log->keterangan);
@@ -280,7 +279,7 @@ class AkunWaliTest extends TestCase
         $wali = $this->wali();
         DB::table('sessions')->insert(['id' => 'abc', 'user_id' => $wali->id, 'payload' => '', 'last_activity' => time()]);
 
-        $hasil = app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => $wali->nama, 'email' => 'baru@contoh.id', 'no_hp' => '081234567890']);
+        $hasil = app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => $wali->nama, 'email' => 'baru@contoh.id']);
 
         $this->assertSame('baru@contoh.id', $hasil->email);
         $this->assertSame(Akun::STATUS_BELUM_AKTIF, $hasil->status);
@@ -295,7 +294,7 @@ class AkunWaliTest extends TestCase
         $lain = Akun::factory()->create();
 
         try {
-            app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'X', 'email' => $lain->email, 'no_hp' => '081234567890']);
+            app(UbahAkunWali::class)->handle($this->operator, $wali, ['nama' => 'X', 'email' => $lain->email]);
             $this->fail('Email terpakai seharusnya ditolak.');
         } catch (ValidationException $e) {
             $this->assertArrayHasKey('email', $e->errors());
@@ -305,7 +304,7 @@ class AkunWaliTest extends TestCase
         app(TautkanWali::class)->handle($this->operator, $guru, $this->buatMurid());
 
         $this->expectException(ValidationException::class);
-        app(UbahAkunWali::class)->handle($this->operator, $guru, ['nama' => 'X', 'email' => $guru->email, 'no_hp' => '081234567890']);
+        app(UbahAkunWali::class)->handle($this->operator, $guru, ['nama' => 'X', 'email' => $guru->email]);
     }
 
     public function test_nonaktifkan_manual_mengeluarkan_sesi_dan_aktifkan_kembali_oleh_operator(): void
@@ -456,7 +455,7 @@ class AkunWaliTest extends TestCase
             'buat' => [fn (self $t, Akun $p) => app(BuatAkunWali::class)->handle($p, $t->isian(), [$t->buatMurid()])],
             'tautkan' => [fn (self $t, Akun $p) => app(TautkanWali::class)->handle($p, $t->wali(), $t->buatMurid())],
             'lepas' => [fn (self $t, Akun $p) => app(LepasWali::class)->handle($p, $t->wali($m = $t->buatMurid()), $m)],
-            'ubah' => [fn (self $t, Akun $p) => app(UbahAkunWali::class)->handle($p, $w = $t->wali(), ['nama' => 'X', 'email' => $w->email, 'no_hp' => '081234567890'])],
+            'ubah' => [fn (self $t, Akun $p) => app(UbahAkunWali::class)->handle($p, $w = $t->wali(), ['nama' => 'X', 'email' => $w->email])],
             'nonaktifkan' => [fn (self $t, Akun $p) => app(NonaktifkanAkunWali::class)->handle($p, $t->wali())],
             'aktifkan kembali' => [fn (self $t, Akun $p) => app(AktifkanKembaliAkunWali::class)->handle($p, $t->wali(null, 'nonaktifManual'))],
             'kirim tautan' => [fn (self $t, Akun $p) => app(KirimTautanAktivasiWali::class)->handle($p, $t->wali(null, 'belumAktif'))],
@@ -489,26 +488,27 @@ class AkunWaliTest extends TestCase
         $tindakan($this, Akun::factory()->berperan(PeranBawaan::Admin)->create());
     }
 
-    public function test_nomor_hp_wajib_dan_akun_lama_hanya_dilengkapi(): void
+    public function test_akun_wali_tidak_menyimpan_nomor_hp_dan_membacanya_dari_orang_tua_anak(): void
     {
         Notification::fake();
-        $anak = $this->buatMurid();
+        $this->assertFalse(Schema::hasColumn('akun', 'no_hp'));
 
-        try {
-            app(BuatAkunWali::class)->handle($this->operator, $this->isian(['no_hp' => '']), [$anak]);
-            $this->fail('Akun wali tanpa nomor HP dibuat.');
-        } catch (ValidationException $e) {
-            $this->assertArrayHasKey('no_hp', $e->errors());
-        }
+        $anak = $this->buatMurid(['ibu_no_hp' => '081111111111', 'ayah_no_hp' => '082222222222']);
+        $adik = $this->buatMurid(['ibu_no_hp' => null, 'ayah_no_hp' => null, 'wali_no_hp' => '083333333333']);
 
-        $tanpa = Akun::factory()->berperan(PeranBawaan::Wali)->create(['no_hp' => null]);
-        $sudah = Akun::factory()->berperan(PeranBawaan::Wali)->create(['no_hp' => '085600000001']);
+        $akun = app(BuatAkunWali::class)->handle($this->operator, $this->isian(), [$anak, $adik]);
 
-        foreach ([$tanpa, $sudah] as $lama) {
-            app(BuatAkunWali::class)->handle($this->operator, $this->isian(['email' => $lama->email]), [$anak]);
-        }
+        // Ibu lebih dulu, lalu ayah, lalu wali; dari anak pertama yang punya nomor.
+        $this->assertSame('081111111111', $akun->fresh()->nomorHp());
 
-        $this->assertSame('081234567890', $tanpa->fresh()->no_hp);
-        $this->assertSame('085600000001', $sudah->fresh()->no_hp);
+        $anak->forceFill(['ibu_no_hp' => null])->save();
+        $this->assertSame('082222222222', Akun::query()->with('anak')->findOrFail($akun->id)->nomorHp());
+
+        $anak->forceFill(['ayah_no_hp' => null])->save();
+        $this->assertSame('083333333333', Akun::query()->with('anak')->findOrFail($akun->id)->nomorHp());
+
+        // Akun lama yang dipakai ulang tidak dimintai nomor, dan calon wali tanpa anak tidak punya nomor.
+        app(BuatAkunWali::class)->handle($this->operator, $this->isian(['email' => $akun->email]), [$this->buatMurid()]);
+        $this->assertNull(Akun::factory()->create()->nomorHp());
     }
 }

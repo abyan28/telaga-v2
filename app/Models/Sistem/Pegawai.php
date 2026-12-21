@@ -193,11 +193,11 @@ class Pegawai extends Model
     }
 
     /**
-     * Nomor HP: milik akun jika terhubung (diubah Admin di Manajemen Akun), selain itu yang dicatat di pegawai.
+     * Nomor HP pegawai, selalu yang tercatat di data pegawai (akun tidak menyimpan nomor HP, Task 14.14).
      */
     public function nomorHp(): ?string
     {
-        return $this->akun?->no_hp ?: $this->no_hp;
+        return $this->no_hp;
     }
 
     /**

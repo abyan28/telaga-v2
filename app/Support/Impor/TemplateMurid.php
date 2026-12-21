@@ -193,7 +193,7 @@ class TemplateMurid
             ['NIK harus 16 angka, Nomor KK 16 angka, NISN 10 angka, nomor HP 9 sampai 14 angka. Kolom angka sudah berformat teks agar angka nol di depan tidak hilang. Jangan mengubah formatnya.', false],
             ['Tanggal ditulis hari/bulan/tahun, misalnya 14/02/2021. Tanggal Aktif boleh kosong, dan akan diisi tanggal impor.', false],
             ['Alamat: tulis nama Desa/Kelurahan, Kecamatan, dan Kabupaten/Kota (bukan kode). Jika nama tidak cocok, kolom wilayah dikosongkan dan baris diberi peringatan, tetapi tetap dapat disimpan.', false],
-            ['Wali: isi Nama Wali dan Email Wali agar akun wali dibuatkan. Satu email menjadi satu akun yang tertaut ke semua anaknya. Email aktivasi tidak dikirim saat impor, tetapi dikirim dari halaman Akun Wali.', false],
+            ['Akun wali: isi Nama Akun Wali dan Email Akun Wali agar akun wali dibuatkan (nomor HP-nya diambil dari kolom Nomor HP Ayah atau Nomor HP Ibu). Satu email menjadi satu akun yang tertaut ke semua anaknya. Email aktivasi tidak dikirim saat impor, tetapi dikirim dari halaman Akun Wali.', false],
             ['Impor hanya menambah murid baru. NIK, NISN, atau NIS yang sudah dipakai murid lain membuat baris itu ditolak. Jika ada satu kesalahan, tidak ada murid yang disimpan.', false],
         ];
 

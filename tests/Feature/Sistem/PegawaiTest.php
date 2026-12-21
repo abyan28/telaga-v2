@@ -174,20 +174,20 @@ class PegawaiTest extends TestCase
         $guru = $this->guru();
         $this->simpan($admin, $guru, ['jabatan' => 'Guru']);
 
-        app(UbahAkunStaf::class)->handle($admin, $guru, ['nama' => 'Siti Baru', 'email' => $guru->email, 'no_hp' => '081234567890', 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
+        app(UbahAkunStaf::class)->handle($admin, $guru, ['nama' => 'Siti Baru', 'email' => $guru->email, 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
 
         $this->assertSame('Siti Baru', $guru->fresh()->pegawai->nama);
     }
 
-    public function test_pegawai_berakun_tidak_menyimpan_nomor_hp_sendiri(): void
+    public function test_pegawai_berakun_menyimpan_nomor_hp_di_data_pegawai(): void
     {
         $guru = $this->guru();
-        $guru->forceFill(['no_hp' => '081111111111'])->save();
 
         $pegawai = $this->simpan($this->operator(), $guru, ['no_hp' => '089999999999']);
 
-        $this->assertNull($pegawai->no_hp);
-        $this->assertSame('081111111111', $pegawai->fresh()->load('akun')->nomorHp());
+        $this->assertSame('089999999999', $pegawai->no_hp);
+        $this->assertSame('089999999999', $pegawai->fresh()->load('akun')->nomorHp());
+        $this->assertSame('089999999999', $guru->fresh()->nomorHp());
     }
 
     public function test_isian_wajib_ditolak_saat_menambah_dan_saat_dikosongkan(): void
@@ -444,25 +444,13 @@ class PegawaiTest extends TestCase
         $hasil = app(HubungkanAkunPegawai::class)->handle($operator, $penjaga, $akun);
 
         $this->assertSame($akun->id, $hasil->akun_id);
-        $this->assertNull($hasil->no_hp, 'Nomor HP pindah ke akun.');
+        $this->assertSame('081234567890', $hasil->no_hp, 'Nomor HP tetap di data pegawai.');
         $this->assertSame('Siti Aminah Lengkap', $akun->fresh()->nama);
-        $this->assertSame('081234567890', $akun->fresh()->no_hp);
+        $this->assertSame('081234567890', $akun->fresh()->nomorHp());
 
         $log = LogAktivitas::query()->where('aksi', 'pegawai.hubungkan')->sole();
         $this->assertSame('pegawai', $log->subjek_tipe);
         $this->assertSame(['akun_id' => null, 'nama_akun' => 'Siti Aminah'], $log->nilai_lama);
-    }
-
-    public function test_penghubungan_tidak_menimpa_nomor_hp_akun(): void
-    {
-        $operator = $this->operator();
-        $penjaga = $this->simpan($operator, null, ['fungsi' => 'tendik', 'nama' => 'Siti', 'no_hp' => '081234567890']);
-        $akun = $this->guru();
-        $akun->forceFill(['no_hp' => '085555555555'])->save();
-
-        app(HubungkanAkunPegawai::class)->handle($operator, $penjaga, $akun);
-
-        $this->assertSame('085555555555', $akun->fresh()->no_hp);
     }
 
     public function test_akun_yang_sudah_terhubung_ke_pegawai_lain_ditolak(): void
@@ -525,10 +513,10 @@ class PegawaiTest extends TestCase
         $akun = app(HubungkanAkunPegawai::class)->buatAkun($admin, $penjaga, ['email' => 'penjaga@contoh.test', 'peran' => [Peran::bawaan(PeranBawaan::Operator)->id]]);
 
         $this->assertSame('Pak Penjaga', $akun->nama);
-        $this->assertSame('081234567890', $akun->no_hp);
+        $this->assertSame('081234567890', $akun->nomorHp());
         $this->assertSame(Akun::STATUS_BELUM_AKTIF, $akun->status);
         $this->assertSame($akun->id, $penjaga->fresh()->akun_id);
-        $this->assertNull($penjaga->fresh()->no_hp);
+        $this->assertSame('081234567890', $penjaga->fresh()->no_hp);
     }
 
     public function test_operator_tidak_dapat_membuat_akun_dari_pegawai(): void
@@ -575,7 +563,7 @@ class PegawaiTest extends TestCase
 
     public function test_akun_staf_baru_dari_manajemen_akun_belum_punya_pegawai(): void
     {
-        $akun = app(BuatAkunStaf::class)->handle($this->admin(), ['nama' => 'Guru Baru', 'email' => 'baru@contoh.test', 'no_hp' => '081234567890', 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
+        $akun = app(BuatAkunStaf::class)->handle($this->admin(), ['nama' => 'Guru Baru', 'email' => 'baru@contoh.test', 'peran' => [Peran::bawaan(PeranBawaan::Guru)->id]]);
 
         $this->assertNull($akun->pegawai);
         $this->assertSame(0, Pegawai::query()->count());

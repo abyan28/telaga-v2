@@ -49,7 +49,7 @@ class ProfilTest extends TestCase
     public function test_halaman_profil_terbuka_dan_ada_di_menu_akun(): void
     {
         $this->get('/staf/profil')->assertOk()->assertSee('Bu Siti')->assertSee('siti@contoh.test')->assertSee('Guru')
-            ->assertSee('Nama dan nomor HP diubah oleh Admin. Email dapat Anda ganti sendiri lewat tombol Ganti Email.');
+            ->assertSee('Nama diubah oleh Admin dan nomor HP diubah di data pegawai. Email dapat Anda ganti sendiri lewat tombol Ganti Email.');
         $this->get('/staf')->assertSee(url('/staf/profil'));
     }
 

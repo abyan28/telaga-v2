@@ -38,8 +38,6 @@ class KolomImporMurid
 
     public const WALI_EMAIL = 'wali_email';
 
-    public const WALI_NO_HP = 'wali_no_hp';
-
     /**
      * Semua kolom berurutan. `enum` diisi untuk kolom pilihan, dan `wajib` untuk kolom yang tidak boleh kosong.
      *
@@ -103,9 +101,8 @@ class KolomImporMurid
             ['kunci' => 'disabilitas', 'judul' => 'Disabilitas', 'tipe' => 'pilihan', 'enum' => Disabilitas::class, 'contoh' => 'Tidak Ada'],
             ['kunci' => self::KELAS, 'judul' => 'Kelas', 'tipe' => 'kelas', 'wajib' => true, 'contoh' => 'A1'],
             ['kunci' => self::TANGGAL_AKTIF, 'judul' => 'Tanggal Aktif', 'tipe' => 'tanggal', 'contoh' => ''],
-            ['kunci' => self::WALI_NAMA, 'judul' => 'Nama Wali', 'tipe' => 'teks', 'contoh' => 'Ahmad'],
-            ['kunci' => self::WALI_EMAIL, 'judul' => 'Email Wali', 'tipe' => 'email', 'contoh' => 'ahmad@contoh.id'],
-            ['kunci' => self::WALI_NO_HP, 'judul' => 'Nomor HP Wali', 'tipe' => 'angka_teks', 'contoh' => '081234567890'],
+            ['kunci' => self::WALI_NAMA, 'judul' => 'Nama Akun Wali', 'tipe' => 'teks', 'contoh' => 'Ahmad'],
+            ['kunci' => self::WALI_EMAIL, 'judul' => 'Email Akun Wali', 'tipe' => 'email', 'contoh' => 'ahmad@contoh.id'],
         );
 
         return $kolom;

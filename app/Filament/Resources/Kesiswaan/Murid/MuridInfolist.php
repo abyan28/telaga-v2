@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\HtmlString;
 
 /**
- * Rincian murid sebagai tab berisi kartu kecil (kerangka profil, Task 11.7): Ringkasan, Orang Tua dan Wali,
+ * Rincian murid sebagai tab berisi kartu kecil (kerangka profil, Task 11.7): Ringkasan, Orang Tua/Wali,
  * Keterangan Lain, Data Tambahan, dan Buku Induk. Dipakai halaman Lihat Murid dan halaman Periksa Pendaftaran
  * (tanpa status, data tambahan, dan wali; spec 4.3).
  */
@@ -134,7 +134,7 @@ class MuridInfolist
                     self::teks('alamat', 'Alamat')->state(fn (Murid $murid): ?string => $murid->alamatLengkap()),
                 ], 1),
             ], self::lencana('ringkasan')),
-            self::bagianDari('orang-tua', 'Orang Tua dan Wali', 'lucide-users', [
+            self::bagianDari('orang-tua', 'Orang Tua/Wali', 'lucide-users', [
                 self::orangTua('ayah', 'Ayah'),
                 self::orangTua('ibu', 'Ibu'),
                 ...($denganStatus ? [self::kartuWali()] : []),
@@ -253,7 +253,7 @@ class MuridInfolist
     }
 
     /**
-     * Kartu Identitas Wali di tab Orang Tua dan Wali, hanya jika ayah dan ibu sama-sama tidak ada (AturanIsianMurid).
+     * Kartu Identitas Wali di tab Orang Tua/Wali, hanya jika ayah dan ibu sama-sama tidak ada (AturanIsianMurid).
      */
     private static function kartuWali(): Section
     {

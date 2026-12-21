@@ -2,7 +2,6 @@
 
 namespace App\Actions\Wali;
 
-use App\Actions\Sistem\AturanIsianAkun;
 use App\Actions\Sistem\CatatLog;
 use App\Actions\Sistem\KirimTautanAktivasi;
 use App\Actions\Sistem\KirimTautanAktivasiUlang;
@@ -36,7 +35,7 @@ class BuatAkunWali
      * `$anakWajib` dimatikan untuk calon wali (misalnya pegawai yang baru akan mendaftarkan anaknya): akun dibuat tanpa
      * peran dan tanpa tautan anak, dan peran Wali baru terpasang saat anak pertama ditautkan.
      *
-     * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed}  $data
+     * @param  array{nama?: mixed, email?: mixed}  $data
      * @param  list<Murid>  $anak
      *
      * @throws ValidationException
@@ -50,11 +49,10 @@ class BuatAkunWali
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255'],
-                'no_hp' => AturanIsianAkun::noHpWajib(),
                 'anak' => $anakWajib ? ['required', 'array', 'min:1'] : ['array'],
             ],
-            ['anak.required' => 'Pilih minimal satu anak.', 'anak.min' => 'Pilih minimal satu anak.'] + AturanIsianAkun::pesanNoHp(),
-            ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP', 'anak' => 'anak'],
+            ['anak.required' => 'Pilih minimal satu anak.', 'anak.min' => 'Pilih minimal satu anak.'],
+            ['nama' => 'nama', 'email' => 'email', 'anak' => 'anak'],
         )->validate();
 
         return DB::transaction(function () use ($pelaku, $isian, $anak, $kirim, $kodeKelompok): Akun {
@@ -64,10 +62,6 @@ class BuatAkunWali
                 $akun = $this->buatAkunBaru($pelaku, $isian, $kodeKelompok);
             } elseif ($akun->status === Akun::STATUS_NONAKTIF && $akun->nonaktif_karena === Akun::NONAKTIF_MANUAL) {
                 throw ValidationException::withMessages(['email' => 'Akun dengan email ini dinonaktifkan oleh sekolah. Hubungi pihak yang menonaktifkannya agar diaktifkan kembali.']);
-            } elseif (blank($akun->no_hp)) {
-                // Akun lama tanpa nomor HP dilengkapi; nomor yang sudah ada tidak diganti dari sini.
-                $akun->fill(['no_hp' => $isian['no_hp']])->save();
-                $this->catat->handle(AksiLog::Ubah, "melengkapi nomor HP akun {$akun->nama}", $akun, nilaiLama: ['no_hp' => null], nilaiBaru: ['no_hp' => $akun->no_hp], pelaku: $pelaku, kodeKelompok: $kodeKelompok);
             }
 
             foreach ($anak as $murid) {
@@ -98,7 +92,6 @@ class BuatAkunWali
             'email' => $isian['email'],
             // Username diisi di sini (bukan hanya lewat peristiwa model), agar tetap terisi saat seeder mematikan peristiwa model.
             'username' => app(UsernameAkun::class)->saran($isian['email']),
-            'no_hp' => $isian['no_hp'],
             'status' => Akun::STATUS_BELUM_AKTIF,
         ]);
 
@@ -106,7 +99,7 @@ class BuatAkunWali
             AksiLog::Tambah,
             "menambah akun wali {$akun->nama}",
             $akun,
-            nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username, 'no_hp' => $akun->no_hp],
+            nilaiBaru: ['nama' => $akun->nama, 'email' => $akun->email, 'username' => $akun->username],
             pelaku: $pelaku,
             kodeKelompok: $kodeKelompok,
         );

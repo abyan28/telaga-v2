@@ -122,7 +122,6 @@ class FotoPegawaiTest extends TestCase
     public function test_username_tampil_terkunci_saat_admin_mengubah_akun_dan_tidak_ikut_tersimpan(): void
     {
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
-        $this->guru->forceFill(['no_hp' => '081234567890'])->save();
         $username = $this->guru->username;
         $this->actingAs($admin);
 

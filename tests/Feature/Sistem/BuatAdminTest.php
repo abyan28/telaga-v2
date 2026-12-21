@@ -22,7 +22,6 @@ class BuatAdminTest extends TestCase
         $this->artisan('telaga:buat-admin')
             ->expectsQuestion('Nama', 'Pemilik Projek')
             ->expectsQuestion('Email', 'Admin@Contoh.test')
-            ->expectsQuestion('Nomor HP', '081234567890')
             ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'telaga-aman-2027')
             ->assertSuccessful();
 
@@ -40,7 +39,6 @@ class BuatAdminTest extends TestCase
         $this->artisan('telaga:buat-admin')
             ->expectsQuestion('Nama', 'Pemilik Projek')
             ->expectsQuestion('Email', 'admin@contoh.test')
-            ->expectsQuestion('Nomor HP', '081234567890')
             ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'telaga-aman-2027')
             ->assertFailed();
 
@@ -53,7 +51,6 @@ class BuatAdminTest extends TestCase
         $this->artisan('telaga:buat-admin')
             ->expectsQuestion('Nama', 'Pemilik Projek')
             ->expectsQuestion('Email', 'admin@contoh.test')
-            ->expectsQuestion('Nomor HP', '081234567890')
             ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'pendek')
             ->assertFailed();
 
@@ -67,7 +64,6 @@ class BuatAdminTest extends TestCase
         $this->artisan('telaga:buat-admin')
             ->expectsQuestion('Nama', 'Pemilik Projek')
             ->expectsQuestion('Email', 'admin@contoh.test')
-            ->expectsQuestion('Nomor HP', '081234567890')
             ->expectsQuestion('Kata sandi (minimal 8 karakter)', 'password123')
             ->assertFailed();
 

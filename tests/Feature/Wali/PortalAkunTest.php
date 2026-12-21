@@ -32,7 +32,6 @@ class PortalAkunTest extends TestCase
         $this->wali = Akun::factory()->berperan(PeranBawaan::Wali)->create([
             'nama' => 'Ibu Siti',
             'email' => 'siti@contoh.test',
-            'no_hp' => '081234567890',
             'remember_token' => 'token-lama',
         ]);
         $this->actingAs($this->wali);
@@ -55,7 +54,8 @@ class PortalAkunTest extends TestCase
         $this->get('/portal/akun')->assertOk()
             ->assertSee('Ibu Siti')
             ->assertSee('siti@contoh.test')
-            ->assertSee('081234567890')
+            // Kartu akun tidak menampilkan nomor HP: nomornya ada di tab Orang Tua/Wali (Task 14.14).
+            ->assertDontSee('Nomor HP')
             ->assertSee('Aisyah Putri')
             ->assertDontSee('Bukan Anak Saya')
             ->assertSee('diubah oleh sekolah');

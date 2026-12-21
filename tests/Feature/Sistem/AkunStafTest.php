@@ -20,6 +20,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -69,7 +70,6 @@ class AkunStafTest extends TestCase
         return array_merge([
             'nama' => 'Siti Aminah',
             'email' => 'siti.aminah@contoh.test',
-            'no_hp' => '081234567890',
             'peran' => $this->id(PeranBawaan::Guru),
         ], $ubah);
     }
@@ -97,7 +97,7 @@ class AkunStafTest extends TestCase
         $this->assertSame(Akun::STATUS_BELUM_AKTIF, $akun->status);
         $this->assertNull($akun->password);
         $this->assertSame('siti.aminah', $akun->username);
-        $this->assertSame('081234567890', $akun->no_hp);
+        $this->assertFalse(Schema::hasColumn('akun', 'no_hp'), 'Akun tidak menyimpan nomor HP (Task 14.14).');
         $this->assertSame(['guru'], $akun->peran->pluck('kode.value')->all());
         Notification::assertSentTo($akun, TautanAktivasi::class);
         $this->assertSame(1, TokenAkun::query()->where('akun_id', $akun->id)->count());
@@ -118,20 +118,13 @@ class AkunStafTest extends TestCase
         $this->assertSame(1, LogAktivitas::query()->where('aksi', 'akun.peran_atur')->count());
     }
 
-    public function test_email_dirapikan_dan_nomor_hp_wajib(): void
+    public function test_email_dirapikan(): void
     {
         Notification::fake();
 
         $akun = app(BuatAkunStaf::class)->handle($this->admin(), $this->isian(['email' => '  Siti.Aminah@Contoh.TEST ']));
 
         $this->assertSame('siti.aminah@contoh.test', $akun->email);
-
-        try {
-            app(BuatAkunStaf::class)->handle($this->admin(), $this->isian(['email' => 'lain@contoh.test', 'no_hp' => '']));
-            $this->fail('Nomor HP wajib.');
-        } catch (ValidationException $e) {
-            $this->assertSame(['Nomor HP wajib diisi.'], $e->errors()['no_hp']);
-        }
     }
 
     public function test_email_yang_sudah_dipakai_ditolak_tanpa_membedakan_huruf(): void
@@ -156,9 +149,6 @@ class AkunStafTest extends TestCase
             'nama kelewat panjang' => [['nama' => str_repeat('a', 101)], 'nama'],
             'email kosong' => [['email' => ''], 'email'],
             'email bukan email' => [['email' => 'bukan-email'], 'email'],
-            'nomor HP berisi huruf' => [['no_hp' => '0812abc7890'], 'no_hp'],
-            'nomor HP terlalu pendek' => [['no_hp' => '12345678'], 'no_hp'],
-            'nomor HP terlalu panjang' => [['no_hp' => '123456789012345'], 'no_hp'],
             'peran kosong' => [['peran' => []], 'peran'],
             'peran tidak dikenal' => [['peran' => [99999]], 'peran'],
         ];
@@ -213,24 +203,23 @@ class AkunStafTest extends TestCase
     public function test_nama_dan_nomor_hp_diubah_dan_dicatat_dengan_nilai_lama_dan_baru(): void
     {
         $admin = $this->admin();
-        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'no_hp' => '081111111111', 'email' => 'siti@contoh.test']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'email' => 'siti@contoh.test']);
 
-        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test', 'no_hp' => '082222222222']));
+        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test']));
 
         $akun->refresh();
         $this->assertSame('Siti Aminah', $akun->nama);
-        $this->assertSame('082222222222', $akun->no_hp);
         $log = LogAktivitas::query()->where('aksi', 'ubah')->sole();
-        $this->assertSame(['nama' => 'Siti', 'no_hp' => '081111111111'], $log->nilai_lama);
-        $this->assertSame(['nama' => 'Siti Aminah', 'no_hp' => '082222222222'], $log->nilai_baru);
+        $this->assertSame(['nama' => 'Siti'], $log->nilai_lama);
+        $this->assertSame(['nama' => 'Siti Aminah'], $log->nilai_baru);
     }
 
     public function test_log_ubah_akun_dan_ganti_email_memuat_username_akun(): void
     {
         $admin = $this->admin();
-        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'no_hp' => '081111111111', 'email' => 'siti@contoh.test', 'username' => 'siti.guru']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'email' => 'siti@contoh.test', 'username' => 'siti.guru']);
 
-        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => 'Siti Aminah', 'email' => 'siti.baru@contoh.test', 'no_hp' => '082222222222']));
+        app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['nama' => 'Siti Aminah', 'email' => 'siti.baru@contoh.test']));
 
         $logUbah = LogAktivitas::query()->where('aksi', 'ubah')->sole();
         $logEmail = LogAktivitas::query()->where('aksi', 'akun.email_ganti')->sole();
@@ -242,7 +231,7 @@ class AkunStafTest extends TestCase
 
     public function test_simpan_tanpa_perubahan_tidak_menulis_log(): void
     {
-        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti Aminah', 'no_hp' => '081234567890', 'email' => 'siti.aminah@contoh.test']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti Aminah', 'email' => 'siti.aminah@contoh.test']);
 
         app(UbahAkunStaf::class)->handle($this->admin(), $akun, $this->isian());
 
@@ -252,7 +241,7 @@ class AkunStafTest extends TestCase
     public function test_peran_diubah_dan_peran_wali_dipertahankan(): void
     {
         $admin = $this->admin();
-        $akun = Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create(['nama' => 'Siti Aminah', 'no_hp' => '081234567890', 'email' => 'siti.aminah@contoh.test']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create(['nama' => 'Siti Aminah', 'email' => 'siti.aminah@contoh.test']);
 
         app(UbahAkunStaf::class)->handle($admin, $akun, $this->isian(['peran' => $this->id(PeranBawaan::Bendahara, PeranBawaan::Operator)]));
 
@@ -263,7 +252,7 @@ class AkunStafTest extends TestCase
     public function test_pemegang_izin_bukan_admin_dapat_mengubah_isian_tetapi_tidak_peran(): void
     {
         $pengelola = $this->pengelola();
-        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'email' => 'siti.aminah@contoh.test', 'no_hp' => '081234567890']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti', 'email' => 'siti.aminah@contoh.test']);
 
         app(UbahAkunStaf::class)->handle($pengelola, $akun, $this->isian(['nama' => 'Siti Aminah']));
         $this->assertSame('Siti Aminah', $akun->fresh()->nama);

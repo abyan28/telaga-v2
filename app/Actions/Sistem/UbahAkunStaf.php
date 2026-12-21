@@ -28,11 +28,11 @@ class UbahAkunStaf
     ) {}
 
     /**
-     * Menyimpan perubahan dari isian: nama, email, nomor HP, dan peran. Peran hanya diatur jika berubah,
+     * Menyimpan perubahan dari isian: nama, email, dan peran. Peran hanya diatur jika berubah,
      * sehingga pemegang izin akun_staf.kelola yang bukan Admin tetap dapat mengubah isian lainnya.
      * Mengganti email akun Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru.
      *
-     * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed, peran?: mixed}  $data
+     * @param  array{nama?: mixed, email?: mixed, peran?: mixed}  $data
      */
     public function handle(Akun $pelaku, Akun $akun, array $data): Akun
     {
@@ -43,13 +43,11 @@ class UbahAkunStaf
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255', Rule::unique('akun', 'email')->ignore($akun->id)],
-                'no_hp' => AturanIsianAkun::noHpWajib(),
                 'peran' => ['required', 'array', 'min:1'],
                 'peran.*' => ['integer', 'distinct'],
             ],
-            ['email.unique' => 'Email ini sudah dipakai akun lain.', 'peran.required' => 'Pilih minimal satu peran.', 'peran.min' => 'Pilih minimal satu peran.']
-                + AturanIsianAkun::pesanNoHp(),
-            ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP', 'peran' => 'peran'],
+            ['email.unique' => 'Email ini sudah dipakai akun lain.', 'peran.required' => 'Pilih minimal satu peran.', 'peran.min' => 'Pilih minimal satu peran.'],
+            ['nama' => 'nama', 'email' => 'email', 'peran' => 'peran'],
         )->validate();
 
         return DB::transaction(function () use ($pelaku, $akun, $isian) {
@@ -70,16 +68,16 @@ class UbahAkunStaf
     }
 
     /**
-     * Menyimpan nama dan nomor HP, dan mencatat hanya jika ada yang berubah. Nama juga menjadi nama pegawai yang terhubung.
+     * Menyimpan nama, dan mencatat hanya jika ada yang berubah. Nama juga menjadi nama pegawai yang terhubung.
      *
      * @param  array<string, mixed>  $isian
      */
     private function ubahIsian(Akun $pelaku, Akun $akun, array $isian): void
     {
-        $lama = $akun->only(['nama', 'no_hp']);
-        $akun->fill(['nama' => trim($isian['nama']), 'no_hp' => $isian['no_hp']])->save();
+        $lama = $akun->only(['nama']);
+        $akun->fill(['nama' => trim($isian['nama'])])->save();
         Pegawai::query()->where('akun_id', $akun->id)->update(['nama' => $akun->nama]);
-        [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $akun->only(['nama', 'no_hp']));
+        [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $akun->only(['nama']));
 
         if ($nilaiLama !== [] || $nilaiBaru !== []) {
             $this->catat->handle(

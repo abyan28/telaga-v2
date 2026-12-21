@@ -2,7 +2,6 @@
 
 namespace App\Actions\Kesiswaan;
 
-use App\Actions\Sistem\AturanIsianAkun;
 use App\Enums\Kesiswaan\TingkatWilayah;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
@@ -36,7 +35,7 @@ class PeriksaImporMurid
      * Memeriksa semua baris untuk satu tahun ajaran penempatan.
      *
      * @param  list<array{nomor: int, nilai: array<string, string|null>}>  $baris  keluaran PembacaMurid
-     * @return array{baris: list<array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string, no_hp: string}|null, kesalahan: list<string>, peringatan: list<string>}>, jumlah_kesalahan: int, jumlah_peringatan: int}
+     * @return array{baris: list<array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string}|null, kesalahan: list<string>, peringatan: list<string>}>, jumlah_kesalahan: int, jumlah_peringatan: int}
      */
     public function handle(Akun $pelaku, TahunAjaran $tahun, array $baris): array
     {
@@ -65,7 +64,7 @@ class PeriksaImporMurid
      * @param  array<string, string|null>  $nilai
      * @param  array<string, int>  $kelas  nama kelas huruf kecil => id
      * @param  array<string, array<string, int>>  $terlihat  nomor baris pertama pemakai tiap nilai
-     * @return array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string, no_hp: string}|null, kesalahan: list<string>, peringatan: list<string>}
+     * @return array{nomor: int, nama: string, isian: array<string, mixed>, kelas: string|null, kelas_id: int|null, wali: array{nama: string, email: string}|null, kesalahan: list<string>, peringatan: list<string>}
      */
     private function periksaBaris(int $nomor, array $nilai, TahunAjaran $tahun, array $kelas, array &$terlihat): array
     {
@@ -108,8 +107,8 @@ class PeriksaImporMurid
 
         $mentah['kode_wilayah'] = $kodeWilayah;
         $mentah['kode_pos'] ??= $kodePosWilayah;
-        // Kolom Nama Wali dan Nomor HP Wali di template adalah data akun wali, bukan data wali di tabel murid (spec 4A.2).
-        $isian = AturanIsianMurid::bakukan(array_diff_key($mentah, array_flip([KolomImporMurid::WALI_NAMA, KolomImporMurid::WALI_NO_HP])));
+        // Kolom Nama Akun Wali dan Email Akun Wali di template adalah data akun wali, bukan data wali di tabel murid (spec 4A.2).
+        $isian = AturanIsianMurid::bakukan(array_diff_key($mentah, array_flip([KolomImporMurid::WALI_NAMA, KolomImporMurid::WALI_EMAIL])));
 
         $penguji = Validator::make(
             $isian + ['tanggal_aktif' => $mentah[KolomImporMurid::TANGGAL_AKTIF] ?? null],
@@ -300,26 +299,25 @@ class PeriksaImporMurid
      * @param  array<string, mixed>  $mentah
      * @param  list<string>  $kesalahan
      * @param  list<string>  $peringatan
-     * @return array{nama: string, email: string, no_hp: string}|null
+     * @return array{nama: string, email: string}|null
      */
     private function periksaWali(array $mentah, array &$kesalahan, array &$peringatan): ?array
     {
         $nama = $mentah[KolomImporMurid::WALI_NAMA] ?? null;
         $email = $mentah[KolomImporMurid::WALI_EMAIL] ?? null;
-        $noHp = $mentah[KolomImporMurid::WALI_NO_HP] ?? null;
 
         if ($email === null) {
-            $peringatan[] = 'Email wali kosong, akun wali tidak dibuat.';
+            $peringatan[] = 'Email akun wali kosong, akun wali tidak dibuat.';
 
             return null;
         }
 
         $email = mb_strtolower((string) $email);
         $penguji = Validator::make(
-            ['nama' => $nama, 'email' => $email, 'no_hp' => $noHp],
-            ['nama' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255'], 'no_hp' => AturanIsianAkun::noHpWajib()],
-            ['nama.required' => 'Nama wali wajib diisi jika email wali diisi.', 'no_hp.required' => 'Nomor HP wali wajib diisi jika email wali diisi.'] + AturanIsianAkun::pesanNoHp(),
-            ['nama' => 'nama wali', 'email' => 'email wali', 'no_hp' => 'nomor HP wali'],
+            ['nama' => $nama, 'email' => $email],
+            ['nama' => ['required', 'string', 'max:100'], 'email' => ['required', 'email', 'max:255']],
+            ['nama.required' => 'Nama akun wali wajib diisi jika email akun wali diisi.'],
+            ['nama' => 'nama akun wali', 'email' => 'email akun wali'],
         );
 
         if ($penguji->fails()) {
@@ -332,20 +330,20 @@ class PeriksaImporMurid
 
         if ($akun !== null) {
             if ($akun->punyaPeranStaf()) {
-                $kesalahan[] = "Email wali {$email} dipakai {$akun->nama}, yang juga berperan sebagai staf. Akunnya diubah Admin lewat Manajemen Akun.";
+                $kesalahan[] = "Email akun wali {$email} dipakai {$akun->nama}, yang juga berperan sebagai staf. Akunnya diubah Admin lewat Manajemen Akun.";
 
                 return null;
             }
 
             if ($akun->status === Akun::STATUS_NONAKTIF && $akun->nonaktif_karena === Akun::NONAKTIF_MANUAL) {
-                $kesalahan[] = "Email wali {$email} dipakai akun yang dinonaktifkan oleh sekolah.";
+                $kesalahan[] = "Email akun wali {$email} dipakai akun yang dinonaktifkan oleh sekolah.";
 
                 return null;
             }
 
-            $peringatan[] = "Email wali {$email} sudah dipakai akun {$akun->nama}, murid ditautkan ke akun itu.";
+            $peringatan[] = "Email akun wali {$email} sudah dipakai akun {$akun->nama}, murid ditautkan ke akun itu.";
         }
 
-        return ['nama' => (string) $nama, 'email' => $email, 'no_hp' => (string) $noHp];
+        return ['nama' => (string) $nama, 'email' => $email];
     }
 }

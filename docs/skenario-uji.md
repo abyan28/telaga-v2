@@ -150,9 +150,8 @@ Kata sandi semua akun di bagian ini `password`.
 1. Masuk `admin`, buka Manajemen Akun, tambah akun.
 2. ❌ Simpan kosong. → Pesan di setiap isian wajib.
 3. ❌ Pakai email `operator@contoh.test`. → Ditolak, satu email satu akun.
-4. ❌ Nomor HP `123`. → Ditolak.
-5. ✅ Nama `Siti Aminah`, email `siti.aminah@mail.test`, HP `081234567890`, peran Guru. → Akun Belum aktif, username otomatis `siti.aminah`, tautan aktivasi ada di log, tersedia tombol kirim ulang dan salin tautan.
-6. ✅ Buka tautan aktivasi dari log, isi kata sandi `SitiAminah#2026` di kedua kolom. → Akun Aktif; `siti.aminah` dapat masuk dengan kata sandi itu.
+4. ✅ Nama `Siti Aminah`, email `siti.aminah@mail.test`, peran Guru. Formulir tidak punya isian Nomor HP. → Akun Belum aktif, username otomatis `siti.aminah`, tautan aktivasi ada di log, tersedia tombol kirim ulang dan salin tautan.
+5. ✅ Buka tautan aktivasi dari log, isi kata sandi `SitiAminah#2026` di kedua kolom. → Akun Aktif; `siti.aminah` dapat masuk dengan kata sandi itu.
 
 ### B2. Mengatur izin peran [done]
 
@@ -224,7 +223,7 @@ Persiapan untuk C36 dan F10. HP absensi masuk dengan akun khusus yang bukan mili
 
 1. Masuk `admin`, buka Peran, Tambah Peran.
 2. ✅ Nama `Perangkat Absensi`, centang hanya izin **Memakai layar absen kartu (hanya untuk akun perangkat absensi)**, simpan. → Peran muncul di daftar dengan satu izin.
-3. Buka Manajemen Akun, tambah akun: nama `HP Absensi`, email `hp.absensi@mail.test`, HP `081234567800`, peran `Perangkat Absensi`. Username otomatis `hp.absensi`. Ambil tautan aktivasi dari log, buka, isi kata sandi `PerangkatAbsen#2026`. → Akun Aktif.
+3. Buka Manajemen Akun, tambah akun: nama `HP Absensi`, email `hp.absensi@mail.test`, peran `Perangkat Absensi`. Username otomatis `hp.absensi`. Ambil tautan aktivasi dari log, buka, isi kata sandi `PerangkatAbsen#2026`. → Akun Aktif.
 4. Buka Absensi Pegawai, tab **Perangkat Absensi**. Tidak ada tombol Hapus di mana pun (perangkat hanya dinonaktifkan).
 5. ❌ Tambah dengan semua isian kosong. → Pesan di isian wajib.
 6. ❌ Nama `HP absensi pintu depan`, akun dengan username `wali` (cari `wali`), titik `Gedung Contoh`, simpan. → Ditolak: "Peran akun perangkat hanya boleh memegang izin memakai layar absen kartu, tanpa izin lain…". Akun milik pegawai (misalnya `guru` atau `bendahara`) tidak muncul di pilihan akun sama sekali.
@@ -245,7 +244,7 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### C1. Melihat profil murid 💻 📱 [done]
 
-1. ✅ Masuk `operator`, buka Murid, buka satu murid. → Kepala berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, jenis kelamin. Tab: Ringkasan, Orang Tua dan Wali, Keterangan Lain, Data Tambahan, Buku Induk, Dokumen, Riwayat Kelas, Surat. Tab dengan isian wajib kosong diberi angka merah.
+1. ✅ Masuk `operator`, buka Murid, buka satu murid. → Kepala berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, jenis kelamin. Tab: Ringkasan, Orang Tua/Wali, Keterangan Lain, Data Tambahan, Buku Induk, Dokumen, Riwayat Kelas, Surat. Tab dengan isian wajib kosong diberi angka merah.
 
 ### C2. Mengubah data murid [done]
 
@@ -418,8 +417,8 @@ Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak mas
 
 ### C22. Akun Wali 💻 [done]
 
-1. ❌ Tambah Akun Wali tanpa nomor HP, lalu dengan email `guru@contoh.test`. → Ditolak.
-2. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, HP `081234500001`, anak `Citra Lestari Contoh`. → Akun Belum aktif, username otomatis `wali.uji`.
+1. ❌ Tambah Akun Wali dengan email `guru@contoh.test`. → Ditolak. Formulir tidak punya isian Nomor HP.
+2. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, anak `Citra Lestari Contoh`. → Akun Belum aktif, username otomatis `wali.uji`.
 3. ✅ Kirim Tautan, Salin Tautan, aktifkan lewat tautan dengan kata sandi `WaliUji#2026`. → Portal (masuk `wali.uji`) hanya memuat Citra.
 4. ✅ Tautkan Anak `Dimas Pratama Contoh`. → Portal memuat dua anak.
 5. ❌ Lepas Anak tanpa konfirmasi (tekan Batal). → Tidak berubah.

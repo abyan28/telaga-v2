@@ -121,7 +121,7 @@ class AkunStafHalamanTest extends TestCase
         $this->sebagai(PeranBawaan::Admin);
 
         Livewire::test(ManageAkunStaf::class)
-            ->callAction('create', ['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890', 'peran' => $this->id(PeranBawaan::Guru)])
+            ->callAction('create', ['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'peran' => $this->id(PeranBawaan::Guru)])
             ->assertHasNoFormErrors()
             ->assertNotified('Akun staf dibuat. Tautan aktivasi dikirim ke emailnya.');
 
@@ -137,7 +137,7 @@ class AkunStafHalamanTest extends TestCase
         $jumlah = Akun::query()->count();
 
         Livewire::test(ManageAkunStaf::class)
-            ->callAction('create', ['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890', 'peran' => $this->id(PeranBawaan::Guru)])
+            ->callAction('create', ['nama' => 'Bu Siti', 'email' => 'siti@contoh.test', 'peran' => $this->id(PeranBawaan::Guru)])
             ->assertNotified('Tidak dapat diproses');
 
         $this->assertSame($jumlah, Akun::query()->count());
@@ -146,13 +146,13 @@ class AkunStafHalamanTest extends TestCase
     public function test_formulir_ubah_terisi_dari_akun_dan_menyimpan_perubahan(): void
     {
         Notification::fake();
-        $akun = Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create(['nama' => 'Siti', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890']);
+        $akun = Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create(['nama' => 'Siti', 'email' => 'siti@contoh.test']);
         $this->sebagai(PeranBawaan::Admin);
 
         Livewire::test(ManageAkunStaf::class)
             ->mountAction(TestAction::make('edit')->table($akun))
-            ->assertSchemaStateSet(['nama' => 'Siti', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890', 'peran' => $this->id(PeranBawaan::Guru)])
-            ->setActionData(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890', 'peran' => $this->id(PeranBawaan::Guru, PeranBawaan::Bendahara)])
+            ->assertSchemaStateSet(['nama' => 'Siti', 'email' => 'siti@contoh.test', 'peran' => $this->id(PeranBawaan::Guru)])
+            ->setActionData(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test', 'peran' => $this->id(PeranBawaan::Guru, PeranBawaan::Bendahara)])
             ->callMountedAction()
             ->assertNotified('Akun staf disimpan.');
 

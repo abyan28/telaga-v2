@@ -92,7 +92,7 @@ class AkunWaliHalamanTest extends TestCase
         $b = $this->buatMurid(['nama_lengkap' => 'Anak B']);
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction('create', ['nama' => 'Siti Aminah', 'email' => 'siti@contoh.id', 'no_hp' => '081234567890', 'anak' => [$a->id, $b->id]])
+            ->callAction('create', ['nama' => 'Siti Aminah', 'email' => 'siti@contoh.id', 'anak' => [$a->id, $b->id]])
             ->assertNotified('Akun wali dibuat. Tautan aktivasi dikirim ke emailnya.');
 
         $akun = Akun::query()->where('email', 'siti@contoh.id')->sole();
@@ -107,7 +107,7 @@ class AkunWaliHalamanTest extends TestCase
         $baru = $this->buatMurid();
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction('create', ['nama' => 'Siapa Saja', 'email' => $lama->email, 'no_hp' => '081234567890', 'anak' => [$baru->id]])
+            ->callAction('create', ['nama' => 'Siapa Saja', 'email' => $lama->email, 'anak' => [$baru->id]])
             ->assertNotified('Email itu sudah dipakai. Akun Wali Lama ditautkan ke anak.');
 
         $this->assertSame(2, $lama->anak()->count());
@@ -120,10 +120,21 @@ class AkunWaliHalamanTest extends TestCase
         $baru = $this->buatMurid();
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction('create', ['nama' => 'X', 'email' => $manual->email, 'no_hp' => '081234567890', 'anak' => [$baru->id]])
+            ->callAction('create', ['nama' => 'X', 'email' => $manual->email, 'anak' => [$baru->id]])
             ->assertNotified('Tidak dapat diproses');
 
         $this->assertSame(0, $baru->wali()->count());
+    }
+
+    public function test_kolom_nomor_hp_dibaca_dari_orang_tua_anak_dan_formulir_tanpa_isian_nomor(): void
+    {
+        $wali = $this->wali('Wali Bernomor');
+        $wali->anak()->attach($this->buatMurid(['ibu_no_hp' => '081234500009', 'ayah_no_hp' => null])->id);
+
+        Livewire::test(ManageAkunWali::class)
+            ->assertTableColumnStateSet('no_hp', '081234500009', $wali)
+            ->mountAction('create')
+            ->assertSchemaComponentDoesNotExist('no_hp', 'mountedActionSchema0');
     }
 
     public function test_ubah_akun_wali_dari_halaman(): void
@@ -131,7 +142,7 @@ class AkunWaliHalamanTest extends TestCase
         $wali = $this->wali('Nama Lama');
 
         Livewire::test(ManageAkunWali::class)
-            ->callAction(TestAction::make('edit')->table($wali), ['nama' => 'Nama Baru', 'email' => $wali->email, 'no_hp' => '085611112222'])
+            ->callAction(TestAction::make('edit')->table($wali), ['nama' => 'Nama Baru', 'email' => $wali->email])
             ->assertNotified('Akun wali disimpan.');
 
         $this->assertSame('Nama Baru', $wali->fresh()->nama);

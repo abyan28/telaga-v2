@@ -184,7 +184,6 @@ class DataUjiBanyakSeeder extends Seeder
                 'username' => $username,
                 'nama' => $nama,
                 'email' => "{$username}@mail.test",
-                'no_hp' => '08131000000'.$urut,
                 'password' => 'password',
                 'status' => Akun::STATUS_AKTIF,
             ]);
@@ -194,6 +193,7 @@ class DataUjiBanyakSeeder extends Seeder
 
             app(SimpanPegawai::class)->handle($this->admin, $akun, [
                 'nama' => $nama,
+                'no_hp' => '08131000000'.$urut,
                 'jabatan' => 'Guru Kelompok '.($namaKelas[0]),
                 'jenis_kelamin' => $kelamin,
                 'status_kepegawaian' => ['gty', 'gtt', 'lainnya'][$urut],
@@ -290,7 +290,6 @@ class DataUjiBanyakSeeder extends Seeder
             $wali = app(BuatAkunWali::class)->handle($this->admin, [
                 'nama' => $ibu,
                 'email' => sprintf('wali%02d@mail.test', $k + 1),
-                'no_hp' => '08121'.sprintf('%07d', 3000000 + $k * 137),
             ], $anak, kirim: false);
 
             $wali->forceFill(['username' => sprintf('wali%02d', $k + 1), 'password' => 'password', 'status' => Akun::STATUS_AKTIF])->save();
@@ -741,7 +740,6 @@ class DataUjiBanyakSeeder extends Seeder
         $wali = Akun::query()->firstOrCreate(['username' => "calonwali{$nomorAkun}"], [
             'nama' => self::NAMA_AYAH[$urut % 20].' '.$keluarga,
             'email' => "calonwali{$nomorAkun}@mail.test",
-            'no_hp' => '08139'.sprintf('%07d', $nomorAkun),
             'password' => 'password',
             'status' => Akun::STATUS_AKTIF,
         ]);

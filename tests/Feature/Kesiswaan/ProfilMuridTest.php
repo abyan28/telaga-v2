@@ -78,7 +78,7 @@ class ProfilMuridTest extends TestCase
 
         $this->get("/staf/murid/{$murid->id}")
             ->assertOk()
-            ->assertSeeInOrder(['Ringkasan', 'Orang Tua dan Wali', 'Keterangan Lain', 'Data Tambahan', 'Buku Induk', 'Riwayat Kelas', 'Surat'])
+            ->assertSeeInOrder(['Ringkasan', 'Orang Tua/Wali', 'Keterangan Lain', 'Data Tambahan', 'Buku Induk', 'Riwayat Kelas', 'Surat'])
             ->assertSee('telaga-profil-tab', false)
             ->assertSee('telaga-profil-kartu', false)
             ->assertSee('Kelahiran')

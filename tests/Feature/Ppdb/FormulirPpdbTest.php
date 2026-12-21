@@ -30,6 +30,7 @@ use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -510,34 +511,17 @@ class FormulirPpdbTest extends TestCase
         return (int) Tingkat::query()->where('kode', 'A')->value('id');
     }
 
-    public function test_nomor_hp_akun_diambil_dari_ibu_lalu_ayah_lalu_wali(): void
+    public function test_pengiriman_formulir_tidak_menyimpan_nomor_hp_di_akun(): void
     {
-        $akun = fn (): Akun => Akun::factory()->create(['no_hp' => null]);
+        $this->assertFalse(Schema::hasColumn('akun', 'no_hp'));
 
-        $ibu = $akun();
-        $this->kirim($this->siapKirim(akun: $ibu));
-        $this->assertSame('081298765432', $ibu->fresh()->no_hp);
+        $ibu = Akun::factory()->create();
+        $pendaftaran = $this->siapKirim(akun: $ibu);
+        $this->kirim($pendaftaran);
 
-        $ayah = $akun();
-        $this->kirim($this->siapKirim(['nik' => '3215010101220002', 'ibu_status' => 'meninggal', 'ibu_nama' => 'Siti'], $ayah));
-        $this->assertSame('081234567890', $ayah->fresh()->no_hp);
-
-        $wali = $akun();
-        $yatim = ['nik' => '3215010101220003', 'ayah_status' => 'meninggal', 'ibu_status' => 'tidak_diketahui', 'wali_nama' => 'Paman Budi', 'wali_no_hp' => '085700000009'];
-        $this->kirim($this->siapKirim($yatim, $wali));
-        $this->assertSame('085700000009', $wali->fresh()->no_hp);
-    }
-
-    public function test_nomor_hp_calon_wali_mengikuti_formulir_terakhir_sedangkan_akun_berperan_hanya_dilengkapi(): void
-    {
-        $calon = Akun::factory()->create(['no_hp' => '085600000001']);
-        $berperan = Akun::factory()->berperan(PeranBawaan::Wali)->create(['no_hp' => '085600000002']);
-
-        $this->kirim($this->siapKirim(akun: $calon));
-        $this->kirim($this->siapKirim(['nik' => '3215010101220002'], $berperan));
-
-        $this->assertSame('081298765432', $calon->fresh()->no_hp);
-        $this->assertSame('085600000002', $berperan->fresh()->no_hp);
+        // Nomor HP orang tua hanya ada di isian formulir, dan akun calon wali tidak punya nomor sendiri (Task 14.14).
+        $this->assertSame('081298765432', AturanFormulirPpdb::isianDari($pendaftaran->fresh())['ibu_no_hp']);
+        $this->assertNull($ibu->fresh()->nomorHp());
     }
 
     public function test_tanpa_ayah_dan_ibu_nama_dan_nomor_wali_wajib_dan_dibersihkan_bila_orang_tua_ada(): void

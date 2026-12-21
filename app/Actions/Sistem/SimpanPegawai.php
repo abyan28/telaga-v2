@@ -24,7 +24,7 @@ class SimpanPegawai
      * Isian yang wajib selain nama (Task 12.6). Pegawai tanpa akun juga wajib punya nomor HP dan Fungsi; pegawai berakun
      * memakai nomor HP akunnya.
      */
-    private const WAJIB = ['jenis_kelamin', 'nik', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'jabatan', 'status_kepegawaian', 'pendidikan_terakhir'];
+    private const WAJIB = ['no_hp', 'jenis_kelamin', 'nik', 'tempat_lahir', 'tanggal_lahir', 'alamat', 'jabatan', 'status_kepegawaian', 'pendidikan_terakhir'];
 
     public function __construct(private CatatLog $catat, private AturWajibAbsen $wajibAbsen) {}
 
@@ -43,7 +43,7 @@ class SimpanPegawai
         $pegawai = $this->cari($pelaku, $sasaran);
         $akun = $sasaran instanceof Akun ? $sasaran : $pegawai?->akun;
 
-        $baku = $this->bakukan($data, $akun !== null);
+        $baku = $this->bakukan($data);
 
         // Fungsi akun Guru atau Kepala RA dibaca dari perannya, jadi yang tersimpan tidak ditimpa.
         if (Pegawai::akunSelaluGuru($akun)) {
@@ -172,7 +172,7 @@ class SimpanPegawai
             'alamat' => ['nullable', 'string', 'max:255'],
         ];
 
-        foreach ([...self::WAJIB, ...($punyaAkun ? [] : ['no_hp'])] as $kolom) {
+        foreach (self::WAJIB as $kolom) {
             if ($pegawai === null || array_key_exists($kolom, $dikirim)) {
                 $aturan[$kolom] = ['required', ...array_values(array_filter($aturan[$kolom], fn (mixed $satu): bool => $satu !== 'nullable'))];
             }
@@ -226,18 +226,17 @@ class SimpanPegawai
     }
 
     /**
-     * Membakukan isian mentah: hanya kolom pegawai, teks dipangkas, dan teks kosong menjadi null. Pegawai yang punya
-     * akun tidak menyimpan nomor HP sendiri, karena nomor HP-nya diubah di Manajemen Akun.
+     * Membakukan isian mentah: hanya kolom pegawai, teks dipangkas, dan teks kosong menjadi null.
      *
      * @param  array<string, mixed>  $data
      * @return array<string, mixed>
      */
-    private function bakukan(array $data, bool $punyaAkun): array
+    private function bakukan(array $data): array
     {
         $hasil = [];
 
         foreach (Pegawai::KOLOM_ISIAN as $kolom) {
-            if (! array_key_exists($kolom, $data) || ($punyaAkun && $kolom === 'no_hp')) {
+            if (! array_key_exists($kolom, $data)) {
                 continue;
             }
 

@@ -13,12 +13,8 @@
                 <dt class="text-redup">Username</dt>
                 <dd class="font-medium text-tinta">{{ $akun->username ?? 'Belum dibuat' }}</dd>
             </div>
-            <div>
-                <dt class="text-redup">Nomor HP</dt>
-                <dd class="font-medium text-tinta">{{ $akun->no_hp ?? '-' }}</dd>
-            </div>
         </dl>
-        <p class="mt-4 text-xs text-redup">Nama dan nomor HP diubah oleh sekolah. Hubungi sekolah jika ada yang keliru.</p>
+        <p class="mt-4 text-xs text-redup">Nama diubah oleh sekolah. Hubungi sekolah jika ada yang keliru.</p>
     </x-kartu>
 
     <x-kartu judul="Anak">

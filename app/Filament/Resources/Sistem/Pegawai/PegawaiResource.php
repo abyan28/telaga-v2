@@ -138,7 +138,6 @@ class PegawaiResource extends Resource
                     ->required()
                     ->helperText('Hanya angka, 9 sampai 14 digit.')
                     ->tel()->inputMode('numeric')->maxLength(14)
-                    ->visible(fn (mixed $record): bool => self::akunDari($record) === null)
                     ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.'])),
                 Textarea::make('alamat')->label('Alamat')->required()->maxLength(255)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
             ]),
@@ -343,7 +342,6 @@ class PegawaiResource extends Resource
             ->modalHeading(fn (Pegawai $record): string => "Buat Akun untuk {$record->nama}")
             ->modalDescription('Namanya diambil dari data pegawai. Tautan aktivasi dikirim ke email yang diisi.')
             ->schema(array_values(array_filter(AkunStafResource::formulir(), fn (mixed $isian): bool => $isian->getName() !== 'nama')))
-            ->fillForm(fn (Pegawai $record): array => ['no_hp' => $record->no_hp])
             ->action(function (Pegawai $record, array $data): void {
                 JalankanAksi::coba(fn () => app(HubungkanAkunPegawai::class)->buatAkun(JalankanAksi::pelaku(), $record, $data));
                 Notification::make()->success()->title('Akun dibuat dan dihubungkan. Tautan aktivasi dikirim ke emailnya.')->send();
@@ -370,19 +368,10 @@ class PegawaiResource extends Resource
                     ->required()
                     ->maxLength(255)
                     ->extraInputAttributes(ValidasiPeramban::atribut()),
-                TextInput::make('no_hp')
-                    ->label('Nomor HP')
-                    ->required()
-                    ->helperText('Hanya angka, 9 sampai 14 digit.')
-                    ->tel()
-                    ->inputMode('numeric')
-                    ->maxLength(14)
-                    ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[0-9]{9,14}', 'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.'])),
                 AkunWaliResource::pilihanAnak('anak', 'Anak yang Sudah Bersekolah', multiple: true)
                     ->required(false)
                     ->helperText('Kosongkan bila anaknya belum terdaftar. Pegawai itu nanti mendaftarkan anaknya lewat portal, dan peran Wali terpasang setelah pendaftarannya diterima.'),
             ])
-            ->fillForm(fn (Pegawai $record): array => ['no_hp' => $record->no_hp])
             ->action(function (Pegawai $record, array $data): void {
                 $anak = Murid::query()->whereKey($data['anak'] ?? [])->get()->all();
 

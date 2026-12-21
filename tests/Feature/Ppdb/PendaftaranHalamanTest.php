@@ -136,7 +136,7 @@ class PendaftaranHalamanTest extends TestCase
             ->assertSee($pendaftaran->nama_lengkap)
             ->assertSee($pendaftaran->nomor)
             ->assertSee('telaga-profil-tab', false)
-            ->assertSeeInOrder(['Ringkasan', 'Dokumen', 'Identitas Anak', 'Orang Tua dan Wali', 'Keterangan Lain', 'Buku Induk', 'Riwayat Status', 'Tagihan'])
+            ->assertSeeInOrder(['Ringkasan', 'Dokumen', 'Identitas Anak', 'Orang Tua/Wali', 'Keterangan Lain', 'Buku Induk', 'Riwayat Status', 'Tagihan'])
             // Tab diingat di alamat halaman (?tab=) lewat Alpine, dan semua isi tab dimuat sekali.
             ->assertSee("tab === 'dokumen'", false)
             ->assertSee("tab === 'tagihan'", false)

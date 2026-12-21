@@ -99,17 +99,6 @@ class AkunStafResource extends Resource
                     ? 'Tautan aktivasi dikirim ke email ini.'
                     : 'Mengganti email akun yang Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru. Email Anda sendiri diganti lewat Profil.')
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
-            TextInput::make('no_hp')
-                ->label('Nomor HP')
-                ->required()
-                ->helperText('Hanya angka, 9 sampai 14 digit.')
-                ->tel()
-                ->inputMode('numeric')
-                ->maxLength(14)
-                ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
-                    'pattern' => '[0-9]{9,14}',
-                    'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.',
-                ])),
             CheckboxList::make('peran')
                 ->label('Peran')
                 ->helperText('Peran Wali diberikan otomatis saat akun ditautkan ke anak. Hanya Admin yang dapat mengubah peran.')
@@ -137,7 +126,6 @@ class AkunStafResource extends Resource
             'nama' => $akun->nama,
             'username' => $akun->username,
             'email' => $akun->email,
-            'no_hp' => $akun->no_hp,
             'peran' => $akun->peran->reject(fn (Peran $peran) => $peran->adalahWali())->modelKeys(),
         ];
     }

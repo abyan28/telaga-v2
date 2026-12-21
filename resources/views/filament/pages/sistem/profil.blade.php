@@ -4,7 +4,7 @@
     <x-filament::section icon="lucide-user-round">
         <x-slot name="heading">Data Akun</x-slot>
         <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
-        <x-slot name="description">Nama dan nomor HP diubah oleh Admin. Email dapat Anda ganti sendiri lewat tombol Ganti Email.</x-slot>
+        <x-slot name="description">Nama diubah oleh Admin dan nomor HP diubah di data pegawai. Email dapat Anda ganti sendiri lewat tombol Ganti Email.</x-slot>
 
         <dl class="grid gap-4 text-sm sm:grid-cols-2">
             <div>
@@ -21,7 +21,7 @@
             </div>
             <div>
                 <dt class="text-gray-500 dark:text-gray-400">Nomor HP</dt>
-                <dd class="font-medium">{{ $akun->no_hp ?? '-' }}</dd>
+                <dd class="font-medium">{{ $akun->nomorHp() ?? '-' }}</dd>
             </div>
             <div class="sm:col-span-2">
                 <dt class="text-gray-500 dark:text-gray-400">Peran</dt>

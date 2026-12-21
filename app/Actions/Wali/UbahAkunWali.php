@@ -2,7 +2,6 @@
 
 namespace App\Actions\Wali;
 
-use App\Actions\Sistem\AturanIsianAkun;
 use App\Actions\Sistem\CatatLog;
 use App\Actions\Sistem\KirimTautanAktivasi;
 use App\Enums\Sistem\AksiLog;
@@ -27,10 +26,10 @@ class UbahAkunWali
     ) {}
 
     /**
-     * Menyimpan nama dan nomor HP. Mengganti email akun Aktif membuatnya Belum aktif lagi dan sesinya keluar, lalu tautan
+     * Menyimpan nama. Mengganti email akun Aktif membuatnya Belum aktif lagi dan sesinya keluar, lalu tautan
      * aktivasi dikirim ke email baru. Akun Belum aktif mendapat tautan baru. Akun Nonaktif tetap Nonaktif.
      *
-     * @param  array{nama?: mixed, email?: mixed, no_hp?: mixed}  $data
+     * @param  array{nama?: mixed, email?: mixed}  $data
      */
     public function handle(Akun $pelaku, Akun $wali, array $data): Akun
     {
@@ -41,19 +40,18 @@ class UbahAkunWali
             [
                 'nama' => ['required', 'string', 'max:100'],
                 'email' => ['required', 'email', 'max:255', Rule::unique('akun', 'email')->ignore($wali->id)],
-                'no_hp' => AturanIsianAkun::noHpWajib(),
             ],
-            ['email.unique' => 'Email ini sudah dipakai akun lain.'] + AturanIsianAkun::pesanNoHp(),
-            ['nama' => 'nama', 'email' => 'email', 'no_hp' => 'nomor HP'],
+            ['email.unique' => 'Email ini sudah dipakai akun lain.'],
+            ['nama' => 'nama', 'email' => 'email'],
         )->validate();
 
         return DB::transaction(function () use ($pelaku, $wali, $isian): Akun {
             $wali = Akun::query()->with('peran')->lockForUpdate()->findOrFail($wali->id);
             $this->periksa->handle($wali);
 
-            $lama = $wali->only(['nama', 'no_hp']);
-            $wali->fill(['nama' => trim($isian['nama']), 'no_hp' => $isian['no_hp']])->save();
-            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $wali->only(['nama', 'no_hp']));
+            $lama = $wali->only(['nama']);
+            $wali->fill(['nama' => trim($isian['nama'])])->save();
+            [$nilaiLama, $nilaiBaru] = $this->catat->bandingkan($lama, $wali->only(['nama']));
 
             if ($nilaiLama !== [] || $nilaiBaru !== []) {
                 $this->catat->handle(

@@ -28,7 +28,7 @@
             ['ringkasan', 'Ringkasan', 'lucide-clipboard-list', null],
             ['dokumen', 'Dokumen', 'lucide-files', $dokumenMenunggu ?: null],
             ['identitas', 'Identitas Anak', 'lucide-baby', null],
-            ['orang-tua', 'Orang Tua dan Wali', 'lucide-users', null],
+            ['orang-tua', 'Orang Tua/Wali', 'lucide-users', null],
             ['keterangan-lain', 'Keterangan Lain', 'lucide-notebook-pen', null],
             ['buku-induk', 'Buku Induk', 'lucide-book-marked', null],
             ['riwayat', 'Riwayat Status', 'lucide-history', null],

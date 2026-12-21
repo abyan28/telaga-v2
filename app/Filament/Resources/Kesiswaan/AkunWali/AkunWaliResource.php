@@ -118,7 +118,7 @@ class AkunWaliResource extends Resource
     }
 
     /**
-     * Isian akun wali: nama, email, nomor HP, dan (saat tambah) anak yang diwalikan.
+     * Isian akun wali: nama, email, dan (saat tambah) anak yang diwalikan.
      *
      * @return array<int, mixed>
      */
@@ -139,17 +139,6 @@ class AkunWaliResource extends Resource
                     ? 'Tautan aktivasi dikirim ke email ini. Jika email sudah dipakai akun lain, akun itu yang ditautkan ke anak.'
                     : 'Mengganti email akun yang Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru.')
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
-            TextInput::make('no_hp')
-                ->label('Nomor HP')
-                ->required()
-                ->helperText('Hanya angka, 9 sampai 14 digit.')
-                ->tel()
-                ->inputMode('numeric')
-                ->maxLength(14)
-                ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: [
-                    'pattern' => '[0-9]{9,14}',
-                    'title' => 'Nomor HP hanya berisi angka, 9 sampai 14 digit.',
-                ])),
         ];
 
         if ($baru) {
@@ -208,7 +197,16 @@ class AkunWaliResource extends Resource
                 ->columns([
                     TextColumn::make('nama')->label('Nama')->searchable()->weight('bold')->sortable(),
                     TextColumn::make('email')->label('Email')->searchable()->wrap()->toggleable()->sortable(),
-                    TextColumn::make('no_hp')->label('Nomor HP')->placeholder('-')->toggleable(isToggledHiddenByDefault: true)->sortable(),
+                    // Akun tidak menyimpan nomor HP: dibaca dari orang tua anak yang tertaut (Task 14.14).
+                    TextColumn::make('no_hp')
+                        ->label('Nomor HP')
+                        ->state(fn (Akun $record): ?string => $record->nomorHp())
+                        ->placeholder('-')
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('wali_murid')
+                            ->join('murid', 'murid.id', '=', 'wali_murid.murid_id')
+                            ->whereColumn('wali_murid.akun_id', 'akun.id')
+                            ->selectRaw("MIN(COALESCE(NULLIF(murid.ibu_no_hp, ''), NULLIF(murid.ayah_no_hp, ''), NULLIF(murid.wali_no_hp, '')))"))),
                     TextColumn::make('anak.nama_lengkap')->label('Anak')->badge()->color('gray')->searchable()->limitList(3)->expandableLimitedList()
                         // Menurut nama anak pertama secara abjad.
                         ->sortable(query: UrutKolom::menurutSubkueri(fn () => DB::table('wali_murid')
@@ -242,7 +240,7 @@ class AkunWaliResource extends Resource
                     ->authorize(fn (Akun $record): bool => static::canEdit($record))
                     ->modalHeading(fn (Akun $record): string => "Ubah Akun {$record->nama}")
                     ->schema(self::formulir(baru: false))
-                    ->fillForm(fn (Akun $record): array => $record->only(['nama', 'email', 'no_hp']))
+                    ->fillForm(fn (Akun $record): array => $record->only(['nama', 'email']))
                     ->using(fn (Akun $record, array $data): Akun => JalankanAksi::coba(
                         fn () => app(UbahAkunWali::class)->handle(JalankanAksi::pelaku(), $record, $data),
                     ))

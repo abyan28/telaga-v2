@@ -81,8 +81,9 @@ class ExcelGtkDanPapanDataTest extends TestCase
      */
     private function buatPegawai(): void
     {
-        $siti = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test', 'no_hp' => '081234567890']);
+        $siti = Akun::factory()->berperan(PeranBawaan::Guru)->create(['nama' => 'Siti Aminah', 'email' => 'siti@contoh.test']);
         $this->beriProfil($siti, [
+            'no_hp' => '081234567890',
             'jabatan' => 'Guru Kelompok A', 'gelar' => 'S.Pd', 'nik' => '3215015203850001', 'nuptk' => '1234567890123456',
             'jenis_kelamin' => JenisKelamin::Perempuan, 'tempat_lahir' => 'Karawang', 'tanggal_lahir' => '1985-03-12',
             'pendidikan_terakhir' => PendidikanOrangTua::D4S1, 'jurusan' => 'PAUD', 'status_kepegawaian' => StatusKepegawaian::Gty,

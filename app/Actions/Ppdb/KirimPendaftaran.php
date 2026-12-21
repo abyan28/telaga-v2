@@ -28,7 +28,6 @@ class KirimPendaftaran
 {
     public function __construct(
         private CatatLog $catat,
-        private IsiNomorHpAkun $nomorHp,
         private AmbilNomorUrut $nomorUrut,
         private BuatTagihanPendaftaran $biayaPendaftaran,
         private KabariPendaftaran $kabari,
@@ -86,7 +85,6 @@ class KirimPendaftaran
 
             $pendaftaran->status = $statusBaru;
             $pendaftaran->save();
-            $this->nomorHp->handle($pelaku, $pendaftaran);
 
             RiwayatPendaftaran::query()->create([
                 'pendaftaran_id' => $pendaftaran->id,
