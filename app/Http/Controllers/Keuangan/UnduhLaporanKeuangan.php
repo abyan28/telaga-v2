@@ -12,6 +12,7 @@ use App\Support\Keuangan\BentukLaporan;
 use App\Support\Keuangan\PeriodeLaporan;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -35,7 +36,35 @@ class UnduhLaporanKeuangan extends Controller
     {
         abort_unless(in_array($jenis, self::JENIS, true) && in_array($format, self::FORMAT, true), 404);
 
-        $laporan = $this->susun($request, $jenis, $format);
+        return $this->kirim($this->susun($request, $jenis, $format), $jenis, $format);
+    }
+
+    /**
+     * Mengirim Mutasi Akun (Task 14.11) dalam Excel atau PDF: semua baris periode, bukan batas unduhan tabel. Izinnya
+     * izin kas mana pun (sama dengan halaman Mutasi Akun), diperiksa di rute. Akun yang tidak ada menghasilkan 404, dan
+     * tanggal yang tidak sah kembali ke awal bulan ini sampai hari ini seperti di halaman.
+     */
+    public function mutasi(Request $request, string $format): Response
+    {
+        abort_unless(in_array($format, self::FORMAT, true), 404);
+
+        $akun = AkunKas::query()->findOrFail($request->query('akun'));
+        $batas = fn (mixed $nilai, Carbon $bawaan): Carbon => is_string($nilai) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $nilai) === 1 && checkdate((int) substr($nilai, 5, 2), (int) substr($nilai, 8, 2), (int) substr($nilai, 0, 4))
+            ? Carbon::parse($nilai)->startOfDay()
+            : $bawaan;
+        $dari = $batas($request->query('dari'), today()->startOfMonth());
+        $sampai = $batas($request->query('sampai'), today());
+
+        return $this->kirim((new BentukLaporan)->mutasi($akun, $dari, $sampai->lt($dari) ? $dari : $sampai), 'mutasi', $format);
+    }
+
+    /**
+     * Membuat berkas dari laporan yang sudah disusun, lalu mencatatnya di log.
+     *
+     * @param  array<string, mixed>  $laporan
+     */
+    private function kirim(array $laporan, string $jenis, string $format): Response
+    {
         $nama = $laporan['nama'].'-'.now()->format('Y-m-d').'.'.$format;
 
         app(CatatLog::class)->handle(AksiLog::Ekspor, "mengunduh {$laporan['judul']} ({$format})", null, null, null, ['jenis' => $jenis, 'format' => $format]);

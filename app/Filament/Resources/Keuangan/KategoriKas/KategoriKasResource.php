@@ -47,7 +47,7 @@ class KategoriKasResource extends Resource
 
     protected static ?string $slug = 'kategori';
 
-    protected static ?int $navigationSort = 3;
+    protected static ?int $navigationSort = 4;
 
     /** Rumus kolom Otomatis untuk urut: nama jenis tagihan, "Pengembalian", atau kosong. */
     private const RUMUS_OTOMATIS = "COALESCE((SELECT jt.nama FROM jenis_tagihan jt WHERE jt.id = kategori_kas.jenis_tagihan_id), CASE WHEN kategori_kas.kode IS NOT NULL THEN 'Pengembalian' END, '')";

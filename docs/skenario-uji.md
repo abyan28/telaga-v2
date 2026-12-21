@@ -721,6 +721,23 @@ Kerjakan sesudah D1 sampai D14. Tutup buku sudah ditiadakan (Task 14.8).
 5. ✅ Laporan Kas: Periode Tahun, pilihan `2026`. → Angkanya sama dengan jumlah laporan bulanan tahun itu; unduh Excel berkolom per bulan dan Total.
 6. ✅ Laporan Tabungan: Periode Semester, pilih Semester Ganjil 2026/2027. → Rekap Juli sampai Desember 2026.
 
+### D14a. Ringkasan dan Mutasi Akun 💻
+
+Kerjakan sesudah D14. Memakai akun `bendahara`, lalu `kepala`, dan terakhir `operator`.
+
+1. ✅ Masuk `bendahara`, buka Keuangan → Kas. → Tab pertama Ringkasan, lalu Catatan Kas, Mutasi Akun, Akun Kas, dan Kategori.
+2. ✅ Ringkasan, periode Bulan ini. → Lima kartu menyatu: Uang Milik Sekolah, Tabungan Murid, Uang Masuk (hijau, +), Uang Keluar (merah, −), dan Arus Kas Bersih. Uang Milik Sekolah sama dengan baris terakhir Laporan Kas Semua akun, dan Uang Masuk serta Uang Keluar sama dengan Total di Laporan Kas bulan yang sama.
+3. ✅ Ganti Periode ke Semester, lalu Tahun. → Angka mengikuti pilihan, dan saldo dibaca pada akhir periode, bukan hari ini.
+4. ✅ Kartu Saldo per Akun Kas: klik `Kas Tunai`. → Mutasi Akun terbuka dengan akun itu terpilih.
+5. ✅ Perlu Ditindaklanjuti. → Ada butir bukti transfer menunggu verifikasi, tunggakan lewat jatuh tempo, setoran tabungan belum diterima, dan SPP belum ditagih (atau "Lengkap"); tiap butir membuka halaman yang sesuai.
+6. ✅ Catatan Kas: pilih filter Akun `Kas Tunai` dan Bulan ini. → Strip empat kartu (Saldo Akhir, Uang Masuk, Uang Keluar, Selisih) ikut berubah, dan Saldo Akhir sama dengan saldo `Kas Tunai` di Akun Kas.
+7. ✅ Mutasi Akun, akun `Kas Tunai`, Dari awal bulan ini, Sampai hari ini. → Baris Saldo awal di atas tabel, saldo berjalan di tiap baris menurut tanggal naik, baris Saldo akhir di bawah, dan Saldo Akhir pada kartu sama dengan saldo akun di Akun Kas.
+8. ✅ Pindah Dana `Kas Tunai` → `Kas Kecil` Rp`50000`, lalu buka Mutasi Akun kedua akun. → Di `Kas Tunai` tampil biru di kolom Keluar, di `Kas Kecil` tampil biru di kolom Masuk, dan kartu Pindah Dana Bersih berubah (−Rp50.000 dan +Rp50.000) tanpa mengubah Uang Masuk atau Uang Keluar.
+9. ✅ Batalkan catatan manual di Catatan Kas, lalu lihat Mutasi Akun. → Baris koreksi tampil sendiri (tanda −, kuning, keterangan "Koreksi"), baris asal dicoret, dan saldo akhir tetap benar.
+10. ✅ Mutasi Akun: tombol unduh (ikon) → Unduh Excel dan Unduh PDF. → Berkas memuat semua baris periode (bukan hanya satu halaman tabel), ada baris total, dan saldo akhirnya sama dengan di layar. Unduhan tercatat di Log Aktivitas sebagai Ekspor.
+11. ❌ Masuk `kepala`: Ringkasan dan Mutasi Akun terbuka, tetapi butir bukti transfer dan setoran tabungan tidak tampil. Masuk `operator` dan `guru`: kedua alamat `/staf/kas/ringkasan` dan `/staf/kas/mutasi-akun` → 403.
+12. ✅ Mode gelap pada empat halaman (Ringkasan, Catatan Kas, Mutasi Akun, Laporan Kas). → Tulisan kartu dan nominal tetap terbaca jelas.
+
 ### D16. Pembayaran lama 💻 [done]
 
 Memakai pendaftaran formulir kertas `Hafshah Nabila` dari C26.

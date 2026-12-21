@@ -14,6 +14,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Absensi\KehadiranPegawai;
 use App\Filament\Pages\Kesiswaan\KelengkapanData;
 use App\Filament\Pages\Kesiswaan\KenaikanKelas;
+use App\Filament\Pages\Keuangan\MutasiAkun;
 use App\Filament\Pages\Keuangan\PembagianAkhirTahun;
 use App\Filament\Pages\Keuangan\RekapTunggakan;
 use App\Filament\Pages\Rapor\PengukuranKelas;
@@ -127,6 +128,8 @@ class UrutKolomTabelTest extends TestCase
             'Daftar Pembayaran' => [ManagePembayaran::class, []],
             'Pengembalian' => [ManagePengembalian::class, []],
             'Catatan Kas' => [ManageTransaksiKas::class, []],
+            // Urutan Mutasi Akun tetap (tanggal, waktu dicatat, id) agar saldo berjalan selalu benar (Task 14.11).
+            'Mutasi Akun' => [MutasiAkun::class, ['tanggal', 'keterangan', 'masuk', 'keluar', 'saldo']],
             'Akun Kas' => [ManageAkunKas::class, []],
             'Kategori Kas' => [ManageKategoriKas::class, []],
             'Saldo Tabungan' => [ManageSaldoTabungan::class, []],

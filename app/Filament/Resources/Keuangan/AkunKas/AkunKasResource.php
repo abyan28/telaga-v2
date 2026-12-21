@@ -57,7 +57,7 @@ class AkunKasResource extends Resource
 
     protected static ?string $slug = 'akun-kas';
 
-    protected static ?int $navigationSort = 2;
+    protected static ?int $navigationSort = 3;
 
     /**
      * Isian akun kas. Isian bank tampil untuk akun bank. Saldo awal, tanggalnya, dan jenis terkunci setelah akun

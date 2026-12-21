@@ -11,6 +11,7 @@
 @source '../../../../resources/views/livewire/sistem/daftar-notifikasi.blade.php';
 @source '../../../../resources/views/components/keadaan/**/*';
 @source '../../../../resources/views/components/aksi-kartu.blade.php';
+@source '../../../../resources/views/components/strip-kartu.blade.php';
 @source '../../../../resources/views/components/logo.blade.php';
 @source '../../../../resources/views/components/footer-sistem.blade.php';
 @source '../../../../resources/views/components/grafik.blade.php';
@@ -318,6 +319,19 @@ a.telaga-lencana-ta-peringatan:hover {
     font-size: 1.25rem;
     font-weight: 600;
     letter-spacing: -0.015em;
+}
+
+/* Keterangan singkat halaman (Task 14.11): satu baris penuh di bawah judul dan rute, tetap di dalam kartu judul. */
+.fi-header-subheading {
+    order: 3;
+    flex: 0 0 100%;
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--gray-600);
+}
+
+.dark .fi-header-subheading {
+    color: var(--gray-400);
 }
 
 /* Pemisah rute berupa garis miring, bukan panah. */
@@ -2495,6 +2509,15 @@ a.telaga-lencana-ta-peringatan:hover {
 
 .dark .telaga-nominal-redam {
     color: var(--gray-400);
+}
+
+/* Nominal pindah dana di Mutasi Akun: biru yang lolos kontras di mode terang dan gelap (Task 14.11). */
+.telaga-nominal-biru {
+    color: var(--color-blue-700, #1d4ed8);
+}
+
+.dark .telaga-nominal-biru {
+    color: var(--color-blue-300, #93c5fd);
 }
 
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */

@@ -4,6 +4,16 @@
     $judul = ($laporan['akun']?->nama ?? 'Semua akun').' · '.$laporan['periode']->nama;
 @endphp
 <div class="space-y-4" data-laporan="kas">
+    @php
+        $selisih = $laporan['totalMasuk'] - $laporan['totalKeluar'];
+    @endphp
+    {{-- Strip kartu bersama (Task 14.11): angka sama dengan blok total di bawah, tanpa kueri tambahan. --}}
+    <x-strip-kartu nama="laporan-kas" :kartu="[
+        ['kunci' => 'masuk', 'judul' => 'Uang Masuk', 'nilai' => '+'.$rupiah($laporan['totalMasuk']), 'ikon' => 'lucide-arrow-down-left', 'warna' => 'success'],
+        ['kunci' => 'keluar', 'judul' => 'Uang Keluar', 'nilai' => '−'.$rupiah($laporan['totalKeluar']), 'ikon' => 'lucide-arrow-up-right', 'warna' => 'danger'],
+        ['kunci' => 'selisih', 'judul' => 'Selisih', 'nilai' => ($selisih >= 0 ? '+' : '−').$rupiah(abs($selisih)), 'ikon' => 'lucide-scale', 'warna' => $selisih >= 0 ? 'success' : 'danger', 'keterangan' => 'Masuk dikurangi keluar'],
+    ]" />
+
     <x-filament::section icon="lucide-landmark">
         <x-slot name="heading">{{ $judul }}</x-slot>
         <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>

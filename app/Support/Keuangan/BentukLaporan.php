@@ -6,9 +6,11 @@ use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\PenempatanKelas;
 use App\Models\Keuangan\AkunKas;
+use App\Models\Keuangan\TransaksiKas;
 use App\Support\Keuangan\LaporanKas as Kas;
 use App\Support\Keuangan\LaporanTabungan as Tabungan;
 use App\Support\Keuangan\RekapTunggakan as Tunggakan;
+use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
@@ -61,6 +63,62 @@ class BentukLaporan
             'saringan' => ['Periode: '.$periode->nama, 'Akun: '.($akun === null ? 'Semua akun' : $akun->nama)],
             'bagian' => $bagian,
             'nama' => 'laporan-kas-'.$periode->namaBerkas().($akun === null ? '' : '-'.str($akun->nama)->slug()),
+        ];
+    }
+
+    /**
+     * Mutasi Akun satu akun kas (Task 14.11): ringkasan periode dan semua baris dengan saldo berjalan.
+     *
+     * @return Laporan
+     */
+    public function mutasi(AkunKas $akun, CarbonInterface $dari, CarbonInterface $sampai): array
+    {
+        $mutasi = new MutasiAkun;
+        $ringkasan = $mutasi->handle($akun, $dari, $sampai);
+        $uraian = ['teks', 'rupiah'];
+
+        $baris = $mutasi->kueri($akun, $dari, $sampai)->with(MutasiAkun::RELASI)->get()->map(function (TransaksiKas $b) use ($akun): array {
+            $tampil = MutasiAkun::tampil($b, $akun->id);
+            // Di Excel dan PDF kolom Masuk dan Keluar berisi angka positif, dan baris koreksi bernilai negatif (mengurangi kolomnya).
+            $nilai = $b->adalahPembalik() ? -$b->nominal : $b->nominal;
+
+            return [
+                $b->tanggal->format('d/m/Y'),
+                trim(MutasiAkun::uraian($b).(($r = MutasiAkun::rincian($b)) === null ? '' : ' ('.$r.')')),
+                $tampil['arah'] === 'masuk' ? $nilai : null,
+                $tampil['arah'] === 'keluar' ? $nilai : null,
+                (int) $b->getAttribute('saldo'),
+            ];
+        })->all();
+
+        $totalMasuk = array_sum(array_column($baris, 2));
+        $totalKeluar = array_sum(array_column($baris, 3));
+
+        return [
+            'judul' => 'Mutasi Akun',
+            'saringan' => ['Akun: '.$akun->nama, 'Periode: '.$dari->format('d/m/Y').' sampai '.$sampai->format('d/m/Y')],
+            'bagian' => [
+                [
+                    'judul' => 'Ringkasan',
+                    'kolom' => ['Uraian', 'Jumlah'],
+                    'jenis' => $uraian,
+                    'baris' => [
+                        ['Saldo awal', $ringkasan['saldoAwal']],
+                        ['Uang masuk', $ringkasan['masuk']],
+                        ['Uang keluar', $ringkasan['keluar']],
+                        ['Pindah dana bersih', $ringkasan['pindahBersih']],
+                    ],
+                    'jumlah' => ['Saldo akhir', $ringkasan['saldoAkhir']],
+                ],
+                [
+                    'judul' => 'Mutasi',
+                    'kolom' => ['Tanggal', 'Keterangan', 'Masuk', 'Keluar', 'Saldo'],
+                    'jenis' => ['teks', 'teks', 'rupiah', 'rupiah', 'rupiah'],
+                    'baris' => $baris,
+                    'jumlah' => ['Total', '', $totalMasuk, $totalKeluar, $ringkasan['saldoAkhir']],
+                ],
+            ],
+            'nama' => 'mutasi-akun-'.str($akun->nama)->slug().'-'.$dari->format('Y-m-d').'-'.$sampai->format('Y-m-d'),
         ];
     }
 
