@@ -4,8 +4,11 @@ namespace Tests\Feature\Sistem;
 
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Sistem\Profil;
+use App\Filament\Resources\Sistem\Pegawai\Pages\DaftarPegawai;
 use App\Models\Sistem\Akun;
+use App\Models\Sistem\Pegawai;
 use App\Notifications\Sistem\TautanGantiEmail;
+use Filament\Tables\Contracts\HasTable;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
@@ -177,5 +180,47 @@ class ProfilTest extends TestCase
 
         Notification::assertSentOnDemand(TautanGantiEmail::class, fn ($n, $saluran, $penerima) => $penerima->routes['mail'] === 'siti.baru@contoh.test');
         $this->assertSame('siti@contoh.test', $this->akun->fresh()->email);
+    }
+
+    public function test_profil_pegawai_memakai_tab_rincian_dan_semua_tombol_di_kartu_akun_masuk(): void
+    {
+        Pegawai::query()->create(['nama' => 'Bu Siti', 'akun_id' => $this->akun->id, 'jabatan' => 'Guru Kelas', 'nik' => '3215010101900001']);
+
+        $html = $this->get('/staf/profil')->assertOk()
+            ->assertSee('Ringkasan')->assertSee('Identitas')->assertSee('Akun dan Absensi')
+            ->assertSee('Guru Kelas')->assertDontSee('3215010101900001')
+            ->assertSee('Ganti Username')->assertSee('Ganti Email')
+            ->getContent();
+
+        // Satu bilah tombol saja (di kartu Akun Masuk), bukan juga di kepala profil.
+        $this->assertSame(1, substr_count((string) $html, 'telaga-aksi-kartu-ponsel'));
+        $this->assertSame(1, substr_count((string) $html, 'Akun Masuk'));
+    }
+
+    public function test_profil_akun_tanpa_data_pegawai_hanya_memuat_tab_akun(): void
+    {
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create(['nama' => 'Admin Uji', 'email' => 'admin@contoh.test']);
+        $this->actingAs($admin);
+
+        $this->get('/staf/profil')->assertOk()
+            ->assertSee('Admin Uji')->assertSee('admin@contoh.test')->assertSee('Akun Masuk')
+            ->assertDontSee('Ringkasan')->assertDontSee('Identitas')->assertDontSee('Akun dan Absensi')
+            ->assertSee('Ganti Kata Sandi');
+
+        Livewire::test(Profil::class)->assertActionHidden('unduhBiodata')
+            ->callAction('gantiUsername', data: ['username' => 'admin.uji'])
+            ->assertNotified('Username disimpan.');
+    }
+
+    public function test_kolom_foto_tabel_pegawai_tersembunyi_secara_bawaan(): void
+    {
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create());
+
+        $halaman = Livewire::test(DaftarPegawai::class)->instance();
+        $this->assertInstanceOf(HasTable::class, $halaman);
+        $tabel = $halaman->getTable();
+
+        $this->assertTrue($tabel->getColumn('foto')->isToggledHiddenByDefault());
+        $this->assertTrue($tabel->getColumn('foto')->isToggleable());
     }
 }

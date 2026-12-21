@@ -417,7 +417,7 @@ class PegawaiResource extends Resource
                 ->columns([
                     ImageColumn::make('foto')->label('Foto')
                         ->state(fn (Pegawai $record): ?string => $record->urlFoto())
-                        ->circular()->imageSize(36)->placeholder('-')->toggleable()
+                        ->circular()->imageSize(36)->placeholder('-')->toggleable(isToggledHiddenByDefault: true)
                         // Foto tidak punya urutan isi, jadi yang diurutkan ada atau tidaknya.
                         ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderByRaw('pegawai.foto IS NULL '.($direction === 'desc' ? 'desc' : 'asc'))),
                     TextColumn::make('nama')

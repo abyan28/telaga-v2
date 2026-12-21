@@ -45,7 +45,7 @@
             @endif
         </div>
 
-        @if (method_exists($halaman, 'aksiKartu'))
+        @if (($denganAksi ?? true) && method_exists($halaman, 'aksiKartu'))
             <x-aksi-kartu class="ms-auto" />
         @endif
     </div>

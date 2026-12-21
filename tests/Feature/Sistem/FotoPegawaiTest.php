@@ -88,7 +88,9 @@ class FotoPegawaiTest extends TestCase
             ->assertHasNoFormErrors();
         $pertama = $this->pegawai->fresh()->foto;
         $this->assertNotNull($pertama);
-        $this->get('/staf/pegawai')->assertOk()->assertSee('berkas/foto-pegawai', false);
+        $this->get('/staf/pegawai/'.$this->pegawai->id)->assertOk()->assertSee('berkas/foto-pegawai', false);
+        // Kolom Foto di tabel Pegawai tersembunyi secara bawaan (Task 14.22), jadi daftarnya tidak memuat fotonya.
+        $this->get('/staf/pegawai')->assertOk()->assertDontSee('berkas/foto-pegawai', false);
 
         $this->actingAs($this->guru->fresh());
         Livewire::test(Profil::class)->callAction('gantiFoto', ['foto' => $this->gambar()])->assertHasNoFormErrors();

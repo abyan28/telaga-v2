@@ -7,10 +7,13 @@ use App\Actions\Sistem\GantiUsername;
 use App\Actions\Sistem\KeluarDariPerangkatLain;
 use App\Actions\Sistem\MintaGantiEmail;
 use App\Actions\Sistem\UsernameAkun;
+use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
+use App\Filament\Resources\Sistem\Pegawai\PegawaiInfolist;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
 use App\Filament\Support\AksiKartu;
 use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganBerandaDiRute;
+use App\Filament\Support\KerangkaProfil;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Http\SesiAkun;
@@ -19,15 +22,19 @@ use App\Models\Sistem\Pegawai;
 use Closure;
 use Filament\Actions\Action;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Profil akun di panel staf (spec 1.3, Keputusan 2). Nama, email, dan nomor HP diubah
- * Admin di halaman akun staf. Pengguna mengubah username, kata sandi, dan email
- * (lewat konfirmasi), serta dapat keluar dari semua perangkat.
+ * Profil akun di panel staf (spec 1.3, Keputusan 2). Nama dan email diubah Admin di halaman akun staf, dan nomor HP
+ * diubah di data pegawai. Pengguna mengubah username, kata sandi, dan email (lewat konfirmasi), serta dapat keluar dari
+ * semua perangkat. Sejak Task 14.22 halaman memakai kerangka Lihat Pegawai (kepala berfoto dan tab Ringkasan, Identitas,
+ * serta Akun dan Absensi, baca saja kecuali foto) dengan semua tombol akun di kartu Akun Masuk; akun tanpa data pegawai,
+ * misalnya Admin, hanya melihat tab Akun.
  */
 class Profil extends Page
 {
@@ -39,8 +46,6 @@ class Profil extends Page
     protected static ?string $slug = 'profil';
 
     protected static bool $shouldRegisterNavigation = false;
-
-    protected string $view = 'filament.pages.sistem.profil';
 
     /**
      * Di ponsel, halaman ini tidak punya tombol utama: semua tombolnya ada di balik "Kelola Akun" (ui 2).
@@ -64,6 +69,44 @@ class Profil extends Page
     }
 
     /**
+     * Isi halaman: kepala profil dan tab. Akun yang punya data pegawai memakai rincian pegawainya (tombol akun di kartu
+     * Akun Masuk), sedangkan akun tanpa data pegawai hanya mendapat tab Akun.
+     */
+    public function content(Schema $schema): Schema
+    {
+        $pegawai = $this->akun()->pegawai;
+
+        if ($pegawai !== null) {
+            return $schema->record($pegawai)->columns(1)->components([
+                PegawaiInfolist::kepala(denganAksi: false),
+                KerangkaProfil::tabs(PegawaiInfolist::tab(profilSendiri: true)),
+            ]);
+        }
+
+        return $schema->record($this->akun())->columns(1)->components([
+            KerangkaProfil::kepala(fn (mixed $akun): array => [
+                'foto' => null,
+                'nama' => $akun->nama,
+                'lencana' => ['label' => AkunStafResource::labelStatus($akun->status), 'warna' => PegawaiResource::warnaStatusAkun($akun->status)],
+                'baris' => filled($peran = $akun->peran->pluck('nama')->join(', ')) ? [$peran] : [],
+            ], denganAksi: false),
+            KerangkaProfil::tabs([
+                KerangkaProfil::tab('akun', 'Akun', 'lucide-key-round', [
+                    PegawaiInfolist::kartuAkunMasuk(true, [
+                        TextEntry::make('nama')->label('Nama')->placeholder('-'),
+                        TextEntry::make('email')->label('Email')->placeholder('-'),
+                        TextEntry::make('username')->label('Username')->placeholder('Belum dibuat'),
+                        TextEntry::make('status_akun')->label('Status Akun')->state(fn (Akun $akun): string => AkunStafResource::labelStatus($akun->status)),
+                        TextEntry::make('login_terakhir')->label('Login Terakhir')
+                            ->state(fn (Akun $akun): string => $akun->terakhir_login_pada?->format('d/m/Y H:i') ?? 'Belum pernah'),
+                        TextEntry::make('peran')->label('Peran')->state(fn (Akun $akun): ?string => $akun->peran->pluck('nama')->join(', ') ?: null)->placeholder('-'),
+                    ]),
+                ]),
+            ]),
+        ]);
+    }
+
+    /**
      * Tombol di kepala halaman. Setiap tombol membuka dialog isian.
      *
      * @return list<Action>
@@ -74,8 +117,6 @@ class Profil extends Page
             // Foto diganti dengan mengeklik foto di kartu Data Kepegawaian, jadi aksinya tanpa tombol sendiri.
             PegawaiResource::aksiGantiFoto(fn (): ?Pegawai => $this->akun()->pegawai)->extraAttributes([AksiKartu::TANPA_TOMBOL => 'true'], merge: true),
             PegawaiResource::aksiHapusFoto(fn (): ?Pegawai => $this->akun()->pegawai),
-            // Pegawai boleh mengunduh biodatanya sendiri (Task 14.21).
-            PegawaiResource::aksiUnduhBiodata(fn (): ?Pegawai => $this->akun()->pegawai),
 
             Action::make('gantiUsername')
                 ->modalSubmitActionLabel('Simpan')
@@ -135,6 +176,9 @@ class Profil extends Page
                 ->action(fn (array $data, Action $action) => $this->jalankan($action, 'Silakan cek email baru Anda untuk konfirmasi.', function () use ($data) {
                     app(MintaGantiEmail::class)->handle($this->akun(), $data);
                 })),
+
+            // Pegawai boleh mengunduh biodatanya sendiri (Task 14.21).
+            PegawaiResource::aksiUnduhBiodata(fn (): ?Pegawai => $this->akun()->pegawai),
 
             Action::make('keluarSemuaPerangkat')
                 ->modalSubmitActionLabel('Keluarkan')

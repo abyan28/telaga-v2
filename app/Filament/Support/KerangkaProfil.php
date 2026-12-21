@@ -24,12 +24,15 @@ class KerangkaProfil
      * Kepala profil. `$data` menerima record dan mengembalikan foto (alamat gambar atau null), nama, lencana
      * (label dan warna, atau null), dan baris keterangan yang disambung titik tengah.
      *
+     * `$denganAksi` salah bila tombol aksi halaman ditaruh di kartu lain (halaman Profil, Task 14.22), sehingga kepala
+     * tidak menggambar bilah tombol kedua.
+     *
      * @param  Closure(mixed): array{foto: ?string, nama: string, lencana: ?array{label: string, warna: string}, baris: list<string>}  $data
      */
-    public static function kepala(Closure $data): View
+    public static function kepala(Closure $data, bool $denganAksi = true): View
     {
         return View::make('filament.profil.kepala')
-            ->viewData(fn ($record): array => $data($record))
+            ->viewData(fn ($record): array => [...$data($record), 'denganAksi' => $denganAksi])
             ->columnSpanFull();
     }
 

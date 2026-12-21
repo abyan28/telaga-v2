@@ -3,12 +3,15 @@
 namespace App\Filament\Resources\Sistem\Pegawai;
 
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
+use App\Filament\Support\AksiKartu;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pegawai;
 use BackedEnum;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
+use Filament\Schemas\Components\Text;
 use Filament\Schemas\Components\View;
 
 /**
@@ -21,7 +24,7 @@ class PegawaiInfolist
      * Kepala profil: inisial nama, nama beserta gelar, lencana status akun, dan baris "jabatan, status
      * kepegawaian". Bagian yang kosong dilewati.
      */
-    public static function kepala(): View
+    public static function kepala(bool $denganAksi = true): View
     {
         return KerangkaProfil::kepala(function (mixed $pegawai): array {
             /** @var Pegawai $pegawai */
@@ -38,15 +41,16 @@ class PegawaiInfolist
                     $pegawai->status_kepegawaian?->label(),
                 ], filled(...))),
             ];
-        });
+        }, $denganAksi);
     }
 
     /**
-     * Tab-tab rincian pegawai.
+     * Tab-tab rincian pegawai. `$profilSendiri` dipakai halaman Profil (Task 14.22): bilah tombol halaman ada di kartu Akun Masuk
+     * (tombol ganti username, kata sandi, dan email ada di kartu yang dikenainya), dan NIK serta NUPTK disembunyikan.
      *
      * @return array<int, Tab>
      */
-    public static function tab(): array
+    public static function tab(bool $profilSendiri = false): array
     {
         return [
             KerangkaProfil::tab('ringkasan', 'Ringkasan', 'lucide-briefcase', [
@@ -68,8 +72,9 @@ class PegawaiInfolist
                 KerangkaProfil::kartu('Identitas Dasar', 'lucide-id-card', [
                     self::teks('nama', 'Nama'),
                     self::pilihan('jenis_kelamin', 'Jenis Kelamin'),
-                    self::teks('nik', 'NIK'),
-                    self::teks('nuptk', 'NUPTK'),
+                    // Pegawai tidak melihat NIK dan NUPTK-nya sendiri di halaman Profil (keputusan sejak Task 11.12).
+                    self::teks('nik', 'NIK')->visible(! $profilSendiri),
+                    self::teks('nuptk', 'NUPTK')->visible(! $profilSendiri),
                 ]),
                 KerangkaProfil::kartu('Kelahiran', 'lucide-cake', [
                     self::teks('tempat_lahir', 'Tempat Lahir'),
@@ -81,7 +86,7 @@ class PegawaiInfolist
                 ]),
             ]),
             KerangkaProfil::tab('akun', 'Akun dan Absensi', 'lucide-key-round', [
-                KerangkaProfil::kartu('Akun Masuk', 'lucide-circle-user-round', [
+                self::kartuAkunMasuk($profilSendiri, [
                     self::teks('belum_ada_akun', 'Akun')
                         ->hiddenLabel()
                         ->state('Pegawai ini belum punya akun masuk. Gunakan tombol Hubungkan Akun, Buat Akun, atau Buat Akun Wali di atas.')
@@ -109,6 +114,23 @@ class PegawaiInfolist
                 ]),
             ]),
         ];
+    }
+
+    /**
+     * Kartu Akun Masuk. Di halaman Profil sendiri (`$profilSendiri`) kartu ini memuat bilah tombol halaman (ganti username,
+     * kata sandi, email, keluar dari semua perangkat, dan Unduh Biodata) beserta keterangan siapa yang mengubah apa.
+     *
+     * @param  array<int, mixed>  $isi
+     */
+    public static function kartuAkunMasuk(bool $profilSendiri, array $isi): Section
+    {
+        // Keterangannya ditulis di dalam kartu, bukan di subjudul, agar kepala kartu cukup lebar untuk tombolnya.
+        $kartu = KerangkaProfil::kartu('Akun Masuk', 'lucide-circle-user-round', $profilSendiri
+            ? [Text::make('Nama diubah oleh Admin dan nomor HP diubah di data pegawai. Email dapat Anda ganti sendiri lewat tombol Ganti Email.')->color('gray')->columnSpanFull(), ...$isi]
+            : $isi);
+
+        // Di halaman Profil kartu ini selebar tab, agar judul dan tombolnya tidak berdesakan.
+        return $profilSendiri ? $kartu->afterHeader([AksiKartu::bilah()])->columnSpan(['default' => 'full', 'lg' => 'full']) : $kartu;
     }
 
     /**

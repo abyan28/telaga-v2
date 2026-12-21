@@ -267,7 +267,7 @@ class PegawaiHalamanTest extends TestCase
 
         $this->actingAs($guru)->get('/staf/profil')
             ->assertOk()
-            ->assertSee('Data Kepegawaian')
+            ->assertSee('Status Kepegawaian')
             ->assertSee('Guru Kelompok B')
             ->assertDontSee('3215010101800001')
             ->assertDontSee('1234567890123456');
@@ -277,6 +277,6 @@ class PegawaiHalamanTest extends TestCase
     {
         $this->sebagai(PeranBawaan::Guru);
 
-        $this->get('/staf/profil')->assertOk()->assertDontSee('Data Kepegawaian');
+        $this->get('/staf/profil')->assertOk()->assertDontSee('Status Kepegawaian')->assertDontSee('Identitas Dasar');
     }
 }
