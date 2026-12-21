@@ -15,8 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Membatalkan catatan kas manual dengan baris pembalik (alur 7, Koreksi). Baris dari pembayaran, pengembalian, atau
- * tabungan dibatalkan lewat catatan asalnya. Baris pembalik memakai tanggal baris asal, atau hari ini jika bulan
- * asalnya sudah ditutup.
+ * tabungan dibatalkan lewat catatan asalnya. Baris pembalik memakai tanggal baris asal.
  */
 class BatalkanTransaksiKas
 {

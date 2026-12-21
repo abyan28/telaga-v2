@@ -8,10 +8,10 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Laporan kas bulanan (alur 7, Laporan; spec 5.2): saldo awal, uang masuk dan keluar per kategori, titipan tabungan
- * masuk dan keluar, pindah dana (khusus laporan satu akun), dan saldo akhir. Dibaca dari buku besar `transaksi_kas`
- * tanpa mengubahnya. Baris pembalik dihitung bertanda kebalikan, sehingga pembatalan di bulan yang sama saling
- * menghapus dan pembatalan di bulan lain tampil sebagai koreksi di bulan pembatalannya (alur 7, Koreksi).
+ * Laporan kas per periode (alur 7, Laporan; spec 5.2; Task 14.8): saldo awal, uang masuk dan keluar per kategori,
+ * titipan tabungan masuk dan keluar, pindah dana (khusus laporan satu akun), dan saldo akhir. Dibaca dari buku besar
+ * `transaksi_kas` tanpa mengubahnya. Baris pembalik bertanggal sama dengan baris asalnya dan dihitung bertanda
+ * kebalikan, sehingga catatan yang dibatalkan saling menghapus dengan koreksinya (alur 7, Koreksi).
  */
 class LaporanKas
 {
@@ -19,10 +19,11 @@ class LaporanKas
     private const TANDA_PEMBALIK = 'CASE WHEN t.membatalkan_id IS NULL THEN 1 ELSE -1 END';
 
     /**
-     * Menyusun laporan satu bulan untuk satu akun, atau semua akun jika `$akun` kosong.
+     * Menyusun laporan periode `[$dari, $sampai]` untuk satu akun, atau semua akun jika `$akun` kosong. Tanpa `$sampai`,
+     * periodenya satu bulan penuh dari bulan `$dari` (dipakai grafik).
      *
      * @return array{
-     *     bulan: Carbon, akun: ?AkunKas, ditutup: bool, saldoAwal: int, saldoAwalBaru: int,
+     *     bulan: Carbon, sampai: Carbon, akun: ?AkunKas, saldoAwal: int, saldoAwalBaru: int,
      *     masuk: list<array{kategori: string, jumlah: int}>, totalMasuk: int,
      *     keluar: list<array{kategori: string, jumlah: int}>, totalKeluar: int,
      *     titipanMasuk: int, titipanKeluar: int, pindahMasuk: ?int, pindahKeluar: ?int,
@@ -30,10 +31,10 @@ class LaporanKas
      *     saldoTabungan: ?int, uangSekolah: ?int
      * }
      */
-    public function handle(CarbonInterface $bulan, ?AkunKas $akun = null): array
+    public function handle(CarbonInterface $dari, ?AkunKas $akun = null, ?CarbonInterface $sampai = null): array
     {
-        $awal = Carbon::parse($bulan)->startOfMonth();
-        $akhir = $awal->copy()->endOfMonth();
+        $awal = $sampai === null ? Carbon::parse($dari)->startOfMonth() : Carbon::parse($dari)->startOfDay();
+        $akhir = $sampai === null ? $awal->copy()->endOfMonth() : Carbon::parse($sampai)->startOfDay();
         $akunDalamLingkup = AkunKas::query()->when($akun !== null, fn ($q) => $q->whereKey($akun?->id));
 
         $saldoAwal = (int) (clone $akunDalamLingkup)->whereDate('tanggal_saldo_awal', '<=', $awal->toDateString())->sum('saldo_awal')
@@ -69,8 +70,8 @@ class LaporanKas
 
         return [
             'bulan' => $awal,
+            'sampai' => $akhir->copy()->startOfDay(),
             'akun' => $akun,
-            'ditutup' => app(BukuKas::class)->bulanDitutup($awal),
             'saldoAwal' => $saldoAwal,
             'saldoAwalBaru' => $saldoAwalBaru,
             'masuk' => $masuk,
@@ -86,23 +87,6 @@ class LaporanKas
             'saldoTabungan' => $saldoTabungan,
             'uangSekolah' => $uangSekolah,
         ];
-    }
-
-    /**
-     * Daftar bulan yang dapat dilaporkan, dari bulan tanggal mulai sampai bulan ini, terbaru di atas. Kunci `Y-m`.
-     *
-     * @return array<string, string>
-     */
-    public function pilihanBulan(): array
-    {
-        $mulai = app(BukuKas::class)->tanggalMulai()?->startOfMonth() ?? today()->startOfMonth();
-        $hasil = [];
-
-        for ($bulan = today()->startOfMonth(); $bulan->gte($mulai); $bulan = $bulan->copy()->subMonth()) {
-            $hasil[$bulan->format('Y-m')] = $bulan->locale('id')->translatedFormat('F Y');
-        }
-
-        return $hasil;
     }
 
     /**

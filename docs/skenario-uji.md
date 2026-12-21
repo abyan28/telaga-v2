@@ -702,16 +702,16 @@ Berkas dibuat oleh Claude dengan `php artisan telaga:siapkan-uji N9` (lihat N9),
 3. ✅ Laporan Tabungan. → Total sama dengan jumlah Saldo Tabungan.
 4. ✅ Rekap Keringanan. → Memuat keringanan dari D4 dan E3.
 
-### D15. Tutup buku 💻 [done]
+### D15. Tanggal catatan dan laporan per periode 💻
 
-Kerjakan sesudah D1 sampai D14.
+Kerjakan sesudah D1 sampai D14. Tutup buku sudah ditiadakan (Task 14.8).
 
-1. ❌ Tutup Buku bulan yang belum berakhir (Desember). → Tidak tersedia.
-2. ✅ Tutup November 2026. → Ada peringatan bila masih ada yang menunggu.
-3. ❌ Catat uang masuk `10000` (Kas Tunai, Infak) bertanggal `15-11-2026`; Catat Pembayaran SPP Agustus 2026 `Fitri Handayani Kusuma` (`160000`) bertanggal `15-11-2026`. → Ditolak atau dicatat dengan tanggal hari ini sesuai pesannya.
-4. ✅ Batalkan catatan kas November. → Pembatalan bertanggal hari ini.
-5. ❌ Sebagai `bendahara` cari tombol Buka Kembali. → Tidak ada.
-6. ✅ Sebagai `admin` Buka Kembali. → Berhasil, tercatat di log.
+1. ✅ Sebagai `bendahara`, buka menu Kas. → Tidak ada tab Tutup Buku, dan Beranda tidak punya butir tutup buku.
+2. ✅ Catat uang masuk `10000` (Kas Tunai, Infak) bertanggal `15-11-2026`. → Tersimpan bertanggal 15/11/2026 dan tampil paling atas di Catatan Kas (urut waktu dicatat).
+3. ✅ Batalkan catatan itu. → Koreksinya bertanggal 15/11/2026, dan Laporan Kas November 2026 tidak lagi memuat Rp10.000 itu.
+4. ❌ Catat uang masuk bertanggal besok. → Ditolak.
+5. ✅ Laporan Kas: Periode Tahun, pilihan `2026`. → Angkanya sama dengan jumlah laporan bulanan tahun itu; unduh Excel berkolom per bulan dan Total.
+6. ✅ Laporan Tabungan: Periode Semester, pilih Semester Ganjil 2026/2027. → Rekap Juli sampai Desember 2026.
 
 ### D16. Pembayaran lama 💻 [done]
 

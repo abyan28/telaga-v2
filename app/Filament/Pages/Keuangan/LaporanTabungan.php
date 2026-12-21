@@ -3,20 +3,18 @@
 namespace App\Filament\Pages\Keuangan;
 
 use App\Filament\Clusters\MenuLaporanKeuangan;
-use App\Filament\Forms\DatePicker;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\DenganAksiDiKartu;
+use App\Filament\Support\PilihanPeriodeLaporan;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\LaporanTabungan as Laporan;
 use BackedEnum;
-use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
-use Throwable;
 
 /**
  * Halaman Laporan Tabungan (alur 7, Laporan; spec 5.2): rekap mutasi tabungan dalam satu periode dan saldo per kelas
@@ -41,7 +39,7 @@ class LaporanTabungan extends Page
     protected static ?int $navigationSort = 3;
 
     /**
-     * Pilihan periode: `dari` dan `sampai` berbentuk `Y-m-d`.
+     * Pilihan periode: `periode` dan `nilai` (PeriodeLaporan).
      *
      * @var array<string, mixed>
      */
@@ -64,7 +62,7 @@ class LaporanTabungan extends Page
      */
     protected function getHeaderActions(): array
     {
-        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => $format] + ['dari' => $this->laporan()['dari']->toDateString(), 'sampai' => $this->laporan()['sampai']->toDateString()]);
+        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => $format] + PilihanPeriodeLaporan::periode($this->data)->parameter());
 
         return [
             Action::make('unduhExcel')->label('Excel')->icon('lucide-file-spreadsheet')->color('gray')->url(fn (): string => $alamat('xlsx'), shouldOpenInNewTab: true),
@@ -83,11 +81,11 @@ class LaporanTabungan extends Page
     }
 
     /**
-     * Mengisi periode awal bulan ini sampai hari ini.
+     * Mengisi periode bulan ini.
      */
     public function mount(): void
     {
-        $this->form->fill(['dari' => today()->startOfMonth()->toDateString(), 'sampai' => today()->toDateString()]);
+        $this->form->fill(PilihanPeriodeLaporan::bawaan());
     }
 
     /**
@@ -99,8 +97,7 @@ class LaporanTabungan extends Page
             ->statePath('data')
             ->columns(['default' => 1, 'sm' => 2])
             ->components([
-                DatePicker::make('dari')->label('Dari')->native(false)->displayFormat('d/m/Y')->maxDate(today())->required()->live(),
-                DatePicker::make('sampai')->label('Sampai')->native(false)->displayFormat('d/m/Y')->maxDate(today())->required()->tidakSebelum('dari')->live(),
+                ...PilihanPeriodeLaporan::isian(),
             ]);
     }
 
@@ -116,36 +113,14 @@ class LaporanTabungan extends Page
     }
 
     /**
-     * Menyusun laporan untuk periode yang dipilih. Tanggal yang tidak sah, atau periode yang terbalik, kembali ke
-     * awal bulan ini sampai hari ini.
+     * Menyusun laporan untuk periode yang dipilih. Pilihan yang tidak sah kembali ke bulan ini.
      *
      * @return array<string, mixed>
      */
     public function laporan(): array
     {
-        $dari = $this->tanggal($this->data['dari'] ?? null) ?? today()->startOfMonth();
-        $sampai = $this->tanggal($this->data['sampai'] ?? null) ?? today();
+        $periode = PilihanPeriodeLaporan::periode($this->data);
 
-        if ($dari->gt($sampai)) {
-            [$dari, $sampai] = [today()->startOfMonth(), today()];
-        }
-
-        return (new Laporan)->handle($dari, $sampai);
-    }
-
-    /**
-     * Tanggal dari isian, atau kosong jika tidak dapat dibaca.
-     */
-    private function tanggal(mixed $nilai): ?Carbon
-    {
-        if (blank($nilai)) {
-            return null;
-        }
-
-        try {
-            return Carbon::parse((string) $nilai)->startOfDay();
-        } catch (Throwable) {
-            return null;
-        }
+        return [...(new Laporan)->handle($periode->dari, $periode->sampai), 'periode' => $periode];
     }
 }

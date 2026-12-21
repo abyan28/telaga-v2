@@ -1,15 +1,15 @@
-{{-- Laporan kas satu bulan (spec 5.2): saldo awal, uang masuk dan keluar per kategori, titipan, pindah dana, saldo akhir. --}}
+{{-- Laporan kas satu periode (spec 5.2, Task 14.8): saldo awal, uang masuk dan keluar per kategori, titipan, pindah dana, saldo akhir. --}}
 @php
     $rupiah = fn (?int $n): string => \App\Support\Rupiah::format($n);
-    $judul = ($laporan['akun']?->nama ?? 'Semua akun').' · '.$laporan['bulan']->locale('id')->translatedFormat('F Y');
+    $judul = ($laporan['akun']?->nama ?? 'Semua akun').' · '.$laporan['periode']->nama;
 @endphp
 <div class="space-y-4" data-laporan="kas">
     <x-filament::section icon="lucide-landmark">
         <x-slot name="heading">{{ $judul }}</x-slot>
         <x-slot name="afterHeader"><x-aksi-kartu /></x-slot>
         <x-slot name="description">
-            Buku bulan ini {{ $laporan['ditutup'] ? 'sudah ditutup.' : 'belum ditutup.' }}
-            Pembatalan dihitung di bulan pembatalannya, sehingga laporan bulan yang sudah ditutup tidak berubah.
+            {{ $laporan['bulan']->format('d/m/Y') }} sampai {{ $laporan['sampai']->format('d/m/Y') }}.
+            Catatan yang dibatalkan tidak dihitung, karena koreksinya bertanggal sama dengan catatan semula.
         </x-slot>
 
         <div class="overflow-x-auto">
@@ -21,7 +21,7 @@
                     </tr>
                     @if ($laporan['saldoAwalBaru'] > 0)
                         <tr class="border-b border-gray-100 dark:border-white/5">
-                            <td class="py-2 pe-3">Saldo awal akun yang dibuat bulan ini</td>
+                            <td class="py-2 pe-3">Saldo awal akun yang dibuat di periode ini</td>
                             <td class="py-2 text-end tabular-nums">{{ $rupiah($laporan['saldoAwalBaru']) }}</td>
                         </tr>
                     @endif

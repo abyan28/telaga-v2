@@ -54,8 +54,6 @@ class IzinPeranTest extends TestCase
         'kas.atur' => 'B',
         'kas.catat' => 'B',
         'kas.batal' => 'B',
-        'kas.tutup_buku' => 'B',
-        'kas.buka_bulan' => '',
         'tabungan.lihat' => 'KB',
         'tabungan.lihat_kelas' => 'G',
         'tabungan.setor_kelas' => 'G',

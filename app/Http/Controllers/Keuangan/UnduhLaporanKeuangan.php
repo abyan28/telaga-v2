@@ -9,15 +9,14 @@ use App\Models\Keuangan\AkunKas;
 use App\Support\Ekspor\BukuLaporan;
 use App\Support\Ekspor\LembarExcel;
 use App\Support\Keuangan\BentukLaporan;
+use App\Support\Keuangan\PeriodeLaporan;
 use Barryvdh\DomPDF\Facade\Pdf;
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\File;
 use Symfony\Component\HttpFoundation\Response;
-use Throwable;
 
 /**
- * Unduhan laporan keuangan dalam Excel atau PDF (spec 5.3): kas bulanan, tabungan per periode, dan rekap tunggakan.
+ * Unduhan laporan keuangan dalam Excel atau PDF (spec 5.3): kas dan tabungan per periode, dan rekap tunggakan.
  * Angkanya diambil dari pembaca yang sama dengan halaman (`BentukLaporan`). Izin `laporan_keuangan.lihat` diperiksa di
  * rute, dan setiap unduhan dicatat di log. Pilihan yang tidak sah kembali ke bawaan, seperti di halaman.
  */
@@ -36,7 +35,7 @@ class UnduhLaporanKeuangan extends Controller
     {
         abort_unless(in_array($jenis, self::JENIS, true) && in_array($format, self::FORMAT, true), 404);
 
-        $laporan = $this->susun($request, $jenis);
+        $laporan = $this->susun($request, $jenis, $format);
         $nama = $laporan['nama'].'-'.now()->format('Y-m-d').'.'.$format;
 
         app(CatatLog::class)->handle(AksiLog::Ekspor, "mengunduh {$laporan['judul']} ({$format})", null, null, null, ['jenis' => $jenis, 'format' => $format]);
@@ -60,49 +59,26 @@ class UnduhLaporanKeuangan extends Controller
     }
 
     /**
-     * Menyusun laporan dari pilihan di alamat: `bulan` dan `akun` (kas), `dari` dan `sampai` (tabungan), `kelas` (tunggakan).
+     * Menyusun laporan dari pilihan di alamat: `periode`, `nilai`, dan `akun` (kas), `periode` dan `nilai` (tabungan),
+     * `kelas` (tunggakan). Excel periode lebih dari sebulan berkolom per bulan (Task 14.8).
      *
      * @return array<string, mixed>
      */
-    private function susun(Request $request, string $jenis): array
+    private function susun(Request $request, string $jenis, string $format): array
     {
         $bentuk = new BentukLaporan;
+        $periode = PeriodeLaporan::dari($request->query('periode', 'bulan'), $request->query('nilai', $request->query('bulan')));
 
         if ($jenis === 'kas') {
-            $bulan = (string) $request->query('bulan', '');
-            $tanggal = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulan) === 1 ? Carbon::createFromFormat('Y-m-d', $bulan.'-01')->startOfDay() : today();
             $akun = $request->filled('akun') ? AkunKas::query()->find($request->query('akun')) : null;
 
-            return $bentuk->kas($tanggal, $akun);
+            return $bentuk->kas($periode, $akun, $format === 'xlsx');
         }
 
         if ($jenis === 'tabungan') {
-            $dari = $this->tanggal($request->query('dari')) ?? today()->startOfMonth();
-            $sampai = $this->tanggal($request->query('sampai')) ?? today();
-
-            if ($dari->gt($sampai)) {
-                [$dari, $sampai] = [today()->startOfMonth(), today()];
-            }
-
-            return $bentuk->tabungan($dari, $sampai);
+            return $bentuk->tabungan($periode, $format === 'xlsx');
         }
 
         return $bentuk->tunggakan($request->filled('kelas') ? (int) $request->query('kelas') : null);
-    }
-
-    /**
-     * Tanggal dari isian alamat, atau kosong jika tidak dapat dibaca.
-     */
-    private function tanggal(mixed $nilai): ?Carbon
-    {
-        if (! is_string($nilai) || $nilai === '') {
-            return null;
-        }
-
-        try {
-            return Carbon::parse($nilai)->startOfDay();
-        } catch (Throwable) {
-            return null;
-        }
     }
 }

@@ -9,7 +9,6 @@ use App\Models\Keuangan\AkunKas;
 use App\Support\Keuangan\LaporanKas as Kas;
 use App\Support\Keuangan\LaporanTabungan as Tabungan;
 use App\Support\Keuangan\RekapTunggakan as Tunggakan;
-use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
@@ -23,34 +22,25 @@ use Illuminate\Support\Carbon;
 class BentukLaporan
 {
     /**
-     * Laporan kas satu bulan, untuk satu akun atau semua akun.
+     * Laporan kas satu periode, untuk satu akun atau semua akun. Dengan `$perBulan` dan periode lebih dari sebulan
+     * (Excel, Task 14.8), Ringkasan, Uang Masuk, dan Uang Keluar diberi kolom per bulan ditambah kolom Total.
      *
      * @return Laporan
      */
-    public function kas(CarbonInterface $bulan, ?AkunKas $akun): array
+    public function kas(PeriodeLaporan $periode, ?AkunKas $akun, bool $perBulan = false): array
     {
-        $laporan = (new Kas)->handle($bulan, $akun);
+        $laporan = (new Kas)->handle($periode->dari, $akun, $periode->sampai);
         $uraian = ['teks', 'rupiah'];
 
-        $ringkasan = [['Saldo awal', $laporan['saldoAwal']]];
-
-        if ($laporan['saldoAwalBaru'] > 0) {
-            $ringkasan[] = ['Saldo awal akun yang dibuat bulan ini', $laporan['saldoAwalBaru']];
+        if ($perBulan && $periode->lebihDariSebulan()) {
+            $bagian = $this->kasPerBulan($periode, $akun);
+        } else {
+            $bagian = [
+                ['judul' => 'Ringkasan', 'kolom' => ['Uraian', 'Jumlah'], 'jenis' => $uraian, 'baris' => array_map(fn (array $b): array => [$b[0], $b[1]], $this->ringkasanKas($laporan, $akun)), 'jumlah' => null],
+                ['judul' => 'Uang Masuk', 'kolom' => ['Kategori', 'Jumlah'], 'jenis' => $uraian, 'baris' => array_map(fn (array $b): array => [$b['kategori'], $b['jumlah']], $laporan['masuk']), 'jumlah' => ['Total uang masuk', $laporan['totalMasuk']]],
+                ['judul' => 'Uang Keluar', 'kolom' => ['Kategori', 'Jumlah'], 'jenis' => $uraian, 'baris' => array_map(fn (array $b): array => [$b['kategori'], $b['jumlah']], $laporan['keluar']), 'jumlah' => ['Total uang keluar', $laporan['totalKeluar']]],
+            ];
         }
-
-        array_push($ringkasan, ['Total uang masuk', $laporan['totalMasuk']], ['Total uang keluar', $laporan['totalKeluar']], ['Titipan tabungan masuk', $laporan['titipanMasuk']], ['Titipan tabungan keluar', $laporan['titipanKeluar']]);
-
-        if ($akun !== null) {
-            array_push($ringkasan, ['Pindah dana masuk', $laporan['pindahMasuk']], ['Pindah dana keluar', $laporan['pindahKeluar']]);
-        }
-
-        $ringkasan[] = ['Saldo akhir', $laporan['saldoAkhir']];
-
-        $bagian = [
-            ['judul' => 'Ringkasan', 'kolom' => ['Uraian', 'Jumlah'], 'jenis' => $uraian, 'baris' => $ringkasan, 'jumlah' => null],
-            ['judul' => 'Uang Masuk', 'kolom' => ['Kategori', 'Jumlah'], 'jenis' => $uraian, 'baris' => array_map(fn (array $b): array => [$b['kategori'], $b['jumlah']], $laporan['masuk']), 'jumlah' => ['Total uang masuk', $laporan['totalMasuk']]],
-            ['judul' => 'Uang Keluar', 'kolom' => ['Kategori', 'Jumlah'], 'jenis' => $uraian, 'baris' => array_map(fn (array $b): array => [$b['kategori'], $b['jumlah']], $laporan['keluar']), 'jumlah' => ['Total uang keluar', $laporan['totalKeluar']]],
-        ];
 
         if ($akun === null) {
             $bagian[] = [
@@ -66,39 +56,58 @@ class BentukLaporan
             ];
         }
 
-        $nama = $laporan['bulan']->locale('id')->translatedFormat('F Y');
-
         return [
             'judul' => 'Laporan Kas',
-            'saringan' => ['Bulan: '.$nama, 'Akun: '.($akun === null ? 'Semua akun' : $akun->nama), 'Buku bulan ini '.($laporan['ditutup'] ? 'sudah ditutup' : 'belum ditutup')],
+            'saringan' => ['Periode: '.$periode->nama, 'Akun: '.($akun === null ? 'Semua akun' : $akun->nama)],
             'bagian' => $bagian,
-            'nama' => 'laporan-kas-'.$laporan['bulan']->format('Y-m').($akun === null ? '' : '-'.str($akun->nama)->slug()),
+            'nama' => 'laporan-kas-'.$periode->namaBerkas().($akun === null ? '' : '-'.str($akun->nama)->slug()),
         ];
     }
 
     /**
-     * Laporan tabungan: rekap periode dan saldo per kelas.
+     * Laporan tabungan: rekap periode dan saldo per kelas pada akhir periode. Dengan `$perBulan` dan periode lebih dari
+     * sebulan (Excel), Rekap Periode diberi kolom per bulan ditambah kolom Total.
      *
      * @return Laporan
      */
-    public function tabungan(CarbonInterface $dari, CarbonInterface $sampai): array
+    public function tabungan(PeriodeLaporan $periode, bool $perBulan = false): array
     {
-        $laporan = (new Tabungan)->handle($dari, $sampai);
+        $pembaca = new Tabungan;
+        $laporan = $pembaca->handle($periode->dari, $periode->sampai);
         $uraian = ['teks', 'rupiah'];
 
-        $baris = [['Saldo awal periode', $laporan['saldoAwal']]];
+        if ($perBulan && $periode->lebihDariSebulan()) {
+            $perBulanan = array_map(fn (Carbon $b): array => $pembaca->handle($b, $b->copy()->endOfMonth()->startOfDay()), $periode->daftarBulan());
+            $baris = [['Saldo awal periode', ...array_column($perBulanan, 'saldoAwal'), $laporan['saldoAwal']]];
 
-        foreach ($laporan['perJenis'] as $jenis) {
-            $baris[] = [$jenis['jenis'], $jenis['jumlah']];
+            foreach ($laporan['perJenis'] as $i => $jenis) {
+                $baris[] = [$jenis['jenis'], ...array_map(fn (array $l): int => $l['perJenis'][$i]['jumlah'], $perBulanan), $jenis['jumlah']];
+            }
+
+            $rekap = [
+                'judul' => 'Rekap Periode',
+                'kolom' => ['Uraian', ...$this->judulBulan($periode), 'Total'],
+                'jenis' => ['teks', ...array_fill(0, count($perBulanan) + 1, 'rupiah')],
+                'baris' => $baris,
+                'jumlah' => ['Saldo akhir', ...array_column($perBulanan, 'saldoAkhir'), $laporan['saldoAkhir']],
+            ];
+        } else {
+            $baris = [['Saldo awal periode', $laporan['saldoAwal']]];
+
+            foreach ($laporan['perJenis'] as $jenis) {
+                $baris[] = [$jenis['jenis'], $jenis['jumlah']];
+            }
+
+            $rekap = ['judul' => 'Rekap Periode', 'kolom' => ['Uraian', 'Jumlah'], 'jenis' => $uraian, 'baris' => $baris, 'jumlah' => ['Saldo akhir', $laporan['saldoAkhir']]];
         }
 
         $kelas = array_map(fn (array $b): array => [$b['kelas'], $b['anak'], $b['saldo']], $laporan['perKelas']);
 
         return [
             'judul' => 'Laporan Tabungan',
-            'saringan' => ['Periode: '.$laporan['dari']->format('d/m/Y').' sampai '.$laporan['sampai']->format('d/m/Y')],
+            'saringan' => ['Periode: '.$periode->nama.' ('.$periode->dari->format('d/m/Y').' sampai '.$periode->sampai->format('d/m/Y').')'],
             'bagian' => [
-                ['judul' => 'Rekap Periode', 'kolom' => ['Uraian', 'Jumlah'], 'jenis' => $uraian, 'baris' => $baris, 'jumlah' => ['Saldo akhir', $laporan['saldoAkhir']]],
+                $rekap,
                 [
                     'judul' => 'Saldo per Kelas',
                     'kolom' => ['Kelas', 'Anak', 'Saldo'],
@@ -107,7 +116,7 @@ class BentukLaporan
                     'jumlah' => ['Jumlah', array_sum(array_column($laporan['perKelas'], 'anak')), array_sum(array_column($laporan['perKelas'], 'saldo'))],
                 ],
             ],
-            'nama' => 'laporan-tabungan-'.$laporan['dari']->format('Y-m-d').'-sd-'.$laporan['sampai']->format('Y-m-d'),
+            'nama' => 'laporan-tabungan-'.$periode->namaBerkas(),
         ];
     }
 
@@ -165,5 +174,85 @@ class BentukLaporan
             ],
             'nama' => 'rekap-tunggakan'.($kelasDipilih === null ? '' : '-'.str($kelasDipilih->nama)->slug()),
         ];
+    }
+
+    /**
+     * Baris ringkasan laporan kas: label, jumlah, dan cara menggabungkannya untuk kolom Total per bulan (`awal` mengambil
+     * bulan pertama, `akhir` bulan terakhir, `jumlah` dijumlahkan).
+     *
+     * @param  array<string, mixed>  $laporan
+     * @return list<array{0: string, 1: int|null, 2: string, 3: string}>
+     */
+    private function ringkasanKas(array $laporan, ?AkunKas $akun): array
+    {
+        $baris = [['Saldo awal', $laporan['saldoAwal'], 'awal', 'saldoAwal']];
+
+        if ($laporan['saldoAwalBaru'] > 0) {
+            $baris[] = ['Saldo awal akun yang dibuat di periode ini', $laporan['saldoAwalBaru'], 'jumlah', 'saldoAwalBaru'];
+        }
+
+        array_push(
+            $baris,
+            ['Total uang masuk', $laporan['totalMasuk'], 'jumlah', 'totalMasuk'],
+            ['Total uang keluar', $laporan['totalKeluar'], 'jumlah', 'totalKeluar'],
+            ['Titipan tabungan masuk', $laporan['titipanMasuk'], 'jumlah', 'titipanMasuk'],
+            ['Titipan tabungan keluar', $laporan['titipanKeluar'], 'jumlah', 'titipanKeluar'],
+        );
+
+        if ($akun !== null) {
+            array_push($baris, ['Pindah dana masuk', $laporan['pindahMasuk'], 'jumlah', 'pindahMasuk'], ['Pindah dana keluar', $laporan['pindahKeluar'], 'jumlah', 'pindahKeluar']);
+        }
+
+        $baris[] = ['Saldo akhir', $laporan['saldoAkhir'], 'akhir', 'saldoAkhir'];
+
+        return $baris;
+    }
+
+    /**
+     * Bagian Ringkasan, Uang Masuk, dan Uang Keluar berkolom per bulan untuk Excel periode lebih dari sebulan. Kolom
+     * Total memakai laporan seluruh periode, sehingga sama dengan angka di halaman.
+     *
+     * @return list<Bagian>
+     */
+    private function kasPerBulan(PeriodeLaporan $periode, ?AkunKas $akun): array
+    {
+        $pembaca = new Kas;
+        $semua = $pembaca->handle($periode->dari, $akun, $periode->sampai);
+        $bulanan = array_map(fn (Carbon $b): array => $pembaca->handle($b, $akun), $periode->daftarBulan());
+        $kolom = [...$this->judulBulan($periode), 'Total'];
+        $jenis = ['teks', ...array_fill(0, count($kolom), 'rupiah')];
+
+        $ringkasan = array_map(
+            fn (array $b): array => [$b[0], ...array_map(fn (array $l): int => (int) $l[$b[3]], $bulanan), $b[1]],
+            $this->ringkasanKas($semua, $akun),
+        );
+
+        $perKategori = function (string $arah) use ($semua, $bulanan): array {
+            return array_map(function (array $kategori) use ($arah, $bulanan): array {
+                $isi = array_map(function (array $l) use ($arah, $kategori): int {
+                    $cocok = array_values(array_filter($l[$arah], fn (array $b): bool => $b['kategori'] === $kategori['kategori']));
+
+                    return $cocok === [] ? 0 : $cocok[0]['jumlah'];
+                }, $bulanan);
+
+                return [$kategori['kategori'], ...$isi, $kategori['jumlah']];
+            }, $semua[$arah]);
+        };
+
+        return [
+            ['judul' => 'Ringkasan', 'kolom' => ['Uraian', ...$kolom], 'jenis' => $jenis, 'baris' => $ringkasan, 'jumlah' => null],
+            ['judul' => 'Uang Masuk', 'kolom' => ['Kategori', ...$kolom], 'jenis' => $jenis, 'baris' => $perKategori('masuk'), 'jumlah' => ['Total uang masuk', ...array_column($bulanan, 'totalMasuk'), $semua['totalMasuk']]],
+            ['judul' => 'Uang Keluar', 'kolom' => ['Kategori', ...$kolom], 'jenis' => $jenis, 'baris' => $perKategori('keluar'), 'jumlah' => ['Total uang keluar', ...array_column($bulanan, 'totalKeluar'), $semua['totalKeluar']]],
+        ];
+    }
+
+    /**
+     * Judul kolom per bulan, misalnya "Jan 2027".
+     *
+     * @return list<string>
+     */
+    private function judulBulan(PeriodeLaporan $periode): array
+    {
+        return array_map(fn (Carbon $b): string => $b->locale('id')->translatedFormat('M Y'), $periode->daftarBulan());
     }
 }

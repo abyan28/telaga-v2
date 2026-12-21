@@ -107,7 +107,7 @@ Dibaca oleh `alat.php daftar` dan ditampilkan bertahap oleh `uji.mjs lanjut`. Sa
 | E14 | Impor Tunggakan: baris benar, NIS tidak dikenal, nominal teks, ganda; batalkan; impor; impor ulang. | Seperti C10; angkanya masuk ke tunggakan murid yang benar. |
 | E15 | Rekap Tunggakan dan tab Tunggakan: filter, urutan, rincian, "lewat N hari". Hitung manual tiga murid dari tagihannya. | Hitungan sama persis dengan hitungan manual. |
 
-## F. Kas, tabungan, tutup buku
+## F. Kas dan tabungan
 
 | Kode | Langkah | Harapan |
 |---|---|---|
@@ -120,7 +120,7 @@ Dibaca oleh `alat.php daftar` dan ditampilkan bertahap oleh `uji.mjs lanjut`. Sa
 | F7 | Bendahara menerima setoran (jumlah sama dan berbeda), mengubah, dan membatalkan; catat setoran kelas lain sebagai bendahara. | Saldo murid hanya bertambah setelah diterima; alur bagian Setoran tabungan terpenuhi. |
 | F8 | Saldo Tabungan: setoran langsung, tarik (lebih dari saldo, pas, sebagian), bayar tagihan, batalkan penarikan, lihat mutasi. | Saldo berjalan di mutasi benar baris demi baris dan sama di portal wali. |
 | F9 | Impor Saldo Awal Tabungan: seperti C10, lalu batalkan saldo awal satu murid. | Saldo dan kas tabungan cocok. |
-| F10 | Tutup Buku bulan lalu, coba catat, ubah, dan batalkan transaksi di bulan itu, tutup bulan yang sama lagi, buka kembali dengan alasan. | Bulan tertutup terkunci di semua jalan masuk (kas, pembayaran, tabungan, pengembalian). |
+| F10 | Catat dan batalkan transaksi bertanggal bulan lalu, lalu buka Laporan Kas per Bulan, Semester, Tahun Ajaran, dan Tahun. | Tidak ada tutup buku; pembatalan bertanggal catatan semula; laporan periode menjumlah semua bulannya, Excel berkolom per bulan. |
 | F11 | Portal tabungan sebagai `wali`: pindah antara Aisyah dan Bima. | Saldo dan mutasi per anak benar. |
 | F12 | Laporan Kas dan Laporan Tabungan: setiap filter periode, akun, kategori; bulan kosong. | Saldo awal + masuk - keluar = saldo akhir; bulan kosong tetap rapi. |
 

@@ -128,7 +128,6 @@ enum PeranBawaan: string
                 Izin::KasAtur,
                 Izin::KasCatat,
                 Izin::KasBatal,
-                Izin::KasTutupBuku,
                 Izin::TabunganLihat,
                 Izin::TabunganPosting,
                 Izin::TabunganTransaksi,

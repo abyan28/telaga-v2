@@ -33,7 +33,6 @@ use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Keuangan\TransaksiKas;
-use App\Models\Keuangan\TutupBuku;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Support\Keuangan\BukuKas;
@@ -107,11 +106,6 @@ class KasTest extends TestCase
             'nominal' => $nominal,
             'keterangan' => 'Uji',
         ], $ubah), $nota);
-    }
-
-    private function tutup(string $bulan): void
-    {
-        TutupBuku::query()->create(['bulan' => $bulan, 'ditutup_oleh_id' => $this->bendahara->id, 'ditutup_pada' => now()]);
     }
 
     /**
@@ -191,14 +185,14 @@ class KasTest extends TestCase
         $this->assertSame(360_000, $this->saldo($this->tunai));
     }
 
-    public function test_tanggal_bayar_di_bulan_yang_ditutup_memakai_tanggal_sah(): void
+    public function test_uang_masuk_selalu_bertanggal_bayar_walau_disahkan_bulan_berikutnya(): void
     {
-        $this->tutup('2027-02-01');
         $tagihan = $this->buatTagihanUji($this->buatMurid());
 
         $pembayaran = $this->bayar([$tagihan], 50_000, ['tanggal_bayar' => '2027-02-25']);
 
-        $this->assertSame('2027-03-10', TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->sole()->tanggal->toDateString());
+        // Tanpa tutup buku (Task 14.8), tanggal kas tetap tanggal bayar agar cocok dengan mutasi bank.
+        $this->assertSame('2027-02-25', TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->sole()->tanggal->toDateString());
     }
 
     public function test_menunggu_dan_ditolak_tidak_membuat_baris_lalu_sahkan_membuatnya(): void
@@ -220,12 +214,11 @@ class KasTest extends TestCase
         $this->assertSame(1_050_000, $this->saldo($this->bank));
     }
 
-    public function test_pembatalan_pembayaran_membuat_baris_pembalik_dengan_tanggal_menurut_tutup_buku(): void
+    public function test_pembatalan_pembayaran_membuat_baris_pembalik_bertanggal_catatan_semula(): void
     {
         $murid = $this->buatMurid();
         $a = $this->bayar([$this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'A'])], 50_000);
         $b = $this->bayar([$this->buatTagihanUji($murid, KodeJenisTagihan::BiayaKegiatan, ['nama' => 'B'])], 50_000, ['tanggal_bayar' => '2027-02-20']);
-        $this->tutup('2027-02-01');
 
         app(BatalkanPembayaran::class)->handle($this->bendahara, $a, 'Salah murid');
         app(BatalkanPembayaran::class)->handle($this->bendahara, $b, 'Salah murid');
@@ -233,7 +226,7 @@ class KasTest extends TestCase
         $pembalikA = TransaksiKas::query()->where('pembayaran_id', $a->id)->whereNotNull('membatalkan_id')->sole();
         $pembalikB = TransaksiKas::query()->where('pembayaran_id', $b->id)->whereNotNull('membatalkan_id')->sole();
         $this->assertSame('2027-03-09', $pembalikA->tanggal->toDateString());
-        $this->assertSame('2027-03-10', $pembalikB->tanggal->toDateString());
+        $this->assertSame('2027-02-20', $pembalikB->tanggal->toDateString());
         $this->assertSame('Salah murid', $pembalikA->keterangan);
         $this->assertSame(100_000, $this->saldo($this->tunai));
     }
@@ -300,11 +293,9 @@ class KasTest extends TestCase
         app(AturAktifKategoriKas::class)->handle($this->bendahara, $this->atk, false);
         $this->assertDitolak(fn () => $this->catat('keluar', 10_000), 'kategori_kas_id');
         app(AturAktifKategoriKas::class)->handle($this->bendahara, $this->atk, true);
-        // Tanggal setelah hari ini, sebelum saldo awal akun, atau di bulan yang ditutup.
+        // Tanggal setelah hari ini, atau sebelum saldo awal akun (tanggal mulai pembukuan).
         $this->assertDitolak(fn () => $this->catat('keluar', 10_000, ['tanggal' => '2027-03-11']), 'tanggal');
         $this->assertDitolak(fn () => $this->catat('keluar', 10_000, ['tanggal' => '2026-12-31']), 'tanggal');
-        $this->tutup('2027-02-01');
-        $this->assertDitolak(fn () => $this->catat('keluar', 10_000, ['tanggal' => '2027-02-15']), 'tanggal');
         // Saldo akun tidak boleh kurang dari nol (Keputusan 2).
         $this->assertDitolak(fn () => $this->catat('keluar', 100_001), 'nominal');
         // Akun nonaktif.
@@ -340,15 +331,14 @@ class KasTest extends TestCase
         $baris = $this->catat('keluar', 30_000, ['tanggal' => '2027-02-10']);
         $pembayaran = $this->bayar([$this->buatTagihanUji($this->buatMurid())], 50_000);
         $otomatis = TransaksiKas::query()->where('pembayaran_id', $pembayaran->id)->sole();
-        $this->tutup('2027-02-01');
 
         $this->assertDitolak(fn () => app(BatalkanTransaksiKas::class)->handle($this->bendahara, $baris, ' '), 'alasan');
         $this->assertDitolak(fn () => app(BatalkanTransaksiKas::class)->handle($this->bendahara, $otomatis, 'Salah'), 'alasan');
 
         $pembalik = app(BatalkanTransaksiKas::class)->handle($this->bendahara, $baris, 'Salah nominal');
 
-        // Bulan asal sudah ditutup, jadi pembalik bertanggal hari ini.
-        $this->assertSame('2027-03-10', $pembalik->tanggal->toDateString());
+        // Pembalik selalu bertanggal catatan semula, walau catatannya dari bulan lalu (Task 14.8).
+        $this->assertSame('2027-02-10', $pembalik->tanggal->toDateString());
         $this->assertSame($baris->id, $pembalik->membatalkan_id);
         $this->assertSame(150_000, $this->saldo($this->tunai));
         $this->assertTrue(LogAktivitas::query()->where('aksi', AksiLog::KasBatal->value)->exists());

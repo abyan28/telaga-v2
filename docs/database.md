@@ -56,7 +56,7 @@ Soft delete Laravel tidak dipakai, sehingga tidak ada kolom `deleted_at`. Data d
 | Draf yang belum berdampak | Pengumuman draf, surat draf yang belum bernomor | Boleh dihapus permanen. |
 
 - Tabel yang datanya dapat dibatalkan memakai kolom yang sama: `status`, `alasan_batal`, `dibatalkan_oleh_id`, dan `dibatalkan_pada`.
-- Data lain yang boleh dihapus permanen disebut di tabelnya masing-masing, misalnya `hari_libur`, `kelas` yang belum pernah dipakai, `foto_kegiatan` yang tidak dipakai rapor terbit, dan `tutup_buku` saat bulan dibuka kembali.
+- Data lain yang boleh dihapus permanen disebut di tabelnya masing-masing, misalnya `hari_libur`, `kelas` yang belum pernah dipakai, dan `foto_kegiatan` yang tidak dipakai rapor terbit.
 - Relasi memakai `ON DELETE RESTRICT`, sehingga database menolak penghapusan data yang masih dirujuk. Pengecualian:
   - `ON DELETE CASCADE` hanya dipakai untuk baris anak yang tidak berarti tanpa induknya, dan hanya jika induknya termasuk data yang boleh dihapus permanen: `peran_izin` dan `lampiran_pengumuman`.
   - `ON DELETE SET NULL` hanya dipakai untuk `rapor_lampiran.foto_kegiatan_id`, karena foto yang hanya dipakai draf rapor boleh dihapus.
@@ -73,7 +73,7 @@ Setiap aturan diperiksa aplikasi lebih dulu, agar pengguna mendapat pesan yang j
 | Database dan aplikasi | Angka yang dapat diubah dua proses bersamaan | Nomor urut, saldo tabungan, dan kuota PPDB. Barisnya dikunci di dalam transaksi. |
 | Aplikasi | Aturan yang melibatkan beberapa baris | Tanggal pengajuan tidak bertumpuk, satu tahun ajaran aktif, satu wali kelas per kelas pada satu tanggal, jumlah pembagian pembayaran sama dengan jumlah pembayaran |
 | Aplikasi | Isian yang wajib pada keadaan tertentu | Alasan wajib jika ditolak, nomor rekening wajib untuk akun bank |
-| Aplikasi | Aturan waktu dan status | Bulan yang sudah ditutup, data Terbit yang tidak dapat diubah |
+| Aplikasi | Aturan waktu dan status | Tanggal catatan kas tidak di masa depan, data Terbit yang tidak dapat diubah |
 
 - Isian yang wajib pada keadaan tertentu tidak dibuat `CHECK`, karena syaratnya bergantung pada status dan alur yang dapat berubah.
 - Data impor lama yang belum lengkap tidak boleh mengunci perubahan data. Aturan format yang belum dipenuhi data lama, misalnya NIK dan Nomor KK 16 angka, hanya diperiksa jika nilainya diisi atau diubah. Isian lain pada data itu tetap dapat diubah.
@@ -834,7 +834,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | `dicatat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` yang membuat catatan ini |
 | `status` | VARCHAR(20) | ya | `menunggu_verifikasi`, `sah`, `ditolak`, `dibatalkan` |
 | `diverifikasi_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` yang menandai `sah` atau `ditolak` |
-| `sah_pada` | DATETIME | tidak | Dipakai untuk tahun nomor kuitansi dan tanggal uang masuk jika bulan tanggal bayar sudah ditutup (bagian 7) |
+| `sah_pada` | DATETIME | tidak | Dipakai untuk tahun nomor kuitansi dan tanggal pengesahan di kuitansi |
 | `alasan_tolak` | VARCHAR(255) | tidak | Wajib jika `ditolak` |
 | `ditolak_pada` | DATETIME | tidak | Waktu bukti ditolak. Dipakai urutan tab Ditolak (Task 14.7) |
 | `keterangan` | VARCHAR(255) | tidak | |
@@ -925,7 +925,7 @@ Satu baris satu tindakan keringanan pada tagihan yang sudah terbit: satu tagihan
 ## Kas dan tabungan
 Terkait `docs/alur-dan-aturan.md` bagian 7.
 
-Kas dan tabungan masing-masing punya satu **buku besar**, yaitu `transaksi_kas` dan `mutasi_tabungan`. Barisnya hanya ditambah, tidak pernah diubah atau dihapus, sehingga hanya punya `created_at`. Membatalkan sebuah baris berarti menambah **baris pembalik** dengan nominal yang sama, yang merujuk baris asal lewat `membatalkan_id`. Baris pembalik memakai tanggal baris asal jika bulannya belum ditutup, atau tanggal hari pembatalan jika sudah ditutup. Karena itu, buku besar tidak memakai kolom pembatalan bersama.
+Kas dan tabungan masing-masing punya satu **buku besar**, yaitu `transaksi_kas` dan `mutasi_tabungan`. Barisnya hanya ditambah, tidak pernah diubah atau dihapus, sehingga hanya punya `created_at`. Membatalkan sebuah baris berarti menambah **baris pembalik** dengan nominal yang sama, yang merujuk baris asal lewat `membatalkan_id`. Baris pembalik selalu memakai tanggal baris asal. Karena itu, buku besar tidak memakai kolom pembatalan bersama.
 
 ```mermaid
 erDiagram
@@ -1001,7 +1001,7 @@ Buku besar kas. Satu baris untuk setiap uang masuk, uang keluar, titipan tabunga
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
-| `tanggal` | DATE | ya | Harus di bulan yang belum ditutup |
+| `tanggal` | DATE | ya | Dari tanggal saldo awal akunnya sampai hari ini |
 | `akun_kas_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun_kas`. Untuk pindah dana, akun asal. |
 | `jenis` | VARCHAR(15) | ya | `masuk`, `keluar`, `titipan_masuk`, `titipan_keluar`, atau `pindah` |
 | `akun_kas_tujuan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun_kas`. Wajib untuk `pindah`, dan tidak boleh sama dengan `akun_kas_id`. |
@@ -1022,7 +1022,7 @@ Buku besar kas. Satu baris untuk setiap uang masuk, uang keluar, titipan tabunga
 - Pindah dana dicatat sebagai satu baris `pindah`, sehingga pengurangan di akun asal dan penambahan di akun tujuan selalu terjadi bersamaan.
 - Satu pembayaran wali yang Sah, kecuali `saldo_awal`, dicatat sebagai satu baris `masuk` untuk setiap jenis tagihan yang dibayarnya, dengan kategori yang tertaut ke jenis itu. Pembayaran SPP dan Biaya kegiatan sekaligus menjadi dua baris dengan `pembayaran_id` yang sama.
 - Baris yang dibuat otomatis dari pembayaran, pengembalian, atau tabungan hanya dapat dibatalkan lewat catatan asalnya. Baris pembaliknya juga dibuat otomatis.
-- Baris asal yang sudah punya baris pembalik ditampilkan sebagai Dibatalkan. Jika baris asal dan pembaliknya jatuh di bulan yang sama, laporan bulan itu dapat menyembunyikan keduanya.
+- Baris asal yang sudah punya baris pembalik ditampilkan sebagai Dibatalkan. Baris asal dan pembaliknya bertanggal sama, sehingga laporan periode itu dapat menyembunyikan keduanya.
 
 ### tabungan
 Rekening tabungan satu murid.
@@ -1081,7 +1081,7 @@ Buku besar tabungan. Satu baris untuk setiap uang yang masuk ke atau keluar dari
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
 | `tabungan_id` | BIGINT UNSIGNED | ya | Rujukan ke `tabungan` |
-| `tanggal` | DATE | ya | Harus di bulan yang belum ditutup, kecuali saldo awal |
+| `tanggal` | DATE | ya | Dari tanggal mulai pembukuan sampai hari ini; saldo awal bertanggal tanggal mulai |
 | `jenis` | VARCHAR(15) | ya | `saldo_awal`, `setoran`, `bayar_tagihan`, atau `penarikan` |
 | `nominal` | BIGINT | ya | `CHECK` lebih dari 0 |
 | `setoran_tabungan_rincian_id` | BIGINT UNSIGNED | tidak | Rujukan ke `setoran_tabungan_rincian`. Wajib untuk `setoran`. |
@@ -1099,19 +1099,6 @@ Buku besar tabungan. Satu baris untuk setiap uang yang masuk ke atau keluar dari
 - `saldo_awal` tidak punya baris di `transaksi_kas`, karena uangnya sudah termasuk di saldo awal akun kas.
 - `penarikan` dan `bayar_tagihan` masing-masing punya baris `titipan_keluar` di `transaksi_kas`. `bayar_tagihan` juga punya baris `masuk` dari pembayarannya.
 - Pembagian akhir tahun tidak punya tabel sendiri. Usulan potongan dihitung saat halaman dibuka. Saat Bendahara menandai anak yang uangnya sudah diserahkan, sistem mencatat pembayaran dari tabungan dan penarikan dengan `pembagian_akhir_tahun` bernilai `true`.
-
-### tutup_buku
-
-| Kolom | Tipe | Wajib | Keterangan |
-|---|---|---|---|
-| `id` | BIGINT UNSIGNED | ya | |
-| `bulan` | DATE | ya | Unik. Tanggal 1 bulan yang ditutup. |
-| `ditutup_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
-| `ditutup_pada` | DATETIME | ya | |
-| `created_at`, `updated_at` | | | |
-
-- Satu baris berarti bulan itu ditutup untuk kas dan tabungan.
-- Admin membuka kembali bulan dengan menghapus barisnya. Penutupan dan pembukaan dicatat di log aktivitas.
 
 ## Absensi murid dan pengumuman
 Terkait `docs/alur-dan-aturan.md` bagian 8.
@@ -1765,7 +1752,7 @@ erDiagram
 | Tahun ajaran, kelas, murid, dan wali | `tahun_ajaran`, `semester`, `tingkat`, `kelas`, `murid`, `wilayah`, `penempatan_kelas`, `rencana_kenaikan`, `penugasan_guru`, `wali_murid`, `dokumen_murid` |
 | PPDB | `periode_ppdb`, `jenis_dokumen`, `periode_dokumen`, `pendaftaran`, `dokumen_pendaftaran`, `riwayat_pendaftaran`, `pengecualian_tunggakan_ppdb` |
 | Tagihan dan pembayaran | `jenis_tagihan`, `penagihan`, `tagihan`, `pembayaran`, `pembayaran_tagihan`, `pengembalian`, `keringanan_murid`, `keringanan_tagihan` |
-| Kas dan tabungan | `bank`, `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan`, `tutup_buku` |
+| Kas dan tabungan | `bank`, `akun_kas`, `kategori_kas`, `transaksi_kas`, `tabungan`, `setoran_tabungan`, `setoran_tabungan_rincian`, `mutasi_tabungan` |
 | Absensi murid dan pengumuman | `hari_libur`, `absensi_kelas`, `absensi_murid`, `pengajuan_izin`, `pengumuman`, `lampiran_pengumuman`, `penerima_pengumuman` |
 | Rapor dan pengukuran | `bagian_capaian`, `butir_capaian`, `daftar_rapor`, `kokurikuler_kelas`, `foto_kegiatan`, `rapor`, `rapor_capaian`, `rapor_panca_cinta`, `rapor_lampiran`, `bagian_hafalan`, `butir_hafalan`, `rapor_hafalan_nilai`, `pengukuran`, `pemeriksaan_kesehatan`, `standar_antropometri` |
 | Absensi pegawai | `titik_absen`, `perangkat_absen`, `jenis_ketidakhadiran`, `absensi_pegawai`, `pengajuan_ketidakhadiran` |
@@ -1773,4 +1760,4 @@ erDiagram
 | Situs web | `berita`, `foto_galeri` |
 
 - Jumlahnya 72 tabel, ditambah tabel teknis bawaan Laravel.
-- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `bank`, `hari_libur`, `tutup_buku`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.
+- Tabel yang tidak dirujuk dan tidak merujuk tabel lain, selain akun pelaku: `nomor_urut`, `pengaturan`, `bank`, `hari_libur`, `standar_antropometri`, `berita`, dan `foto_galeri`. Aturannya dibaca aplikasi dari kunci atau tanggalnya.

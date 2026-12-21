@@ -48,7 +48,7 @@ class BukuTabungan
 
     /**
      * Menambah satu baris mutasi ke rekening yang sudah dikunci, lalu memperbarui saldonya di transaksi yang sama.
-     * Tanggal tidak boleh setelah hari ini atau di bulan yang sudah ditutup (kecuali saldo awal). Ditolak jika saldo
+     * Tanggal tidak boleh setelah hari ini atau sebelum tanggal mulai pembukuan (kecuali saldo awal). Ditolak jika saldo
      * akan kurang dari 0, dengan pesan memakai kunci `$kunci`.
      *
      * @param  array<string, mixed>  $kolom  kolom mutasi_tabungan tanpa `tabungan_id` dan `dicatat_oleh_id`
@@ -68,8 +68,10 @@ class BukuTabungan
                 throw ValidationException::withMessages(['tanggal' => 'Tanggal tidak boleh setelah hari ini.']);
             }
 
-            if ($jenis !== JenisMutasiTabungan::SaldoAwal && $this->kas->bulanDitutup($tanggal)) {
-                throw ValidationException::withMessages(['tanggal' => 'Buku bulan '.$tanggal->translatedFormat('F Y').' sudah ditutup. Pakai tanggal di bulan yang belum ditutup.']);
+            $mulai = $this->kas->tanggalMulai();
+
+            if ($jenis !== JenisMutasiTabungan::SaldoAwal && $mulai !== null && $tanggal->lt($mulai)) {
+                throw ValidationException::withMessages(['tanggal' => 'Tanggal tidak boleh sebelum tanggal mulai pembukuan ('.$mulai->format('d/m/Y').').']);
             }
 
             $mutasi = new MutasiTabungan([...$kolom, 'jenis' => $jenis, 'tanggal' => $tanggal->toDateString(), 'tabungan_id' => $rekening->id, 'dicatat_oleh_id' => $pelaku->id]);
@@ -89,7 +91,7 @@ class BukuTabungan
 
     /**
      * Membatalkan satu baris dengan baris pembalik: jenis, nominal, dan sumber sama, alasan sebagai keterangan, tanggal
-     * menurut aturan tutup buku. Baris pembalik, atau baris yang sudah dibatalkan, ditolak.
+     * sama dengan baris asal. Baris pembalik, atau baris yang sudah dibatalkan, ditolak.
      */
     public function batalkan(MutasiTabungan $asal, string $alasan, Akun $pelaku, string $kunci = 'alasan'): MutasiTabungan
     {
@@ -106,7 +108,7 @@ class BukuTabungan
             }
 
             return $this->catat($rekening, [
-                'tanggal' => $this->kas->tanggalPembalik($asal->tanggal),
+                'tanggal' => $asal->tanggal->toDateString(),
                 'jenis' => $asal->jenis,
                 'nominal' => $asal->nominal,
                 'setoran_tabungan_rincian_id' => $asal->setoran_tabungan_rincian_id,

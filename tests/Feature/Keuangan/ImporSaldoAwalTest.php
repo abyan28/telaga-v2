@@ -8,7 +8,6 @@ use App\Actions\Keuangan\ImporTunggakan;
 use App\Actions\Keuangan\PeriksaImporSaldoTabungan;
 use App\Actions\Keuangan\PeriksaImporTunggakan;
 use App\Actions\Keuangan\TarikTabungan;
-use App\Actions\Keuangan\TutupBulan;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Keuangan\JenisMutasiTabungan;
@@ -244,9 +243,8 @@ class ImporSaldoAwalTest extends TestCase
         $this->assertSame(2, Tagihan::query()->count());
     }
 
-    public function test_saldo_awal_tabungan_tersimpan_per_tanggal_mulai_tanpa_kas_dan_boleh_di_bulan_ditutup(): void
+    public function test_saldo_awal_tabungan_tersimpan_per_tanggal_mulai_tanpa_kas(): void
     {
-        app(TutupBulan::class)->handle($this->bendahara, Carbon::parse('2027-01-01'));
         $baris = [
             $this->baris(2, ['murid' => PilihanMuridImpor::label($this->aisyah), 'saldo' => '125.000']),
             $this->baris(3, ['murid' => PilihanMuridImpor::label($this->bima), 'saldo' => '40000']),

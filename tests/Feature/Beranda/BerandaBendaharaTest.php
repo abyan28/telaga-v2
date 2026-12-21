@@ -4,7 +4,6 @@ namespace Tests\Feature\Beranda;
 
 use App\Actions\Beranda\SusunBeranda;
 use App\Actions\Keuangan\BuatSppBulanan;
-use App\Actions\Keuangan\TutupBulan;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Keuangan\CaraSetoran;
@@ -80,7 +79,7 @@ class BerandaBendaharaTest extends TestCase
         $this->get('/staf')->assertOk()
             ->assertSee('Bukti transfer menunggu verifikasi')
             ->assertSee('Setoran tabungan belum diterima')
-            ->assertSee('Tutup buku bulanan')
+            ->assertDontSee('Tutup buku bulanan')
             ->assertSee('SPP April 2027')
             ->assertDontSee('Selamat datang di');
 
@@ -125,31 +124,12 @@ class BerandaBendaharaTest extends TestCase
         $this->assertStringContainsString('tab=dicatat', (string) $butir->url);
     }
 
-    public function test_keadaan_tutup_buku_mengikuti_bulan_yang_menunggu(): void
-    {
-        $this->assertSame('Buku Januari 2027 belum ditutup.', $this->bagian()->butir[2]->keterangan);
-
-        foreach (['2027-01-01', '2027-02-01', '2027-03-01'] as $bulan) {
-            app(TutupBulan::class)->handle($this->bendahara, Carbon::parse($bulan));
-        }
-
-        $this->assertSame('Buku Maret 2027 sudah ditutup.', $this->bagian()->butir[2]->keterangan);
-        $this->assertNull($this->bagian()->butir[2]->jumlah);
-    }
-
-    public function test_belum_ada_bulan_yang_dapat_ditutup(): void
-    {
-        Carbon::setTestNow('2027-01-20 09:00:00');
-
-        $this->assertSame('Belum ada bulan yang dapat ditutup.', $this->bagian()->butir[2]->keterangan);
-    }
-
     public function test_butir_yang_izinnya_tidak_dipegang_disembunyikan(): void
     {
         Gate::before(fn (Akun $akun, string $izin) => $izin === 'tabungan.posting' ? false : null);
 
         $this->assertSame(
-            ['Bukti transfer menunggu verifikasi', 'Tutup buku bulanan', 'SPP April 2027'],
+            ['Bukti transfer menunggu verifikasi', 'SPP April 2027'],
             array_map(fn ($butir) => $butir->label, $this->bagian()->butir),
         );
 
@@ -157,7 +137,7 @@ class BerandaBendaharaTest extends TestCase
 
         $this->assertNotContains('SPP April 2027', array_map(fn ($butir) => $butir->label, $this->bagian()->butir));
 
-        Gate::before(fn (Akun $akun, string $izin) => in_array($izin, ['pembayaran.verifikasi', 'kas.tutup_buku', 'tagihan.kelola'], true) ? false : null);
+        Gate::before(fn (Akun $akun, string $izin) => in_array($izin, ['pembayaran.verifikasi', 'tagihan.kelola'], true) ? false : null);
 
         $this->assertNull(app(BerandaBendahara::class)->bagian($this->bendahara));
     }

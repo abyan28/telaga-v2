@@ -3,8 +3,10 @@
 namespace Tests\Feature\Filament;
 
 use App\Enums\Sistem\PeranBawaan;
-use App\Filament\Pages\Keuangan\LaporanTabungan;
+use App\Filament\Resources\Absensi\HariLibur\HariLiburResource;
+use App\Filament\Resources\Absensi\HariLibur\Pages\ManageHariLibur;
 use App\Models\Sistem\Akun;
+use Filament\Schemas\Schema;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Blade;
 use Livewire\Livewire;
@@ -79,10 +81,13 @@ class KalenderTelagaTest extends TestCase
     {
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create());
 
-        $html = Livewire::test(LaporanTabungan::class)->html();
+        // Isi jendela Filament tidak terbaca dari html() Livewire, jadi formulir Hari Libur dirender langsung.
+        $halaman = Livewire::test(ManageHariLibur::class)->instance();
+        $this->assertInstanceOf(ManageHariLibur::class, $halaman);
+        $html = Schema::make($halaman)->statePath('mountedActions.0.data')->components(HariLiburResource::formulir())->toHtml();
 
         $this->assertStringContainsString('telaga-kal-teks', $html);
-        $this->assertStringContainsString('tidakSebelum: &#039;data.dari&#039;', $html);
+        $this->assertStringContainsString('tidakSebelum: &#039;mountedActions.0.data.tanggal_mulai&#039;', $html);
         $this->assertStringNotContainsString('fi-fo-date-time-picker-trigger', $html);
     }
 }

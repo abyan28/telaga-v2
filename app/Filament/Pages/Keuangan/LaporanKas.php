@@ -6,11 +6,11 @@ use App\Filament\Clusters\MenuLaporanKeuangan;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Support\DenganAksiDiKartu;
+use App\Filament\Support\PilihanPeriodeLaporan;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\LaporanKas as Laporan;
 use BackedEnum;
-use Carbon\Carbon;
 use Filament\Actions\Action;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\EmbeddedSchema;
@@ -19,7 +19,7 @@ use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
 
 /**
- * Halaman Laporan Kas (alur 7, Laporan; spec 5.2): laporan bulanan satu akun atau semua akun. Hanya melihat; semua
+ * Halaman Laporan Kas (alur 7, Laporan; spec 5.2; Task 14.8): laporan satu periode untuk satu akun atau semua akun. Hanya melihat; semua
  * hitungan ada di App\Support\Keuangan\LaporanKas.
  *
  * @property-read Schema $form
@@ -41,7 +41,7 @@ class LaporanKas extends Page
     protected static ?int $navigationSort = 2;
 
     /**
-     * Pilihan laporan: `bulan` berbentuk `Y-m`, dan `akun` berisi id akun kas atau kosong untuk semua akun.
+     * Pilihan laporan: `periode` dan `nilai` (PeriodeLaporan), dan `akun` berisi id akun kas atau kosong untuk semua akun.
      *
      * @var array<string, mixed>
      */
@@ -64,7 +64,7 @@ class LaporanKas extends Page
      */
     protected function getHeaderActions(): array
     {
-        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => $format] + array_filter(['bulan' => $this->data['bulan'] ?? null, 'akun' => $this->data['akun'] ?? null], fn (mixed $n): bool => filled($n)));
+        $alamat = fn (string $format): string => route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => $format] + PilihanPeriodeLaporan::periode($this->data)->parameter() + array_filter(['akun' => $this->data['akun'] ?? null], fn (mixed $n): bool => filled($n)));
 
         return [
             Action::make('unduhExcel')->label('Excel')->icon('lucide-file-spreadsheet')->color('gray')->url(fn (): string => $alamat('xlsx'), shouldOpenInNewTab: true),
@@ -87,24 +87,19 @@ class LaporanKas extends Page
      */
     public function mount(): void
     {
-        $this->form->fill(['bulan' => today()->format('Y-m'), 'akun' => '']);
+        $this->form->fill([...PilihanPeriodeLaporan::bawaan(), 'akun' => '']);
     }
 
     /**
-     * Pilihan laporan: bulan dan akun kas.
+     * Pilihan laporan: periode, nilainya, dan akun kas.
      */
     public function form(Schema $schema): Schema
     {
         return $schema
             ->statePath('data')
-            ->columns(['default' => 1, 'sm' => 2])
+            ->columns(['default' => 1, 'sm' => 3])
             ->components([
-                Select::make('bulan')
-                    ->label('Bulan')
-                    ->options(fn (): array => (new Laporan)->pilihanBulan())
-                    ->required()
-                    ->selectablePlaceholder(false)
-                    ->live(),
+                ...PilihanPeriodeLaporan::isian(),
                 Select::make('akun')
                     ->label('Akun Kas')
                     ->options(fn (): array => ['' => 'Semua akun'] + AkunKas::query()->orderBy('nama')->pluck('nama', 'id')->all())
@@ -125,16 +120,15 @@ class LaporanKas extends Page
     }
 
     /**
-     * Menyusun laporan untuk bulan dan akun yang dipilih. Pilihan yang tidak sah kembali ke bulan ini dan semua akun.
+     * Menyusun laporan untuk periode dan akun yang dipilih. Pilihan yang tidak sah kembali ke bulan ini dan semua akun.
      *
      * @return array<string, mixed>
      */
     public function laporan(): array
     {
-        $bulan = (string) ($this->data['bulan'] ?? '');
-        $tanggal = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulan) === 1 ? Carbon::createFromFormat('Y-m-d', $bulan.'-01')->startOfDay() : today();
+        $periode = PilihanPeriodeLaporan::periode($this->data);
         $akun = blank($this->data['akun'] ?? null) ? null : AkunKas::query()->find($this->data['akun']);
 
-        return (new Laporan)->handle($tanggal, $akun);
+        return [...(new Laporan)->handle($periode->dari, $akun, $periode->sampai), 'periode' => $periode];
     }
 }

@@ -6,7 +6,6 @@ use App\Enums\Keuangan\JenisTransaksiKas;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\KategoriKas;
 use App\Models\Keuangan\TransaksiKas;
-use App\Models\Keuangan\TutupBuku;
 use App\Models\Sistem\Akun;
 use App\Support\Rupiah;
 use Carbon\CarbonInterface;
@@ -17,7 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Buku besar kas (alur 7; db transaksi_kas; spec 3.5): satu-satunya jalan menambah baris `transaksi_kas`, penghitung
- * saldo akun, dan pembaca tutup buku. Baris tidak pernah diubah atau dihapus; pembatalan menambah baris pembalik.
+ * saldo akun, dan pembaca tanggal mulai pembukuan. Baris tidak pernah diubah atau dihapus; pembatalan menambah baris
+ * pembalik bertanggal sama dengan baris asalnya (alur 7, Koreksi).
  */
 class BukuKas
 {
@@ -48,22 +48,6 @@ class BukuKas
             ->where('akun_kas.id', $id)
             ->selectRaw('akun_kas.saldo_awal + '.self::rumusMutasi($sampai?->toDateString()).' AS saldo')
             ->value('saldo');
-    }
-
-    /**
-     * Apakah bulan tanggal ini sudah ditutup bukunya. Satu-satunya pembaca tutup buku (dipakai juga 3.6 dan 3.7).
-     */
-    public function bulanDitutup(CarbonInterface $tanggal): bool
-    {
-        return TutupBuku::query()->whereDate('bulan', $tanggal->copy()->startOfMonth()->toDateString())->exists();
-    }
-
-    /**
-     * Tanggal baris pembalik: tanggal baris asal jika bulannya belum ditutup, selain itu hari ini (alur 7).
-     */
-    public function tanggalPembalik(CarbonInterface $asal): Carbon
-    {
-        return $this->bulanDitutup($asal) ? today() : Carbon::parse($asal)->startOfDay();
     }
 
     /**
@@ -113,10 +97,6 @@ class BukuKas
                 throw ValidationException::withMessages(['tanggal' => 'Tanggal tidak boleh setelah hari ini.']);
             }
 
-            if ($this->bulanDitutup($tanggal)) {
-                throw ValidationException::withMessages(['tanggal' => 'Buku bulan '.$tanggal->translatedFormat('F Y').' sudah ditutup. Pakai tanggal di bulan yang belum ditutup.']);
-            }
-
             $baris = TransaksiKas::query()->create([...$kolom, 'jenis' => $jenis, 'tanggal' => $tanggal->toDateString(), 'dicatat_oleh_id' => $pelaku->id]);
 
             $berkurang = $this->akunBerkurang($jenis, $pembalik, $asal, $tujuan);
@@ -132,7 +112,7 @@ class BukuKas
 
     /**
      * Membatalkan satu baris dengan menambah baris pembalik: jenis, akun, kategori, sumber, dan nominal sama, dengan
-     * alasan sebagai keterangan. Baris pembalik, atau baris yang sudah dibatalkan, ditolak.
+     * alasan sebagai keterangan, dan tanggal baris asal. Baris pembalik, atau baris yang sudah dibatalkan, ditolak.
      */
     public function batalkan(TransaksiKas $asal, string $alasan, Akun $pelaku, string $kunci = 'alasan'): TransaksiKas
     {
@@ -148,7 +128,7 @@ class BukuKas
             }
 
             return $this->catat([
-                'tanggal' => $this->tanggalPembalik($asal->tanggal),
+                'tanggal' => $asal->tanggal->toDateString(),
                 'akun_kas_id' => $asal->akun_kas_id,
                 'jenis' => $asal->jenis,
                 'akun_kas_tujuan_id' => $asal->akun_kas_tujuan_id,

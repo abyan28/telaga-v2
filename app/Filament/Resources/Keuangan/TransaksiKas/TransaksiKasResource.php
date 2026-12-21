@@ -323,7 +323,7 @@ class TransaksiKasResource extends Resource
                     ->color('danger')
                     ->visible(fn (TransaksiKas $record): bool => Gate::allows('batalkan', $record))
                     ->modalHeading('Batalkan Catatan Kas?')
-                    ->modalDescription(fn (TransaksiKas $record): string => 'Catatan '.Rupiah::format($record->nominal).' ini tidak dihapus, tetapi dibatalkan dengan membuat catatan koreksi. Tanggal koreksi mengikuti tanggal catatan semula, kecuali jika bulan tersebut sudah ditutup. Dalam hal itu, tanggal yang digunakan adalah hari ini.')
+                    ->modalDescription(fn (TransaksiKas $record): string => 'Catatan '.Rupiah::format($record->nominal).' ini tidak dihapus, tetapi dibatalkan dengan membuat catatan koreksi. Tanggal koreksi sama dengan tanggal catatan semula.')
                     ->schema([
                         Textarea::make('alasan')->label('Alasan')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
                     ])

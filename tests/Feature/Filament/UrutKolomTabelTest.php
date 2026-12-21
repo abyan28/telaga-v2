@@ -43,7 +43,6 @@ use App\Filament\Resources\Keuangan\SaldoTabungan\Pages\ManageSaldoTabungan;
 use App\Filament\Resources\Keuangan\SetoranTabungan\Pages\ManageSetoranTabungan;
 use App\Filament\Resources\Keuangan\Tagihan\Pages\ManageTagihan;
 use App\Filament\Resources\Keuangan\TransaksiKas\Pages\ManageTransaksiKas;
-use App\Filament\Resources\Keuangan\TutupBuku\Pages\ManageTutupBuku;
 use App\Filament\Resources\Pengumuman\Pengumuman\Pages\ManagePengumuman;
 use App\Filament\Resources\Ppdb\CalonMurid\Pages\ManageCalonMurid;
 use App\Filament\Resources\Ppdb\JenisDokumen\Pages\ManageJenisDokumen;
@@ -130,7 +129,6 @@ class UrutKolomTabelTest extends TestCase
             'Catatan Kas' => [ManageTransaksiKas::class, []],
             'Akun Kas' => [ManageAkunKas::class, []],
             'Kategori Kas' => [ManageKategoriKas::class, []],
-            'Tutup Buku' => [ManageTutupBuku::class, []],
             'Saldo Tabungan' => [ManageSaldoTabungan::class, []],
             'Setoran Tabungan' => [ManageSetoranTabungan::class, []],
             'Pembagian Akhir Tahun' => [PembagianAkhirTahun::class, []],
@@ -344,7 +342,7 @@ class UrutKolomTabelTest extends TestCase
     {
         $bukanWali = Peran::query()->where(fn ($q) => $q->whereNull('kode')->orWhere('kode', '!=', PeranBawaan::Wali->value));
         $terkunci = (clone $bukanWali)->where('dikunci', true)->get();
-        $dapatDiubah = (clone $bukanWali)->where('dikunci', false)->withCount('barisIzin')->get()->sortBy('baris_izin_count')->values();
+        $dapatDiubah = (clone $bukanWali)->where('dikunci', false)->withCount('barisIzin')->get()->sortBy([['baris_izin_count', 'asc'], ['nama', 'asc']])->values();
 
         Livewire::test(ManagePeran::class)
             ->sortTable('izin')

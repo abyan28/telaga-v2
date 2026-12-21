@@ -8,7 +8,6 @@ use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Sistem\Akun;
-use App\Support\Keuangan\BukuKas;
 use App\Support\Pengaturan;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -166,11 +165,6 @@ class SimpanAkunKas
             if ($tanggal->gt(today())) {
                 throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Tanggal saldo awal tidak boleh di masa depan.']);
             }
-        }
-
-        // Saldo awal di bulan yang sudah ditutup akan mengubah laporan bulan itu (alur 7, Tutup buku bulanan).
-        if (app(BukuKas::class)->bulanDitutup($tanggal)) {
-            throw ValidationException::withMessages(['tanggal_saldo_awal' => 'Buku bulan '.$tanggal->translatedFormat('F Y').' sudah ditutup. Pakai tanggal di bulan yang belum ditutup.']);
         }
     }
 

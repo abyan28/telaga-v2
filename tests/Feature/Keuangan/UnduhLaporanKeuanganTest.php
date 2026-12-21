@@ -17,6 +17,7 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Support\Ekspor\BukuLaporan;
 use App\Support\Keuangan\BentukLaporan;
+use App\Support\Keuangan\PeriodeLaporan;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Livewire\Livewire;
@@ -80,7 +81,7 @@ class UnduhLaporanKeuanganTest extends TestCase
     {
         $this->isiKas();
 
-        $respons = $this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'xlsx', 'bulan' => '2027-03']))->assertOk();
+        $respons = $this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'xlsx', 'periode' => 'bulan', 'nilai' => '2027-03']))->assertOk();
         $buku = $this->baca($respons->getContent());
 
         $this->assertSame(['Ringkasan', 'Uang Masuk', 'Uang Keluar', 'Saldo Akhir per Akun'], $buku->getSheetNames());
@@ -90,26 +91,26 @@ class UnduhLaporanKeuanganTest extends TestCase
         $this->assertSame('Laporan Kas - Ringkasan', $ringkasan->getCell('A1')->getValue());
         $this->assertStringContainsString('Maret 2027', (string) $ringkasan->getCell('A2')->getValue());
         $this->assertSame('Akun: Semua akun', $ringkasan->getCell('A3')->getValue());
-        $this->assertSame('Diunduh 10/03/2027 09:00', $ringkasan->getCell('A5')->getValue());
-        $this->assertSame(['Uraian', 'Jumlah'], [$ringkasan->getCell('A7')->getValue(), $ringkasan->getCell('B7')->getValue()]);
-        $this->assertSame('A8', $ringkasan->getFreezePane());
+        $this->assertSame('Diunduh 10/03/2027 09:00', $ringkasan->getCell('A4')->getValue());
+        $this->assertSame(['Uraian', 'Jumlah'], [$ringkasan->getCell('A6')->getValue(), $ringkasan->getCell('B6')->getValue()]);
+        $this->assertSame('A7', $ringkasan->getFreezePane());
 
         // Saldo awal 1.100.000, masuk 70.000, keluar 30.000, saldo akhir 1.140.000; semuanya angka berformat rupiah.
         $nilai = [];
 
-        foreach (range(8, 12) as $baris) {
+        foreach (range(7, 11) as $baris) {
             $nilai[$ringkasan->getCell("A{$baris}")->getValue()] = $ringkasan->getCell("B{$baris}")->getValue();
         }
 
         $this->assertSame(1_100_000, $nilai['Saldo awal']);
         $this->assertSame(70_000, $nilai['Total uang masuk']);
         $this->assertSame(30_000, $nilai['Total uang keluar']);
-        $this->assertSame('n', $ringkasan->getCell('B8')->getDataType());
-        $this->assertSame(BukuLaporan::FORMAT_RUPIAH, $ringkasan->getCell('B8')->getStyle()->getNumberFormat()->getFormatCode());
+        $this->assertSame('n', $ringkasan->getCell('B7')->getDataType());
+        $this->assertSame(BukuLaporan::FORMAT_RUPIAH, $ringkasan->getCell('B7')->getStyle()->getNumberFormat()->getFormatCode());
 
         $akun = $buku->getSheetByName('Saldo Akhir per Akun');
         $this->assertNotNull($akun);
-        $semua = collect(range(8, 13))->mapWithKeys(fn (int $b): array => [(string) $akun->getCell("A{$b}")->getValue() => $akun->getCell("B{$b}")->getValue()]);
+        $semua = collect(range(7, 12))->mapWithKeys(fn (int $b): array => [(string) $akun->getCell("A{$b}")->getValue() => $akun->getCell("B{$b}")->getValue()]);
         $this->assertSame(1_070_000, $semua['BSI Sekolah']);
         $this->assertSame(70_000, $semua['Kas Tunai']);
         $this->assertSame(1_140_000, $semua['Uang milik sekolah']);
@@ -119,7 +120,7 @@ class UnduhLaporanKeuanganTest extends TestCase
     {
         $this->isiKas();
 
-        $respons = $this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'pdf', 'bulan' => '2027-03']))->assertOk();
+        $respons = $this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'pdf', 'periode' => 'tahun', 'nilai' => '2027']))->assertOk();
 
         $this->assertSame('application/pdf', $respons->headers->get('Content-Type'));
         $this->assertStringStartsWith('%PDF', $respons->getContent());
@@ -127,11 +128,11 @@ class UnduhLaporanKeuanganTest extends TestCase
 
     public function test_excel_tabungan_memuat_rekap_dan_saldo_per_kelas(): void
     {
-        $respons = $this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => 'xlsx', 'dari' => '2027-03-01', 'sampai' => '2027-03-10']))->assertOk();
+        $respons = $this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => 'xlsx', 'periode' => 'bulan', 'nilai' => '2027-03']))->assertOk();
         $buku = $this->baca($respons->getContent());
 
         $this->assertSame(['Rekap Periode', 'Saldo per Kelas'], $buku->getSheetNames());
-        $this->assertSame('Periode: 01/03/2027 sampai 10/03/2027', $buku->getSheetByName('Rekap Periode')->getCell('A2')->getValue());
+        $this->assertSame('Periode: Maret 2027 (01/03/2027 sampai 31/03/2027)', $buku->getSheetByName('Rekap Periode')->getCell('A2')->getValue());
         $rekap = $buku->getSheetByName('Rekap Periode');
         $uraian = collect(range(6, 12))->map(fn (int $b): mixed => $rekap->getCell("A{$b}")->getValue())->all();
         $this->assertSame('Saldo awal periode', $uraian[0]);
@@ -232,9 +233,9 @@ class UnduhLaporanKeuanganTest extends TestCase
     {
         $this->actingAs($this->bendahara);
 
-        $kas = Livewire::test(LaporanKas::class)->set('data.bulan', '2027-02');
-        $kas->assertActionHasUrl('unduhExcel', route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'xlsx', 'bulan' => '2027-02']));
-        $kas->assertActionHasUrl('unduhPdf', route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'pdf', 'bulan' => '2027-02']));
+        $kas = Livewire::test(LaporanKas::class)->set('data.nilai', '2027-02');
+        $kas->assertActionHasUrl('unduhExcel', route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'xlsx', 'periode' => 'bulan', 'nilai' => '2027-02']));
+        $kas->assertActionHasUrl('unduhPdf', route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'pdf', 'periode' => 'bulan', 'nilai' => '2027-02']));
 
         Livewire::test(LaporanTabungan::class)->assertActionExists('unduhExcel')->assertActionExists('unduhPdf');
         Livewire::test(RekapTunggakan::class)->assertActionExists('unduhExcel')->assertActionExists('unduhPdf');
@@ -245,18 +246,48 @@ class UnduhLaporanKeuanganTest extends TestCase
         $tunggakan = (new BentukLaporan)->tunggakan();
         $this->assertSame(['Tagihan bertunggakan', 'Anak bertunggakan', 'Total tunggakan'], $tunggakan['bagian'][0]['kolom']);
 
-        $tabungan = (new BentukLaporan)->tabungan(today()->startOfMonth(), today());
+        $tabungan = (new BentukLaporan)->tabungan(PeriodeLaporan::bulanIni());
         $label = array_column($tabungan['bagian'][0]['baris'], 0);
         $this->assertSame($label, array_unique($label));
     }
 
-    public function test_tombol_tabungan_memakai_periode_yang_dipakai_laporan_bila_terbalik(): void
+    public function test_tombol_tabungan_memakai_periode_yang_dipilih(): void
     {
         $this->actingAs($this->bendahara);
 
         Livewire::test(LaporanTabungan::class)
-            ->set('data.dari', '2027-03-10')
-            ->set('data.sampai', '2027-03-01')
-            ->assertActionHasUrl('unduhExcel', route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => 'xlsx', 'dari' => '2027-03-01', 'sampai' => '2027-03-10']));
+            ->set('data.periode', 'tahun')
+            ->assertActionHasUrl('unduhExcel', route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => 'xlsx', 'periode' => 'tahun', 'nilai' => '2027']));
+    }
+
+    public function test_excel_periode_lebih_dari_sebulan_berkolom_per_bulan_dan_total(): void
+    {
+        $this->isiKas();
+
+        $buku = $this->baca($this->actingAs($this->bendahara)->get(route('laporan-keuangan.unduh', ['jenis' => 'kas', 'format' => 'xlsx', 'periode' => 'tahun', 'nilai' => '2027']))->assertOk()->getContent());
+        $ringkasan = $buku->getSheetByName('Ringkasan');
+        $this->assertNotNull($ringkasan);
+        $this->assertSame('Periode: Tahun 2027', $ringkasan->getCell('A2')->getValue());
+
+        // Kolom: Uraian, Jan 2027 sampai Des 2027, lalu Total.
+        $judul = array_map(fn (string $k): mixed => $ringkasan->getCell($k.'6')->getValue(), ['A', 'B', 'D', 'M', 'N']);
+        $this->assertSame(['Uraian', 'Jan 2027', 'Mar 2027', 'Des 2027', 'Total'], $judul);
+
+        $baris = collect(range(7, 12))->mapWithKeys(fn (int $b): array => [(string) $ringkasan->getCell("A{$b}")->getValue() => $b]);
+        // Saldo awal Total = bulan pertama, saldo akhir Total = bulan terakhir, masuk dan keluar dijumlah.
+        $this->assertSame(1_100_000, $ringkasan->getCell('N'.$baris['Saldo awal'])->getValue());
+        $this->assertSame(70_000, $ringkasan->getCell('D'.$baris['Total uang masuk'])->getValue());
+        $this->assertSame(0, $ringkasan->getCell('B'.$baris['Total uang masuk'])->getValue());
+        $this->assertSame(70_000, $ringkasan->getCell('N'.$baris['Total uang masuk'])->getValue());
+        $this->assertSame(1_140_000, $ringkasan->getCell('N'.$baris['Saldo akhir'])->getValue());
+        $this->assertSame(1_140_000, $ringkasan->getCell('M'.$baris['Saldo akhir'])->getValue());
+
+        $masuk = $buku->getSheetByName('Uang Masuk');
+        $this->assertNotNull($masuk);
+        $this->assertSame(['Infak', 70_000, 70_000], [$masuk->getCell('A7')->getValue(), $masuk->getCell('D7')->getValue(), $masuk->getCell('N7')->getValue()]);
+
+        // Tabungan periode tahun juga berkolom per bulan.
+        $tabungan = $this->baca($this->get(route('laporan-keuangan.unduh', ['jenis' => 'tabungan', 'format' => 'xlsx', 'periode' => 'tahun', 'nilai' => '2027']))->assertOk()->getContent());
+        $this->assertSame('Total', $tabungan->getSheetByName('Rekap Periode')?->getCell('N5')->getValue());
     }
 }

@@ -38,7 +38,6 @@ use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Keuangan\SetoranTabunganRincian;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Keuangan\TransaksiKas;
-use App\Models\Keuangan\TutupBuku;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Notifications\Keuangan\PembayaranSah;
@@ -183,11 +182,6 @@ class TabunganTest extends TestCase
         ]);
     }
 
-    private function tutup(string $bulan): void
-    {
-        TutupBuku::query()->create(['bulan' => $bulan, 'ditutup_oleh_id' => $this->bendahara->id, 'ditutup_pada' => now()]);
-    }
-
     // Setoran kelas dan posting
 
     public function test_setoran_kelas_baru_menambah_saldo_setelah_diposting(): void
@@ -287,14 +281,23 @@ class TabunganTest extends TestCase
         $this->assertSame('Uang kurang 2.000', $aisyah->keterangan);
     }
 
-    public function test_posting_ditolak_di_bulan_ditutup_atau_sebelum_tanggal_setoran(): void
+    public function test_posting_ditolak_sebelum_tanggal_setoran_dan_boleh_bertanggal_bulan_lalu(): void
     {
         $setoran = $this->setorKelas([$this->aisyah->id => 10_000], '2027-02-25');
-        $this->tutup('2027-02-01');
 
         $this->assertDitolak(fn () => app(PostingSetoran::class)->handle($this->bendahara, $setoran, ['tanggal_diposting' => '2027-02-24']), 'tanggal_diposting');
-        $this->assertDitolak(fn () => app(PostingSetoran::class)->handle($this->bendahara, $setoran, ['tanggal_diposting' => '2027-02-26']), 'tanggal_diposting');
-        $this->assertSame(StatusSetoran::Diposting, app(PostingSetoran::class)->handle($this->bendahara, $setoran, ['tanggal_diposting' => '2027-03-01'])->status);
+        // Tanpa tutup buku (Task 14.8), tanggal bulan lalu diterima.
+        $this->assertSame(StatusSetoran::Diposting, app(PostingSetoran::class)->handle($this->bendahara, $setoran, ['tanggal_diposting' => '2027-02-26'])->status);
+    }
+
+    public function test_mutasi_tabungan_ditolak_sebelum_tanggal_mulai_pembukuan(): void
+    {
+        $mulai = app(BukuKas::class)->tanggalMulai();
+        $this->assertNotNull($mulai);
+
+        $this->assertDitolak(fn () => app(BukuTabungan::class)->catat(app(BukuTabungan::class)->rekening($this->aisyah), [
+            'jenis' => JenisMutasiTabungan::Setoran, 'tanggal' => $mulai->copy()->subDay()->toDateString(), 'nominal' => 10_000,
+        ], $this->bendahara), 'tanggal');
     }
 
     public function test_setoran_langsung_langsung_diposting(): void
@@ -523,15 +526,14 @@ class TabunganTest extends TestCase
         $this->assertSame(2, TransaksiKas::query()->whereNotNull('membatalkan_id')->count());
     }
 
-    public function test_pembalik_di_bulan_ditutup_memakai_tanggal_hari_ini(): void
+    public function test_pembalik_bulan_lalu_bertanggal_catatan_semula(): void
     {
         $setoran = app(SetoranLangsung::class)->handle($this->bendahara, ['murid_id' => $this->aisyah->id, 'tanggal' => '2027-02-20', 'nominal' => 10_000]);
-        $this->tutup('2027-02-01');
 
         app(BatalkanSetoran::class)->handle($this->bendahara, $setoran, 'Salah');
 
-        $this->assertSame('2027-03-10', MutasiTabungan::query()->whereNotNull('membatalkan_id')->sole()->tanggal->toDateString());
-        $this->assertSame('2027-03-10', TransaksiKas::query()->whereNotNull('membatalkan_id')->sole()->tanggal->toDateString());
+        $this->assertSame('2027-02-20', MutasiTabungan::query()->whereNotNull('membatalkan_id')->sole()->tanggal->toDateString());
+        $this->assertSame('2027-02-20', TransaksiKas::query()->whereNotNull('membatalkan_id')->sole()->tanggal->toDateString());
     }
 
     // Pembagian akhir tahun

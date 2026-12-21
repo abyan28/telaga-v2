@@ -7,7 +7,6 @@ use App\Actions\Keuangan\CatatKas;
 use App\Actions\Keuangan\PindahDana;
 use App\Actions\Keuangan\SetoranLangsung;
 use App\Actions\Keuangan\TarikTabungan;
-use App\Actions\Keuangan\TutupBulan;
 use App\Enums\Keuangan\ArahKategori;
 use App\Enums\Sistem\PeranBawaan;
 use App\Filament\Pages\Keuangan\LaporanKas;
@@ -17,10 +16,11 @@ use App\Models\Keuangan\TransaksiKas;
 use App\Models\Sistem\Akun;
 use App\Support\Keuangan\BukuKas;
 use App\Support\Keuangan\LaporanKas as Laporan;
+use App\Support\Keuangan\PeriodeLaporan;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Carbon as IlluminateCarbon;
 use Livewire\Livewire;
+use Tests\Support\DataAkademikUji;
 use Tests\Support\DataMuridUji;
 use Tests\TestCase;
 
@@ -30,6 +30,7 @@ use Tests\TestCase;
  */
 class LaporanKasTest extends TestCase
 {
+    use DataAkademikUji;
     use DataMuridUji;
     use RefreshDatabase;
 
@@ -163,11 +164,9 @@ class LaporanKasTest extends TestCase
         $this->assertSame(1_100_000, $laporan['saldoAkhir']);
     }
 
-    public function test_pembatalan_bulan_yang_sudah_ditutup_menjadi_koreksi_di_bulan_pembatalan(): void
+    public function test_pembatalan_catatan_bulan_lalu_mengubah_laporan_bulan_itu(): void
     {
         $asal = $this->kas('masuk', '2027-02-10', 50_000, $this->tunai);
-        app(TutupBulan::class)->handle($this->bendahara, IlluminateCarbon::parse('2027-01-01'));
-        app(TutupBulan::class)->handle($this->bendahara, IlluminateCarbon::parse('2027-02-01'));
 
         app(BatalkanTransaksiKas::class)->handle($this->bendahara, $asal, 'Salah ketik');
 
@@ -175,13 +174,37 @@ class LaporanKasTest extends TestCase
         $februari = $kas->handle(Carbon::parse('2027-02-01'));
         $maret = $kas->handle(Carbon::parse('2027-03-01'));
 
-        // Laporan Februari yang sudah ditutup tidak berubah, koreksinya tampil di Maret.
-        $this->assertSame([['kategori' => 'Infak', 'jumlah' => 50_000]], $februari['masuk']);
-        $this->assertTrue($februari['ditutup']);
-        $this->assertFalse($maret['ditutup']);
-        $this->assertSame([['kategori' => 'Infak', 'jumlah' => -50_000]], $maret['masuk']);
-        $this->assertSame($februari['saldoAkhir'], $maret['saldoAwal']);
-        $this->assertSame(1_100_000, $maret['saldoAkhir']);
+        // Tanpa tutup buku (Task 14.8), koreksi bertanggal catatan semula, sehingga keduanya saling menghapus di Februari.
+        $this->assertSame([], $februari['masuk']);
+        $this->assertSame([], $maret['masuk']);
+        $this->assertSame(1_100_000, $februari['saldoAkhir']);
+        $this->assertSame(1_100_000, $maret['saldoAwal']);
+        $this->assertArrayNotHasKey('ditutup', $februari);
+    }
+
+    public function test_laporan_periode_menjumlah_semua_bulannya(): void
+    {
+        $this->isiKas();
+        $tahun = $this->buatTahun(2026);
+        $genap = $tahun->semester->firstWhere('jenis.value', 'genap');
+
+        foreach ([PeriodeLaporan::dari('tahun', '2027'), PeriodeLaporan::dari('semester', (string) $genap->id), PeriodeLaporan::dari('tahun_ajaran', (string) $tahun->id)] as $periode) {
+            $laporan = (new Laporan)->handle($periode->dari, null, $periode->sampai);
+
+            // Tahun ajaran 2026/2027 mulai Juli 2026, sebelum akun kas dibuat, jadi saldonya tercatat sebagai saldo awal baru.
+            $this->assertSame(1_100_000, $laporan['saldoAwal'] + $laporan['saldoAwalBaru'], $periode->nama);
+            $this->assertSame([['kategori' => 'Infak', 'jumlah' => 120_000]], $laporan['masuk'], $periode->nama);
+            $this->assertSame([['kategori' => 'ATK', 'jumlah' => 50_000]], $laporan['keluar'], $periode->nama);
+            $this->assertSame(1_200_000, $laporan['saldoAkhir'], $periode->nama);
+        }
+
+        // Semester dan tahun ajaran dibulatkan ke bulan penuh (Keputusan 1).
+        $semester = PeriodeLaporan::dari('semester', (string) $genap->id);
+        $this->assertSame(['2027-01-01', '2027-06-30'], [$semester->dari->toDateString(), $semester->sampai->toDateString()]);
+        $this->assertSame('Semester Genap 2026/2027', $semester->nama);
+        $tahunAjaran = PeriodeLaporan::dari('tahun_ajaran', (string) $tahun->id);
+        $this->assertSame(['2026-07-01', '2027-06-30'], [$tahunAjaran->dari->toDateString(), $tahunAjaran->sampai->toDateString()]);
+        $this->assertCount(12, $tahunAjaran->daftarBulan());
     }
 
     public function test_akun_yang_dibuat_di_tengah_bulan_masuk_saldo_awal_baru(): void
@@ -202,10 +225,21 @@ class LaporanKasTest extends TestCase
         $this->assertSame(app(BukuKas::class)->saldo($baru), $akun['saldoAkhir']);
     }
 
-    public function test_pilihan_bulan_dimulai_dari_tanggal_mulai_dan_terbaru_di_atas(): void
+    public function test_pilihan_periode_dimulai_dari_tanggal_mulai_dan_terbaru_di_atas(): void
     {
-        $this->assertSame(['2027-03', '2027-02', '2027-01'], array_keys((new Laporan)->pilihanBulan()));
-        $this->assertSame('Maret 2027', (new Laporan)->pilihanBulan()['2027-03']);
+        $tahun = $this->buatTahun(2026);
+        $this->buatTahun(2027);
+
+        $this->assertSame(['2027-03', '2027-02', '2027-01'], array_keys(PeriodeLaporan::pilihan('bulan')));
+        $this->assertSame('Maret 2027', PeriodeLaporan::pilihan('bulan')['2027-03']);
+        $this->assertSame([2027], array_keys(PeriodeLaporan::pilihan('tahun')));
+        // Semester Ganjil 2026 selesai sebelum tanggal mulai, dan tahun ajaran 2027/2028 belum mulai.
+        $this->assertSame(['Semester Genap 2026/2027'], array_values(PeriodeLaporan::pilihan('semester')));
+        $this->assertSame([(string) $tahun->id => 'Tahun Ajaran 2026/2027'], PeriodeLaporan::pilihan('tahun_ajaran'));
+        // Pilihan yang tidak sah kembali ke bulan ini.
+        $this->assertSame('Maret 2027', PeriodeLaporan::dari('semester', '99999')->nama);
+        $this->assertSame('Maret 2027', PeriodeLaporan::dari('ngawur', '2027')->nama);
+        $this->assertSame('Maret 2027', PeriodeLaporan::dari('bulan', '2027-13')->nama);
     }
 
     public function test_halaman_menampilkan_laporan_dan_mengikuti_pilihan_akun(): void
@@ -215,7 +249,8 @@ class LaporanKasTest extends TestCase
 
         Livewire::test(LaporanKas::class)
             ->assertSuccessful()
-            ->assertSet('data.bulan', '2027-03')
+            ->assertSet('data.periode', 'bulan')
+            ->assertSet('data.nilai', '2027-03')
             ->assertSee('Semua akun')
             ->assertSee('Rp1.200.000')
             ->assertSee('Uang milik sekolah')
@@ -223,8 +258,12 @@ class LaporanKasTest extends TestCase
             ->assertSee('Kas Tunai')
             ->assertSee('Rp105.000')
             ->assertDontSee('Uang milik sekolah')
-            ->set('data.bulan', '2027-02')
-            ->assertSee('Rp130.000');
+            ->set('data.nilai', '2027-02')
+            ->assertSee('Rp130.000')
+            ->set('data.periode', 'tahun')
+            ->assertSet('data.nilai', '2027')
+            ->assertSee('Tahun 2027')
+            ->assertSee('Rp105.000');
     }
 
     public function test_halaman_menolak_pilihan_bulan_yang_tidak_sah_tanpa_galat(): void
@@ -232,7 +271,7 @@ class LaporanKasTest extends TestCase
         $this->actingAs($this->bendahara);
 
         Livewire::test(LaporanKas::class)
-            ->set('data.bulan', 'bukan-bulan')
+            ->set('data.nilai', 'bukan-bulan')
             ->set('data.akun', '99999')
             ->assertSuccessful()
             ->assertSee('Semua akun');

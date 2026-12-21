@@ -24,7 +24,7 @@ class CatatKasPembayaran
 
     /**
      * Uang masuk dari pembayaran Sah: satu baris per jenis tagihan dengan kategori otomatis jenis itu. Tanggalnya
-     * tanggal bayar, atau hari ini jika bulan tanggal bayar sudah ditutup. Pembayaran saldo awal dilewati.
+     * selalu tanggal bayar, agar kas cocok dengan mutasi bank. Pembayaran saldo awal dilewati.
      */
     public function masuk(Pembayaran $pembayaran, Akun $pelaku): void
     {
@@ -32,7 +32,7 @@ class CatatKasPembayaran
             return;
         }
 
-        $tanggal = $this->buku->bulanDitutup($pembayaran->tanggal_bayar) ? today() : $pembayaran->tanggal_bayar;
+        $tanggal = $pembayaran->tanggal_bayar;
         $perJenis = $pembayaran->pembagian()
             ->join('tagihan', 'tagihan.id', '=', 'pembayaran_tagihan.tagihan_id')
             ->groupBy('tagihan.jenis_tagihan_id')

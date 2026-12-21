@@ -75,7 +75,6 @@ class PostingSetoran
 
             $akun = $this->aturan->akunTabungan($isian['akun_kas_id'] ?? null);
             $this->aturan->periksaTanggal($tanggal, $akun, 'tanggal_diposting');
-            $this->periksaBulan($tanggal, 'tanggal_diposting');
 
             foreach ($setoran->rincian as $rincian) {
                 $baris = $ubahan[$rincian->id] ?? [];
@@ -149,15 +148,5 @@ class PostingSetoran
         }
 
         return $total;
-    }
-
-    /**
-     * Menolak tanggal di bulan yang sudah ditutup, juga saat total diterima 0 dan tidak ada baris buku besar.
-     */
-    private function periksaBulan(Carbon $tanggal, string $kunci): void
-    {
-        if ($this->kas->bulanDitutup($tanggal)) {
-            throw ValidationException::withMessages([$kunci => 'Buku bulan '.$tanggal->translatedFormat('F Y').' sudah ditutup. Pakai tanggal di bulan yang belum ditutup.']);
-        }
     }
 }

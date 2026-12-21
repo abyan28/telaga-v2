@@ -60,8 +60,6 @@ enum Izin: string
     case KasAtur = 'kas.atur';
     case KasCatat = 'kas.catat';
     case KasBatal = 'kas.batal';
-    case KasTutupBuku = 'kas.tutup_buku';
-    case KasBukaBulan = 'kas.buka_bulan';
 
     // Tabungan
     case TabunganLihat = 'tabungan.lihat';
@@ -191,8 +189,6 @@ enum Izin: string
             self::KasAtur => 'Mengelola akun kas dan kategori',
             self::KasCatat => 'Mencatat kas dan pindah dana',
             self::KasBatal => 'Membatalkan catatan kas',
-            self::KasTutupBuku => 'Tutup buku bulanan',
-            self::KasBukaBulan => 'Membuka kembali bulan yang sudah ditutup',
             self::TabunganLihat => 'Melihat saldo dan mutasi tabungan semua murid',
             self::TabunganLihatKelas => 'Melihat saldo tabungan murid kelas sendiri',
             self::TabunganSetorKelas => 'Mencatat setoran tabungan kelas sendiri',

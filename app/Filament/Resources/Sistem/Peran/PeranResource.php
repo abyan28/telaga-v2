@@ -160,10 +160,11 @@ class PeranResource extends Resource
                     TextColumn::make('izin')
                         ->label('Izin')
                         ->state(fn (Peran $peran): string => $peran->dikunci ? 'Semua izin' : $peran->baris_izin_count.' izin')
-                        // Menurut jumlah izin. Peran terkunci ("Semua izin") dianggap paling banyak.
+                        // Menurut jumlah izin, lalu nama bila jumlahnya sama. Peran terkunci ("Semua izin") dianggap paling banyak.
                         ->sortable(query: fn (Builder $query, string $direction): Builder => $query
                             ->orderBy('peran.dikunci', $direction)
-                            ->orderBy('baris_izin_count', $direction)),
+                            ->orderBy('baris_izin_count', $direction)
+                            ->orderBy('peran.nama', $direction)),
                 ]),
             [
                 EditAction::make()

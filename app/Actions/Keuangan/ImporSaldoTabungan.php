@@ -15,7 +15,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Menyimpan impor saldo awal tabungan (alur 7, Tabungan murid; spec 3.8): satu mutasi `saldo_awal` per murid bertanggal
- * tanggal mulai, lewat BukuTabungan (boleh di bulan ditutup), tanpa baris kas karena uangnya sudah termasuk saldo awal
+ * tanggal mulai, lewat BukuTabungan, tanpa baris kas karena uangnya sudah termasuk saldo awal
  * akun kas. Semua baris dalam satu transaksi, log memakai satu `kode_kelompok`.
  */
 class ImporSaldoTabungan

@@ -149,20 +149,25 @@ class LaporanTabunganTest extends TestCase
             ->assertSuccessful()
             ->assertSee('Rp125.000')
             ->assertSee('Saldo per Kelas')
-            ->set('data.dari', '2027-02-01')
-            ->set('data.sampai', '2027-02-28')
-            ->assertSee('Rp80.000');
+            ->assertSet('data.periode', 'bulan')
+            ->set('data.nilai', '2027-02')
+            ->assertSee('Rekap Februari 2027')
+            ->assertSee('Rp80.000')
+            ->set('data.periode', 'tahun')
+            ->assertSet('data.nilai', '2027')
+            ->assertSee('Rekap Tahun 2027');
     }
 
-    public function test_halaman_dengan_periode_terbalik_atau_tidak_sah_kembali_ke_bulan_ini(): void
+    public function test_halaman_dengan_periode_tidak_sah_kembali_ke_bulan_ini(): void
     {
         $this->actingAs($this->bendahara);
 
         Livewire::test(LaporanTabungan::class)
-            ->set('data.dari', '2027-03-20')
-            ->set('data.sampai', '2027-03-01')
+            ->set('data.periode', 'semester')
+            ->set('data.nilai', '99999')
             ->assertSuccessful()
-            ->set('data.dari', 'bukan-tanggal')
+            ->assertSee('Rekap Maret 2027')
+            ->set('data.periode', 'bukan-periode')
             ->assertSuccessful();
     }
 }

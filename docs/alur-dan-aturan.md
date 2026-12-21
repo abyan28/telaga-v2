@@ -55,7 +55,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | | Mengajukan keringanan per murid dan pencabutannya | ✓ | | ✓ | |
 | | Menyetujui atau menolak keringanan per murid dan pencabutannya | | ✓ | | |
 | Pembayaran | Mencatat (termasuk pembayaran lama), memverifikasi, membatalkan, pengembalian uang, kuitansi | | L | ✓ | |
-| Kas | Akun kas, kategori, pencatatan, pembatalan, tutup buku | | L | ✓ | |
+| Kas | Akun kas, kategori, pencatatan, pembatalan | | L | ✓ | |
 | Tabungan | Menerima setoran kelas, setoran langsung, bayar tagihan dari tabungan, penarikan tunai, pembagian akhir tahun, pembatalan, impor saldo awal | | L | ✓ | |
 | | Mencatat setoran kelas sendiri | | | | ✓ |
 | | Melihat saldo tabungan murid kelas sendiri | | | | ✓ |
@@ -83,7 +83,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Pegawai | Menambah, melihat, dan mengubah data pegawai (nama, jabatan, data kepegawaian), serta menghubungkan pegawai ke akun, dan mendaftarkan kartu absen | ✓ | ✓ | | |
 | Situs web | Mengubah isi landing page, berita, galeri, dan karya anak | ✓ | | | |
 
-Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, membuka kembali bulan yang sudah ditutup, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
+Bawaannya hanya dipegang Admin: pengaturan sistem, akun guru dan staf, daftar email gagal, titik lokasi, jam kerja, dan jenis ketidakhadiran pegawai, serta jenis surat dan template.
 
 ## 2. Log aktivitas
 
@@ -578,7 +578,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 ### Tanggal mulai
 - Saldo awal kas, tunggakan (lihat bagian 6), dan tabungan dihitung per satu tanggal mulai yang sama, yaitu tanggal 1 suatu bulan. Dengan begitu, laporan bulan pertama langsung utuh.
 - Transaksi sebelum tanggal mulai tetap di buku lama dan tidak diketik ulang.
-- Jika sistem baru dipakai setelah tanggal mulai, transaksi sejak tanggal mulai sampai hari sistem dipakai dicatat di buku dulu, lalu diketik susulan dengan tanggal aslinya sebelum bulan itu ditutup. Pembayaran wali pada masa ini dicatat Bendahara langsung (lihat bagian 6), dan tagihan SPP bulan itu dibuat sistem seperti biasa.
+- Jika sistem baru dipakai setelah tanggal mulai, transaksi sejak tanggal mulai sampai hari sistem dipakai dicatat di buku dulu, lalu diketik susulan dengan tanggal aslinya. Pembayaran wali pada masa ini dicatat Bendahara langsung (lihat bagian 6), dan tagihan SPP bulan itu dibuat sistem seperti biasa.
 - Tanggal mulai untuk RA Al Kautsar tercantum di `docs/prd.md`.
 
 ### Akun kas
@@ -606,7 +606,7 @@ Saat ini keuangan diurus Kepala RA sendiri, sehingga akun Kepala RA juga diberi 
 - Satu pembayaran Sah dicatat sebagai uang masuk, dipecah per jenis tagihan yang dibayarnya agar setiap bagian mendapat kategori yang tepat. Contoh: pembayaran SPP dan Biaya kegiatan sekaligus menjadi dua uang masuk. Uang masuk itu dapat ditelusuri ke pembayaran dan tagihan-tagihannya.
 - Kategori uang masuk untuk setiap jenis tagihan dibuat otomatis bersama jenis tagihannya, dan tidak dapat dipilih untuk catatan manual.
 - Pembayaran tunai masuk ke akun tunai bawaan di pengaturan. Transfer masuk ke rekening tujuan yang dipilih wali saat mengunggah bukti, atau yang dipilih Bendahara saat mencatat.
-- Tanggal uang masuk adalah tanggal bayar, yaitu tanggal transfer atau tanggal uang tunai diterima. Jika bulan tanggal bayar itu sudah ditutup, uang masuk dicatat dengan tanggal saat pembayaran menjadi Sah.
+- Tanggal uang masuk selalu tanggal bayar, yaitu tanggal transfer atau tanggal uang tunai diterima, walaupun pembayaran baru menjadi Sah di bulan berikutnya. Dengan begitu, kas cocok dengan mutasi bank.
 - Pembayaran dari tabungan dicatat di kas seperti dijelaskan di Tabungan di akun kas.
 - Pembayaran lama (lihat bagian 6) tidak dicatat di kas, karena uangnya sudah termasuk di saldo awal akun kas.
 - Pengembalian uang (lihat bagian 6) dicatat sebagai uang keluar dari akun yang dipilih Bendahara, dengan kategori keluar "Pengembalian Uang" yang dibuat otomatis oleh sistem. Kategori ini tidak dapat dipilih untuk catatan manual.
@@ -681,21 +681,21 @@ Laporan tabungan menandai murid yang sudah lulus, pindah, atau keluar, tetapi sa
 - Membatalkan setoran yang sudah Diterima ditolak jika saldo tabungan anak akan menjadi kurang dari nol, karena uangnya sudah terpakai. Penggunaannya harus dibatalkan lebih dulu.
 - Pembatalan dicatat di log.
 
-### Tutup buku bulanan
-- Bendahara menutup buku per bulan. Tutup buku berlaku untuk kas dan tabungan.
-- Bulan ditutup berurutan, mulai dari bulan tanggal mulai, dan hanya bulan yang sudah berakhir. Contoh: Maret baru dapat ditutup setelah Februari ditutup, paling cepat 1 April.
-- Setelah bulan ditutup, catatan baru tidak dapat diberi tanggal di bulan itu.
-- Pembatalan catatan dari bulan yang sudah ditutup tetap dapat dilakukan, tetapi dicatat dengan tanggal hari pembatalan. Dengan begitu, laporan bulan yang sudah ditutup tidak berubah.
-- Sebelum menutup buku, sistem menampilkan peringatan jika masih ada bukti pembayaran yang Menunggu verifikasi atau setoran tabungan yang belum diterima di bulan itu. Peringatan ini tidak memblokir.
-- Admin dapat membuka kembali bulan yang sudah ditutup, mulai dari bulan terakhir yang ditutup, sehingga tidak ada bulan terbuka di antara bulan tertutup. Pembukaan ini dicatat di log.
-- Saldo awal akun kas juga tidak dapat diberi tanggal di bulan yang sudah ditutup.
+### Tanggal catatan
+Tidak ada tutup buku, karena Kepala RA tidak membutuhkan laporan bulanan yang dikunci (keputusan pemilik projek 2026-12-20).
+- Catatan kas dan tabungan baru boleh bertanggal dari tanggal mulai pembukuan (dan tidak sebelum tanggal saldo awal akunnya) sampai hari ini.
+- Pembatalan selalu memakai tanggal catatan semula, sehingga catatan yang dibatalkan dan koreksinya saling menghapus di laporan periode itu. Akibatnya, laporan periode yang sudah lewat dapat berubah bila catatannya dibatalkan.
+- Uang masuk dari pembayaran selalu memakai tanggal bayar.
+- Pengamannya: Catatan Kas diurutkan menurut waktu dicatat, sehingga catatan bertanggal mundur tetap terlihat di atas, dan semua pencatatan serta pembatalan tercatat di log aktivitas.
 
 ### Yang dilihat wali
 Wali dapat melihat saldo tabungan setiap anak, riwayat setoran yang sudah Diterima, dan riwayat penggunaan tabungan, termasuk tagihan yang dibayar dari tabungan. Tidak ada email untuk setiap setoran atau penarikan tunai. Pembayaran dari tabungan tetap dikirimi email seperti pembayaran biasa.
 
 ### Laporan
-- **Kas:** laporan per bulan untuk setiap akun dan untuk semua akun. Isinya saldo awal, uang masuk dan keluar per kategori, titipan tabungan masuk dan keluar, serta saldo akhir. Laporan semua akun juga menampilkan total saldo tabungan dan uang milik sekolah.
+- Periode laporan kas dan tabungan: Bulan, Semester, Tahun Ajaran, atau Tahun (Januari sampai Desember). Semester dan tahun ajaran dibulatkan ke bulan penuh, dari awal bulan tanggal mulai sampai akhir bulan tanggal selesai. Bawaannya bulan ini.
+- **Kas:** laporan satu periode untuk setiap akun dan untuk semua akun. Isinya saldo awal, uang masuk dan keluar per kategori, titipan tabungan masuk dan keluar, serta saldo akhir. Laporan semua akun juga menampilkan total saldo tabungan dan uang milik sekolah.
 - **Tabungan:** saldo per murid dan per kelas, rekap setoran dan penggunaan per periode, serta daftar pembagian akhir tahun.
+- Excel laporan kas dan tabungan untuk periode lebih dari sebulan diberi kolom per bulan ditambah kolom Total.
 - **Keringanan:** potongan per bulan dalam satu tahun, per kategori keringanan per murid dan untuk keringanan tagihan (satu tagihan dan tunggakan), beserta totalnya. SPP dihitung menurut bulannya, tagihan sekali bayar menurut bulan jatuh tempo, keringanan tagihan menurut tanggal dicatat. Tagihan Dibatalkan tidak dihitung.
 - Semua laporan kecuali rekap keringanan dapat diunduh sebagai Excel dan PDF.
 

@@ -10,19 +10,17 @@ use App\Filament\Resources\Keuangan\Pembayaran\Pages\VerifikasiPembayaran;
 use App\Filament\Resources\Keuangan\Pembayaran\PembayaranResource;
 use App\Filament\Resources\Keuangan\Penagihan\PenagihanResource;
 use App\Filament\Resources\Keuangan\SetoranTabungan\SetoranTabunganResource;
-use App\Filament\Resources\Keuangan\TutupBuku\TutupBukuResource;
 use App\Models\Keuangan\Pembayaran;
 use App\Models\Keuangan\SetoranTabungan;
 use App\Models\Sistem\Akun;
-use App\Support\Keuangan\TutupBukuBulanan;
 
 /**
- * Beranda Bendahara (ui 7): bukti transfer yang menunggu verifikasi, setoran tabungan yang belum diposting, SPP yang
- * belum ditagih, dan keadaan tutup buku bulan lalu.
+ * Beranda Bendahara (ui 7): bukti transfer yang menunggu verifikasi, setoran tabungan yang belum diposting,
+ * dan murid yang belum ditagih SPP bulan ini.
  */
 class BerandaBendahara implements PenyediaBeranda
 {
-    public function __construct(private TutupBukuBulanan $tutupBuku, private BuatSppBulanan $spp) {}
+    public function __construct(private BuatSppBulanan $spp) {}
 
     /**
      * Beranda ini untuk peran Bendahara.
@@ -40,7 +38,6 @@ class BerandaBendahara implements PenyediaBeranda
         $butir = array_values(array_filter([
             $akun->can('pembayaran.verifikasi') ? $this->buktiMenunggu() : null,
             $akun->can('tabungan.posting') ? $this->setoranBelumDiposting() : null,
-            $akun->can('kas.tutup_buku') ? $this->keadaanTutupBuku() : null,
             $akun->can('tagihan.kelola') ? $this->sppBelumDitagih() : null,
         ]));
 
@@ -117,22 +114,5 @@ class BerandaBendahara implements PenyediaBeranda
             $nama->count().' murid',
             peringatan: true,
         );
-    }
-
-    /**
-     * Keadaan tutup buku: bulan yang sudah berakhir tetapi belum ditutup, atau bulan terakhir yang sudah ditutup.
-     */
-    private function keadaanTutupBuku(): ButirBeranda
-    {
-        $menunggu = $this->tutupBuku->bulanDapatDitutup();
-        $terakhir = $this->tutupBuku->terakhirDitutup();
-
-        $keterangan = match (true) {
-            $menunggu !== null => 'Buku '.$menunggu->translatedFormat('F Y').' belum ditutup.',
-            $terakhir !== null => 'Buku '.$terakhir->translatedFormat('F Y').' sudah ditutup.',
-            default => 'Belum ada bulan yang dapat ditutup.',
-        };
-
-        return new ButirBeranda('Tutup buku bulanan', null, TutupBukuResource::getUrl(), $keterangan);
     }
 }
