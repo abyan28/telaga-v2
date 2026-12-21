@@ -165,7 +165,7 @@ class LayarAbsenKartuTest extends TestCase
 
         $rekan = $this->buatPegawai('Budi Santoso');
         Pegawai::query()->create(['akun_id' => $rekan->id]);
-        $sakit = JenisKetidakhadiran::query()->firstOrCreate(['nama' => 'Sakit'], ['urutan' => 1]);
+        $sakit = JenisKetidakhadiran::query()->firstOrCreate(['nama' => 'Sakit']);
         AbsensiPegawai::query()->create(['akun_id' => $rekan->id, 'tanggal' => '2027-08-18', 'jenis_ketidakhadiran_id' => $sakit->id]);
         AbsensiPegawai::query()->create(['akun_id' => $this->guru->id, 'tanggal' => '2027-08-18', 'jam_masuk' => '06:50:00']);
 

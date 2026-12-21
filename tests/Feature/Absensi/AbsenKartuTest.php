@@ -239,7 +239,7 @@ class AbsenKartuTest extends TestCase
 
     public function test_pegawai_yang_hari_ini_tercatat_izin_tidak_dapat_tap(): void
     {
-        $jenis = JenisKetidakhadiran::query()->firstOrCreate(['nama' => 'Sakit'], ['urutan' => 1]);
+        $jenis = JenisKetidakhadiran::query()->firstOrCreate(['nama' => 'Sakit']);
         AbsensiPegawai::query()->create(['akun_id' => $this->guru->id, 'tanggal' => '2027-08-18', 'jenis_ketidakhadiran_id' => $jenis->id]);
 
         $hasil = $this->tap();

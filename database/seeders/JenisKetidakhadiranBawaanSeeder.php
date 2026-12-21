@@ -12,7 +12,7 @@ use Illuminate\Database\Seeder;
 class JenisKetidakhadiranBawaanSeeder extends Seeder
 {
     /**
-     * Memasang Sakit, Izin, Cuti melahirkan, dan Cuti kematian.
+     * Memasang Sakit, Izin, Cuti melahirkan, dan Cuti kematian, berurutan seperti kolom rekapnya.
      */
     public function run(): void
     {
@@ -20,10 +20,8 @@ class JenisKetidakhadiranBawaanSeeder extends Seeder
             return;
         }
 
-        $urutan = 0;
-
         foreach (['Sakit' => 3, 'Izin' => null, 'Cuti melahirkan' => null, 'Cuti kematian' => null] as $nama => $batas) {
-            JenisKetidakhadiran::query()->create(['nama' => $nama, 'batas_hari_tanpa_bukti' => $batas, 'urutan' => ++$urutan]);
+            JenisKetidakhadiran::query()->create(['nama' => $nama, 'batas_hari_tanpa_bukti' => $batas]);
         }
     }
 }

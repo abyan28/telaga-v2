@@ -184,7 +184,7 @@ class RekapPegawai
             $baris[] = ['pegawai' => $pegawai, 'jumlah' => $jumlah];
         }
 
-        $jenis = JenisKetidakhadiran::query()->where('aktif', true)->orWhereIn('id', $terpakai)->orderBy('urutan')->get();
+        $jenis = JenisKetidakhadiran::query()->where('aktif', true)->orWhereIn('id', $terpakai)->orderBy('id')->get();
 
         return ['jenis' => $jenis, 'baris' => $baris];
     }

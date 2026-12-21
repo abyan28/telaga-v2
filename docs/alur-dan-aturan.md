@@ -911,7 +911,7 @@ Dokumen terpisah dari rapor utama, per murid per semester, tetap di menu Rapor (
 - Di bawahnya ada satu kotak catatan guru per murid tentang hafalan dan Qiraati, yang wajib diisi (keputusan pemilik projek, 2026-12-08).
 - Rapor hafalan tidak dapat diajukan sebelum semua butir dinilai, baris Qiraati terisi, dan catatan terisi.
 - Butir hafalan berbeda untuk Kelompok A dan Kelompok B. Yang menyusunnya setiap tahun ajaran adalah Kepala RA dan Operator.
-- Tidak ada kelompok mengaji tersendiri: kelompok mengaji sama dengan kelas. Setiap kelas punya satu Guru Qiraati, yaitu guru pendamping kelas itu, dan ia tidak mengajar di kelas lain. Ia mengisi rapor hafalan murid kelasnya, mengajukannya ke Kepala RA, dan menandatanganinya (tanda tangan basah di cetakan, PDF hanya memuat nama).
+- Tidak ada kelompok mengaji tersendiri: kelompok mengaji sama dengan kelas. Setiap kelas punya satu Guru Qiraati, yaitu wali kelas atau salah satu guru pendamping kelas itu, dan ia tidak mengajar di kelas lain pada tahun ajaran itu (keputusan pemilik projek, 2026-12-20). Ia mengisi rapor hafalan murid kelasnya, mengajukannya ke Kepala RA, dan menandatanganinya (tanda tangan basah di cetakan, PDF hanya memuat nama). Wali kelas yang sekaligus Guru Qiraati mengisi, mengajukan, dan menandatangani rapor utama dan rapor hafalan.
 - Murid pindah kelas mengikuti kelas pada batas tanggal kehadiran, sama seperti rapor utama.
 - Disetujui Kepala RA sebelum dilihat wali, dengan status, syarat terbit, revisi, dan penguncian yang sama seperti rapor utama. Tanggal pembagiannya sama. Jika baru salah satu dari rapor utama atau rapor hafalan yang Terbit, wali melihat yang sudah Terbit (keputusan pemilik projek, 2026-12-08).
 - Kop memuat logo RA di kiri dan logo Qiroati di kanan. Logo Qiroati diunggah lewat sistem.
@@ -1005,6 +1005,7 @@ Tanda ini hanya muncul di laporan.
 
 ### Jenis ketidakhadiran
 - Jenis ketidakhadiran disimpan sebagai data dan diatur Admin. Bawaannya Sakit, Izin, Cuti melahirkan, dan Cuti kematian. Jenis lain, misalnya Dinas luar, dapat ditambahkan.
+- Kolom rekap dan pilihan jenis mengikuti urutan dibuat: jenis bawaan lebih dulu, jenis baru di belakang. Tidak ada isian urutan (keputusan pemilik projek, 2026-12-20).
 - Tidak ada jatah cuti tahunan. Lama cuti diputuskan Kepala RA, dan sistem tidak membatasinya. Cuti melahirkan biasanya sekitar 40 hari.
 - Bukti tidak diperlukan, kecuali Sakit lebih dari 3 hari kerja dalam satu pengajuan, yang wajib dilampiri surat dokter. Batas hari ini diatur Admin per jenis ketidakhadiran, sehingga jenis lain juga dapat diberi kewajiban bukti.
 

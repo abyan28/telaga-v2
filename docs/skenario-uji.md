@@ -208,8 +208,8 @@ Kerjakan per tab. Di tiap tab, coba yang salah dulu baru yang benar.
 3. ✅ Tambah: Nama Titik `Titik Coba`, Lintang `-6.3629569`, Bujur `107.3782270`, Radius `100`, Aktif menyala. Ubah Radius menjadi `150`, simpan, lalu hapus.
 4. ❌ Jam Kerja, Senin: masuk `08:00`, pulang `07:00`. → Ditolak.
 5. ✅ Senin: masuk `07:30`, pulang `12:30`, simpan. Lalu kembalikan ke masuk `07:00`, pulang `12:00`.
-6. ❌ Jenis Ketidakhadiran, Tambah: Nama `Sakit`, Batas Hari Tanpa Bukti kosong, Urutan biarkan angka bawaan, simpan. → Ditolak, nama sudah ada.
-7. ✅ Tambah: Nama `Dinas luar`, Batas Hari Tanpa Bukti kosong, Urutan angka bawaan, Aktif menyala. Ubah Batas Hari Tanpa Bukti menjadi `2`, simpan, lalu hapus.
+6. ❌ Jenis Ketidakhadiran, Tambah: Nama `Sakit`, Batas Hari Tanpa Bukti kosong, simpan. → Ditolak, nama sudah ada.
+7. ✅ Tambah: Nama `Dinas luar`, Batas Hari Tanpa Bukti kosong, Aktif menyala. → Tampil paling bawah tabel, sesudah Cuti kematian. Ubah Batas Hari Tanpa Bukti menjadi `2`, simpan, lalu hapus.
 
 ### B9. Log Aktivitas dan Email Gagal 💻 [done]
 

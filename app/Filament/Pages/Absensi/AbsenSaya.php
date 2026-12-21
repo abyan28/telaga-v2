@@ -133,7 +133,7 @@ class AbsenSaya extends Page
         $mulai = Carbon::parse((array_key_exists($this->bulan, $pilihan) ? $this->bulan : today()->format('Y-m')).'-01');
         $hari = app(RekapPegawai::class)->hari(JalankanAksi::pelaku(), $mulai, $mulai->copy()->endOfMonth()->startOfDay());
         $jumlah = RekapPegawai::jumlah($hari);
-        $namaJenis = JenisKetidakhadiran::query()->orderBy('urutan')->pluck('nama', 'id')->all();
+        $namaJenis = JenisKetidakhadiran::query()->orderBy('id')->pluck('nama', 'id')->all();
         $angka = [
             'Hari kerja' => $jumlah['hari_kerja'],
             'Hadir' => $jumlah['hadir'],

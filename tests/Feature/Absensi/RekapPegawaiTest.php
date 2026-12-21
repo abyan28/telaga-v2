@@ -24,6 +24,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
 use Tests\Support\DataPegawaiUji;
@@ -80,9 +81,31 @@ class RekapPegawaiTest extends TestCase
 
     public function test_jenis_bawaan_terpasang(): void
     {
-        $this->assertSame(['Sakit', 'Izin', 'Cuti melahirkan', 'Cuti kematian'], JenisKetidakhadiran::query()->orderBy('urutan')->pluck('nama')->all());
+        $this->assertSame(['Sakit', 'Izin', 'Cuti melahirkan', 'Cuti kematian'], array_values(JenisKetidakhadiran::pilihan()));
         $this->assertSame(3, $this->jenis('Sakit')->batas_hari_tanpa_bukti);
         $this->assertNull($this->jenis('Izin')->batas_hari_tanpa_bukti);
+    }
+
+    public function test_jenis_baru_tanpa_isian_urutan_tampil_paling_belakang(): void
+    {
+        $this->assertFalse(Schema::hasColumn('jenis_ketidakhadiran', 'urutan'));
+
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        // Isian urutan yang masih terkirim diabaikan, tidak memindahkan jenis ke depan.
+        $dinas = app(SimpanJenisKetidakhadiran::class)->handle($admin, ['nama' => 'Dinas luar', 'urutan' => 1]);
+        $urutan = ['Sakit', 'Izin', 'Cuti melahirkan', 'Cuti kematian', 'Dinas luar'];
+
+        $this->assertSame($urutan, array_values(JenisKetidakhadiran::pilihan()));
+        $this->assertSame($urutan, app(RekapPegawai::class)->bulan(Carbon::parse('2027-08-01'))['jenis']->pluck('nama')->all());
+
+        // Jenis yang dinonaktifkan hilang dari pilihan, urutan sisanya tetap.
+        app(SimpanJenisKetidakhadiran::class)->handle($admin, ['nama' => 'Izin', 'aktif' => false], $this->jenis('Izin'));
+        $this->assertSame(['Sakit', 'Cuti melahirkan', 'Cuti kematian', 'Dinas luar'], array_values(JenisKetidakhadiran::pilihan()));
+
+        $this->actingAs($admin);
+        Livewire::test(ManageJenisKetidakhadiran::class)->assertOk()
+            ->assertCanSeeTableRecords([$this->jenis('Sakit'), $dinas], inOrder: true)
+            ->assertTableColumnDoesNotExist('urutan');
     }
 
     public function test_tanda_dan_status_harian(): void
@@ -280,7 +303,7 @@ class RekapPegawaiTest extends TestCase
     public function test_jenis_terpakai_tidak_dapat_dihapus_dan_hanya_admin_yang_mengatur(): void
     {
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
-        $dinas = app(SimpanJenisKetidakhadiran::class)->handle($admin, ['nama' => 'Dinas luar', 'urutan' => 5]);
+        $dinas = app(SimpanJenisKetidakhadiran::class)->handle($admin, ['nama' => 'Dinas luar']);
         app(HapusJenisKetidakhadiran::class)->handle($admin, $dinas);
         $this->assertModelMissing($dinas);
 
@@ -294,7 +317,7 @@ class RekapPegawaiTest extends TestCase
         }
 
         $this->expectException(AuthorizationException::class);
-        app(SimpanJenisKetidakhadiran::class)->handle($this->operator, ['nama' => 'X', 'urutan' => 9]);
+        app(SimpanJenisKetidakhadiran::class)->handle($this->operator, ['nama' => 'X']);
     }
 
     public function test_halaman_dan_unduhan_sesuai_izin(): void

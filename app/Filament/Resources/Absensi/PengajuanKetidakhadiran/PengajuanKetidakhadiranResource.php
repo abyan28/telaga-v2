@@ -140,7 +140,7 @@ class PengajuanKetidakhadiranResource extends Resource
                     UrutanTab::kolomWaktu('dibatalkan_pada', 'Dibatalkan'),
                 ])
                 ->filters([
-                    SelectFilter::make('jenis_ketidakhadiran_id')->label('Jenis')->options(fn (): array => JenisKetidakhadiran::query()->orderBy('urutan')->pluck('nama', 'id')->all()),
+                    SelectFilter::make('jenis_ketidakhadiran_id')->label('Jenis')->options(fn (): array => JenisKetidakhadiran::query()->orderBy('id')->pluck('nama', 'id')->all()),
                 ]),
             [
                 Action::make('rincian')

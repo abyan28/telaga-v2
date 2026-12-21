@@ -19,7 +19,7 @@ class SimpanJenisKetidakhadiran
     public function __construct(private CatatLog $catat) {}
 
     /**
-     * Menyimpan jenis dari isian `nama`, `batas_hari_tanpa_bukti`, `urutan`, dan `aktif`.
+     * Menyimpan jenis dari isian `nama`, `batas_hari_tanpa_bukti`, dan `aktif`. Jenis baru tampil paling belakang.
      *
      * @param  array<string, mixed>  $data
      */
@@ -31,14 +31,12 @@ class SimpanJenisKetidakhadiran
         $isian = Validator::make($data, [
             'nama' => ['required', 'string', 'max:50', Rule::unique('jenis_ketidakhadiran', 'nama')->ignore($jenis?->id)],
             'batas_hari_tanpa_bukti' => ['nullable', 'integer', 'between:0,255'],
-            'urutan' => ['required', 'integer', 'between:1,255'],
             'aktif' => ['boolean'],
-        ], ['nama.unique' => 'Nama jenis ini sudah dipakai.'], ['nama' => 'Nama', 'batas_hari_tanpa_bukti' => 'Batas hari', 'urutan' => 'Urutan'])->validate();
+        ], ['nama.unique' => 'Nama jenis ini sudah dipakai.'], ['nama' => 'Nama', 'batas_hari_tanpa_bukti' => 'Batas hari'])->validate();
 
         $kolom = [
             'nama' => $isian['nama'],
             'batas_hari_tanpa_bukti' => isset($isian['batas_hari_tanpa_bukti']) ? (int) $isian['batas_hari_tanpa_bukti'] : null,
-            'urutan' => (int) $isian['urutan'],
             'aktif' => (bool) ($isian['aktif'] ?? ($jenis === null || $jenis->aktif)),
         ];
 

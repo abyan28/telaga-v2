@@ -19,8 +19,9 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Menambah atau mengubah penugasan guru di satu kelas (alur 4): wali kelas (satu orang pada satu tanggal)
- * atau guru pendamping (boleh lebih dari satu). Kelas tidak dapat diganti setelah penugasan dibuat. Satu guru pendamping
- * per kelas dapat ditandai Guru Qiraati, dan ia tidak bertugas di kelas lain pada tahun ajaran itu (alur 9).
+ * atau guru pendamping (boleh lebih dari satu). Kelas tidak dapat diganti setelah penugasan dibuat. Satu guru per kelas,
+ * wali kelas atau guru pendamping, dapat ditandai Guru Qiraati, dan ia tidak bertugas di kelas lain pada tahun ajaran
+ * itu (alur 9).
  */
 class SimpanPenugasanGuru
 {
@@ -69,11 +70,11 @@ class SimpanPenugasanGuru
             $this->periksaGuru($guru);
             $this->periksaTumpangTindih($kelas, $guru, $jenis, $mulai, $selesai, $penugasan);
 
-            // Tanda yang tidak dikirim tidak berubah, tetapi gugur sendiri jika penugasannya bukan guru pendamping.
+            // Tanda yang tidak dikirim tidak berubah, juga saat jenis penugasannya diganti.
             $qiraati = array_key_exists('guru_qiraati', $isian)
                 ? (bool) $isian['guru_qiraati']
-                : $jenis === JenisPenugasan::GuruPendamping && (bool) $penugasan?->guru_qiraati;
-            $this->periksaQiraati($kelas, $guru, $jenis, $qiraati, $mulai, $selesai, $penugasan);
+                : (bool) $penugasan?->guru_qiraati;
+            $this->periksaQiraati($kelas, $guru, $qiraati, $mulai, $selesai, $penugasan);
 
             $nilai = [
                 'akun_id' => $guru->id,
@@ -150,11 +151,11 @@ class SimpanPenugasanGuru
     }
 
     /**
-     * Aturan Guru Qiraati (alur 9): hanya guru pendamping, satu per kelas pada satu tanggal, dan guru itu tidak
-     * bertugas di kelas lain pada tahun ajaran yang sama. Berlaku juga saat guru yang sudah menjadi Guru Qiraati
+     * Aturan Guru Qiraati (alur 9): wali kelas atau guru pendamping, satu per kelas pada satu tanggal, dan guru itu
+     * tidak bertugas di kelas lain pada tahun ajaran yang sama. Berlaku juga saat guru yang sudah menjadi Guru Qiraati
      * hendak diberi penugasan di kelas lain.
      */
-    private function periksaQiraati(Kelas $kelas, Akun $guru, JenisPenugasan $jenis, bool $qiraati, Carbon $mulai, ?Carbon $selesai, ?PenugasanGuru $diubah): void
+    private function periksaQiraati(Kelas $kelas, Akun $guru, bool $qiraati, Carbon $mulai, ?Carbon $selesai, ?PenugasanGuru $diubah): void
     {
         $bertumpuk = fn (): Builder => PenugasanGuru::query()
             ->when($diubah !== null, fn (Builder $q) => $q->whereKeyNot($diubah?->id))
@@ -165,10 +166,6 @@ class SimpanPenugasanGuru
             ->whereHas('kelas', fn (Builder $q) => $q->where('tahun_ajaran_id', $kelas->tahun_ajaran_id));
 
         if ($qiraati) {
-            if ($jenis !== JenisPenugasan::GuruPendamping) {
-                throw ValidationException::withMessages(['guru_qiraati' => 'Guru Qiraati harus guru pendamping kelas.']);
-            }
-
             if ($bertumpuk()->where('kelas_id', $kelas->id)->where('guru_qiraati', true)->exists()) {
                 throw ValidationException::withMessages(['guru_qiraati' => "Kelas {$kelas->nama} sudah punya Guru Qiraati pada tanggal tersebut."]);
             }

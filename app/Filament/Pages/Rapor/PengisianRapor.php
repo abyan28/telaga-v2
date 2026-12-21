@@ -180,7 +180,7 @@ class PengisianRapor extends Page
         if ($kelas->tahunAjaran->terkunci()) {
             $pesan = 'Tahun ajaran kelas ini sudah Selesai, jadi rapornya hanya dapat dilihat.';
         } elseif ($jenis === JenisRapor::Hafalan && $kelas->guruQiraatiPada() === null) {
-            $pesan = 'Kelas ini belum punya Guru Qiraati. Tandai salah satu guru pendampingnya di Penugasan Guru.';
+            $pesan = 'Kelas ini belum punya Guru Qiraati. Tandai wali kelas atau salah satu guru pendampingnya di Penugasan Guru.';
         } elseif (! $bisaMengisi) {
             $pesan = $jenis === JenisRapor::Hafalan
                 ? 'Anda bukan Guru Qiraati kelas ini, jadi rapor hafalannya hanya dapat dilihat.'

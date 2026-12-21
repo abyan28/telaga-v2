@@ -20,7 +20,7 @@ use Illuminate\Support\Carbon;
  * @property int $kelas_id
  * @property int $akun_id
  * @property JenisPenugasan $jenis
- * @property bool $guru_qiraati Guru Qiraati kelas itu; hanya guru pendamping (alur 9, Rapor hafalan)
+ * @property bool $guru_qiraati Guru Qiraati kelas itu; wali kelas atau guru pendamping (alur 9, Rapor hafalan)
  * @property Carbon $tanggal_mulai
  * @property Carbon|null $tanggal_selesai
  */

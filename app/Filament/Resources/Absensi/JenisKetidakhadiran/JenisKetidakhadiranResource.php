@@ -59,28 +59,19 @@ class JenisKetidakhadiranResource extends Resource
                 ->minValue(0)
                 ->maxValue(255)
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
-            TextInput::make('urutan')
-                ->label('Urutan di Rekap')
-                ->required()
-                ->integer()
-                ->minValue(1)
-                ->maxValue(255)
-                ->default(fn (): int => (int) JenisKetidakhadiran::query()->max('urutan') + 1)
-                ->extraInputAttributes(ValidasiPeramban::atribut()),
             Toggle::make('aktif')->label('Aktif')->default(true),
         ];
     }
 
     /**
-     * Daftar jenis. Jenis yang sudah dipakai tidak punya aksi Hapus.
+     * Daftar jenis menurut urutan dibuat, sama dengan urutan kolom rekap. Jenis yang sudah dipakai tidak punya aksi Hapus.
      */
     public static function table(Table $table): Table
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort('urutan')
+                ->defaultSort('id')
                 ->columns([
-                    TextColumn::make('urutan')->label('Urutan')->sortable(),
                     TextColumn::make('nama')->label('Nama')->weight('bold')->sortable(),
                     TextColumn::make('batas_hari_tanpa_bukti')->label('Batas Tanpa Bukti')->suffix(' hari kerja')->placeholder('Tidak wajib')->sortable(),
                     IconColumn::make('aktif')->label('Aktif')->boolean()->sortable(),

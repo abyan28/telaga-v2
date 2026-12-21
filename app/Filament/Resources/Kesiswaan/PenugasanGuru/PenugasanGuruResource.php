@@ -24,7 +24,6 @@ use Filament\Actions\DeleteAction;
 use Filament\Actions\EditAction;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\SelectFilter;
@@ -89,12 +88,10 @@ class PenugasanGuruResource extends Resource
                 ->label('Jenis Penugasan')
                 ->options(collect(JenisPenugasan::cases())->mapWithKeys(fn (JenisPenugasan $jenis) => [$jenis->value => $jenis->label()])->all())
                 ->default(JenisPenugasan::WaliKelas->value)
-                ->required()
-                ->live(),
+                ->required(),
             Toggle::make('guru_qiraati')
                 ->label('Guru Qiraati')
-                ->helperText('Mengisi rapor hafalan kelas ini. Satu orang per kelas, dan tidak mengajar di kelas lain.')
-                ->visible(fn (Get $get): bool => in_array($get('jenis'), [JenisPenugasan::GuruPendamping->value, JenisPenugasan::GuruPendamping], true)),
+                ->helperText('Mengisi rapor hafalan kelas ini. Boleh wali kelas atau guru pendamping, satu orang per kelas, dan tidak mengajar di kelas lain.'),
             DatePicker::make('tanggal_mulai')
                 ->label('Tanggal Mulai')
                 ->native(false)

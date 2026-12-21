@@ -39,6 +39,7 @@ use App\Models\Sistem\Akun;
 use App\Notifications\Rapor\RaporDiajukan;
 use App\Notifications\Rapor\RaporDikembalikan;
 use App\Notifications\Rapor\RaporTerbit;
+use App\Support\Rapor\AturanRapor;
 use App\Support\Rapor\IsiCetakRapor;
 use App\Support\Rapor\KelengkapanRapor;
 use App\Support\Rapor\PdfKelas;
@@ -166,23 +167,63 @@ class RaporHafalanTest extends TestCase
             }
         };
 
-        // Wali kelas tidak dapat menjadi Guru Qiraati.
-        $ditolak($isian(['jenis' => 'wali_kelas', 'guru_qiraati' => true]), 'guru_qiraati');
         // Satu kelas hanya satu Guru Qiraati.
         $ditolak($isian(['kelas_id' => $this->kelas->id, 'guru_qiraati' => true]), 'guru_qiraati');
-        // Guru yang bertugas di kelas lain tidak dapat menjadi Guru Qiraati.
+        // Guru yang bertugas di kelas lain tidak dapat menjadi Guru Qiraati, juga bila ia calon wali kelas.
         $ditolak($isian(['akun_id' => $this->wali->id, 'guru_qiraati' => true]), 'guru_qiraati');
+        $ditolak($isian(['akun_id' => $this->wali->id, 'jenis' => 'wali_kelas', 'guru_qiraati' => true]), 'guru_qiraati');
         // Guru Qiraati tidak dapat diberi tugas di kelas lain.
         $ditolak($isian(['akun_id' => $this->qiraati->id]), 'akun_id');
 
-        $penugasan = $simpan->handle($operator, $isian(['guru_qiraati' => true]));
+        // Wali kelas dapat ditandai Guru Qiraati.
+        $penugasan = $simpan->handle($operator, $isian(['jenis' => 'wali_kelas', 'guru_qiraati' => true]));
         $this->assertTrue($penugasan->guru_qiraati);
         $this->assertSame($guruBaru->id, $kelasLain->guruQiraatiPada()?->id);
+        $this->assertSame($guruBaru->id, $kelasLain->waliKelasPada()?->id);
 
-        // Tanda yang tidak dikirim tidak berubah, dan gugur saat menjadi wali kelas.
+        // Kelas itu sudah punya Guru Qiraati, jadi guru pendampingnya tidak dapat ditandai lagi.
+        $ditolak($isian(['akun_id' => $this->buatGuru('Bu Lain')->id, 'guru_qiraati' => true]), 'guru_qiraati');
+
+        // Tanda yang tidak dikirim tidak berubah, juga saat jenis penugasan diganti.
         $ubah = ['akun_id' => $guruBaru->id, 'jenis' => 'guru_pendamping', 'tanggal_mulai' => '2027-07-12'];
         $this->assertTrue($simpan->handle($operator, $ubah, $penugasan)->guru_qiraati);
-        $this->assertFalse($simpan->handle($operator, ['jenis' => 'wali_kelas'] + $ubah, $penugasan)->guru_qiraati);
+        $this->assertTrue($simpan->handle($operator, ['jenis' => 'wali_kelas'] + $ubah, $penugasan)->guru_qiraati);
+        $this->assertFalse($simpan->handle($operator, ['guru_qiraati' => false] + $ubah, $penugasan)->guru_qiraati);
+    }
+
+    public function test_wali_kelas_yang_juga_guru_qiraati_mengisi_mengajukan_dan_menandatangani_kedua_rapor(): void
+    {
+        $operator = Akun::factory()->berperan(PeranBawaan::Operator)->create();
+        $simpan = app(SimpanPenugasanGuru::class);
+        $penugasan = fn (Akun $guru): PenugasanGuru => PenugasanGuru::query()->where('kelas_id', $this->kelas->id)->where('akun_id', $guru->id)->firstOrFail();
+        $ubah = fn (Akun $guru, string $jenis, bool $qiraati) => $simpan->handle($operator, ['akun_id' => $guru->id, 'jenis' => $jenis, 'guru_qiraati' => $qiraati, 'tanggal_mulai' => '2027-07-12'], $penugasan($guru));
+
+        // Tanda dipindah dari guru pendamping ke wali kelas lewat Penugasan Guru.
+        $ubah($this->pendamping, 'guru_pendamping', false);
+        $ubah($this->wali, 'wali_kelas', true);
+        $this->qiraati = $this->wali;
+
+        $this->assertTrue(AturanRapor::mengisi($this->wali, $this->kelas, JenisRapor::Hafalan));
+        $this->assertTrue(AturanRapor::mengajukan($this->wali, $this->kelas, JenisRapor::Hafalan));
+        $this->assertTrue(AturanRapor::mengajukan($this->wali, $this->kelas, JenisRapor::Utama));
+        $this->assertFalse(AturanRapor::mengisi($this->pendamping, $this->kelas, JenisRapor::Hafalan));
+
+        // Rapor hafalan: diisi, diajukan, dan ditandatangani wali kelas.
+        $hafalan = $this->terbitkanHafalan($this->aisyah);
+        $this->assertSame(StatusRapor::Terbit, $hafalan->status);
+        $this->assertSame($this->wali->id, $hafalan->diajukan_oleh_id);
+        $this->assertSame('Bu Wali, S.Pd', $hafalan->isi_terbit['pengesahan']['guru_qiraati']);
+
+        // Rapor utama tetap diisi dan diajukan wali kelas yang sama.
+        $utama = $this->lengkapi($this->aisyah);
+        $this->assertSame(1, $this->ajukan($utama));
+        app(SetujuiRapor::class)->handle($this->kepala, [$utama->fresh() ?? $utama]);
+        $utama = $utama->fresh() ?? $utama;
+        $this->assertSame(StatusRapor::Terbit, $utama->status);
+        $this->assertSame('Bu Wali, S.Pd', $utama->isi_terbit['pengesahan']['wali_kelas']);
+
+        Livewire::actingAs($this->wali)->test(PengisianRaporHafalan::class)->assertOk()->assertDontSee('Anda bukan Guru Qiraati kelas ini');
+        Livewire::actingAs($this->pendamping)->test(PengisianRaporHafalan::class)->assertSee('Anda bukan Guru Qiraati kelas ini');
     }
 
     public function test_hanya_guru_qiraati_yang_membuat_dan_mengisi_dan_terpisah_dari_rapor_utama(): void

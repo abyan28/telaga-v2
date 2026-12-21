@@ -563,7 +563,7 @@ Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran 
 | `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` |
 | `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` guru |
 | `jenis` | VARCHAR(20) | ya | `wali_kelas` atau `guru_pendamping` |
-| `guru_qiraati` | BOOLEAN | ya | Bawaan tidak. Hanya guru pendamping, satu per kelas pada satu tanggal, dan tidak bertugas di kelas lain pada tahun ajaran itu |
+| `guru_qiraati` | BOOLEAN | ya | Bawaan tidak. Wali kelas atau guru pendamping, satu per kelas pada satu tanggal, dan tidak bertugas di kelas lain pada tahun ajaran itu |
 | `tanggal_mulai` | DATE | ya | |
 | `tanggal_selesai` | DATE | tidak | Kosong berarti masih berlaku |
 | `created_at`, `updated_at` | | | |
@@ -1561,9 +1561,10 @@ Akun perangkat yang dipakai HP absensi kartu NFC (bagian 10 `docs/alur-dan-atura
 | `id` | BIGINT UNSIGNED | ya | |
 | `nama` | VARCHAR(50) | ya | Unik. Bawaan: Sakit, Izin, Cuti melahirkan, Cuti kematian. |
 | `batas_hari_tanpa_bukti` | TINYINT UNSIGNED | tidak | Pengajuan yang lebih panjang dari jumlah hari kerja ini wajib dilampiri bukti. Bawaan 3 untuk Sakit, dan kosong untuk jenis lain, yang berarti bukti tidak wajib. |
-| `urutan` | TINYINT UNSIGNED | ya | Urutan kolom di rekap |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
+
+- Kolom rekap dan pilihan diurutkan menurut `id` (urutan dibuat). Kolom `urutan` dihapus pada Task 14.17.
 
 ### absensi_pegawai
 Satu baris untuk satu pegawai pada satu tanggal. Hari kerja tanpa baris berstatus Tanpa keterangan setelah hari itu berakhir.
