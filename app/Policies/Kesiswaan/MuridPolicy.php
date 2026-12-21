@@ -67,6 +67,15 @@ class MuridPolicy
     }
 
     /**
+     * Mengunduh Biodata (PDF) satu murid (Task 14.21): pemegang izin data lengkap yang boleh melihat murid itu. Guru
+     * hanya untuk murid kelasnya, karena `view` membatasi data.
+     */
+    public function unduhBiodata(Akun $akun, Murid $murid): bool
+    {
+        return $akun->can('ekspor.data_lengkap') && $this->view($akun, $murid);
+    }
+
+    /**
      * Mengubah biodata, status, dan penempatan murid.
      */
     public function update(Akun $akun, Murid $murid): bool

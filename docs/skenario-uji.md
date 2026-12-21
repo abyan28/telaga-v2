@@ -255,10 +255,11 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### C3. Daftar murid, saringan, dan unduh 💻 [done]
 
-1. ❌ Masuk `guru`, buka Murid, lalu buka saringan Kelas. → Menu unduh data lengkap tidak ada, hanya murid A1 yang tampil, dan pilihan saringan Kelas hanya berisi A1 (kelas yang diajarnya). Hal yang sama berlaku di saringan Kelas halaman Saldo Tabungan dan Pengajuan Izin.
+1. ❌ Masuk `guru`, buka Murid, lalu buka saringan Kelas. → Menu unduh memuat "Unduh data lengkap (N baris)" yang hanya berisi murid A1, hanya murid A1 yang tampil, dan pilihan saringan Kelas hanya berisi A1 (kelas yang diajarnya). Hal yang sama berlaku di saringan Kelas halaman Saldo Tabungan dan Pengajuan Izin.
 2. Masuk `operator`, buka Murid.
 3. ✅ Cari `Aisyah` (hanya Aisyah Putri Contoh yang tampil), hapus pencarian, saring kelas `A1`, urutkan Nama dari A ke Z, sembunyikan kolom NIK lewat tombol kolom, buka halaman 2. → Hasilnya benar, bilah atas tetap satu baris.
 4. ✅ Unduh: "Unduh tabel ini", "Unduh data lengkap", "Ekspor EMIS". → Berkas terbuka, isinya sesuai saringan, NIK tidak berubah jadi angka ilmiah.
+5. ✅ Masih sebagai `operator`, buka profil Aisyah Putri Contoh, lalu tekan Unduh Biodata (di kartu kepala profil atau menu ⋯). → PDF `biodata-aisyah-putri-contoh.pdf` terunduh: dua halaman berjudul "LEMBAR BIODATA PESERTA DIDIK", tanpa kotak NO. URUT dan tanpa lembar rapor. Log Aktivitas mencatat "mengunduh Biodata Aisyah Putri Contoh". Masuk `guru`: tombol yang sama ada di profil murid A1, dan alamat biodata murid kelas lain memberi halaman 404.
 
 ### C4. Pendaftaran PPDB: memeriksa dan menerima 💻 [done]
 

@@ -93,7 +93,7 @@ class IzinPeranTest extends TestCase
         'surat.atur' => '',
         'pegawai.kelola' => 'OK',
         'situs.kelola' => 'O',
-        'ekspor.data_lengkap' => 'OKB',
+        'ekspor.data_lengkap' => 'OKBG',
     ];
 
     /**

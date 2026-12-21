@@ -88,6 +88,7 @@ class LihatPegawai extends ViewRecord
             PegawaiResource::aksiHubungkan()->record($this->pegawai())->after(fn () => $this->muatUlang()),
             PegawaiResource::aksiBuatAkun()->record($this->pegawai())->after(fn () => $this->muatUlang()),
             PegawaiResource::aksiBuatAkunWali()->record($this->pegawai())->after(fn () => $this->muatUlang()),
+            PegawaiResource::aksiUnduhBiodata(fn (): Pegawai => $this->pegawai()),
         ];
     }
 

@@ -341,6 +341,13 @@ class LihatMurid extends ViewRecord
             $this->aksiTempatkan(),
             $this->aksiUbahStatus(),
             $this->aksiBatalkanStatus(),
+            // Biodata (PDF) satu murid (Task 14.21): pemegang izin data lengkap yang boleh melihat murid ini, termasuk Guru kelasnya.
+            Action::make('unduhBiodata')
+                ->label('Unduh Biodata')
+                ->icon('lucide-file-down')
+                ->color('gray')
+                ->visible(fn (): bool => Gate::allows('unduhBiodata', $this->murid()))
+                ->url(fn (): string => route('biodata-murid.unduh', ['murid' => $this->murid()->id]), shouldOpenInNewTab: true),
         ];
     }
 

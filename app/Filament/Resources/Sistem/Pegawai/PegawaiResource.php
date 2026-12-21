@@ -281,6 +281,22 @@ class PegawaiResource extends Resource
     }
 
     /**
+     * Aksi Unduh Biodata (PDF) pegawai (Task 14.21), dipakai di halaman rincian pegawai dan halaman Profil. Terlihat bagi
+     * pemegang izin data lengkap yang boleh melihat pegawai itu, dan bagi pegawai itu sendiri (`PegawaiPolicy::unduhBiodata`).
+     *
+     * @param  Closure(): ?Pegawai  $pegawai
+     */
+    public static function aksiUnduhBiodata(Closure $pegawai): Action
+    {
+        return Action::make('unduhBiodata')
+            ->label('Unduh Biodata')
+            ->icon('lucide-file-down')
+            ->color('gray')
+            ->visible(fn (): bool => $pegawai() !== null && Gate::allows('unduhBiodata', $pegawai()))
+            ->url(fn (): ?string => $pegawai() === null ? null : route('biodata-pegawai.unduh', ['pegawai' => $pegawai()->id]), shouldOpenInNewTab: true);
+    }
+
+    /**
      * Aksi Kartu Absen (Task 13.2): mendaftarkan, mengganti, atau menghapus kartu NFC pegawai. Jalur utamanya lewat HP
      * absensi (kartu ditempel di HP itu), cadangannya mengetik nomor. Hanya untuk pegawai yang sudah punya akun.
      */

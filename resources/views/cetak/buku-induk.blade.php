@@ -9,12 +9,14 @@
         array_keys($daftar), $daftar,
     ));
     $kolom = ['A.ganjil', 'A.genap', 'B.ganjil', 'B.genap'];
+    // Lembar Biodata (Task 14.21) memakai tata letak yang sama, tanpa nomor urut dan dengan judul Biodata.
+    $biodata = (bool) ($isi['biodata'] ?? false);
 @endphp
 <!doctype html>
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <title>Buku Induk {{ $isi['nama'] }}</title>
+    <title>{{ $biodata ? 'Biodata' : 'Buku Induk' }} {{ $isi['nama'] }}</title>
     <style>
         @page { margin: 11mm 14mm 9mm 16mm; }
         body { font-family: Arimo, Helvetica, sans-serif; font-size: 9pt; color: #000; line-height: 1.1; }
@@ -46,8 +48,10 @@
 <body>
     <table>
         <tr>
-            <td style="vertical-align: top;"><h1>LEMBAR BUKU INDUK PESERTA DIDIK RAUDHATUL ATHFAL (RA)</h1><div style="text-align: center;">{{ $isi['sekolah'] }}</div></td>
-            <td class="no-urut">NO. URUT<br><span style="font-size: 14pt;">{{ $isi['nomor_urut'] }}</span></td>
+            <td style="vertical-align: top;"><h1>{{ $biodata ? 'LEMBAR BIODATA' : 'LEMBAR BUKU INDUK' }} PESERTA DIDIK RAUDHATUL ATHFAL (RA)</h1><div style="text-align: center;">{{ $isi['sekolah'] }}</div></td>
+            @unless ($biodata)
+                <td class="no-urut">NO. URUT<br><span style="font-size: 14pt;">{{ $isi['nomor_urut'] }}</span></td>
+            @endunless
         </tr>
     </table>
 

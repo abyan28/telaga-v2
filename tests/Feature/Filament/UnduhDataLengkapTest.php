@@ -3,6 +3,7 @@
 namespace Tests\Feature\Filament;
 
 use App\Actions\Sistem\UnduhDataLengkap;
+use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\AksiLog;
@@ -87,9 +88,9 @@ class UnduhDataLengkapTest extends TestCase
         Livewire::test(DaftarMurid::class)->assertActionDoesNotExist('eksporEmis');
     }
 
-    public function test_data_lengkap_tersembunyi_bagi_peran_tanpa_izin(): void
+    public function test_data_lengkap_tersembunyi_bagi_akun_tanpa_izin(): void
     {
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru)->create());
+        $this->actingAs(Akun::factory()->create());
 
         $this->assertFalse(auth()->user()->can('ekspor.data_lengkap'));
     }
@@ -147,13 +148,13 @@ class UnduhDataLengkapTest extends TestCase
 
     public function test_pelaku_tanpa_izin_ditolak_dan_tidak_ada_log(): void
     {
-        $guru = Akun::factory()->berperan(PeranBawaan::Guru)->create();
+        $tanpaIzin = Akun::factory()->create();
         $this->buatMurid();
 
         $this->expectException(AuthorizationException::class);
 
         try {
-            app(UnduhDataLengkap::class)->handle($guru, new DataLengkapMurid, Murid::query());
+            app(UnduhDataLengkap::class)->handle($tanpaIzin, new DataLengkapMurid, Murid::query());
         } finally {
             $this->assertSame(0, LogAktivitas::query()->where('aksi', AksiLog::Ekspor->value)->count());
         }
@@ -175,13 +176,35 @@ class UnduhDataLengkapTest extends TestCase
         $this->assertStringContainsString('mengunduh data lengkap murid (1 baris)', $log->keterangan);
     }
 
-    public function test_bendahara_dan_kepala_ra_memegang_izin_tetapi_guru_tidak(): void
+    public function test_guru_mengunduh_data_lengkap_hanya_murid_kelas_yang_diampunya(): void
     {
-        foreach ([PeranBawaan::Bendahara, PeranBawaan::KepalaRa, PeranBawaan::Operator, PeranBawaan::Admin] as $peran) {
+        $tahun = $this->buatTahun(2026, StatusTahunAjaran::Aktif);
+        $kelasSaya = $this->buatKelas($tahun, 'A1');
+        $kelasLain = $this->buatKelas($tahun, 'A2');
+        $guru = $this->buatGuru('Bu Siti');
+        $this->buatPenugasan($kelasSaya, $guru, JenisPenugasan::WaliKelas, '2026-07-12');
+        $muridSaya = $this->buatMurid(['nama_lengkap' => 'Murid Kelas Saya']);
+        $muridLain = $this->buatMurid(['nama_lengkap' => 'Murid Kelas Lain']);
+        $this->tempatkan($muridSaya, $kelasSaya, '2026-07-12');
+        $this->tempatkan($muridLain, $kelasLain, '2026-07-12');
+        $this->actingAs($guru);
+
+        Livewire::test(DaftarMurid::class)
+            ->assertActionVisible(TestAction::make('unduhLengkap')->table())
+            ->assertSee('Unduh data lengkap (1 baris)')
+            ->callAction(TestAction::make('unduhLengkap')->table())
+            ->assertFileDownloaded('murid-lengkap-'.now()->format('Y-m-d').'.xlsx');
+
+        $this->assertStringContainsString('mengunduh data lengkap murid (1 baris)', LogAktivitas::query()->where('aksi', AksiLog::Ekspor->value)->latest('id')->value('keterangan'));
+    }
+
+    public function test_semua_peran_staf_memegang_izin_tetapi_akun_tanpa_peran_tidak(): void
+    {
+        foreach ([PeranBawaan::Bendahara, PeranBawaan::KepalaRa, PeranBawaan::Operator, PeranBawaan::Admin, PeranBawaan::Guru] as $peran) {
             $this->assertTrue(Akun::factory()->berperan($peran)->create()->can('ekspor.data_lengkap'), $peran->value);
         }
 
-        $this->assertFalse(Akun::factory()->berperan(PeranBawaan::Guru)->create()->can('ekspor.data_lengkap'));
+        $this->assertFalse(Akun::factory()->create()->can('ekspor.data_lengkap'));
     }
 
     public function test_data_lengkap_pegawai_memuat_data_kepegawaian(): void

@@ -147,6 +147,7 @@ enum PeranBawaan: string
                 Izin::PengumumanKirimKelas,
                 Izin::RaporIsiKelas,
                 Izin::PengukuranCatatKelas,
+                Izin::EksporDataLengkap,
             ],
         };
     }

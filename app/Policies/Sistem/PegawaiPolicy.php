@@ -53,6 +53,15 @@ class PegawaiPolicy
     }
 
     /**
+     * Mengunduh Biodata (PDF) satu pegawai (Task 14.21): pemegang izin data lengkap yang boleh melihat pegawai itu, atau
+     * pegawai itu sendiri dari halaman Profil.
+     */
+    public function unduhBiodata(Akun $pelaku, Pegawai $pegawai): bool
+    {
+        return ($pelaku->can('ekspor.data_lengkap') && $this->view($pelaku, $pegawai)) || $pegawai->akun_id === $pelaku->id;
+    }
+
+    /**
      * Menghubungkan pegawai ke satu akun. Akun apa pun boleh, termasuk akun hanya-Wali dan calon wali.
      */
     public function hubungkan(Akun $pelaku, Akun $akun): bool

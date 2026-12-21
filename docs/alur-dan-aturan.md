@@ -46,7 +46,8 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Murid | Melihat semua murid | ✓ | ✓ | ✓ | |
 | | Melihat murid kelas sendiri | | | | ✓ |
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
-| | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Pegawai (keputusan pemilik projek, 2026-12-10) | ✓ | ✓ | ✓ | |
+| | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Pegawai (keputusan pemilik projek, 2026-12-10). Guru memegangnya sejak 2026-12-20, isinya tetap murid kelas yang diampu | ✓ | ✓ | ✓ | ✓ |
+| | Mengunduh Biodata (PDF) satu murid atau satu pegawai, hanya bagi yang boleh melihat orangnya. Pegawai juga boleh mengunduh biodatanya sendiri dari halaman Profil (Task 14.21) | ✓ | ✓ | ✓ | ✓ |
 | PPDB | Periode, pemeriksaan berkas, daftar tunggu, ubah keputusan, isi formulir atas nama wali, pendaftaran pindahan dan formulir kertas, pengunduran diri, pembuatan NIS | ✓ | L | L | |
 | | Mengizinkan wali yang menunggak mengirim formulir PPDB (bagian 5, Pendaftaran) | ✓ | ✓ | ✓ | |
 | Tagihan | Jenis tagihan, membuat dan membatalkan tagihan, impor saldo awal | L | L | ✓ | |
@@ -920,6 +921,12 @@ Lembar profil dan rapor per anak, dicetak untuk semua murid RA pada satu tahun a
 - **Pemeriksaan kesehatan** diisi wali kelas kelasnya sekali per anak per semester: mata, telinga, mulut, gigi, hidung, kulit, dan anggota badan, masing-masing Baik, Cukup, atau Kurang, serta catatan khusus. Baris berat dan tinggi badan di buku induk mencetak angka pengukuran terakhir semester itu.
 - Buku induk dibuat dan diunduh Operator dan Kepala RA. Hasilnya satu berkas utuh untuk semua murid, dengan pilihan cetak satu sisi atau bolak-balik.
 - Murid yang pindah atau keluar di tengah tahun ajaran ikut dicetak. Hanya rapor dan rapor hafalan yang sudah Terbit yang dimasukkan. Gambar latar hias rapor tidak dicetak di buku induk (keputusan pemilik projek, 2026-12-08).
+
+### Biodata
+Lembar satu orang untuk berkas sekolah, dibuat langsung saat diunduh tanpa antrean (keputusan pemilik projek, 2026-12-20). Bukan buku induk dan tanpa versi Word.
+- **Murid**: tombol Unduh Biodata di profil murid. Isinya dua halaman profil buku induk (keterangan murid, orang tua atau wali, mutasi, kesehatan) tanpa nomor urut dan tanpa lembar rapor. Tahun ajaran di lembar adalah tahun kelas terakhir murid, atau tahun Aktif bila belum pernah ditempatkan.
+- **Pegawai**: tombol Unduh Biodata di profil pegawai, berisi identitas, kepegawaian, alamat dan kontak, serta foto.
+- Yang boleh mengunduh: pemegang izin data lengkap (`ekspor.data_lengkap`) yang boleh melihat orangnya, sehingga Guru hanya untuk murid kelasnya dan Bendahara tidak untuk pegawai. Pegawai selalu boleh mengunduh biodatanya sendiri. Setiap unduhan dicatat di log sebagai Ekspor data.
 
 ### Dokumen dan foto murid
 - Profil murid punya tab Dokumen berisi Kartu Keluarga dan akta kelahiran. Yang melihat mengikuti izin PPDB (Admin, Operator, Kepala RA, dan Bendahara). Guru tidak melihatnya.

@@ -74,6 +74,8 @@ class Profil extends Page
             // Foto diganti dengan mengeklik foto di kartu Data Kepegawaian, jadi aksinya tanpa tombol sendiri.
             PegawaiResource::aksiGantiFoto(fn (): ?Pegawai => $this->akun()->pegawai)->extraAttributes([AksiKartu::TANPA_TOMBOL => 'true'], merge: true),
             PegawaiResource::aksiHapusFoto(fn (): ?Pegawai => $this->akun()->pegawai),
+            // Pegawai boleh mengunduh biodatanya sendiri (Task 14.21).
+            PegawaiResource::aksiUnduhBiodata(fn (): ?Pegawai => $this->akun()->pegawai),
 
             Action::make('gantiUsername')
                 ->modalSubmitActionLabel('Simpan')

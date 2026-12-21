@@ -71,6 +71,32 @@ class SusunBukuInduk
     }
 
     /**
+     * Tahun ajaran yang dipakai lembar Biodata satu anak (Task 14.21): tahun kelas terakhirnya, atau tahun Aktif, atau
+     * tahun terbaru bila anak belum pernah ditempatkan. Null bila belum ada tahun ajaran sama sekali.
+     */
+    public function tahunBiodata(Murid $murid): ?TahunAjaran
+    {
+        $terakhir = PenempatanKelas::query()->where('murid_id', $murid->id)->with('kelas.tahunAjaran')
+            ->orderByDesc('tanggal_mulai')->orderByDesc('id')->first();
+
+        return $terakhir?->kelas->tahunAjaran
+            ?? TahunAjaran::aktif()
+            ?? TahunAjaran::query()->orderByDesc('tanggal_mulai')->first();
+    }
+
+    /**
+     * PDF lembar Biodata satu anak (Task 14.21): dua halaman profil buku induk tanpa nomor urut dan tanpa lembar rapor,
+     * dibuat langsung tanpa antrean.
+     */
+    public function biodata(Murid $murid, TahunAjaran $tahun): string
+    {
+        File::ensureDirectoryExists(storage_path('fonts'));
+
+        return (string) Pdf::loadView('cetak.buku-induk', ['isi' => [...$this->profil($murid, $tahun, 0), 'biodata' => true]])
+            ->setPaper('a4', 'portrait')->setOption('isFontSubsettingEnabled', true)->output();
+    }
+
+    /**
      * Versi Terbit terakhir setiap rapor anak itu pada tahun ajaran itu: per semester, rapor utama lalu rapor hafalan.
      *
      * @return list<Rapor>
