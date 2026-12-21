@@ -63,7 +63,7 @@ Kata sandi semuanya `password`.
 | `guru2` | Guru Qiraati Contoh, pendamping A1 |
 | `gurua2`, `gurub1`, `gurub2` | Wali kelas A2, B1, B2 |
 | `wali` | Wali Aisyah dan Bima (A1), tunggakan Rp1.600.000, satu bukti transfer menunggu |
-| `wali.ibu` | Wali kedua Aisyah, belum aktif |
+| `wali.ibu` | Wali Citra (A1), belum aktif |
 | `wali01` sampai `wali28` | Satu akun per keluarga |
 | `calonwali1` sampai `calonwali35` | Calon wali dengan pendaftaran PPDB di berbagai status |
 
@@ -420,13 +420,18 @@ Berkas sudah disiapkan di `D:\Laravel\Telaga\pengujian\berkas-impor\` (tidak mas
 
 ### C22. Akun Wali 💻 [done]
 
-1. ❌ Tambah Akun Wali dengan email `guru@contoh.test`. → Ditolak. Formulir tidak punya isian Nomor HP.
-2. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, anak `Citra Lestari Contoh`. → Akun Belum aktif, username otomatis `wali.uji`.
-3. ✅ Kirim Tautan, Salin Tautan, aktifkan lewat tautan dengan kata sandi `WaliUji#2026`. → Portal (masuk `wali.uji`) hanya memuat Citra.
-4. ✅ Tautkan Anak `Dimas Pratama Contoh`. → Portal memuat dua anak.
-5. ❌ Lepas Anak tanpa konfirmasi (tekan Batal). → Tidak berubah.
-6. ✅ Lepas Dimas. → Hanya Citra.
-7. ✅ Nonaktifkan. ❌ Masuk sebagai akun itu → ditolak. ✅ Aktifkan Kembali.
+1. ✅ Tambah Akun Wali, ketik email `guru@contoh.test`, lalu pindah ke isian lain. → Tepat di bawah Email muncul kotak "Email ini sudah dipakai akun Guru Contoh · Aktif · Guru", isian Nama berganti nama akun itu (tidak dapat diubah), dan tombol simpan menjadi "Tautkan ke Akun Ini". Ketik `guru@contoh` (belum berformat benar). → Kotak tidak muncul. Formulir tidak punya isian Nomor HP. Tekan Batal.
+2. ❌ Pada isian Anak, ketik `Aisyah`. → Aisyah Putri Contoh tidak ada di pilihan, karena sudah tertaut ke `wali`.
+3. ✅ Nama `Wali Uji`, email `wali.uji@mail.test`, anak `Evi Rahmawati Contoh`. → Akun Belum aktif, username otomatis `wali.uji`.
+4. ✅ Kirim Tautan, Salin Tautan, aktifkan lewat tautan dengan kata sandi `WaliUji#2026`. → Portal (masuk `wali.uji`) hanya memuat Evi.
+5. ✅ Tautkan Anak `Dimas Pratama Contoh`. → Portal memuat dua anak.
+6. ❌ Lepas Anak tanpa konfirmasi (tekan Batal). → Tidak berubah.
+7. ✅ Lepas Dimas. → Hanya Evi.
+8. ✅ Buka profil `Dimas Pratama Contoh`, tab Orang Tua/Wali. → Kartu Akun Wali paling atas berisi "Belum punya akun wali." dan tombol Tautkan Akun Wali. Tekan tombol itu, ketik email `wali.uji@mail.test`. → Kotak "Email ini sudah dipakai akun Wali Uji · Aktif · wali dari Evi Rahmawati Contoh", tombol "Tautkan ke Akun Ini". Simpan. → Kartu menampilkan Wali Uji (nama, email, username, status, terakhir masuk). Tekan Lepas di kartu, konfirmasi. → Kembali "Belum punya akun wali."
+9. ✅ Akun Wali, cari `wali01`, Lepas Anak `Nadia Safitri Santoso`. Buka profil Nadia, tab Orang Tua/Wali, Tautkan Akun Wali. → Kotak "Saudaranya, Ahmad Fauzan Santoso, tertaut ke akun Siti Santoso" dengan tombol Pakai akun ini. Tekan tombol itu. → Email terisi email `wali01`, kotak akun lama muncul. Simpan dengan Tautkan ke Akun Ini. → Nadia tertaut lagi ke Siti Santoso.
+10. ✅ Murid, tombol kolom, tampilkan kolom Akun Wali, lalu nyalakan saringan "Belum Punya Akun Wali". → Dimas dan Fajar Nugraha Contoh tampil, Aisyah tidak.
+11. ✅ Masuk `kepala`, buka profil Aisyah, tab Orang Tua/Wali. → Kartu Akun Wali menampilkan Wali Contoh tanpa tombol. Masuk `guru`, buka profil Aisyah. → Kartu Akun Wali tidak ada.
+12. ✅ Masuk `operator`, Akun Wali, Nonaktifkan Wali Uji. ❌ Masuk sebagai akun itu → ditolak. ✅ Aktifkan Kembali.
 
 ### C23. Periode PPDB dan Jenis Dokumen 💻 [done]
 

@@ -16,6 +16,7 @@ use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\IsianAkunLama;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\Notifikasi;
 use App\Filament\Support\NotifikasiTautanAktivasi;
@@ -30,6 +31,7 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
@@ -118,13 +120,24 @@ class AkunWaliResource extends Resource
     }
 
     /**
-     * Isian akun wali: nama, email, dan (saat tambah) anak yang diwalikan.
+     * Isian akun wali. Saat tambah: anak (hanya murid yang belum tertaut), saran akun saudara, Email yang dicek langsung
+     * beserta kotak akun lama, lalu Nama (Task 14.13). Saat ubah: nama dan email.
      *
      * @return array<int, mixed>
      */
     public static function formulir(bool $baru): array
     {
-        $isian = [
+        if ($baru) {
+            return [
+                self::pilihanAnak('anak', 'Anak', multiple: true)
+                    ->live()
+                    ->helperText('Cari dengan nama atau NIS. Hanya murid yang belum punya akun wali. Satu akun boleh untuk beberapa anak.'),
+                IsianAkunLama::saranSaudara(fn (Get $get): array => array_map('intval', (array) ($get('anak') ?? []))),
+                ...self::isianAkun('Simpan akan menautkan anak ke akun ini.'),
+            ];
+        }
+
+        return [
             TextInput::make('nama')
                 ->label('Nama')
                 ->required()
@@ -135,26 +148,34 @@ class AkunWaliResource extends Resource
                 ->email()
                 ->required()
                 ->maxLength(255)
-                ->helperText($baru
-                    ? 'Tautan aktivasi dikirim ke email ini. Jika email sudah dipakai akun lain, akun itu yang ditautkan ke anak.'
-                    : 'Mengganti email akun yang Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru.')
+                ->helperText('Mengganti email akun yang Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru.')
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
         ];
-
-        if ($baru) {
-            $isian[] = self::pilihanAnak('anak', 'Anak', multiple: true)->helperText('Cari dengan nama atau NIS. Satu wali boleh punya beberapa anak.');
-        }
-
-        return $isian;
     }
 
     /**
-     * Isian pilihan anak dengan pencarian nama atau NIS.
+     * Email yang dicek langsung, kotak akun lama, dan Nama, untuk Tambah Akun Wali dan Tautkan Akun Wali di profil murid.
+     *
+     * @return array<int, mixed>
+     */
+    public static function isianAkun(string $akibat): array
+    {
+        return [
+            IsianAkunLama::email('Tautan aktivasi dikirim ke email ini. Jika email sudah dipakai, anak ditautkan ke akun itu.'),
+            IsianAkunLama::kotak($akibat),
+            ...IsianAkunLama::nama(),
+        ];
+    }
+
+    /**
+     * Isian pilihan anak yang belum tertaut ke akun wali, dengan pencarian nama atau NIS.
      */
     public static function pilihanAnak(string $nama, string $label, bool $multiple = false): Select
     {
         // Daftar 50 pertama tampil saat diklik, dan mengetik mencari seluruh data (ui-ux bagian 2).
+        // Satu murid satu akun wali (keputusan 137): murid yang sudah tertaut tidak ditawarkan.
         $cari = fn (string $search): array => Murid::query()
+            ->whereDoesntHave('wali')
             ->where(fn (Builder $q) => $q->where('nama_lengkap', 'like', "%{$search}%")->orWhere('nis', 'like', "{$search}%"))
             ->orderBy('nama_lengkap')
             ->limit(50)

@@ -24,6 +24,7 @@ class IzinPeranTest extends TestCase
         'pengaturan.ubah' => '',
         'akun_staf.kelola' => '',
         'email_gagal.kelola' => '',
+        'akun_wali.lihat' => 'OK',
         'akun_wali.kelola' => 'O',
         'akademik.lihat' => 'OK',
         'akademik.kelola' => 'O',

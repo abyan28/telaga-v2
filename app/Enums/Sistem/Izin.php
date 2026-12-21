@@ -18,6 +18,7 @@ enum Izin: string
     case EmailGagalKelola = 'email_gagal.kelola';
 
     // Akun wali
+    case AkunWaliLihat = 'akun_wali.lihat';
     case AkunWaliKelola = 'akun_wali.kelola';
 
     // Akademik
@@ -159,6 +160,7 @@ enum Izin: string
             self::PengaturanUbah => 'Mengubah pengaturan sistem',
             self::AkunStafKelola => 'Mengelola akun guru dan staf',
             self::EmailGagalKelola => 'Melihat dan mengirim ulang email gagal',
+            self::AkunWaliLihat => 'Melihat akun wali murid di profil dan daftar murid',
             self::AkunWaliKelola => 'Mengelola akun wali dan tautan wali–anak',
             self::AkademikLihat => 'Melihat tahun ajaran, kelas, dan penugasan guru',
             self::AkademikKelola => 'Mengelola tahun ajaran, kelas, penugasan guru, dan kenaikan kelas',

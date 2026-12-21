@@ -75,17 +75,18 @@ class BatasDataWaliTest extends TestCase
         $this->assertSame([$lulus->id], $this->terlihat($wali));
     }
 
-    public function test_dua_wali_satu_anak_dan_satu_wali_dua_anak(): void
+    public function test_satu_wali_dua_anak_dan_wali_lain_hanya_anaknya(): void
     {
         $a = $this->buatMurid();
         $b = $this->buatMurid();
+        $c = $this->buatMurid();
         $ayah = Akun::factory()->berperan(PeranBawaan::Wali)->create();
         $ibu = Akun::factory()->berperan(PeranBawaan::Wali)->create();
         $ayah->anak()->attach([$a->id, $b->id]);
-        $ibu->anak()->attach($a->id);
+        $ibu->anak()->attach($c->id);
 
         $this->assertSame([$a->id, $b->id], $this->terlihat($ayah));
-        $this->assertSame([$a->id], $this->terlihat($ibu));
+        $this->assertSame([$c->id], $this->terlihat($ibu));
     }
 
     public function test_guru_yang_juga_wali_melihat_gabungan_anaknya_dan_murid_kelasnya(): void

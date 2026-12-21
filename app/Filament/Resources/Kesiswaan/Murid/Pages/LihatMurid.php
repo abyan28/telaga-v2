@@ -7,6 +7,10 @@ use App\Actions\Kesiswaan\GantiFotoMurid;
 use App\Actions\Kesiswaan\TempatkanMurid;
 use App\Actions\Kesiswaan\UbahStatusMurid;
 use App\Actions\Kesiswaan\UnggahDokumenMurid;
+use App\Actions\Wali\BuatAkunWali;
+use App\Actions\Wali\KirimTautanAktivasiWali;
+use App\Actions\Wali\LepasWali;
+use App\Actions\Wali\SalinTautanAktivasiWali;
 use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
@@ -16,6 +20,7 @@ use App\Enums\Sistem\LingkupData;
 use App\Filament\Forms\DatePicker;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
+use App\Filament\Resources\Kesiswaan\AkunWali\AkunWaliResource;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
@@ -27,8 +32,10 @@ use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Support\AksiKartu;
 use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganTabAsal;
+use App\Filament\Support\IsianAkunLama;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
+use App\Filament\Support\NotifikasiTautanAktivasi;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -36,6 +43,7 @@ use App\Support\Kesiswaan\BerkasIdentitasMurid;
 use App\Support\Keuangan\BukuTabungan;
 use App\Support\Keuangan\RingkasanKeuanganMurid;
 use App\Support\Rupiah;
+use App\Support\Sistem\EmailAkun;
 use Carbon\Carbon;
 use Closure;
 use Filament\Actions\Action;
@@ -158,8 +166,145 @@ class LihatMurid extends ViewRecord
             ->columns(1)
             ->components([
                 MuridInfolist::kepala(),
-                KerangkaProfil::tabs([...MuridInfolist::tab(), $this->tabDokumen(), $this->tabKeuangan(), ...$this->tabRelasi()]),
+                KerangkaProfil::tabs([...MuridInfolist::tab(kartuAwal: ['orang-tua' => [$this->kartuAkunWali()]]), $this->tabDokumen(), $this->tabKeuangan(), ...$this->tabRelasi()]),
             ]);
+    }
+
+    /**
+     * Kartu Akun Wali di paling atas tab Orang Tua/Wali (Task 14.13, keputusan 136): rincian akun yang tertaut atau
+     * "Belum punya akun wali". Isinya hanya bagi pemegang izin akun wali, dan aksinya hanya bagi pengelola akun wali.
+     */
+    private function kartuAkunWali(): Section
+    {
+        $akun = fn (): ?Akun => $this->akunWali();
+        $tertaut = fn (): bool => $akun() !== null;
+
+        return KerangkaProfil::kartu('Akun Wali', 'lucide-user-round-cog', [
+            TextEntry::make('akun_wali_kosong')
+                ->hiddenLabel()
+                ->state('Belum punya akun wali.')
+                ->color('gray')
+                ->visible(fn (): bool => ! $tertaut())
+                ->columnSpanFull(),
+            TextEntry::make('akun_wali_nama')
+                ->label('Nama')
+                ->state(fn (): ?string => $akun()?->nama)
+                ->weight('bold')
+                ->url(fn (): ?string => AkunWaliResource::canViewAny() && $tertaut() ? AkunWaliResource::getUrl(parameters: ['search' => $akun()->email]) : null)
+                ->color(fn (): ?string => AkunWaliResource::canViewAny() ? 'primary' : null)
+                ->visible($tertaut),
+            TextEntry::make('akun_wali_email')->label('Email')->state(fn (): ?string => $akun()?->email)->visible($tertaut),
+            TextEntry::make('akun_wali_username')->label('Username')->state(fn (): ?string => $akun()?->username)->placeholder('-')->visible($tertaut),
+            TextEntry::make('akun_wali_status')
+                ->label('Status')
+                ->state(fn (): ?string => ($satu = $akun()) ? EmailAkun::labelStatus($satu) : null)
+                ->badge()
+                ->color(fn (): string => match ($akun()?->status) {
+                    Akun::STATUS_AKTIF => 'success',
+                    Akun::STATUS_BELUM_AKTIF => 'warning',
+                    default => 'danger',
+                })
+                ->visible($tertaut),
+            TextEntry::make('akun_wali_login')
+                ->label('Terakhir Masuk')
+                ->state(fn (): ?string => $akun()?->terakhir_login_pada?->format('d/m/Y H:i'))
+                ->placeholder('Belum pernah')
+                ->visible($tertaut),
+        ], 3)
+            ->key('akun-wali')
+            ->columnSpanFull()
+            ->visible(fn (): bool => MuridResource::bolehLihatAkunWali())
+            ->headerActions([
+                $this->aksiTautkanAkunWali(),
+                $this->aksiAkunWali('kirimTautanAktivasiWali', 'Kirim Tautan Aktivasi', 'lucide-mail',
+                    fn (Akun $wali): bool => $wali->status === Akun::STATUS_BELUM_AKTIF || $wali->nonaktifOtomatis())
+                    ->requiresConfirmation()
+                    ->modalHeading('Kirim Tautan Aktivasi?')
+                    ->modalDescription(fn (): string => 'Tautan baru dikirim ke '.$akun()?->email.'. Tautan yang lama tidak berlaku lagi.')
+                    ->modalSubmitActionLabel('Kirim Tautan')
+                    ->action(function () use ($akun): void {
+                        JalankanAksi::coba(fn () => app(KirimTautanAktivasiWali::class)->handle(JalankanAksi::pelaku(), $akun()));
+                        Notification::make()->success()->title('Tautan aktivasi dikirim ke email.')->send();
+                    }),
+                $this->aksiAkunWali('salinTautanAktivasiWali', 'Salin Tautan', 'lucide-link',
+                    fn (Akun $wali): bool => $wali->status === Akun::STATUS_BELUM_AKTIF)
+                    ->requiresConfirmation()
+                    ->modalHeading('Buat Tautan Aktivasi untuk Disalin?')
+                    ->modalDescription('Untuk dikirim manual, misalnya lewat WhatsApp. Tautan yang sudah terkirim lewat email tidak berlaku lagi, dan siapa pun yang memegang tautan baru dapat mengaktifkan akun ini.')
+                    ->modalSubmitActionLabel('Buat Tautan')
+                    ->action(function () use ($akun): void {
+                        NotifikasiTautanAktivasi::kirim(JalankanAksi::coba(fn () => app(SalinTautanAktivasiWali::class)->handle(JalankanAksi::pelaku(), $akun())));
+                    }),
+                $this->aksiAkunWali('lepasAkunWali', 'Lepas', 'lucide-unlink-2', fn (): bool => true, bolehStaf: true)
+                    ->color('danger')
+                    ->requiresConfirmation()
+                    ->modalHeading(fn (): string => 'Lepas '.$this->murid()->nama_lengkap.' dari akun '.$akun()?->nama.'?')
+                    ->modalDescription('Jika ini anak terakhirnya, peran Wali dicabut dari akun itu.')
+                    ->modalSubmitActionLabel('Lepas')
+                    ->action(function () use ($akun): void {
+                        JalankanAksi::coba(fn () => app(LepasWali::class)->handle(JalankanAksi::pelaku(), $akun(), $this->murid()));
+                        $this->murid()->unsetRelation('wali');
+                        Notification::make()->success()->title('Tautan akun wali dilepas.')->send();
+                    }),
+            ]);
+    }
+
+    /**
+     * Akun wali yang tertaut ke murid ini beserta perannya, dimuat sekali per permintaan.
+     */
+    private function akunWali(): ?Akun
+    {
+        return $this->murid()->loadMissing('wali.peran')->wali->first();
+    }
+
+    /**
+     * Satu aksi kartu Akun Wali untuk akun yang tertaut, hanya bagi pengelola akun wali. Kirim dan salin tautan tidak
+     * untuk akun yang juga berperan staf (akunnya diurus Admin), sedangkan Lepas boleh (`$bolehStaf`).
+     *
+     * @param  Closure(Akun): bool  $syarat
+     */
+    private function aksiAkunWali(string $nama, string $label, string $ikon, Closure $syarat, bool $bolehStaf = false): Action
+    {
+        return Action::make($nama)
+            ->label($label)
+            ->icon($ikon)
+            ->color('gray')
+            ->visible(function () use ($syarat, $bolehStaf): bool {
+                $wali = $this->akunWali();
+
+                return $wali !== null && Gate::allows('akun_wali.kelola') && ($bolehStaf || ! $wali->punyaPeranStaf()) && $syarat($wali);
+            });
+    }
+
+    /**
+     * Tautkan Akun Wali untuk murid yang belum punya akun wali: cara kerjanya sama dengan Tambah Akun Wali, dengan anak
+     * terisi murid ini, saran akun saudara (satu kueri), dan cek email langsung.
+     */
+    private function aksiTautkanAkunWali(): Action
+    {
+        return IsianAkunLama::pasangTombol(Action::make('tautkanAkunWali')
+            ->label('Tautkan Akun Wali')
+            ->icon('lucide-link-2')
+            ->visible(fn (): bool => Gate::allows('akun_wali.kelola') && $this->akunWali() === null)
+            ->modalHeading(fn (): string => 'Tautkan Akun Wali '.$this->murid()->nama_lengkap)
+            ->modalSubmitActionLabel('Buat dan Tautkan')
+            ->schema([
+                IsianAkunLama::saranSaudara(fn (): array => [$this->murid()->id]),
+                ...AkunWaliResource::isianAkun('Simpan akan menautkan '.$this->murid()->nama_lengkap.' ke akun ini.'),
+            ])
+            ->action(function (array $data, array $arguments): void {
+                $akun = JalankanAksi::coba(fn () => app(BuatAkunWali::class)->handle(
+                    JalankanAksi::pelaku(),
+                    [...$data, 'akun_lama_id' => IsianAkunLama::akunLamaId($arguments)],
+                    [$this->murid()],
+                    periksaAkunLama: true,
+                ));
+                $this->murid()->unsetRelation('wali');
+
+                Notification::make()->success()->title($akun->wasRecentlyCreated
+                    ? 'Akun wali dibuat dan ditautkan. Tautan aktivasi dikirim ke emailnya.'
+                    : "{$this->murid()->nama_lengkap} ditautkan ke akun {$akun->nama}.")->send();
+            }), 'Tautkan ke Akun Ini');
     }
 
     /**

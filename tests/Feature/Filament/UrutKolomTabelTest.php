@@ -311,13 +311,15 @@ class UrutKolomTabelTest extends TestCase
         $zaki = $this->buatMurid(['nama_lengkap' => 'Zaki']);
         $ani = $this->buatMurid(['nama_lengkap' => 'Ani']);
         $bima = $this->buatMurid(['nama_lengkap' => 'Bima']);
+        $budi = $this->buatMurid(['nama_lengkap' => 'Budi']);
         $waliZaki = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Wali A', 'status' => Akun::STATUS_NONAKTIF]);
         $waliAniBima = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Wali B', 'status' => Akun::STATUS_BELUM_AKTIF]);
         $waliBima = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Wali C', 'status' => Akun::STATUS_AKTIF]);
         app(TautkanWali::class)->handle($this->admin, $waliZaki, $zaki, kirimAktivasiUlang: false);
         app(TautkanWali::class)->handle($this->admin, $waliAniBima, $bima, kirimAktivasiUlang: false);
         app(TautkanWali::class)->handle($this->admin, $waliAniBima, $ani, kirimAktivasiUlang: false);
-        app(TautkanWali::class)->handle($this->admin, $waliBima, $bima, kirimAktivasiUlang: false);
+        // Satu murid satu akun wali (Task 14.13): Wali C memakai anak lain yang namanya sesudah Ani.
+        app(TautkanWali::class)->handle($this->admin, $waliBima, $budi, kirimAktivasiUlang: false);
 
         Livewire::test(ManageAkunWali::class)
             ->sortTable('anak.nama_lengkap')

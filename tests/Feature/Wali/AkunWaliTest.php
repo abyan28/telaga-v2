@@ -184,22 +184,30 @@ class AkunWaliTest extends TestCase
         Notification::assertNothingSent();
     }
 
-    public function test_menautkan_satu_anak_ke_beberapa_wali_dan_satu_wali_ke_beberapa_anak(): void
+    public function test_satu_wali_ke_beberapa_anak_dan_anak_yang_sudah_tertaut_ditolak(): void
     {
-        $ayah = Akun::factory()->create();
+        $ayah = Akun::factory()->create(['nama' => 'Ayah Uji']);
         $ibu = Akun::factory()->create();
-        $a = $this->buatMurid();
+        $a = $this->buatMurid(['nama_lengkap' => 'Anak Pertama']);
         $b = $this->buatMurid();
 
         $tautkan = app(TautkanWali::class);
         $this->assertTrue($tautkan->handle($this->operator, $ayah, $a));
-        $this->assertTrue($tautkan->handle($this->operator, $ibu, $a));
         $this->assertTrue($tautkan->handle($this->operator, $ayah, $b));
 
-        $this->assertSame(2, $a->wali()->count());
+        // Satu murid satu akun wali (Task 14.13).
+        try {
+            $tautkan->handle($this->operator, $ibu, $a);
+            $this->fail('Murid yang sudah tertaut ke akun lain seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString('Anak Pertama sudah tertaut ke akun wali Ayah Uji.', $e->errors()['anak'][0]);
+        }
+
+        $this->assertSame(1, $a->wali()->count());
         $this->assertSame(2, $ayah->anak()->count());
         $this->assertTrue($ayah->fresh()->adalahWali());
-        $this->assertSame(3, LogAktivitas::query()->where('aksi', 'wali.tautkan')->count());
+        $this->assertFalse($ibu->fresh()->adalahWali());
+        $this->assertSame(2, LogAktivitas::query()->where('aksi', 'wali.tautkan')->count());
     }
 
     public function test_menautkan_ulang_tidak_menggandakan_dan_tidak_menambah_log(): void

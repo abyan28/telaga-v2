@@ -126,12 +126,9 @@ class PortalKeuanganTest extends TestCase
         $spp = $this->tagihan($this->aisyah, 'SPP Maret', 160_000);
         $kegiatan = $this->tagihan($this->aisyah, 'Outbound', 75_000);
         $buku = $this->tagihan($this->aisyah, 'Buku Paket', 50_000);
-        $ayah = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $ayah->anak()->attach($this->aisyah->id);
-
         $ditolak = $this->unggah([$spp], 160_000);
         app(TolakPembayaran::class)->handle($this->bendahara, $ditolak, 'Nominal tidak ada di mutasi rekening.');
-        $sah = app(SahkanPembayaran::class)->handle($this->bendahara, $this->unggah([$kegiatan], 75_000, $ayah));
+        $sah = app(SahkanPembayaran::class)->handle($this->bendahara, $this->unggah([$kegiatan], 75_000));
         $batal = app(SahkanPembayaran::class)->handle($this->bendahara, $this->unggah([$buku], 50_000));
         app(BatalkanPembayaran::class)->handle($this->bendahara, $batal, 'Salah catat');
         $menunggu = $this->unggah([$spp], 160_000);

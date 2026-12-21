@@ -31,6 +31,7 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 use UnitEnum;
 
 /**
@@ -118,7 +119,7 @@ class MuridResource extends Resource
         return Datatable::pada(AksiBaris::pada(
             $table
                 ->defaultSort('nama_lengkap')
-                ->modifyQueryUsing(fn (Builder $query) => $query->with('penempatanHariIni.kelas'))
+                ->modifyQueryUsing(fn (Builder $query) => $query->with(['penempatanHariIni.kelas', ...(self::bolehLihatAkunWali() ? ['wali'] : [])]))
                 ->columns([
                     TextColumn::make('nama_lengkap')->label('Nama')->weight('bold')->searchable(['nama_lengkap', 'nis', 'nisn', 'nik'])->sortable(),
                     TextColumn::make('nis')->label('NIS')->placeholder('-')->toggleable()->sortable(),
@@ -153,6 +154,18 @@ class MuridResource extends Resource
                         ->badge()
                         ->formatStateUsing(fn (StatusMurid $state): string => $state->label())
                         ->color(fn (StatusMurid $state): string => $state->warna()),
+                    // Akun wali tertaut (Task 14.13), tersembunyi bawaan dan hanya bagi pemegang izin akun wali.
+                    TextColumn::make('akun_wali')
+                        ->label('Akun Wali')
+                        ->state(fn (Murid $murid): ?string => $murid->wali->first()?->nama)
+                        ->placeholder('Belum punya')
+                        ->visible(fn (): bool => self::bolehLihatAkunWali())
+                        ->toggleable(isToggledHiddenByDefault: true)
+                        ->sortable(query: UrutKolom::menurutSubkueri(fn () => Akun::query()
+                            ->join('wali_murid', 'wali_murid.akun_id', '=', 'akun.id')
+                            ->whereColumn('wali_murid.murid_id', 'murid.id')
+                            ->limit(1)
+                            ->select('akun.nama'))),
                 ])
                 ->filters([
                     SelectFilter::make('kelas')
@@ -172,6 +185,11 @@ class MuridResource extends Resource
                         ->label('Belum Punya NISN')
                         ->toggle()
                         ->query(fn (Builder $query): Builder => $query->where(fn (Builder $kosong) => $kosong->whereNull('murid.nisn')->orWhere('murid.nisn', ''))),
+                    Filter::make('belum_akun_wali')
+                        ->label('Belum Punya Akun Wali')
+                        ->toggle()
+                        ->visible(fn (): bool => self::bolehLihatAkunWali())
+                        ->query(fn (Builder $query): Builder => $query->whereDoesntHave('wali')),
                 ]),
             [
                 ViewAction::make()->url(fn (Murid $record, Table $table): string => TabAsal::tautan(LihatMurid::getUrl(['record' => $record]), $table)),
@@ -180,6 +198,15 @@ class MuridResource extends Resource
         ), Datatable::MODE_IKON, 'murid', new DataLengkapMurid, [AksiEksporEmis::buat()])
             ->emptyStateHeading('Belum ada murid')
             ->emptyStateDescription('Tambahkan murid dengan tombol di kanan atas, atau impor dari Excel.');
+    }
+
+    /**
+     * Apakah akun yang masuk boleh melihat akun wali murid: pemegang `akun_wali.lihat` atau `akun_wali.kelola`
+     * (bawaan Operator, Kepala RA, dan Admin). Guru dan Bendahara tidak.
+     */
+    public static function bolehLihatAkunWali(): bool
+    {
+        return Gate::any(['akun_wali.lihat', 'akun_wali.kelola']);
     }
 
     /**

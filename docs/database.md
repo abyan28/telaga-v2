@@ -578,6 +578,7 @@ Hasil alat kenaikan kelas (bagian 4). Rencana baru diterapkan saat tahun ajaran 
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 
 - Kunci utama: (`akun_id`, `murid_id`).
+- `murid_id` unik: satu murid hanya tertaut ke satu akun wali, sedangkan satu akun boleh tertaut ke beberapa murid (Task 14.13). Aplikasi menolak lebih dulu dengan pesan; aturan unik ini pengaman terakhir.
 - Memasang dan melepas tautan dicatat di log aktivitas (bagian 3).
 
 ### dokumen_murid

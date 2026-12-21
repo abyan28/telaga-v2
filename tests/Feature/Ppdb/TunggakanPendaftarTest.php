@@ -120,15 +120,18 @@ class TunggakanPendaftarTest extends TestCase
         $this->assertNull($this->kirim($this->formulir()));
     }
 
-    public function test_tunggakan_anak_lulus_dan_anak_yang_juga_tertaut_wali_lain_ikut_dihitung(): void
+    public function test_tunggakan_anak_lulus_ikut_dihitung_dan_tunggakan_anak_wali_lain_tidak(): void
     {
         $lulus = Murid::factory()->sudahKeluar(StatusMurid::Lulus, '2026-06-30')->create();
         $this->wali->anak()->attach($lulus->id);
         $this->menunggak($lulus);
-
-        $waliLain = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $waliLain->anak()->attach($this->kakak->id);
         $this->menunggak();
+
+        // Satu murid satu akun wali (Task 14.13): wali lain hanya menanggung anaknya sendiri.
+        $waliLain = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $anakLain = Murid::factory()->create();
+        $waliLain->anak()->attach($anakLain->id);
+        $this->menunggak($anakLain);
 
         $this->assertSame(100_000, TunggakanPendaftar::jumlah($this->wali));
         $this->assertSame(50_000, TunggakanPendaftar::jumlah($waliLain));
@@ -191,7 +194,9 @@ class TunggakanPendaftarTest extends TestCase
 
         $this->periode->update(['status' => StatusPeriodePpdb::Ditutup]);
         $waliLain = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $waliLain->anak()->attach($this->kakak->id);
+        $anakLain = Murid::factory()->create();
+        $waliLain->anak()->attach($anakLain->id);
+        $this->menunggak($anakLain);
 
         try {
             app(BeriPengecualianTunggakan::class)->handle($operator, $waliLain, 'Periode sudah ditutup.');

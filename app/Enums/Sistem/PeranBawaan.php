@@ -50,6 +50,7 @@ enum PeranBawaan: string
         return match ($this) {
             self::Admin, self::Wali => [],
             self::Operator => [
+                Izin::AkunWaliLihat,
                 Izin::AkunWaliKelola,
                 Izin::AkademikLihat,
                 Izin::AkademikKelola,
@@ -85,6 +86,7 @@ enum PeranBawaan: string
             ],
             self::KepalaRa => [
                 Izin::LogAktivitasLihat,
+                Izin::AkunWaliLihat,
                 Izin::AkademikLihat,
                 Izin::MuridLihat,
                 Izin::PpdbLihat,

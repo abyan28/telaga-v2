@@ -12,6 +12,7 @@ use App\Filament\Resources\Sistem\AkunStaf\Pages\ManageAkunStaf;
 use App\Filament\Resources\Sistem\Pegawai\PegawaiResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
+use App\Filament\Support\IsianAkunLama;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\NotifikasiTautanAktivasi;
 use App\Filament\Support\UrutKolom;
@@ -68,14 +69,20 @@ class AkunStafResource extends Resource
     }
 
     /**
-     * Isian akun: nama, email, nomor HP, dan peran. Peran hanya dapat diubah Admin (alur 1). Dipakai juga oleh aksi Buat
-     * Akun di halaman Pegawai, yang catatannya bukan Akun, sehingga isian dianggap akun baru.
+     * Isian akun: nama, email, dan peran. Peran hanya dapat diubah Admin (alur 1). `$baru` untuk Tambah Akun, dengan cek
+     * email langsung. Dipakai juga oleh aksi Buat Akun di halaman Pegawai (tanpa cek email), yang catatannya bukan Akun.
      *
      * @return array<int, mixed>
      */
-    public static function formulir(): array
+    public static function formulir(bool $baru = false): array
     {
-        return [
+        // Tambah Akun mengecek email langsung (Task 14.13): email terdaftar menampilkan akun lamanya, dan simpan
+        // menambahkan peran ke akun itu.
+        $identitas = $baru ? [
+            IsianAkunLama::email('Tautan aktivasi dikirim ke email ini. Jika email sudah dipakai, peran yang dipilih ditambahkan ke akun itu.'),
+            IsianAkunLama::kotak('Simpan akan menambahkan peran yang dipilih ke akun ini.'),
+            ...IsianAkunLama::nama(),
+        ] : [
             TextInput::make('nama')
                 ->label('Nama')
                 ->required()
@@ -99,6 +106,10 @@ class AkunStafResource extends Resource
                     ? 'Tautan aktivasi dikirim ke email ini.'
                     : 'Mengganti email akun yang Aktif membuatnya Belum aktif lagi dan mengirim tautan aktivasi ke email baru. Email Anda sendiri diganti lewat Profil.')
                 ->extraInputAttributes(ValidasiPeramban::atribut()),
+        ];
+
+        return [
+            ...$identitas,
             CheckboxList::make('peran')
                 ->label('Peran')
                 ->helperText('Peran Wali diberikan otomatis saat akun ditautkan ke anak. Hanya Admin yang dapat mengubah peran.')

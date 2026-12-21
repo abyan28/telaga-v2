@@ -116,7 +116,8 @@ class RaporPortalTest extends TestCase
 
     public function test_notifikasi_memilih_anak_yang_dimaksud(): void
     {
-        $this->bima->wali()->attach($this->ibu);
+        // Satu murid satu akun wali (Task 14.13): Bima dipindah ke akun ibu yang juga wali Aisyah.
+        $this->bima->wali()->sync([$this->ibu->id]);
 
         Livewire::actingAs($this->ibu)->withQueryParams(['anak' => $this->bima->id])->test(RaporWali::class);
 

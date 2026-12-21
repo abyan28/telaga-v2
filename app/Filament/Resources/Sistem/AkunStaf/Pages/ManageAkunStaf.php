@@ -5,9 +5,12 @@ namespace App\Filament\Resources\Sistem\AkunStaf\Pages;
 use App\Actions\Sistem\BuatAkunStaf;
 use App\Filament\Resources\Sistem\AkunStaf\AkunStafResource;
 use App\Filament\Support\DenganRuteHalaman;
+use App\Filament\Support\IsianAkunLama;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Sistem\Akun;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
 use Filament\Schemas\Components\EmbeddedTable;
 use Filament\Schemas\Components\RenderHook;
@@ -28,17 +31,26 @@ class ManageAkunStaf extends ManageRecords
     /**
      * Tombol Tambah Akun. Tampilannya dipindah ke bilah alat kartu tabel oleh Datatable.
      *
-     * @return array<int, CreateAction>
+     * @return array<int, Action>
      */
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()
+            IsianAkunLama::pasangTombol(CreateAction::make()
                 ->label('Tambah Akun')
                 ->modalHeading('Tambah Akun')
-                ->schema(AkunStafResource::formulir())
-                ->using(fn (array $data): Akun => JalankanAksi::coba(fn () => app(BuatAkunStaf::class)->handle(JalankanAksi::pelaku(), $data)))
-                ->successNotificationTitle('Akun staf dibuat. Tautan aktivasi dikirim ke emailnya.'),
+                ->createAnother(false)
+                ->schema(AkunStafResource::formulir(baru: true))
+                ->using(function (array $data, array $arguments): Akun {
+                    $akun = JalankanAksi::coba(fn () => app(BuatAkunStaf::class)->handle(JalankanAksi::pelaku(), [...$data, 'akun_lama_id' => IsianAkunLama::akunLamaId($arguments)]));
+
+                    Notification::make()->success()->title($akun->wasRecentlyCreated
+                        ? 'Akun staf dibuat. Tautan aktivasi dikirim ke emailnya.'
+                        : "Peran ditambahkan ke akun {$akun->nama}.")->send();
+
+                    return $akun;
+                })
+                ->successNotification(null), 'Tambahkan Peran ke Akun Ini'),
         ];
     }
 

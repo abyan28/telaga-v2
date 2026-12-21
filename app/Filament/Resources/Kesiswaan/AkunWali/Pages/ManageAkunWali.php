@@ -5,9 +5,11 @@ namespace App\Filament\Resources\Kesiswaan\AkunWali\Pages;
 use App\Actions\Wali\BuatAkunWali;
 use App\Filament\Resources\Kesiswaan\AkunWali\AkunWaliResource;
 use App\Filament\Support\DenganRuteHalaman;
+use App\Filament\Support\IsianAkunLama;
 use App\Filament\Support\JalankanAksi;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
+use Filament\Actions\Action;
 use Filament\Actions\CreateAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ManageRecords;
@@ -30,28 +32,34 @@ class ManageAkunWali extends ManageRecords
     /**
      * Tombol Tambah Akun Wali. Tampilannya dipindah ke bilah alat kartu tabel oleh Datatable.
      *
-     * @return array<int, CreateAction>
+     * @return array<int, Action>
      */
     protected function getHeaderActions(): array
     {
         return [
-            CreateAction::make()
+            IsianAkunLama::pasangTombol(CreateAction::make()
                 ->label('Tambah Akun Wali')
                 // Izinnya akun_wali.kelola, bukan AkunPolicy (yang khusus akun staf).
                 ->authorize(fn (): bool => AkunWaliResource::canCreate())
                 ->modalHeading('Tambah Akun Wali')
+                ->createAnother(false)
                 ->schema(AkunWaliResource::formulir(baru: true))
-                ->using(function (array $data): Akun {
+                ->using(function (array $data, array $arguments): Akun {
                     $anak = Murid::query()->whereKey($data['anak'] ?? [])->get()->all();
-                    $akun = JalankanAksi::coba(fn () => app(BuatAkunWali::class)->handle(JalankanAksi::pelaku(), $data, $anak));
+                    $akun = JalankanAksi::coba(fn () => app(BuatAkunWali::class)->handle(
+                        JalankanAksi::pelaku(),
+                        [...$data, 'akun_lama_id' => IsianAkunLama::akunLamaId($arguments)],
+                        $anak,
+                        periksaAkunLama: true,
+                    ));
 
                     Notification::make()->success()->title($akun->wasRecentlyCreated
                         ? 'Akun wali dibuat. Tautan aktivasi dikirim ke emailnya.'
-                        : "Email itu sudah dipakai. Akun {$akun->nama} ditautkan ke anak.")->send();
+                        : "Anak ditautkan ke akun {$akun->nama}.")->send();
 
                     return $akun;
                 })
-                ->successNotification(null),
+                ->successNotification(null), 'Tautkan ke Akun Ini'),
         ];
     }
 

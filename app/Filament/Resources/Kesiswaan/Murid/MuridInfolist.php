@@ -75,12 +75,18 @@ class MuridInfolist
 
     /**
      * Tab-tab rincian murid, tanpa pembungkus agar halaman Lihat dapat menambah tab lain (Riwayat Kelas, Surat).
+     * `$kartuAwal` menyisipkan kartu di paling atas tab, per kunci bagian, misalnya kartu Akun Wali di tab Orang Tua/Wali.
      *
+     * @param  array<string, array<int, mixed>>  $kartuAwal
      * @return array<int, Tab>
      */
-    public static function tab(bool $denganStatus = true): array
+    public static function tab(bool $denganStatus = true, array $kartuAwal = []): array
     {
-        return array_map(fn (array $bagian): Tab => KerangkaProfil::tab(...$bagian, belumDiisi: self::kalimatBelumDiisi($bagian['kunci'])), self::bagian($denganStatus));
+        return array_map(function (array $bagian) use ($kartuAwal): Tab {
+            $bagian['kartu'] = [...($kartuAwal[$bagian['kunci']] ?? []), ...$bagian['kartu']];
+
+            return KerangkaProfil::tab(...$bagian, belumDiisi: self::kalimatBelumDiisi($bagian['kunci']));
+        }, self::bagian($denganStatus));
     }
 
     /**

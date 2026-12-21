@@ -180,14 +180,14 @@ class PortalBerandaTest extends TestCase
         $this->actingAs($guruWali)->get('/portal')->assertOk()->assertSee('Anak Guru');
     }
 
-    public function test_dua_wali_satu_anak_dan_wali_hanya_melihat_anak_miliknya(): void
+    public function test_wali_hanya_melihat_anak_miliknya(): void
     {
-        $bersama = $this->anak('Anak Bersama');
+        $this->anak('Anak Bersama');
         $ibu = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $ibu->anak()->attach($bersama->id);
+        $this->anak('Anak Ibu', null, [], $ibu);
         $this->anak('Anak Ayah', null, [], $this->wali);
 
-        $this->assertSame(['Anak Bersama'], array_column(app(AnakWali::class)->daftar($ibu), 'nama'));
+        $this->assertSame(['Anak Ibu'], array_column(app(AnakWali::class)->daftar($ibu), 'nama'));
         $this->assertSame(['Anak Ayah', 'Anak Bersama'], array_column(app(AnakWali::class)->daftar($this->wali), 'nama'));
     }
 }

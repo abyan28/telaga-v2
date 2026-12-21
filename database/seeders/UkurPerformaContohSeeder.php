@@ -106,17 +106,14 @@ class UkurPerformaContohSeeder extends Seeder
 
             $wali = DB::table('akun')->insertGetId(['nama' => "Wali Ukur {$i}", 'username' => "waliukur{$i}", 'email' => "waliukur{$i}@contoh.test", 'password' => $sandi, 'status' => $aktif ? Akun::STATUS_AKTIF : Akun::STATUS_NONAKTIF, 'created_at' => now()]);
             DB::table('akun_peran')->insert(['akun_id' => $wali, 'peran_id' => $peranWali]);
-            DB::table('wali_murid')->insert(['akun_id' => $wali, 'murid_id' => $murid]);
+            // Satu murid satu akun wali (Task 14.13): dua murid aktif pertama milik akun `wali`, sisanya milik akunnya sendiri.
+            DB::table('wali_murid')->insert(['akun_id' => $aktif && $i <= 2 ? $waliContoh : $wali, 'murid_id' => $murid]);
             $this->wali[] = $wali;
 
             if ($aktif) {
                 $kelas = $this->kelas[$i % count($this->kelas)];
                 $this->muridAktif[$murid] = $kelas;
                 DB::table('penempatan_kelas')->insert(['murid_id' => $murid, 'kelas_id' => $kelas, 'tanggal_mulai' => $tahun->tanggal_mulai]);
-
-                if ($i <= 2) {
-                    DB::table('wali_murid')->insert(['akun_id' => $waliContoh, 'murid_id' => $murid]);
-                }
             }
         }
 

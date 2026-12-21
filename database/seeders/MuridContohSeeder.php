@@ -73,7 +73,7 @@ class MuridContohSeeder extends Seeder
             app(TautkanWali::class)->handle($admin, $wali, $daftar['Bima Saputra Contoh']);
         }
 
-        // Wali kedua untuk Aisyah: akun Belum aktif, tanpa email terkirim.
-        app(BuatAkunWali::class)->handle($admin, ['nama' => 'Ibu Aisyah Contoh', 'email' => 'wali.ibu@contoh.test'], [$aisyah], kirim: false);
+        // Akun wali kedua, untuk Citra: akun Belum aktif, tanpa email terkirim. Satu murid hanya punya satu akun wali (Task 14.13).
+        app(BuatAkunWali::class)->handle($admin, ['nama' => 'Ibu Citra Contoh', 'email' => 'wali.ibu@contoh.test'], [$daftar['Citra Lestari Contoh']], kirim: false);
     }
 }

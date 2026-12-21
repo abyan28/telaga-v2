@@ -43,14 +43,19 @@ class TagihanBaruTest extends TestCase
         $kelas = $this->buatKelas($tahun);
         $aisyah = $this->buatMurid(['nama_lengkap' => 'Aisyah']);
         $bima = $this->buatMurid(['nama_lengkap' => 'Bima']);
-        $this->tempatkan($aisyah, $kelas, '2026-07-12');
-        $this->tempatkan($bima, $kelas, '2026-07-12');
+        $citra = $this->buatMurid(['nama_lengkap' => 'Citra']);
+        $dimas = $this->buatMurid(['nama_lengkap' => 'Dimas']);
+
+        foreach ([$aisyah, $bima, $citra, $dimas] as $murid) {
+            $this->tempatkan($murid, $kelas, '2026-07-12');
+        }
+
         $ibu = Akun::factory()->berperan(PeranBawaan::Wali)->create();
         $ibu->anak()->attach([$aisyah->id, $bima->id]);
         $ayahBima = Akun::factory()->berperan(PeranBawaan::Wali)->belumAktif()->create();
-        $ayahBima->anak()->attach($bima->id);
+        $ayahBima->anak()->attach($citra->id);
         $nonaktif = Akun::factory()->berperan(PeranBawaan::Wali)->nonaktifManual()->create();
-        $nonaktif->anak()->attach($aisyah->id);
+        $nonaktif->anak()->attach($dimas->id);
 
         app(BuatPenagihan::class)->handle($this->bendahara, [
             'jenis_tagihan_id' => $this->jenis(KodeJenisTagihan::BiayaKegiatan)->id,

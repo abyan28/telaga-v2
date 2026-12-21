@@ -11,17 +11,19 @@ use App\Models\Sistem\Akun;
 use App\Models\Sistem\Peran;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Validation\ValidationException;
 
 /**
- * Menautkan akun wali ke anak (alur 3, Wali dan anak): satu anak boleh punya beberapa wali, dan satu wali beberapa anak.
- * Peran Wali diberikan otomatis pada tautan pertama.
+ * Menautkan akun wali ke anak (alur 3, Wali dan anak): satu anak hanya tertaut ke satu akun wali, dan satu akun boleh
+ * tertaut ke beberapa anak (Task 14.13, keputusan 137). Peran Wali diberikan otomatis pada tautan pertama.
  */
 class TautkanWali
 {
     public function __construct(private CatatLog $catat, private KirimTautanAktivasiUlang $aktivasiUlang) {}
 
     /**
-     * Menambah tautan jika belum ada (tidak ganda), memberi peran Wali jika belum punya, dan mencatatnya di log.
+     * Menambah tautan jika belum ada (tidak ganda), memberi peran Wali jika belum punya, dan mencatatnya di log. Anak yang
+     * sudah tertaut ke akun lain ditolak.
      * Wali yang nonaktif otomatis mendapat tautan aktivasi ulang, kecuali `$kirimAktivasiUlang` dimatikan
      * (dipakai BuatAkunWali, yang mengirimnya sendiri satu kali). `$kodeKelompok` menyatukan log satu tindakan massal.
      * Mengembalikan true jika tautannya baru.
@@ -41,10 +43,16 @@ class TautkanWali
     {
         return DB::transaction(function () use ($pelaku, $wali, $murid, $kirimAktivasiUlang, $kodeKelompok): bool {
             $wali = Akun::query()->with('peran')->lockForUpdate()->findOrFail($wali->id);
-            $murid = Murid::query()->findOrFail($murid->id);
+            // Baris murid dikunci agar dua penautan bersamaan tidak sama-sama lolos; aturan unik `wali_murid.murid_id` pengaman terakhir.
+            $murid = Murid::query()->lockForUpdate()->findOrFail($murid->id);
+            $lama = $murid->wali()->first();
 
-            if ($wali->anak()->whereKey($murid->id)->exists()) {
+            if ($lama?->is($wali)) {
                 return false;
+            }
+
+            if ($lama !== null) {
+                throw ValidationException::withMessages(['anak' => "{$murid->nama_lengkap} sudah tertaut ke akun wali {$lama->nama}. Satu murid hanya punya satu akun wali, jadi lepas dulu tautan itu."]);
             }
 
             $wali->anak()->attach($murid->id);

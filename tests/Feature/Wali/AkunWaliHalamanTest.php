@@ -4,16 +4,24 @@ namespace Tests\Feature\Wali;
 
 use App\Actions\Wali\TautkanWali;
 use App\Enums\Sistem\PeranBawaan;
+use App\Filament\Resources\Kesiswaan\AkunWali\AkunWaliResource;
 use App\Filament\Resources\Kesiswaan\AkunWali\Pages\ManageAkunWali;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
 use App\Notifications\Sistem\TautanAktivasi;
 use App\Notifications\Sistem\TautanAktivasiMassal;
+use App\Support\Sistem\EmailAkun;
 use Filament\Actions\Testing\TestAction;
+use Filament\Pages\BasePage;
+use Filament\Schemas\Schema;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Livewire\Component;
+use Livewire\Features\SupportTesting\Testable;
 use Livewire\Livewire;
 use Tests\Support\DataMuridUji;
 use Tests\TestCase;
@@ -42,6 +50,19 @@ class AkunWaliHalamanTest extends TestCase
         $wali->anak()->attach(($anak ?? $this->buatMurid())->id);
 
         return $wali;
+    }
+
+    /**
+     * Halaman Filament di balik pengujian Livewire, untuk membaca jendela yang sedang terbuka.
+     *
+     * @param  Testable<covariant Component>  $uji
+     */
+    private function halamanDari(Testable $uji): BasePage
+    {
+        $halaman = $uji->instance();
+        $this->assertInstanceOf(BasePage::class, $halaman);
+
+        return $halaman;
     }
 
     public function test_daftar_hanya_memuat_akun_wali_dan_tab_status_menghitungnya(): void
@@ -100,18 +121,130 @@ class AkunWaliHalamanTest extends TestCase
         Notification::assertSentTo($akun, TautanAktivasi::class);
     }
 
-    public function test_tambah_dengan_email_terpakai_menautkan_akun_yang_ada(): void
+    /**
+     * Cek email langsung (Task 14.13, keputusan 133): email terdaftar menampilkan kotak keterangan, Nama berganti nama
+     * akun lama, dan tombol simpan menjadi "Tautkan ke Akun Ini" yang membawa id akun lama.
+     */
+    public function test_tambah_dengan_email_terpakai_menampilkan_akun_lama_lalu_menautkan(): void
     {
         Notification::fake();
-        $lama = $this->wali('Wali Lama');
+        $lama = $this->wali('Wali Lama', $this->buatMurid(['nama_lengkap' => 'Kakak Lama']));
         $baru = $this->buatMurid();
 
-        Livewire::test(ManageAkunWali::class)
-            ->callAction('create', ['nama' => 'Siapa Saja', 'email' => $lama->email, 'anak' => [$baru->id]])
-            ->assertNotified('Email itu sudah dipakai. Akun Wali Lama ditautkan ke anak.');
+        $halaman = Livewire::test(ManageAkunWali::class)
+            ->mountAction('create')
+            ->fillForm(['email' => mb_strtoupper($lama->email), 'anak' => [$baru->id]]);
 
+        $isi = Schema::make($this->halamanDari($halaman))->statePath('mountedActions.0.data')->components(AkunWaliResource::formulir(baru: true))->toHtml();
+        $this->assertStringContainsString('Email ini sudah dipakai akun Wali Lama · Aktif · wali dari Kakak Lama', $isi);
+        $this->assertStringContainsString('Nama akun lama, tidak dapat diubah di sini.', $isi);
+        $this->assertSame('Tautkan ke Akun Ini', $this->halamanDari($halaman)->getMountedAction()->getModalSubmitAction()->getLabel());
+
+        // Simpan biasa (tanpa konfirmasi akun lama) ditolak, bukan ditautkan diam-diam.
+        $halaman->callMountedAction()->assertNotified('Tidak dapat diproses');
+        $this->assertSame(1, $lama->anak()->count());
+
+        $halaman->callMountedAction(['akun_lama_id' => $lama->id])->assertNotified("Anak ditautkan ke akun {$lama->nama}.");
         $this->assertSame(2, $lama->anak()->count());
         $this->assertSame(1, Akun::query()->where('email', $lama->email)->count());
+    }
+
+    public function test_email_baru_dan_format_belum_benar_tidak_menampilkan_kotak(): void
+    {
+        $halaman = Livewire::test(ManageAkunWali::class)->mountAction('create');
+
+        foreach (['baru@contoh.id', 'wali-lama@contoh', 'wali-lama'] as $email) {
+            $halaman->fillForm(['email' => $email]);
+            $isi = Schema::make($this->halamanDari($halaman))->statePath('mountedActions.0.data')->components(AkunWaliResource::formulir(baru: true))->toHtml();
+            $this->assertStringNotContainsString('Email ini sudah dipakai', $isi);
+            $this->assertSame('Buat', $this->halamanDari($halaman)->getMountedAction()->getModalSubmitAction()->getLabel());
+        }
+    }
+
+    public function test_akun_lama_yang_baru_saja_memakai_email_ditolak_saat_simpan(): void
+    {
+        $baru = $this->buatMurid();
+
+        // Form menampilkan email belum terpakai, lalu akun lain memakainya sebelum disimpan.
+        $halaman = Livewire::test(ManageAkunWali::class)
+            ->mountAction('create')
+            ->fillForm(['nama' => 'Siti', 'email' => 'rebutan@contoh.id', 'anak' => [$baru->id]]);
+        $lain = $this->wali('Rebutan');
+        $lain->update(['email' => 'rebutan@contoh.id']);
+
+        $halaman->callMountedAction()->assertNotified('Tidak dapat diproses');
+        $this->assertSame(0, $baru->wali()->count());
+
+        // Id akun lama yang tidak cocok lagi juga ditolak.
+        $halaman->callMountedAction(['akun_lama_id' => $lain->id + 999])->assertNotified('Tidak dapat diproses');
+        $this->assertFalse($baru->wali()->exists());
+    }
+
+    public function test_akun_nonaktif_manual_ditampilkan_tetapi_tidak_dapat_dipakai(): void
+    {
+        $manual = $this->wali('Wali Manual', null, 'nonaktifManual');
+
+        $halaman = Livewire::test(ManageAkunWali::class)->mountAction('create')->fillForm(['email' => $manual->email]);
+        $isi = Schema::make($this->halamanDari($halaman))->statePath('mountedActions.0.data')->components(AkunWaliResource::formulir(baru: true))->toHtml();
+
+        $this->assertStringContainsString('Nonaktif (manual)', $isi);
+        $this->assertStringContainsString('Akun ini dinonaktifkan sekolah, jadi tidak dapat dipakai di sini.', $isi);
+        $this->assertTrue($this->halamanDari($halaman)->getMountedAction()->getModalSubmitAction()->isDisabled());
+    }
+
+    /**
+     * Saran saudara (keputusan 137): murid yang Nomor KK-nya sama dengan saudara yang sudah tertaut menampilkan akun
+     * saudara itu, dan "Pakai akun ini" mengisi Email dengan email akun itu.
+     */
+    public function test_saran_akun_saudara_lewat_nomor_kk(): void
+    {
+        $kakak = $this->buatMurid(['nama_lengkap' => 'Kakak Sekeluarga', 'no_kk' => '3215010101010001']);
+        $adik = $this->buatMurid(['nama_lengkap' => 'Adik Sekeluarga', 'no_kk' => '3215010101010001']);
+        $lain = $this->buatMurid(['nama_lengkap' => 'Anak Lain', 'no_kk' => '3215010101010002']);
+        $ibu = $this->wali('Ibu Sekeluarga', $kakak);
+
+        $this->assertNull(EmailAkun::saranSaudara([$lain->id]));
+        $saran = EmailAkun::saranSaudara([$adik->id]);
+        $this->assertTrue($saran['akun']->is($ibu));
+        $this->assertTrue($saran['saudara']->is($kakak));
+
+        $halaman = Livewire::test(ManageAkunWali::class)->mountAction('create')->fillForm(['anak' => [$adik->id]]);
+        $isi = Schema::make($this->halamanDari($halaman))->statePath('mountedActions.0.data')->components(AkunWaliResource::formulir(baru: true))->toHtml();
+        $this->assertStringContainsString('Saudaranya, Kakak Sekeluarga, tertaut ke akun Ibu Sekeluarga', $isi);
+    }
+
+    public function test_pilihan_anak_hanya_murid_yang_belum_tertaut_dan_tautan_kedua_ditolak(): void
+    {
+        $tertaut = $this->buatMurid(['nama_lengkap' => 'Sudah Tertaut']);
+        $bebas = $this->buatMurid(['nama_lengkap' => 'Belum Tertaut']);
+        $ayah = $this->wali('Ayah', $tertaut);
+        $ibu = $this->wali('Ibu');
+
+        $pilihan = AkunWaliResource::pilihanAnak('anak', 'Anak')->getOptions();
+        $this->assertArrayHasKey($bebas->id, $pilihan);
+        $this->assertArrayNotHasKey($tertaut->id, $pilihan);
+
+        // Menautkan murid yang sudah tertaut ke akun lain ditolak; ke akun yang sama tidak menggandakan.
+        $this->assertDitolakDenganPesan(fn () => app(TautkanWali::class)->handle($this->operator, $ibu, $tertaut), "Sudah Tertaut sudah tertaut ke akun wali {$ayah->nama}");
+        $this->assertFalse(app(TautkanWali::class)->handle($this->operator, $ayah, $tertaut));
+        $this->assertSame(1, $tertaut->wali()->count());
+
+        // Pengaman terakhir di database: aturan unik wali_murid.murid_id.
+        $this->expectException(UniqueConstraintViolationException::class);
+        $ibu->anak()->attach($tertaut->id);
+    }
+
+    /**
+     * Menjalankan pekerjaan yang harus ditolak dengan pesan yang memuat `$pesan`.
+     */
+    private function assertDitolakDenganPesan(\Closure $kerja, string $pesan): void
+    {
+        try {
+            $kerja();
+            $this->fail('Seharusnya ditolak.');
+        } catch (ValidationException $e) {
+            $this->assertStringContainsString($pesan, implode(' ', $e->validator->errors()->all()));
+        }
     }
 
     public function test_tambah_yang_ditolak_aturan_tampil_sebagai_pemberitahuan(): void
@@ -198,7 +331,7 @@ class AkunWaliHalamanTest extends TestCase
 
         Livewire::test(ManageAkunWali::class)
             ->mountAction(TestAction::make('aktifkanKembali')->table($wali->fresh()))
-            ->tap(fn ($halaman) => $this->assertSame('primary', $halaman->instance()->getMountedAction()?->getModalSubmitAction()?->getColor()))
+            ->tap(fn ($halaman) => $this->assertSame('primary', $this->halamanDari($halaman)->getMountedAction()?->getModalSubmitAction()?->getColor()))
             ->callMountedAction()
             ->assertNotified('Akun Wali diaktifkan kembali.');
         $this->assertSame(Akun::STATUS_AKTIF, $wali->fresh()->status);
