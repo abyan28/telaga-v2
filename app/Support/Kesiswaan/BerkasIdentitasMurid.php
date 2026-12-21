@@ -19,7 +19,9 @@ class BerkasIdentitasMurid
     /**
      * Dokumen yang berlaku untuk satu jenis, atau null jika belum ada sama sekali.
      *
-     * @return array{nama: string, sumber: string, url: string}|null
+     * Mengembalikan juga ukuran berkas (byte) dan penanda PDF, untuk pratinjau di tab Dokumen (Task 14.20).
+     *
+     * @return array{nama: string, sumber: string, url: string, ukuran: int, pdf: bool}|null
      */
     public static function berlaku(Murid $murid, KodeJenisDokumen $jenis): ?array
     {
@@ -30,6 +32,8 @@ class BerkasIdentitasMurid
                 'nama' => $susulan->nama_berkas_asli,
                 'sumber' => 'Unggahan setelah PPDB',
                 'url' => route('berkas', ['jenis' => 'dokumen-murid', 'id' => $susulan->id, 'v' => md5($susulan->berkas)]),
+                'ukuran' => $susulan->ukuran,
+                'pdf' => str_ends_with(strtolower($susulan->berkas), '.pdf'),
             ];
         }
 
@@ -43,6 +47,8 @@ class BerkasIdentitasMurid
             'nama' => $ppdb->nama_berkas_asli,
             'sumber' => 'Formulir PPDB',
             'url' => route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $ppdb->id]),
+            'ukuran' => $ppdb->ukuran,
+            'pdf' => str_ends_with(strtolower($ppdb->berkas), '.pdf'),
         ];
     }
 }

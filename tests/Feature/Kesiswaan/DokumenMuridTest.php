@@ -146,6 +146,35 @@ class DokumenMuridTest extends TestCase
         $this->assertFalse($guru->can('lihatDokumen', $this->anak));
     }
 
+    public function test_pratinjau_gambar_kecil_dimuat_malas_dan_pdf_tampil_sebagai_kartu(): void
+    {
+        $gambar = $this->unggah($this->operator, 'kk-gambar.jpg');
+        // Berkas PDF susulan: dokumen_murid dibuat langsung karena unggahan lewat action hanya memproses gambar.
+        $pdf = DokumenMurid::query()->create([
+            'murid_id' => $this->anak->id,
+            'jenis' => KodeJenisDokumen::AktaKelahiran,
+            'berkas' => 'dokumen-murid/akta-uji.pdf',
+            'nama_berkas_asli' => 'akta-uji.pdf',
+            'ukuran' => 2_621_440,
+            'diunggah_oleh_id' => $this->operator->id,
+        ]);
+        $this->assertTrue(BerkasIdentitasMurid::berlaku($this->anak, KodeJenisDokumen::AktaKelahiran)['pdf']);
+
+        $html = Livewire::actingAs($this->operator)->test(LihatMurid::class, ['record' => $this->anak->id])->html();
+
+        // Gambar: gambar kecil malas lewat rute berkas privat, bukan tautan publik ke storage.
+        $this->assertStringContainsString('loading="lazy"', $html);
+        $this->assertStringContainsString(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $gambar->id, 'v' => md5($gambar->berkas)]), $html);
+        $this->assertStringNotContainsString('/storage/', $html);
+        // PDF: kartu berikon dengan ukuran, dibuka di tab baru, tanpa gambar kecil.
+        $this->assertStringContainsString('akta-uji.pdf', $html);
+        $this->assertStringContainsString('PDF · 2,5 MB', $html);
+        $this->assertStringContainsString('Buka PDF', $html);
+        $this->assertStringNotContainsString('Pratinjau Akta Kelahiran', $html);
+        $this->assertStringContainsString('Pratinjau Kartu Keluarga', $html);
+        $this->assertSame('dokumen-murid/akta-uji.pdf', $pdf->berkas);
+    }
+
     public function test_wali_mengunggah_dari_halaman_data_tambahan(): void
     {
         Livewire::actingAs($this->wali)->test(DataTambahanMurid::class, ['murid' => $this->anak])

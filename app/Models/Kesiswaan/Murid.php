@@ -29,6 +29,7 @@ use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
 use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Keuangan\KeringananMurid;
+use App\Models\Keuangan\PembayaranTagihan;
 use App\Models\Keuangan\Tabungan;
 use App\Models\Keuangan\Tagihan;
 use App\Models\Ppdb\Pendaftaran;
@@ -45,6 +46,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
@@ -317,6 +319,17 @@ class Murid extends Model
     public function tagihan(): HasMany
     {
         return $this->hasMany(Tagihan::class, 'murid_id');
+    }
+
+    /**
+     * Bagian pembayaran yang masuk ke tagihan murid ini, satu baris per tagihan yang dibayar (Task 14.20). Pembayaran
+     * yang juga membayar tagihan saudara hanya menampilkan jumlah untuk anak ini.
+     *
+     * @return HasManyThrough<PembayaranTagihan, Tagihan, $this>
+     */
+    public function bagianPembayaran(): HasManyThrough
+    {
+        return $this->hasManyThrough(PembayaranTagihan::class, Tagihan::class, 'murid_id', 'tagihan_id');
     }
 
     /**

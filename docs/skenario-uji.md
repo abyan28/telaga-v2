@@ -244,7 +244,7 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### C1. Melihat profil murid 💻 📱 [done]
 
-1. ✅ Masuk `operator`, buka Murid, buka satu murid. → Kepala berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, jenis kelamin. Tab: Ringkasan, Orang Tua/Wali, Keterangan Lain, Data Tambahan, Buku Induk, Dokumen, Riwayat Kelas, Surat. Tab dengan isian wajib kosong diberi angka merah.
+1. ✅ Masuk `operator`, buka Murid, buka satu murid. → Kepala berisi foto atau inisial, nama, status, NIS, NISN, kelas, usia, jenis kelamin. Tab: Ringkasan, Orang Tua/Wali, Keterangan Lain, Data Tambahan, Buku Induk, Dokumen, Keuangan, Riwayat Kelas, Surat. Tab dengan isian wajib kosong diberi angka merah.
 
 ### C2. Mengubah data murid [done]
 
@@ -598,7 +598,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 
 ### D4. Keringanan per murid dan tunggakan 💻 [done]
 
-1. Masuk `bendahara`, buka `Naura Anindita Setiawan`, tab Keringanan, Ajukan Keringanan.
+1. Masuk `bendahara`, buka `Naura Anindita Setiawan`, tab Keuangan, bagian Keringanan, Ajukan Keringanan.
 2. ❌ Isi Berlaku Untuk `SPP`, Kategori `Yatim`, Mulai Berlaku `Desember 2026`, Alasan `Ayah meninggal dunia`, lalu Persen `0`; lalu Persen `100`; lalu Persen `50` dengan Alasan dikosongkan. → Ditolak.
 3. ✅ SPP 50%, Yatim, `Ayah meninggal dunia`, mulai Desember 2026. → Menunggu persetujuan, tagihan belum berubah, tombol Setujui tidak ada.
 4. ❌ Ajukan lagi keringanan SPP untuk Naura. → Ditolak.
@@ -606,7 +606,7 @@ Yang menunggu: `wali` (Rp50.000, Outbound Aisyah), serta `wali04` (Zahra), `wali
 6. ❌ Sisa `0`, lalu sisa `2000000`. → Ditolak.
 7. ❌ Sisa `800000`, lalu ubah satu angka pembagian menjadi Rp1.000 lebih besar dari usulan. → Ditolak.
 8. ✅ Sisa `800000`, pembagian usulan dibiarkan (total pengurangan Rp210.000). → Tagihan terbaru dikurangi dulu, kas tidak berubah.
-9. ❌ Masuk `guru`, buka murid. → Tab Keringanan tidak ada.
+9. ❌ Masuk `guru`, buka murid. → Tab Keuangan tidak ada.
 
 ### D5. Jenis tagihan 💻 [done]
 
@@ -1145,7 +1145,7 @@ Siapkan ulang data uji bila sudah terlalu berantakan.
 
 Pakai **Daffa Nugroho Anggraini** (akun `wali15`, saldo tabungan Rp257.000). Tagihan yang belum dibayar: SPP Oktober, November, dan Desember 2026 (masing-masing Rp160.000), Buku Kegiatan Kelompok B Rp85.000, Rekreasi Akhir Semester Rp125.000. Belum punya keringanan.
 
-1. ✅ Masuk `bendahara`, buka Daffa, tab Keringanan, Ajukan Keringanan: SPP 25%, kategori Yatim, alasan `Ayah meninggal dunia`, mulai Desember 2026. → Menunggu persetujuan.
+1. ✅ Masuk `bendahara`, buka Daffa, tab Keuangan, bagian Keringanan, Ajukan Keringanan: SPP 25%, kategori Yatim, alasan `Ayah meninggal dunia`, mulai Desember 2026. → Menunggu persetujuan.
 2. ✅ Masuk `kepala`, setujui keringanan itu. → SPP Desember Daffa turun dari Rp160.000 menjadi Rp120.000.
 3. ✅ Masuk `wali15`, Tagihan, Unggah Bukti: SPP Oktober dan November (Rp320.000), Bank Asal `Bank BCA`, Foto `foto.jpg`, tanggal hari ini. `bendahara` mengesahkan. → Kedua SPP Lunas.
 4. ✅ `bendahara`, Catat Pembayaran untuk Daffa: SPP Desember, Tunai, `120000`. → Lunas, ada kuitansi.

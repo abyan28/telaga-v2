@@ -11,14 +11,19 @@ use App\Enums\Kesiswaan\AlasanKeluar;
 use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Ppdb\KodeJenisDokumen;
+use App\Enums\Sistem\Izin;
+use App\Enums\Sistem\LingkupData;
 use App\Filament\Forms\DatePicker;
 use App\Filament\Forms\Select;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Kesiswaan\Murid\MuridInfolist;
 use App\Filament\Resources\Kesiswaan\Murid\MuridResource;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\KeringananRelationManager;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PembayaranRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\PenempatanRelationManager;
 use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\SuratRelationManager;
+use App\Filament\Resources\Kesiswaan\Murid\RelationManagers\TagihanRelationManager;
+use App\Filament\Resources\Keuangan\SaldoTabungan\SaldoTabunganResource;
 use App\Filament\Support\AksiKartu;
 use App\Filament\Support\DenganAksiDiKartu;
 use App\Filament\Support\DenganTabAsal;
@@ -26,7 +31,11 @@ use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\KerangkaProfil;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Sistem\Akun;
 use App\Support\Kesiswaan\BerkasIdentitasMurid;
+use App\Support\Keuangan\BukuTabungan;
+use App\Support\Keuangan\RingkasanKeuanganMurid;
+use App\Support\Rupiah;
 use Carbon\Carbon;
 use Closure;
 use Filament\Actions\Action;
@@ -38,11 +47,14 @@ use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Filament\Resources\Resource;
+use Filament\Schemas\Components\Livewire;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Tabs\Tab;
 use Filament\Schemas\Components\Utilities\Get;
+use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Str;
 
@@ -65,6 +77,13 @@ class LihatMurid extends ViewRecord
         /** @var Murid */
         return $this->getRecord();
     }
+
+    /**
+     * Ringkasan keuangan murid (Task 14.20), disimpan selama satu permintaan.
+     *
+     * @var array{belumDibayar: int, lewatJatuhTempo: int}|null
+     */
+    private ?array $ringkasanKeuangan = null;
 
     /**
      * Judul halaman: nama murid.
@@ -117,14 +136,15 @@ class LihatMurid extends ViewRecord
     }
 
     /**
-     * Relation manager halaman Lihat: Riwayat Kelas, Surat, dan Keringanan tampil sebagai tab profil, bukan di bawah rincian.
-     * Halaman Ubah tidak menampilkannya (MuridResource::getRelations() kosong).
+     * Relation manager halaman Lihat: Riwayat Kelas dan Surat tampil sebagai tab profil, bukan di bawah rincian.
+     * Tagihan, Pembayaran, dan Keringanan ada di dalam tab Keuangan (tabKeuangan). Halaman Ubah tidak menampilkannya
+     * (MuridResource::getRelations() kosong).
      *
      * @return array<int, class-string>
      */
     protected function getAllRelationManagers(): array
     {
-        return [PenempatanRelationManager::class, SuratRelationManager::class, KeringananRelationManager::class];
+        return [PenempatanRelationManager::class, SuratRelationManager::class];
     }
 
     /**
@@ -138,8 +158,92 @@ class LihatMurid extends ViewRecord
             ->columns(1)
             ->components([
                 MuridInfolist::kepala(),
-                KerangkaProfil::tabs([...MuridInfolist::tab(), $this->tabDokumen(), ...$this->tabRelasi()]),
+                KerangkaProfil::tabs([...MuridInfolist::tab(), $this->tabDokumen(), $this->tabKeuangan(), ...$this->tabRelasi()]),
             ]);
+    }
+
+    /**
+     * Tab Keuangan (Task 14.20): ringkasan, tabel Tagihan, tabel Pembayaran, dua puluh mutasi tabungan terakhir, dan
+     * Keringanan. Isinya dimuat saat tab dibuka (tabel adalah komponen Livewire yang lazy), dan tiap bagian mengikuti
+     * izinnya sendiri: tagihan, pembayaran, tabungan (saldo untuk wali kelas, ditambah mutasi untuk pemegang semua
+     * kelas), dan keringanan. Tab tersembunyi bila tidak ada satu pun yang boleh dilihat.
+     */
+    private function tabKeuangan(): Tab
+    {
+        $murid = $this->murid();
+        $data = $this->getRelationManagerLivewireData();
+        $manager = fn (string $kelas): Livewire => Livewire::make($kelas, [...$data, ...$kelas::getDefaultProperties()])
+            ->key($kelas)
+            ->visible(fn (): bool => $kelas::canViewForRecord($murid, static::class));
+        $tagihan = fn (): bool => TagihanRelationManager::canViewForRecord($murid, static::class);
+
+        return Tab::make('Keuangan')
+            ->key('keuangan')
+            ->icon('lucide-wallet')
+            ->visible(fn (): bool => $tagihan()
+                || PembayaranRelationManager::canViewForRecord($murid, static::class)
+                || KeringananRelationManager::canViewForRecord($murid, static::class)
+                || $this->saldoTabunganTerlihat())
+            ->schema([
+                KerangkaProfil::kartu('Ringkasan Keuangan', 'lucide-wallet', [
+                    TextEntry::make('keuangan_belum_dibayar')->label('Belum Dibayar')
+                        ->state(fn (): string => Rupiah::format($this->ringkasanKeuangan()['belumDibayar']))
+                        ->visible($tagihan),
+                    TextEntry::make('keuangan_lewat_jatuh_tempo')->label('Lewat Jatuh Tempo')
+                        ->state(fn (): string => Rupiah::format($this->ringkasanKeuangan()['lewatJatuhTempo']))
+                        ->color(fn (): ?string => $this->ringkasanKeuangan()['lewatJatuhTempo'] > 0 ? 'danger' : null)
+                        ->visible($tagihan),
+                    TextEntry::make('keuangan_saldo_tabungan')->label('Saldo Tabungan')
+                        ->state(fn (): string => Rupiah::format(app(BukuTabungan::class)->saldo($murid)))
+                        ->visible(fn (): bool => $this->saldoTabunganTerlihat()),
+                ], 3)->columnSpanFull(),
+                $manager(TagihanRelationManager::class),
+                $manager(PembayaranRelationManager::class),
+                KerangkaProfil::kartu('Mutasi Tabungan (20 Terakhir)', 'lucide-hand-coins', [
+                    View::make('filament.keuangan.mutasi-tabungan')
+                        ->viewData(fn (): array => ['baris' => array_slice(app(BukuTabungan::class)->riwayat($murid), 0, 20)]),
+                ], 1)->columnSpanFull()
+                    ->visible(fn (): bool => $this->mutasiTabunganTerlihat())
+                    ->headerActions([
+                        Action::make('lihatSemuaMutasi')
+                            ->label('Lihat Semua')
+                            ->icon('lucide-external-link')
+                            ->color('gray')
+                            ->url(fn (): string => SaldoTabunganResource::getUrl()),
+                    ]),
+                $manager(KeringananRelationManager::class),
+            ]);
+    }
+
+    /**
+     * Ringkasan tagihan murid ini, dihitung sekali per permintaan.
+     *
+     * @return array{belumDibayar: int, lewatJatuhTempo: int}
+     */
+    private function ringkasanKeuangan(): array
+    {
+        return $this->ringkasanKeuangan ??= app(RingkasanKeuanganMurid::class)->hitung($this->murid());
+    }
+
+    /**
+     * Apakah akun ini boleh melihat saldo tabungan murid ini: semua murid untuk `tabungan.lihat`, murid kelasnya untuk
+     * wali kelas dengan `tabungan.lihat_kelas`.
+     */
+    private function saldoTabunganTerlihat(): bool
+    {
+        $akun = Auth::user();
+
+        return $akun instanceof Akun && Murid::query()->tabunganDapatDilihatOleh($akun)->whereKey($this->murid()->id)->exists();
+    }
+
+    /**
+     * Apakah akun ini boleh melihat mutasi tabungan: hanya pemegang izin semua kelas. Wali kelas hanya melihat saldo.
+     */
+    private function mutasiTabunganTerlihat(): bool
+    {
+        $akun = Auth::user();
+
+        return $akun instanceof Akun && $akun->lingkupIzin(Izin::TabunganLihatKelas) === LingkupData::Semua;
     }
 
     /**
@@ -160,10 +264,12 @@ class LihatMurid extends ViewRecord
     {
         $berlaku = fn (): ?array => BerkasIdentitasMurid::berlaku($this->murid(), $jenis);
 
+        // Gambar tampil sebagai gambar kecil yang dapat dibesarkan, PDF sebagai kartu berikon (Task 14.20).
         return KerangkaProfil::kartu($jenis->nama(), 'lucide-file-text', [
-            TextEntry::make("{$jenis->value}_berkas")->label('Berkas')->state(fn (): string => $berlaku()['nama'] ?? 'Belum ada'),
-            TextEntry::make("{$jenis->value}_sumber")->label('Asal')->state(fn (): string => $berlaku()['sumber'] ?? '-'),
-        ])->headerActions([
+            View::make('filament.murid.pratinjau-dokumen')
+                ->viewData(fn (): array => ['berkas' => $berlaku(), 'jenis' => $jenis->nama()])
+                ->columnSpanFull(),
+        ], 1)->headerActions([
             Action::make("lihat_{$jenis->value}")
                 ->label('Lihat')
                 ->icon('lucide-eye')
