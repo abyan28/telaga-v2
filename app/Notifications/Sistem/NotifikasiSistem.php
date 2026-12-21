@@ -41,6 +41,26 @@ abstract class NotifikasiSistem extends Notification implements ShouldQueue
     abstract public function pesan(): string;
 
     /**
+     * Rincian untuk kotak di email (label di kiri, nilai di kanan), misalnya anak, nominal, dan jatuh tempo.
+     * Kosong berarti email tidak memakai kotak rincian dan memuat seluruh `pesan()` sebagai kalimat (Task 14.29).
+     *
+     * @return array<string, string>
+     */
+    public function rincian(): array
+    {
+        return [];
+    }
+
+    /**
+     * Kalimat pengantar di email. Bawaannya `pesan()`; turunan yang punya rincian menggantinya dengan kalimat pendek
+     * agar data tidak tampil dua kali.
+     */
+    public function pengantarEmail(): string
+    {
+        return $this->pesan();
+    }
+
+    /**
      * Teks isian pengguna (alasan, catatan) sebagai kalimat utuh: diberi titik jika belum berakhir dengan tanda baca,
      * agar tidak menyambung dengan kalimat berikutnya.
      */
@@ -115,7 +135,7 @@ abstract class NotifikasiSistem extends Notification implements ShouldQueue
     }
 
     /**
-     * Isi email: sapaan, judul sebagai subjek, pesan sebagai isi, dan tombol ke halaman tujuan.
+     * Isi email: sapaan, judul sebagai subjek, pesan sebagai isi, kotak rincian bila ada, dan tombol ke halaman tujuan.
      */
     public function toMail(object $notifiable): MailMessage
     {
@@ -124,7 +144,8 @@ abstract class NotifikasiSistem extends Notification implements ShouldQueue
         $surat = (new MailMessage)
             ->subject($this->judul())
             ->greeting($penerima === '' ? "Assalamu'alaikum" : "Assalamu'alaikum, {$penerima}")
-            ->line($this->pesan());
+            ->line($this->pengantarEmail());
+        $surat->viewData['rincian'] = $this->rincian();
 
         if ($this->url() !== null) {
             $surat->action('Buka', url($this->url()));

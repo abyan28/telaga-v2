@@ -48,6 +48,30 @@ class TagihanBaru extends NotifikasiSistem
     }
 
     /**
+     * Rincian di email: nama tagihan, setiap anak beserta nominalnya, dan jatuh tempo.
+     *
+     * @return array<string, string>
+     */
+    public function rincian(): array
+    {
+        $baris = ['Tagihan' => $this->namaTagihan];
+
+        foreach ($this->anak as $satu) {
+            $baris[$satu['nama']] = $satu['nominal'];
+        }
+
+        return [...$baris, 'Jatuh Tempo' => $this->jatuhTempo];
+    }
+
+    /**
+     * Kalimat pengantar email, karena datanya sudah ada di kotak rincian.
+     */
+    public function pengantarEmail(): string
+    {
+        return 'Tagihan baru sudah terbit. Rinciannya ada di bawah ini.';
+    }
+
+    /**
      * Halaman Tagihan portal wali (spec 3.9).
      */
     public function url(): ?string

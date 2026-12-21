@@ -91,6 +91,27 @@ class Pengaturan
     }
 
     /**
+     * Alamat mutlak logo untuk email (Task 14.29): logo yang diunggah, atau logo bawaan `public/images/logo-ra.png` bila belum ada.
+     * Email dibuka di luar situs, jadi alamatnya harus lengkap dengan alamat dasar dari `APP_URL`.
+     */
+    public function urlLogoEmail(): string
+    {
+        $url = $this->urlLogo() ?? '/images/logo-ra.png';
+
+        return str_starts_with($url, 'http') ? $url : rtrim((string) config('app.url'), '/').'/'.ltrim($url, '/');
+    }
+
+    /**
+     * Nomor WhatsApp sekolah untuk baris bantuan di kaki email, atau null bila belum diisi.
+     */
+    public function nomorBantuan(): ?string
+    {
+        $nomor = preg_replace('/\D/', '', (string) $this->ambil(KunciPengaturan::KontakWhatsapp));
+
+        return $nomor === '' ? null : $nomor;
+    }
+
+    /**
      * Salinan pembaca yang memakai nilai draf, untuk pratinjau. Tidak menyimpan apa pun; nilai null kembali ke bawaan.
      *
      * @param  array<string, mixed>  $draf  dikunci nama pengaturan

@@ -52,6 +52,31 @@ class PembayaranSah extends NotifikasiSistem
     }
 
     /**
+     * Rincian di email: jumlah, tanggal, nomor kuitansi (bila ada), tagihan yang dibayar, dan sisa tunggakan.
+     *
+     * @return array<string, string>
+     */
+    public function rincian(): array
+    {
+        return array_filter([
+            'Jumlah' => $this->jumlah,
+            'Sumber' => $this->dariTabungan ? 'Tabungan' : null,
+            'Tanggal' => $this->tanggal,
+            'Nomor Kuitansi' => $this->nomorKuitansi,
+            'Untuk' => implode(', ', $this->rincian),
+            'Sisa Tunggakan' => $this->sisaTunggakan,
+        ], fn (?string $nilai): bool => $nilai !== null && $nilai !== '');
+    }
+
+    /**
+     * Kalimat pengantar email, karena datanya sudah ada di kotak rincian.
+     */
+    public function pengantarEmail(): string
+    {
+        return 'Pembayaran Anda sudah kami terima dan dinyatakan Sah. Rinciannya ada di bawah ini.';
+    }
+
+    /**
      * Halaman Tagihan portal wali (spec 3.9).
      */
     public function url(): ?string

@@ -1,4 +1,4 @@
-/* Tampilan email TELAGA (Task 12.11): latar hijau muda, kartu putih, warna utama hijau telaga #0e6b63. */
+/* Tampilan email TELAGA (Task 12.11, 14.29): latar kertas hangat #FAF7F1, pita hijau telaga #0e6b63, kartu putih, kotak rincian #F3EEE4, garis #E4DDCF. */
 
 /* Base */
 
@@ -12,8 +12,8 @@ body *:not(html):not(style):not(br):not(tr):not(code) {
 
 body {
     -webkit-text-size-adjust: none;
-    background-color: #eef8f6;
-    color: #52525b;
+    background-color: #faf7f1;
+    color: #3f3a30;
     height: 100%;
     line-height: 1.4;
     margin: 0;
@@ -40,7 +40,7 @@ a img {
 /* Typography */
 
 h1 {
-    color: #18181b;
+    color: #1f1b13;
     font-size: 18px;
     font-weight: bold;
     margin-top: 0;
@@ -82,7 +82,7 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #eef8f6;
+    background-color: #faf7f1;
     margin: 0;
     padding: 0;
     width: 100%;
@@ -100,25 +100,14 @@ img {
 /* Header */
 
 .header {
-    padding: 25px 0;
+    background-color: #0e6b63;
+    padding: 28px 16px 24px;
     text-align: center;
 }
 
 .header a {
-    color: #073834;
-    font-size: 19px;
-    font-weight: bold;
+    color: #ffffff;
     text-decoration: none;
-}
-
-/* Logo */
-
-.logo {
-    height: auto;
-    margin-bottom: 10px;
-    max-height: 72px;
-    max-width: 200px;
-    width: auto;
 }
 
 /* Body */
@@ -127,11 +116,11 @@ img {
     -premailer-cellpadding: 0;
     -premailer-cellspacing: 0;
     -premailer-width: 100%;
-    background-color: #eef8f6;
-    border-bottom: 1px solid #eef8f6;
-    border-top: 1px solid #eef8f6;
+    background-color: #faf7f1;
+    border-bottom: 1px solid #faf7f1;
+    border-top: 1px solid #faf7f1;
     margin: 0;
-    padding: 0;
+    padding: 0 12px;
     width: 100%;
 }
 
@@ -140,11 +129,11 @@ img {
     -premailer-cellspacing: 0;
     -premailer-width: 570px;
     background-color: #ffffff;
-    border-color: #badfd8;
+    border-color: #e4ddcf;
     border-radius: 12px;
+    border-style: solid;
     border-width: 1px;
-    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px -1px rgba(0, 0, 0, 0.1);
-    margin: 0 auto;
+    margin: 24px auto 0;
     padding: 0;
     width: 570px;
 }
@@ -156,13 +145,16 @@ img {
 /* Subcopy */
 
 .subcopy {
-    border-top: 1px solid #e4e4e7;
+    border-top: 1px solid #e4ddcf;
     margin-top: 25px;
     padding-top: 25px;
 }
 
 .subcopy p {
-    font-size: 14px;
+    color: #6b6558;
+    font-size: 12px;
+    line-height: 1.5em;
+    overflow-wrap: anywhere;
 }
 
 /* Footer */
@@ -178,7 +170,7 @@ img {
 }
 
 .footer p {
-    color: #52525b;
+    color: #6b6558;
     font-size: 12px;
     text-align: center;
 }
@@ -269,13 +261,13 @@ img {
 /* Panels */
 
 .panel {
-    border-left: #18181b solid 4px;
+    border-left: #0e6b63 solid 4px;
     margin: 21px 0;
 }
 
 .panel-content {
-    background-color: #fafafa;
-    color: #52525b;
+    background-color: #f3eee4;
+    color: #3f3a30;
     padding: 16px;
 }
 

@@ -9,7 +9,9 @@ use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\LogAktivitas;
+use App\Notifications\Keuangan\TagihanBaru;
 use App\Support\PenerimaNotifikasi;
+use App\Support\Pengaturan;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Config;
@@ -126,15 +128,68 @@ class NotifikasiTest extends TestCase
         $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
 
         $tanpaLogo = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
-        $this->assertStringNotContainsString('<img', $tanpaLogo);
+        $this->assertStringContainsString(rtrim((string) config('app.url'), '/').'/images/logo-ra.png', $tanpaLogo);
 
         app(SimpanPengaturan::class)->handle($admin, ['nama_sekolah' => 'RA Al Kautsar', 'alamat' => 'Jalan Melati 1', 'logo' => 'logo/sekolah.png']);
         $html = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
 
-        $this->assertStringContainsString('logo/sekolah.png', $html);
+        $this->assertStringContainsString(rtrim((string) config('app.url'), '/').'/storage/logo/sekolah.png', $html);
+        $this->assertStringNotContainsString('logo-ra.png', $html);
         $this->assertStringContainsString('RA Al Kautsar', $html);
         $this->assertStringContainsString('Jalan Melati 1', $html);
         $this->assertStringContainsString('#0e6b63', $html);
+    }
+
+    /**
+     * Task 14.29: baris bantuan di kaki email mengikuti Pengaturan (WhatsApp), dan hilang bila nomornya kosong.
+     */
+    public function test_baris_bantuan_email_mengikuti_nomor_whatsapp_di_pengaturan(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+        $admin = Akun::factory()->berperan(PeranBawaan::Admin)->create();
+        $simpan = app(SimpanPengaturan::class);
+
+        $simpan->handle($admin, ['kontak_whatsapp' => '081234567890']);
+        $html = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
+        $this->assertStringContainsString('Butuh bantuan? Hubungi sekolah di WhatsApp', $html);
+        $this->assertStringContainsString('https://wa.me/6281234567890', $html);
+
+        $kosong = \Mockery::mock(Pengaturan::class)->makePartial();
+        $kosong->shouldReceive('nomorBantuan')->andReturn(null);
+        $this->app->instance(Pengaturan::class, $kosong);
+        $html = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
+        $this->assertStringNotContainsString('Butuh bantuan?', $html);
+        $this->assertStringContainsString('Mohon tidak membalas email ini.', $html);
+    }
+
+    /**
+     * Task 14.29: email berdata memakai kotak rincian, dan nominalnya ditulis tanpa spasi (Rp250.000).
+     */
+    public function test_email_tagihan_baru_memuat_kotak_rincian(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Bu Rina']);
+
+        $surat = (new TagihanBaru('SPP Januari 2027', [['nama' => 'Aisyah', 'nominal' => 'Rp250.000']], '10/01/2027'))->toMail($wali);
+        $html = (string) $surat->render();
+
+        $this->assertStringContainsString('class="rincian"', $html);
+        foreach (['SPP Januari 2027', 'Aisyah', 'Rp250.000', 'Jatuh Tempo', '10/01/2027', "Assalamu'alaikum, Bu Rina"] as $teks) {
+            $this->assertStringContainsString($teks, html_entity_decode($html, ENT_QUOTES));
+        }
+        $this->assertStringNotContainsString('Rp 250.000', $html);
+        $this->assertStringNotContainsString('Nama pengguna', $html);
+    }
+
+    /**
+     * Task 14.29: email tanpa rincian tidak memakai kotak rincian.
+     */
+    public function test_email_tanpa_rincian_tidak_memakai_kotak(): void
+    {
+        $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
+
+        $html = (string) (new NotifikasiUji(denganEmail: true))->toMail($wali)->render();
+
+        $this->assertStringNotContainsString('class="rincian"', $html);
     }
 
     public function test_admin_dicari_hanya_dari_akun_aktif_berperan_admin(): void

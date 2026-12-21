@@ -1,5 +1,6 @@
 @php($pengaturan = app(\App\Support\Pengaturan::class))
 @php($namaSekolah = $pengaturan->namaSekolah() ?: $pengaturan->namaAplikasi())
+@php($nomorBantuan = $pengaturan->nomorBantuan())
 <x-mail::layout>
     {{-- Kepala --}}
     <x-slot:header>
@@ -23,7 +24,7 @@
     {{-- Kaki --}}
     <x-slot:footer>
         <x-mail::footer>
-            {{ $namaSekolah }}. Email ini dikirim otomatis oleh {{ $pengaturan->namaAplikasi() }}. Mohon tidak membalas email ini.
+            {{ $namaSekolah }}.@if ($nomorBantuan !== null) Butuh bantuan? Hubungi sekolah di WhatsApp {{ $nomorBantuan }}.@endif Email ini dikirim otomatis oleh {{ $pengaturan->namaAplikasi() }}. Mohon tidak membalas email ini.
         </x-mail::footer>
     </x-slot:footer>
 </x-mail::layout>

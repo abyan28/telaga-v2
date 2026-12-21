@@ -125,8 +125,10 @@ Sekitar 600–1.000 email per bulan, dengan puncak sekitar 400 dalam sehari, mis
 - Email yang gagal dicoba ulang tiga kali dengan jeda 1 menit, 10 menit, lalu 1 jam. Setelah itu email dianggap gagal dan masuk tabel bawaan `failed_jobs`.
 
 ### Tampilan email
-- Semua email memakai satu tampilan (`resources/views/vendor/mail`): kepala berisi logo dan nama sekolah (hanya nama jika logo belum diunggah), kartu putih di atas latar hijau muda, tombol berwarna utama sistem, tautan cadangan berteks kecil, dan kaki berisi nama serta alamat sekolah dan keterangan bahwa email dikirim otomatis.
-- Tampilan terang saja, tanpa mode gelap. Logo dipanggil lewat alamat publik (`APP_URL`), sehingga baru tampil di kotak masuk setelah sistem terpasang di alamat sungguhan.
+- Semua email memakai satu tampilan (`resources/views/vendor/mail`, Task 14.29): kepala berupa pita hijau Telaga berisi logo di lingkaran putih, nama sekolah, dan subjudul "Sistem Administrasi Sekolah TELAGA"; kartu putih di atas latar kertas hangat `#FAF7F1`; sapaan "Assalamu'alaikum, [nama]"; tombol utama besar di tengah; tautan cadangan berteks kecil yang dapat dipatahkan; dan kaki berisi nama serta alamat sekolah, baris "Butuh bantuan? Hubungi sekolah di WhatsApp [nomor]" (nomor dari Pengaturan, tanpa baris bila kosong), dan keterangan bahwa email dikirim otomatis.
+- Email yang memuat data (Tagihan Baru, Pembayaran Sah, Pembayaran Ditolak) menampilkannya di kotak rincian berlatar `#F3EEE4`: label di kiri, nilai di kanan. Kelas notifikasinya mengisi `rincian()` dan `pengantarEmail()`.
+- Logo memakai logo yang diunggah di Pengaturan, atau logo bawaan `public/images/logo-ra.png` bila belum ada (`Pengaturan::urlLogoEmail()`), selalu beralamat mutlak dari `APP_URL`.
+- Tampilan terang saja, tanpa mode gelap. Gambar baru terbuka dari kotak masuk bila `APP_URL` berupa alamat yang dapat dijangkau penerima, sehingga di komputer pengembang hanya tampil saat email dibuka di komputer itu, dan email sungguhan diperiksa saat pemasangan (Task P.6). Di lokal, isi email diperiksa lewat `storage/logs/laravel.log`.
 
 ### Daftar email gagal
 - Admin punya halaman daftar email gagal, berisi waktu, penerima, jenis email, dan alasan gagal.

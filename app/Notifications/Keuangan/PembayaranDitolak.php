@@ -48,6 +48,30 @@ class PembayaranDitolak extends NotifikasiSistem
     }
 
     /**
+     * Rincian di email: jumlah, tanggal, tagihan yang hendak dibayar, alasan penolakan, dan sisa tunggakan.
+     *
+     * @return array<string, string>
+     */
+    public function rincian(): array
+    {
+        return [
+            'Jumlah' => $this->jumlah,
+            'Tanggal' => $this->tanggal,
+            'Untuk' => implode(', ', $this->rincian),
+            'Alasan' => self::kalimat($this->alasan),
+            'Sisa Tunggakan' => $this->sisaTunggakan,
+        ];
+    }
+
+    /**
+     * Kalimat pengantar email, karena datanya sudah ada di kotak rincian.
+     */
+    public function pengantarEmail(): string
+    {
+        return 'Bukti transfer Anda belum dapat kami terima. Rinciannya ada di bawah ini.';
+    }
+
+    /**
      * Halaman Tagihan portal wali (spec 3.9).
      */
     public function url(): ?string
