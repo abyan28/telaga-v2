@@ -14,11 +14,11 @@ use Illuminate\Support\Carbon;
  * @property string $berkas
  * @property int $ukuran
  * @property string $nama_kegiatan
- * @property Carbon $tanggal_kegiatan
  * @property int $diunggah_oleh_id
+ * @property Carbon $created_at
  */
 #[Table('foto_galeri')]
-#[Fillable(['berkas', 'ukuran', 'nama_kegiatan', 'tanggal_kegiatan', 'diunggah_oleh_id'])]
+#[Fillable(['berkas', 'ukuran', 'nama_kegiatan', 'diunggah_oleh_id'])]
 class FotoGaleri extends Model
 {
     /**
@@ -28,6 +28,6 @@ class FotoGaleri extends Model
      */
     protected function casts(): array
     {
-        return ['tanggal_kegiatan' => 'date', 'ukuran' => 'integer'];
+        return ['ukuran' => 'integer'];
     }
 }

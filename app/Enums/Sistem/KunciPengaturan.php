@@ -2,6 +2,7 @@
 
 namespace App\Enums\Sistem;
 
+use App\Actions\Beranda\SimpanFotoKartu;
 use App\Enums\Beranda\BagianSitus;
 use App\Enums\Beranda\GambarFasilitas;
 use App\Enums\Beranda\GambarPembiasaan;
@@ -262,12 +263,14 @@ enum KunciPengaturan: string
                 '*.kegiatan' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
             ],
             self::SitusPembiasaan => [
-                '' => ['array', 'max:8'], '*' => ['array:gambar,judul,keterangan'], '*.gambar' => ['required', Rule::enum(GambarPembiasaan::class)],
+                '' => ['array', 'max:8'], '*' => ['array:gambar,judul,keterangan,foto'], '*.gambar' => ['required', Rule::enum(GambarPembiasaan::class)],
                 '*.judul' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
+                '*.foto' => ['nullable', 'string', 'regex:'.SimpanFotoKartu::POLA_LOKASI],
             ],
             self::SitusFasilitas => [
-                '' => ['array', 'max:8'], '*' => ['array:gambar,nama,keterangan'], '*.gambar' => ['required', Rule::enum(GambarFasilitas::class)],
+                '' => ['array', 'max:8'], '*' => ['array:gambar,nama,keterangan,foto'], '*.gambar' => ['required', Rule::enum(GambarFasilitas::class)],
                 '*.nama' => ['required', 'string', 'max:60'], '*.keterangan' => ['nullable', 'string', 'max:200'],
+                '*.foto' => ['nullable', 'string', 'regex:'.SimpanFotoKartu::POLA_LOKASI],
             ],
             self::MedsosInstagram, self::MedsosFacebook, self::MedsosYoutube => ['' => ['nullable', 'string', 'max:255', 'url:https']],
             self::TitikPeta => ['' => ['array'], 'lintang' => ['required', 'numeric', 'between:-90,90'], 'bujur' => ['required', 'numeric', 'between:-180,180']],

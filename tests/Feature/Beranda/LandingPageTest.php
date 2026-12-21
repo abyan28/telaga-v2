@@ -197,7 +197,7 @@ class LandingPageTest extends TestCase
         $this->atur(KunciPengaturan::SitusJadwalHarian, [['jam' => '07:30', 'kegiatan' => 'Jadwal Pagi', 'keterangan' => null]]);
         $berita = app(SimpanBerita::class)->handle($operator, ['judul' => 'Berita Uji', 'isi' => '<p>Isi.</p>']);
         app(UbahStatusBerita::class)->handle($operator, $berita, StatusBerita::Terbit);
-        app(UnggahFotoGaleri::class)->handle($operator, [UploadedFile::fake()->image('a.jpg')], 'Senam', today()->toDateString());
+        app(UnggahFotoGaleri::class)->handle($operator, [UploadedFile::fake()->image('a.jpg')], 'Senam');
 
         $html = str_replace("\r\n", "\n", (string) $this->get('/')->getContent());
         $kaki = (string) substr($html, (int) strpos($html, '<footer class="kaki">'));

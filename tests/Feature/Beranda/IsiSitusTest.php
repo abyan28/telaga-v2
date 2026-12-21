@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Beranda;
 
+use App\Actions\Beranda\SimpanFotoKartu;
 use App\Actions\Beranda\SimpanFotoPembuka;
 use App\Actions\Sistem\SimpanPengaturan;
 use App\Enums\Beranda\GambarPembiasaan;
@@ -355,6 +356,143 @@ class IsiSitusTest extends TestCase
         Livewire::test(IsiHalaman::class)->callAction(TestAction::make('hapusFotoPembuka')->schemaComponent('foto', 'form'));
         Storage::disk('public')->assertMissing($kedua);
         $this->assertNull(app(Pengaturan::class)->ambil(KunciPengaturan::SitusFotoPembuka));
+    }
+
+    /**
+     * Task 14.30: foto sendiri kartu dikecilkan, diberi nama acak, dan hanya dapat disimpan pemegang izin situs.
+     */
+    public function test_foto_kartu_dikecilkan_dan_hanya_untuk_pemegang_izin(): void
+    {
+        $lokasi = app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->image('a.jpg', 3000, 2000));
+
+        $this->assertMatchesRegularExpression(SimpanFotoKartu::POLA_LOKASI, $lokasi);
+        Storage::disk('public')->assertExists($lokasi);
+        $this->assertSame(1000, getimagesizefromstring(Storage::disk('public')->get($lokasi))[0]);
+
+        $this->assertThrows(
+            fn () => app(SimpanFotoKartu::class)->handle(Akun::factory()->berperan(PeranBawaan::Guru)->create(), UploadedFile::fake()->image('a.jpg')),
+            AuthorizationException::class,
+        );
+        $this->assertThrows(
+            fn () => app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->create('a.pdf', 5, 'application/pdf')),
+            ValidationException::class,
+        );
+        $this->assertCount(1, Storage::disk('public')->allFiles());
+    }
+
+    /**
+     * Task 14.30: lokasi foto kartu harus berpola foto kartu, tidak boleh menunjuk berkas lain.
+     */
+    public function test_lokasi_foto_kartu_yang_bukan_foto_kartu_ditolak(): void
+    {
+        foreach (['../.env', 'foto_situs/2026/12/'.str_repeat('a', 40).'.jpg', 'foto_kartu/2026/12/pendek.jpg', 'foto_kartu/../x.jpg'] as $lokasi) {
+            $this->assertThrows(
+                fn () => $this->simpan(['situs_fasilitas' => [['gambar' => 'kelas', 'nama' => 'Ruang', 'keterangan' => null, 'foto' => $lokasi]]]),
+                ValidationException::class,
+            );
+        }
+
+        $this->assertNull(app(Pengaturan::class)->tersimpan(KunciPengaturan::SitusFasilitas));
+    }
+
+    /**
+     * Task 14.30: kartu berfoto memakai foto (lazy, berukuran tetap), kartu tanpa foto tetap memakai ilustrasi bawaan.
+     */
+    public function test_landing_memakai_foto_sendiri_dan_ilustrasi_bawaan_per_kartu(): void
+    {
+        $foto = app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->image('a.jpg', 800, 600));
+        $this->simpan([
+            'situs_pembiasaan' => [
+                ['gambar' => 'salam', 'judul' => 'Salam Pagi', 'keterangan' => null, 'foto' => $foto],
+                ['gambar' => 'doa', 'judul' => 'Doa Bersama', 'keterangan' => null],
+            ],
+            'situs_fasilitas' => [
+                ['gambar' => 'kelas', 'nama' => 'Ruang Kelas', 'keterangan' => null, 'foto' => $foto],
+                ['gambar' => 'bermain', 'nama' => 'Halaman', 'keterangan' => null],
+            ],
+        ]);
+
+        $html = $this->get('/')->assertOk()->getContent();
+
+        $this->assertSame(2, substr_count($html, '/storage/'.$foto));
+        $this->assertStringContainsString('class="foto-kartu" src="/storage/'.$foto.'"', $html);
+        $this->assertStringContainsString('loading="lazy"', $html);
+        $this->assertStringContainsString('width="400" height="300"', $html);
+        $this->assertSame(1, preg_match_all('/<article class="adab">\s*<svg/', $html));
+        $this->assertSame(1, preg_match_all('/<div class="gb">\s*<svg/', $html));
+        $this->assertSame(1, preg_match_all('/<div class="gb">\s*<img/', $html));
+    }
+
+    /**
+     * Task 14.30: foto yang tidak dipakai lagi (kartu dihapus atau kembali ke ilustrasi bawaan) ikut dihapus dari disk.
+     */
+    public function test_foto_kartu_yang_tidak_dipakai_lagi_dihapus_dari_disk(): void
+    {
+        $satu = app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->image('a.jpg'));
+        $dua = app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->image('b.jpg'));
+        $tiga = app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->image('c.jpg'));
+        $this->simpan(['situs_pembiasaan' => [
+            ['gambar' => 'salam', 'judul' => 'Satu', 'keterangan' => null, 'foto' => $satu],
+            ['gambar' => 'doa', 'judul' => 'Dua', 'keterangan' => null, 'foto' => $dua],
+            ['gambar' => 'wudhu', 'judul' => 'Tiga', 'keterangan' => null, 'foto' => $tiga],
+        ]]);
+
+        // Kartu satu diganti foto lain, kartu dua kembali ke ilustrasi, kartu tiga dihapus.
+        $baru = app(SimpanFotoKartu::class)->handle($this->operator, UploadedFile::fake()->image('d.jpg'));
+        $this->simpan(['situs_pembiasaan' => [
+            ['gambar' => 'salam', 'judul' => 'Satu', 'keterangan' => null, 'foto' => $baru],
+            ['gambar' => 'doa', 'judul' => 'Dua', 'keterangan' => null],
+        ]]);
+
+        Storage::disk('public')->assertMissing([$satu, $dua, $tiga]);
+        Storage::disk('public')->assertExists($baru);
+    }
+
+    /**
+     * Task 14.30: Isi Halaman memuat pilihan Ilustrasi bawaan atau Foto sendiri, dan unggahan disimpan lewat form.
+     */
+    public function test_form_isi_halaman_menyimpan_foto_sendiri_kartu(): void
+    {
+        $this->actingAs($this->operator);
+
+        $halaman = Livewire::test(IsiHalaman::class)
+            ->fillForm(['situs_fasilitas' => [['sumber' => 'foto', 'gambar' => 'kelas', 'nama' => 'Ruang Kelas', 'keterangan' => '', 'foto' => [UploadedFile::fake()->image('kelas.jpg', 1600, 1200)]]]])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $kartu = app(Pengaturan::class)->tersimpan(KunciPengaturan::SitusFasilitas)[0];
+        $this->assertMatchesRegularExpression(SimpanFotoKartu::POLA_LOKASI, $kartu['foto']);
+        Storage::disk('public')->assertExists($kartu['foto']);
+
+        // Dibuka ulang: kartu berfoto memilih Foto sendiri. Dikembalikan ke ilustrasi: foto dihapus dari disk.
+        Livewire::test(IsiHalaman::class)
+            ->assertFormSet(function (array $state): void {
+                $this->assertSame('foto', reset($state['situs_fasilitas'])['sumber']);
+            })
+            ->fillForm(['situs_fasilitas' => [['sumber' => 'bawaan', 'gambar' => 'kelas', 'nama' => 'Ruang Kelas', 'keterangan' => '']]])
+            ->call('simpan')
+            ->assertHasNoFormErrors();
+
+        $this->assertArrayNotHasKey('foto', app(Pengaturan::class)->tersimpan(KunciPengaturan::SitusFasilitas)[0]);
+        Storage::disk('public')->assertMissing($kartu['foto']);
+    }
+
+    /**
+     * Task 14.30: Pratinjau menampilkan foto kartu yang baru dipilih sebelum disimpan, dan tidak menyimpan apa pun.
+     */
+    public function test_pratinjau_menampilkan_foto_kartu_yang_belum_disimpan(): void
+    {
+        $this->actingAs($this->operator);
+
+        $uji = Livewire::test(IsiHalaman::class)
+            ->fillForm(['situs_fasilitas' => [['sumber' => 'foto', 'gambar' => 'kelas', 'nama' => 'Ruang Kelas', 'keterangan' => '', 'foto' => [UploadedFile::fake()->image('kelas.jpg', 800, 600)]]]]);
+        $halaman = $uji->instance();
+        $this->assertInstanceOf(IsiHalaman::class, $halaman);
+        $html = $halaman->htmlPratinjau();
+
+        $this->assertMatchesRegularExpression('/<div class="gb">\s*<img src="[^"]+"/', $html);
+        $this->assertNull(app(Pengaturan::class)->tersimpan(KunciPengaturan::SitusFasilitas));
+        $this->assertSame([], Storage::disk('public')->allFiles());
     }
 
     public function test_foto_pembuka_ditolak_untuk_peran_lain_dan_berkas_bukan_gambar(): void

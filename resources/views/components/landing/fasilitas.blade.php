@@ -6,7 +6,13 @@
         <div class="fasilitas-grid geser" data-urut="zoom">
             @foreach ($fasilitas as $satu)
                 <article class="fas">
-                    <div class="gb"><x-landing.ilustrasi :nama="'fasilitas-'.$satu['gambar']" /></div>
+                    <div class="gb">
+                        @if ($satu['foto_url'] ?? null)
+                            <img src="{{ $satu['foto_url'] }}" alt="{{ $satu['nama'] }}" width="400" height="300" loading="lazy" decoding="async">
+                        @else
+                            <x-landing.ilustrasi :nama="'fasilitas-'.$satu['gambar']" />
+                        @endif
+                    </div>
                     <div>
                         <h3>{{ $satu['nama'] }}</h3>
                         @if ($satu['keterangan'] ?? null)

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Pages\Beranda;
 
+use App\Actions\Beranda\SimpanFotoKartu;
 use App\Actions\Beranda\SimpanFotoPembuka;
 use App\Actions\Beranda\SimpanKaryaAnak;
 use App\Actions\Sistem\SimpanPengaturan;
@@ -25,6 +26,7 @@ use App\Support\Pengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\TagsInput;
 use Filament\Forms\Components\Textarea;
@@ -38,6 +40,7 @@ use Filament\Schemas\Components\EmbeddedSchema;
 use Filament\Schemas\Components\Form;
 use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Illuminate\Http\UploadedFile;
@@ -125,6 +128,14 @@ class IsiHalaman extends Page
             KunciPengaturan::SitusJadwalHarian, KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas,
         ] as $daftar) {
             $isi[$daftar->value] = (array) $isi[$daftar->value];
+        }
+
+        // Pilihan sumber gambar kartu mengikuti isi tersimpan: berfoto sendiri bila ada fotonya, selain itu ilustrasi bawaan.
+        foreach ([KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas] as $daftar) {
+            $isi[$daftar->value] = array_map(
+                fn (mixed $kartu): mixed => is_array($kartu) ? [...$kartu, 'sumber' => filled($kartu['foto'] ?? null) ? 'foto' : 'bawaan'] : $kartu,
+                $isi[$daftar->value],
+            );
         }
 
         $this->form->fill($isi);
@@ -254,7 +265,7 @@ class IsiHalaman extends Page
                         ]),
                 ]),
 
-                KerangkaProfil::tabForm('Pembiasaan Islami', 'lucide-hand-heart', 'Kartu pembiasaan dengan ilustrasi pilihan, paling banyak 8. Bagian ini tidak tampil jika kosong.', null, [
+                KerangkaProfil::tabForm('Pembiasaan Islami', 'lucide-hand-heart', 'Kartu pembiasaan dengan ilustrasi bawaan atau foto sendiri, paling banyak 8. Bagian ini tidak tampil jika kosong.', null, [
                     $this->isianJudul(BagianSitus::Pembiasaan),
                     Repeater::make(KunciPengaturan::SitusPembiasaan->value)
                         ->label('Pembiasaan')
@@ -265,13 +276,13 @@ class IsiHalaman extends Page
                         ->itemLabel(fn (array $state): ?string => $state['judul'] ?? null)
                         ->columns(2)
                         ->schema([
-                            Select::make('gambar')->label('Ilustrasi')->options(GambarPembiasaan::pilihan())->required()->native(false),
+                            ...$this->isianGambarKartu(GambarPembiasaan::pilihan()),
                             TextInput::make('judul')->label('Judul')->required()->maxLength(60)->extraInputAttributes(ValidasiPeramban::atribut()),
                             Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(200)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
                         ]),
                 ]),
 
-                KerangkaProfil::tabForm('Fasilitas', 'lucide-house', 'Kartu fasilitas dengan ilustrasi pilihan, paling banyak 8. Bagian ini tidak tampil jika kosong.', null, [
+                KerangkaProfil::tabForm('Fasilitas', 'lucide-house', 'Kartu fasilitas dengan ilustrasi bawaan atau foto sendiri, paling banyak 8. Bagian ini tidak tampil jika kosong.', null, [
                     $this->isianJudul(BagianSitus::Fasilitas),
                     Repeater::make(KunciPengaturan::SitusFasilitas->value)
                         ->label('Fasilitas')
@@ -282,7 +293,7 @@ class IsiHalaman extends Page
                         ->itemLabel(fn (array $state): ?string => $state['nama'] ?? null)
                         ->columns(2)
                         ->schema([
-                            Select::make('gambar')->label('Ilustrasi')->options(GambarFasilitas::pilihan())->required()->native(false),
+                            ...$this->isianGambarKartu(GambarFasilitas::pilihan()),
                             TextInput::make('nama')->label('Nama')->required()->maxLength(60)->extraInputAttributes(ValidasiPeramban::atribut()),
                             Textarea::make('keterangan')->label('Keterangan')->rows(2)->maxLength(200)->columnSpanFull()->extraInputAttributes(ValidasiPeramban::atribut()),
                         ]),
@@ -342,6 +353,41 @@ class IsiHalaman extends Page
                     $this->isianJudul(BagianSitus::Ajakan),
                 ]),
             ])]);
+    }
+
+    /**
+     * Pilihan gambar satu kartu Pembiasaan Islami atau Fasilitas (Task 14.30): ilustrasi bawaan, atau foto sendiri yang
+     * dikecilkan dan dikompres saat disimpan. Ilustrasi tetap tersimpan sebagai cadangan, sehingga kartu tanpa foto
+     * memakainya. Berkas fotonya diperiksa isinya di `SimpanFotoKartu`, bukan hanya dari ekstensi.
+     *
+     * @param  array<string, string>  $ilustrasi  nilai => nama ilustrasi bawaan
+     * @return list<Component>
+     */
+    private function isianGambarKartu(array $ilustrasi): array
+    {
+        return [
+            Radio::make('sumber')->label('Gambar')
+                ->options(['bawaan' => 'Ilustrasi bawaan', 'foto' => 'Foto sendiri'])
+                ->default('bawaan')
+                ->inline()
+                ->live()
+                ->dehydrated(false)
+                ->columnSpanFull(),
+            Select::make('gambar')->label('Ilustrasi')->options($ilustrasi)->default(array_key_first($ilustrasi))->required()->native(false)
+                ->visible(fn (Get $get): bool => $get('sumber') !== 'foto')
+                ->dehydratedWhenHidden(),
+            FileUpload::make('foto')->label('Foto')
+                ->helperText('JPG, PNG, atau WebP, paling besar 10 MB. Foto dikecilkan otomatis. Foto yang menampilkan wajah anak mengikuti kebijakan sekolah, sama seperti Galeri.')
+                ->image()
+                ->imagePreviewHeight('160')
+                ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp'])
+                ->maxSize(10240)
+                ->disk('public')
+                ->visibility('public')
+                ->visible(fn (Get $get): bool => $get('sumber') === 'foto')
+                ->required(fn (Get $get): bool => $get('sumber') === 'foto')
+                ->saveUploadedFileUsing(fn (UploadedFile $file): string => app(SimpanFotoKartu::class)->handle(JalankanAksi::pelaku(), $file)),
+        ];
     }
 
     /**

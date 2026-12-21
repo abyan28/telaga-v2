@@ -305,8 +305,8 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `situs_program_kelas` | Daftar kelompok, paling banyak 4: usia, nama, keterangan, dan butir program (paling banyak 6) | kosong | 13 |
 | `situs_kegiatan` | Daftar kegiatan belajar, paling banyak 9: ikon, judul, dan keterangan | kosong | 13 |
 | `situs_jadwal_harian` | Daftar jadwal sehari, paling banyak 10: jam, kegiatan, dan keterangan. Ditampilkan urut jam | kosong | 13 |
-| `situs_pembiasaan` | Daftar pembiasaan islami, paling banyak 8: ilustrasi, judul, dan keterangan | kosong | 13 |
-| `situs_fasilitas` | Daftar fasilitas, paling banyak 8: ilustrasi, nama, dan keterangan | kosong | 13 |
+| `situs_pembiasaan` | Daftar pembiasaan islami, paling banyak 8: ilustrasi bawaan, foto sendiri (lokasi `foto_kartu/…`, opsional), judul, dan keterangan | kosong | 13 |
+| `situs_fasilitas` | Daftar fasilitas, paling banyak 8: ilustrasi bawaan, foto sendiri (lokasi `foto_kartu/…`, opsional), nama, dan keterangan | kosong | 13 |
 | `kontak_whatsapp` | Teks, angka saja 9 sampai 14 digit | 085119500027 | 13 (tampil sebagai `0851-1950-0027` lewat `FormatNomorTelepon`; juga tombol WhatsApp, lewat `https://wa.me/6285119500027`). Sekolah tidak punya isian telepon terpisah |
 | `kontak_email` | Teks | kosong | 13 |
 | `kontak_jam_layanan` | Teks | kosong | 13 |
@@ -1711,11 +1711,10 @@ Terkait `docs/alur-dan-aturan.md` bagian 13. Isi landing page selain berita dan 
 | `berkas` | VARCHAR(255) | ya | Lokasi berkas hasil pengecilan |
 | `ukuran` | INT UNSIGNED | ya | Dalam byte |
 | `nama_kegiatan` | VARCHAR(150) | ya | |
-| `tanggal_kegiatan` | DATE | ya | |
 | `diunggah_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
 | `created_at`, `updated_at` | | | |
 
-- Indeks: `tanggal_kegiatan`.
+- Urutan tampil: waktu unggah terbaru lebih dulu; foto dari satu kali unggahan memakai waktu yang sama dan tetap berurutan menurut `id`. Tanggal kegiatan dihapus (Task 14.30).
 - Foto boleh dihapus permanen. Berkasnya ikut dihapus dari penyimpanan.
 
 ## Peta antarmodul

@@ -29,6 +29,7 @@ use Filament\Actions\Testing\TestAction;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
@@ -85,12 +86,12 @@ class BeritaGaleriTest extends TestCase
     public function test_peran_lain_ditolak_oleh_semua_action(): void
     {
         $berita = $this->berita();
-        $foto = app(UnggahFotoGaleri::class)->handle($this->operator, [UploadedFile::fake()->image('a.jpg')], 'Senam', today()->toDateString())[0];
+        $foto = app(UnggahFotoGaleri::class)->handle($this->operator, [UploadedFile::fake()->image('a.jpg')], 'Senam')[0];
 
         $this->ditolak(fn () => app(SimpanBerita::class)->handle($this->guru, ['judul' => 'X', 'isi' => '<p>x</p>']));
         $this->ditolak(fn () => app(UbahStatusBerita::class)->handle($this->guru, $berita, StatusBerita::Terbit));
         $this->ditolak(fn () => app(HapusBerita::class)->handle($this->guru, $berita));
-        $this->ditolak(fn () => app(UnggahFotoGaleri::class)->handle($this->guru, [UploadedFile::fake()->image('b.jpg')], 'Senam', today()->toDateString()));
+        $this->ditolak(fn () => app(UnggahFotoGaleri::class)->handle($this->guru, [UploadedFile::fake()->image('b.jpg')], 'Senam'));
         $this->ditolak(fn () => app(HapusFotoGaleri::class)->handle($this->guru, $foto));
         $this->ditolak(fn () => app(SimpanKaryaAnak::class)->tambah($this->guru, UploadedFile::fake()->image('c.png')));
         $this->ditolak(fn () => app(SimpanKaryaAnak::class)->hapus($this->guru, 'karya_anak/x.png'));
@@ -212,7 +213,6 @@ class BeritaGaleriTest extends TestCase
             ->callAction('unggah', [
                 'berkas' => [UploadedFile::fake()->image('a.jpg', 3000, 2000), UploadedFile::fake()->image('b.png')],
                 'nama_kegiatan' => 'Manasik Haji',
-                'tanggal_kegiatan' => today()->toDateString(),
             ])
             ->assertHasNoActionErrors();
 
@@ -229,10 +229,9 @@ class BeritaGaleriTest extends TestCase
     public function test_satu_foto_ditolak_membatalkan_semuanya(): void
     {
         $this->ditolak(fn () => app(UnggahFotoGaleri::class)->handle(
-            $this->operator, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->create('b.pdf', 5, 'application/pdf')], 'Senam', today()->toDateString(),
+            $this->operator, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->create('b.pdf', 5, 'application/pdf')], 'Senam',
         ));
-        $this->ditolak(fn () => app(UnggahFotoGaleri::class)->handle($this->operator, [UploadedFile::fake()->image('a.jpg')], 'Senam', today()->addDay()->toDateString()));
-        $this->ditolak(fn () => app(UnggahFotoGaleri::class)->handle($this->operator, [UploadedFile::fake()->image('a.jpg')], ' ', today()->toDateString()));
+        $this->ditolak(fn () => app(UnggahFotoGaleri::class)->handle($this->operator, [UploadedFile::fake()->image('a.jpg')], ' '));
 
         $this->assertSame(0, FotoGaleri::query()->count());
         $this->assertSame([], Storage::disk('public')->allFiles());
@@ -241,16 +240,49 @@ class BeritaGaleriTest extends TestCase
     public function test_landing_page_memuat_dua_belas_foto_terbaru(): void
     {
         foreach (range(1, 14) as $ke) {
-            FotoGaleri::query()->create([
-                'berkas' => "foto_situs/{$ke}.jpg", 'ukuran' => 1, 'nama_kegiatan' => "Kegiatan {$ke}",
-                'tanggal_kegiatan' => today()->subDays(14 - $ke), 'diunggah_oleh_id' => $this->operator->id,
+            $foto = new FotoGaleri([
+                'berkas' => "foto_situs/{$ke}.jpg", 'ukuran' => 1, 'nama_kegiatan' => "Kegiatan {$ke}", 'diunggah_oleh_id' => $this->operator->id,
             ]);
+            $foto->created_at = now()->subDays(14 - $ke);
+            $foto->save();
         }
 
         $nama = array_column(app(IsiSitus::class)->galeri(), 'keterangan');
         $this->assertCount(12, $nama);
         $this->assertSame('Kegiatan 14', $nama[0]);
         $this->assertSame('Kegiatan 3', $nama[11]);
+    }
+
+    /**
+     * Task 14.30: foto dari satu kali unggahan tetap berurutan seperti saat dipilih, dan unggahan yang lebih baru tampil lebih dulu.
+     */
+    public function test_galeri_diurutkan_menurut_waktu_unggah_dan_satu_unggahan_tetap_berurutan(): void
+    {
+        $unggah = app(UnggahFotoGaleri::class);
+
+        $this->travelTo(now()->subDay());
+        $unggah->handle($this->operator, [UploadedFile::fake()->image('a.jpg'), UploadedFile::fake()->image('b.jpg')], 'Kemarin');
+        $this->travelBack();
+        $unggah->handle($this->operator, [UploadedFile::fake()->image('c.jpg'), UploadedFile::fake()->image('d.jpg')], 'Hari Ini');
+
+        $urutan = FotoGaleri::query()->orderBy('id')->get();
+        $this->assertCount(1, $urutan->where('nama_kegiatan', 'Hari Ini')->pluck('created_at')->unique());
+        $this->assertSame(
+            ['Hari Ini', 'Hari Ini', 'Kemarin', 'Kemarin'],
+            array_column(app(IsiSitus::class)->galeri(), 'keterangan'),
+        );
+        $hariIni = $urutan->where('nama_kegiatan', 'Hari Ini')->pluck('berkas')->values();
+        $this->assertSame($hariIni->map(fn (string $b): string => Storage::disk('public')->url($b))->all(), array_slice(array_column(app(IsiSitus::class)->galeri(), 'url'), 0, 2));
+    }
+
+    public function test_tabel_galeri_tidak_punya_isian_dan_kolom_tanggal_kegiatan(): void
+    {
+        $this->assertFalse(Schema::hasColumn('foto_galeri', 'tanggal_kegiatan'));
+        $this->actingAs($this->operator);
+
+        Livewire::test(DaftarFotoGaleri::class)
+            ->assertTableColumnExists('created_at')
+            ->assertTableColumnDoesNotExist('tanggal_kegiatan');
     }
 
     public function test_karya_anak_paling_banyak_empat_dan_dapat_dihapus(): void

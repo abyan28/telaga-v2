@@ -1137,6 +1137,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Susunan dan tampilan landing page 
 - Bagian yang belum ada isinya tidak ditampilkan.
 - Nama sekolah, logo, alamat, dan NPSN diambil dari pengaturan sekolah. Nama sekolah, alamat, dan kota wajib diisi dan tidak dapat dikosongkan lagi. NSM dan NPSN boleh kosong selama masih diurus (keputusan pemilik projek, 2026-12-12). Daftar kolom yang diisi Operator ada di tabel `pengaturan` di `docs/database.md`.
 - Perubahan isi landing page langsung tampil, tanpa persetujuan Kepala RA.
+- Kartu Pembiasaan Islami dan Fasilitas memakai ilustrasi bawaan atau foto sendiri (pilihan Operator per kartu, Task 14.30). Foto yang menampilkan wajah anak mengikuti kebijakan yang sama dengan Galeri (sekolah yang menentukan). Foto yang tidak dipakai lagi dihapus dari penyimpanan saat Isi Halaman disimpan.
 - Program Kelas, Kegiatan Belajar, Sehari di sekolah (jadwal), Pembiasaan Islami, dan Fasilitas diisi Operator sebagai daftar. Daftar yang kosong membuat bagiannya tidak tampil (keputusan pemilik projek, 2026-12-08).
 - Judul dan kalimat pengantar setiap bagian, serta kalimat ajakan di kaki halaman, boleh diubah Operator. Isian yang dikosongkan memakai bawaan (keputusan pemilik projek, 2026-12-08).
 - Langkah Mendaftar tidak diisi Operator. Isinya mengikuti alur PPDB di bagian 5, dan nominal biaya pendaftaran diambil dari jenis tagihannya.
@@ -1155,7 +1156,7 @@ Izin bawaan untuk bagian ini ada di bagian 1. Susunan dan tampilan landing page 
 - Berita tidak dikirim lewat email dan tidak dibuatkan notifikasi.
 
 ### Galeri
-- Operator mengunggah foto kegiatan beserta nama kegiatan dan tanggalnya.
+- Operator mengunggah foto kegiatan beserta nama kegiatannya. Tanggal kegiatan tidak dicatat (Task 14.30): galeri di landing page dan di tabel diurutkan menurut waktu unggah terbaru, dan foto dari satu kali unggahan tetap berurutan.
 - Foto kegiatan untuk lampiran rapor (bagian 9) tidak otomatis masuk galeri. Foto rapor hanya dilihat wali murid yang bersangkutan, sedangkan galeri dapat dilihat siapa saja.
 - Foto galeri boleh dihapus.
 

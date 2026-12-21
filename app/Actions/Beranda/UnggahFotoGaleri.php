@@ -28,36 +28,41 @@ class UnggahFotoGaleri
      * @param  array<int|string, UploadedFile>  $berkas
      * @return list<FotoGaleri>
      */
-    public function handle(Akun $pelaku, array $berkas, string $namaKegiatan, ?string $tanggal): array
+    public function handle(Akun $pelaku, array $berkas, string $namaKegiatan): array
     {
         Gate::forUser($pelaku)->authorize('situs.kelola');
 
-        $isian = Validator::make(['berkas' => $berkas, 'nama_kegiatan' => trim($namaKegiatan), 'tanggal_kegiatan' => $tanggal], [
+        $isian = Validator::make(['berkas' => $berkas, 'nama_kegiatan' => trim($namaKegiatan)], [
             'berkas' => ['required', 'array', 'min:1'],
             'nama_kegiatan' => ['required', 'string', 'max:150'],
-            'tanggal_kegiatan' => ['required', 'date', 'before_or_equal:today'],
         ], [
             'berkas.required' => 'Pilih foto yang akan diunggah.',
-            'tanggal_kegiatan.before_or_equal' => 'Tanggal kegiatan tidak boleh sesudah hari ini.',
-        ], ['nama_kegiatan' => 'Nama kegiatan', 'tanggal_kegiatan' => 'Tanggal kegiatan'])->validate();
+        ], ['nama_kegiatan' => 'Nama kegiatan'])->validate();
 
         return DB::transaction(function () use ($pelaku, $berkas, $isian): array {
             $hasil = [];
+            // Satu waktu untuk satu kali unggahan, agar fotonya tetap berurutan seperti saat dipilih.
+            $waktu = now();
 
             foreach ($berkas as $satu) {
-                $hasil[] = $this->simpan->handle($satu, JenisBerkas::FotoSitus, fn (BerkasTersimpan $tersimpan): FotoGaleri => FotoGaleri::query()->create([
-                    'berkas' => $tersimpan->lokasi,
-                    'ukuran' => $tersimpan->ukuran,
-                    'nama_kegiatan' => $isian['nama_kegiatan'],
-                    'tanggal_kegiatan' => $isian['tanggal_kegiatan'],
-                    'diunggah_oleh_id' => $pelaku->id,
-                ]));
+                $hasil[] = $this->simpan->handle($satu, JenisBerkas::FotoSitus, function (BerkasTersimpan $tersimpan) use ($pelaku, $isian, $waktu): FotoGaleri {
+                    $foto = new FotoGaleri([
+                        'berkas' => $tersimpan->lokasi,
+                        'ukuran' => $tersimpan->ukuran,
+                        'nama_kegiatan' => $isian['nama_kegiatan'],
+                        'diunggah_oleh_id' => $pelaku->id,
+                    ]);
+                    $foto->created_at = $waktu;
+                    $foto->updated_at = $waktu;
+                    $foto->save();
+
+                    return $foto;
+                });
             }
 
             $jumlah = count($hasil);
             $this->catat->handle(AksiLog::GaleriUnggah, "mengunggah {$jumlah} foto galeri {$isian['nama_kegiatan']}", $hasil[0], nilaiBaru: [
                 'nama_kegiatan' => $isian['nama_kegiatan'],
-                'tanggal_kegiatan' => $isian['tanggal_kegiatan'],
                 'jumlah' => $jumlah,
             ], pelaku: $pelaku);
 

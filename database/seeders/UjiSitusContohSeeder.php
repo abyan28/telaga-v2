@@ -150,7 +150,6 @@ class UjiSitusContohSeeder extends Seeder
                 $operator,
                 [$this->gambar("FOTO {$ke}", $ke, tegak: $ke % 2 === 1)],
                 'Kegiatan Contoh '.($ke + 1),
-                today()->subDays($ke * 7)->toDateString(),
             );
         }
     }

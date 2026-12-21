@@ -2,6 +2,7 @@
 
 namespace App\Support\Beranda;
 
+use App\Actions\Beranda\SimpanFotoKartu;
 use App\Actions\Ppdb\SyaratUsiaPpdb;
 use App\Enums\Beranda\BagianSitus;
 use App\Enums\Beranda\GambarPembiasaan;
@@ -143,7 +144,7 @@ class IsiSitus
     /**
      * Kartu Pembiasaan Islami.
      *
-     * @return list<array{gambar: string, judul: string, keterangan: ?string}>
+     * @return list<array{gambar: string, judul: string, keterangan: ?string, foto_url: ?string}>
      */
     public function pembiasaan(): array
     {
@@ -151,18 +152,33 @@ class IsiSitus
         return array_map(function (array $kartu): array {
             $kartu['gambar'] = GambarPembiasaan::PENGGANTI_LAMA[$kartu['gambar'] ?? ''] ?? ($kartu['gambar'] ?? '');
 
-            return $kartu;
+            return $this->denganFoto($kartu);
         }, $this->daftar(KunciPengaturan::SitusPembiasaan));
     }
 
     /**
      * Kartu Fasilitas.
      *
-     * @return list<array{gambar: string, nama: string, keterangan: ?string}>
+     * @return list<array{gambar: string, nama: string, keterangan: ?string, foto_url: ?string}>
      */
     public function fasilitas(): array
     {
-        return $this->daftar(KunciPengaturan::SitusFasilitas);
+        return array_map(fn (array $kartu): array => $this->denganFoto($kartu), $this->daftar(KunciPengaturan::SitusFasilitas));
+    }
+
+    /**
+     * Menambahkan `foto_url` pada kartu: alamat foto sendiri, atau null bila kartu memakai ilustrasi bawaan. Pratinjau
+     * mengisi `foto_url` lebih dulu untuk foto yang baru dipilih dan belum disimpan.
+     *
+     * @param  array<string, mixed>  $kartu
+     * @return array<string, mixed>
+     */
+    private function denganFoto(array $kartu): array
+    {
+        $foto = $kartu['foto'] ?? null;
+        $kartu['foto_url'] = $kartu['foto_url'] ?? (is_string($foto) && preg_match(SimpanFotoKartu::POLA_LOKASI, $foto) === 1 ? $this->urlBerkas($foto) : null);
+
+        return $kartu;
     }
 
     /**
@@ -242,13 +258,13 @@ class IsiSitus
     }
 
     /**
-     * Foto galeri terbaru menurut tanggal kegiatan.
+     * Foto galeri terbaru menurut waktu unggah. Foto dari satu kali unggahan tetap berurutan.
      *
      * @return list<array{url: string, keterangan: string}>
      */
     public function galeri(): array
     {
-        return array_values(FotoGaleri::query()->orderByDesc('tanggal_kegiatan')->orderByDesc('id')->limit(self::JUMLAH_FOTO)->get()
+        return array_values(FotoGaleri::query()->orderByDesc('created_at')->orderBy('id')->limit(self::JUMLAH_FOTO)->get()
             ->map(fn (FotoGaleri $foto): array => ['url' => (string) $this->urlBerkas($foto->berkas), 'keterangan' => $foto->nama_kegiatan])
             ->all());
     }

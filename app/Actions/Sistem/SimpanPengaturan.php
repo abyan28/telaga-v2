@@ -2,6 +2,7 @@
 
 namespace App\Actions\Sistem;
 
+use App\Actions\Beranda\SimpanFotoKartu;
 use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Sistem\Akun;
@@ -177,8 +178,9 @@ class SimpanPengaturan
         $bersih = $this->periksa($nilai);
         $kodeKelompok = (string) Str::uuid();
         $logoLama = null;
+        $fotoKartuLepas = [];
 
-        DB::transaction(function () use ($pelaku, $bersih, $kodeKelompok, &$logoLama) {
+        DB::transaction(function () use ($pelaku, $bersih, $kodeKelompok, &$logoLama, &$fotoKartuLepas) {
             foreach ($bersih as $kunci => $baru) {
                 $kunciEnum = KunciPengaturan::from($kunci);
                 $baris = BarisPengaturan::query()->where('kunci', $kunci)->lockForUpdate()->first();
@@ -189,6 +191,10 @@ class SimpanPengaturan
                 }
 
                 $tersimpan = BarisPengaturan::query()->updateOrCreate(['kunci' => $kunci], ['nilai' => $baru]);
+
+                if (in_array($kunciEnum, [KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas], true)) {
+                    $fotoKartuLepas = [...$fotoKartuLepas, ...array_diff(self::fotoKartu($lama), self::fotoKartu($baru))];
+                }
 
                 if ($kunciEnum === KunciPengaturan::Logo && is_string($lama) && $lama !== '') {
                     $logoLama = $lama;
@@ -212,6 +218,27 @@ class SimpanPengaturan
         if ($logoLama !== null) {
             Storage::disk('public')->delete($logoLama);
         }
+
+        // Foto kartu yang tidak dipakai lagi (kartu dihapus atau kembali ke ilustrasi bawaan) ikut dihapus dari disk.
+        foreach ($fotoKartuLepas as $lokasi) {
+            Storage::disk('public')->delete($lokasi);
+        }
+    }
+
+    /**
+     * Lokasi foto sendiri yang dipakai daftar kartu Pembiasaan Islami atau Fasilitas. Hanya lokasi berpola sah yang dihitung.
+     *
+     * @return list<string>
+     */
+    private static function fotoKartu(mixed $daftar): array
+    {
+        if (! is_array($daftar)) {
+            return [];
+        }
+
+        $lokasi = array_map(fn (mixed $kartu): mixed => is_array($kartu) ? ($kartu['foto'] ?? null) : null, $daftar);
+
+        return array_values(array_filter($lokasi, fn (mixed $satu): bool => is_string($satu) && preg_match(SimpanFotoKartu::POLA_LOKASI, $satu) === 1));
     }
 
     /**

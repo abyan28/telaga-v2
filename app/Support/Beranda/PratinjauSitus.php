@@ -33,7 +33,7 @@ class PratinjauSitus
     {
         Gate::authorize('situs.kelola');
 
-        $draf = $this->lengkapi($this->simpan->rapikanDraf($isian));
+        $draf = $this->lengkapi($this->simpan->rapikanDraf($this->fotoKartuBaru($isian)));
         $situs = new IsiSitus($this->pengaturan->denganDraf($draf));
 
         return $this->tanpaSkrip(view('beranda.landing', $situs->halaman() + ['pratinjau' => true])->render());
@@ -67,6 +67,55 @@ class PratinjauSitus
     private function tanpaSkrip(string $html): string
     {
         return (string) preg_replace(['#<script\b[^>]*>.*?</script>#is', '#<link rel="modulepreload"[^>]*>#i'], '', $html);
+    }
+
+    /**
+     * Foto sendiri kartu Pembiasaan Islami dan Fasilitas yang baru dipilih dan belum disimpan belum punya lokasi di disk,
+     * jadi ditampilkan lewat alamat sementaranya.
+     *
+     * @param  array<string, mixed>  $isian
+     * @return array<string, mixed>
+     */
+    private function fotoKartuBaru(array $isian): array
+    {
+        foreach ([KunciPengaturan::SitusPembiasaan, KunciPengaturan::SitusFasilitas] as $kunci) {
+            if (! is_array($isian[$kunci->value] ?? null)) {
+                continue;
+            }
+
+            $isian[$kunci->value] = array_map(function (mixed $kartu): mixed {
+                if (! is_array($kartu)) {
+                    return $kartu;
+                }
+
+                $foto = is_array($kartu['foto'] ?? null) ? reset($kartu['foto']) : ($kartu['foto'] ?? null);
+
+                if ($foto instanceof TemporaryUploadedFile) {
+                    $kartu['foto'] = null;
+                    $kartu['foto_url'] = $this->urlSementara($foto);
+                } elseif (is_string($foto)) {
+                    $kartu['foto'] = $foto;
+                } else {
+                    $kartu['foto'] = null;
+                }
+
+                return $kartu;
+            }, $isian[$kunci->value]);
+        }
+
+        return $isian;
+    }
+
+    /**
+     * Alamat sementara berkas yang baru dipilih, atau null bila tidak dapat dibuat.
+     */
+    private function urlSementara(TemporaryUploadedFile $berkas): ?string
+    {
+        try {
+            return $berkas->temporaryUrl();
+        } catch (Throwable) {
+            return null;
+        }
     }
 
     /**

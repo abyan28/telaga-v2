@@ -3,7 +3,6 @@
 namespace App\Filament\Resources\Beranda\FotoGaleri\Pages;
 
 use App\Actions\Beranda\UnggahFotoGaleri;
-use App\Filament\Forms\DatePicker;
 use App\Filament\Resources\Beranda\FotoGaleri\FotoGaleriResource;
 use App\Filament\Support\DenganRuteHalaman;
 use App\Filament\Support\JalankanAksi;
@@ -50,11 +49,10 @@ class DaftarFotoGaleri extends ListRecords
                         ->storeFiles(false)
                         ->required(),
                     TextInput::make('nama_kegiatan')->label('Nama Kegiatan')->required()->maxLength(150)->extraInputAttributes(ValidasiPeramban::atribut()),
-                    DatePicker::make('tanggal_kegiatan')->label('Tanggal Kegiatan')->native(false)->displayFormat('d/m/Y')->required()->maxDate(today())->default(today()->toDateString()),
                 ])
                 ->action(function (array $data): void {
                     $foto = JalankanAksi::coba(fn () => app(UnggahFotoGaleri::class)->handle(
-                        JalankanAksi::pelaku(), (array) $data['berkas'], (string) $data['nama_kegiatan'], $data['tanggal_kegiatan'],
+                        JalankanAksi::pelaku(), (array) $data['berkas'], (string) $data['nama_kegiatan'],
                     ));
                     Notification::make()->success()->title(count($foto).' foto diunggah.')->send();
                 }),

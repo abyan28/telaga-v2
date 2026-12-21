@@ -18,6 +18,7 @@ enum JenisBerkas: string
     case PindaianSurat = 'pindaian_surat';
     case LampiranPengumuman = 'lampiran_pengumuman';
     case FotoSitus = 'foto_situs';
+    case FotoKartu = 'foto_kartu';
     case KaryaAnak = 'karya_anak';
     case LatarRapor = 'latar_rapor';
     case LogoRapor = 'logo_rapor';
@@ -38,7 +39,7 @@ enum JenisBerkas: string
     public function disk(): string
     {
         return match ($this) {
-            self::FotoSitus, self::KaryaAnak => 'public',
+            self::FotoSitus, self::FotoKartu, self::KaryaAnak => 'public',
             default => 'local',
         };
     }
@@ -79,7 +80,7 @@ enum JenisBerkas: string
     public function batasKb(): int
     {
         return match ($this) {
-            self::FotoKegiatan, self::FotoSitus => 10240,
+            self::FotoKegiatan, self::FotoSitus, self::FotoKartu => 10240,
             default => 5120,
         };
     }
@@ -96,6 +97,7 @@ enum JenisBerkas: string
             self::LogoRapor => 600,
             self::TandaTangan, self::Stempel => 900,
             self::FotoSitus => 1600,
+            self::FotoKartu => 1000,
             default => 2000,
         };
     }
@@ -106,7 +108,7 @@ enum JenisBerkas: string
     public function mutu(): int
     {
         return match ($this) {
-            self::FotoKegiatan, self::FotoSitus => 80,
+            self::FotoKegiatan, self::FotoSitus, self::FotoKartu => 80,
             default => 85,
         };
     }
@@ -137,6 +139,7 @@ enum JenisBerkas: string
             self::PindaianSurat => 'Scan surat',
             self::LampiranPengumuman => 'Lampiran pengumuman',
             self::FotoSitus => 'Foto situs sekolah',
+            self::FotoKartu => 'Foto kartu',
             self::KaryaAnak => 'Karya anak',
             self::LatarRapor => 'Latar rapor',
             self::LogoRapor => 'Logo rapor',

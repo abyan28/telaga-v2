@@ -39,17 +39,17 @@ class FotoGaleriResource extends Resource
     protected static ?int $navigationSort = 3;
 
     /**
-     * Daftar foto, kegiatan terbaru di atas.
+     * Daftar foto, unggahan terbaru di atas.
      */
     public static function table(Table $table): Table
     {
         return Datatable::pada(AksiBaris::pada(
             $table
-                ->defaultSort(fn ($query) => $query->orderByDesc('tanggal_kegiatan')->orderByDesc('id'))
+                ->defaultSort(fn ($query) => $query->orderByDesc('created_at')->orderBy('id'))
                 ->columns([
                     ImageColumn::make('berkas')->label('Foto')->disk('public')->visibility('public')->imageHeight(56)->imageWidth(80),
                     TextColumn::make('nama_kegiatan')->label('Nama Kegiatan')->weight('bold')->wrap()->searchable()->sortable(),
-                    TextColumn::make('tanggal_kegiatan')->label('Tanggal Kegiatan')->date('d/m/Y')->sortable(),
+                    TextColumn::make('created_at')->label('Diunggah')->dateTime('d/m/Y H:i')->sortable(),
                 ]),
             [
                 DeleteAction::make()

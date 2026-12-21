@@ -689,9 +689,17 @@
 
 /* Program kelas */
 .situs .kelas-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
+    --kolom: 2;
+    --jarak: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--jarak);
+}
+
+.situs .kelas-grid > * {
+    flex: 0 0 calc((100% - (var(--kolom) - 1) * var(--jarak)) / var(--kolom));
+    min-width: 0;
 }
 
 .situs .kelas {
@@ -747,10 +755,19 @@
 }
 
 /* Kegiatan belajar */
+/* Kisi kartu (Task 14.30): lebar kartu tetap, jumlah kolom mengikuti ruang, dan baris yang tidak penuh terpusat. */
 .situs .ubin {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
+    --kolom: 3;
+    --jarak: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--jarak);
+}
+
+.situs .ubin > * {
+    flex: 0 0 calc((100% - (var(--kolom) - 1) * var(--jarak)) / var(--kolom));
+    min-width: 0;
 }
 
 .situs .ubin article {
@@ -882,12 +899,17 @@
 }
 
 .situs .kartu-adab {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 16px;
+    --kolom: 4;
+    --jarak: 16px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--jarak);
 }
 
 .situs .adab {
+    flex: 0 0 calc((100% - (var(--kolom) - 1) * var(--jarak)) / var(--kolom));
+    min-width: 0;
     background: var(--s-muka);
     border-radius: 24px;
     padding: 22px 18px;
@@ -914,14 +936,29 @@
     margin-top: 6px;
 }
 
+/* Foto sendiri pada kartu pembiasaan (Task 14.30): ukuran tetap agar halaman tidak bergeser saat gambar dimuat. */
+.situs .adab .foto-kartu {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    border-radius: 16px;
+    margin: 0 0 12px;
+    display: block;
+}
+
 /* Fasilitas */
 .situs .fasilitas-grid {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 18px;
+    --kolom: 4;
+    --jarak: 18px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--jarak);
 }
 
 .situs .fas {
+    flex: 0 0 calc((100% - (var(--kolom) - 1) * var(--jarak)) / var(--kolom));
+    min-width: 0;
     border-radius: 28px 28px 20px 20px;
     overflow: hidden;
     background: var(--s-muka);
@@ -935,14 +972,20 @@
     overflow: hidden;
 }
 
-.situs .fas .gb svg {
+.situs .fas .gb svg,
+.situs .fas .gb img {
     width: 100%;
     height: 100%;
     display: block;
     transition: transform 0.6s;
 }
 
-.situs .fas:hover .gb svg {
+.situs .fas .gb img {
+    object-fit: cover;
+}
+
+.situs .fas:hover .gb svg,
+.situs .fas:hover .gb img {
     transform: scale(1.08);
 }
 
@@ -1736,10 +1779,13 @@
     .situs .ubin,
     .situs .kartu-adab,
     .situs .fasilitas-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+        --kolom: 2;
     }
 
-    .situs .kelas-grid,
+    .situs .kelas-grid {
+        --kolom: 1;
+    }
+
     .situs .dua,
     .situs .berita-grid {
         grid-template-columns: minmax(0, 1fr);
@@ -1827,6 +1873,8 @@
 
     .situs .geser {
         display: flex;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         gap: 14px;

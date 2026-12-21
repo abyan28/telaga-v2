@@ -30,7 +30,6 @@ class HapusFotoGaleri
 
             $this->catat->handle(AksiLog::GaleriHapus, "menghapus foto galeri {$foto->nama_kegiatan}", $foto, nilaiLama: [
                 'nama_kegiatan' => $foto->nama_kegiatan,
-                'tanggal_kegiatan' => $foto->tanggal_kegiatan->toDateString(),
             ], pelaku: $pelaku);
             $this->hapus->handle(JenisBerkas::FotoSitus->disk(), $foto->berkas);
             $foto->delete();

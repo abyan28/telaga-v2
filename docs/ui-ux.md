@@ -354,6 +354,8 @@ Urutan bagian:
 6. Sehari di sekolah: jadwal jam dan kegiatan di samping ilustrasi langit dengan matahari yang bergerak.
 7. Pembiasaan Islami (latar krem): judul bawaan "Adab Baik yang Dibiasakan Sejak Dini"; kartu berilustrasi anak (tanpa maskot) berisi judul dan keterangan, dengan maskot berdoa di samping judul. Pilihan ilustrasi: Salam dan salim (anak mencium tangan guru), Berdoa (tangan menengadah), Wudhu dan sholat (anak sholat di atas sajadah), dan Kebersihan (anak membuang sampah ke tempat sampah). Kartu lama berilustrasi `berbagi` dipetakan ke Kebersihan.
 8. Fasilitas: kartu berilustrasi lengkung berisi nama dan keterangan.
+   - Kartu Pembiasaan Islami dan Fasilitas dapat memakai foto sendiri sebagai pengganti ilustrasi bawaan (Task 14.30): foto berukuran tetap 4:3 dan dimuat tertunda agar halaman tidak bergeser.
+   - Kisi kartu (Program Kelas, Kegiatan Belajar, Pembiasaan Islami, Fasilitas) berukuran kartu tetap dan jumlah kolomnya menyesuaikan ruang. Baris yang tidak penuh, dan bagian yang hanya berisi satu atau dua kartu, terpusat dan tidak melebar. Di ponsel kartu tetap digeser ke samping.
 9. PPDB (latar hijau): status pendaftaran, info periode, tombol formulir, dan maskot menunjuk; lalu Langkah Mendaftar dan tanya jawab.
 10. Berita: satu berita utama dan tiga judul berikutnya, serta tombol Semua Berita.
 11. Galeri kegiatan (latar krem): polaroid yang bergeser terus.
@@ -361,7 +363,7 @@ Urutan bagian:
 13. Kaki halaman (hijau tua): ajakan dengan dua maskot melambai dan tombol info pendaftaran; nama sekolah dan yayasan dengan tombol media sosial; menu Jelajahi (Profil, Program, Keseharian, PPDB, Berita, Galeri, Kontak; tanpa Semua Berita) dibagi dua kolom 4 dan 3, jadi empat kolom bersama merek dan Kontak; lalu baris hak cipta "© <tahun berjalan> <nama sekolah>. All Rights Reserved." di kiri dan NPSN di kanan, dengan garis pemisah selebar isi. Di layar sempit baris itu bertumpuk dan rata tengah.
 
 - Judul setiap bagian, kalimat pengantarnya, dan kalimat ajakan di kaki halaman diisi Operator, dengan bawaan dari contoh desain. Judul bagian PPDB dibuat dari data periode.
-- Gambar kartu Pembiasaan Islami dan Fasilitas dipilih Operator dari ilustrasi bawaan, dan ikon Kegiatan Belajar dari daftar ikon Lucide. Maskot di kartu Program Kelas bergantian otomatis.
+- Gambar kartu Pembiasaan Islami dan Fasilitas dipilih Operator: ilustrasi bawaan, atau foto sendiri yang diunggah per kartu (dikecilkan dan dikompres saat diunggah). Ikon Kegiatan Belajar dari daftar ikon Lucide. Maskot di kartu Program Kelas bergantian otomatis.
 - Bagian yang belum ada isinya tidak ditampilkan.
 - Tombol media sosial berurutan WhatsApp, Instagram, Facebook, YouTube, berupa ikon bulat dengan label untuk pembaca layar, dan membuka akun sekolah. Tombol WhatsApp memakai nomor `kontak_whatsapp`. Tombol yang alamatnya kosong tidak ditampilkan.
 - Tidak ada testimoni, logo mitra, atau angka yang tidak dapat dibuktikan.

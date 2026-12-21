@@ -219,7 +219,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 
 ### Lokasi
 - Berkas disimpan di disk hosting, di folder privat di luar `public/`. Setiap unduhan melewati aplikasi, yang memeriksa izin dan batas data lebih dulu. Misalnya, wali hanya dapat membuka berkas anaknya sendiri.
-- Pengecualian: logo sekolah dan berkas situs web (foto pembuka, karya anak, foto berita, dan foto galeri) disimpan di folder publik, karena tampil di landing page untuk siapa saja.
+- Pengecualian: logo sekolah dan berkas situs web (foto pembuka, karya anak, foto berita, foto galeri, dan foto kartu) disimpan di folder publik, karena tampil di landing page untuk siapa saja.
 - Kode memakai `Storage` Laravel, sehingga pindah ke penyimpanan awan (misalnya Cloudflare R2) cukup dengan mengubah pengaturan.
 - Nama berkas di disk dibuat acak. Nama asli dari pengguna hanya disimpan di database untuk ditampilkan.
 - PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas dan buku induk disimpan sementara 24 jam (bagian 6).
@@ -233,7 +233,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 | Foto anak (dokumen PPDB), foto pegawai | JPG, PNG, WebP | 5 MB |
 | Lampiran pengumuman | JPG, PNG, WebP, PDF | 5 MB, paling banyak 5 berkas per pengumuman |
 | Logo sekolah | PNG, JPG | 1 MB |
-| Foto pembuka, foto berita, foto galeri | JPG, PNG, WebP | 10 MB |
+| Foto pembuka, foto berita, foto galeri, foto kartu Pembiasaan Islami dan Fasilitas | JPG, PNG, WebP | 10 MB |
 | Karya anak (pindaian gambar murid) | PNG, JPG | 5 MB |
 | Excel impor data murid | `.xlsx` | 5 MB |
 
@@ -250,6 +250,7 @@ Semua gambar dikecilkan di server saat diunggah. Berkas aslinya tidak disimpan.
 | Dokumen PPDB selain foto anak, bukti transfer, lampiran pengajuan, nota, pindaian surat, gambar lampiran pengumuman | 2000 px | 85% | 300–500 KB |
 | Foto anak, foto pegawai | 800 px | 85% | 80–120 KB |
 | Foto pembuka, foto berita, foto galeri | 1600 px | 80% | 200–350 KB |
+| Foto kartu Pembiasaan Islami dan Fasilitas | 1000 px | 80% | 80–150 KB |
 | Karya anak | 800 px | PNG tetap PNG agar latar transparan terjaga | 100–300 KB |
 
 - Gambar yang lebih kecil dari ukuran di atas tidak diperbesar.

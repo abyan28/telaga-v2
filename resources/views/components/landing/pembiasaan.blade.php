@@ -9,7 +9,11 @@
         <div class="kartu-adab geser" data-urut="naik">
             @foreach ($pembiasaan as $satu)
                 <article class="adab">
-                    <x-landing.ilustrasi :nama="'pembiasaan-'.$satu['gambar']" />
+                    @if ($satu['foto_url'] ?? null)
+                        <img class="foto-kartu" src="{{ $satu['foto_url'] }}" alt="{{ $satu['judul'] }}" width="400" height="300" loading="lazy" decoding="async">
+                    @else
+                        <x-landing.ilustrasi :nama="'pembiasaan-'.$satu['gambar']" />
+                    @endif
                     <div>
                         <h3>{{ $satu['judul'] }}</h3>
                         @if ($satu['keterangan'] ?? null)

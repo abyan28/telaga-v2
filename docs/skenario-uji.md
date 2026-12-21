@@ -280,6 +280,8 @@ Kata sandi semua akun di bagian ini `password`.
 4. ✅ Simpan, buka landing page. → Sudah berubah.
 5. ✅ Unggah `foto.jpg`, lalu Hapus Foto. → Berhasil.
 6. ✅ Kosongkan satu daftar (misalnya Fasilitas), simpan. → Bagiannya hilang dari landing page tanpa ruang kosong. Kembalikan.
+7. ✅ Isi Halaman, Pembiasaan Islami: ubah satu kartu ke Foto sendiri dan unggah `foto.jpg`, biarkan kartu lain Ilustrasi bawaan, simpan. → Kartu berfoto tampil dengan fotonya, kartu lain tetap berilustrasi; Pratinjau menampilkan foto sebelum disimpan. Kembalikan kartu itu ke Ilustrasi bawaan dan simpan. → Foto hilang dari kartu.
+8. ✅ Isi Halaman, Fasilitas: buat hanya 2 kartu, lalu hanya 5. → Dua kartu terpusat tanpa melebar, dan baris kedua dari lima kartu terpusat.
 
 ### C6. Pegawai yang juga wali murid 💻 [done]
 
@@ -530,7 +532,7 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 ### C34. Galeri dan karya anak 💻 [done]
 
 1. ❌ Unggah Foto galeri tanpa nama kegiatan; lalu `palsu.jpg`. → Ditolak.
-2. ✅ Unggah `foto.jpg` tiga kali dengan nama kegiatan `Pentas Seni`. → Tampil di landing page; penampil foto bisa ditutup dan digeser.
+2. ✅ Unggah `foto.jpg` tiga kali dengan nama kegiatan `Pentas Seni`. → Tampil di landing page, foto terbaru paling depan; penampil foto bisa ditutup dan digeser. Form unggah tidak memiliki isian tanggal, dan tabel Galeri memuat kolom Diunggah.
 3. ✅ Hapus salah satunya.
 4. ❌ Isi Halaman, karya anak: unggah gambar kelima. → Paling banyak 4.
 
