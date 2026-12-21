@@ -40,12 +40,12 @@ class SimpanPengaturan
     }
 
     /**
-     * Menyimpan jam kerja pegawai per hari (alur 10). Izinnya terpisah dari pengaturan lain: `absensi_pegawai.atur`.
-     * Jam pulang harus sesudah jam masuk.
+     * Menyimpan jam kerja pegawai per hari dan toleransinya (alur 10). Izinnya terpisah dari pengaturan lain:
+     * `absensi_pegawai.atur`. Jam pulang harus sesudah jam masuk. Toleransi null berarti tidak diubah.
      *
      * @param  array<string, array{masuk?: string|null, pulang?: string|null}>  $jamPerHari
      */
-    public function jamKerja(Akun $pelaku, array $jamPerHari): void
+    public function jamKerja(Akun $pelaku, array $jamPerHari, mixed $toleransi = null): void
     {
         Gate::forUser($pelaku)->authorize('absensi_pegawai.atur');
 
@@ -70,7 +70,13 @@ class SimpanPengaturan
             $bersih[$hari] = ['masuk' => $masuk, 'pulang' => $pulang];
         }
 
-        $this->simpan($pelaku, [KunciPengaturan::JamKerja->value => array_merge((array) $this->pengaturan->tersimpan(KunciPengaturan::JamKerja), $bersih)]);
+        $nilai = [KunciPengaturan::JamKerja->value => array_merge((array) $this->pengaturan->tersimpan(KunciPengaturan::JamKerja), $bersih)];
+
+        if ($toleransi !== null && $toleransi !== '') {
+            $nilai[KunciPengaturan::ToleransiTelat->value] = $toleransi;
+        }
+
+        $this->simpan($pelaku, $nilai);
     }
 
     /**

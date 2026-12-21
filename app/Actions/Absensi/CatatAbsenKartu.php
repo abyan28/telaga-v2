@@ -122,18 +122,16 @@ class CatatAbsenKartu
         $titik = ['id' => $perangkat->titik_absen_id, 'nama' => $perangkat->titik->nama];
 
         if ($catatan === null) {
-            $resmi = $this->kalender->jamKerja($sekarang);
-            $catatan = AbsensiPegawai::query()->create([
+            $catatan = AbsensiPegawai::query()->create($this->kalender->salinanResmi($sekarang) + [
                 'akun_id' => $akun->id,
                 'tanggal' => $sekarang->toDateString(),
                 'jam_masuk' => $jam,
                 'titik_masuk_id' => $titik['id'],
                 'metode_masuk' => MetodeAbsen::Kartu->value,
-                'jam_masuk_resmi' => $resmi['masuk'].':00',
-                'jam_pulang_resmi' => $resmi['pulang'].':00',
             ]);
 
-            $terlambat = max(0, self::menit($jam) - self::menit((string) $catatan->jam_masuk_resmi));
+            // Menit telat dihitung dari jam resmi, tetapi baru disebut jika lewat toleransi (keputusan 102).
+            $terlambat = $catatan->menitTerlambat();
             $lencana = [$terlambat > 0 ? "Terlambat {$terlambat} menit" : 'Tepat waktu'];
 
             return $this->selesai($akunPerangkat, $perangkat, $pegawai, $catatan, HasilAbsenKartu::MASUK, $jam, $lencana, KalimatSuara::masuk($pegawai, $sekarang, $terlambat));
@@ -159,11 +157,11 @@ class CatatAbsenKartu
 
         $lencana = [];
 
-        if ($catatan->jam_pulang_resmi !== null && self::menit($jam) < self::menit($catatan->jam_pulang_resmi)) {
-            $lencana[] = 'Pulang cepat '.(self::menit($catatan->jam_pulang_resmi) - self::menit($jam)).' menit';
+        if ($catatan->menitPulangCepat() > 0) {
+            $lencana[] = 'Pulang cepat '.$catatan->menitPulangCepat().' menit';
         }
 
-        $lencana[] = 'Lama bekerja '.self::lama(self::menit($jam) - self::menit((string) $catatan->jam_masuk));
+        $lencana[] = 'Lama bekerja '.self::lama(AbsensiPegawai::menit($jam) - AbsensiPegawai::menit((string) $catatan->jam_masuk));
 
         return $this->selesai($akunPerangkat, $perangkat, $pegawai, $catatan, HasilAbsenKartu::PULANG, $jam, $lencana, KalimatSuara::pulang($pegawai));
     }
@@ -233,16 +231,6 @@ class CatatAbsenKartu
         $this->pendaftaran->hapus($perangkat);
 
         return HasilAbsenKartu::terdaftar($pegawai, $akhiran, KalimatSuara::kartuTerdaftar($pegawai));
-    }
-
-    /**
-     * Menit sejak tengah malam dari jam "HH:MM" atau "HH:MM:SS".
-     */
-    private static function menit(string $jam): int
-    {
-        [$j, $m] = array_map('intval', explode(':', $jam));
-
-        return $j * 60 + $m;
     }
 
     /**

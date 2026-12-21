@@ -22,9 +22,11 @@ use App\Support\Absensi\RekapPegawai;
 use BackedEnum;
 use Closure;
 use Filament\Actions\Action;
+use Filament\Actions\BulkAction;
 use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TimePicker;
+use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
 use Filament\Schemas\Components\Callout;
@@ -38,6 +40,7 @@ use Filament\Tables\Contracts\HasTable;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Auth;
 
 /**
@@ -256,7 +259,7 @@ class KehadiranPegawai extends Page implements HasTable
                         })
                         ->placeholder('-')
                         // Menurut banyaknya tanda. Tanpa tanda ditaruh di akhir.
-                        ->sortable(query: $this->urutCatatan('nullif(coalesce(jam_masuk > jam_masuk_resmi, 0) + coalesce(jam_pulang < jam_pulang_resmi, 0) + (jam_masuk is not null and jam_pulang is null and tanggal < curdate()), 0)')),
+                        ->sortable(query: $this->urutCatatan('nullif(coalesce(time_to_sec(jam_masuk) div 60 > time_to_sec(jam_masuk_resmi) div 60 + toleransi_menit, 0) + coalesce(time_to_sec(jam_pulang) div 60 < time_to_sec(jam_pulang_resmi) div 60 - toleransi_menit, 0) + (jam_masuk is not null and jam_pulang is null and tanggal < curdate()), 0)')),
                     TextColumn::make('keterangan_hari')
                         ->label('Keterangan')
                         ->state(fn (Akun $record): ?string => $this->catatanDari($record)?->keterangan)
@@ -267,6 +270,8 @@ class KehadiranPegawai extends Page implements HasTable
                 ]),
             [$this->aksiKoreksi()],
         ), Datatable::MODE_IKON)
+            ->checkIfRecordIsSelectableUsing(fn (Akun $record): bool => $this->dapatDitandaiHadir($record))
+            ->pushToolbarActions([$this->aksiTandaiHadir()])
             ->emptyStateHeading('Belum ada pegawai wajib absen')
             ->emptyStateDescription('Guru dan Kepala RA ditandai otomatis. Staf lain ditandai di Profil Pegawai.');
     }
@@ -285,24 +290,36 @@ class KehadiranPegawai extends Page implements HasTable
             ->modalHeading(fn (Akun $record): string => "Koreksi {$record->nama}, ".$this->tanggal()->format('d/m/Y'))
             ->modalDescription('Nilai lama dan baru dicatat di log aktivitas.')
             ->modalSubmitActionLabel('Simpan Koreksi')
-            ->fillForm(function (Akun $record): array {
-                $catatan = $this->catatanDari($record);
-
-                return [
-                    'keadaan' => $catatan?->jenis_ketidakhadiran_id !== null ? KoreksiAbsensiPegawai::TIDAK_HADIR : KoreksiAbsensiPegawai::HADIR,
-                    'jam_masuk' => $catatan?->jam_masuk === null ? null : substr($catatan->jam_masuk, 0, 5),
-                    'jam_pulang' => $catatan?->jam_pulang === null ? null : substr($catatan->jam_pulang, 0, 5),
-                    'jenis_ketidakhadiran_id' => $catatan?->jenis_ketidakhadiran_id,
-                ];
-            })
-            ->schema([
+            ->fillForm(fn (Akun $record): array => $this->isianKoreksi($this->catatanDari($record)))
+            ->schema(fn (Akun $record): array => [
                 Radio::make('keadaan')->label('Keadaan')->required()->live()->options([
                     KoreksiAbsensiPegawai::HADIR => 'Hadir',
                     KoreksiAbsensiPegawai::TIDAK_HADIR => 'Tidak hadir dengan keterangan',
                     KoreksiAbsensiPegawai::KOSONG => 'Hapus catatan hari ini',
                 ]),
-                TimePicker::make('jam_masuk')->label('Jam Masuk')->seconds(false)->required()->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR),
-                TimePicker::make('jam_pulang')->label('Jam Pulang')->seconds(false)->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR),
+                TextEntry::make('masuk_tercatat')->label('Datang')
+                    ->state(function () use ($record): string {
+                        $catatan = $this->catatanDari($record);
+
+                        return 'Masuk tercatat pukul '.AbsensiPegawai::jam($catatan?->jam_masuk).' lewat '.mb_strtolower((string) $catatan?->metode_masuk?->label()).'. Jam ini dipertahankan.';
+                    })
+                    ->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR && KoreksiAbsensiPegawai::masukAsli($this->catatanDari($record))),
+                Radio::make('datang')->label('Datang')->required()->live()->inline()
+                    ->options([KoreksiAbsensiPegawai::TEPAT_WAKTU => 'Tepat waktu', KoreksiAbsensiPegawai::TERLAMBAT => 'Terlambat'])
+                    ->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR && ! KoreksiAbsensiPegawai::masukAsli($this->catatanDari($record))),
+                TimePicker::make('jam_masuk')->label('Jam Masuk')->seconds(false)->required()
+                    ->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR && $get('datang') === KoreksiAbsensiPegawai::TERLAMBAT && ! KoreksiAbsensiPegawai::masukAsli($this->catatanDari($record))),
+                Radio::make('pulang')->label('Pulang')->required()->live()
+                    ->options([
+                        KoreksiAbsensiPegawai::SESUAI_JAM_PULANG => 'Sesuai jam pulang',
+                        KoreksiAbsensiPegawai::PULANG_CEPAT => 'Pulang cepat',
+                        KoreksiAbsensiPegawai::TIDAK_ABSEN_PULANG => 'Tidak absen pulang',
+                    ])
+                    ->disableOptionWhen(fn (string $value): bool => $value === KoreksiAbsensiPegawai::SESUAI_JAM_PULANG && ! $this->jamPulangLewat($this->catatanDari($record)))
+                    ->helperText(fn (): ?string => $this->jamPulangLewat($this->catatanDari($record)) ? null : 'Jam pulang resmi hari ini belum lewat.')
+                    ->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR),
+                TimePicker::make('jam_pulang')->label('Jam Pulang')->seconds(false)->required()
+                    ->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::HADIR && $get('pulang') === KoreksiAbsensiPegawai::PULANG_CEPAT),
                 Select::make('jenis_ketidakhadiran_id')->label('Jenis')->required()->options(fn (): array => JenisKetidakhadiran::pilihan())->visible(fn (Get $get): bool => $get('keadaan') === KoreksiAbsensiPegawai::TIDAK_HADIR),
                 Textarea::make('alasan')->label('Alasan Koreksi')->required()->maxLength(255)->extraInputAttributes(ValidasiPeramban::atribut()),
             ])
@@ -314,6 +331,87 @@ class KehadiranPegawai extends Page implements HasTable
                 JalankanAksi::coba(fn () => app(KoreksiAbsensiPegawai::class)->handle(JalankanAksi::pelaku(), $record, $this->tanggal(), $data));
                 $this->catatan = null;
                 Notification::make()->success()->title("Absensi {$record->nama} dikoreksi.")->send();
+            });
+    }
+
+    /**
+     * Isian awal jendela Koreksi dari catatan hari itu (keputusan 154): Tepat waktu dan Sesuai jam pulang sebagai
+     * bawaan, atau keadaan yang sudah tercatat. Sesuai jam pulang tidak dipilih jika jam pulang resmi belum lewat.
+     *
+     * @return array<string, mixed>
+     */
+    private function isianKoreksi(?AbsensiPegawai $catatan): array
+    {
+        $terlambat = $catatan !== null && $catatan->menitTerlambat() > 0;
+        $cepat = $catatan !== null && $catatan->menitPulangCepat() > 0;
+
+        $pulang = match (true) {
+            $cepat => KoreksiAbsensiPegawai::PULANG_CEPAT,
+            $catatan?->jam_pulang !== null || $this->jamPulangLewat($catatan) => KoreksiAbsensiPegawai::SESUAI_JAM_PULANG,
+            default => KoreksiAbsensiPegawai::TIDAK_ABSEN_PULANG,
+        };
+
+        return [
+            'keadaan' => $catatan?->jenis_ketidakhadiran_id !== null ? KoreksiAbsensiPegawai::TIDAK_HADIR : KoreksiAbsensiPegawai::HADIR,
+            'datang' => $terlambat ? KoreksiAbsensiPegawai::TERLAMBAT : KoreksiAbsensiPegawai::TEPAT_WAKTU,
+            'jam_masuk' => $terlambat ? substr((string) $catatan->jam_masuk, 0, 5) : null,
+            'pulang' => $pulang,
+            'jam_pulang' => $cepat ? substr((string) $catatan->jam_pulang, 0, 5) : null,
+            'jenis_ketidakhadiran_id' => $catatan?->jenis_ketidakhadiran_id,
+        ];
+    }
+
+    /**
+     * Apakah jam pulang resmi pada tanggal terpilih sudah lewat. Jam resmi dibaca dari salinan catatan jika ada.
+     */
+    private function jamPulangLewat(?AbsensiPegawai $catatan): bool
+    {
+        $jam = $catatan->jam_pulang_resmi ?? app(KalenderSekolah::class)->jamKerja($this->tanggal())['pulang'];
+
+        return ! Carbon::parse($this->tanggal()->toDateString().' '.$jam)->gt(now());
+    }
+
+    /**
+     * Pegawai yang dapat dicentang untuk Tandai Hadir: bukan diri sendiri, tidak tercatat tidak hadir dengan
+     * keterangan, dan absennya belum lengkap.
+     */
+    private function dapatDitandaiHadir(Akun $record): bool
+    {
+        $catatan = $this->catatanDari($record);
+
+        return (Auth::user()?->can('absensi_pegawai.koreksi') ?? false)
+            && $record->id !== Auth::id()
+            && $this->hariKerja()
+            && $catatan?->jenis_ketidakhadiran_id === null
+            && ($catatan?->jam_masuk === null || $catatan->jam_pulang === null);
+    }
+
+    /**
+     * Aksi massal Tandai Hadir untuk kejadian yang menggagalkan absen banyak pegawai (keputusan 154).
+     */
+    private function aksiTandaiHadir(): BulkAction
+    {
+        return BulkAction::make('tandaiHadir')
+            ->label('Tandai Hadir')
+            ->icon('lucide-user-check')
+            ->visible(fn (): bool => (Auth::user()?->can('absensi_pegawai.koreksi') ?? false) && $this->hariKerja())
+            ->modalHeading(fn (): string => 'Tandai Hadir, '.$this->tanggal()->format('d/m/Y'))
+            ->modalDescription('Pegawai yang dicentang dicatat Tepat waktu dan Sesuai jam pulang. Yang sudah absen Masuk hanya dilengkapi Pulang-nya, dan Pulang dibiarkan kosong jika jam pulang resmi belum lewat. Setiap pegawai dicatat di log.')
+            ->modalSubmitActionLabel('Tandai Hadir')
+            ->schema([
+                Textarea::make('alasan')->label('Alasan Koreksi')->required()->maxLength(255)
+                    ->placeholder('Misalnya: listrik mati, alat absen tidak menyala.')
+                    ->extraInputAttributes(ValidasiPeramban::atribut()),
+            ])
+            ->deselectRecordsAfterCompletion()
+            ->action(function (Collection $records, array $data): void {
+                $hasil = JalankanAksi::coba(fn () => app(KoreksiAbsensiPegawai::class)->tandaiHadir(JalankanAksi::pelaku(), $records, $this->tanggal(), (string) ($data['alasan'] ?? '')));
+                $this->catatan = null;
+
+                Notification::make()->success()
+                    ->title("{$hasil['ditandai']} pegawai ditandai hadir.")
+                    ->body($hasil['dilewati'] === [] ? null : 'Dilewati: '.implode(', ', $hasil['dilewati']).'.')
+                    ->send();
             });
     }
 }

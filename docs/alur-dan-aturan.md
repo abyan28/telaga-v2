@@ -994,8 +994,9 @@ Keputusan pemilik projek 2026-12-16. Pegawai absen dengan menempelkan kartu atau
 | Tanpa keterangan | Hari kerja yang sudah berakhir tanpa absen Masuk dan tanpa keterangan |
 
 Tanda pada status Hadir:
-- **Terlambat**: Masuk setelah jam masuk resmi.
-- **Pulang cepat**: Pulang sebelum jam pulang resmi.
+- **Terlambat**: Masuk lewat dari jam masuk resmi ditambah toleransi.
+- **Pulang cepat**: Pulang lebih awal dari jam pulang resmi dikurangi toleransi.
+- Toleransi diatur di Jam Kerja (bawaan 15 menit) dan berlaku untuk keduanya. Nilainya disalin ke setiap catatan saat dibuat, seperti jam resmi, sehingga mengubah toleransi tidak mengubah rekap yang lalu. Perbandingannya per menit: dengan jam kerja 07.00–12.00, masuk 07.15 masih tepat waktu dan 07.16 Terlambat, pulang 11.45 tidak pulang cepat dan 11.44 Pulang cepat. Menitnya dihitung dari jam resmi, bukan dari batas toleransi: masuk 07.20 tampil "Terlambat 20 menit" di layar kartu dan laporan (keputusan 102, Task 14.16).
 - **Tidak absen pulang**: hari kerja berakhir tanpa absen Pulang.
 
 Tanda ini hanya muncul di laporan.
@@ -1028,6 +1029,9 @@ Pegawai mengajukan ketidakhadirannya sendiri lewat aplikasi, lalu Kepala RA memp
 
 ### Koreksi
 - Lupa absen, lokasi gagal terbaca, atau absen yang ditolak padahal pegawai berada di sekolah dikoreksi oleh Admin atau Operator. Alasan wajib diisi.
+- Keadaan Hadir dipilih lewat dua pilihan tanpa mengetik jam (keputusan 154, Task 14.16): **Datang** (Tepat waktu, bawaan, atau Terlambat) dan **Pulang** (Sesuai jam pulang, bawaan, Pulang cepat, atau Tidak absen pulang). Tepat waktu dan Sesuai jam pulang menyimpan jam resmi hari itu dengan metode koreksi. Jam hanya diketik untuk Terlambat dan Pulang cepat, dan jam itu harus memang lewat dari toleransi.
+- Jika pegawai sudah absen Masuk lewat kartu atau ponsel, jam masuk aslinya dipertahankan dan Operator cukup memilih bagian Pulang. Jika jam pulang resmi hari ini belum lewat, Sesuai jam pulang tidak dapat dipilih. Jam di masa depan tetap ditolak.
+- **Tandai Hadir** (massal): untuk kejadian yang menggagalkan absen banyak pegawai sekaligus, misalnya mati listrik, internet putus, atau HP absensi mati. Operator mencentang beberapa pegawai pada satu tanggal dengan satu alasan. Hasilnya sama dengan koreksi Tepat waktu dan Sesuai jam pulang; yang sudah absen Masuk hanya dilengkapi Pulang-nya, dan Pulang dibiarkan kosong jika jam pulang resmi belum lewat. Pegawai yang hari itu tercatat tidak hadir dengan keterangan, yang absennya sudah lengkap, dan dirinya sendiri tidak dapat dicentang. Semua disimpan dalam satu transaksi, dan setiap pegawai dicatat terpisah di log.
 - Koreksi dicatat di log beserta nilai lama dan nilai baru.
 - Pemegang izin koreksi tidak dapat mengoreksi absensinya sendiri, termasuk mencatat ketidakhadirannya sendiri. Absensinya dikoreksi pemegang izin yang lain. Pengajuan ketidakhadiran diatur terpisah (lihat Pengajuan ketidakhadiran).
 

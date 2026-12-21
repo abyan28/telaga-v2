@@ -28,7 +28,8 @@ class RekapPegawai
     public function __construct(private KalenderSekolah $kalender) {}
 
     /**
-     * Tanda pada status Hadir. Jam resmi diambil dari salinan di catatan.
+     * Tanda pada status Hadir beserta menitnya, misalnya "Terlambat 20 menit". Jam resmi dan toleransi diambil dari
+     * salinan di catatan; menitnya dihitung dari jam resmi, bukan dari batas toleransi (keputusan 102).
      *
      * @return list<string>
      */
@@ -40,13 +41,13 @@ class RekapPegawai
 
         $tanda = [];
 
-        if ($catatan->jam_masuk_resmi !== null && $catatan->jam_masuk > $catatan->jam_masuk_resmi) {
-            $tanda[] = self::TERLAMBAT;
+        if ($catatan->menitTerlambat() > 0) {
+            $tanda[] = self::TERLAMBAT.' '.$catatan->menitTerlambat().' menit';
         }
 
         if ($catatan->jam_pulang !== null) {
-            if ($catatan->jam_pulang_resmi !== null && $catatan->jam_pulang < $catatan->jam_pulang_resmi) {
-                $tanda[] = self::PULANG_CEPAT;
+            if ($catatan->menitPulangCepat() > 0) {
+                $tanda[] = self::PULANG_CEPAT.' '.$catatan->menitPulangCepat().' menit';
             }
         } elseif ($catatan->tanggal->toDateString() < today()->toDateString()) {
             $tanda[] = self::TIDAK_PULANG;
@@ -139,12 +140,28 @@ class RekapPegawai
                 $j['jenis'][$id] = ($j['jenis'][$id] ?? 0) + 1;
             }
 
-            $j['terlambat'] += (int) in_array(self::TERLAMBAT, $h['tanda'], true);
-            $j['pulang_cepat'] += (int) in_array(self::PULANG_CEPAT, $h['tanda'], true);
-            $j['tidak_pulang'] += (int) in_array(self::TIDAK_PULANG, $h['tanda'], true);
+            $j['terlambat'] += (int) self::punyaTanda($h['tanda'], self::TERLAMBAT);
+            $j['pulang_cepat'] += (int) self::punyaTanda($h['tanda'], self::PULANG_CEPAT);
+            $j['tidak_pulang'] += (int) self::punyaTanda($h['tanda'], self::TIDAK_PULANG);
         }
 
         return $j;
+    }
+
+    /**
+     * Apakah daftar tanda memuat jenis tanda itu, dengan atau tanpa menitnya.
+     *
+     * @param  list<string>  $tanda
+     */
+    private static function punyaTanda(array $tanda, string $jenis): bool
+    {
+        foreach ($tanda as $satu) {
+            if (str_starts_with($satu, $jenis)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -29,15 +29,23 @@ use Illuminate\Support\Carbon;
  * @property MetodeAbsen|null $metode_pulang
  * @property string|null $jam_masuk_resmi
  * @property string|null $jam_pulang_resmi
+ * @property int $toleransi_menit
  * @property int|null $jenis_ketidakhadiran_id
  * @property int|null $pengajuan_ketidakhadiran_id
  * @property string|null $keterangan
  * @property int|null $dikoreksi_oleh_id
  */
 #[Table('absensi_pegawai')]
-#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'metode_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'metode_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'jenis_ketidakhadiran_id', 'pengajuan_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
+#[Fillable(['akun_id', 'tanggal', 'jam_masuk', 'titik_masuk_id', 'jarak_masuk', 'akurasi_masuk', 'metode_masuk', 'jam_pulang', 'titik_pulang_id', 'jarak_pulang', 'akurasi_pulang', 'metode_pulang', 'jam_masuk_resmi', 'jam_pulang_resmi', 'toleransi_menit', 'jenis_ketidakhadiran_id', 'pengajuan_ketidakhadiran_id', 'keterangan', 'dikoreksi_oleh_id'])]
 class AbsensiPegawai extends Model
 {
+    /**
+     * Nilai bawaan sama dengan bawaan kolom di database, agar catatan yang baru dibuat langsung dapat dihitung.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = ['toleransi_menit' => 15];
+
     /**
      * Pengubah tipe kolom.
      *
@@ -45,7 +53,7 @@ class AbsensiPegawai extends Model
      */
     protected function casts(): array
     {
-        return ['tanggal' => 'date:Y-m-d', 'metode_masuk' => MetodeAbsen::class, 'metode_pulang' => MetodeAbsen::class];
+        return ['tanggal' => 'date:Y-m-d', 'metode_masuk' => MetodeAbsen::class, 'metode_pulang' => MetodeAbsen::class, 'toleransi_menit' => 'integer'];
     }
 
     /**
@@ -91,6 +99,42 @@ class AbsensiPegawai extends Model
     public function titikMasuk(): BelongsTo
     {
         return $this->belongsTo(TitikAbsen::class, 'titik_masuk_id');
+    }
+
+    /**
+     * Menit sejak tengah malam dari jam "HH:MM" atau "HH:MM:SS". Detik diabaikan, sehingga perbandingan jam per menit.
+     */
+    public static function menit(string $jam): int
+    {
+        return (int) substr($jam, 0, 2) * 60 + (int) substr($jam, 3, 2);
+    }
+
+    /**
+     * Menit terlambat dihitung dari jam masuk resmi, atau 0 jika masih dalam toleransi (keputusan 102).
+     */
+    public function menitTerlambat(): int
+    {
+        if ($this->jam_masuk === null || $this->jam_masuk_resmi === null) {
+            return 0;
+        }
+
+        $lewat = self::menit($this->jam_masuk) - self::menit($this->jam_masuk_resmi);
+
+        return $lewat > $this->toleransi_menit ? $lewat : 0;
+    }
+
+    /**
+     * Menit pulang lebih cepat dari jam pulang resmi, atau 0 jika masih dalam toleransi atau belum absen Pulang.
+     */
+    public function menitPulangCepat(): int
+    {
+        if ($this->jam_pulang === null || $this->jam_pulang_resmi === null) {
+            return 0;
+        }
+
+        $kurang = self::menit($this->jam_pulang_resmi) - self::menit($this->jam_pulang);
+
+        return $kurang > $this->toleransi_menit ? $kurang : 0;
     }
 
     /**

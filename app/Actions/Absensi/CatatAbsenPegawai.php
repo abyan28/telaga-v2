@@ -92,13 +92,10 @@ class CatatAbsenPegawai
                     throw ValidationException::withMessages(['lokasi' => 'Hari ini Anda tercatat tidak hadir dengan keterangan. Hubungi Operator jika itu keliru.']);
                 }
 
-                $resmi = $this->kalender->jamKerja($sekarang);
-                $catatan = AbsensiPegawai::query()->create($lokasi + [
+                $catatan = AbsensiPegawai::query()->create($lokasi + $this->kalender->salinanResmi($sekarang) + [
                     'akun_id' => $pegawai->id,
                     'tanggal' => $sekarang->toDateString(),
                     'jam_masuk' => $jam,
-                    'jam_masuk_resmi' => $resmi['masuk'].':00',
-                    'jam_pulang_resmi' => $resmi['pulang'].':00',
                 ]);
             } else {
                 if ($catatan?->jam_masuk === null) {

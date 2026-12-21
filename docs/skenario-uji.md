@@ -544,8 +544,11 @@ Kerjakan sesudah B6 langkah 4 dan B7.
 ### C35. Koreksi absensi pegawai 💻 [done]
 
 1. `operator`, Absensi Pegawai, Kehadiran Harian.
-2. ❌ Koreksi `Guru Contoh`: jam masuk `07:05`, jam pulang `12:00`, alasan kosong; lalu alasan `Lupa tap kartu` dengan jam masuk `08:00` dan jam pulang `07:00`. → Ditolak.
-3. ✅ Jam masuk `07:05`, jam pulang `12:00`, alasan `Lupa tap kartu`. → Tersimpan, tercatat di log.
+2. ❌ Koreksi `Guru Contoh`: Hadir, Datang Tepat waktu, Pulang Sesuai jam pulang, alasan kosong. → Ditolak. Lalu Datang **Terlambat** jam `07:10` dengan alasan `Lupa tap kartu`. → Ditolak karena masih dalam toleransi 15 menit.
+3. ✅ Datang Tepat waktu, Pulang Sesuai jam pulang, alasan `Lupa tap kartu`. → Tersimpan dengan jam resmi, tercatat di log. Tidak ada kotak jam kecuali untuk Terlambat dan Pulang cepat. Bila tanggalnya hari ini dan jam pulang resmi belum lewat, Sesuai jam pulang tidak dapat dipilih.
+3a. ✅ Koreksi lagi: Datang Terlambat jam `07:20`. → Kolom Tanda menampilkan "Terlambat 20 menit".
+3b. ✅ Centang `Hendro Prabowo` dan satu pegawai lain yang belum absen, **Tandai Hadir** dengan alasan `Listrik mati`. → Keduanya Hadir dengan jam resmi, log mencatat dua baris. Pegawai yang tercatat Sakit dan akun `operator` sendiri tidak dapat dicentang.
+3c. ✅ Absensi Pegawai, Jam Kerja: Toleransi `10`, Simpan. → Tersimpan; tanda Terlambat pada catatan yang lama tidak berubah.
 4. ✅ Catat Ketidakhadiran untuk `Hendro Prabowo`, jenis `Sakit`, pada hari kerja minggu lalu. → Muncul di rekap.
 5. ❌ Cari `Operator Contoh`. → Bila tampil, koreksi atas dirinya sendiri ditolak.
 

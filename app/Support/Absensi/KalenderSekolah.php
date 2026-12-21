@@ -91,6 +91,23 @@ class KalenderSekolah
     }
 
     /**
+     * Salinan jam resmi dan toleransi untuk catatan absensi pegawai baru pada tanggal itu (alur 10). Disalin agar
+     * mengubah pengaturan tidak mengubah rekap yang lalu.
+     *
+     * @return array{jam_masuk_resmi: string, jam_pulang_resmi: string, toleransi_menit: int}
+     */
+    public function salinanResmi(CarbonInterface $tanggal): array
+    {
+        $jam = $this->jamKerja($tanggal);
+
+        return [
+            'jam_masuk_resmi' => $jam['masuk'].':00',
+            'jam_pulang_resmi' => $jam['pulang'].':00',
+            'toleransi_menit' => (int) $this->pengaturan->ambil(KunciPengaturan::ToleransiTelat),
+        ];
+    }
+
+    /**
      * Jam masuk dan pulang resmi pada tanggal itu, dalam bentuk "HH:MM".
      *
      * @return array{masuk: string, pulang: string}

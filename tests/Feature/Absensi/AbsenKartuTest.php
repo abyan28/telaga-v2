@@ -138,11 +138,12 @@ class AbsenKartuTest extends TestCase
 
     public function test_masuk_terlambat_menyebut_menit_keterlambatan(): void
     {
-        Carbon::setTestNow('2027-08-18 07:12:00');
+        // Lewat toleransi 15 menit; menitnya dihitung dari jam resmi 07.00 (keputusan 102).
+        Carbon::setTestNow('2027-08-18 07:20:00');
 
         $hasil = $this->tap();
 
-        $this->assertSame(['Terlambat 12 menit'], $hasil->lencana);
+        $this->assertSame(['Terlambat 20 menit'], $hasil->lencana);
     }
 
     public function test_tap_kedua_dalam_jeda_ditolak_dan_sesudahnya_menjadi_pulang(): void

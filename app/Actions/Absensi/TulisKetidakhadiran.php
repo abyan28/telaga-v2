@@ -50,12 +50,9 @@ class TulisKetidakhadiran
             ];
 
             if ($catatan === null) {
-                $resmi = $this->kalender->jamKerja($tanggal);
-                AbsensiPegawai::query()->create($kolom + [
+                AbsensiPegawai::query()->create($kolom + $this->kalender->salinanResmi($tanggal) + [
                     'akun_id' => $pegawai->id,
                     'tanggal' => $tanggal->toDateString(),
-                    'jam_masuk_resmi' => $resmi['masuk'].':00',
-                    'jam_pulang_resmi' => $resmi['pulang'].':00',
                 ]);
             } else {
                 $catatan->update($kolom);

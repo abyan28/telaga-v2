@@ -46,6 +46,7 @@ enum KunciPengaturan: string
     case LatarDokumentasi = 'latar_dokumentasi';
     case LogoQiroati = 'logo_qiroati';
     case JamKerja = 'jam_kerja';
+    case ToleransiTelat = 'toleransi_telat';
     case AbsenPonselAktif = 'absen_ponsel_aktif';
     case JedaTapKartu = 'jeda_tap_kartu';
     case LamaProfilTap = 'lama_profil_tap';
@@ -118,6 +119,7 @@ enum KunciPengaturan: string
             self::LatarDokumentasi => 'Latar Halaman Dokumentasi Kegiatan',
             self::LogoQiroati => 'Logo Qiroati',
             self::JamKerja => 'Jam Kerja',
+            self::ToleransiTelat => 'Toleransi Telat dan Pulang Cepat (Menit)',
             self::AbsenPonselAktif => 'Absen dari Ponsel Pribadi',
             self::JedaTapKartu => 'Jeda Tap Kartu (Menit)',
             self::LamaProfilTap => 'Lama Profil Tampil di Layar Absen Kartu (Detik)',
@@ -172,6 +174,7 @@ enum KunciPengaturan: string
             self::JamKerja => array_fill_keys(['senin', 'selasa', 'rabu', 'kamis', 'jumat'], ['masuk' => '07:00', 'pulang' => '12:00']),
             self::AbsenPonselAktif => false,
             self::JedaTapKartu => 30,
+            self::ToleransiTelat => 15,
             self::LamaProfilTap => 5,
             self::FormatNomorSurat => '{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}',
             self::JabatanPenandaSurat => 'Kepala RA',
@@ -231,6 +234,7 @@ enum KunciPengaturan: string
             self::JamKerja => ['' => ['array'], '*.masuk' => ['required', 'date_format:H:i'], '*.pulang' => ['required', 'date_format:H:i']],
             self::AbsenPonselAktif => ['' => ['boolean']],
             self::JedaTapKartu => ['' => ['integer', 'between:1,240']],
+            self::ToleransiTelat => ['' => ['integer', 'between:0,120']],
             self::LamaProfilTap => ['' => ['integer', 'between:2,30']],
             self::FormatNomorSurat => ['' => ['nullable', 'string', 'max:60', 'regex:/^(?=.*\{urut\})(?=.*\{bulan\})(?=.*\{tahun\}).+$/']],
             self::SitusKataBerganti => ['' => ['array', 'min:1'], '*' => ['string', 'max:30']],

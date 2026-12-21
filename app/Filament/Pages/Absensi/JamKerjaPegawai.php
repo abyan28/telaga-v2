@@ -12,6 +12,7 @@ use App\Support\Absensi\KalenderSekolah;
 use App\Support\Pengaturan;
 use BackedEnum;
 use Filament\Actions\Action;
+use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\TimePicker;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
@@ -80,6 +81,8 @@ class JamKerjaPegawai extends Page
             $isi[$hari] = $tersimpan[$hari] ?? KalenderSekolah::JAM_BAWAAN;
         }
 
+        $isi['toleransi'] = (int) app(Pengaturan::class)->ambil(KunciPengaturan::ToleransiTelat);
+
         $this->form->fill($isi);
     }
 
@@ -91,8 +94,15 @@ class JamKerjaPegawai extends Page
         return $schema
             ->statePath('data')
             ->components([
+                Section::make('Toleransi')->icon('lucide-timer')
+                    ->description('Masuk yang lewat dari toleransi ditandai Terlambat, dan Pulang yang lebih awal dari toleransi ditandai Pulang cepat. Menitnya tetap dihitung dari jam resmi. Perubahan hanya berlaku untuk absen berikutnya.')
+                    ->columns(['default' => 1, 'sm' => 3])
+                    ->schema([
+                        TextInput::make('toleransi')->label('Toleransi (Menit)')->integer()->minValue(0)->maxValue(120)->required()
+                            ->helperText('Contoh 15: jam masuk 07.00, absen 07.15 masih tepat waktu, 07.16 Terlambat 16 menit.'),
+                    ]),
                 Section::make('Jam Kerja Resmi')->icon('lucide-clock')
-                    ->description('Absen Masuk setelah jam masuk ditandai Terlambat, dan Pulang sebelum jam pulang ditandai Pulang cepat.')
+                    ->description('Jam masuk dan pulang resmi per hari sekolah.')
                     ->columns(['default' => 1, 'lg' => 2])
                     ->schema(array_map(fn (string $hari): Fieldset => Fieldset::make(ucfirst($hari))
                         ->columns(2)
@@ -122,8 +132,10 @@ class JamKerjaPegawai extends Page
     public function simpan(): void
     {
         $isi = $this->form->getState();
+        $toleransi = $isi['toleransi'] ?? null;
+        unset($isi['toleransi']);
 
-        JalankanAksi::coba(fn () => app(SimpanPengaturan::class)->jamKerja(JalankanAksi::pelaku(), $isi));
+        JalankanAksi::coba(fn () => app(SimpanPengaturan::class)->jamKerja(JalankanAksi::pelaku(), $isi, $toleransi));
         Notification::make()->success()->title('Jam kerja disimpan.')->send();
     }
 }

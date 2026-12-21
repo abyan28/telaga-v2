@@ -278,6 +278,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `jam_kerja` | Jam masuk dan pulang per hari | 07.00–12.00 setiap hari kerja | 10 |
 | `absen_ponsel_aktif` | `true` atau `false` | `false` | 10 (jalur ponsel pribadi dengan cek lokasi disembunyikan) |
 | `jeda_tap_kartu` | Menit, 1–240 | 30 | 10 (tap kedua dalam jeda ini ditolak) |
+| `toleransi_telat` | Menit, 0–120 | 15 | 10 (toleransi Terlambat dan Pulang cepat, disalin ke `absensi_pegawai.toleransi_menit`) |
 | `lama_profil_tap` | Detik, 2–30 | 5 | 10 (lama profil tampil di layar absen kartu) |
 | `akun_penanda_tangan_id` | `id` akun Kepala RA | kosong | 9, 11 |
 | `format_nomor_surat` | Pola nomor | `{urut}/RA.10.15.027/{kode}/{bulan}/{tahun}` | 11 |
@@ -1584,6 +1585,7 @@ Satu baris untuk satu pegawai pada satu tanggal. Hari kerja tanpa baris berstatu
 | `metode_pulang` | VARCHAR(10) | tidak | Sama dengan `metode_masuk` |
 | `jam_masuk_resmi` | TIME | tidak | Salinan jam masuk resmi hari itu dari pengaturan `jam_kerja`, disimpan saat baris dibuat |
 | `jam_pulang_resmi` | TIME | tidak | Salinan jam pulang resmi hari itu |
+| `toleransi_menit` | SMALLINT UNSIGNED | ya | Salinan pengaturan `toleransi_telat` saat baris dibuat, bawaan 15 (Task 14.16) |
 | `jenis_ketidakhadiran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `jenis_ketidakhadiran`. Diisi jika pegawai tidak hadir dengan keterangan. |
 | `pengajuan_ketidakhadiran_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pengajuan_ketidakhadiran` jika diisi dari pengajuan |
 | `keterangan` | VARCHAR(255) | tidak | |
