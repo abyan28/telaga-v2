@@ -23,7 +23,6 @@
     $jumlahHari = $awal->daysInMonth;
     $kosongDepan = $awal->dayOfWeekIso - 1;
     $total = (int) (ceil(($kosongDepan + $jumlahHari) / 7) * 7);
-    $sebelumnya = $awal->copy()->subDay();
     $hariIni = today()->toDateString();
     $nama = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
     $dapatMundur = $min === null || $kunciBulan > $min;
@@ -58,16 +57,16 @@
                         $luar = $no < 1 || $no > $jumlahHari;
                     @endphp
                     @if ($luar)
-                        <div class="kalbln-sel kalbln-luar" aria-hidden="true"><span class="kalbln-no">{{ $no < 1 ? $sebelumnya->day + $no : $no - $jumlahHari }}</span></div>
+                        <div class="kalbln-sel kalbln-luar" aria-hidden="true"></div>
                     @else
                         @php
                             $tgl = $awal->copy()->day($no)->toDateString();
                             $s = $sel[$tgl] ?? \App\Support\Kalender\SelKalender::kosong();
                             $akhirPekan = $i % 7 > 4;
-                            $nilaiAria = $no.' '.$awal->locale('id')->translatedFormat('F').($s->label !== '' ? ', '.$s->label : '');
+                            $bacaan = $awal->locale('id')->translatedFormat('F').($s->label !== '' ? ', '.$s->label : '');
                         @endphp
                         @if ($s->klik)
-                            <button type="button" data-tanggal="{{ $tgl }}" aria-label="{{ $nilaiAria }}" x-on:click="pilih('{{ $tgl }}')" x-bind:aria-pressed="dipilih === '{{ $tgl }}'" x-bind:class="{ 'kalbln-dipilih': dipilih === '{{ $tgl }}' }" @class(['kalbln-sel', 'kalbln-akhir-pekan' => $akhirPekan, 'kalbln-hari-ini' => $tgl === $hariIni])>
+                            <button type="button" data-tanggal="{{ $tgl }}" x-on:click="pilih('{{ $tgl }}')" x-bind:aria-pressed="dipilih === '{{ $tgl }}'" x-bind:class="{ 'kalbln-dipilih': dipilih === '{{ $tgl }}' }" @class(['kalbln-sel', 'kalbln-akhir-pekan' => $akhirPekan, 'kalbln-hari-ini' => $tgl === $hariIni])>
                         @else
                             <div @class(['kalbln-sel', 'kalbln-mati', 'kalbln-akhir-pekan' => $akhirPekan, 'kalbln-hari-ini' => $tgl === $hariIni])>
                         @endif
@@ -80,6 +79,8 @@
                                 <span class="kalbln-chip kalbln-{{ $s->warna }}">{{ $s->huruf }}</span>
                             @endif
                             @if ($s->tanda)<i class="kalbln-titik" aria-hidden="true"></i>@endif
+                            {{-- Nama aksesibel tombol memuat teks yang terlihat (nomor dan huruf), lalu bulan dan keterangan untuk pembaca layar. --}}
+                            <span class="kalbln-sr">{{ $bacaan }}</span>
                         @if ($s->klik)
                             </button>
                         @else

@@ -140,8 +140,6 @@ button.kalbln-sel:hover {
 
 .kalbln-luar {
     background: var(--c-latar);
-    color: var(--c-redup);
-    opacity: 0.55;
 }
 
 .kalbln-no {
@@ -398,4 +396,15 @@ button.kalbln-sel:hover {
     min-height: 0.75rem;
     margin: 0;
     border-radius: 4px;
+}
+
+/* Teks khusus pembaca layar. */
+.kalbln-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
 }
