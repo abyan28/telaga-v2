@@ -269,8 +269,8 @@ class PegawaiHalamanTest extends TestCase
             ->assertOk()
             ->assertSee('Status Kepegawaian')
             ->assertSee('Guru Kelompok B')
-            ->assertDontSee('3215010101800001')
-            ->assertDontSee('1234567890123456');
+            ->assertSee('3215010101800001')
+            ->assertSee('1234567890123456');
     }
 
     public function test_halaman_profil_tanpa_data_pegawai_tidak_menampilkan_bagian_kepegawaian(): void

@@ -188,7 +188,7 @@ class ProfilTest extends TestCase
 
         $html = $this->get('/staf/profil')->assertOk()
             ->assertSee('Ringkasan')->assertSee('Identitas')->assertSee('Akun dan Absensi')
-            ->assertSee('Guru Kelas')->assertDontSee('3215010101900001')
+            ->assertSee('Guru Kelas')->assertSee('3215010101900001')
             ->assertSee('Ganti Username')->assertSee('Ganti Email')
             ->getContent();
 

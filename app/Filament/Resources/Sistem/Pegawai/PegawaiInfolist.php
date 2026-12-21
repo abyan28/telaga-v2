@@ -16,7 +16,7 @@ use Filament\Schemas\Components\View;
 
 /**
  * Rincian pegawai sebagai tab berisi kartu kecil (kerangka profil, Task 11.12): Ringkasan (jabatan dan kepegawaian),
- * Identitas, serta Akun dan Absensi (termasuk anak yang diwalikan bila pegawai juga wali murid, Task 11.13). NIK dan NUPTK hanya terlihat di sini, bagi pemegang izin `pegawai.kelola`.
+ * Identitas, serta Akun dan Absensi (termasuk anak yang diwalikan bila pegawai juga wali murid, Task 11.13). Pegawai juga melihat NIK dan NUPTK-nya sendiri di halaman Profil.
  */
 class PegawaiInfolist
 {
@@ -72,9 +72,8 @@ class PegawaiInfolist
                 KerangkaProfil::kartu('Identitas Dasar', 'lucide-id-card', [
                     self::teks('nama', 'Nama'),
                     self::pilihan('jenis_kelamin', 'Jenis Kelamin'),
-                    // Pegawai tidak melihat NIK dan NUPTK-nya sendiri di halaman Profil (keputusan sejak Task 11.12).
-                    self::teks('nik', 'NIK')->visible(! $profilSendiri),
-                    self::teks('nuptk', 'NUPTK')->visible(! $profilSendiri),
+                    self::teks('nik', 'NIK'),
+                    self::teks('nuptk', 'NUPTK'),
                 ]),
                 KerangkaProfil::kartu('Kelahiran', 'lucide-cake', [
                     self::teks('tempat_lahir', 'Tempat Lahir'),
