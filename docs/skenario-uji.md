@@ -410,6 +410,7 @@ Jangan menekan **Aktifkan** di sini (itu di M).
 5. ✅ Masuk `guru` (wali kelas A1), buka Kelengkapan Data. → Judul "Kelengkapan Data Kelas A1", hanya murid A1, tanpa kolom dan saringan Kelas, keterangan "Dapat Anda lengkapi sendiri" dan "Ingatkan orang tua membuka portal".
 6. ✅ Masih sebagai `guru`, tekan Lengkapi pada murid A1, ubah Tempat Lahir, simpan. → Tersimpan, Log Aktivitas mencatat Guru Contoh. Isian NIS tidak dapat diisi, dan di profil murid tidak ada tombol Ubah Status, Tempatkan di Kelas, ganti foto, maupun unggah dokumen.
 7. ❌ Masih sebagai `guru`, ketik alamat `/staf/murid/<id murid kelas lain>/ubah`. → Halaman tidak ditemukan.
+8. ✅ Masuk `operator`, Ubah Murid Bima Saputra Contoh, ubah Tanggal Aktif menjadi 14/07/2025, simpan. → Di profil Bima, NISN tertulis "Belum diisi" merah dan ikut angka merah tab Ringkasan; di Kelengkapan Data, NISN Bima tampil sebagai isian wajib merah, bukan "menunggu EMIS". Kembalikan Tanggal Aktif ke 08/07/2026 → NISN kembali "Menunggu EMIS" kuning.
 8. ✅ Layar 390 px. → Baris tabel menjadi kartu dengan tombol "Lengkapi Data Murid" selebar kartu.
 
 ### C21. Impor Murid 💻 [done]

@@ -46,7 +46,7 @@
                             ])>
                                 <td class="px-2 py-1">
                                     <button type="button" wire:click="saringIsian(@js($baris['kunci']))" aria-pressed="{{ $dipilih === $baris['kunci'] ? 'true' : 'false' }}" class="w-full rounded-md px-2 py-1.5 text-start font-medium text-gray-950 transition duration-150 hover:bg-gray-100 hover:text-primary-700 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-primary-600 dark:text-white dark:hover:bg-white/10 dark:hover:text-primary-300">
-                                        {{ $baris['kunci'] === 'nisn' ? 'NISN · menunggu EMIS' : $baris['nama'] }}
+                                        {{ $baris['kunci'] === \App\Support\Kesiswaan\KelengkapanMurid::KUNCI_NISN ? 'NISN · menunggu EMIS' : $baris['nama'] }}
                                     </button>
                                 </td>
                                 <td class="px-4 py-1 text-gray-700 dark:text-gray-300">{{ $baris['kelompok'] }}</td>

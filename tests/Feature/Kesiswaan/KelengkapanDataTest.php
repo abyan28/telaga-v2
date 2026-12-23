@@ -146,7 +146,9 @@ class KelengkapanDataTest extends TestCase
 
         // [berlaku, terisi] dari data contoh: murid Aktif hanya M1 sampai M4.
         $harapan = [
-            'nisn' => [4, 3],
+            KelengkapanMurid::KUNCI_NISN => [4, 3],
+            // Semua murid contoh masuk di tahun ajaran Aktif (murid baru), jadi NISN wajib murid lama tidak berlaku.
+            'nisn' => [0, 0],
             'nik' => [4, 2],
             'tempat_lahir' => [4, 2],
             'tanggal_lahir' => [4, 4],
@@ -181,10 +183,35 @@ class KelengkapanDataTest extends TestCase
             $this->assertSame($berlaku - $terisi, $baris['kosong'], "kosong {$kunci}");
         }
 
-        $this->assertSame(75, $this->baris($hitungan, 'nisn')['persen']);
+        $this->assertSame(75, $this->baris($hitungan, KelengkapanMurid::KUNCI_NISN)['persen']);
         $this->assertTrue($this->baris($hitungan, 'nik')['wajib']);
         $this->assertTrue($this->baris($hitungan, 'nis')['wajib'], 'NIS wajib bagi murid Aktif (Task 14.15).');
-        $this->assertFalse($this->baris($hitungan, 'nisn')['wajib'], 'NISN menunggu EMIS, bukan kekurangan wajib.');
+        $this->assertFalse($this->baris($hitungan, KelengkapanMurid::KUNCI_NISN)['wajib'], 'NISN murid baru menunggu EMIS, bukan kekurangan wajib.');
+        $this->assertTrue($this->baris($hitungan, 'nisn')['wajib'], 'NISN murid lama wajib.');
+    }
+
+    public function test_nisn_kosong_murid_lama_wajib_dan_murid_baru_menunggu_emis(): void
+    {
+        // Tahun ajaran Aktif 2026/2027 mulai 12 Juli 2026. Lama masuk tahun sebelumnya, Baru masuk di tahun Aktif.
+        $lama = $this->buatMurid(['nama_lengkap' => 'Lama Tanpa Nisn', 'nisn' => null, 'nik' => '3215011203210021', 'nis' => '2025001', 'tanggal_aktif' => '2025-07-14'] + $this->isianPenuh());
+        $baru = $this->buatMurid(['nama_lengkap' => 'Baru Tanpa Nisn', 'nisn' => null, 'nik' => '3215011203210022', 'nis' => '2026001', 'tanggal_aktif' => '2026-07-12'] + $this->isianPenuh());
+        $panel = new KelengkapanMurid;
+
+        $this->assertSame(['nisn'], $panel->kunciWajibKosong($lama), 'NISN murid lama dihitung isian wajib kosong.');
+        $this->assertSame([], $panel->kunciWajibKosong($baru), 'NISN murid baru tidak ikut angka merah.');
+
+        $hitungan = $panel->hitungan();
+        $this->assertSame([1, 0], [$this->baris($hitungan, 'nisn')['berlaku'], $this->baris($hitungan, 'nisn')['terisi']]);
+        $this->assertSame([1, 0], [$this->baris($hitungan, KelengkapanMurid::KUNCI_NISN)['berlaku'], $this->baris($hitungan, KelengkapanMurid::KUNCI_NISN)['terisi']]);
+        $this->assertSame(1, $panel->ringkasan()['wajibLengkap'], 'Hanya murid baru yang isian wajibnya lengkap.');
+
+        $this->actingAs($this->operator);
+        $this->get("/staf/murid/{$lama->id}")->assertOk()->assertSee('telaga-belum-diisi', false)->assertDontSee('Menunggu EMIS');
+        $this->get("/staf/murid/{$baru->id}")->assertOk()->assertSee('Menunggu EMIS');
+
+        // Tanpa tahun ajaran Aktif belum ada patokan, jadi semua NISN kosong menunggu EMIS.
+        DB::table('tahun_ajaran')->update(['status' => StatusTahunAjaran::Selesai->value]);
+        $this->assertSame([], $panel->kunciWajibKosong($lama));
     }
 
     public function test_ringkasan_menghitung_murid_aktif_saja(): void
@@ -205,10 +232,10 @@ class KelengkapanDataTest extends TestCase
         $hitungan = $panel->hitungan($this->a1->id);
 
         $this->assertSame(3, $panel->ringkasan($this->a1->id)['murid']);
-        $this->assertSame([3, 3], [$this->baris($hitungan, 'nisn')['berlaku'], $this->baris($hitungan, 'nisn')['terisi']]);
+        $this->assertSame([3, 3], [$this->baris($hitungan, KelengkapanMurid::KUNCI_NISN)['berlaku'], $this->baris($hitungan, KelengkapanMurid::KUNCI_NISN)['terisi']]);
         $this->assertSame(2, $this->baris($hitungan, 'nik')['terisi']);
         $this->assertSame(1, $panel->ringkasan($this->b1->id)['murid']);
-        $this->assertSame(0, $this->baris($panel->hitungan($this->b1->id), 'nisn')['terisi']);
+        $this->assertSame(0, $this->baris($panel->hitungan($this->b1->id), KelengkapanMurid::KUNCI_NISN)['terisi']);
         $this->assertSame(4, $panel->ringkasan([$this->a1->id, $this->b1->id])['murid'], 'Beberapa kelas sekaligus (wali kelas lebih dari satu kelas).');
     }
 
@@ -220,13 +247,13 @@ class KelengkapanDataTest extends TestCase
             $this->assertSame(KelengkapanMurid::OLEH_WALI, $oleh[$kunci], $kunci);
         }
 
-        foreach (['nisn', 'nik', 'nis', 'no_kk', 'tempat_lahir', 'anak_ke', 'ayah_nik', 'alamat_rt'] as $kunci) {
+        foreach (['nisn', KelengkapanMurid::KUNCI_NISN, 'nik', 'nis', 'no_kk', 'tempat_lahir', 'anak_ke', 'ayah_nik', 'alamat_rt'] as $kunci) {
             $this->assertSame(KelengkapanMurid::OLEH_SEKOLAH, $oleh[$kunci], $kunci);
         }
 
         // NISN ditunggu sekolah walau opsional; isian opsional lain tidak.
         $ditunggu = array_column(KelengkapanMurid::isianDitunggu(), 'kunci');
-        $this->assertContains('nisn', $ditunggu);
+        $this->assertContains(KelengkapanMurid::KUNCI_NISN, $ditunggu);
         $this->assertNotContains('kode_pos', $ditunggu);
         $this->assertNotContains('imunisasi', $ditunggu);
     }
@@ -371,7 +398,7 @@ class KelengkapanDataTest extends TestCase
         $this->assertInstanceOf(KelengkapanData::class, $komponen);
         $rincian = array_column($komponen->rincianIsian(), 'kosong', 'kunci');
 
-        $this->assertEquals(['nik' => 1, 'koordinat' => 1, 'nisn' => 1], $rincian);
+        $this->assertEquals(['nik' => 1, 'koordinat' => 1, KelengkapanMurid::KUNCI_NISN => 1], $rincian);
 
         $halaman->call('saringIsian', 'koordinat')
             ->assertSet('isian', 'koordinat')

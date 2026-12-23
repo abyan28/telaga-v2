@@ -13,8 +13,9 @@ use Illuminate\Database\Eloquent\Builder;
  * dan daftar murid yang masih kosong, sehingga ketiganya tidak dapat berbeda.
  *
  * Isian wajib sama dengan daftar wajib formulir PPDB dan data tambahan (Task 12.5) yang masuk EMIS, ditambah NIS untuk
- * murid Aktif. NISN opsional: nomornya terbit dari EMIS setelah murid didaftarkan, jadi yang kosong ditandai "Menunggu EMIS"
- * dan tidak dihitung sebagai kekurangan wajib (Task 14.15).
+ * murid Aktif. NISN terbit dari EMIS setelah murid didaftarkan, jadi NISN murid baru (Tanggal Aktif di tahun ajaran Aktif)
+ * yang kosong ditandai "Menunggu EMIS" dan tidak dihitung sebagai kekurangan wajib (Task 14.15). NISN murid lama yang
+ * kosong dihitung isian wajib (keputusan pemilik projek, 2026-12-23).
  * Isian detail ayah atau ibu hanya berlaku jika orang tua itu tidak Meninggal atau Tidak diketahui, namanya tetap
  * berlaku untuk yang Meninggal, dan isian wali hanya berlaku jika ayah dan ibu sama-sama demikian
  * (AturanIsianMurid::perluWali).
@@ -35,8 +36,14 @@ class KelengkapanMurid
 
     public const OLEH_WALI = 'wali';
 
-    /** NISN: opsional di profil, tetapi di Kelengkapan Data ditunggu sekolah sebagai "menunggu EMIS" (Task 14.23). */
-    public const KUNCI_NISN = 'nisn';
+    /**
+     * NISN murid baru yang masih kosong: opsional di profil, tetapi di Kelengkapan Data ditunggu sekolah sebagai
+     * "menunggu EMIS" (Task 14.23). NISN murid lama memakai kunci `nisn` dan termasuk isian wajib.
+     */
+    public const KUNCI_NISN = 'nisn_emis';
+
+    /** Tanggal mulai tahun ajaran Aktif, sebagai batas murid baru. NULL bila tidak ada tahun ajaran Aktif. */
+    private const MULAI_TAHUN_AKTIF = "(SELECT `tahun_ajaran`.`tanggal_mulai` FROM `tahun_ajaran` WHERE `tahun_ajaran`.`status` = 'aktif' ORDER BY `tahun_ajaran`.`tanggal_mulai` DESC LIMIT 1)";
 
     /** Orang tua tidak berlaku jika statusnya salah satu ini. */
     private const TIDAK_ADA = "'meninggal', 'tidak_diketahui'";
@@ -60,7 +67,8 @@ class KelengkapanMurid
         };
 
         $s = self::KELOMPOK_SISWA;
-        $tambah('nisn', 'NISN', $s, false, self::teks('nisn'));
+        $tambah('nisn', 'NISN', $s, true, self::teks('nisn'), "(`murid`.`status` = 'aktif' AND ".self::muridLama().')');
+        $tambah(self::KUNCI_NISN, 'NISN', $s, false, self::teks('nisn'), "(`murid`.`status` = 'aktif' AND ".self::muridBaru().')');
         $tambah('nik', 'NIK', $s, true, self::teks('nik'));
         $tambah('tempat_lahir', 'Tempat lahir', $s, true, self::teks('tempat_lahir'));
         $tambah('tanggal_lahir', 'Tanggal lahir', $s, true, self::nilai('tanggal_lahir'));
@@ -346,6 +354,27 @@ class KelengkapanMurid
     private static function kosongEfektif(array $isian): string
     {
         return $isian['berlaku'] === null ? $isian['kosong'] : "({$isian['berlaku']} AND {$isian['kosong']})";
+    }
+
+    /**
+     * Syarat SQL murid lama: ada tahun ajaran Aktif dan Tanggal Aktif murid kosong atau sebelum tahun itu dimulai.
+     */
+    private static function muridLama(): string
+    {
+        $mulai = self::MULAI_TAHUN_AKTIF;
+
+        return "({$mulai} IS NOT NULL AND (`murid`.`tanggal_aktif` IS NULL OR `murid`.`tanggal_aktif` < {$mulai}))";
+    }
+
+    /**
+     * Syarat SQL murid baru, kebalikan murid lama: Tanggal Aktif di tahun ajaran Aktif, atau belum ada tahun ajaran Aktif
+     * sehingga belum ada patokan.
+     */
+    private static function muridBaru(): string
+    {
+        $mulai = self::MULAI_TAHUN_AKTIF;
+
+        return "({$mulai} IS NULL OR `murid`.`tanggal_aktif` >= {$mulai})";
     }
 
     /**
