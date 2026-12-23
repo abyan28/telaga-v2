@@ -274,7 +274,7 @@ class FormulirPendaftaran extends Component
 
         if ($this->pendaftaranId === null) {
             session()->flash('toast', ['pesan' => 'Draf tersimpan. Sekarang unggah dokumennya.', 'jenis' => 'sukses']);
-            $this->redirectRoute('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran->id]);
+            $this->redirectRoute('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran]);
 
             return;
         }

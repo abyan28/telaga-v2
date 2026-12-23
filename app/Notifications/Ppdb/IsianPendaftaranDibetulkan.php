@@ -14,7 +14,7 @@ class IsianPendaftaranDibetulkan extends NotifikasiSistem
      * @param  list<string>  $isian  nama isian yang berubah, misalnya "NIK anak"
      */
     public function __construct(
-        public int $idPendaftaran,
+        public string $slugPendaftaran,
         public string $namaAnak,
         public string $alasan,
         public array $isian = [],
@@ -53,6 +53,6 @@ class IsianPendaftaranDibetulkan extends NotifikasiSistem
      */
     public function url(): ?string
     {
-        return route('portal.pendaftaran.rincian', ['pendaftaran' => $this->idPendaftaran], absolute: false);
+        return route('portal.pendaftaran.rincian', ['pendaftaran' => $this->slugPendaftaran], absolute: false);
     }
 }

@@ -19,7 +19,7 @@
         @endif
         @if ($pembayaran->bukti)
             <dt class="text-gray-500 dark:text-gray-400">Bukti</dt>
-            <dd><a href="{{ route('berkas', ['jenis' => 'bukti-transfer', 'id' => $pembayaran->id]) }}" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">Buka bukti transfer</a></dd>
+            <dd><a href="{{ route('berkas', ['jenis' => 'bukti-transfer', 'id' => $pembayaran->slug]) }}" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">Buka bukti transfer</a></dd>
         @endif
         <dt class="text-gray-500 dark:text-gray-400">Dicatat</dt>
         <dd>{{ $pembayaran->dicatatOleh?->nama }}, {{ $pembayaran->created_at->format('d/m/Y H.i') }}</dd>

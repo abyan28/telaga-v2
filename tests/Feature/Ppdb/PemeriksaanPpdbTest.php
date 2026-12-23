@@ -282,8 +282,8 @@ class PemeriksaanPpdbTest extends TestCase
 
         $pembayaran = app(UnggahBuktiPembayaran::class)->handle($pendaftaran->akun, $isian, $berkas());
         $berkasBukti = app(BuktiTransferBerkas::class);
-        $this->assertTrue($berkasBukti->bolehDibuka($pendaftaran->akun, (string) $pembayaran->id));
-        $this->assertFalse($berkasBukti->bolehDibuka(Akun::factory()->create(), (string) $pembayaran->id));
+        $this->assertTrue($berkasBukti->bolehDibuka($pendaftaran->akun, $pembayaran->slug));
+        $this->assertFalse($berkasBukti->bolehDibuka(Akun::factory()->create(), $pembayaran->slug));
 
         app(SahkanPembayaran::class)->handle($this->bendahara, $pembayaran, [$this->biaya($pendaftaran)->id => 100_000]);
         Notification::assertSentTo($pendaftaran->akun, PembayaranSah::class);

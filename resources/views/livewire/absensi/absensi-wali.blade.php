@@ -89,7 +89,7 @@
                                 @endif
                                 <div class="flex flex-wrap items-center gap-2">
                                     @if ($item->lampiran)
-                                        <a href="{{ route('berkas', ['jenis' => 'lampiran-izin', 'id' => $item->id]) }}" target="_blank" rel="noopener"
+                                        <a href="{{ route('berkas', ['jenis' => 'lampiran-izin', 'id' => $item->slug]) }}" target="_blank" rel="noopener"
                                             class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol px-2 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
                                             <x-heroicon-o-paper-clip class="size-4" aria-hidden="true" />
                                             Lihat Lampiran

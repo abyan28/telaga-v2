@@ -4,6 +4,7 @@ namespace App\Models\Absensi;
 
 use App\Enums\Absensi\JenisPengajuanIzin;
 use App\Enums\Absensi\StatusPengajuanIzin;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
@@ -32,11 +33,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $diproses_pada
  * @property string|null $alasan_tolak
  * @property Carbon|null $dibatalkan_pada
+ * @property string $slug
  */
 #[Table('pengajuan_izin')]
 #[Fillable(['murid_id', 'akun_id', 'kelas_id', 'jenis', 'tanggal_mulai', 'tanggal_selesai', 'keterangan', 'lampiran', 'status', 'diproses_oleh_id', 'diproses_pada', 'alasan_tolak', 'dibatalkan_pada'])]
 class PengajuanIzin extends Model
 {
+    use PunyaSlugAcak;
+
     /**
      * Pengubah tipe kolom.
      *

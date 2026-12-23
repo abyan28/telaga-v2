@@ -84,7 +84,7 @@ class ManagePendaftaran extends ManageRecords
                 ->action(function (array $data): void {
                     $pendaftaran = JalankanAksi::coba(fn () => app(BuatPendaftaranSekolah::class)->handle(JalankanAksi::pelaku(), $data));
                     Notification::make()->success()->title("Pendaftaran {$pendaftaran->nama_lengkap} dibuat. Lengkapi formulirnya, atau biarkan wali melengkapinya.")->send();
-                    $this->redirect(route('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran->id]));
+                    $this->redirect(route('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran]));
                 }),
             Action::make('izinkanWaliMenunggak')
                 ->label('Izinkan Wali Menunggak')

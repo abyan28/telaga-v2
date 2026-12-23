@@ -404,8 +404,8 @@ class PengumumanTest extends TestCase
     public function test_lampiran_privat_dibuka_penerima_dan_pembuat_saja(): void
     {
         $pengumuman = app(SimpanPengumuman::class)->handle($this->operator, $this->isian(), [UploadedFile::fake()->createWithContent('jadwal.jpg', $this->jpeg(400, 300))]);
-        $id = $pengumuman->lampiran()->value('id');
-        $url = route('berkas', ['jenis' => 'lampiran-pengumuman', 'id' => $id]);
+        $slug = $pengumuman->lampiran()->value('slug');
+        $url = route('berkas', ['jenis' => 'lampiran-pengumuman', 'id' => $slug]);
 
         $this->actingAs($this->operator)->get($url)->assertOk();
         $this->actingAs($this->waliAisyah)->get($url)->assertForbidden();

@@ -154,7 +154,7 @@ class UkurPerformaContohSeeder extends Seeder
 
                 $tanggal = min($bulan->addDays(mt_rand(0, 8)), $this->hariIni);
                 $pembayaran = DB::table('pembayaran')->insertGetId([
-                    'nomor_kuitansi' => $lunas ? sprintf('UKR-%06d', ++$nomor) : null, 'cara' => $lunas ? 'dicatat_bendahara' : 'unggah_wali',
+                    'slug' => Str::lower(Str::random(12)), 'nomor_kuitansi' => $lunas ? sprintf('UKR-%06d', ++$nomor) : null, 'cara' => $lunas ? 'dicatat_bendahara' : 'unggah_wali',
                     'metode' => $lunas ? 'tunai' : 'transfer', 'jumlah' => 160000, 'tanggal_bayar' => $tanggal->toDateString(), 'akun_kas_id' => $lunas ? $tunai : $bank,
                     'akun_id' => $this->wali[$urut], 'dicatat_oleh_id' => $lunas ? $bendahara : $this->wali[$urut],
                     'status' => $lunas ? 'sah' : 'menunggu_verifikasi', 'sah_pada' => $lunas ? $tanggal : null, 'created_at' => $tanggal,
@@ -246,7 +246,7 @@ class UkurPerformaContohSeeder extends Seeder
         for ($i = 0; $i < 600; $i++) {
             $urut = $i % count($ids);
             $tanggal = $this->hariIni->subDays($i % 300)->toDateString();
-            DB::table('pengajuan_izin')->insert(['murid_id' => $ids[$urut], 'akun_id' => $this->wali[$urut], 'kelas_id' => $this->muridAktif[$ids[$urut]], 'jenis' => 'sakit', 'tanggal_mulai' => $tanggal, 'tanggal_selesai' => $tanggal, 'keterangan' => 'Demam', 'status' => $i < 15 ? 'diajukan' : 'diterima', 'created_at' => $tanggal]);
+            DB::table('pengajuan_izin')->insert(['slug' => Str::lower(Str::random(12)), 'murid_id' => $ids[$urut], 'akun_id' => $this->wali[$urut], 'kelas_id' => $this->muridAktif[$ids[$urut]], 'jenis' => 'sakit', 'tanggal_mulai' => $tanggal, 'tanggal_selesai' => $tanggal, 'keterangan' => 'Demam', 'status' => $i < 15 ? 'diajukan' : 'diterima', 'created_at' => $tanggal]);
         }
 
         for ($i = 0; $i < 200; $i++) {
@@ -309,7 +309,7 @@ class UkurPerformaContohSeeder extends Seeder
 
         foreach ($this->muridAktif as $murid => $kelas) {
             foreach (['utama', 'hafalan'] as $jenis) {
-                DB::table('rapor')->insert(['murid_id' => $murid, 'semester_id' => $semester, 'kelas_id' => $kelas, 'jenis' => $jenis, 'status' => $murid % 3 ? 'draf' : 'diajukan', 'diajukan_oleh_id' => $this->staf[0], 'diajukan_pada' => now(), 'created_at' => now()]);
+                DB::table('rapor')->insert(['slug' => Str::lower(Str::random(12)), 'murid_id' => $murid, 'semester_id' => $semester, 'kelas_id' => $kelas, 'jenis' => $jenis, 'status' => $murid % 3 ? 'draf' : 'diajukan', 'diajukan_oleh_id' => $this->staf[0], 'diajukan_pada' => now(), 'created_at' => now()]);
             }
 
             for ($b = 0; $b < 6; $b++) {
@@ -322,7 +322,7 @@ class UkurPerformaContohSeeder extends Seeder
         $status = ['dikirim', 'diterima', 'ditolak', 'daftar_tunggu', 'draf'];
 
         for ($i = 1; $i <= 400; $i++) {
-            DB::table('pendaftaran')->insert(['nomor' => sprintf('U%05d', $i), 'periode_ppdb_id' => $periode, 'akun_id' => $this->wali[$i], 'diisi_oleh_id' => $this->wali[$i], 'jenis' => 'ppdb', 'tingkat_id' => 1, 'status' => $status[$i % 5], 'nama_lengkap' => "Calon Ukur {$i}", 'jenis_kelamin' => 'L', 'tanggal_lahir' => '2022-01-01', 'dikirim_pada' => now()->subDays($i), 'created_at' => now()->subDays($i)]);
+            DB::table('pendaftaran')->insert(['slug' => Str::lower(Str::random(12)), 'nomor' => sprintf('U%05d', $i), 'periode_ppdb_id' => $periode, 'akun_id' => $this->wali[$i], 'diisi_oleh_id' => $this->wali[$i], 'jenis' => 'ppdb', 'tingkat_id' => 1, 'status' => $status[$i % 5], 'nama_lengkap' => "Calon Ukur {$i}", 'jenis_kelamin' => 'L', 'tanggal_lahir' => '2022-01-01', 'dikirim_pada' => now()->subDays($i), 'created_at' => now()->subDays($i)]);
         }
     }
 }

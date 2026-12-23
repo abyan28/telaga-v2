@@ -1,6 +1,6 @@
 @php
     $pembayaran = $this->pembayaran();
-    $bukti = filled($pembayaran->bukti) ? route('berkas', ['jenis' => 'bukti-transfer', 'id' => $pembayaran->id]) : null;
+    $bukti = filled($pembayaran->bukti) ? route('berkas', ['jenis' => 'bukti-transfer', 'id' => $pembayaran->slug]) : null;
     $pdf = $bukti !== null && str_ends_with(strtolower($pembayaran->bukti), '.pdf');
 @endphp
 

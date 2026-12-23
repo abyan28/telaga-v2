@@ -25,13 +25,13 @@ class UnduhRaporWali extends Controller
     /**
      * Menampilkan PDF di peramban, atau mengunduhnya jika `?unduh=1`.
      */
-    public function __invoke(Request $request, int $rapor, SusunIsiRapor $susun, CatatLog $catat): Response
+    public function __invoke(Request $request, string $rapor, SusunIsiRapor $susun, CatatLog $catat): Response
     {
         $akun = $request->user();
         abort_unless($akun instanceof Akun, 404);
 
         $data = Rapor::query()->dilihatWali()->whereIn('murid_id', $akun->anak()->select('murid.id'))
-            ->with(['murid', 'semester'])->find($rapor);
+            ->with(['murid', 'semester'])->where('slug', $rapor)->first();
         abort_if($data === null || $data->isi_terbit === null, 404);
 
         $catat->handle(AksiLog::Ekspor, "mengunduh PDF {$data->jenis->sebutan()} {$data->murid->nama_lengkap} semester {$data->semester->jenis->label()} dari portal wali", $data, null, null, ['jenis' => 'rapor', 'versi' => $data->versi]);

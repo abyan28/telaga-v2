@@ -40,7 +40,7 @@ class KabariPendaftaran
         }
 
         Notification::send($akun, new StatusPendaftaranBerubah(
-            $pendaftaran->id,
+            $pendaftaran->slug,
             $kejadian,
             $pendaftaran->nama_lengkap,
             $pendaftaran->periode->nama(),
@@ -64,7 +64,7 @@ class KabariPendaftaran
             return;
         }
 
-        Notification::send($akun, new IsianPendaftaranDibetulkan($pendaftaran->id, $pendaftaran->nama_lengkap, $alasan, $isian));
+        Notification::send($akun, new IsianPendaftaranDibetulkan($pendaftaran->slug, $pendaftaran->nama_lengkap, $alasan, $isian));
     }
 
     /**

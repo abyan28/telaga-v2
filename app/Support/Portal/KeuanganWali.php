@@ -156,7 +156,7 @@ class KeuanganWali
                     'pembayaran' => $p,
                     'tagihan' => $p->pembagian->map(fn ($bagian): string => $banyakAnak ? $bagian->tagihan->label() : $bagian->tagihan->nama)->values()->all(),
                     'kuitansi' => Gate::forUser($akun)->allows('kuitansi', $p) ? route('kuitansi', $p) : null,
-                    'bukti' => filled($p->bukti) ? route('berkas', ['jenis' => 'bukti-transfer', 'id' => $p->id]) : null,
+                    'bukti' => filled($p->bukti) ? route('berkas', ['jenis' => 'bukti-transfer', 'id' => $p->slug]) : null,
                 ];
             })
             ->values()

@@ -253,7 +253,7 @@ class BuatPendaftaranSekolah
         match (true) {
             $baru, $akun->status === Akun::STATUS_BELUM_AKTIF => $this->kirimAktivasi->handle($akun, $pelaku),
             $akun->nonaktifOtomatis() => $this->aktivasiUlang->handle($akun),
-            default => $akun->notify(new PendaftaranDibuatSekolah($pendaftaran->id, $pendaftaran->nama_lengkap, $periode->nama(), $pendaftaran->jenis->label())),
+            default => $akun->notify(new PendaftaranDibuatSekolah($pendaftaran->slug, $pendaftaran->nama_lengkap, $periode->nama(), $pendaftaran->jenis->label())),
         };
     }
 }

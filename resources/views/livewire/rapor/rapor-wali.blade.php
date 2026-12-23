@@ -16,12 +16,12 @@
                                 <p class="text-sm text-redup">Kelas {{ $item->kelas->nama }}, dibagikan {{ $item->semester->tanggal_pembagian_rapor->format('d/m/Y') }}{{ $item->versi > 1 ? ' (diperbarui)' : '' }}</p>
                             </div>
                             <div class="flex flex-wrap gap-2">
-                                <x-tombol :href="route('portal.rapor.pdf', ['rapor' => $item->id, 'unduh' => 1])">
+                                <x-tombol :href="route('portal.rapor.pdf', ['rapor' => $item, 'unduh' => 1])">
                                     <x-heroicon-o-arrow-down-tray class="size-5" aria-hidden="true" />
                                     Unduh PDF
                                 </x-tombol>
                                 {{-- Tautan biasa: prop `target` milik x-tombol dipakai untuk aksi Livewire, bukan tab baru. --}}
-                                <a href="{{ route('portal.rapor.pdf', ['rapor' => $item->id]) }}" target="_blank" rel="noopener"
+                                <a href="{{ route('portal.rapor.pdf', ['rapor' => $item]) }}" target="_blank" rel="noopener"
                                     class="transisi-warna inline-flex min-h-11 items-center justify-center rounded-kontrol border border-garis bg-permukaan px-5 text-sm font-semibold text-tinta hover:bg-permukaan-2">Lihat</a>
                             </div>
                         </li>

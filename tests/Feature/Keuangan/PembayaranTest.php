@@ -578,7 +578,7 @@ class PembayaranTest extends TestCase
         $murid = $this->buatMurid();
         $wali = $this->wali($murid);
         $pembayaran = $this->unggah($wali, [$this->tagihan($murid)], 50_000);
-        $alamat = "/berkas/bukti-transfer/{$pembayaran->id}";
+        $alamat = "/berkas/bukti-transfer/{$pembayaran->slug}";
 
         $this->actingAs($wali)->get($alamat)->assertOk();
         $this->actingAs($this->bendahara)->get($alamat)->assertOk();

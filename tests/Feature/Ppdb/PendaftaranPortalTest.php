@@ -92,6 +92,9 @@ class PendaftaranPortalTest extends TestCase
 
         $this->get($alamat)->assertRedirect(route('login'));
         $this->actingAs(Akun::factory()->create())->get($alamat)->assertForbidden();
+        // Id angka tidak dikenal, hanya slug acak.
+        $this->actingAs($pendaftaran->akun)->get('/portal/pendaftaran/'.$pendaftaran->id)->assertNotFound();
+        $this->actingAs($pendaftaran->akun)->get('/ppdb/formulir/'.$pendaftaran->id)->assertNotFound();
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create())->get($alamat)->assertForbidden();
         $this->actingAs($this->calon)->get($alamat)->assertOk()->assertSee('Budi Santoso');
         $this->get('/ppdb/formulir')->assertRedirect('/portal/pendaftaran');
@@ -281,20 +284,20 @@ class PendaftaranPortalTest extends TestCase
 
     public function test_tautan_notifikasi_pendaftaran_ke_rincian_portal(): void
     {
-        $tujuan = route('portal.pendaftaran.rincian', ['pendaftaran' => 7], absolute: false);
+        $tujuan = route('portal.pendaftaran.rincian', ['pendaftaran' => 'abcdefghij12'], absolute: false);
 
-        $this->assertSame($tujuan, (new StatusPendaftaranBerubah(7, StatusPendaftaranBerubah::PERLU_PERBAIKAN, 'Budi', 'PPDB 2027/2028', 'Foto buram.'))->url());
-        $this->assertSame($tujuan, (new PendaftaranDibuatSekolah(7, 'Budi', 'PPDB 2027/2028', 'PPDB'))->url());
+        $this->assertSame($tujuan, (new StatusPendaftaranBerubah('abcdefghij12', StatusPendaftaranBerubah::PERLU_PERBAIKAN, 'Budi', 'PPDB 2027/2028', 'Foto buram.'))->url());
+        $this->assertSame($tujuan, (new PendaftaranDibuatSekolah('abcdefghij12', 'Budi', 'PPDB 2027/2028', 'PPDB'))->url());
     }
 
     public function test_redaksi_kabar_pendaftaran_tanpa_kata_ganda_dan_bertitik(): void
     {
-        $this->assertStringStartsWith('Sekolah membuatkan pendaftaran untuk Budi di PPDB 2027/2028 dengan akun Anda.', (new PendaftaranDibuatSekolah(7, 'Budi', 'PPDB 2027/2028', 'PPDB'))->pesan());
-        $this->assertStringStartsWith('Sekolah membuatkan pendaftaran Pindahan untuk Budi di PPDB 2026/2027', (new PendaftaranDibuatSekolah(7, 'Budi', 'PPDB 2026/2027', 'Pindahan'))->pesan());
+        $this->assertStringStartsWith('Sekolah membuatkan pendaftaran untuk Budi di PPDB 2027/2028 dengan akun Anda.', (new PendaftaranDibuatSekolah('abcdefghij12', 'Budi', 'PPDB 2027/2028', 'PPDB'))->pesan());
+        $this->assertStringStartsWith('Sekolah membuatkan pendaftaran Pindahan untuk Budi di PPDB 2026/2027', (new PendaftaranDibuatSekolah('abcdefghij12', 'Budi', 'PPDB 2026/2027', 'Pindahan'))->pesan());
 
-        $batal = new StatusPendaftaranBerubah(7, StatusPendaftaranBerubah::DIBATALKAN, 'Eka', 'PPDB 2027/2028', 'Pindah kota', ['Potongan Rp975.000.']);
+        $batal = new StatusPendaftaranBerubah('abcdefghij12', StatusPendaftaranBerubah::DIBATALKAN, 'Eka', 'PPDB 2027/2028', 'Pindah kota', ['Potongan Rp975.000.']);
         $this->assertSame('Pendaftaran Eka di PPDB 2027/2028 dibatalkan. Alasan: Pindah kota. Potongan Rp975.000.', $batal->pesan());
-        $this->assertStringContainsString('Catatan: Foto buram. Perbaiki', (new StatusPendaftaranBerubah(7, StatusPendaftaranBerubah::PERLU_PERBAIKAN, 'Budi', 'PPDB 2027/2028', 'Foto buram.'))->pesan());
+        $this->assertStringContainsString('Catatan: Foto buram. Perbaiki', (new StatusPendaftaranBerubah('abcdefghij12', StatusPendaftaranBerubah::PERLU_PERBAIKAN, 'Budi', 'PPDB 2027/2028', 'Foto buram.'))->pesan());
     }
 
     public function test_kartu_tagihan_daftar_tunggu_menjelaskan_kapan_ditagih(): void

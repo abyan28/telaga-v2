@@ -13,7 +13,7 @@
         <dd class="col-span-2">{{ $pengajuan->status->label() }}@if ($pengajuan->alasan_tolak) · {{ $pengajuan->alasan_tolak }}@endif</dd>
         @if ($pengajuan->lampiran)
             <dt class="text-gray-500 dark:text-gray-400">Lampiran</dt>
-            <dd class="col-span-2"><a href="{{ route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->id]) }}" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">Buka lampiran</a></dd>
+            <dd class="col-span-2"><a href="{{ route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->slug]) }}" target="_blank" rel="noopener" class="font-medium text-primary-600 hover:underline dark:text-primary-400">Buka lampiran</a></dd>
         @endif
     </dl>
 

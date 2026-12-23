@@ -141,7 +141,7 @@ class FotoMuridTest extends TestCase
         $foto = app(GantiFotoMurid::class)->handle($this->akun(PeranBawaan::Operator), $murid, $this->unggahan())->foto;
 
         foreach ([PeranBawaan::Operator, PeranBawaan::Admin, PeranBawaan::KepalaRa, PeranBawaan::Bendahara] as $peran) {
-            $respons = $this->actingAs($this->akun($peran))->get("/berkas/foto-murid/{$murid->id}")->assertOk();
+            $respons = $this->actingAs($this->akun($peran))->get("/berkas/foto-murid/{$murid->slug}")->assertOk();
 
             $this->assertSame(Storage::disk('local')->get($foto), $respons->streamedContent());
             $this->assertSame('image/jpeg', $respons->headers->get('Content-Type'));
@@ -157,8 +157,8 @@ class FotoMuridTest extends TestCase
         $murid = $this->buatMurid();
         app(GantiFotoMurid::class)->handle($this->akun(PeranBawaan::Operator), $murid, $this->unggahan());
 
-        $this->get("/berkas/foto-murid/{$murid->id}")->assertRedirect('/login');
-        $this->actingAs($this->akun(PeranBawaan::Wali))->get("/berkas/foto-murid/{$murid->id}")->assertForbidden();
+        $this->get("/berkas/foto-murid/{$murid->slug}")->assertRedirect('/login');
+        $this->actingAs($this->akun(PeranBawaan::Wali))->get("/berkas/foto-murid/{$murid->slug}")->assertForbidden();
     }
 
     public function test_wali_hanya_membuka_foto_anak_yang_tertaut_ke_akunnya(): void
@@ -171,8 +171,8 @@ class FotoMuridTest extends TestCase
         $wali = $this->akun(PeranBawaan::Wali);
         $wali->anak()->attach($anak->id);
 
-        $this->actingAs($wali)->get("/berkas/foto-murid/{$anak->id}")->assertOk();
-        $this->get("/berkas/foto-murid/{$anakLain->id}")->assertForbidden();
+        $this->actingAs($wali)->get("/berkas/foto-murid/{$anak->slug}")->assertOk();
+        $this->get("/berkas/foto-murid/{$anakLain->slug}")->assertForbidden();
     }
 
     public function test_guru_hanya_membuka_foto_murid_kelas_yang_diampunya(): void
@@ -190,8 +190,8 @@ class FotoMuridTest extends TestCase
         $guru = $this->akun(PeranBawaan::Guru);
         $this->buatPenugasan($kelasSaya, $guru, JenisPenugasan::WaliKelas, '2026-07-12');
 
-        $this->actingAs($guru)->get("/berkas/foto-murid/{$muridSaya->id}")->assertOk();
-        $this->get("/berkas/foto-murid/{$muridLain->id}")->assertForbidden();
+        $this->actingAs($guru)->get("/berkas/foto-murid/{$muridSaya->slug}")->assertOk();
+        $this->get("/berkas/foto-murid/{$muridLain->slug}")->assertForbidden();
     }
 
     public function test_jenis_tidak_dikenal_dan_berkas_hilang_menghasilkan_404(): void
@@ -202,11 +202,11 @@ class FotoMuridTest extends TestCase
 
         $this->get("/berkas/tidak-ada/{$murid->id}")->assertNotFound();
         // Murid ada tetapi belum punya foto.
-        $this->get("/berkas/foto-murid/{$murid->id}")->assertNotFound();
+        $this->get("/berkas/foto-murid/{$murid->slug}")->assertNotFound();
 
         // Baris menunjuk berkas yang sudah hilang dari disk.
         $murid->forceFill(['foto' => 'foto_anak/2026/12/hilang.jpg'])->save();
-        $this->get("/berkas/foto-murid/{$murid->id}")->assertNotFound();
+        $this->get("/berkas/foto-murid/{$murid->slug}")->assertNotFound();
     }
 
     public function test_berkas_privat_tidak_dapat_dibuka_lewat_alamat_publik(): void
@@ -236,7 +236,7 @@ class FotoMuridTest extends TestCase
         Storage::disk('local')->assertExists($foto);
 
         Livewire::test(LihatMurid::class, ['record' => $murid->id])
-            ->assertSee('/berkas/foto-murid/'.$murid->id)
+            ->assertSee('/berkas/foto-murid/'.$murid->slug)
             ->callAction('hapusFoto')
             ->assertNotified('Foto dihapus.');
 

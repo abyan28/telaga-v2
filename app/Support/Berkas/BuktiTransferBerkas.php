@@ -26,7 +26,7 @@ class BuktiTransferBerkas implements PemeriksaBerkas
      */
     public function cari(string $id): ?BerkasDitemukan
     {
-        $pembayaran = ctype_digit($id) ? Pembayaran::query()->find((int) $id) : null;
+        $pembayaran = Pembayaran::query()->where('slug', $id)->first();
 
         if ($pembayaran === null || blank($pembayaran->bukti) || ! Storage::disk('local')->exists($pembayaran->bukti)) {
             return null;
@@ -34,7 +34,7 @@ class BuktiTransferBerkas implements PemeriksaBerkas
 
         $pdf = str_ends_with(strtolower($pembayaran->bukti), '.pdf');
 
-        return new BerkasDitemukan('local', $pembayaran->bukti, 'bukti-'.$pembayaran->id.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
+        return new BerkasDitemukan('local', $pembayaran->bukti, 'bukti-'.$pembayaran->slug.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
     }
 
     /**
@@ -42,14 +42,12 @@ class BuktiTransferBerkas implements PemeriksaBerkas
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
-        if (! ctype_digit($id)) {
-            return false;
-        }
-
         if ($akun->can('pembayaran.lihat') || $akun->can('pembayaran.verifikasi') || $akun->can('pembayaran.batal')) {
             return true;
         }
 
-        return PembayaranPolicy::milikKeluarga($akun, (int) $id);
+        $idPembayaran = Pembayaran::query()->where('slug', $id)->value('id');
+
+        return $idPembayaran !== null && PembayaranPolicy::milikKeluarga($akun, (int) $idPembayaran);
     }
 }

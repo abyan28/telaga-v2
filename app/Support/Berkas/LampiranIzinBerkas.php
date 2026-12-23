@@ -25,7 +25,7 @@ class LampiranIzinBerkas implements PemeriksaBerkas
      */
     public function cari(string $id): ?BerkasDitemukan
     {
-        $pengajuan = ctype_digit($id) ? PengajuanIzin::query()->find((int) $id) : null;
+        $pengajuan = PengajuanIzin::query()->where('slug', $id)->first();
 
         if ($pengajuan === null || blank($pengajuan->lampiran) || ! Storage::disk('local')->exists($pengajuan->lampiran)) {
             return null;
@@ -33,7 +33,7 @@ class LampiranIzinBerkas implements PemeriksaBerkas
 
         $pdf = str_ends_with(strtolower($pengajuan->lampiran), '.pdf');
 
-        return new BerkasDitemukan('local', $pengajuan->lampiran, 'lampiran-izin-'.$pengajuan->id.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
+        return new BerkasDitemukan('local', $pengajuan->lampiran, 'lampiran-izin-'.$pengajuan->slug.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
     }
 
     /**
@@ -41,7 +41,7 @@ class LampiranIzinBerkas implements PemeriksaBerkas
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
-        $pengajuan = ctype_digit($id) ? PengajuanIzin::query()->find((int) $id) : null;
+        $pengajuan = PengajuanIzin::query()->where('slug', $id)->first();
 
         if ($pengajuan === null) {
             return false;

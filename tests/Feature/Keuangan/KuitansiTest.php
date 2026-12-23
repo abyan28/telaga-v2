@@ -130,6 +130,7 @@ class KuitansiTest extends TestCase
         $pembayaran = $this->catat([$this->buatTagihanUji($this->buatMurid())], 50_000);
         $this->actingAs($this->bendahara);
 
+        $this->get('/kuitansi/'.$pembayaran->id)->assertNotFound();
         $tampil = $this->get(route('kuitansi', $pembayaran));
         $tampil->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertStringStartsWith('%PDF', (string) $tampil->getContent());

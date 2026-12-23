@@ -4,6 +4,7 @@ namespace App\Models\Rapor;
 
 use App\Enums\Rapor\JenisRapor;
 use App\Enums\Rapor\StatusRapor;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\Semester;
@@ -39,11 +40,14 @@ use Illuminate\Support\Carbon;
  * @property int|null $dibuka_oleh_id
  * @property array<string, mixed>|null $isi_terbit
  * @property Carbon|null $email_dikirim_pada
+ * @property string $slug
  */
 #[Table('rapor')]
 #[Fillable(['murid_id', 'semester_id', 'kelas_id', 'jenis', 'qiraati', 'catatan_hafalan', 'versi', 'status', 'capaian_kokurikuler', 'refleksi_guru', 'diajukan_oleh_id', 'diajukan_pada', 'catatan_pengembalian', 'disetujui_oleh_id', 'terbit_pada', 'alasan_revisi', 'dibuka_oleh_id', 'isi_terbit', 'email_dikirim_pada'])]
 class Rapor extends Model
 {
+    use PunyaSlugAcak;
+
     /** @var array<string, mixed> Bawaan kolom, agar rapor yang baru dibuat langsung punya jenis. */
     protected $attributes = ['jenis' => 'utama'];
 

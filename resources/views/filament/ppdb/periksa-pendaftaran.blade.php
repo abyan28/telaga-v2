@@ -139,7 +139,7 @@
                 @foreach ($this->daftarDokumen() as $baris)
                     @php
                         $dokumen = $baris['dokumen'];
-                        $url = $dokumen ? route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $dokumen->id, 'v' => md5($dokumen->berkas)]) : null;
+                        $url = $dokumen ? route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $dokumen->slug, 'v' => md5($dokumen->berkas)]) : null;
                         $pdf = $dokumen && str_ends_with(strtolower($dokumen->berkas), '.pdf');
                     @endphp
                     <li class="flex flex-wrap items-center gap-4 py-3" wire:key="dokumen-{{ $loop->index }}">

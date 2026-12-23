@@ -30,7 +30,7 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
      * @param  list<string>  $rincian  kalimat tambahan, misalnya tagihan yang harus dibayar
      */
     public function __construct(
-        public int $idPendaftaran,
+        public string $slugPendaftaran,
         public string $kejadian,
         public string $namaAnak,
         public string $periode,
@@ -87,7 +87,7 @@ class StatusPendaftaranBerubah extends NotifikasiSistem
      */
     public function url(): ?string
     {
-        return route('portal.pendaftaran.rincian', ['pendaftaran' => $this->idPendaftaran], absolute: false);
+        return route('portal.pendaftaran.rincian', ['pendaftaran' => $this->slugPendaftaran], absolute: false);
     }
 
     /**

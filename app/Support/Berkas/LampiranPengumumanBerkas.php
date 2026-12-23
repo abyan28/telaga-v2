@@ -27,7 +27,7 @@ class LampiranPengumumanBerkas implements PemeriksaBerkas
      */
     public function cari(string $id): ?BerkasDitemukan
     {
-        $lampiran = ctype_digit($id) ? LampiranPengumuman::query()->find((int) $id) : null;
+        $lampiran = LampiranPengumuman::query()->where('slug', $id)->first();
 
         if ($lampiran === null || ! Storage::disk('local')->exists($lampiran->berkas)) {
             return null;
@@ -41,7 +41,7 @@ class LampiranPengumumanBerkas implements PemeriksaBerkas
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
-        $lampiran = ctype_digit($id) ? LampiranPengumuman::query()->with('pengumuman')->find((int) $id) : null;
+        $lampiran = LampiranPengumuman::query()->with('pengumuman')->where('slug', $id)->first();
         $pengumuman = $lampiran?->pengumuman;
 
         if ($pengumuman === null) {

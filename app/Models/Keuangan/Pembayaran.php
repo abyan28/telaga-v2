@@ -5,6 +5,7 @@ namespace App\Models\Keuangan;
 use App\Enums\Keuangan\CaraPembayaran;
 use App\Enums\Keuangan\MetodePembayaran;
 use App\Enums\Keuangan\StatusPembayaran;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -44,11 +45,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property-read Collection<int, PembayaranTagihan> $pembagian
  * @property-read Collection<int, Tagihan> $tagihan
+ * @property string $slug
  */
 #[Table('pembayaran')]
 #[Fillable(['nomor_kuitansi', 'cara', 'metode', 'jumlah', 'tanggal_bayar', 'bank_asal', 'bukti', 'akun_kas_id', 'akun_id', 'dicatat_oleh_id', 'status', 'diverifikasi_oleh_id', 'sah_pada', 'alasan_tolak', 'ditolak_pada', 'keterangan', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Pembayaran extends Model
 {
+    use PunyaSlugAcak;
+
     /**
      * Pengubah tipe kolom.
      *

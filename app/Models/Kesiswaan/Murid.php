@@ -27,6 +27,7 @@ use App\Enums\Kesiswaan\YangMembiayai;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Sistem\Izin;
 use App\Enums\Sistem\LingkupData;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Keuangan\KeringananMurid;
 use App\Models\Keuangan\PembayaranTagihan;
@@ -49,7 +50,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Str;
 
 /**
  * Data murid (alur 4, docs/database.md). Satu anak hanya punya satu baris, dikenali dari NIK.
@@ -160,24 +160,8 @@ class Murid extends Model
     /** @use HasFactory<MuridFactory> */
     use HasFactory;
 
+    use PunyaSlugAcak;
     use RapikanHurufKapital;
-
-    /**
-     * Murid baru otomatis diberi slug acak yang belum dipakai. Dipasang di penyisipan (bukan event `creating`), agar tetap
-     * terisi saat seeder berjalan tanpa event model.
-     */
-    protected function performInsert(Builder $query): bool
-    {
-        if (empty($this->slug)) {
-            do {
-                $slug = Str::lower(Str::random(12));
-            } while (static::query()->where('slug', $slug)->exists());
-
-            $this->slug = $slug;
-        }
-
-        return parent::performInsert($query);
-    }
 
     /**
      * Kolom isian biodata: semua kolom kecuali yang diatur status (status, tanggal aktif, tanggal keluar,

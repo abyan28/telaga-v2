@@ -7,6 +7,7 @@ use App\Enums\Keuangan\StatusTagihan;
 use App\Enums\Ppdb\JenisPendaftaran;
 use App\Enums\Ppdb\StatusDokumen;
 use App\Enums\Ppdb\StatusPendaftaran;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Concerns\RapikanHurufKapital;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\Tingkat;
@@ -48,6 +49,7 @@ use Illuminate\Support\Carbon;
  * @property int|null $total_biaya_penerimaan
  * @property Carbon|null $jatuh_tempo_penerimaan
  * @property-read PeriodePpdb $periode
+ * @property string $slug
  */
 #[Table('pendaftaran')]
 #[Fillable([
@@ -58,6 +60,7 @@ use Illuminate\Support\Carbon;
 ])]
 class Pendaftaran extends Model
 {
+    use PunyaSlugAcak;
     use RapikanHurufKapital;
 
     /**

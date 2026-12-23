@@ -313,13 +313,13 @@ class PeriksaPendaftaran extends Page
                 ->icon('lucide-file-pen')
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('ppdb.daftarkan') && Gate::allows('update', $this->pendaftaran()))
-                ->url(fn (): string => route('ppdb.formulir.ubah', ['pendaftaran' => $this->pendaftaran()->id])),
+                ->url(fn (): string => route('ppdb.formulir.ubah', ['pendaftaran' => $this->pendaftaran()])),
             Action::make('betulkanIsian')
                 ->label('Betulkan Isian')
                 ->icon('lucide-pencil-line')
                 ->color('gray')
                 ->visible(fn (): bool => Gate::allows('betulkan', $this->pendaftaran()))
-                ->url(fn (): string => route('ppdb.formulir.betulkan', ['pendaftaran' => $this->pendaftaran()->id])),
+                ->url(fn (): string => route('ppdb.formulir.betulkan', ['pendaftaran' => $this->pendaftaran()])),
             $this->aksiMintaPerbaikan(),
             Action::make('prosesPenerimaan')
                 ->label('Terima Pendaftaran')

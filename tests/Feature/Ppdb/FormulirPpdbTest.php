@@ -504,9 +504,11 @@ class FormulirPpdbTest extends TestCase
     {
         $pendaftaran = $this->siapKirim();
         $dokumen = $pendaftaran->dokumen()->firstOrFail();
-        $url = route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $dokumen->id]);
+        $url = route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $dokumen->slug]);
 
         $this->actingAs($this->wali)->get($url)->assertOk()->assertHeader('Cache-Control', 'no-store, private');
+        // Id angka tidak membuka berkas.
+        $this->actingAs($this->wali)->get('/berkas/dokumen-pendaftaran/'.$dokumen->id)->assertForbidden();
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Operator)->create())->get($url)->assertOk();
         $this->actingAs(Akun::factory()->create())->get($url)->assertForbidden();
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru)->create())->get($url)->assertForbidden();

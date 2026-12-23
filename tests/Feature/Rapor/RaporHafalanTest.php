@@ -294,7 +294,7 @@ class RaporHafalanTest extends TestCase
         $this->aisyah->wali()->attach($ibu);
         $terbit = $this->terbitkanHafalan($this->aisyah);
 
-        $this->actingAs($ibu)->get(route('portal.rapor.pdf', ['rapor' => $terbit->id]))->assertNotFound();
+        $this->actingAs($ibu)->get(route('portal.rapor.pdf', ['rapor' => $terbit]))->assertNotFound();
 
         Carbon::setTestNow('2027-07-30 06:00:00');
         $this->assertSame(1, app(KabariRaporTerbit::class)->handle());
@@ -302,7 +302,7 @@ class RaporHafalanTest extends TestCase
 
         // Rapor utama belum Terbit, rapor hafalan tetap tampil sendiri.
         Livewire::actingAs($ibu)->test(RaporWali::class)->assertSee('Rapor Hafalan Semester Ganjil 2027/2028')->assertDontSee('Belum ada rapor');
-        $this->actingAs($ibu)->get(route('portal.rapor.pdf', ['rapor' => $terbit->id, 'unduh' => 1]))
+        $this->actingAs($ibu)->get(route('portal.rapor.pdf', ['rapor' => $terbit, 'unduh' => 1]))
             ->assertOk()->assertHeader('content-type', 'application/pdf')
             ->assertDownload('rapor-hafalan-aisyah-putri-ganjil.pdf');
     }

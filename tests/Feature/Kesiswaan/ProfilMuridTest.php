@@ -67,7 +67,7 @@ class ProfilMuridTest extends TestCase
             ->assertOk()
             ->assertSee('telaga-profil-foto', false)
             ->assertSee('rounded-full', false)
-            ->assertSee(route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->id, 'v' => md5('foto-murid/contoh.jpg')]), false)
+            ->assertSee(route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->slug, 'v' => md5('foto-murid/contoh.jpg')]), false)
             ->assertDontSee('telaga-profil-inisial', false);
     }
 

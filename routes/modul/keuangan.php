@@ -22,6 +22,7 @@ Route::get('/unduh/mutasi-akun/{format}', [UnduhLaporanKeuangan::class, 'mutasi'
     ->name('mutasi-akun.unduh');
 
 // Kuitansi PDF satu pembayaran untuk staf dan wali (spec 3.4). Izin dan batas data diperiksa PembayaranPolicy::kuitansi.
-Route::get('/kuitansi/{pembayaran}', UnduhKuitansi::class)
+Route::get('/kuitansi/{pembayaran:slug}', UnduhKuitansi::class)
+    ->where('pembayaran', '[a-z0-9]{12}')
     ->middleware(['auth', 'auth.session', 'akun.aktif', 'can:kuitansi,pembayaran'])
     ->name('kuitansi');

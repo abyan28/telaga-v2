@@ -3,6 +3,7 @@
 namespace App\Models\Kesiswaan;
 
 use App\Enums\Ppdb\KodeJenisDokumen;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -22,11 +23,14 @@ use Illuminate\Support\Carbon;
  * @property int $ukuran
  * @property int $diunggah_oleh_id
  * @property Carbon $updated_at
+ * @property string $slug
  */
 #[Table('dokumen_murid')]
 #[Fillable(['murid_id', 'jenis', 'berkas', 'nama_berkas_asli', 'ukuran', 'diunggah_oleh_id'])]
 class DokumenMurid extends Model
 {
+    use PunyaSlugAcak;
+
     /**
      * Pengubah tipe kolom.
      *

@@ -396,7 +396,7 @@
                             </div>
 
                             @if ($ada)
-                                <a href="{{ route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $ada->id]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-utama-teks hover:underline">
+                                <a href="{{ route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $ada->slug]) }}" target="_blank" rel="noopener" class="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-utama-teks hover:underline">
                                     <x-heroicon-o-document-text class="size-4" aria-hidden="true" />
                                     {{ $ada->nama_berkas_asli }}
                                 </a>

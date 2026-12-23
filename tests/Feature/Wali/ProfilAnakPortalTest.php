@@ -122,12 +122,12 @@ class ProfilAnakPortalTest extends TestCase
 
         $halaman = $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertOk();
         $halaman->assertSee('kk-keluarga.pdf')->assertSee('Buka PDF')->assertSee('akta-aisyah.jpg')->assertSee('Perbesar Akta Kelahiran')
-            ->assertSee('/berkas/dokumen-murid/'.$kk->id, false)->assertSee('/berkas/dokumen-murid/'.$akta->id, false)
+            ->assertSee('/berkas/dokumen-murid/'.$kk->slug, false)->assertSee('/berkas/dokumen-murid/'.$akta->slug, false)
             ->assertDontSee('/storage/', false)->assertDontSeeHtml('data-dokumen-kosong');
 
         // Berkasnya benar-benar dapat dibuka wali lewat rute berkas, dan tidak oleh wali lain.
-        $this->get(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $kk->id]))->assertOk();
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create())->get(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $kk->id]))->assertForbidden();
+        $this->get(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $kk->slug]))->assertOk();
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create())->get(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $kk->slug]))->assertForbidden();
     }
 
     public function test_tombol_profil_di_chip_anak_menuju_halaman_profil(): void

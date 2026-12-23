@@ -6,6 +6,7 @@ use App\Actions\Keuangan\UnggahBuktiPembayaran;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Bank;
 use App\Models\Keuangan\Tagihan;
+use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
 use App\Support\Portal\KeuanganWali;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -157,7 +158,7 @@ class UnggahBuktiWali extends Component
         $idPendaftaran = $tagihan->pluck('pendaftaran_id')->unique();
 
         if ($tagihan->isNotEmpty() && $tagihan->every(fn (Tagihan $t): bool => $t->murid_id === null) && $idPendaftaran->count() === 1) {
-            return route('portal.pendaftaran.rincian', ['pendaftaran' => $idPendaftaran->first()]);
+            return route('portal.pendaftaran.rincian', ['pendaftaran' => Pendaftaran::query()->whereKey($idPendaftaran->first())->value('slug')]);
         }
 
         return $this->akun()->anak()->exists() ? route('portal.tagihan') : route('portal.pendaftaran');

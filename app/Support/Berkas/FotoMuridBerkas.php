@@ -24,13 +24,13 @@ class FotoMuridBerkas implements PemeriksaBerkas
      */
     public function cari(string $id): ?BerkasDitemukan
     {
-        $murid = ctype_digit($id) ? Murid::query()->find((int) $id) : null;
+        $murid = Murid::query()->where('slug', $id)->first();
 
         if ($murid === null || blank($murid->foto) || ! Storage::disk('local')->exists($murid->foto)) {
             return null;
         }
 
-        return new BerkasDitemukan('local', $murid->foto, 'foto-'.$murid->id.'.jpg', 'image/jpeg');
+        return new BerkasDitemukan('local', $murid->foto, 'foto-'.$murid->slug.'.jpg', 'image/jpeg');
     }
 
     /**
@@ -38,6 +38,6 @@ class FotoMuridBerkas implements PemeriksaBerkas
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
-        return ctype_digit($id) && Murid::query()->dapatDilihatOleh($akun)->whereKey((int) $id)->exists();
+        return Murid::query()->dapatDilihatOleh($akun)->where('murid.slug', $id)->exists();
     }
 }

@@ -100,7 +100,7 @@
                                 <ul class="space-y-2">
                                     @foreach ($terbuka->lampiran as $lampiran)
                                         <li>
-                                            <a href="{{ route('berkas', ['jenis' => 'lampiran-pengumuman', 'id' => $lampiran->id]) }}" target="_blank" rel="noopener" class="transisi-warna flex min-h-11 items-center gap-2 rounded-kontrol border border-garis px-3 py-2 text-sm font-medium text-utama-teks hover:bg-utama-muda">
+                                            <a href="{{ route('berkas', ['jenis' => 'lampiran-pengumuman', 'id' => $lampiran->slug]) }}" target="_blank" rel="noopener" class="transisi-warna flex min-h-11 items-center gap-2 rounded-kontrol border border-garis px-3 py-2 text-sm font-medium text-utama-teks hover:bg-utama-muda">
                                                 <x-heroicon-o-paper-clip class="size-4 shrink-0" aria-hidden="true" />
                                                 <span class="min-w-0 truncate">{{ $lampiran->nama_berkas_asli }}</span>
                                             </a>

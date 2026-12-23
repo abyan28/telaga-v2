@@ -222,7 +222,7 @@ class PindahanPeralihanTest extends TestCase
         $pendaftaran = $this->buat(JenisPendaftaran::Ppdb, ['email' => 'AKTIF@contoh.id', 'nama_wali' => 'Nama Baru']);
         $this->assertSame($aktif->id, $pendaftaran->akun_id);
         $this->assertSame('Nama Lama', $aktif->refresh()->nama, 'Nama akun lama tidak diubah.');
-        Notification::assertSentTo($aktif, PendaftaranDibuatSekolah::class, fn (PendaftaranDibuatSekolah $n): bool => $n->idPendaftaran === $pendaftaran->id);
+        Notification::assertSentTo($aktif, PendaftaranDibuatSekolah::class, fn (PendaftaranDibuatSekolah $n): bool => $n->slugPendaftaran === $pendaftaran->slug);
         Notification::assertNotSentTo($aktif, TautanAktivasi::class);
 
         $this->buat(JenisPendaftaran::Ppdb, ['email' => 'belum@contoh.id']);

@@ -143,7 +143,7 @@ class PortalKeuanganTest extends TestCase
             ->assertSee((string) $sah->nomor_kuitansi)
             ->assertSee(route('kuitansi', $sah), false)
             ->assertDontSee(route('kuitansi', $batal), false)
-            ->assertSee(route('berkas', ['jenis' => 'bukti-transfer', 'id' => $menunggu->id]), false);
+            ->assertSee(route('berkas', ['jenis' => 'bukti-transfer', 'id' => $menunggu->slug]), false);
 
         foreach ([StatusPembayaran::MenungguVerifikasi, StatusPembayaran::Sah, StatusPembayaran::Ditolak, StatusPembayaran::Dibatalkan] as $status) {
             $komponen->assertSee($status->label());

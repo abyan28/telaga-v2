@@ -65,7 +65,7 @@ class MuridInfolist
 
             return [
                 // Foto privat dibuka lewat rute /berkas yang memeriksa izin dan batas data di server.
-                'foto' => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->id, 'v' => md5((string) $murid->foto)]) : null,
+                'foto' => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->slug, 'v' => md5((string) $murid->foto)]) : null,
                 'nama' => $murid->nama_lengkap,
                 'lencana' => $denganStatus ? ['label' => $murid->status->label(), 'warna' => $murid->status->warna()] : null,
                 'baris' => $baris,

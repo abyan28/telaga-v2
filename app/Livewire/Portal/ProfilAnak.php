@@ -50,7 +50,7 @@ class ProfilAnak extends Component
             'kosongDataTambahan' => $profil->kosongDataTambahan($murid),
             'bolehIsiDataTambahan' => Gate::forUser($this->akun())->allows('isiDataTambahan', $murid),
             'dokumen' => array_map(fn ($jenis): array => ['jenis' => $jenis, 'berkas' => BerkasIdentitasMurid::berlaku($murid, $jenis)], BerkasIdentitasMurid::JENIS),
-            'fotoUrl' => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->id, 'v' => md5((string) $murid->foto)]) : null,
+            'fotoUrl' => filled($murid->foto) ? route('berkas', ['jenis' => 'foto-murid', 'id' => $murid->slug, 'v' => md5((string) $murid->foto)]) : null,
             'tabAwal' => array_key_exists((string) request()->query('tab'), ProfilAnakWali::TAB) ? (string) request()->query('tab') : 'biodata',
         ])->layout('components.layouts.portal', [
             'judul' => 'Profil '.$nama,

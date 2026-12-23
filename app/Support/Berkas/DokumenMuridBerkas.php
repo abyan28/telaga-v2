@@ -24,7 +24,7 @@ class DokumenMuridBerkas implements PemeriksaBerkas
      */
     public function cari(string $id): ?BerkasDitemukan
     {
-        $dokumen = ctype_digit($id) ? DokumenMurid::query()->find((int) $id) : null;
+        $dokumen = DokumenMurid::query()->where('slug', $id)->first();
 
         if ($dokumen === null || ! Storage::disk('local')->exists($dokumen->berkas)) {
             return null;
@@ -32,7 +32,7 @@ class DokumenMuridBerkas implements PemeriksaBerkas
 
         $pdf = str_ends_with(strtolower($dokumen->berkas), '.pdf');
 
-        return new BerkasDitemukan('local', $dokumen->berkas, 'dokumen-murid-'.$dokumen->id.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
+        return new BerkasDitemukan('local', $dokumen->berkas, 'dokumen-murid-'.$dokumen->slug.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
     }
 
     /**
@@ -40,7 +40,7 @@ class DokumenMuridBerkas implements PemeriksaBerkas
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
-        $dokumen = ctype_digit($id) ? DokumenMurid::query()->with('murid')->find((int) $id) : null;
+        $dokumen = DokumenMurid::query()->with('murid')->where('slug', $id)->first();
 
         if ($dokumen === null) {
             return false;

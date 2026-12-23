@@ -226,7 +226,7 @@ class PengumumanPortalTest extends TestCase
         $this->actingAs($this->waliAisyah);
 
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Diperbarui')
-            ->call('pilih', $pengumuman->id)->assertSee('jadwal-libur.pdf')->assertSeeHtml('/berkas/lampiran-pengumuman/'.$lampiran->id);
+            ->call('pilih', $pengumuman->id)->assertSee('jadwal-libur.pdf')->assertSeeHtml('/berkas/lampiran-pengumuman/'.$lampiran->slug);
     }
 
     public function test_bukan_penerima_dan_pengumuman_ditarik_menghasilkan_404(): void

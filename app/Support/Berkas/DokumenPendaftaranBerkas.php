@@ -25,7 +25,7 @@ class DokumenPendaftaranBerkas implements PemeriksaBerkas
      */
     public function cari(string $id): ?BerkasDitemukan
     {
-        $dokumen = ctype_digit($id) ? DokumenPendaftaran::query()->find((int) $id) : null;
+        $dokumen = DokumenPendaftaran::query()->where('slug', $id)->first();
 
         if ($dokumen === null || ! Storage::disk('local')->exists($dokumen->berkas)) {
             return null;
@@ -33,7 +33,7 @@ class DokumenPendaftaranBerkas implements PemeriksaBerkas
 
         $pdf = str_ends_with(strtolower($dokumen->berkas), '.pdf');
 
-        return new BerkasDitemukan('local', $dokumen->berkas, 'dokumen-'.$dokumen->id.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
+        return new BerkasDitemukan('local', $dokumen->berkas, 'dokumen-'.$dokumen->slug.($pdf ? '.pdf' : '.jpg'), $pdf ? 'application/pdf' : 'image/jpeg');
     }
 
     /**
@@ -41,16 +41,12 @@ class DokumenPendaftaranBerkas implements PemeriksaBerkas
      */
     public function bolehDibuka(Akun $akun, string $id): bool
     {
-        if (! ctype_digit($id)) {
-            return false;
-        }
-
         if ($akun->can('ppdb.lihat') || $akun->can('ppdb.terima')) {
             return true;
         }
 
         return DokumenPendaftaran::query()
-            ->whereKey((int) $id)
+            ->where('slug', $id)
             ->whereHas('pendaftaran', fn ($kueri) => $kueri->where('akun_id', $akun->id))
             ->exists();
     }

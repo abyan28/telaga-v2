@@ -73,7 +73,7 @@ class DokumenMuridTest extends TestCase
     public function test_berkas_susulan_hanya_dibuka_pemegang_izin_ppdb_dan_wali_anak_itu(): void
     {
         $dokumen = $this->unggah($this->operator);
-        $alamat = route('berkas', ['jenis' => 'dokumen-murid', 'id' => $dokumen->id]);
+        $alamat = route('berkas', ['jenis' => 'dokumen-murid', 'id' => $dokumen->slug]);
 
         foreach ([$this->operator, $this->akunPeran(PeranBawaan::Admin), $this->akunPeran(PeranBawaan::KepalaRa), $this->akunPeran(PeranBawaan::Bendahara), $this->wali] as $boleh) {
             $this->actingAs($boleh)->get($alamat)->assertOk();
@@ -164,7 +164,7 @@ class DokumenMuridTest extends TestCase
 
         // Gambar: gambar kecil malas lewat rute berkas privat, bukan tautan publik ke storage.
         $this->assertStringContainsString('loading="lazy"', $html);
-        $this->assertStringContainsString(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $gambar->id, 'v' => md5($gambar->berkas)]), $html);
+        $this->assertStringContainsString(route('berkas', ['jenis' => 'dokumen-murid', 'id' => $gambar->slug, 'v' => md5($gambar->berkas)]), $html);
         $this->assertStringNotContainsString('/storage/', $html);
         // PDF: kartu berikon dengan ukuran, dibuka di tab baru, tanpa gambar kecil.
         $this->assertStringContainsString('akta-uji.pdf', $html);

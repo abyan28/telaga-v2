@@ -96,6 +96,8 @@ class RaporPortalTest extends TestCase
         Livewire::test(RaporWali::class)->assertSee('Semester Ganjil 2027/2028')->assertSee('Unduh PDF');
         Livewire::test(BerandaWali::class)->assertSee('sudah terbit')->assertDontSee('Belum terbit');
         $this->get(route('portal.rapor.pdf', $rapor))->assertOk()->assertHeader('content-type', 'application/pdf');
+        // Alamat dengan id angka tidak dikenal; hanya slug acak yang berlaku.
+        $this->get('/portal/rapor/'.$rapor->id.'/pdf')->assertNotFound();
         $this->assertTrue(LogAktivitas::query()->where('aksi', AksiLog::Ekspor->value)->exists());
     }
 

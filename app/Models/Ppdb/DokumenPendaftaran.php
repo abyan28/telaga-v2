@@ -3,6 +3,7 @@
 namespace App\Models\Ppdb;
 
 use App\Enums\Ppdb\StatusDokumen;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -23,11 +24,14 @@ use Illuminate\Support\Carbon;
  * @property string|null $catatan
  * @property int|null $diperiksa_oleh_id
  * @property Carbon|null $diperiksa_pada
+ * @property string $slug
  */
 #[Table('dokumen_pendaftaran')]
 #[Fillable(['pendaftaran_id', 'jenis_dokumen_id', 'berkas', 'nama_berkas_asli', 'ukuran', 'status', 'catatan', 'diperiksa_oleh_id', 'diperiksa_pada'])]
 class DokumenPendaftaran extends Model
 {
+    use PunyaSlugAcak;
+
     /**
      * Pengubah tipe kolom.
      *

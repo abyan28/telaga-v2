@@ -31,7 +31,7 @@ class BerkasIdentitasMurid
             return [
                 'nama' => $susulan->nama_berkas_asli,
                 'sumber' => 'Unggahan setelah PPDB',
-                'url' => route('berkas', ['jenis' => 'dokumen-murid', 'id' => $susulan->id, 'v' => md5($susulan->berkas)]),
+                'url' => route('berkas', ['jenis' => 'dokumen-murid', 'id' => $susulan->slug, 'v' => md5($susulan->berkas)]),
                 'ukuran' => $susulan->ukuran,
                 'pdf' => str_ends_with(strtolower($susulan->berkas), '.pdf'),
             ];
@@ -46,7 +46,7 @@ class BerkasIdentitasMurid
         return $ppdb === null ? null : [
             'nama' => $ppdb->nama_berkas_asli,
             'sumber' => 'Formulir PPDB',
-            'url' => route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $ppdb->id]),
+            'url' => route('berkas', ['jenis' => 'dokumen-pendaftaran', 'id' => $ppdb->slug]),
             'ukuran' => $ppdb->ukuran,
             'pdf' => str_ends_with(strtolower($ppdb->berkas), '.pdf'),
         ];

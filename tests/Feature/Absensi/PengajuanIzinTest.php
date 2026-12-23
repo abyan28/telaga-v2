@@ -190,12 +190,12 @@ class PengajuanIzinTest extends TestCase
         $this->assertNotNull($pengajuan->lampiran);
         Storage::disk('local')->assertExists($pengajuan->lampiran);
 
-        $this->actingAs($this->waliKelas)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->id]))->assertOk();
-        $this->actingAs($this->wali)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->id]))->assertOk();
+        $this->actingAs($this->waliKelas)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->slug]))->assertOk();
+        $this->actingAs($this->wali)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->slug]))->assertOk();
         $lain = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $this->actingAs($lain)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->id]))->assertForbidden();
+        $this->actingAs($lain)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->slug]))->assertForbidden();
         $guruLain = $this->buatGuru('Bu Lain');
-        $this->actingAs($guruLain)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->id]))->assertForbidden();
+        $this->actingAs($guruLain)->get(route('berkas', ['jenis' => 'lampiran-izin', 'id' => $pengajuan->slug]))->assertForbidden();
     }
 
     public function test_wali_membatalkan_sebelum_diproses_saja(): void

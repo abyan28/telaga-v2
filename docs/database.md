@@ -590,6 +590,7 @@ Kartu Keluarga dan akta kelahiran yang diunggah di luar formulir PPDB. Berkas da
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (berkas), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 | `jenis` | VARCHAR(20) | ya | `kartu_keluarga`, `akta_kelahiran` |
 | `berkas` | VARCHAR(255) | ya | Lokasi berkas di folder privat |
@@ -662,6 +663,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (rincian dan formulir), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `nomor` | VARCHAR(10) | tidak | Unik. Dibuat saat formulir pertama kali dikirim, berurutan per periode, misalnya `2027-0001` (tahun awal tahun ajaran tujuan). |
 | `periode_ppdb_id` | BIGINT UNSIGNED | ya | Rujukan ke `periode_ppdb` |
 | `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` pendaftar (calon wali) |
@@ -697,6 +699,7 @@ Satu baris untuk satu anak, termasuk pendaftaran murid pindahan.
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (berkas), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `pendaftaran_id` | BIGINT UNSIGNED | ya | Rujukan ke `pendaftaran` |
 | `jenis_dokumen_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_dokumen` |
 | `berkas` | VARCHAR(255) | ya | Lokasi berkas |
@@ -825,6 +828,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (kuitansi dan bukti transfer), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `nomor_kuitansi` | VARCHAR(20) | tidak | Unik. Dibuat saat pembayaran menjadi `sah`, misalnya `KW-2027-00001`. Kosong untuk `saldo_awal`. |
 | `cara` | VARCHAR(20) | ya | `unggah_wali`, `dicatat_bendahara`, `dari_tabungan`, atau `saldo_awal` (pembayaran lama, sebelum tanggal mulai pembukuan) |
 | `metode` | VARCHAR(10) | ya | `tunai`, `transfer`, atau `tabungan` |
@@ -1172,6 +1176,7 @@ Penanda bahwa absensi satu kelas pada satu tanggal sudah disimpan. Hari efektif 
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (lampiran), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 | `akun_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` wali yang mengajukan |
 | `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` anak saat pengajuan dikirim. Menentukan wali kelas yang memproses. |
@@ -1216,6 +1221,7 @@ Penanda bahwa absensi satu kelas pada satu tanggal sudah disimpan. Hari efektif 
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (lampiran), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `pengumuman_id` | BIGINT UNSIGNED | ya | Rujukan ke `pengumuman` |
 | `berkas` | VARCHAR(255) | ya | Lokasi berkas |
 | `nama_berkas_asli` | VARCHAR(255) | ya | |
@@ -1350,6 +1356,7 @@ Satu versi rapor satu murid pada satu semester.
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (unduhan PDF rapor di portal), diisi otomatis saat baris dibuat, agar alamat tidak dapat ditebak lewat id (Task 14.26). |
 | `murid_id` | BIGINT UNSIGNED | ya | Rujukan ke `murid` |
 | `semester_id` | BIGINT UNSIGNED | ya | Rujukan ke `semester` |
 | `kelas_id` | BIGINT UNSIGNED | ya | Rujukan ke `kelas` tempat murid berada pada batas tanggal kehadiran |

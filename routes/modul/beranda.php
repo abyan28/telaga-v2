@@ -30,7 +30,7 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     Route::livewire('/absensi', AbsensiWali::class)->name('absensi');
     Route::livewire('/absensi/ajukan', AjukanIzinWali::class)->name('absensi.ajukan');
     Route::livewire('/rapor', RaporWali::class)->name('rapor');
-    Route::get('/rapor/{rapor}/pdf', UnduhRaporWali::class)->whereNumber('rapor')->name('rapor.pdf');
+    Route::get('/rapor/{rapor:slug}/pdf', UnduhRaporWali::class)->where('rapor', '[a-z0-9]{12}')->name('rapor.pdf');
     Route::livewire('/pengumuman', DaftarPengumumanWali::class)->name('pengumuman');
     // Alamat lama satu pengumuman (notifikasi lama): dialihkan ke halaman master-detail (Task 14.27).
     Route::get('/pengumuman/{pengumuman}', fn (int $pengumuman) => redirect()->route('portal.pengumuman', ['baca' => $pengumuman]))->whereNumber('pengumuman')->name('pengumuman.detail');
