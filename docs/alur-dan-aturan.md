@@ -801,10 +801,10 @@ Pengumuman adalah komunikasi satu arah dari sekolah ke wali. Wali tidak dapat me
 **Penerbitan**
 - Pengumuman terbit saat tombol Terbitkan ditekan. Tidak ada penjadwalan.
 - Daftar penerima ditentukan dan disimpan saat pengumuman terbit. Wali yang bergabung sesudahnya tidak menerima pengumuman itu.
-- Pembuat dapat memilih untuk mengirim pengumuman juga lewat email. Email dikirim lewat antrean, dan kegagalan kirim email tidak membatalkan pengumuman.
+- Setiap wali penerima mendapat notifikasi di sistem (bagian 12). Pembuat dapat memilih untuk mengirim pengumuman juga lewat email. Notifikasi dan email dikirim lewat antrean, dan kegagalan kirim tidak membatalkan pengumuman.
 - Lampiran boleh berupa gambar atau PDF, dengan jumlah dan ukuran terbatas (lihat bagian 5 `docs/arsitektur.md`).
 - Pengumuman yang sudah terbit boleh diubah. Wali melihat tanda **Diperbarui**, dan email tidak dikirim ulang.
-- Sistem mencatat saat wali membuka pengumuman. Pembuat dapat melihat jumlah penerima yang sudah membaca dan daftar yang belum, agar dapat ditindaklanjuti di luar sistem.
+- Sistem mencatat saat wali membuka pengumuman, atau notifikasinya, yang menandai keduanya sudah dibaca. Pembuat dapat melihat jumlah penerima yang sudah membaca dan daftar yang belum, beserta anak yang membuat wali itu menjadi penerima (misalnya "Rina Marlina · wali Aisyah (A1)"), agar dapat ditindaklanjuti di luar sistem.
 
 ## 9. Rapor
 
@@ -1110,7 +1110,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Membuka notifikasi membawa pengguna ke halaman terkait dan menandainya sudah dibaca. Ada tombol untuk menandai semua sudah dibaca.
 - Notifikasi di sistem selalu dibuat untuk kejadian di tabel bawah. Untuk kejadian yang juga dikirimi email, email menjadi salinannya. Wali yang tidak menerima email, misalnya karena email gagal atau masuk spam, tetap melihat kabarnya saat login.
 - Tautan aktivasi, aktivasi ulang, atur ulang kata sandi, dan konfirmasi ganti email hanya dikirim lewat email, karena penerimanya belum atau tidak dapat login (lihat bagian 3).
-- Pengumuman tidak dibuatkan notifikasi, karena sudah tampil di beranda wali dengan tanda belum dibaca (lihat bagian 8).
+- Pengumuman yang terbit dibuatkan notifikasi "Pengumuman baru: [judul]" untuk setiap wali penerima, lewat antrean (sekitar 150 baris sekali terbit). Membuka pengumuman atau notifikasinya menandai keduanya sudah dibaca (lihat bagian 8).
 - Notifikasi staf dikirim ke pemegang izin dan batas data yang sesuai pada saat kejadian. Akun yang memegang izin itu hanya karena peran Admin tidak ikut menerima, agar Admin tidak menerima semua notifikasi.
 - Halaman tujuan tetap diperiksa izinnya saat dibuka. Jika pekerjaan sudah diproses orang lain, halaman menampilkan status terbarunya.
 - Notifikasi yang lebih dari 12 bulan dihapus otomatis. Data asalnya, misalnya pembayaran atau rapor, tetap tersimpan.
@@ -1126,6 +1126,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 | Wali | Tagihan baru (bagian 6) | Ya |
 | Wali | Pembayaran Sah atau Ditolak, termasuk pembayaran dari tabungan (bagian 6 dan 7) | Ya |
 | Wali | Rapor terbit, pada tanggal pembagian atau saat terbit sesudahnya (bagian 9) | Ya |
+| Wali | Pengumuman baru terbit untuknya (bagian 8). Email hanya bila pembuat memilihnya. | Pilihan pembuat |
 | Wali | Pengajuan izin atau sakit anaknya Diterima atau Ditolak (bagian 8) | Tidak |
 | Wali | Diizinkan mengirim formulir PPDB walau masih menunggak (bagian 5) | Tidak |
 | Pegawai | Pengajuan ketidakhadirannya Diterima atau Ditolak (bagian 10) | Tidak |

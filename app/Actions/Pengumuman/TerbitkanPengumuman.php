@@ -16,7 +16,8 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Menerbitkan pengumuman (alur 8, Penerbitan): daftar penerima ditentukan dan disimpan saat ini, sehingga wali yang
- * bergabung sesudahnya tidak menerimanya. Email opsional dikirim lewat antrean; kegagalan email tidak membatalkan terbit.
+ * bergabung sesudahnya tidak menerimanya. Notifikasi di lonceng (dan email bila dipilih) dikirim lewat antrean;
+ * kegagalannya tidak membatalkan terbit.
  */
 class TerbitkanPengumuman
 {
@@ -61,13 +62,11 @@ class TerbitkanPengumuman
                 pelaku: $pelaku,
             );
 
-            if ($pengumuman->kirim_email) {
-                $pengumuman->loadMissing('pembuat');
-                Notification::send(
-                    Akun::query()->whereIn('id', $akunId)->get(),
-                    new PengumumanBaru($pengumuman->id, $pengumuman->judul, $pengumuman->isi, $pengumuman->pembuat->nama),
-                );
-            }
+            $pengumuman->loadMissing('pembuat');
+            Notification::send(
+                Akun::query()->whereIn('id', $akunId)->get(),
+                new PengumumanBaru($pengumuman->id, $pengumuman->judul, $pengumuman->isi, $pengumuman->pembuat->nama, $pengumuman->kirim_email),
+            );
 
             return $pengumuman;
         });

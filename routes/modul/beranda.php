@@ -6,7 +6,6 @@ use App\Http\Controllers\Rapor\UnduhRaporWali;
 use App\Livewire\Absensi\AbsensiWali;
 use App\Livewire\Absensi\AjukanIzinWali;
 use App\Livewire\Pengumuman\DaftarPengumumanWali;
-use App\Livewire\Pengumuman\IsiPengumumanWali;
 use App\Livewire\Portal\ProfilAnak;
 use App\Livewire\Rapor\RaporWali;
 use App\Livewire\Wali\DataTambahanMurid;
@@ -33,7 +32,8 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     Route::livewire('/rapor', RaporWali::class)->name('rapor');
     Route::get('/rapor/{rapor}/pdf', UnduhRaporWali::class)->whereNumber('rapor')->name('rapor.pdf');
     Route::livewire('/pengumuman', DaftarPengumumanWali::class)->name('pengumuman');
-    Route::livewire('/pengumuman/{pengumuman}', IsiPengumumanWali::class)->whereNumber('pengumuman')->name('pengumuman.detail');
+    // Alamat lama satu pengumuman (notifikasi lama): dialihkan ke halaman master-detail (Task 14.27).
+    Route::get('/pengumuman/{pengumuman}', fn (int $pengumuman) => redirect()->route('portal.pengumuman', ['baca' => $pengumuman]))->whereNumber('pengumuman')->name('pengumuman.detail');
     Route::view('/akun', 'portal.akun')->name('akun');
     Route::livewire('/anak/{murid}', ProfilAnak::class)->whereNumber('murid')->name('profil-anak');
     Route::view('/notifikasi', 'portal.notifikasi')->name('notifikasi');

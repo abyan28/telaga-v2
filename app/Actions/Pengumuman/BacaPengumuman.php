@@ -5,12 +5,13 @@ namespace App\Actions\Pengumuman;
 use App\Enums\Pengumuman\StatusPengumuman;
 use App\Models\Pengumuman\Pengumuman;
 use App\Models\Sistem\Akun;
+use App\Notifications\Pengumuman\PengumumanBaru;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Wali membuka pengumuman (alur 8, Penerbitan): waktu baca pertama dicatat untuk penerima pengumuman yang Terbit.
- * Pembuka yang bukan penerima ditolak.
+ * Wali membuka pengumuman (alur 8, Penerbitan): waktu baca pertama dicatat untuk penerima pengumuman yang Terbit, dan
+ * notifikasi pengumuman itu di lonceng ikut ditandai terbaca (alur 12). Pembuka yang bukan penerima ditolak.
  */
 class BacaPengumuman
 {
@@ -26,6 +27,7 @@ class BacaPengumuman
         }
 
         (clone $penerima)->whereNull('dibaca_pada')->update(['dibaca_pada' => now()]);
+        $wali->unreadNotifications()->where('type', PengumumanBaru::class)->where('data->pengumuman_id', $pengumuman->id)->update(['read_at' => now()]);
 
         return $pengumuman;
     }

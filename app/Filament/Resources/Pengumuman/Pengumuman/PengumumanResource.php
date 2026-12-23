@@ -22,6 +22,7 @@ use App\Models\Kesiswaan\Tingkat;
 use App\Models\Pengumuman\Pengumuman;
 use App\Models\Ppdb\PeriodePpdb;
 use App\Models\Sistem\Akun;
+use App\Support\Pengumuman\PenentuPenerima;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -202,6 +203,23 @@ class PengumumanResource extends Resource
     }
 
     /**
+     * Data untuk daftar pembaca: penerima urut nama beserta anak yang membuatnya menjadi penerima (satu kueri tambahan).
+     *
+     * @return array{pengumuman: Pengumuman, anak: array<int, list<string>>}
+     */
+    public static function dataPembaca(Pengumuman $pengumuman): array
+    {
+        $pengumuman->load(['penerima' => fn ($q) => $q->orderBy('akun.nama')]);
+        $anak = app(PenentuPenerima::class)->anakPerAkun(
+            $pengumuman->sasaran,
+            array_map('intval', $pengumuman->sasaran_rincian ?? []),
+            $pengumuman->penerima->pluck('id')->map(fn ($id): int => (int) $id)->all(),
+        );
+
+        return ['pengumuman' => $pengumuman, 'anak' => $anak];
+    }
+
+    /**
      * Daftar pengumuman: judul, sasaran, status, pembuat, dan waktu terbit.
      */
     public static function table(Table $table): Table
@@ -243,7 +261,7 @@ class PengumumanResource extends Resource
                     ->icon('lucide-eye')
                     ->visible(fn (Pengumuman $record): bool => Gate::allows('pembaca', $record))
                     ->modalHeading(fn (Pengumuman $record): string => "Pembaca {$record->judul}")
-                    ->modalContent(fn (Pengumuman $record) => view('filament.pengumuman.pembaca', ['pengumuman' => $record->load(['penerima' => fn ($q) => $q->orderBy('akun.nama')])]))
+                    ->modalContent(fn (Pengumuman $record) => view('filament.pengumuman.pembaca', self::dataPembaca($record)))
                     ->modalWidth(Width::TwoExtraLarge)
                     ->modalSubmitAction(false)
                     ->modalCancelActionLabel('Tutup'),

@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 97%** (368 dari 377 poin selesai)
+**Progress: 98%** (370 dari 377 poin selesai)
 **Terakhir diperbarui:** 2026-12-23
 
 ## Titik lanjut
@@ -1094,9 +1094,10 @@ Berasal dari temuan uji pemilik projek sampai D17 `docs/skenario-uji.md` (`docs/
   - Catatan 135, 168. Keputusan: kelompok 14. Spec: `docs/spec/14.26-profil-anak-dan-akun-portal.md`.
   - Selesai bila: Profil Anak baca saja dengan lima tab dan dokumen lewat rute berkas privat, serta halaman Akun berisi Data Akun, Anak Tertaut, dan Keamanan.
   - File: `docs/spec/14.26-profil-anak-dan-akun-portal.md`, `ProfilAnak`, `ProfilAnakWali`, `livewire/portal/profil-anak.blade.php`, `components/portal/pratinjau-dokumen.blade.php`, prop `induk` layout portal, `AkunPortal` dan `akun-portal.blade.php`, rute `portal.profil-anak`, `ProfilAnakPortalTest`, `PortalAkunTest`
-- [ ] Task 14.27 - Pengumuman `[Sedang]` · Model: Sonnet high
-  - Catatan 148, 150. Keputusan: kelompok 14.
+- [✓] ✅ Task 14.27 - Pengumuman `[Sedang]` · Model: Sonnet high (Selesai 2026-12-23)
+  - Catatan 148, 150. Keputusan: kelompok 14. Spec: `docs/spec/14.27-pengumuman-portal-dan-notifikasi.md`.
   - Selesai bila: pengumuman terbit membuat notifikasi lewat antrean, membuka pengumuman atau notifikasinya menandai keduanya terbaca, halaman Pengumuman portal mengikuti keputusan dan selalu ada di menu, dan daftar pembaca di panel staf menampilkan anak penerima. Alur 12 diganti.
+  - File: `docs/spec/14.27-pengumuman-portal-dan-notifikasi.md`, `PengumumanBaru`, `TerbitkanPengumuman`, `BacaPengumuman`, `PengumumanWali`, `PenentuPenerima::anakPerAkun`, `DaftarPengumumanWali` dan tampilannya (`IsiPengumumanWali` dihapus), `PengumumanResource::dataPembaca`, `filament/pengumuman/pembaca.blade.php`, partial `beranda/data-tambahan`, rute `portal.pengumuman`, `PengumumanPortalTest`, `PengumumanTest`
 - [ ] Task 14.28 - Formulir PPDB di kerangka portal `[Sedang]` · Model: Sonnet high
   - Catatan 141. Keputusan: kelompok 14.
   - Selesai bila: formulir wali tampil di kerangka portal dengan pil lompat bagian, bilah simpan yang tidak tertutup, dan dialog tiga pilihan saat meninggalkan formulir yang belum disimpan. Tampilan Operator tidak berubah.

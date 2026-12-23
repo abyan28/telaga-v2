@@ -326,7 +326,7 @@ class PengumumanTest extends TestCase
         $this->assertNotNull($diubah->diperbarui_pada);
         $this->assertSame('semua', $diubah->sasaran->value);
         $this->assertSame(2, $diubah->penerima()->count());
-        Notification::assertNothingSent();
+        Notification::assertSentTimes(PengumumanBaru::class, 2);
     }
 
     public function test_pengumuman_ditarik_tidak_dapat_diubah_atau_diterbitkan_lagi(): void
@@ -426,8 +426,9 @@ class PengumumanTest extends TestCase
         $luar = Akun::factory()->berperan(PeranBawaan::Wali)->create();
         $pengumuman = $this->terbit(null, ['kirim_email' => true]);
 
-        Notification::assertSentTo($this->waliAisyah, PengumumanBaru::class);
-        Notification::assertSentTo($this->waliCitra, PengumumanBaru::class);
+        $denganEmail = fn (PengumumanBaru $notifikasi, array $saluran): bool => $saluran === ['database', 'mail'];
+        Notification::assertSentTo($this->waliAisyah, PengumumanBaru::class, $denganEmail);
+        Notification::assertSentTo($this->waliCitra, PengumumanBaru::class, $denganEmail);
         Notification::assertNotSentTo($luar, PengumumanBaru::class);
         Notification::assertSentTimes(PengumumanBaru::class, 2);
 
@@ -435,11 +436,12 @@ class PengumumanTest extends TestCase
         Notification::assertSentTimes(PengumumanBaru::class, 2);
     }
 
-    public function test_tanpa_email_tidak_ada_yang_dikirim(): void
+    public function test_tanpa_email_hanya_notifikasi_di_lonceng_yang_dibuat(): void
     {
         $this->terbit();
 
-        Notification::assertNothingSent();
+        Notification::assertSentTimes(PengumumanBaru::class, 2);
+        Notification::assertSentTo($this->waliAisyah, PengumumanBaru::class, fn (PengumumanBaru $notifikasi, array $saluran): bool => $saluran === ['database']);
     }
 
     public function test_dibaca_dicatat_sekali_dan_hanya_untuk_penerima_pengumuman_terbit(): void
@@ -465,7 +467,7 @@ class PengumumanTest extends TestCase
         app(TarikPengumuman::class)->handle($this->operator, $pengumuman);
         $this->actingAs($this->waliAisyah);
 
-        $this->get(route('portal.pengumuman.detail', $pengumuman->id))->assertNotFound();
+        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->id]))->assertNotFound();
         Livewire::test(DaftarPengumumanWali::class)->assertDontSee('Libur Maulid');
     }
 
@@ -475,7 +477,7 @@ class PengumumanTest extends TestCase
         $this->actingAs($this->waliAisyah);
 
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Libur Maulid')->assertSee('Baru');
-        $this->get(route('portal.pengumuman.detail', $pengumuman->id))->assertOk()->assertSee('Sekolah libur.')->assertSee('Sampai jumpa.');
+        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->id]))->assertOk()->assertSee('Sekolah libur.')->assertSee('Sampai jumpa.');
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Libur Maulid')->assertDontSee('Baru');
 
         app(SimpanPengumuman::class)->handle($this->operator, $this->isian(['isi' => 'Isi baru']), [], $pengumuman);
@@ -487,7 +489,7 @@ class PengumumanTest extends TestCase
         $pengumuman = $this->terbit(null, ['sasaran' => 'kelas', 'sasaran_rincian' => [$this->kelasA->id]]);
         $this->actingAs($this->waliCitra);
 
-        $this->get(route('portal.pengumuman.detail', $pengumuman->id))->assertNotFound();
+        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->id]))->assertNotFound();
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Belum ada pengumuman');
     }
 
@@ -496,7 +498,7 @@ class PengumumanTest extends TestCase
         $this->terbit();
         $this->actingAs($this->waliAisyah);
 
-        Livewire::test(BerandaWali::class)->assertSee('Pengumuman (1 belum dibaca)')->assertSee('Libur Maulid');
+        Livewire::test(BerandaWali::class)->assertSeeHtml('data-kartu="pengumuman-ringkas"')->assertSee('belum dibaca')->assertSee('Libur Maulid');
     }
 
     public function test_halaman_staf_membatasi_daftar_menurut_pembuat_dan_status(): void

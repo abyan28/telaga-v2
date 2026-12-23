@@ -6,7 +6,7 @@
         <ul class="-mx-2 divide-y divide-garis">
             @foreach ($pengumuman as $item)
                 <li wire:key="beranda-pengumuman-{{ $item->id }}">
-                    <a href="{{ route('portal.pengumuman.detail', $item->id) }}" class="transisi-warna flex min-h-14 items-center justify-between gap-3 rounded-kontrol px-2 py-2 hover:bg-permukaan-2">
+                    <a href="{{ route('portal.pengumuman', ['baca' => $item->id]) }}" class="transisi-warna flex min-h-14 items-center justify-between gap-3 rounded-kontrol px-2 py-2 hover:bg-permukaan-2">
                         <span class="min-w-0">
                             <span class="block font-medium text-tinta">{{ $item->judul }}</span>
                             <span class="block text-sm text-redup">{{ $item->terbit_pada->format('d/m/Y') }}</span>

@@ -7,6 +7,7 @@
             @if ($pengumuman->isNotEmpty())
                 @include('livewire.beranda.pengumuman-terbaru')
             @endif
+            @include('livewire.beranda.data-tambahan')
             @if ($calon || $pendaftaran->isNotEmpty())
                 <x-kartu judul="{{ $calon ? 'Pendaftaran' : 'Pendaftaran PPDB' }}">
                     @if ($pendaftaran->isEmpty())
@@ -143,13 +144,7 @@
 
                 @if ($perluDataTambahan->isNotEmpty())
                     <div class="order-4 space-y-4 lg:order-none">
-                @foreach ($perluDataTambahan as $anak)
-                    <x-kartu class="border-peringatan-teks" wire:key="data-tambahan-{{ $anak->id }}" role="status">
-                        <p class="font-semibold text-tinta">Lengkapi data tambahan {{ $anak->nama_lengkap }}</p>
-                        <p class="mt-1 text-sm text-redup">Sekolah memerlukan data tempat tinggal dan lokasi rumah untuk pelaporan ke EMIS. Bukan syarat menjadi murid aktif.</p>
-                        <x-tombol :href="route('portal.data-tambahan', $anak)" class="mt-3">Lengkapi Data</x-tombol>
-                    </x-kartu>
-                @endforeach
+                @include('livewire.beranda.data-tambahan')
                     </div>
                 @endif
 

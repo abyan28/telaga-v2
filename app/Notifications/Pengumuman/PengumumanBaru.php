@@ -6,9 +6,9 @@ use App\Notifications\Sistem\NotifikasiSistem;
 use Illuminate\Support\Str;
 
 /**
- * Email pengumuman sekolah (alur 8 dan 12). Hanya email: pengumuman tidak dibuatkan notifikasi di sistem karena sudah
- * tampil di beranda wali dengan tanda belum dibaca. Dikirim lewat antrean massal, dan kegagalannya tidak membatalkan
- * pengumuman.
+ * Kabar pengumuman sekolah untuk wali penerima (alur 8 dan 12, Task 14.27): selalu muncul di lonceng, dan juga lewat
+ * email bila pembuatnya memilihnya. Semua saluran lewat antrean massal (sekitar 150 penerima sekali terbit), dan
+ * kegagalannya tidak membatalkan pengumuman. Membuka pengumuman atau notifikasinya menandai keduanya terbaca.
  */
 class PengumumanBaru extends NotifikasiSistem
 {
@@ -17,6 +17,7 @@ class PengumumanBaru extends NotifikasiSistem
         public string $judulPengumuman,
         public string $isiPengumuman,
         public string $pengirim,
+        public bool $denganEmail = false,
     ) {
         parent::__construct();
     }
@@ -34,7 +35,7 @@ class PengumumanBaru extends NotifikasiSistem
      */
     public function judul(): string
     {
-        return "Pengumuman: {$this->judulPengumuman}";
+        return "Pengumuman baru: {$this->judulPengumuman}";
     }
 
     /**
@@ -50,24 +51,34 @@ class PengumumanBaru extends NotifikasiSistem
      */
     public function url(): ?string
     {
-        return route('portal.pengumuman.detail', ['pengumuman' => $this->idPengumuman], absolute: false);
+        return route('portal.pengumuman', ['baca' => $this->idPengumuman], absolute: false);
     }
 
     /**
-     * Hanya email.
-     *
-     * @return list<string>
-     */
-    public function via(object $notifiable): array
-    {
-        return ['mail'];
-    }
-
-    /**
-     * Kejadian ini selalu beremail.
+     * Email hanya bila pembuat memilihnya (alur 8).
      */
     public function punyaEmail(): bool
     {
-        return true;
+        return $this->denganEmail;
+    }
+
+    /**
+     * Semua saluran, termasuk lonceng, lewat antrean massal.
+     *
+     * @return array<string, string>
+     */
+    public function viaConnections(): array
+    {
+        return [];
+    }
+
+    /**
+     * Isi notifikasi di sistem, ditambah id pengumuman agar dapat ditandai terbaca saat pengumumannya dibuka.
+     *
+     * @return array<string, mixed>
+     */
+    public function toDatabase(object $notifiable): array
+    {
+        return [...parent::toDatabase($notifiable), 'pengumuman_id' => $this->idPengumuman];
     }
 }
