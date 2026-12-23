@@ -795,6 +795,7 @@ Satu kali pembuatan tagihan secara massal, misalnya SPP satu bulan, Daftar ulang
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (tautan Bayar Tagihan Ini (`?tagihan=`)), diisi otomatis saat baris dibuat (Task 14.26). |
 | `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Kosong hanya untuk tagihan biaya pendaftaran yang anaknya belum diterima, lalu diisi saat diterima (keputusan pemilik projek 2026-12-04, dikerjakan Task 4.3). |
 | `jenis_tagihan_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_tagihan` |
 | `penagihan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `penagihan`. Kosong untuk tagihan satuan, misalnya biaya PPDB atau SPP susulan murid pindahan. |
@@ -1200,6 +1201,7 @@ Penanda bahwa absensi satu kelas pada satu tanggal sudah disimpan. Hari efektif 
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat yang dibuka wali (halaman Pengumuman di portal (`?baca=`)), diisi otomatis saat baris dibuat (Task 14.26). |
 | `judul` | VARCHAR(150) | ya | |
 | `isi` | TEXT | ya | |
 | `sasaran` | VARCHAR(15) | ya | `semua`, `tingkat`, `kelas`, atau `pendaftar_ppdb` |

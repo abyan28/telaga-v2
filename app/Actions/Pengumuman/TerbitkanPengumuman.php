@@ -65,7 +65,7 @@ class TerbitkanPengumuman
             $pengumuman->loadMissing('pembuat');
             Notification::send(
                 Akun::query()->whereIn('id', $akunId)->get(),
-                new PengumumanBaru($pengumuman->id, $pengumuman->judul, $pengumuman->isi, $pengumuman->pembuat->nama, $pengumuman->kirim_email),
+                new PengumumanBaru($pengumuman->id, $pengumuman->slug, $pengumuman->judul, $pengumuman->isi, $pengumuman->pembuat->nama, $pengumuman->kirim_email),
             );
 
             return $pengumuman;

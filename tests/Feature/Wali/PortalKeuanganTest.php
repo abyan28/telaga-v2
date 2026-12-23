@@ -157,7 +157,7 @@ class PortalKeuanganTest extends TestCase
         $outbound = $this->tagihan($this->aisyah, 'Outbound', 75_000);
         $this->tagihan($this->bima, 'Rekreasi', 40_000);
 
-        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->id])->test(UnggahBuktiWali::class)
+        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->slug])->test(UnggahBuktiWali::class)
             ->assertSet('pilihan', [$outbound->id])
             ->assertSet('jumlah', '75000')
             ->assertSet('akun_kas_id', (string) $this->bank->id)
@@ -187,7 +187,7 @@ class PortalKeuanganTest extends TestCase
     {
         $outbound = $this->tagihan($this->aisyah, 'Outbound', 75_000);
 
-        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->id])->test(UnggahBuktiWali::class)
+        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->slug])->test(UnggahBuktiWali::class)
             ->assertSeeHtml('data-model="jumlah"')
             ->assertSeeHtml('$wire.$watch(model');
     }
@@ -217,7 +217,7 @@ class PortalKeuanganTest extends TestCase
         $outbound = $this->tagihan($this->aisyah, 'Outbound', 75_000);
         $orangLain = $this->tagihan($this->buatMurid(['nama_lengkap' => 'Anak Lain']), 'Tagihan Orang Lain', 11_000);
 
-        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $orangLain->id])->test(UnggahBuktiWali::class)
+        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $orangLain->slug])->test(UnggahBuktiWali::class)
             ->assertSet('pilihan', [])
             ->assertDontSee('Tagihan Orang Lain')
             ->call('kirim')
@@ -243,7 +243,7 @@ class PortalKeuanganTest extends TestCase
         $outbound = $this->tagihan($this->aisyah, 'Outbound', 75_000);
         $this->unggah([$outbound], 75_000);
 
-        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->id])->test(UnggahBuktiWali::class)
+        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $outbound->slug])->test(UnggahBuktiWali::class)
             ->assertSet('pilihan', [])
             ->assertSee('Bukti sebelumnya masih menunggu verifikasi');
 
@@ -256,7 +256,7 @@ class PortalKeuanganTest extends TestCase
         $this->wali->anak()->detach($this->bima->id);
         $sisa = $this->tagihan($this->aisyah, 'SPP Juni', 160_000, today()->subMonthNoOverflow()->endOfMonth()->toDateString());
 
-        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $sisa->id])->test(UnggahBuktiWali::class)
+        Livewire::actingAs($this->wali)->withQueryParams(['tagihan' => $sisa->slug])->test(UnggahBuktiWali::class)
             ->set('bank_asal', 'BRI')
             ->set('bukti', UploadedFile::fake()->createWithContent('bukti.jpg', $this->jpeg(400, 300)))
             ->call('kirim')

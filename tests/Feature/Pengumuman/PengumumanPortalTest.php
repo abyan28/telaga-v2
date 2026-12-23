@@ -113,7 +113,7 @@ class PengumumanPortalTest extends TestCase
             $this->assertSame(PengumumanBaru::class, $notifikasi->type);
             $this->assertSame('Pengumuman baru: Rapat Wali', $notifikasi->data['title']);
             $this->assertSame($pengumuman->id, $notifikasi->data['pengumuman_id']);
-            $this->assertSame('/portal/pengumuman?baca='.$pengumuman->id, $notifikasi->data['url']);
+            $this->assertSame('/portal/pengumuman?baca='.$pengumuman->slug, $notifikasi->data['url']);
             $this->assertNull($notifikasi->read_at);
         }
         $this->assertSame(0, $luar->notifications()->count());
@@ -150,7 +150,9 @@ class PengumumanPortalTest extends TestCase
         $kedua = $this->terbit(['judul' => 'Kedua']);
         $this->actingAs($this->waliAisyah);
 
-        $this->get(route('portal.pengumuman', ['baca' => $pertama->id]))->assertOk();
+        $this->get(route('portal.pengumuman', ['baca' => $pertama->slug]))->assertOk();
+        // Id angka tidak dikenal, hanya slug acak.
+        $this->get('/portal/pengumuman?baca='.$kedua->id)->assertNotFound();
 
         $this->assertNotNull(DB::table('penerima_pengumuman')->where('pengumuman_id', $pertama->id)->where('akun_id', $this->waliAisyah->id)->value('dibaca_pada'));
         $this->assertNull(DB::table('penerima_pengumuman')->where('pengumuman_id', $kedua->id)->where('akun_id', $this->waliAisyah->id)->value('dibaca_pada'));
@@ -170,7 +172,7 @@ class PengumumanPortalTest extends TestCase
         $this->actingAs($this->waliAisyah);
 
         $url = app(KelolaNotifikasiAkun::class)->buka($this->waliAisyah, $notifikasi->id);
-        $this->assertSame('/portal/pengumuman?baca='.$pengumuman->id, $url);
+        $this->assertSame('/portal/pengumuman?baca='.$pengumuman->slug, $url);
         $this->assertNotNull($notifikasi->fresh()->read_at);
 
         $this->get($url)->assertOk()->assertSee('Sekolah libur.');
@@ -181,7 +183,7 @@ class PengumumanPortalTest extends TestCase
     {
         $pengumuman = $this->terbit();
 
-        $this->actingAs($this->waliAisyah)->get('/portal/pengumuman/'.$pengumuman->id)->assertRedirect(route('portal.pengumuman', ['baca' => $pengumuman->id]));
+        $this->actingAs($this->waliAisyah)->get('/portal/pengumuman/'.$pengumuman->slug)->assertRedirect(route('portal.pengumuman', ['baca' => $pengumuman->slug]));
     }
 
     public function test_tab_dan_jumlahnya_mengikuti_status_baca(): void
@@ -190,11 +192,11 @@ class PengumumanPortalTest extends TestCase
         $this->terbit(['judul' => 'Belum Dibuka']);
         $this->actingAs($this->waliAisyah);
 
-        Livewire::test(DaftarPengumumanWali::class)->call('pilih', $dibaca->id)
+        Livewire::test(DaftarPengumumanWali::class)->call('pilih', $dibaca->slug)
             ->assertSeeHtml('data-jumlah="semua">2<')->assertSeeHtml('data-jumlah="belum">1<')->assertSeeHtml('data-jumlah="sudah">1<')
             ->assertSee('Sudah Dibuka')->assertSee('Belum Dibuka')
-            ->call('bukaTab', 'belum')->assertSeeHtml('data-pengumuman-id')->assertSee('Belum Dibuka')->assertDontSeeHtml('data-pengumuman-id="'.$dibaca->id.'"')
-            ->call('bukaTab', 'sudah')->assertSeeHtml('data-pengumuman-id="'.$dibaca->id.'"')->assertDontSee('Belum Dibuka')
+            ->call('bukaTab', 'belum')->assertSeeHtml('data-pengumuman-id')->assertSee('Belum Dibuka')->assertDontSeeHtml('data-pengumuman-id="'.$dibaca->slug.'"')
+            ->call('bukaTab', 'sudah')->assertSeeHtml('data-pengumuman-id="'.$dibaca->slug.'"')->assertDontSee('Belum Dibuka')
             ->call('bukaTab', 'ngawur')->assertSet('tab', 'semua');
     }
 
@@ -214,7 +216,7 @@ class PengumumanPortalTest extends TestCase
 
         $komponen = Livewire::test(DaftarPengumumanWali::class)
             ->assertSee(str_repeat('a', 160))->assertDontSee('AKHIRISI')->assertSeeHtml('data-isi-kosong');
-        $komponen->call('pilih', $pengumuman->id)->assertSee('AKHIRISI')->assertSeeHtml('data-pengumuman="isi"')->assertDontSeeHtml('data-isi-kosong');
+        $komponen->call('pilih', $pengumuman->slug)->assertSee('AKHIRISI')->assertSeeHtml('data-pengumuman="isi"')->assertDontSeeHtml('data-isi-kosong');
         $komponen->call('tutup')->assertSet('baca', null)->assertDontSee('AKHIRISI');
     }
 
@@ -226,7 +228,7 @@ class PengumumanPortalTest extends TestCase
         $this->actingAs($this->waliAisyah);
 
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Diperbarui')
-            ->call('pilih', $pengumuman->id)->assertSee('jadwal-libur.pdf')->assertSeeHtml('/berkas/lampiran-pengumuman/'.$lampiran->slug);
+            ->call('pilih', $pengumuman->slug)->assertSee('jadwal-libur.pdf')->assertSeeHtml('/berkas/lampiran-pengumuman/'.$lampiran->slug);
     }
 
     public function test_bukan_penerima_dan_pengumuman_ditarik_menghasilkan_404(): void
@@ -235,9 +237,9 @@ class PengumumanPortalTest extends TestCase
         $ditarik = $this->terbit(['judul' => 'Akan Ditarik']);
         app(TarikPengumuman::class)->handle($this->operator, $ditarik);
 
-        $this->actingAs($this->waliCitra)->get(route('portal.pengumuman', ['baca' => $khusus->id]))->assertNotFound();
-        $this->actingAs($this->waliAisyah)->get(route('portal.pengumuman', ['baca' => $ditarik->id]))->assertNotFound();
-        $this->get(route('portal.pengumuman', ['baca' => 99999]))->assertNotFound();
+        $this->actingAs($this->waliCitra)->get(route('portal.pengumuman', ['baca' => $khusus->slug]))->assertNotFound();
+        $this->actingAs($this->waliAisyah)->get(route('portal.pengumuman', ['baca' => $ditarik->slug]))->assertNotFound();
+        $this->get(route('portal.pengumuman', ['baca' => 'zzzzzzzzzzzz']))->assertNotFound();
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Khusus A1')->assertDontSee('Akan Ditarik');
         $this->assertNull(DB::table('penerima_pengumuman')->where('pengumuman_id', $khusus->id)->where('akun_id', $this->waliCitra->id)->value('dibaca_pada'));
     }

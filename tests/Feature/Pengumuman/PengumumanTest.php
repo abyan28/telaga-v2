@@ -467,7 +467,7 @@ class PengumumanTest extends TestCase
         app(TarikPengumuman::class)->handle($this->operator, $pengumuman);
         $this->actingAs($this->waliAisyah);
 
-        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->id]))->assertNotFound();
+        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->slug]))->assertNotFound();
         Livewire::test(DaftarPengumumanWali::class)->assertDontSee('Libur Maulid');
     }
 
@@ -477,7 +477,7 @@ class PengumumanTest extends TestCase
         $this->actingAs($this->waliAisyah);
 
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Libur Maulid')->assertSee('Baru');
-        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->id]))->assertOk()->assertSee('Sekolah libur.')->assertSee('Sampai jumpa.');
+        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->slug]))->assertOk()->assertSee('Sekolah libur.')->assertSee('Sampai jumpa.');
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Libur Maulid')->assertDontSee('Baru');
 
         app(SimpanPengumuman::class)->handle($this->operator, $this->isian(['isi' => 'Isi baru']), [], $pengumuman);
@@ -489,7 +489,7 @@ class PengumumanTest extends TestCase
         $pengumuman = $this->terbit(null, ['sasaran' => 'kelas', 'sasaran_rincian' => [$this->kelasA->id]]);
         $this->actingAs($this->waliCitra);
 
-        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->id]))->assertNotFound();
+        $this->get(route('portal.pengumuman', ['baca' => $pengumuman->slug]))->assertNotFound();
         Livewire::test(DaftarPengumumanWali::class)->assertSee('Belum ada pengumuman');
     }
 

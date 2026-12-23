@@ -135,7 +135,7 @@ class DaftarBankTest extends TestCase
         $wali->anak()->attach($murid->id);
         $tagihan = $this->buatTagihanUji($murid);
 
-        $komponen = Livewire::actingAs($wali)->withQueryParams(['tagihan' => $tagihan->id])->test(UnggahBuktiWali::class)
+        $komponen = Livewire::actingAs($wali)->withQueryParams(['tagihan' => $tagihan->slug])->test(UnggahBuktiWali::class)
             ->assertSee('Cari atau pilih')
             ->assertSee('Dompet digital')
             ->assertSee('GoPay')

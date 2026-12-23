@@ -4,6 +4,7 @@ namespace App\Models\Pengumuman;
 
 use App\Enums\Pengumuman\SasaranPengumuman;
 use App\Enums\Pengumuman\StatusPengumuman;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Sistem\Akun;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
@@ -30,11 +31,14 @@ use Illuminate\Support\Carbon;
  * @property int|null $ditarik_oleh_id
  * @property Carbon|null $ditarik_pada
  * @property-read int|null $sudah_dibaca_count Hitungan opsional dari withCount pada daftar staf.
+ * @property string $slug
  */
 #[Table('pengumuman')]
 #[Fillable(['judul', 'isi', 'sasaran', 'sasaran_rincian', 'kirim_email', 'status', 'dibuat_oleh_id', 'terbit_pada', 'diperbarui_pada', 'ditarik_oleh_id', 'ditarik_pada'])]
 class Pengumuman extends Model
 {
+    use PunyaSlugAcak;
+
     /** Jumlah lampiran terbanyak per pengumuman (arsi 5). */
     public const MAKS_LAMPIRAN = 5;
 

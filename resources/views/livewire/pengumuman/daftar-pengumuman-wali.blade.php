@@ -35,10 +35,10 @@
                         @foreach ($daftar as $item)
                             <li wire:key="pengumuman-{{ $item->id }}">
                                 <a
-                                    href="{{ route('portal.pengumuman', ['baca' => $item->id, 'tab' => $tab === 'semua' ? null : $tab]) }}"
-                                    wire:click.prevent="pilih({{ $item->id }})"
+                                    href="{{ route('portal.pengumuman', ['baca' => $item->slug, 'tab' => $tab === 'semua' ? null : $tab]) }}"
+                                    wire:click.prevent="pilih('{{ $item->slug }}')"
                                     @if ($terbuka?->id === $item->id) aria-current="true" @endif
-                                    data-pengumuman-id="{{ $item->id }}"
+                                    data-pengumuman-id="{{ $item->slug }}"
                                     @class([
                                         'transisi-warna block px-4 py-3 hover:bg-permukaan-2',
                                         'bg-utama-muda' => $terbuka?->id === $item->id,

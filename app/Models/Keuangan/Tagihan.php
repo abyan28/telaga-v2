@@ -5,6 +5,7 @@ namespace App\Models\Keuangan;
 use App\Enums\Keuangan\KodeJenisTagihan;
 use App\Enums\Keuangan\StatusPembayaran;
 use App\Enums\Keuangan\StatusTagihan;
+use App\Models\Concerns\PunyaSlugAcak;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Ppdb\Pendaftaran;
 use App\Models\Sistem\Akun;
@@ -46,11 +47,14 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $dibatalkan_pada
  * @property Carbon $created_at
  * @property Carbon $updated_at
+ * @property string $slug
  */
 #[Table('tagihan')]
 #[Fillable(['murid_id', 'jenis_tagihan_id', 'penagihan_id', 'pendaftaran_id', 'nama', 'bulan', 'nominal', 'nominal_penuh', 'keringanan_murid_id', 'potongan_keringanan', 'terbayar', 'jatuh_tempo', 'status', 'lunas_pada', 'saldo_awal', 'keterangan', 'dibuat_oleh_id', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Tagihan extends Model
 {
+    use PunyaSlugAcak;
+
     /**
      * Nilai bawaan kolom yang tidak diisi saat dibuat.
      *

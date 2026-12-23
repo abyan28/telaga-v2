@@ -39,7 +39,7 @@
                 </div>
                 @if ($belumLunas && ! $satu->getAttribute('bukti_menunggu'))
                     <div class="w-full">
-                        <a href="{{ route('portal.tagihan.unggah', ['tagihan' => $satu->id]) }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol px-2 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
+                        <a href="{{ route('portal.tagihan.unggah', ['tagihan' => $satu->slug]) }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol px-2 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
                             Bayar Tagihan Ini
                             <x-heroicon-o-chevron-right class="size-4" aria-hidden="true" />
                         </a>

@@ -28,9 +28,9 @@ class UnggahBuktiWali extends Component
 {
     use WithFileUploads;
 
-    /** Tagihan yang langsung dicentang saat halaman dibuka dari tombol Bayar satu tagihan. */
+    /** Slug tagihan yang langsung dicentang saat halaman dibuka dari tombol Bayar satu tagihan. */
     #[Url(as: 'tagihan', except: null)]
-    public ?int $awal = null;
+    public ?string $awal = null;
 
     /** @var list<int|string> Id tagihan yang dicentang. */
     public array $pilihan = [];
@@ -53,8 +53,10 @@ class UnggahBuktiWali extends Component
     {
         $dapatDipilih = $this->dapatDipilih($keuangan);
 
-        if ($this->awal !== null && $dapatDipilih->contains('id', $this->awal)) {
-            $this->pilihan = [$this->awal];
+        $awal = $this->awal === null ? null : $dapatDipilih->firstWhere('slug', $this->awal);
+
+        if ($awal !== null) {
+            $this->pilihan = [$awal->id];
         }
 
         $this->jumlah = $this->pilihan === [] ? '' : (string) $this->totalSisa($dapatDipilih);
@@ -113,7 +115,7 @@ class UnggahBuktiWali extends Component
     {
         $tagihan = $keuangan->belumLunasKeluarga($this->akun());
 
-        $awal = $this->awal === null ? collect() : $tagihan->where('id', $this->awal)->toBase();
+        $awal = $this->awal === null ? collect() : $tagihan->where('slug', $this->awal)->toBase();
 
         return view('livewire.keuangan.unggah-bukti-wali', [
             'kelompok' => $tagihan->groupBy(fn (Tagihan $t): string => $t->namaAnak()),

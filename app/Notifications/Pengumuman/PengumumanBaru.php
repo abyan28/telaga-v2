@@ -14,6 +14,7 @@ class PengumumanBaru extends NotifikasiSistem
 {
     public function __construct(
         public int $idPengumuman,
+        public string $slugPengumuman,
         public string $judulPengumuman,
         public string $isiPengumuman,
         public string $pengirim,
@@ -51,7 +52,7 @@ class PengumumanBaru extends NotifikasiSistem
      */
     public function url(): ?string
     {
-        return route('portal.pengumuman', ['baca' => $this->idPengumuman], absolute: false);
+        return route('portal.pengumuman', ['baca' => $this->slugPengumuman], absolute: false);
     }
 
     /**

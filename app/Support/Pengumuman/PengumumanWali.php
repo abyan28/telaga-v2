@@ -39,6 +39,7 @@ class PengumumanWali
     {
         $query = $this->untuk($akun)->select(
             'pengumuman.id',
+            'pengumuman.slug',
             'pengumuman.judul',
             'pengumuman.terbit_pada',
             'pengumuman.diperbarui_pada',
@@ -56,9 +57,9 @@ class PengumumanWali
     /**
      * Satu pengumuman lengkap (isi, pembuat, lampiran) bila akun penerimanya, selain itu null.
      */
-    public function lengkap(Akun $akun, int $id): ?Pengumuman
+    public function lengkap(Akun $akun, string $slug): ?Pengumuman
     {
-        return $this->untuk($akun)->where('pengumuman.id', $id)->with(['pembuat', 'lampiran'])->first();
+        return $this->untuk($akun)->where('pengumuman.slug', $slug)->with(['pembuat', 'lampiran'])->first();
     }
 
     /**

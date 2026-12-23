@@ -143,6 +143,7 @@ class UkurPerformaContohSeeder extends Seeder
                 $keadaan = mt_rand(1, 100);
                 $lunas = $keadaan > 10;
                 $tagihan = DB::table('tagihan')->insertGetId([
+                    'slug' => Str::lower(Str::random(12)),
                     'murid_id' => $murid, 'jenis_tagihan_id' => $spp, 'nama' => 'SPP '.$bulan->format('m/Y'), 'bulan' => $bulan->toDateString(),
                     'nominal' => 160000, 'terbayar' => $lunas ? 160000 : 0, 'jatuh_tempo' => $bulan->addDays(9)->toDateString(),
                     'status' => $lunas ? 'lunas' : 'belum_dibayar', 'created_at' => $bulan,
@@ -277,7 +278,7 @@ class UkurPerformaContohSeeder extends Seeder
 
         for ($i = 1; $i <= 150; $i++) {
             $waktu = $this->hariIni->subDays($i * 5);
-            $id = DB::table('pengumuman')->insertGetId(['judul' => "Pengumuman Ukur {$i}", 'isi' => '<p>'.str_repeat('Isi pengumuman. ', 40).'</p>', 'sasaran' => 'semua', 'status' => 'terbit', 'dibuat_oleh_id' => $operator, 'terbit_pada' => $waktu, 'created_at' => $waktu]);
+            $id = DB::table('pengumuman')->insertGetId(['slug' => Str::lower(Str::random(12)), 'judul' => "Pengumuman Ukur {$i}", 'isi' => '<p>'.str_repeat('Isi pengumuman. ', 40).'</p>', 'sasaran' => 'semua', 'status' => 'terbit', 'dibuat_oleh_id' => $operator, 'terbit_pada' => $waktu, 'created_at' => $waktu]);
             DB::table('penerima_pengumuman')->insert(array_map(fn (int $akun): array => ['pengumuman_id' => $id, 'akun_id' => $akun], array_slice($this->wali, 0, self::MURID_AKTIF)));
             DB::table('berita')->insert(['judul' => "Berita Ukur {$i}", 'slug' => "berita-ukur-{$i}", 'isi' => '<p>'.str_repeat('Isi berita. ', 40).'</p>', 'status' => 'terbit', 'terbit_pada' => $waktu, 'dibuat_oleh_id' => $operator, 'created_at' => $waktu]);
         }

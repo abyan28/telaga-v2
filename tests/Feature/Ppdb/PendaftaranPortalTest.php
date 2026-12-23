@@ -135,7 +135,7 @@ class PendaftaranPortalTest extends TestCase
             ->assertSee('Alasan ditolak: Tidak terbaca.')
             ->assertSee('Belum diunggah')
             ->assertSee($tagihan->nama)
-            ->assertSee(route('portal.tagihan.unggah', ['tagihan' => $tagihan->id]), false)
+            ->assertSee(route('portal.tagihan.unggah', ['tagihan' => $tagihan->slug]), false)
             ->assertSee('Lanjutkan Mengisi')
             ->assertSee('Belum ada pembayaran');
 
@@ -146,7 +146,7 @@ class PendaftaranPortalTest extends TestCase
         $this->get(route('portal.pendaftaran.rincian', $pendaftaran))->assertOk()
             ->assertSee('Lunas')
             ->assertSee(route('kuitansi', $pembayaran), false)
-            ->assertDontSee(route('portal.tagihan.unggah', ['tagihan' => $tagihan->id]), false);
+            ->assertDontSee(route('portal.tagihan.unggah', ['tagihan' => $tagihan->slug]), false);
     }
 
     public function test_calon_wali_melihat_tiga_menu_dan_kartu_pendaftaran_di_beranda(): void
@@ -257,7 +257,7 @@ class PendaftaranPortalTest extends TestCase
 
         $this->assertSame([$tagihan->id], app(KeuanganWali::class)->belumLunasKeluarga($this->calon)->pluck('id')->all());
 
-        Livewire::actingAs($this->calon)->withQueryParams(['tagihan' => $tagihan->id])->test(UnggahBuktiWali::class)
+        Livewire::actingAs($this->calon)->withQueryParams(['tagihan' => $tagihan->slug])->test(UnggahBuktiWali::class)
             ->assertSet('pilihan', [$tagihan->id])
             ->assertSet('jumlah', (string) $tagihan->nominal)
             ->assertSet('akun_kas_id', (string) $this->bank->id)

@@ -34,9 +34,9 @@ class DaftarPengumumanWali extends Component
     #[Url(as: 'tab', except: 'semua')]
     public string $tab = 'semua';
 
-    /** Id pengumuman yang sedang dibuka, atau null bila hanya daftar. */
+    /** Slug pengumuman yang sedang dibuka, atau null bila hanya daftar. */
     #[Url(as: 'baca', except: null)]
-    public ?int $baca = null;
+    public ?string $baca = null;
 
     /**
      * Merapikan tab dari alamat dan menandai terbaca pengumuman yang dibuka lewat alamat (misalnya dari notifikasi).
@@ -64,10 +64,10 @@ class DaftarPengumumanWali extends Component
     /**
      * Membuka satu pengumuman: isinya tampil dan pengumuman beserta notifikasinya ditandai terbaca.
      */
-    public function pilih(int $id, BacaPengumuman $tandai, PengumumanWali $pembaca): void
+    public function pilih(string $slug, BacaPengumuman $tandai, PengumumanWali $pembaca): void
     {
-        $this->tandaiTerbaca($tandai, $pembaca, $id);
-        $this->baca = $id;
+        $this->tandaiTerbaca($tandai, $pembaca, $slug);
+        $this->baca = $slug;
     }
 
     /**
@@ -89,11 +89,11 @@ class DaftarPengumumanWali extends Component
     /**
      * Menandai terbaca bila akun penerimanya; selain itu halaman tidak ditemukan. Lonceng diminta menghitung ulang.
      */
-    private function tandaiTerbaca(BacaPengumuman $tandai, PengumumanWali $pembaca, int $id): void
+    private function tandaiTerbaca(BacaPengumuman $tandai, PengumumanWali $pembaca, string $slug): void
     {
         $akun = Auth::user();
         assert($akun instanceof Akun);
-        $pengumuman = Pengumuman::query()->find($id);
+        $pengumuman = Pengumuman::query()->where('slug', $slug)->first();
 
         try {
             if ($pengumuman === null) {
