@@ -25,12 +25,14 @@ class ProfilAnak extends Component
     public int $muridId = 0;
 
     /**
-     * Menyimpan anak yang dibuka setelah memastikan ia tertaut ke akun ini.
+     * Mencari anak lewat slug di alamat, hanya di antara anak yang tertaut ke akun ini, lalu menyimpan id-nya.
      */
-    public function mount(int $murid): void
+    public function mount(string $murid): void
     {
-        $this->muridId = $murid;
-        $this->murid();
+        $ditemukan = $this->akun()->anak()->where('murid.slug', $murid)->first();
+        abort_if($ditemukan === null, 404);
+
+        $this->muridId = $ditemukan->id;
     }
 
     /**

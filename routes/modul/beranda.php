@@ -35,7 +35,7 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     // Alamat lama satu pengumuman (notifikasi lama): dialihkan ke halaman master-detail (Task 14.27).
     Route::get('/pengumuman/{pengumuman}', fn (int $pengumuman) => redirect()->route('portal.pengumuman', ['baca' => $pengumuman]))->whereNumber('pengumuman')->name('pengumuman.detail');
     Route::view('/akun', 'portal.akun')->name('akun');
-    Route::livewire('/anak/{murid}', ProfilAnak::class)->whereNumber('murid')->name('profil-anak');
+    Route::livewire('/anak/{murid}', ProfilAnak::class)->where('murid', '[a-z0-9]{12}')->name('profil-anak');
     Route::view('/notifikasi', 'portal.notifikasi')->name('notifikasi');
     Route::livewire('/data-tambahan/{murid}', DataTambahanMurid::class)->whereNumber('murid')->name('data-tambahan');
 });

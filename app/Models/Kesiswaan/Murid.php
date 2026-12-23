@@ -49,12 +49,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Str;
 
 /**
  * Data murid (alur 4, docs/database.md). Satu anak hanya punya satu baris, dikenali dari NIK.
  * Murid tidak dihapus: statusnya yang berubah (Calon, Aktif, Lulus, Pindah, Keluar).
  *
  * @property int $id
+ * @property string $slug Kode acak 12 karakter untuk alamat Profil Anak di portal wali; diisi otomatis saat dibuat.
  * @property string|null $nis
  * @property string|null $nisn
  * @property string|null $nik
@@ -159,6 +161,22 @@ class Murid extends Model
     use HasFactory;
 
     use RapikanHurufKapital;
+
+    /**
+     * Murid baru otomatis diberi slug acak yang belum dipakai.
+     */
+    protected static function booted(): void
+    {
+        static::creating(function (Murid $murid): void {
+            if (empty($murid->slug)) {
+                do {
+                    $slug = Str::lower(Str::random(12));
+                } while (static::query()->where('slug', $slug)->exists());
+
+                $murid->slug = $slug;
+            }
+        });
+    }
 
     /**
      * Kolom isian biodata: semua kolom kecuali yang diatur status (status, tanggal aktif, tanggal keluar,

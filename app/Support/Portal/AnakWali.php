@@ -30,13 +30,14 @@ class AnakWali
      * Anak yang tertaut ke akun, berurutan nama. `kelas` berisi kelas hari ini, atau label status jika anak
      * tidak punya penempatan yang berlaku (misalnya Lulus atau Calon).
      *
-     * @return list<array{id: int, nama: string, kelas: string}>
+     * @return list<array{id: int, slug: string, nama: string, kelas: string}>
      */
     public function daftar(Akun $akun): array
     {
         return $this->muridAkun($akun)
             ->map(fn (Murid $murid): array => [
                 'id' => $murid->id,
+                'slug' => $murid->slug,
                 'nama' => $murid->nama_lengkap,
                 'kelas' => $murid->penempatanHariIni?->kelas->nama ?? $murid->status->label(),
             ])

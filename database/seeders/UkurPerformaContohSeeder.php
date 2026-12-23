@@ -98,7 +98,7 @@ class UkurPerformaContohSeeder extends Seeder
         foreach (range(1, self::MURID_AKTIF + self::MURID_LAMA) as $i) {
             $aktif = $i <= self::MURID_AKTIF;
             $murid = DB::table('murid')->insertGetId([
-                'nis' => sprintf('UKR%05d', $i), 'nik' => sprintf('32159%011d', $i), 'nama_lengkap' => 'Murid Ukur '.sprintf('%03d', $i),
+                'slug' => Str::lower(Str::random(12)), 'nis' => sprintf('UKR%05d', $i), 'nik' => sprintf('32159%011d', $i), 'nama_lengkap' => 'Murid Ukur '.sprintf('%03d', $i),
                 'jenis_kelamin' => $i % 2 ? 'L' : 'P', 'agama' => 'islam', 'tempat_lahir' => 'Karawang', 'tanggal_lahir' => $this->hariIni->subYears($aktif ? 5 : 8)->subDays($i % 300)->toDateString(),
                 'status' => $aktif ? 'aktif' : 'lulus', 'tanggal_aktif' => $aktif ? $tahun->tanggal_mulai : '2022-07-08', 'tanggal_keluar' => $aktif ? null : '2025-06-20', 'created_at' => now(),
             ]);

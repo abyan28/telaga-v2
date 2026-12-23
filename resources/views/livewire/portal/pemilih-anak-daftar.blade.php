@@ -27,7 +27,7 @@
                 <svg wire:loading wire:target="pilih({{ $anak['id'] }})" class="size-4 shrink-0 animate-spin text-utama-teks" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-opacity=".25" stroke-width="3"/><path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>
             </button>
             @if ($adaProfil)
-                <a href="{{ route('portal.profil-anak', $anak['id']) }}" class="telaga-tekan flex h-10 shrink-0 items-center rounded-lg border border-garis bg-permukaan px-3 text-[0.8125rem] font-bold text-utama-teks hover:bg-permukaan-2">
+                <a href="{{ route('portal.profil-anak', $anak['slug']) }}" class="telaga-tekan flex h-10 shrink-0 items-center rounded-lg border border-garis bg-permukaan px-3 text-[0.8125rem] font-bold text-utama-teks hover:bg-permukaan-2">
                     Profil<span class="sr-only"> {{ $anak['nama'] }}</span>
                 </a>
             @endif

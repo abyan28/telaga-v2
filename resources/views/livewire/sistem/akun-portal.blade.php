@@ -37,7 +37,7 @@
                     <ul class="-mx-2 divide-y divide-garis">
                         @foreach ($daftarAnak as $anak)
                             <li wire:key="anak-{{ $anak['id'] }}">
-                                <a href="{{ route('portal.profil-anak', $anak['id']) }}" class="telaga-tekan flex min-h-14 items-center gap-3 rounded-kontrol px-2 py-2 hover:bg-permukaan-2">
+                                <a href="{{ route('portal.profil-anak', $anak['slug']) }}" class="telaga-tekan flex min-h-14 items-center gap-3 rounded-kontrol px-2 py-2 hover:bg-permukaan-2">
                                     <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-permukaan-2 text-[0.8125rem] font-extrabold text-redup" aria-hidden="true">{{ \App\Livewire\Portal\PemilihAnak::inisial($anak['nama']) }}</span>
                                     <span class="min-w-0 flex-1">
                                         <span class="block truncate font-medium text-tinta">{{ $anak['nama'] }}</span>

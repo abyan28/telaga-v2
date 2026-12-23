@@ -43,7 +43,7 @@ class ProfilAnakPortalTest extends TestCase
 
     public function test_wali_membuka_profil_anaknya_dengan_lima_tab_tanpa_buku_induk(): void
     {
-        $halaman = $this->get(route('portal.profil-anak', $this->aisyah))->assertOk();
+        $halaman = $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertOk();
 
         $halaman->assertSee('Profil Aisyah')->assertSee('Aisyah Putri')->assertSee('Bandung')->assertSee('2026001');
         foreach (['biodata', 'orang-tua', 'keterangan-lain', 'data-tambahan', 'dokumen'] as $kunci) {
@@ -60,10 +60,12 @@ class ProfilAnakPortalTest extends TestCase
         $asing = $this->buatMurid(['nama_lengkap' => 'Anak Orang Lain']);
         $this->wali->anak()->attach($bima->id);
 
-        $this->get(route('portal.profil-anak', $bima))->assertOk()->assertSee('Bima Santoso');
-        $this->get(route('portal.profil-anak', $asing))->assertNotFound();
-        $this->get('/portal/anak/999999')->assertNotFound();
-        $this->get('/portal/anak/abc')->assertNotFound();
+        $this->get(route('portal.profil-anak', $bima->slug))->assertOk()->assertSee('Bima Santoso');
+        $this->get(route('portal.profil-anak', $asing->slug))->assertNotFound();
+        // Alamat dengan angka id, slug yang tidak ada, atau bentuk yang salah tidak menemukan apa pun.
+        $this->get('/portal/anak/'.$bima->id)->assertNotFound();
+        $this->get('/portal/anak/abcdefghijkl')->assertNotFound();
+        $this->get('/portal/anak/ABC')->assertNotFound();
     }
 
     public function test_anak_yang_sudah_lulus_tetap_dapat_dilihat_tanpa_tombol_ubah_data_tambahan(): void
@@ -71,45 +73,54 @@ class ProfilAnakPortalTest extends TestCase
         $lulus = $this->buatMurid(['nama_lengkap' => 'Cahya Lulus', 'status' => StatusMurid::Lulus, 'tanggal_keluar' => '2026-06-30']);
         $this->wali->anak()->attach($lulus->id);
 
-        $this->get(route('portal.profil-anak', $lulus))->assertOk()->assertSee('Cahya Lulus')->assertDontSee('Ubah Data Tambahan');
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertOk()->assertSee('Ubah Data Tambahan')->assertSee(route('portal.data-tambahan', $this->aisyah), false);
+        $this->get(route('portal.profil-anak', $lulus->slug))->assertOk()->assertSee('Cahya Lulus')->assertDontSee('Ubah Data Tambahan');
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertOk()->assertSee('Ubah Data Tambahan')->assertSee(route('portal.data-tambahan', $this->aisyah), false);
+    }
+
+    public function test_murid_baru_otomatis_diberi_slug_acak_unik(): void
+    {
+        $a = $this->buatMurid();
+        $b = $this->buatMurid();
+
+        $this->assertMatchesRegularExpression('/^[a-z0-9]{12}$/', $a->slug);
+        $this->assertNotSame($a->slug, $b->slug);
     }
 
     public function test_tamu_dialihkan_dan_akun_tanpa_anak_tidak_menemukan_halaman(): void
     {
         auth()->logout();
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertRedirect(route('login'));
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertRedirect(route('login'));
 
         $calon = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $this->actingAs($calon)->get(route('portal.profil-anak', $this->aisyah))->assertNotFound();
+        $this->actingAs($calon)->get(route('portal.profil-anak', $this->aisyah->slug))->assertNotFound();
     }
 
     public function test_nisn_kosong_ditulis_menunggu_emis_dan_ada_lencana_kelengkapan(): void
     {
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertSee('Menunggu EMIS')->assertSee('Belum lengkap');
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertSee('Menunggu EMIS')->assertSee('Belum lengkap');
 
         $this->aisyah->update(['nisn' => '0123456789']);
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertSee('0123456789')->assertDontSee('Menunggu EMIS');
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertSee('0123456789')->assertDontSee('Menunggu EMIS');
     }
 
     public function test_kartu_wali_hanya_tampil_bila_ayah_dan_ibu_tiada(): void
     {
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertDontSee('Identitas Wali');
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertDontSee('Identitas Wali');
 
         $this->aisyah->update(['ayah_status' => StatusOrangTua::Meninggal, 'ibu_status' => StatusOrangTua::Meninggal, 'wali_nama' => 'Paman Hasan']);
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertSee('Identitas Wali')->assertSee('Paman Hasan');
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertSee('Identitas Wali')->assertSee('Paman Hasan');
     }
 
     public function test_dokumen_dibuka_lewat_rute_berkas_privat_dan_belum_ada_ditulis_belum_ada(): void
     {
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertSeeHtml('data-dokumen-kosong');
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertSeeHtml('data-dokumen-kosong');
 
         Storage::disk('local')->put('dokumen/kk.pdf', 'pdf');
         Storage::disk('local')->put('dokumen/akta.jpg', 'jpg');
         $kk = DokumenMurid::query()->create(['murid_id' => $this->aisyah->id, 'jenis' => KodeJenisDokumen::KartuKeluarga, 'berkas' => 'dokumen/kk.pdf', 'nama_berkas_asli' => 'kk-keluarga.pdf', 'ukuran' => 2048, 'diunggah_oleh_id' => $this->wali->id]);
         $akta = DokumenMurid::query()->create(['murid_id' => $this->aisyah->id, 'jenis' => KodeJenisDokumen::AktaKelahiran, 'berkas' => 'dokumen/akta.jpg', 'nama_berkas_asli' => 'akta-aisyah.jpg', 'ukuran' => 4096, 'diunggah_oleh_id' => $this->wali->id]);
 
-        $halaman = $this->get(route('portal.profil-anak', $this->aisyah))->assertOk();
+        $halaman = $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertOk();
         $halaman->assertSee('kk-keluarga.pdf')->assertSee('Buka PDF')->assertSee('akta-aisyah.jpg')->assertSee('Perbesar Akta Kelahiran')
             ->assertSee('/berkas/dokumen-murid/'.$kk->id, false)->assertSee('/berkas/dokumen-murid/'.$akta->id, false)
             ->assertDontSee('/storage/', false)->assertDontSeeHtml('data-dokumen-kosong');
@@ -121,11 +132,11 @@ class ProfilAnakPortalTest extends TestCase
 
     public function test_tombol_profil_di_chip_anak_menuju_halaman_profil(): void
     {
-        Livewire::test(PemilihAnak::class)->assertSee(route('portal.profil-anak', $this->aisyah), false);
+        Livewire::test(PemilihAnak::class)->assertSee(route('portal.profil-anak', $this->aisyah->slug), false);
     }
 
     public function test_remah_roti_memuat_akun_sebagai_induk(): void
     {
-        $this->get(route('portal.profil-anak', $this->aisyah))->assertSee('Remah roti')->assertSeeInOrder(['Akun', 'Profil Aisyah']);
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertSee('Remah roti')->assertSeeInOrder(['Akun', 'Profil Aisyah']);
     }
 }

@@ -400,6 +400,7 @@ Kolom yang wajib di database hanya `nama_lengkap`, `jenis_kelamin`, dan `status`
 | Kolom | Tipe | Wajib | Keterangan |
 |---|---|---|---|
 | `id` | BIGINT UNSIGNED | ya | |
+| `slug` | CHAR(12) | ya | Unik. Kode acak huruf kecil dan angka untuk alamat Profil Anak di portal wali (`/portal/anak/{slug}`), diisi otomatis saat murid dibuat (Task 14.26). Tidak berubah walau nama berubah. |
 | `nis` | VARCHAR(20) | tidak | Unik. Dibuat saat menjadi Aktif (bagian 5). |
 | `nisn` | VARCHAR(10) | tidak | Unik |
 | `nik` | CHAR(16) | tidak | Unik, sehingga satu anak hanya punya satu data murid. Boleh kosong untuk data impor lama. Anak yang pernah keluar lalu diterima lagi memakai baris murid yang sama (bagian 5). |
