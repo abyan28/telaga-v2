@@ -201,20 +201,15 @@ class KerangkaPortalTest extends TestCase
         Livewire::test(PemilihAnak::class)->set('kembali', 'https://contoh.invalid/');
     }
 
-    public function test_sapaan_bu_atau_pak_dari_nama_orang_tua_anak(): void
+    public function test_sapaan_hanya_nama_depan_tanpa_bu_atau_pak(): void
     {
-        $this->anak('Aisyah Putri', ['ibu_nama' => 'Rina Marlina', 'ayah_nama' => 'Dedi Saputra']);
-        $anakWali = app(AnakWali::class);
+        // Nama akun sama dengan nama ibu anaknya, tetapi tetap tanpa "Bu" karena jenis kelamin tidak ditebak.
+        $this->anak('Aisyah Putri', ['ibu_nama' => 'Rina Marlina']);
 
-        $this->assertSame('Bu Rina', $anakWali->sapaan($this->wali));
-
-        $ayah = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Dedi']);
-        $ayah->anak()->attach($this->buatMurid(['ayah_nama' => 'Dedi Saputra', 'ibu_nama' => 'Wati'])->id);
-        $this->assertSame('Pak Dedi', $anakWali->sapaan($ayah));
-
-        $lain = Akun::factory()->berperan(PeranBawaan::Wali)->create(['nama' => 'Hendra Wijaya']);
-        $lain->anak()->attach($this->buatMurid(['ayah_nama' => 'Bambang', 'ibu_nama' => 'Sari'])->id);
-        $this->assertSame('Hendra', $anakWali->sapaan($lain));
+        $this->actingAs($this->wali)->get('/portal')->assertOk()
+            ->assertSee('Rina')
+            ->assertDontSee('Bu Rina')
+            ->assertDontSee('Pak Rina');
     }
 
     public function test_beranda_dibuka_kartu_sambutan_ringkas_dengan_sapaan_wali(): void
@@ -223,7 +218,6 @@ class KerangkaPortalTest extends TestCase
 
         $this->actingAs($this->wali)->get('/portal')->assertOk()
             ->assertSee('telaga-sambutan telaga-sambutan-ringkas', false)
-            ->assertSee('Bu Rina')
             ->assertSee('<h1 class="mb-4 text-xl font-bold text-tinta lg:text-2xl sr-only">Beranda</h1>', false)
             ->assertDontSee('telaga-sambutan-pesan', false)
             ->assertDontSee('Masuk sebagai');
@@ -241,7 +235,6 @@ class KerangkaPortalTest extends TestCase
         $anakWali->daftar($this->wali);
         $anakWali->terpilih($this->wali);
         $anakWali->murid($this->wali);
-        $anakWali->sapaan($this->wali);
         $this->assertSame($pertama, count(DB::getQueryLog()), 'Pembacaan kedua dan seterusnya tanpa kueri.');
         DB::disableQueryLog();
     }

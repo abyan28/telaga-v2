@@ -1,5 +1,5 @@
 @props([
-    'nama',              {{-- nama yang disapa, misalnya nama depan pegawai atau "Bu Rina" --}}
+    'nama',              {{-- nama yang disapa: nama depan akun, tanpa Bu atau Pak --}}
     'peran' => null,     {{-- teks "Masuk sebagai ..." di bawah jam; kosong berarti tidak tampil --}}
     'pesan' => true,     {{-- pesan pendamping yang berganti menurut waktu (panel staf) --}}
     'ringkas' => false,  {{-- versi pendek di bawah 1024 px: salam dan tanggal tanpa jam (portal wali) --}}

@@ -17,6 +17,7 @@ use App\Support\Portal\KeuanganWali;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Str;
 use Livewire\Component;
 
 /**
@@ -46,7 +47,8 @@ class BerandaWali extends Component
             'pendaftaran' => $this->pendaftaran($akun, $calon),
             'perluDataTambahan' => $this->perluDataTambahan($akun),
             'periodeDibuka' => $periode !== null,
-            'sapaan' => $anakWali->sapaan($akun),
+            // Hanya nama depan, tanpa Bu atau Pak, karena akun tidak menyimpan jenis kelamin (keputusan pemilik projek).
+            'sapaan' => Str::of((string) $akun->nama)->squish()->before(' ')->toString(),
             'terpilih' => $terpilih,
             'murid' => $murid instanceof Murid ? $murid : null,
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),

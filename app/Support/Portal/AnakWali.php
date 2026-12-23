@@ -7,7 +7,6 @@ use App\Models\Sistem\Akun;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
 
 /**
  * Anak yang tertaut ke akun wali dan anak yang sedang dipilih di portal (spec 2.7). Pilihan diingat di sesi, agar
@@ -72,41 +71,6 @@ class AnakWali
         $anak = $this->terpilih($akun);
 
         return $anak === null ? null : $this->muridAkun($akun)->firstWhere('id', $anak['id']);
-    }
-
-    /**
-     * Sapaan wali di kartu sambutan portal: "Bu" bila nama akun sama dengan nama ibu salah satu anaknya, "Pak" bila sama
-     * dengan nama ayah, lalu nama depan akun. Pencocokan memakai nama lengkap, atau nama depan bila nama lengkapnya
-     * berbeda. Tanpa kecocokan, hanya nama depan.
-     */
-    public function sapaan(Akun $akun): string
-    {
-        $bersihkan = fn (?string $nama): string => Str::of((string) $nama)->squish()->lower()->toString();
-        $namaAkun = $bersihkan($akun->nama);
-        $depan = Str::before($namaAkun, ' ');
-        $panggilan = Str::of((string) $akun->nama)->squish()->before(' ')->toString();
-
-        foreach (['ibu_nama' => 'Bu', 'ayah_nama' => 'Pak'] as $kolom => $sebutan) {
-            foreach ($this->muridAkun($akun) as $murid) {
-                $nama = $bersihkan($murid->getAttribute($kolom));
-
-                if ($nama !== '' && $nama === $namaAkun) {
-                    return "{$sebutan} {$panggilan}";
-                }
-            }
-        }
-
-        foreach (['ibu_nama' => 'Bu', 'ayah_nama' => 'Pak'] as $kolom => $sebutan) {
-            foreach ($this->muridAkun($akun) as $murid) {
-                $nama = $bersihkan($murid->getAttribute($kolom));
-
-                if ($depan !== '' && $nama !== '' && Str::before($nama, ' ') === $depan) {
-                    return "{$sebutan} {$panggilan}";
-                }
-            }
-        }
-
-        return $panggilan;
     }
 
     /**

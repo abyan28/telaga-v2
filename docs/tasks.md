@@ -1085,7 +1085,7 @@ Berasal dari temuan uji pemilik projek sampai D17 `docs/skenario-uji.md` (`docs/
 - [✓] ✅ Task 14.24 - Kerangka portal wali, pemilih anak, dan Keluar `[Sulit]` · Model: Opus high (Selesai 2026-12-23)
   - Catatan 151, 168. Keputusan: kelompok 14 (artefak dan prototipe Gemini).
   - Selesai bila: satu kerangka untuk ponsel dan PC (menu bawah menjadi sidebar mulai 1024 px), chip pemilih anak di pojok kanan atas menggantikan pil di halaman, footer di semua halaman portal, kartu sambutan bersama panel staf, dan Keluar dengan konfirmasi di halaman Akun dan sidebar.
-  - File: `docs/spec/14.24-kerangka-portal-wali.md`, `components/layouts/portal.blade.php` (sidebar, remah roti, chip, footer), `components/portal/butir-samping`, `tombol-keluar`, `konfirmasi-keluar`, `App\Livewire\Portal\PemilihAnak` dan tampilannya, `AnakWali` (scoped, `sapaan()`), kartu sambutan bersama `components/sambutan.blade.php` dan `resources/css/telaga/sambutan.css`, `resources/css/telaga/portal.css`, `KerangkaPortalTest`
+  - File: `docs/spec/14.24-kerangka-portal-wali.md`, `components/layouts/portal.blade.php` (sidebar, remah roti, chip, footer), `components/portal/butir-samping`, `tombol-keluar`, `konfirmasi-keluar`, `App\Livewire\Portal\PemilihAnak` dan tampilannya, `AnakWali` (scoped), kartu sambutan bersama `components/sambutan.blade.php` dan `resources/css/telaga/sambutan.css`, `resources/css/telaga/portal.css`, `KerangkaPortalTest`
 - [ ] Task 14.25 - Beranda, Tagihan, dan Absensi portal wali `[Sulit]` · Model: Sonnet high
   - Catatan 151. Keputusan: kelompok 14.
   - Selesai bila: ketiga halaman mengikuti keputusan di ponsel dan PC, judul menyebut nama anak aktif, kalender Absensi memakai komponen Task 14.19, dan kueri sesuai batas di keputusan.

@@ -344,7 +344,7 @@ Rancangan yang disetujui: baris "Revisi" di https://claude.ai/artifact/B3UxVWh1V
 - Performa: tanpa kueri tambahan, karena daftar anak sudah dimuat bilah atas untuk penanda menu.
 
 **Kartu sambutan**
-- Beranda wali dibuka dengan kartu sambutan beranimasi yang sama dengan panel staf (`sambutan.blade.php` dan `sambutan-ilustrasi.blade.php`). CSS-nya dipindah dari tema panel staf ke berkas yang dipakai bersama. Salam memakai nama wali, misalnya "Selamat pagi, Bu Rina", ditulis seperti kalimat biasa.
+- Beranda wali dibuka dengan kartu sambutan beranimasi yang sama dengan panel staf (`sambutan.blade.php` dan `sambutan-ilustrasi.blade.php`). CSS-nya dipindah dari tema panel staf ke berkas yang dipakai bersama. Salam memakai nama depan wali tanpa Bu atau Pak, misalnya "Selamat pagi, Rina", ditulis seperti kalimat biasa (jenis kelamin tidak ditebak, keputusan pemilik projek 2026-12-23).
 - Ponsel: versi pendek (sekitar 124 px), salam dan tanggal tanpa jam, sehingga kartu tagihan tetap terlihat tanpa menggulir. PC: ukuran penuh dengan jam berdetak.
 - Mengikuti setelan kurangi gerakan. Tanpa pustaka atau kueri tambahan.
 
