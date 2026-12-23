@@ -30,6 +30,14 @@ class KelengkapanMurid
 
     public const KELOMPOK_ALAMAT = 'Data Alamat';
 
+    /** Yang melengkapi isian: petugas sekolah lewat Ubah Murid, atau wali lewat portal. */
+    public const OLEH_SEKOLAH = 'sekolah';
+
+    public const OLEH_WALI = 'wali';
+
+    /** NISN: opsional di profil, tetapi di Kelengkapan Data ditunggu sekolah sebagai "menunggu EMIS" (Task 14.23). */
+    public const KUNCI_NISN = 'nisn';
+
     /** Orang tua tidak berlaku jika statusnya salah satu ini. */
     private const TIDAK_ADA = "'meninggal', 'tidak_diketahui'";
 
@@ -37,13 +45,18 @@ class KelengkapanMurid
      * Daftar isian berurutan. `kosong` dan `berlaku` adalah syarat SQL atas tabel `murid`; `berlaku` kosong berarti
      * selalu berlaku.
      *
-     * @return list<array{kunci: string, nama: string, kelompok: string, wajib: bool, kosong: string, berlaku: string|null}>
+     * `oleh` menyebut siapa yang biasanya melengkapi: `wali` untuk isian Data Tambahan yang dilengkapi wali lewat portal
+     * (KelengkapanDataTambahan), `sekolah` untuk lainnya (Task 14.23).
+     *
+     * @return list<array{kunci: string, nama: string, kelompok: string, wajib: bool, kosong: string, berlaku: string|null, oleh: string}>
      */
     public static function isian(): array
     {
         $isian = [];
-        $tambah = function (string $kunci, string $nama, string $kelompok, bool $wajib, string $kosong, ?string $berlaku = null) use (&$isian): void {
-            $isian[] = compact('kunci', 'nama', 'kelompok', 'wajib', 'kosong', 'berlaku');
+        $diisiWali = [...array_keys(KelengkapanDataTambahan::WAJIB), ...array_keys(KelengkapanDataTambahan::WAJIB_WALI), 'ayah_kewarganegaraan', 'ayah_domisili', 'ibu_kewarganegaraan', 'ibu_domisili'];
+        $tambah = function (string $kunci, string $nama, string $kelompok, bool $wajib, string $kosong, ?string $berlaku = null) use (&$isian, $diisiWali): void {
+            $oleh = in_array($kunci, $diisiWali, true) ? self::OLEH_WALI : self::OLEH_SEKOLAH;
+            $isian[] = compact('kunci', 'nama', 'kelompok', 'wajib', 'kosong', 'berlaku', 'oleh');
         };
 
         $s = self::KELOMPOK_SISWA;
@@ -108,17 +121,18 @@ class KelengkapanMurid
     }
 
     /**
-     * Murid Aktif, dibatasi ke satu kelas (penempatan yang berlaku hari ini) jika `$kelasId` diisi.
+     * Murid Aktif, dibatasi ke satu kelas atau beberapa kelas (penempatan yang berlaku hari ini) jika `$kelasId` diisi.
      *
+     * @param  int|list<int>|null  $kelasId
      * @return Builder<Murid>
      */
-    public function dasar(?int $kelasId = null): Builder
+    public function dasar(int|array|null $kelasId = null): Builder
     {
         return Murid::query()
             ->where('murid.status', StatusMurid::Aktif)
             ->when($kelasId !== null, fn (Builder $q) => $q->whereIn(
                 'murid.id',
-                PenempatanKelas::query()->berlakuPada(now())->where('kelas_id', $kelasId)->select('murid_id'),
+                PenempatanKelas::query()->berlakuPada(now())->whereIn('kelas_id', (array) $kelasId)->select('murid_id'),
             ));
     }
 
@@ -144,11 +158,13 @@ class KelengkapanMurid
     /**
      * Kueri daftar murid dengan jumlah isian wajib kosong (`kosong_wajib`), jumlah isian opsional kosong
      * (`kosong_opsional`), dan kunci isian yang kosong dipisah `|` (`kosong_daftar`). Murid yang semua isiannya
-     * terisi tetap ikut; pembatasan ke yang kosong dilakukan pemanggil.
+     * terisi tetap ikut; pembatasan ke yang kosong dilakukan pemanggil. Untuk halaman Kelengkapan Data ditambah
+     * `kosong_sekolah` (isian wajib sekolah ditambah NISN), `kosong_wali`, dan `kosong_utama` (jumlah keduanya).
      *
+     * @param  int|list<int>|null  $kelasId
      * @return Builder<Murid>
      */
-    public function kueriMurid(?int $kelasId = null): Builder
+    public function kueriMurid(int|array|null $kelasId = null): Builder
     {
         $daftar = implode(', ', array_map(
             fn (array $i): string => 'CASE WHEN '.self::kosongEfektif($i)." THEN '{$i['kunci']}' END",
@@ -159,7 +175,49 @@ class KelengkapanMurid
             ->select('murid.*')
             ->selectRaw(self::rumusKosong(true).' AS kosong_wajib')
             ->selectRaw(self::rumusKosong(false).' AS kosong_opsional')
+            ->selectRaw(self::rumusDitunggu(self::OLEH_SEKOLAH).' AS kosong_sekolah')
+            ->selectRaw(self::rumusDitunggu(self::OLEH_WALI).' AS kosong_wali')
+            ->selectRaw(self::rumusDitunggu().' AS kosong_utama')
             ->selectRaw("CONCAT_WS('|', {$daftar}) AS kosong_daftar");
+    }
+
+    /**
+     * Isian yang ditunggu di halaman Kelengkapan Data: semua isian wajib ditambah NISN (menunggu EMIS), dibatasi ke yang
+     * dilengkapi sekolah atau wali jika `$oleh` diisi.
+     *
+     * @return list<array{kunci: string, nama: string, kelompok: string, wajib: bool, kosong: string, berlaku: string|null, oleh: string}>
+     */
+    public static function isianDitunggu(?string $oleh = null): array
+    {
+        return array_values(array_filter(
+            self::isian(),
+            fn (array $i): bool => ($i['wajib'] || $i['kunci'] === self::KUNCI_NISN) && ($oleh === null || $i['oleh'] === $oleh),
+        ));
+    }
+
+    /**
+     * Ekspresi SQL jumlah isian ditunggu yang masih kosong (lihat isianDitunggu()). Nol berarti murid itu lengkap.
+     */
+    public static function rumusDitunggu(?string $oleh = null): string
+    {
+        $bagian = array_map(fn (array $i): string => 'CASE WHEN '.self::kosongEfektif($i).' THEN 1 ELSE 0 END', self::isianDitunggu($oleh));
+
+        return $bagian === [] ? '(0)' : '('.implode(' + ', $bagian).')';
+    }
+
+    /**
+     * Syarat SQL "isian ini berlaku dan kosong" untuk satu kunci isian, dipakai saringan dari Rincian per Isian.
+     * Kunci yang tidak dikenal menghasilkan syarat yang selalu salah.
+     */
+    public static function rumusKosongIsian(string $kunci): string
+    {
+        foreach (self::isian() as $isian) {
+            if ($isian['kunci'] === $kunci) {
+                return self::kosongEfektif($isian);
+            }
+        }
+
+        return '(1 = 0)';
     }
 
     /**
@@ -182,9 +240,10 @@ class KelengkapanMurid
     /**
      * Hitungan per isian untuk murid Aktif (dibatasi kelas jika diisi): berapa yang berlaku, terisi, dan kosong.
      *
-     * @return list<array{kunci: string, nama: string, kelompok: string, wajib: bool, berlaku: int, terisi: int, kosong: int, persen: int}>
+     * @param  int|list<int>|null  $kelasId
+     * @return list<array{kunci: string, nama: string, kelompok: string, wajib: bool, oleh: string, berlaku: int, terisi: int, kosong: int, persen: int}>
      */
-    public function hitungan(?int $kelasId = null): array
+    public function hitungan(int|array|null $kelasId = null): array
     {
         $isian = self::isian();
         $bagian = [];
@@ -207,6 +266,7 @@ class KelengkapanMurid
                 'nama' => $satu['nama'],
                 'kelompok' => $satu['kelompok'],
                 'wajib' => $satu['wajib'],
+                'oleh' => $satu['oleh'],
                 'berlaku' => $berlaku,
                 'terisi' => $terisi,
                 'kosong' => $berlaku - $terisi,
@@ -218,23 +278,38 @@ class KelengkapanMurid
     }
 
     /**
-     * Ringkasan: jumlah murid Aktif, yang semua isian wajibnya terisi, dan yang semua isiannya (wajib dan opsional) terisi.
+     * Ringkasan dalam satu kueri: jumlah murid Aktif, yang semua isian wajibnya terisi (`wajibLengkap`, dipakai grafik
+     * beranda), yang semua isiannya terisi (`semuaLengkap`), dan untuk halaman Kelengkapan Data (Task 14.23): yang
+     * isian ditunggunya terisi (`lengkap`, termasuk NISN), yang menunggu sekolah, menunggu wali, dan menunggu keduanya.
      *
-     * @return array{murid: int, wajibLengkap: int, semuaLengkap: int}
+     * @param  int|list<int>|null  $kelasId
+     * @return array{murid: int, wajibLengkap: int, semuaLengkap: int, lengkap: int, menungguSekolah: int, menungguWali: int, keduanya: int}
      */
-    public function ringkasan(?int $kelasId = null): array
+    public function ringkasan(int|array|null $kelasId = null): array
     {
         $wajib = self::rumusKosong(true);
         $opsional = self::rumusKosong(false);
+        $sekolah = self::rumusDitunggu(self::OLEH_SEKOLAH);
+        $wali = self::rumusDitunggu(self::OLEH_WALI);
 
-        $baris = $this->dasar($kelasId)->toBase()->selectRaw(
-            "COUNT(*) AS jumlah, COALESCE(SUM(CASE WHEN {$wajib} = 0 THEN 1 ELSE 0 END), 0) AS wajib_lengkap, COALESCE(SUM(CASE WHEN {$wajib} + {$opsional} = 0 THEN 1 ELSE 0 END), 0) AS semua_lengkap",
-        )->first();
+        $baris = $this->dasar($kelasId)->toBase()->selectRaw(implode(', ', [
+            'COUNT(*) AS jumlah',
+            "COALESCE(SUM(CASE WHEN {$wajib} = 0 THEN 1 ELSE 0 END), 0) AS wajib_lengkap",
+            "COALESCE(SUM(CASE WHEN {$wajib} + {$opsional} = 0 THEN 1 ELSE 0 END), 0) AS semua_lengkap",
+            "COALESCE(SUM(CASE WHEN {$sekolah} + {$wali} = 0 THEN 1 ELSE 0 END), 0) AS lengkap",
+            "COALESCE(SUM(CASE WHEN {$sekolah} > 0 THEN 1 ELSE 0 END), 0) AS menunggu_sekolah",
+            "COALESCE(SUM(CASE WHEN {$wali} > 0 THEN 1 ELSE 0 END), 0) AS menunggu_wali",
+            "COALESCE(SUM(CASE WHEN {$sekolah} > 0 AND {$wali} > 0 THEN 1 ELSE 0 END), 0) AS keduanya",
+        ]))->first();
 
         return [
             'murid' => (int) ($baris->jumlah ?? 0),
             'wajibLengkap' => (int) ($baris->wajib_lengkap ?? 0),
             'semuaLengkap' => (int) ($baris->semua_lengkap ?? 0),
+            'lengkap' => (int) ($baris->lengkap ?? 0),
+            'menungguSekolah' => (int) ($baris->menunggu_sekolah ?? 0),
+            'menungguWali' => (int) ($baris->menunggu_wali ?? 0),
+            'keduanya' => (int) ($baris->keduanya ?? 0),
         ];
     }
 

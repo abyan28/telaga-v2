@@ -141,6 +141,7 @@ enum PeranBawaan: string
             ],
             self::Guru => [
                 Izin::MuridLihatKelas,
+                Izin::MuridUbahKelas,
                 Izin::TabunganLihatKelas,
                 Izin::TabunganSetorKelas,
                 Izin::AbsensiCatatKelas,

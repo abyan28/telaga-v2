@@ -9,8 +9,9 @@ use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Akun;
 
 /**
- * Murid: melihat dengan izin murid.lihat (semua murid) atau murid.lihat_kelas (kelas yang diampu), dan mengubah
- * dengan murid.ubah (alur 1). Murid tidak dihapus: statusnya yang berubah (docs/database.md, Menghapus data).
+ * Murid: melihat dengan izin murid.lihat (semua murid) atau murid.lihat_kelas (kelas yang diampu), mengubah biodata
+ * dengan murid.ubah atau murid.ubah_kelas (wali kelas, murid kelasnya), dan mengelola status, NIS, penempatan, foto,
+ * serta dokumen hanya dengan murid.ubah (alur 1). Murid tidak dihapus: statusnya yang berubah (docs/database.md, Menghapus data).
  */
 class MuridPolicy
 {
@@ -76,9 +77,23 @@ class MuridPolicy
     }
 
     /**
-     * Mengubah biodata, status, dan penempatan murid.
+     * Mengubah biodata murid (halaman Ubah Murid): pemegang `murid.ubah` untuk semua murid, atau wali kelas pemegang
+     * `murid.ubah_kelas` untuk murid yang hari ini ditempatkan di kelas yang diwalikannya (Task 14.23).
      */
     public function update(Akun $akun, Murid $murid): bool
+    {
+        return match ($akun->lingkupIzin(Izin::MuridUbahKelas)) {
+            LingkupData::Semua => true,
+            LingkupData::Kelas => in_array($murid->id, $akun->muridKelasWali(), true),
+            null => false,
+        };
+    }
+
+    /**
+     * Mengubah status, NIS, penempatan kelas, dan foto murid: hanya pemegang `murid.ubah`, juga bagi wali kelas
+     * yang boleh mengubah biodata muridnya (Task 14.23).
+     */
+    public function kelola(Akun $akun, Murid $murid): bool
     {
         return $akun->can('murid.ubah');
     }

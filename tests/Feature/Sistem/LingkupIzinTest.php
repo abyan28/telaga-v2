@@ -64,7 +64,7 @@ class LingkupIzinTest extends TestCase
         $khusus = array_filter(Izin::cases(), fn (Izin $izin) => $izin->khususWaliKelas());
 
         $this->assertEqualsCanonicalizing(
-            [Izin::TabunganLihatKelas, Izin::TabunganSetorKelas, Izin::AbsensiProsesIzinKelas, Izin::PengumumanKirimKelas],
+            [Izin::MuridUbahKelas, Izin::TabunganLihatKelas, Izin::TabunganSetorKelas, Izin::AbsensiProsesIzinKelas, Izin::PengumumanKirimKelas],
             array_values($khusus),
         );
 

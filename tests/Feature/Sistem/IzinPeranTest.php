@@ -31,6 +31,7 @@ class IzinPeranTest extends TestCase
         'murid.lihat' => 'OKB',
         'murid.lihat_kelas' => 'G',
         'murid.ubah' => 'O',
+        'murid.ubah_kelas' => 'G',
         'murid.impor' => 'O',
         'murid.ekspor' => 'O',
         'ppdb.lihat' => 'OKB',

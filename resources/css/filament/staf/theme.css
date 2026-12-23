@@ -2521,6 +2521,77 @@ a.telaga-lencana-ta-peringatan:hover {
     color: var(--color-blue-300, #93c5fd);
 }
 
+/* Kelengkapan Data (Task 14.23): bilah kemajuan tumbuh saat dimuat, tombol Lengkapi berlabel, dan di ponsel baris
+   tabel menjadi kartu dengan tombol "Lengkapi Data Murid" selebar kartu. */
+.telaga-kelengkapan-bilah {
+    animation: telaga-kelengkapan-tumbuh 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    transform-origin: left center;
+}
+
+@keyframes telaga-kelengkapan-tumbuh {
+    from { transform: scaleX(0); }
+}
+
+.telaga-kelengkapan-ponsel {
+    display: none;
+}
+
+.telaga-kelengkapan .fi-ta-cell:has(.telaga-kelengkapan-lengkapi) {
+    vertical-align: top;
+}
+
+@media (max-width: 639px) {
+    .telaga-kelengkapan .fi-ta-table thead {
+        display: none;
+    }
+
+    .telaga-kelengkapan .fi-ta-table,
+    .telaga-kelengkapan .fi-ta-table tbody,
+    .telaga-kelengkapan .fi-ta-row,
+    .telaga-kelengkapan .fi-ta-cell {
+        display: block;
+        width: 100%;
+    }
+
+    .telaga-kelengkapan .fi-ta-row {
+        padding-block: 0.5rem;
+        border-top: 1px solid var(--gray-200);
+    }
+
+    .dark .telaga-kelengkapan .fi-ta-row {
+        border-top-color: rgb(255 255 255 / 0.1);
+    }
+
+    .telaga-kelengkapan .fi-ta-cell > * {
+        padding-block: 0.25rem;
+    }
+
+    .telaga-kelengkapan .fi-ta-cell .fi-ta-text,
+    .telaga-kelengkapan .fi-ta-cell .fi-align-center {
+        justify-content: flex-start;
+        text-align: start;
+    }
+
+    .telaga-kelengkapan .telaga-kelengkapan-lengkapi {
+        width: 100%;
+        justify-content: center;
+    }
+
+    .telaga-kelengkapan .fi-ta-actions:has(.telaga-kelengkapan-lengkapi) {
+        width: 100%;
+    }
+
+    .telaga-kelengkapan-ponsel {
+        display: inline;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .telaga-kelengkapan-bilah {
+        animation: none;
+    }
+}
+
 /* Penanda kelengkapan CSS: harus tetap menjadi aturan paling akhir (dibaca resources/js/pulih-css.js). */
 :root {
     --telaga-css-lengkap: 1;

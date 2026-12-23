@@ -29,6 +29,7 @@ enum Izin: string
     case MuridLihat = 'murid.lihat';
     case MuridLihatKelas = 'murid.lihat_kelas';
     case MuridUbah = 'murid.ubah';
+    case MuridUbahKelas = 'murid.ubah_kelas';
     case MuridImpor = 'murid.impor';
     case MuridEkspor = 'murid.ekspor';
 
@@ -167,6 +168,7 @@ enum Izin: string
             self::MuridLihat => 'Melihat semua murid',
             self::MuridLihatKelas => 'Melihat murid kelas sendiri',
             self::MuridUbah => 'Mengubah biodata dan status murid',
+            self::MuridUbahKelas => 'Mengubah biodata murid kelas sendiri',
             self::MuridImpor => 'Impor data murid dari Excel',
             self::MuridEkspor => 'Ekspor data murid untuk EMIS',
             self::PpdbLihat => 'Melihat periode dan pendaftaran PPDB',
@@ -238,6 +240,7 @@ enum Izin: string
     {
         return in_array($this, [
             self::MuridLihatKelas,
+            self::MuridUbahKelas,
             self::TabunganLihatKelas,
             self::TabunganSetorKelas,
             self::AbsensiCatatKelas,
@@ -256,6 +259,7 @@ enum Izin: string
     public function khususWaliKelas(): bool
     {
         return in_array($this, [
+            self::MuridUbahKelas,
             self::TabunganLihatKelas,
             self::TabunganSetorKelas,
             self::AbsensiProsesIzinKelas,
@@ -271,6 +275,7 @@ enum Izin: string
     {
         return match ($this) {
             self::MuridLihatKelas => self::MuridLihat,
+            self::MuridUbahKelas => self::MuridUbah,
             self::TabunganLihatKelas => self::TabunganLihat,
             self::AbsensiCatatKelas => self::AbsensiKoreksi,
             self::AbsensiProsesIzinKelas => self::AbsensiProsesIzin,

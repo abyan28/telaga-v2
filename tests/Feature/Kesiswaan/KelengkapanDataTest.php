@@ -8,6 +8,7 @@ use App\Enums\Kesiswaan\Disabilitas;
 use App\Enums\Kesiswaan\Hobi;
 use App\Enums\Kesiswaan\JarakKeSekolah;
 use App\Enums\Kesiswaan\JenisImunisasi;
+use App\Enums\Kesiswaan\JenisPenugasan;
 use App\Enums\Kesiswaan\KebutuhanKhusus;
 use App\Enums\Kesiswaan\Kewarganegaraan;
 use App\Enums\Kesiswaan\PekerjaanOrangTua;
@@ -38,8 +39,9 @@ use Tests\Support\DataWilayahUji;
 use Tests\TestCase;
 
 /**
- * Panel Kelengkapan Data (spec 5.5): hitungan terisi per isian sama dengan hitungan manual, isian orang tua dan wali hanya
- * dihitung jika berlaku, daftar murid yang kosong memuat isian yang kosong, dan panel tidak mengubah data.
+ * Halaman Kelengkapan Data (spec 5.5, Task 14.23): hitungan terisi per isian sama dengan hitungan manual, isian orang tua
+ * dan wali hanya dihitung jika berlaku, ringkasan Menunggu Sekolah dan Menunggu Wali, tab, saringan dari Rincian per
+ * Isian, tampilan wali kelas, dan halaman tidak mengubah data.
  */
 class KelengkapanDataTest extends TestCase
 {
@@ -189,7 +191,11 @@ class KelengkapanDataTest extends TestCase
     {
         $this->empatMurid();
 
-        $this->assertSame(['murid' => 4, 'wajibLengkap' => 1, 'semuaLengkap' => 0], (new KelengkapanMurid)->ringkasan());
+        // M1 lengkap; M2, M3, dan M4 kurang isian sekolah dan isian wali sekaligus.
+        $this->assertSame(
+            ['murid' => 4, 'wajibLengkap' => 1, 'semuaLengkap' => 0, 'lengkap' => 1, 'menungguSekolah' => 3, 'menungguWali' => 3, 'keduanya' => 3],
+            (new KelengkapanMurid)->ringkasan(),
+        );
     }
 
     public function test_saringan_kelas_membatasi_hitungan_dan_ringkasan(): void
@@ -203,6 +209,81 @@ class KelengkapanDataTest extends TestCase
         $this->assertSame(2, $this->baris($hitungan, 'nik')['terisi']);
         $this->assertSame(1, $panel->ringkasan($this->b1->id)['murid']);
         $this->assertSame(0, $this->baris($panel->hitungan($this->b1->id), 'nisn')['terisi']);
+        $this->assertSame(4, $panel->ringkasan([$this->a1->id, $this->b1->id])['murid'], 'Beberapa kelas sekaligus (wali kelas lebih dari satu kelas).');
+    }
+
+    public function test_isian_dibagi_menurut_yang_melengkapi(): void
+    {
+        $oleh = array_column(KelengkapanMurid::isian(), 'oleh', 'kunci');
+
+        foreach (['transportasi', 'koordinat', 'cita_cita', 'hobi', 'yang_membiayai', 'nama_kepala_keluarga', 'ayah_domisili', 'ibu_kewarganegaraan', 'wali_nik'] as $kunci) {
+            $this->assertSame(KelengkapanMurid::OLEH_WALI, $oleh[$kunci], $kunci);
+        }
+
+        foreach (['nisn', 'nik', 'nis', 'no_kk', 'tempat_lahir', 'anak_ke', 'ayah_nik', 'alamat_rt'] as $kunci) {
+            $this->assertSame(KelengkapanMurid::OLEH_SEKOLAH, $oleh[$kunci], $kunci);
+        }
+
+        // NISN ditunggu sekolah walau opsional; isian opsional lain tidak.
+        $ditunggu = array_column(KelengkapanMurid::isianDitunggu(), 'kunci');
+        $this->assertContains('nisn', $ditunggu);
+        $this->assertNotContains('kode_pos', $ditunggu);
+        $this->assertNotContains('imunisasi', $ditunggu);
+    }
+
+    /**
+     * Tiga murid lengkap kecuali satu kelompok: hanya isian sekolah (NIK), hanya isian wali (koordinat), dan hanya NISN.
+     *
+     * @return array{sekolah: Murid, wali: Murid, nisn: Murid}
+     */
+    private function tigaMuridSatuKekurangan(): array
+    {
+        $sekolah = $this->buatMurid(['nama_lengkap' => 'Kurang Sekolah', 'nik' => null] + $this->isianPenuh());
+        $wali = $this->buatMurid(['nama_lengkap' => 'Kurang Wali', 'lintang' => null, 'nik' => '3215011203210011', 'nis' => '2026002', 'nisn' => '0012345611'] + $this->isianPenuh());
+        $nisn = $this->buatMurid(['nama_lengkap' => 'Kurang Nisn', 'nisn' => null, 'nik' => '3215011203210012', 'nis' => '2026003'] + $this->isianPenuh());
+
+        foreach ([$sekolah, $wali, $nisn] as $murid) {
+            $this->tempatkan($murid, $this->a1, '2026-07-12');
+        }
+
+        return compact('sekolah', 'wali', 'nisn');
+    }
+
+    public function test_tab_menyaring_menurut_yang_ditunggu_dan_nisn_dihitung_menunggu_sekolah(): void
+    {
+        $murid = $this->tigaMuridSatuKekurangan();
+        $this->actingAs($this->operator);
+
+        $this->assertSame(
+            ['murid' => 3, 'wajibLengkap' => 1, 'semuaLengkap' => 0, 'lengkap' => 0, 'menungguSekolah' => 2, 'menungguWali' => 1, 'keduanya' => 0],
+            (new KelengkapanMurid)->ringkasan(),
+        );
+
+        Livewire::test(KelengkapanData::class)
+            ->assertCanSeeTableRecords(array_values($murid))
+            ->set('activeTab', 'sekolah')
+            ->assertCanSeeTableRecords([$murid['sekolah'], $murid['nisn']])
+            ->assertCanNotSeeTableRecords([$murid['wali']])
+            ->set('activeTab', 'wali')
+            ->assertCanSeeTableRecords([$murid['wali']])
+            ->assertCanNotSeeTableRecords([$murid['sekolah'], $murid['nisn']]);
+    }
+
+    public function test_murid_yang_hanya_kurang_nisn_diurutkan_paling_bawah_dan_ditandai_menunggu_emis(): void
+    {
+        $murid = $this->tigaMuridSatuKekurangan();
+        $this->actingAs($this->operator);
+
+        Livewire::test(KelengkapanData::class)
+            ->assertCanSeeTableRecords([$murid['sekolah'], $murid['wali'], $murid['nisn']], inOrder: true)
+            ->assertSee('NISN · menunggu EMIS')
+            ->assertSee('Diisi Sekolah')
+            ->assertSee('Diisi Wali');
+
+        $baris = (new KelengkapanMurid)->kueriMurid()->whereKey($murid['nisn']->id)->firstOrFail();
+        $this->assertSame([KelengkapanMurid::OLEH_SEKOLAH => [['nama' => 'NISN · menunggu EMIS', 'nisn' => true]], KelengkapanMurid::OLEH_WALI => []], KelengkapanData::belumTerisi($baris));
+        $this->assertSame(0, (int) $baris->getAttribute('kosong_wajib'));
+        $this->assertSame(1, (int) $baris->getAttribute('kosong_utama'));
     }
 
     public function test_murid_yang_semua_isiannya_terisi_dihitung_lengkap_dan_tidak_tampil_di_daftar(): void
@@ -210,7 +291,8 @@ class KelengkapanDataTest extends TestCase
         $penuh = $this->buatMurid(['nama_lengkap' => 'Penuh Lengkap'] + $this->isianPenuh());
         $kosong = $this->buatMurid(['nama_lengkap' => 'Masih Kosong']);
 
-        $this->assertSame(['murid' => 2, 'wajibLengkap' => 1, 'semuaLengkap' => 1], (new KelengkapanMurid)->ringkasan());
+        $ringkasan = (new KelengkapanMurid)->ringkasan();
+        $this->assertSame([2, 1, 1, 1], [$ringkasan['murid'], $ringkasan['wajibLengkap'], $ringkasan['semuaLengkap'], $ringkasan['lengkap']]);
 
         $this->actingAs($this->operator);
 
@@ -228,9 +310,13 @@ class KelengkapanDataTest extends TestCase
 
         foreach ($hasil as $baris) {
             $nama = KelengkapanMurid::namaKosong($baris->getAttribute('kosong_daftar'));
+            $belum = KelengkapanData::belumTerisi($baris);
 
             $this->assertSame((int) $baris->getAttribute('kosong_wajib') + (int) $baris->getAttribute('kosong_opsional'), count($nama), $baris->nama_lengkap);
             $this->assertSame((int) $baris->getAttribute('kosong_wajib'), count(array_filter($nama, fn (array $n): bool => $n['wajib'])), $baris->nama_lengkap);
+            $this->assertSame((int) $baris->getAttribute('kosong_sekolah'), count($belum['sekolah']), $baris->nama_lengkap);
+            $this->assertSame((int) $baris->getAttribute('kosong_wali'), count($belum['wali']), $baris->nama_lengkap);
+            $this->assertSame((int) $baris->getAttribute('kosong_utama'), count($belum['sekolah']) + count($belum['wali']), $baris->nama_lengkap);
         }
 
         // M2: ayah meninggal (tidak berlaku), jadi NIK ayah tidak disebut kosong, tetapi NIK ibu disebut; koordinat setengah terisi disebut kosong.
@@ -241,24 +327,29 @@ class KelengkapanDataTest extends TestCase
         $this->assertNotContains('Nama wali', $dua);
         $this->assertNotContains('NISN', $dua);
         $this->assertSame(0, (int) $hasil[$murid['m1']->id]->getAttribute('kosong_wajib'));
+        $this->assertContains('Koordinat rumah', array_column(KelengkapanData::belumTerisi($hasil[$murid['m2']->id])['wali'], 'nama'));
+        $this->assertContains('NIK ibu', array_column(KelengkapanData::belumTerisi($hasil[$murid['m2']->id])['sekolah'], 'nama'));
     }
 
-    public function test_halaman_menampilkan_ringkasan_hitungan_dan_daftar_murid_aktif_saja(): void
+    public function test_halaman_menampilkan_kemajuan_dan_daftar_murid_yang_belum_lengkap(): void
     {
         $murid = $this->empatMurid();
         $this->actingAs($this->operator);
 
         Livewire::test(KelengkapanData::class)
             ->assertSuccessful()
+            ->assertSeeHtml('data-kelengkapan="lengkap">1<')
             ->assertSeeHtml('data-kelengkapan="murid">4<')
-            ->assertSeeHtml('data-kelengkapan="wajib-lengkap">1<')
-            ->assertSee('Wajib')
-            ->assertSee('Opsional')
-            ->assertCanSeeTableRecords([$murid['m1'], $murid['m2'], $murid['m3'], $murid['m4']])
-            ->assertCountTableRecords(4);
+            ->assertSee('Menunggu Sekolah')
+            ->assertSee('Menunggu Wali')
+            ->assertSee('3 murid perlu dilengkapi sekolah dan wali')
+            ->assertSee('Rincian per Isian')
+            ->assertCanSeeTableRecords([$murid['m2'], $murid['m3'], $murid['m4']])
+            ->assertCanNotSeeTableRecords([$murid['m1']])
+            ->assertCountTableRecords(3);
     }
 
-    public function test_saringan_kelas_dan_wajib_kosong_di_tabel_dan_ringkasan(): void
+    public function test_saringan_kelas_di_tabel_dan_ringkasan(): void
     {
         $murid = $this->empatMurid();
         $this->actingAs($this->operator);
@@ -266,59 +357,59 @@ class KelengkapanDataTest extends TestCase
         Livewire::test(KelengkapanData::class)
             ->filterTable('kelas', $this->b1->id)
             ->assertCanSeeTableRecords([$murid['m3']])
-            ->assertCanNotSeeTableRecords([$murid['m1'], $murid['m2'], $murid['m4']])
-            ->assertSeeHtml('data-kelengkapan="murid">1<')
-            ->removeTableFilters();
-
-        Livewire::test(KelengkapanData::class)
-            ->filterTable('wajib_kosong')
-            ->assertCanSeeTableRecords([$murid['m2'], $murid['m3'], $murid['m4']])
-            ->assertCanNotSeeTableRecords([$murid['m1']]);
+            ->assertCanNotSeeTableRecords([$murid['m2'], $murid['m4']])
+            ->assertSeeHtml('data-kelengkapan="murid">1<');
     }
 
-    public function test_saringan_belum_punya_nisn_dan_nisn_kosong_dihitung_menunggu_emis(): void
+    public function test_rincian_per_isian_menyaring_tabel_ke_murid_yang_isian_itu_kosong(): void
+    {
+        $murid = $this->tigaMuridSatuKekurangan();
+        $this->actingAs($this->operator);
+
+        $halaman = Livewire::test(KelengkapanData::class);
+        $komponen = $halaman->instance();
+        $this->assertInstanceOf(KelengkapanData::class, $komponen);
+        $rincian = array_column($komponen->rincianIsian(), 'kosong', 'kunci');
+
+        $this->assertEquals(['nik' => 1, 'koordinat' => 1, 'nisn' => 1], $rincian);
+
+        $halaman->call('saringIsian', 'koordinat')
+            ->assertSet('isian', 'koordinat')
+            ->assertSee('Hanya murid yang isian ini kosong')
+            ->assertCanSeeTableRecords([$murid['wali']])
+            ->assertCanNotSeeTableRecords([$murid['sekolah'], $murid['nisn']])
+            ->call('saringIsian', 'koordinat')
+            ->assertSet('isian', null)
+            ->assertCanSeeTableRecords(array_values($murid))
+            // Kunci yang tidak dikenal tidak menyaring apa pun (tidak menyisipkan SQL).
+            ->call('saringIsian', 'nik) OR (1=1')
+            ->assertSet('isian', null);
+    }
+
+    public function test_tabel_dapat_diurutkan_menurut_jumlah_isian_kosong(): void
     {
         $murid = $this->empatMurid();
         $this->actingAs($this->operator);
 
-        $tanpaNisn = Murid::query()->where(fn ($q) => $q->whereNull('nisn')->orWhere('nisn', ''))->pluck('id')->all();
-        $this->assertNotEmpty($tanpaNisn);
+        // Isian ditunggu kosong: M3 paling banyak (semua kosong), lalu M2 atau M4.
+        $halaman = Livewire::test(KelengkapanData::class)->sortTable('kosong_utama', 'desc');
+        $komponen = $halaman->instance();
+        $this->assertInstanceOf(KelengkapanData::class, $komponen);
+        $this->assertSame($murid['m3']->id, $komponen->getTableRecords()->pluck('id')->first());
 
-        $hasil = Livewire::test(KelengkapanData::class)->filterTable('belum_nisn');
-
-        foreach ($murid as $satu) {
-            if (in_array($satu->id, $tanpaNisn, true)) {
-                $hasil->assertCanSeeTableRecords([$satu]);
-            } else {
-                $hasil->assertCanNotSeeTableRecords([$satu]);
-            }
-        }
-
-        // NISN yang kosong tidak ikut hitungan wajib kosong, hanya opsional.
-        $this->assertNotContains('nisn', array_column(KelengkapanMurid::namaKosong('nisn'), 'wajib'));
-        $this->assertSame([['nama' => 'NISN', 'wajib' => false]], KelengkapanMurid::namaKosong('nisn'));
+        $halaman->sortTable('kosong_utama', 'asc');
+        $komponen = $halaman->instance();
+        $this->assertInstanceOf(KelengkapanData::class, $komponen);
+        $this->assertSame($murid['m3']->id, $komponen->getTableRecords()->pluck('id')->last());
     }
 
-    public function test_tabel_dapat_diurutkan_menurut_jumlah_kosong_wajib(): void
-    {
-        $murid = $this->empatMurid();
-        $this->actingAs($this->operator);
-
-        // Wajib kosong: M3 paling banyak, lalu M2 atau M4, M1 tidak ada.
-        Livewire::test(KelengkapanData::class)
-            ->sortTable('kosong_wajib', 'desc')
-            ->assertCanSeeTableRecords([$murid['m3'], $murid['m2'], $murid['m4'], $murid['m1']], inOrder: true)
-            ->sortTable('kosong_wajib', 'asc')
-            ->assertCanSeeTableRecords([$murid['m1'], $murid['m4'], $murid['m2'], $murid['m3']], inOrder: true);
-    }
-
-    public function test_tombol_buka_mengarah_ke_halaman_ubah_murid(): void
+    public function test_tombol_lengkapi_mengarah_ke_halaman_ubah_murid(): void
     {
         $murid = $this->empatMurid();
         $this->actingAs($this->operator);
 
         Livewire::test(KelengkapanData::class)
-            ->assertTableActionHasUrl('buka', MuridResource::getUrl('edit', ['record' => $murid['m3']]), record: $murid['m3']);
+            ->assertTableActionHasUrl('lengkapi', MuridResource::getUrl('edit', ['record' => $murid['m3']]), record: $murid['m3']);
     }
 
     public function test_panel_tidak_mengubah_data_murid(): void
@@ -331,12 +422,13 @@ class KelengkapanDataTest extends TestCase
             ->filterTable('kelas', $this->a1->id)
             ->sortTable('nama_lengkap')
             ->searchTable('Dua')
+            ->call('saringIsian', 'koordinat')
             ->assertCanSeeTableRecords([$murid['m2']]);
 
         $this->assertSame($sebelum, DB::table('murid')->orderBy('id')->get()->toJson());
     }
 
-    public function test_hanya_operator_dan_admin_yang_dapat_membuka_halaman(): void
+    public function test_hanya_operator_admin_dan_wali_kelas_yang_dapat_membuka_halaman(): void
     {
         foreach ([PeranBawaan::KepalaRa, PeranBawaan::Bendahara, PeranBawaan::Guru, PeranBawaan::Wali] as $peran) {
             $this->actingAs(Akun::factory()->berperan($peran)->create())->get('/staf/kelengkapan-data')->assertForbidden();
@@ -344,5 +436,39 @@ class KelengkapanDataTest extends TestCase
 
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())->get('/staf/kelengkapan-data')->assertOk();
         $this->actingAs($this->operator)->get('/staf/kelengkapan-data')->assertOk();
+
+        // Guru pendamping tidak; wali kelas boleh; wali kelas yang penugasannya sudah selesai tidak.
+        $pendamping = $this->buatGuru('Guru Pendamping');
+        $this->buatPenugasan($this->a1, $pendamping, JenisPenugasan::GuruPendamping, '2026-07-12');
+        $this->actingAs($pendamping)->get('/staf/kelengkapan-data')->assertForbidden();
+
+        $lama = $this->buatGuru('Wali Lama');
+        $this->buatPenugasan($this->b1, $lama, JenisPenugasan::WaliKelas, '2026-07-12', '2027-01-31');
+        $this->actingAs($lama)->get('/staf/kelengkapan-data')->assertForbidden();
+
+        $wali = $this->buatGuru('Wali Kelas');
+        $this->buatPenugasan($this->a1, $wali, JenisPenugasan::WaliKelas, '2026-07-12');
+        $this->actingAs($wali)->get('/staf/kelengkapan-data')->assertOk()->assertSee('Kelengkapan Data Kelas Adh Dhuha');
+    }
+
+    public function test_wali_kelas_hanya_melihat_murid_kelasnya_tanpa_kolom_dan_saringan_kelas(): void
+    {
+        $murid = $this->empatMurid();
+        $wali = $this->buatGuru('Wali Kelas');
+        $this->buatPenugasan($this->b1, $wali, JenisPenugasan::WaliKelas, '2026-07-12');
+        $this->actingAs($wali);
+
+        Livewire::test(KelengkapanData::class)
+            ->assertSuccessful()
+            ->assertSeeHtml('data-kelengkapan="murid">1<')
+            ->assertSee('Dapat Anda lengkapi sendiri')
+            ->assertSee('Ingatkan orang tua membuka portal')
+            ->assertCanSeeTableRecords([$murid['m3']])
+            ->assertCanNotSeeTableRecords([$murid['m2'], $murid['m4']])
+            ->assertTableColumnHidden('kelas')
+            ->assertTableFilterHidden('kelas')
+            // Saringan kelas yang dikirim paksa tidak membuka kelas lain.
+            ->set('tableFilters.kelas.value', $this->a1->id)
+            ->assertCanNotSeeTableRecords([$murid['m2'], $murid['m4']]);
     }
 }

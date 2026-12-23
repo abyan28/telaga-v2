@@ -68,7 +68,8 @@ use Illuminate\Support\Str;
 
 /**
  * Halaman Lihat Murid: rincian biodata, status, dan riwayat kelas, dengan tombol Ubah, Ubah Status,
- * Batalkan Status, dan Tempatkan di Kelas. Tombol hanya tampil bagi pemegang izin murid.ubah.
+ * Batalkan Status, dan Tempatkan di Kelas. Ubah Biodata tampil bagi pemegang murid.ubah dan wali kelas murid ini
+ * (murid.ubah_kelas); tombol lain hanya bagi pemegang murid.ubah (policy `kelola`, Task 14.23).
  */
 class LihatMurid extends ViewRecord
 {
@@ -506,7 +507,7 @@ class LihatMurid extends ViewRecord
             ->label(fn (): string => filled($this->murid()->foto) ? 'Ganti Foto' : 'Unggah Foto')
             ->icon('lucide-camera')
             ->color('gray')
-            ->visible(fn (): bool => Gate::allows('update', $this->murid()))
+            ->visible(fn (): bool => Gate::allows('kelola', $this->murid()))
             ->modalHeading(fn (): string => "Foto {$this->murid()->nama_lengkap}")
             ->modalDescription('Format JPG, PNG, atau WebP, maksimal 5 MB. Foto dikecilkan otomatis dan data lokasinya dibuang.')
             ->schema([
@@ -538,7 +539,7 @@ class LihatMurid extends ViewRecord
             ->label('Hapus Foto')
             ->icon('lucide-image-off')
             ->color('gray')
-            ->visible(fn (): bool => Gate::allows('update', $this->murid()) && filled($this->murid()->foto))
+            ->visible(fn (): bool => Gate::allows('kelola', $this->murid()) && filled($this->murid()->foto))
             ->requiresConfirmation()
             ->modalHeading('Hapus foto?')
             ->modalDescription('Berkas fotonya ikut dihapus dari penyimpanan.')
@@ -560,7 +561,7 @@ class LihatMurid extends ViewRecord
             ->label('Tempatkan di Kelas')
             ->icon('lucide-school')
             ->color('gray')
-            ->visible(fn (): bool => Gate::allows('update', $this->murid())
+            ->visible(fn (): bool => Gate::allows('kelola', $this->murid())
                 && in_array($this->murid()->status, [StatusMurid::Calon, StatusMurid::Aktif], true))
             ->modalHeading(fn (): string => "Tempatkan {$this->murid()->nama_lengkap} di Kelas")
             ->modalDescription('Jika murid sudah memiliki kelas, penempatan di kelas lama akan berakhir sehari sebelum tanggal yang Anda pilih.')
@@ -607,7 +608,7 @@ class LihatMurid extends ViewRecord
             ->label('Ubah Status')
             ->icon('lucide-log-out')
             ->color('gray')
-            ->visible(fn (): bool => Gate::allows('update', $this->murid()) && $this->murid()->status === StatusMurid::Aktif)
+            ->visible(fn (): bool => Gate::allows('kelola', $this->murid()) && $this->murid()->status === StatusMurid::Aktif)
             ->modalHeading(fn (): string => "Ubah Status {$this->murid()->nama_lengkap}")
             ->modalDescription('Mulai Tanggal Keluar, murid tidak lagi menerima tagihan baru. Hari Terakhir di Kelas dapat berbeda dari tanggal keluar. Isi salah satu tanggal, dan tanggal lainnya akan terisi otomatis.')
             ->schema([
@@ -663,7 +664,7 @@ class LihatMurid extends ViewRecord
             ->label('Batalkan Status')
             ->icon('lucide-undo-2')
             ->color('gray')
-            ->visible(fn (): bool => Gate::allows('update', $this->murid())
+            ->visible(fn (): bool => Gate::allows('kelola', $this->murid())
                 && $this->murid()->status->sudahTidakBersekolah()
                 && $this->murid()->tanggal_aktif !== null)
             ->requiresConfirmation()

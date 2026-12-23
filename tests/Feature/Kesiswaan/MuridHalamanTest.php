@@ -147,7 +147,9 @@ class MuridHalamanTest extends TestCase
         $this->get("/staf/murid/{$muridSaya->id}")->assertOk()->assertSee('Murid Saya');
         $this->get("/staf/murid/{$muridLain->id}")->assertNotFound();
         $this->get('/staf/murid/tambah')->assertForbidden();
-        $this->get("/staf/murid/{$muridSaya->id}/ubah")->assertForbidden();
+        // Wali kelas boleh mengubah biodata murid kelasnya (Task 14.23); murid kelas lain tetap tidak ditemukan.
+        $this->get("/staf/murid/{$muridSaya->id}/ubah")->assertOk();
+        $this->get("/staf/murid/{$muridLain->id}/ubah")->assertNotFound();
     }
 
     public function test_guru_dan_peran_lihat_saja_tidak_melihat_tombol_tambah_dan_ubah(): void

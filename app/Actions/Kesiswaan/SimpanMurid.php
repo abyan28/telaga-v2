@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Menambah atau mengubah biodata murid (alur 4). Murid yang ditambah dari sini adalah murid lama, jadi
+ * Menambah atau mengubah biodata murid (alur 4). Wali kelas boleh mengubah biodata murid kelasnya, tanpa NIS (Task 14.23). Murid yang ditambah dari sini adalah murid lama, jadi
  * langsung Aktif dengan tanggal aktif. Calon dibuat oleh PPDB. Status diubah lewat UbahStatusMurid.
  */
 class SimpanMurid
@@ -30,11 +30,19 @@ class SimpanMurid
      */
     public function handle(Akun $pelaku, array $data, ?Murid $murid = null): Murid
     {
-        Gate::forUser($pelaku)->authorize('murid.ubah');
+        // Menambah murid hanya pemegang murid.ubah; mengubah biodata juga boleh wali kelas untuk murid kelasnya (Task 14.23).
+        $murid === null
+            ? Gate::forUser($pelaku)->authorize('murid.ubah')
+            : Gate::forUser($pelaku)->authorize('update', $murid);
 
         // Saat mengubah, isian yang tidak dikirim tetap memakai nilai yang tersimpan.
         $isian = AturanIsianMurid::bersihkanWali(array_merge($murid?->ringkasan() ?? [], AturanIsianMurid::bakukan($data)));
         $nis = array_key_exists('nis', $data) ? $this->bersihkan($data['nis']) : $murid?->nis;
+
+        // NIS tetap urusan pemegang murid.ubah: wali kelas tidak dapat mengisi atau menggantinya.
+        if ($murid !== null && $nis !== $murid->nis && $nis !== null && ! Gate::forUser($pelaku)->allows('kelola', $murid)) {
+            throw ValidationException::withMessages(['nis' => 'NIS hanya dapat diisi oleh petugas yang mengelola data murid.']);
+        }
 
         if ($murid !== null && filled($murid->nis) && $nis !== null && $nis !== $murid->nis) {
             throw ValidationException::withMessages(['nis' => 'NIS yang sudah terbit tidak dapat diubah.']);

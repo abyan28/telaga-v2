@@ -401,10 +401,16 @@ Jangan menekan **Aktifkan** di sini (itu di M).
 3. ❌ Salin alamat berkasnya, buka tanpa masuk dan sebagai `wali01`. → Ditolak.
 4. ❌ Masuk `guru`, buka Aisyah. → Tab Dokumen tidak ada.
 
-### C20. Kelengkapan Data 💻 [done]
+### C20. Kelengkapan Data 💻
 
-1. ✅ Buka Kelengkapan Data, saring per kelas, Buka satu isian yang kurang. → Daftar muridnya benar.
-2. ✅ Lengkapi isian itu pada satu murid. → Angkanya bertambah satu.
+1. ✅ Masuk `operator`, buka Kelengkapan Data. → Kartu kemajuan "N dari M murid Aktif", kotak Menunggu Sekolah (hijau) dan Menunggu Wali (jingga), tabel hanya berisi murid yang belum lengkap, dan kolom Belum Terisi memisahkan baris Diisi Sekolah dan Diisi Wali. Murid yang hanya kurang NISN ada di paling bawah dengan "NISN · menunggu EMIS" jingga.
+2. ✅ Pilih tab Menunggu Wali, lalu tab Menunggu Sekolah. → Jumlah baris sama dengan angka di tab dan di kotak.
+3. ✅ Buka Rincian per Isian, klik baris Koordinat Rumah. → Tabel hanya berisi murid yang koordinatnya kosong, dan di atas tabel ada "Hanya murid yang isian ini kosong: Koordinat rumah" dengan tombol ×. Tekan × → tabel kembali.
+4. ✅ Tekan Lengkapi pada satu murid, isi isian yang kosong, simpan, lalu kembali. → Angka lengkap bertambah satu bila isian itu satu-satunya yang kurang.
+5. ✅ Masuk `guru` (wali kelas A1), buka Kelengkapan Data. → Judul "Kelengkapan Data Kelas A1", hanya murid A1, tanpa kolom dan saringan Kelas, keterangan "Dapat Anda lengkapi sendiri" dan "Ingatkan orang tua membuka portal".
+6. ✅ Masih sebagai `guru`, tekan Lengkapi pada murid A1, ubah Tempat Lahir, simpan. → Tersimpan, Log Aktivitas mencatat Guru Contoh. Isian NIS tidak dapat diisi, dan di profil murid tidak ada tombol Ubah Status, Tempatkan di Kelas, ganti foto, maupun unggah dokumen.
+7. ❌ Masih sebagai `guru`, ketik alamat `/staf/murid/<id murid kelas lain>/ubah`. → Halaman tidak ditemukan.
+8. ✅ Layar 390 px. → Baris tabel menjadi kartu dengan tombol "Lengkapi Data Murid" selebar kartu.
 
 ### C21. Impor Murid 💻 [done]
 

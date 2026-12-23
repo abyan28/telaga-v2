@@ -29,7 +29,8 @@ Ditulis di kode dan tidak dapat diubah lewat pengaturan izin.
 
 - Izin yang menyangkut murid ada dua macam. **Izin lingkup kelas** hanya berlaku untuk murid di kelas yang ditugaskan kepada pengguna (lihat bagian 4), misalnya mencatat absensi kelas sendiri. **Izin semua kelas** berlaku untuk semua murid, misalnya mengoreksi absensi.
 - Jika satu akun memegang keduanya untuk tindakan yang sama, misalnya Guru yang juga Operator, yang berlaku izin semua kelas.
-- Izin lingkup kelas berikut hanya berlaku untuk wali kelas, tidak untuk guru pendamping: mengajukan rapor, mencatat setoran tabungan, melihat saldo tabungan, memproses pengajuan izin dan sakit dari wali, dan mengirim pengumuman ke kelas.
+- Izin lingkup kelas berikut hanya berlaku untuk wali kelas, tidak untuk guru pendamping: mengajukan rapor, mencatat setoran tabungan, melihat saldo tabungan, memproses pengajuan izin dan sakit dari wali, mengirim pengumuman ke kelas, dan mengubah biodata murid kelas sendiri.
+- Mengubah biodata murid kelas sendiri (Task 14.23) berlaku untuk murid yang hari ini ditempatkan di kelas yang hari ini diwalikan akun itu. Ubah status, NIS, penempatan kelas, foto, dan dokumen tetap hanya pemegang izin mengubah biodata dan status murid.
 - Wali hanya mengakses data anak yang tertaut ke akunnya (lihat bagian 3). Calon wali hanya mengakses pendaftarannya sendiri (lihat bagian 5).
 - Absen pegawai dari ponsel tidak memakai izin. Yang menentukan adalah tanda wajib absen di data pegawai (lihat bagian 10).
 
@@ -47,6 +48,7 @@ Tabel ini adalah isi awal pengaturan izin. Admin dapat mengubahnya kecuali untuk
 | Murid | Melihat semua murid | ✓ | ✓ | ✓ | |
 | | Melihat murid kelas sendiri | | | | ✓ |
 | | Mengubah biodata dan status murid, impor dari Excel, ekspor untuk EMIS | ✓ | | | |
+| | Mengubah biodata murid kelas sendiri, khusus wali kelas (keputusan pemilik projek, 2026-12-20), serta membuka Kelengkapan Data kelasnya | | | | ✓ |
 | | Mengunduh data lengkap (seluruh isi halaman rincian, termasuk NIK) dari tabel Murid, Pendaftaran PPDB, Pembayaran, dan Pegawai (keputusan pemilik projek, 2026-12-10). Guru memegangnya sejak 2026-12-20, isinya tetap murid kelas yang diampu | ✓ | ✓ | ✓ | ✓ |
 | | Mengunduh Biodata (PDF) satu murid atau satu pegawai, hanya bagi yang boleh melihat orangnya. Pegawai juga boleh mengunduh biodatanya sendiri dari halaman Profil (Task 14.21) | ✓ | ✓ | ✓ | ✓ |
 | PPDB | Periode, pemeriksaan berkas, daftar tunggu, ubah keputusan, isi formulir atas nama wali, pendaftaran pindahan dan formulir kertas, pengunduran diri, pembuatan NIS | ✓ | L | L | |
@@ -242,7 +244,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Satu guru boleh memegang beberapa kelas.
 - Penugasan punya tanggal mulai dan tanggal selesai, sehingga pergantian guru di tengah tahun tetap tercatat.
 - Tanggal penugasan tidak dibatasi rentang tahun ajarannya, karena sekolah menyiapkan kelas dan wali kelasnya sebelum tahun ajaran dimulai (keputusan pemilik projek, 2026-12-03).
-- Selama penugasan berlaku, wali kelas dan guru pendamping dapat mengakses data murid di kelasnya.
+- Selama penugasan berlaku, wali kelas dan guru pendamping dapat mengakses data murid di kelasnya. Wali kelas juga dapat mengubah biodata murid kelasnya lewat Ubah Murid dengan aturan isian yang sama (bagian 1, Batas data).
 - Setelah penugasan selesai, guru masih dapat melihat (hanya baca) data kelas itu dari masa penugasannya, misalnya rapor lama.
 - Tugas yang khusus untuk wali kelas ada di bagian 7 (tabungan), bagian 8 (pengumuman), dan bagian 9 (rapor).
 
@@ -251,7 +253,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - **Tambah Murid** oleh staf hanya mewajibkan isian minimum yang sama dengan impor Excel: Nama Lengkap, Jenis Kelamin, dan Tanggal Aktif (keputusan pemilik projek, 2026-12-20, meninjau ulang keputusan 2026-12-12). Isian wajib lain, data tambahan, NISN, dan NIS tidak menghalangi simpan, dan yang masih kosong langsung dihitung merah seperti pada Ubah Murid. Format tetap diperiksa jika diisi, misalnya NIK 16 angka dan NIK yang tidak boleh ganda.
 - **Ubah Murid:** isian wajib (formulir PPDB dan data tambahan) yang sudah terisi tidak boleh dikosongkan, dan yang masih kosong tidak menghalangi simpan. Aturan ini juga berlaku saat Operator membetulkan formulir PPDB yang dikirim sebelum NIK orang tua, Nomor KK, RT, RW, dan rincian mengaji diwajibkan.
 - **Impor Excel** tetap longgar.
-- Isian wajib yang masih kosong dihitung di angka merah tab profil murid dan di panel Kelengkapan Data. NIS wajib bagi murid Aktif (murid Calon tidak dihitung karena NIS-nya belum terbit). NISN tidak wajib: nomornya terbit dari EMIS, jadi yang kosong ditandai kuning "Menunggu EMIS", tidak ikut angka merah, dan dapat disaring lewat "Belum Punya NISN" di tabel Murid dan Kelengkapan Data.
+- Isian wajib yang masih kosong dihitung di angka merah tab profil murid dan di halaman Kelengkapan Data. NIS wajib bagi murid Aktif (murid Calon tidak dihitung karena NIS-nya belum terbit). NISN tidak wajib: nomornya terbit dari EMIS, jadi yang kosong ditandai kuning "Menunggu EMIS", tidak ikut angka merah, dan dapat disaring lewat "Belum Punya NISN" di tabel Murid dan Kelengkapan Data. Di Kelengkapan Data, NISN kosong tetap membuat murid belum lengkap, sebagai isian yang ditunggu sekolah berwarna jingga (Task 14.23).
 - **Anak Ke dan Jumlah Saudara Kandung:** jumlah saudara kandung tidak menghitung anak itu sendiri, sehingga Anak Ke paling besar Jumlah Saudara Kandung + 1 ("Anak Ke paling besar 3, karena jumlah saudara kandung 2."). Diperiksa di peramban saat keduanya terisi dan ulang di server, di formulir PPDB, Tambah dan Ubah Murid, serta impor Excel (baris yang bertentangan ditolak). Data lama yang sudah bertentangan tidak mengunci perubahan isian lain.
 - Jumlah saudara kandung hanya ditanyakan sekali (`jumlah_saudara`), dan dipakai juga di buku induk.
 
@@ -265,7 +267,9 @@ Saat disimpan, termasuk dari impor Excel, huruf kapital dirapikan per kata (kepu
 
 ### Papan data sekolah dan kelengkapan data
 - **Excel papan data sekolah** berisi dua tabel yang sama dengan banner sekolah: data pendidik dan tenaga kependidikan (dari data pegawai, bagian 10) dan rekap murid per tahun ajaran (Kelompok A dan B, laki-laki dan perempuan, jumlah, jumlah rombel, dan jumlah anak). Rekap hanya mencakup tahun ajaran yang ada di sistem. Tahun yang lebih lama diketik di Excel oleh Operator. Kepala berkas memuat nama yayasan, akta notaris, nama RA, NSM, dan NPSN dari pengaturan.
-- **Panel Kelengkapan Data** menampilkan jumlah murid Aktif yang sudah mengisi setiap isian EMIS (misalnya NIK, NISN, Nomor KK, kebutuhan khusus, data tambahan) dan daftar murid yang masih kosong, dengan saringan kelas. Isian yang wajib untuk EMIS ditandai berbeda dari yang opsional. Panel ini hanya melihat, tanpa mengubah data.
+- **Kelengkapan Data** (dirancang ulang di Task 14.23) menghitung murid Aktif yang isian wajib EMIS-nya dan NISN-nya sudah terisi. Murid yang belum lengkap dikelompokkan menurut yang ditunggu: **Menunggu Sekolah** (isian yang dilengkapi petugas lewat Ubah Murid, termasuk NISN) dan **Menunggu Wali** (isian Data Tambahan yang dilengkapi wali lewat portal: yang membiayai, tempat tinggal, transportasi, jarak, waktu tempuh, koordinat, kepala keluarga, cita-cita, hobi, kewarganegaraan dan domisili orang tua, serta data wali). Satu murid dapat masuk kedua kelompok.
+- Rincian per Isian menghitung berapa murid yang tiap isian wajibnya masih kosong, dan memilih satu isian menyaring daftar murid ke yang isian itu kosong. Halaman ini hanya melihat, tanpa mengubah data.
+- Petugas pemegang izin mengubah biodata murid melihat semua kelas. Wali kelas melihat kelas yang diwalikannya saja ("Kelengkapan Data Kelas A1"). Guru pendamping tidak.
 
 ## 5. PPDB
 
@@ -357,7 +361,7 @@ Satu anak hanya punya satu data murid, dikenali dari NIK-nya:
 
 ### Data tambahan untuk EMIS
 Data ini melengkapi biodata murid agar dapat dipakai mengisi EMIS (keputusan pemilik projek, 2026-12-06). Formulir pendaftaran tetap mengikuti formulir kertas.
-- Setelah pendaftaran Diterima, wali melihat banner pengingat di beranda portal sampai data tambahan lengkap. Banner tidak memblokir halaman lain dan bukan syarat menjadi Aktif. Operator melihat murid yang datanya belum lengkap di panel Kelengkapan Data.
+- Setelah pendaftaran Diterima, wali melihat banner pengingat di beranda portal sampai data tambahan lengkap. Banner tidak memblokir halaman lain dan bukan syarat menjadi Aktif. Operator dan wali kelas melihat murid yang datanya belum lengkap di halaman Kelengkapan Data.
 - Wali mengisi lewat portal. Operator juga dapat mengisinya atas nama wali.
 - **Wajib diisi untuk menandai lengkap** (keputusan pemilik projek, 2026-12-12): yang membiayai sekolah, status tempat tinggal, transportasi ke sekolah, jarak tempat tinggal ke sekolah, waktu tempuh, koordinat rumah, nama kepala keluarga, cita-cita, hobi, kewarganegaraan dan domisili (dalam atau luar negeri) ayah dan ibu yang masih ada (bawaan WNI dan dalam negeri), serta semua data wali jika bagian wali muncul. Koordinat diambil dengan tombol "Gunakan lokasi saya" atau pin di peta. Wajib di sini berarti pengingat tampil sampai lengkap, tidak memblokir portal.
 - **Opsional:** nomor KIP, nomor KKS, nomor PKH, imunisasi, golongan darah, saudara tiri dan angkat, dan ciri khusus.

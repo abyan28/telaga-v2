@@ -9,7 +9,9 @@ use App\Enums\Sistem\LingkupData;
 use App\Enums\Sistem\PeranBawaan;
 use App\Models\Absensi\PerangkatAbsen;
 use App\Models\Concerns\RapikanHurufKapital;
+use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
+use App\Models\Kesiswaan\PenempatanKelas;
 use App\Notifications\Sistem\TautanAturUlangKataSandi;
 use Carbon\Carbon;
 use Database\Factories\Sistem\AkunFactory;
@@ -81,6 +83,13 @@ class Akun extends Authenticatable implements FilamentUser, HasName
      * @var array<string, true>|null
      */
     private ?array $kumpulanIzin = null;
+
+    /**
+     * Kelas yang hari ini diwalikan akun dan murid yang hari ini ditempatkan di sana, lihat kelasWaliHariIni().
+     *
+     * @var array{kelas: list<int>, murid: list<int>}|null
+     */
+    private ?array $kelasWali = null;
 
     /**
      * Pengubah tipe kolom: kata sandi otomatis di-hash, tanggal menjadi Carbon.
@@ -292,6 +301,44 @@ class Akun extends Authenticatable implements FilamentUser, HasName
         }
 
         return null;
+    }
+
+    /**
+     * Id kelas yang hari ini diwalikan akun (penugasan wali kelas yang berlaku hari ini). Dibaca sekali per permintaan,
+     * bersama muridKelasWali(), agar pemeriksaan izin per baris tabel tidak menambah kueri (Task 14.23).
+     *
+     * @return list<int>
+     */
+    public function kelasWaliHariIni(): array
+    {
+        return $this->bacaKelasWali()['kelas'];
+    }
+
+    /**
+     * Id murid yang penempatannya hari ini ada di kelas yang diwalikan akun. Batas data izin `murid.ubah_kelas`.
+     *
+     * @return list<int>
+     */
+    public function muridKelasWali(): array
+    {
+        return $this->bacaKelasWali()['murid'];
+    }
+
+    /**
+     * Membaca kelas yang diwalikan hari ini beserta muridnya, sekali per objek akun.
+     *
+     * @return array{kelas: list<int>, murid: list<int>}
+     */
+    private function bacaKelasWali(): array
+    {
+        if ($this->kelasWali !== null) {
+            return $this->kelasWali;
+        }
+
+        $kelas = Kelas::query()->diampuOleh($this, hanyaWaliKelas: true)->orderBy('nama')->pluck('id')->map(fn ($id): int => (int) $id)->all();
+        $murid = $kelas === [] ? [] : PenempatanKelas::query()->berlakuPada(now())->whereIn('kelas_id', $kelas)->pluck('murid_id')->map(fn ($id): int => (int) $id)->all();
+
+        return $this->kelasWali = ['kelas' => $kelas, 'murid' => $murid];
     }
 
     /**

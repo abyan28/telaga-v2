@@ -62,7 +62,7 @@ class PenempatanRelationManager extends RelationManager
                 ->emptyStateHeading('Belum ditempatkan di kelas'),
             [
                 DeleteAction::make()
-                    ->visible(fn (PenempatanKelas $record): bool => Gate::allows('update', $record->murid) && ! $record->kelas->tahunAjaran->terkunci())
+                    ->visible(fn (PenempatanKelas $record): bool => Gate::allows('kelola', $record->murid) && ! $record->kelas->tahunAjaran->terkunci())
                     ->modalHeading('Hapus penempatan ini?')
                     ->modalDescription('Gunakan hanya jika penempatan kelas tercatat secara keliru. Jika murid sebelumnya dipindahkan dari kelas lain, sistem akan mengembalikannya ke kelas tersebut. Tindakan ini dicatat dalam Log Aktivitas.')
                     ->using(function (PenempatanKelas $record): bool {

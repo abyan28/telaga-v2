@@ -50,6 +50,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Isian biodata murid untuk halaman Tambah dan Ubah (docs/database.md, tabel murid). Isiannya dikelompokkan
@@ -149,8 +150,10 @@ class MuridForm
                     ->regex('/^[0-9]+$/')
                     ->validationMessages(['regex' => 'NIS hanya berisi angka.'])
                     ->maxLength(20)
-                    ->disabled(fn (?Murid $record): bool => filled($record?->nis))
-                    ->helperText('NIS yang sudah terbit tidak dapat diubah. Calon baru mendapat NIS dari PPDB.'),
+                    ->disabled(fn (?Murid $record): bool => filled($record?->nis) || ($record !== null && ! Gate::allows('kelola', $record)))
+                    ->helperText(fn (?Murid $record): string => $record !== null && ! Gate::allows('kelola', $record)
+                        ? 'NIS diisi oleh Operator.'
+                        : 'NIS yang sudah terbit tidak dapat diubah. Calon baru mendapat NIS dari PPDB.'),
                 ...($baru ? [
                     DatePicker::make('tanggal_aktif')
                         ->label('Tanggal Aktif')
