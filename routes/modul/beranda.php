@@ -37,5 +37,5 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     Route::view('/akun', 'portal.akun')->name('akun');
     Route::livewire('/anak/{murid}', ProfilAnak::class)->where('murid', '[a-z0-9]{12}')->name('profil-anak');
     Route::view('/notifikasi', 'portal.notifikasi')->name('notifikasi');
-    Route::livewire('/data-tambahan/{murid}', DataTambahanMurid::class)->whereNumber('murid')->name('data-tambahan');
+    Route::livewire('/data-tambahan/{murid}', DataTambahanMurid::class)->where('murid', '[a-z0-9]{12}')->name('data-tambahan');
 });

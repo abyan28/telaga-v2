@@ -87,7 +87,7 @@
                         @endif
                     </div>
                     @if ($bolehIsiDataTambahan)
-                        <x-tombol :href="route('portal.data-tambahan', $murid)" jenis="kedua">
+                        <x-tombol :href="route('portal.data-tambahan', $murid->slug)" jenis="kedua">
                             <x-heroicon-o-pencil-square class="size-5" aria-hidden="true" />
                             Ubah Data Tambahan
                         </x-tombol>

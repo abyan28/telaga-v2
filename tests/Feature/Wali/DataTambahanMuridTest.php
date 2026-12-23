@@ -81,7 +81,7 @@ class DataTambahanMuridTest extends TestCase
 
     public function test_wali_anak_itu_dapat_membuka_halaman_dan_memuat_peta(): void
     {
-        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak))->assertOk()
+        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak->slug))->assertOk()
             ->assertSee('Anak Saya')
             ->assertSee('Gunakan Lokasi Saya')
             ->assertSee('Lokasi Rumah')
@@ -91,20 +91,22 @@ class DataTambahanMuridTest extends TestCase
 
     public function test_peta_berpusat_di_titik_sekolah_dari_pengaturan(): void
     {
-        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak))->assertOk()
+        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak->slug))->assertOk()
             ->assertSee('[-6.3629569,107.378227]', false);
     }
 
     public function test_tamu_dialihkan_ke_masuk_dan_anak_orang_lain_atau_calon_wali_mendapat_404(): void
     {
-        $this->get(route('portal.data-tambahan', $this->anak))->assertRedirect(route('login'));
+        $this->get(route('portal.data-tambahan', $this->anak->slug))->assertRedirect(route('login'));
 
         $lain = Akun::factory()->berperan(PeranBawaan::Wali)->create();
-        $this->actingAs($lain)->get(route('portal.data-tambahan', $this->anak))->assertNotFound();
+        $this->actingAs($lain)->get(route('portal.data-tambahan', $this->anak->slug))->assertNotFound();
 
         $calonWali = Akun::factory()->create();
-        $this->actingAs($calonWali)->get(route('portal.data-tambahan', $this->anak))->assertNotFound();
-        $this->actingAs($this->wali)->get('/portal/data-tambahan/999999')->assertNotFound();
+        $this->actingAs($calonWali)->get(route('portal.data-tambahan', $this->anak->slug))->assertNotFound();
+        $this->actingAs($this->wali)->get('/portal/data-tambahan/zzzzzzzzzzzz')->assertNotFound();
+        // Alamat lama dengan id angka tidak lagi dikenal.
+        $this->actingAs($this->wali)->get('/portal/data-tambahan/'.$this->anak->id)->assertNotFound();
     }
 
     /**
@@ -120,7 +122,7 @@ class DataTambahanMuridTest extends TestCase
     {
         $this->anak->forceFill(['status' => $status])->save();
 
-        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak))->assertNotFound();
+        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak->slug))->assertNotFound();
     }
 
     public function test_simpan_sebagian_menyisakan_banner_dan_simpan_lengkap_menghilangkannya(): void
@@ -130,7 +132,7 @@ class DataTambahanMuridTest extends TestCase
 
         Livewire::test(BerandaWali::class)->assertSee('Lengkapi data tambahan Anak Saya')->assertSee('Lengkapi Data');
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->set('isian.yang_membiayai', 'orang_tua')
             ->set('isian.hobi', 'olahraga')
             ->call('simpan')
@@ -142,7 +144,7 @@ class DataTambahanMuridTest extends TestCase
         $this->assertNull($murid->data_tambahan_lengkap_pada);
         Livewire::test(BerandaWali::class)->assertSee('Lengkapi data tambahan Anak Saya');
 
-        $komponen = Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak]);
+        $komponen = Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug]);
 
         foreach ($this->isianLengkap() as $kolom => $nilai) {
             $komponen->set("isian.{$kolom}", $nilai);
@@ -153,7 +155,7 @@ class DataTambahanMuridTest extends TestCase
         $this->assertNotNull($this->anak->fresh()->data_tambahan_lengkap_pada);
         Livewire::test(BerandaWali::class)->assertDontSee('Lengkapi data tambahan Anak Saya');
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])->set('isian.jarak_ke_sekolah', '')->call('simpan');
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])->set('isian.jarak_ke_sekolah', '')->call('simpan');
 
         $this->assertNull($this->anak->fresh()->data_tambahan_lengkap_pada);
         Livewire::test(BerandaWali::class)->assertSee('Lengkapi data tambahan Anak Saya');
@@ -163,7 +165,7 @@ class DataTambahanMuridTest extends TestCase
     {
         $this->anak->refresh()->forceFill(['ayah_kewarganegaraan' => null, 'ayah_domisili' => null, 'ibu_status' => 'meninggal', 'ibu_kewarganegaraan' => null])->save();
 
-        Livewire::actingAs($this->wali)->test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::actingAs($this->wali)->test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->assertSet('isian.ayah_kewarganegaraan', 'wni')
             ->assertSet('isian.ayah_domisili', 'dalam_negeri')
             ->assertSet('isian.ibu_kewarganegaraan', '');
@@ -188,7 +190,7 @@ class DataTambahanMuridTest extends TestCase
         $nama = $this->anak->nama_lengkap;
         $this->actingAs($this->wali);
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->set('isian.nama_lengkap', 'Nama Diganti')
             ->set('isian.status', 'aktif')
             ->set('isian.nis', '9999')
@@ -222,20 +224,20 @@ class DataTambahanMuridTest extends TestCase
         $this->actingAs($this->wali);
         $this->expectException(CannotUpdateLockedPropertyException::class);
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])->set('muridId', $anakLain->id);
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])->set('muridId', $anakLain->id);
     }
 
     public function test_bagian_wali_muncul_hanya_jika_ayah_dan_ibu_meninggal_atau_tidak_diketahui(): void
     {
         $this->actingAs($this->wali);
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])->assertDontSee('Data Wali');
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])->assertDontSee('Data Wali');
 
         $this->anak->forceFill(['ayah_status' => 'hidup', 'ibu_status' => 'meninggal'])->save();
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])->assertDontSee('Data Wali');
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])->assertDontSee('Data Wali');
 
         $this->anak->forceFill(['ayah_status' => 'meninggal', 'ibu_status' => 'tidak_diketahui'])->save();
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->assertSee('Data Wali')
             ->set('isian.wali_nama', 'Paman Budi')
             ->set('isian.wali_no_hp', '081234567890')
@@ -245,7 +247,7 @@ class DataTambahanMuridTest extends TestCase
         $this->assertSame('Paman Budi', $this->anak->fresh()->wali_nama);
 
         $this->anak->forceFill(['ibu_status' => 'hidup'])->save();
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])->assertDontSee('Data Wali')->call('simpan');
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])->assertDontSee('Data Wali')->call('simpan');
 
         $this->assertNull($this->anak->fresh()->wali_nama, 'Data wali gugur jika salah satu orang tua masih hidup.');
     }
@@ -272,7 +274,7 @@ class DataTambahanMuridTest extends TestCase
     public function test_isian_tidak_sah_ditolak_di_server_dan_ditampilkan_di_bawah_isian(array $ubah, string $kolomGalat): void
     {
         $this->actingAs($this->wali);
-        $komponen = Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak]);
+        $komponen = Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug]);
 
         foreach ($ubah as $kolom => $nilai) {
             $komponen->set("isian.{$kolom}", $nilai);

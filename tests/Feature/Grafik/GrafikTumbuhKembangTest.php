@@ -142,7 +142,7 @@ class GrafikTumbuhKembangTest extends TestCase
         $wali = Akun::factory()->berperan(PeranBawaan::Wali)->create();
         $this->bima->wali()->attach($wali);
 
-        Livewire::actingAs($wali)->withQueryParams(['anak' => $lain->id])->test(RaporWali::class)
+        Livewire::actingAs($wali)->withQueryParams(['anak' => $lain->slug])->test(RaporWali::class)
             ->assertSeeHtml('data-grafik-tumbuh')
             ->assertSee('108,5 cm')
             ->assertDontSee('119,5 cm');

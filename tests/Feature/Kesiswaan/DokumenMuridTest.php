@@ -177,7 +177,7 @@ class DokumenMuridTest extends TestCase
 
     public function test_wali_mengunggah_dari_halaman_data_tambahan(): void
     {
-        Livewire::actingAs($this->wali)->test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::actingAs($this->wali)->test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->assertSee('Akta Kelahiran')
             ->set('unggahan.akta_kelahiran', UploadedFile::fake()->image('akta.jpg'))
             ->assertHasNoErrors()

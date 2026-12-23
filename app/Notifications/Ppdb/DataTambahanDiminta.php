@@ -11,7 +11,7 @@ use App\Notifications\Sistem\NotifikasiSistem;
 class DataTambahanDiminta extends NotifikasiSistem
 {
     public function __construct(
-        public int $idMurid,
+        public string $slugMurid,
         public string $namaAnak,
     ) {
         parent::__construct();
@@ -46,7 +46,7 @@ class DataTambahanDiminta extends NotifikasiSistem
      */
     public function url(): ?string
     {
-        return route('portal.data-tambahan', ['murid' => $this->idMurid], absolute: false);
+        return route('portal.data-tambahan', ['murid' => $this->slugMurid], absolute: false);
     }
 
     /**

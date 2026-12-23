@@ -163,19 +163,20 @@ class Murid extends Model
     use RapikanHurufKapital;
 
     /**
-     * Murid baru otomatis diberi slug acak yang belum dipakai.
+     * Murid baru otomatis diberi slug acak yang belum dipakai. Dipasang di penyisipan (bukan event `creating`), agar tetap
+     * terisi saat seeder berjalan tanpa event model.
      */
-    protected static function booted(): void
+    protected function performInsert(Builder $query): bool
     {
-        static::creating(function (Murid $murid): void {
-            if (empty($murid->slug)) {
-                do {
-                    $slug = Str::lower(Str::random(12));
-                } while (static::query()->where('slug', $slug)->exists());
+        if (empty($this->slug)) {
+            do {
+                $slug = Str::lower(Str::random(12));
+            } while (static::query()->where('slug', $slug)->exists());
 
-                $murid->slug = $slug;
-            }
-        });
+            $this->slug = $slug;
+        }
+
+        return parent::performInsert($query);
     }
 
     /**

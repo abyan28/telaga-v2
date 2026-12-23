@@ -83,11 +83,12 @@ class DataTambahanMurid extends Component
     }
 
     /**
-     * Membuka halaman untuk anak yang tertaut ke akun ini. Selain itu 404.
+     * Membuka halaman untuk anak yang tertaut ke akun ini, dicari lewat slug di alamat. Selain itu 404.
      */
-    public function mount(Murid $murid): void
+    public function mount(string $murid): void
     {
-        abort_unless(Gate::forUser($this->akun())->allows('isiDataTambahan', $murid), 404);
+        $murid = Murid::query()->where('slug', $murid)->first();
+        abort_unless($murid !== null && Gate::forUser($this->akun())->allows('isiDataTambahan', $murid), 404);
 
         $this->muridId = $murid->id;
         $this->muatIsian($murid);

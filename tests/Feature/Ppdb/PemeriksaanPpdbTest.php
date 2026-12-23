@@ -503,9 +503,9 @@ class PemeriksaanPpdbTest extends TestCase
 
         Notification::assertSentToTimes($pendaftaran->akun, DataTambahanDiminta::class, 1);
         Notification::assertSentTo($pendaftaran->akun, DataTambahanDiminta::class, function (DataTambahanDiminta $n) use ($pendaftaran): bool {
-            return $n->idMurid === $pendaftaran->murid_id
+            return $n->slugMurid === $pendaftaran->murid->slug
                 && $n->punyaEmail()
-                && $n->url() === route('portal.data-tambahan', ['murid' => $pendaftaran->murid_id], absolute: false);
+                && $n->url() === route('portal.data-tambahan', ['murid' => $pendaftaran->murid->slug], absolute: false);
         });
     }
 

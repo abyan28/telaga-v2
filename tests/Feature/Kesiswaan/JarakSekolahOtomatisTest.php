@@ -230,7 +230,7 @@ class JarakSekolahOtomatisTest extends TestCase
         $this->palsukanRute(7200, 1500);
         $this->actingAs($this->wali);
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->assertSee('Hitung Jarak dan Waktu')
             ->assertSee('mengirim lokasi rumah ke layanan peta')
             ->set('isian.lintang', '-6.2345678')
@@ -251,7 +251,7 @@ class JarakSekolahOtomatisTest extends TestCase
         Http::fake(['ors.uji.test/*' => Http::response([], 429)]);
         $this->actingAs($this->wali);
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->set('isian.lintang', '-6.2345678')
             ->set('isian.bujur', '107.1234567')
             ->set('isian.jarak_ke_sekolah', '11_20km')
@@ -274,14 +274,14 @@ class JarakSekolahOtomatisTest extends TestCase
         config(['services.openrouteservice.key' => null]);
         $this->actingAs($this->wali);
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])->assertDontSee('Hitung Jarak dan Waktu');
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])->assertDontSee('Hitung Jarak dan Waktu');
     }
 
     public function test_halaman_tidak_pernah_menampilkan_kunci_layanan(): void
     {
         $this->palsukanRute(3000, 600);
 
-        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak))->assertOk()->assertDontSee(self::KUNCI);
+        $this->actingAs($this->wali)->get(route('portal.data-tambahan', $this->anak->slug))->assertOk()->assertDontSee(self::KUNCI);
     }
 
     public function test_koordinat_tidak_masuk_log_aktivitas(): void
@@ -290,7 +290,7 @@ class JarakSekolahOtomatisTest extends TestCase
         $this->actingAs($this->wali);
         $sebelum = LogAktivitas::query()->count();
 
-        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak])
+        Livewire::test(DataTambahanMurid::class, ['murid' => $this->anak->slug])
             ->set('isian.lintang', '-6.2345678')
             ->set('isian.bujur', '107.1234567')
             ->call('hitungJarak');

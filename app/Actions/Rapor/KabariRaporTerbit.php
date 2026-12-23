@@ -50,7 +50,7 @@ class KabariRaporTerbit
 
             $rapor->update(['email_dikirim_pada' => now()]);
             Notification::send($penerima, new RaporTerbit(
-                $rapor->murid_id,
+                $rapor->murid->slug,
                 $rapor->murid->nama_lengkap,
                 $rapor->semester->jenis->label().' '.$rapor->semester->tahunAjaran->nama,
                 $rapor->versi,

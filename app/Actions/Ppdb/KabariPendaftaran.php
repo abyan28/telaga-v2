@@ -79,7 +79,7 @@ class KabariPendaftaran
             return;
         }
 
-        Notification::send($akun, new DataTambahanDiminta($murid->id, $murid->nama_lengkap));
+        Notification::send($akun, new DataTambahanDiminta($murid->slug, $murid->nama_lengkap));
     }
 
     /**

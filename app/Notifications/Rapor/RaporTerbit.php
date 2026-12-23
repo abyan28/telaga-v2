@@ -12,7 +12,7 @@ use App\Notifications\Sistem\NotifikasiSistem;
 class RaporTerbit extends NotifikasiSistem
 {
     public function __construct(
-        public int $idMurid,
+        public string $slugMurid,
         public string $namaAnak,
         public string $semester,
         public int $versi,
@@ -54,7 +54,7 @@ class RaporTerbit extends NotifikasiSistem
      */
     public function url(): ?string
     {
-        return route('portal.rapor', ['anak' => $this->idMurid], absolute: false);
+        return route('portal.rapor', ['anak' => $this->slugMurid], absolute: false);
     }
 
     /**

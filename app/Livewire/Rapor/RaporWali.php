@@ -21,15 +21,16 @@ use Livewire\Component;
 class RaporWali extends Component
 {
     /**
-     * Notifikasi membawa `?anak=`, agar wali dengan beberapa anak langsung melihat anak yang dimaksud. Id yang bukan
-     * anak akun ini diabaikan.
+     * Notifikasi membawa `?anak=<slug>`, agar wali dengan beberapa anak langsung melihat anak yang dimaksud. Slug yang
+     * bukan anak akun ini diabaikan.
      */
     public function mount(AnakWali $anakWali): void
     {
-        $id = (int) request()->query('anak');
+        $slug = request()->query('anak');
+        $id = is_string($slug) && $slug !== '' ? $this->akun()->anak()->where('murid.slug', $slug)->value('murid.id') : null;
 
-        if ($id > 0 && $this->akun()->anak()->whereKey($id)->exists()) {
-            $anakWali->pilih($this->akun(), $id);
+        if ($id !== null) {
+            $anakWali->pilih($this->akun(), (int) $id);
         }
     }
 

@@ -111,7 +111,7 @@ class RaporPortalTest extends TestCase
         $this->get(route('portal.rapor.pdf', $this->rapor($this->aisyah)))->assertNotFound();
 
         // `?anak=` milik orang lain diabaikan.
-        Livewire::withQueryParams(['anak' => $this->aisyah->id])->test(RaporWali::class)->assertDontSee('Aisyah Putri');
+        Livewire::withQueryParams(['anak' => $this->aisyah->slug])->test(RaporWali::class)->assertDontSee('Aisyah Putri');
     }
 
     public function test_notifikasi_memilih_anak_yang_dimaksud(): void
@@ -119,7 +119,7 @@ class RaporPortalTest extends TestCase
         // Satu murid satu akun wali (Task 14.13): Bima dipindah ke akun ibu yang juga wali Aisyah.
         $this->bima->wali()->sync([$this->ibu->id]);
 
-        Livewire::actingAs($this->ibu)->withQueryParams(['anak' => $this->bima->id])->test(RaporWali::class);
+        Livewire::actingAs($this->ibu)->withQueryParams(['anak' => $this->bima->slug])->test(RaporWali::class);
 
         $this->assertSame($this->bima->id, session(AnakWali::KUNCI_SESI));
     }
@@ -172,7 +172,7 @@ class RaporPortalTest extends TestCase
 
         Notification::assertSentToTimes($this->ibu, RaporTerbit::class, 1);
         Notification::assertSentTo($this->ibu, RaporTerbit::class, fn (RaporTerbit $n, array $saluran): bool => $saluran === ['database', 'mail']
-            && str_contains($n->pesan(), 'Ganjil 2027/2028') && $n->url() === route('portal.rapor', ['anak' => $this->aisyah->id], absolute: false));
+            && str_contains($n->pesan(), 'Ganjil 2027/2028') && $n->url() === route('portal.rapor', ['anak' => $this->aisyah->slug], absolute: false));
         Notification::assertNotSentTo($this->ayahBima, RaporTerbit::class);
         $this->assertNotNull($this->rapor($this->aisyah)->email_dikirim_pada);
 

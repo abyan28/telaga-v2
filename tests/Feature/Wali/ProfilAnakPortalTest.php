@@ -74,7 +74,7 @@ class ProfilAnakPortalTest extends TestCase
         $this->wali->anak()->attach($lulus->id);
 
         $this->get(route('portal.profil-anak', $lulus->slug))->assertOk()->assertSee('Cahya Lulus')->assertDontSee('Ubah Data Tambahan');
-        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertOk()->assertSee('Ubah Data Tambahan')->assertSee(route('portal.data-tambahan', $this->aisyah), false);
+        $this->get(route('portal.profil-anak', $this->aisyah->slug))->assertOk()->assertSee('Ubah Data Tambahan')->assertSee(route('portal.data-tambahan', $this->aisyah->slug), false);
     }
 
     public function test_murid_baru_otomatis_diberi_slug_acak_unik(): void
