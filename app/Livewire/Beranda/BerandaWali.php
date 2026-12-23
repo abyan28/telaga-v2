@@ -17,12 +17,12 @@ use App\Support\Portal\KeuanganWali;
 use Illuminate\Contracts\View\View;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Str;
 use Livewire\Component;
 
 /**
- * Beranda portal wali: pemilih anak, ringkasan anak yang dipilih (spec 2.7), sisa tagihan dengan tombol unggah bukti,
- * dan saldo tabungan (spec 3.9). Kartu Pendaftaran PPDB tampil selama ada pendaftaran yang belum selesai, dan menjadi isi
+ * Beranda portal wali: ringkasan anak yang dipilih lewat chip di bilah atas (spec 2.7 dan Task 14.24), sisa tagihan dengan
+ * tombol unggah bukti, dan saldo tabungan (spec 3.9). Susunan kartu mengikuti keputusan kelompok 14 (Task 14.25): sambutan,
+ * tagihan, grid Kehadiran, Saldo Tabungan, Rapor, dan Pengumuman, lalu Pengumuman Terbaru, Data Tambahan, dan Pendaftaran. Kartu Pendaftaran PPDB tampil selama ada pendaftaran yang belum selesai, dan menjadi isi
  * Beranda calon wali (spec 4.6). Banner pengingat Data Tambahan tampil per anak yang diterima lewat PPDB sampai datanya
  * lengkap (spec 4A.3). Kartu Pengumuman menampilkan tiga pengumuman terbaru (spec 6.5). Kartu Kehadiran menampilkan rekap bulan ini (Task 6.4). Kartu Rapor menampilkan rapor terbaru yang sudah dibagikan (spec 7.7).
  */
@@ -48,8 +48,9 @@ class BerandaWali extends Component
             'perluDataTambahan' => $this->perluDataTambahan($akun),
             'periodeDibuka' => $periode !== null,
             // Hanya nama depan, tanpa Bu atau Pak, karena akun tidak menyimpan jenis kelamin (keputusan pemilik projek).
-            'sapaan' => Str::of((string) $akun->nama)->squish()->before(' ')->toString(),
+            'sapaan' => AnakWali::namaDepan((string) $akun->nama),
             'terpilih' => $terpilih,
+            'namaAnak' => $terpilih === null ? '' : AnakWali::namaDepan($terpilih['nama']),
             'murid' => $murid instanceof Murid ? $murid : null,
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),
             'saldo' => $murid instanceof Murid ? $tabungan->saldo($murid) : null,

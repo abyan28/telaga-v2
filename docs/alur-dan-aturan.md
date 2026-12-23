@@ -741,7 +741,7 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - **Persen kehadiran** di grafik adalah Hadir dibagi (Hadir + Sakit + Izin + Alpa). Hari Belum diisi tidak dihitung (keputusan pemilik projek, 2026-12-08).
 
 ### Absensi yang dilihat wali
-Wali dapat melihat rekap absensi anaknya per bulan, serta tanggal anaknya tidak hadir beserta statusnya. Tidak ada email untuk setiap ketidakhadiran.
+Wali dapat melihat kalender absensi anaknya per bulan (status tiap hari sekolah, hari yang belum diisi guru ditandai) dan rekap lima kotak (Hadir, Sakit, Izin, Alpa, Belum), serta keterangan tiap tanggal. Tidak ada email untuk setiap ketidakhadiran.
 
 ### Pengajuan izin dan sakit dari wali
 Wali dapat mengajukan izin atau sakit untuk anaknya lewat aplikasi. Guru tetap boleh mencatat ketidakhadiran yang dikabarkan wali di luar aplikasi, misalnya lewat WhatsApp.

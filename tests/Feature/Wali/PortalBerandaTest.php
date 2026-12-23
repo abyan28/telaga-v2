@@ -105,15 +105,16 @@ class PortalBerandaTest extends TestCase
         }
     }
 
-    public function test_wali_satu_anak_melihat_data_anak_tanpa_pilihan(): void
+    public function test_wali_satu_anak_melihat_beranda_anak_itu_tanpa_kartu_data_anak(): void
     {
         $this->anak('Aisyah Putri', 'A1', ['nama_panggilan' => 'Aisyah', 'nis' => '2026001']);
         $this->actingAs($this->wali);
 
+        // Biodata anak pindah ke Profil Anak (Task 14.26); Beranda hanya memuat ringkasan dengan nama depan anak.
         Livewire::test(BerandaWali::class)
-            ->assertSee('Aisyah Putri')
-            ->assertSee('2026001')
-            ->assertSee('A1')
+            ->assertSee('Semua tagihan Aisyah lunas')
+            ->assertDontSee('Data Anak')
+            ->assertDontSee('2026001')
             ->assertDontSee('aria-haspopup="listbox"', false);
     }
 
@@ -124,7 +125,7 @@ class PortalBerandaTest extends TestCase
         $this->actingAs($this->wali);
         $zahra = $this->wali->anak()->where('nama_lengkap', 'Zahra Santoso')->value('murid.id');
 
-        Livewire::test(BerandaWali::class)->assertSeeInOrder(['Data Anak', 'Bima Santoso']);
+        Livewire::test(BerandaWali::class)->assertSee('Semua tagihan Bima lunas');
 
         // Chip anak di bilah atas memilih anak lalu memuat ulang halaman yang sama (Task 14.24).
         Livewire::test(PemilihAnak::class)
@@ -132,10 +133,10 @@ class PortalBerandaTest extends TestCase
             ->assertSee('Zahra Santoso')
             ->call('pilih', $zahra)
             ->assertRedirect();
-        Livewire::test(BerandaWali::class)->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
+        Livewire::test(BerandaWali::class)->assertSee('Semua tagihan Zahra lunas');
 
         // Muat ulang halaman memakai anak yang sama.
-        $this->get('/portal')->assertOk()->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
+        $this->get('/portal')->assertOk()->assertSee('Semua tagihan Zahra lunas');
     }
 
     public function test_id_anak_orang_lain_ditolak_dan_tidak_mengubah_pilihan(): void

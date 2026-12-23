@@ -4,12 +4,13 @@ namespace App\Livewire\Absensi;
 
 use App\Actions\Absensi\BatalkanPengajuanIzin;
 use App\Enums\Kesiswaan\StatusMurid;
+use App\Filament\Support\DenganKalenderBulan;
 use App\Livewire\Concerns\PilihTahunGrafik;
 use App\Models\Absensi\PengajuanIzin;
 use App\Models\Kesiswaan\Semester;
 use App\Models\Sistem\Akun;
-use App\Support\Absensi\RekapAbsensi;
 use App\Support\Grafik\GrafikWali;
+use App\Support\Kalender\KalenderAnak;
 use App\Support\Portal\AnakWali;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Contracts\View\View;
@@ -20,43 +21,40 @@ use Livewire\Attributes\Url;
 use Livewire\Component;
 
 /**
- * Halaman Absensi portal wali (alur 8, Absensi yang dilihat wali; ui 8): rekap anak yang dipilih per bulan, tanggal
- * anak tidak hadir beserta statusnya, dan pengajuan izin atau sakit beserta statusnya. Wali dapat membatalkan pengajuan
- * yang belum diproses. Bulan tidak dapat dibuka melewati bulan ini atau sebelum semester pertama.
+ * Halaman Absensi portal wali (alur 8, Absensi yang dilihat wali; ui 8; Task 14.25): kalender bulanan anak yang dipilih
+ * (`<x-kalender-bulan>`, satu kueri absensi per bulan), rekap lima kotak, dan pengajuan izin atau sakit beserta statusnya.
+ * Wali dapat membatalkan pengajuan yang belum diproses. Bulan tidak dapat dibuka melewati bulan ini atau sebelum semester pertama.
  */
 class AbsensiWali extends Component
 {
+    use DenganKalenderBulan;
     use PilihTahunGrafik;
 
     /** Jumlah pengajuan terbaru yang ditampilkan. */
     public const JUMLAH_PENGAJUAN = 10;
 
-    /** Bulan yang ditampilkan, berbentuk Y-m. Kosong berarti bulan ini. */
+    /** Bulan yang ditampilkan, berbentuk Y-m. Kosong berarti bulan ini. Digeser tombol panah kalender (`DenganKalenderBulan`). */
     #[Url(as: 'bulan', except: '')]
     public string $bulan = '';
 
     /**
-     * Pindah ke bulan sebelumnya, selama belum melewati semester paling awal.
+     * Hanya properti `bulan` yang boleh digeser dari peramban.
+     *
+     * @return list<string>
      */
-    public function bulanSebelumnya(RekapAbsensi $rekap): void
+    protected function propertiBulanKalender(): array
     {
-        $sebelumnya = $this->bulanTampil()->subMonthNoOverflow();
-
-        if ($sebelumnya->gte($this->bulanPertama())) {
-            $this->bulan = $sebelumnya->format('Y-m');
-        }
+        return ['bulan'];
     }
 
     /**
-     * Pindah ke bulan berikutnya, paling jauh bulan ini.
+     * Bulan paling awal (bulan mulai semester paling awal) dan paling akhir (bulan ini) yang dapat dibuka.
+     *
+     * @return array{0: string, 1: string}
      */
-    public function bulanBerikutnya(): void
+    protected function batasBulanKalender(string $properti): array
     {
-        $berikutnya = $this->bulanTampil()->addMonthNoOverflow();
-
-        if ($berikutnya->lte(today()->startOfMonth())) {
-            $this->bulan = $berikutnya->format('Y-m');
-        }
+        return [$this->bulanPertama()->format('Y-m'), today()->format('Y-m')];
     }
 
     /**
@@ -86,36 +84,31 @@ class AbsensiWali extends Component
     /**
      * Menampilkan halaman.
      */
-    public function render(AnakWali $anakWali, RekapAbsensi $rekap, GrafikWali $grafik): View
+    public function render(AnakWali $anakWali, KalenderAnak $kalender, GrafikWali $grafik): View
     {
         $akun = $this->akun();
         $murid = $anakWali->murid($akun);
-        $bulan = $this->bulanTampil();
+        $bulan = $this->awalBulanKalender('bulan');
         [$saringanTahun, $tahun] = $this->tahunGrafik();
+        $terpilih = $anakWali->terpilih($akun);
+        $namaAnak = $terpilih === null ? '' : AnakWali::namaDepan($terpilih['nama']);
+        $isi = $murid === null ? null : $kalender->susun($murid, $bulan);
 
         return view('livewire.absensi.absensi-wali', [
             'saringanTahun' => $saringanTahun,
             'grafikKehadiran' => $murid === null || $tahun === null ? null : $grafik->kehadiran($murid, $tahun),
-            'terpilih' => $anakWali->terpilih($akun),
+            'terpilih' => $terpilih,
+            'namaAnak' => $namaAnak,
             'bulanTampil' => $bulan,
-            'adaSebelumnya' => $bulan->copy()->subMonthNoOverflow()->gte($this->bulanPertama()),
-            'adaBerikutnya' => $bulan->lt(today()->startOfMonth()),
-            'rekap' => $murid === null ? null : $rekap->perMuridBulan($murid, $bulan),
+            'batas' => $this->batasBulanKalender('bulan'),
+            'sel' => $isi['sel'] ?? [],
+            'ket' => $isi['ket'] ?? [],
+            'hitungan' => $isi['hitungan'] ?? null,
+            'hariEfektif' => $isi === null ? 0 : array_sum($isi['hitungan']),
             'bolehMengajukan' => $murid !== null && $murid->status === StatusMurid::Aktif,
             'pengajuan' => $murid === null ? collect() : PengajuanIzin::query()->where('murid_id', $murid->id)
                 ->orderByDesc('id')->limit(self::JUMLAH_PENGAJUAN)->get(),
-        ])->layout('components.layouts.portal', ['judul' => 'Absensi']);
-    }
-
-    /**
-     * Awal bulan yang ditampilkan. Isian yang bukan bulan yang sah, atau bulan di masa depan, dianggap bulan ini.
-     */
-    private function bulanTampil(): Carbon
-    {
-        $ini = today()->startOfMonth();
-        $dipilih = preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $this->bulan) === 1 ? Carbon::createFromFormat('!Y-m', $this->bulan) : null;
-
-        return $dipilih === null || $dipilih->gt($ini) ? $ini : $dipilih;
+        ])->layout('components.layouts.portal', ['judul' => 'Absensi'.($namaAnak === '' ? '' : ' '.$namaAnak), 'lebar' => 'penuh', 'remahJudul' => false]);
     }
 
     /**

@@ -2,6 +2,7 @@
     'judul' => null,
     'lebar' => 'sempit',     {{-- sempit: isi selebar ponsel, juga di PC | penuh: isi selebar kartu di PC --}}
     'judulTampil' => true,   {{-- false: judul hanya untuk pembaca layar, misalnya Beranda yang dibuka kartu sambutan --}}
+    'remahJudul' => true,    {{-- false: remah roti hanya memuat nama menu, misalnya "Tagihan Aisyah" tetap "Tagihan" --}}
 ])
 {{--
     Kerangka portal wali (Task 14.24, kelompok 14): satu kode untuk ponsel dan PC. Di bawah 1024 px: bilah atas, isi,
@@ -31,7 +32,7 @@
     $namaAktif = $menuAktif['nama'] ?? null;
     $remah = array_values(array_filter([
         $menuAktif === null ? null : ['nama' => $menuAktif['nama'], 'url' => route($menuAktif['rute'])],
-        $judul !== null && $judul !== $namaAktif ? ['nama' => $judul, 'url' => null] : null,
+        $remahJudul && $judul !== null && $judul !== $namaAktif ? ['nama' => $judul, 'url' => null] : null,
     ]));
 @endphp
 <x-layouts.dasar :judul="$judul" class="min-h-dvh bg-latar">

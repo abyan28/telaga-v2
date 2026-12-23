@@ -86,8 +86,11 @@ class AbsensiWaliTest extends TestCase
         $this->simpan('2027-08-16', 'hadir');
         $this->simpan('2027-08-17', 'sakit', 'demam');
 
+        // Judul halaman memuat nama anak; keterangan tanggal ada di kartu keterangan kalender.
         $this->get(route('portal.absensi'))->assertOk()
-            ->assertSee('Kehadiran Agustus 2027')
+            ->assertSee('Absensi Aisyah')
+            ->assertSee('Kehadiran Aisyah Agustus 2027')
+            ->assertSeeHtml('data-ket-anak="2027-08-17"')
             ->assertSee('17/08/2027')
             ->assertSee('demam');
 
@@ -125,16 +128,17 @@ class AbsensiWaliTest extends TestCase
     public function test_pindah_bulan_dibatasi_dari_semester_pertama_sampai_bulan_ini(): void
     {
         Livewire::test(AbsensiWali::class)
-            ->call('bulanBerikutnya')->assertSet('bulan', '')
-            ->call('bulanSebelumnya')->assertSet('bulan', '2027-07')
-            ->call('bulanSebelumnya')->assertSet('bulan', '2027-07')
-            ->call('bulanBerikutnya')->assertSet('bulan', '2027-08');
+            ->call('geserBulan', 1, 'bulan')->assertSet('bulan', '2027-08')
+            ->call('geserBulan', -1, 'bulan')->assertSet('bulan', '2027-07')
+            ->call('geserBulan', -1, 'bulan')->assertSet('bulan', '2027-07')
+            ->call('geserBulan', 1, 'bulan')->assertSet('bulan', '2027-08')
+            ->call('geserBulan', 0, 'bulan')->assertSet('bulan', '2027-08');
     }
 
     public function test_bulan_yang_tidak_sah_atau_di_masa_depan_dianggap_bulan_ini(): void
     {
-        Livewire::withQueryParams(['bulan' => 'ngawur'])->test(AbsensiWali::class)->assertSeeHtml('data-bulan="2027-08"');
-        Livewire::withQueryParams(['bulan' => '2030-01'])->test(AbsensiWali::class)->assertSeeHtml('data-bulan="2027-08"');
+        Livewire::withQueryParams(['bulan' => 'ngawur'])->test(AbsensiWali::class)->assertSeeHtml('data-kalender-bulan="2027-08"');
+        Livewire::withQueryParams(['bulan' => '2030-01'])->test(AbsensiWali::class)->assertSeeHtml('data-kalender-bulan="2027-08"');
     }
 
     public function test_wali_hanya_melihat_anaknya_dan_dapat_memilih_anak_lain_miliknya(): void
@@ -248,7 +252,7 @@ class AbsensiWaliTest extends TestCase
     {
         $this->simpan('2027-08-17', 'alpa');
 
-        Livewire::test(BerandaWali::class)->assertSeeHtml('data-kartu="kehadiran"')->assertSee('Kehadiran Agustus 2027')->assertSeeHtml('data-hitungan="alpa"');
+        Livewire::test(BerandaWali::class)->assertSeeHtml('data-kartu="kehadiran"')->assertSee('Kehadiran Agustus')->assertSee('1 alpa');
         $this->get(route('portal.beranda'))->assertOk()->assertSee(route('portal.absensi'), false);
     }
 }

@@ -113,8 +113,10 @@ class PortalKeuanganTest extends TestCase
         $this->actingAs($this->wali)->get(route('portal.tagihan'))->assertOk()->assertSee('Daftar Tagihan');
 
         $halaman = Livewire::actingAs($this->wali)->test(TagihanWali::class);
-        $halaman->assertSeeInOrder(['Rp235.000', '2 tagihan belum lunas.', 'Tunggakan Rp160.000']);
-        $halaman->assertSeeInOrder(['SPP Bulan Lalu', 'Menunggu verifikasi', 'Outbound', 'Bayar Tagihan Ini', 'Buku Paket', 'Lunas']);
+        $halaman->assertSeeInOrder(['Sisa Tagihan Aisyah', 'Rp235.000', '2 tagihan belum lunas.', 'Tunggakan Rp160.000']);
+        $halaman->assertSeeInOrder(['SPP Bulan Lalu', 'Menunggu verifikasi', 'Outbound', 'Buku Paket', 'Lunas']);
+        // Tanpa tombol bayar per baris: satu tombol Unggah Bukti Transfer di ringkasan (Task 14.25).
+        $halaman->assertDontSee('Bayar Tagihan Ini')->assertSee('Unggah Bukti Transfer');
         $halaman->assertDontSee('Tagihan Bima')
             ->assertDontSee('Tagihan Orang Lain');
 
@@ -310,14 +312,14 @@ class PortalKeuanganTest extends TestCase
         app(AnakWali::class)->pilih($this->wali, $this->aisyah->id);
 
         Livewire::actingAs($this->wali)->test(BerandaWali::class)
-            ->assertSee('Semua tagihan lunas')
+            ->assertSee('Semua tagihan Aisyah lunas')
             ->assertSee('Saldo Tabungan')
             ->assertSee(route('portal.tabungan'), false);
 
         $this->tagihan($this->aisyah, 'Outbound', 75_000);
 
         Livewire::actingAs($this->wali)->test(BerandaWali::class)
-            ->assertSee('Tagihan Belum Dibayar')
+            ->assertSee('Tagihan Aisyah Belum Dibayar')
             ->assertSee('Rp75.000')
             ->assertSee(route('portal.tagihan.unggah'), false);
     }

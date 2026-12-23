@@ -7,6 +7,7 @@ use App\Models\Sistem\Akun;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 /**
  * Anak yang tertaut ke akun wali dan anak yang sedang dipilih di portal (spec 2.7). Pilihan diingat di sesi, agar
@@ -41,6 +42,14 @@ class AnakWali
             ])
             ->values()
             ->all();
+    }
+
+    /**
+     * Nama depan (kata pertama) dari nama lengkap, untuk judul halaman dan chip anak (Task 14.25).
+     */
+    public static function namaDepan(string $nama): string
+    {
+        return Str::of($nama)->squish()->before(' ')->toString();
     }
 
     /**
