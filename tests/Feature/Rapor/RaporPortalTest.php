@@ -89,12 +89,12 @@ class RaporPortalTest extends TestCase
 
         Livewire::test(RaporWali::class)->assertSee('Belum ada rapor')->assertDontSee('Unduh PDF');
         $this->get(route('portal.rapor.pdf', $rapor))->assertNotFound();
-        Livewire::test(BerandaWali::class)->assertDontSee('Rapor Terbit');
+        Livewire::test(BerandaWali::class)->assertSee('Belum terbit')->assertDontSee('sudah terbit');
 
         $this->hariPembagian();
 
         Livewire::test(RaporWali::class)->assertSee('Semester Ganjil 2027/2028')->assertSee('Unduh PDF');
-        Livewire::test(BerandaWali::class)->assertSee('Rapor Terbit');
+        Livewire::test(BerandaWali::class)->assertSee('sudah terbit')->assertDontSee('Belum terbit');
         $this->get(route('portal.rapor.pdf', $rapor))->assertOk()->assertHeader('content-type', 'application/pdf');
         $this->assertTrue(LogAktivitas::query()->where('aksi', AksiLog::Ekspor->value)->exists());
     }
