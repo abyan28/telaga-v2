@@ -3,7 +3,7 @@
     Satu butir sidebar portal di PC (Task 14.24): ikon, nama, dan penanda angka (kuning, merah jika ada yang lewat jatuh
     tempo). `item` berbentuk sama dengan butir menu bawah: nama, rute, pola, ikon.
 --}}
-@php($aktif = request()->routeIs($item['pola']))
+@php($aktif = request()->routeIs(...(array) $item['pola']))
 <a
     href="{{ route($item['rute']) }}"
     @if ($aktif) aria-current="page" @endif

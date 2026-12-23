@@ -7,7 +7,7 @@
 <nav aria-label="Menu utama" {{ $attributes->class('fixed inset-x-0 bottom-0 z-40 border-t border-garis bg-permukaan pb-[env(safe-area-inset-bottom)]') }}>
     <ul @class(['mx-auto grid max-w-2xl', 'grid-cols-6' => count($menu) === 6, 'grid-cols-3' => count($menu) === 3])>
         @foreach ($menu as $item)
-            @php($aktif = request()->routeIs($item['pola']))
+            @php($aktif = request()->routeIs(...(array) $item['pola']))
             @php($tanda = $penanda[$item['rute']] ?? null)
             <li class="min-w-0">
                 <a

@@ -23,13 +23,13 @@
         'rapor' => ['nama' => 'Rapor', 'rute' => 'portal.rapor', 'pola' => 'portal.rapor*', 'ikon' => 'document-text'],
         'tabungan' => ['nama' => 'Tabungan', 'rute' => 'portal.tabungan', 'pola' => 'portal.tabungan', 'ikon' => 'wallet'],
         'pengumuman' => ['nama' => 'Pengumuman', 'rute' => 'portal.pengumuman', 'pola' => 'portal.pengumuman*', 'ikon' => 'megaphone'],
-        'ppdb' => ['nama' => 'PPDB', 'rute' => 'portal.pendaftaran', 'pola' => 'portal.pendaftaran*', 'ikon' => 'clipboard-document-list'],
+        'ppdb' => ['nama' => 'PPDB', 'rute' => 'portal.pendaftaran', 'pola' => ['portal.pendaftaran*', 'ppdb.formulir*'], 'ikon' => 'clipboard-document-list'],
         'akun' => ['nama' => 'Akun', 'rute' => 'portal.akun', 'pola' => 'portal.akun', 'ikon' => 'user-circle'],
     ];
     $pilih = fn (array $kunci): array => array_values(array_map(fn (string $k): array => $butir[$k], $kunci));
     $menuBawah = $pilih($calonWali ? ['beranda', 'ppdb', 'akun'] : ['beranda', 'tagihan', 'absensi', 'rapor', 'ppdb', 'akun']);
     $menuSamping = $calonWali ? [$pilih(['beranda']), $pilih(['ppdb', 'akun'])] : [$pilih(['beranda', 'tagihan', 'absensi', 'rapor', 'tabungan', 'pengumuman']), $pilih(['ppdb', 'akun'])];
-    $menuAktif = collect($butir)->first(fn (array $b): bool => request()->routeIs($b['pola']));
+    $menuAktif = collect($butir)->first(fn (array $b): bool => request()->routeIs(...(array) $b['pola']));
     $namaAktif = $menuAktif['nama'] ?? null;
     $remah = array_values(array_filter([
         $menuAktif === null ? $induk : ['nama' => $menuAktif['nama'], 'url' => route($menuAktif['rute'])],

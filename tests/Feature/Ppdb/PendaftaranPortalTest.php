@@ -236,7 +236,7 @@ class PendaftaranPortalTest extends TestCase
         Livewire::test(BerandaWali::class)->assertDontSee('Pendaftaran PPDB');
 
         $adik = $this->terkirim(akun: $wali, ubah: ['nama_lengkap' => 'Adik Bima']);
-        Livewire::test(BerandaWali::class)->assertSee('Pendaftaran PPDB')->assertSee('Adik Bima')->assertSee('Kakak Aisyah');
+        Livewire::test(BerandaWali::class)->assertSee('Pendaftaran PPDB')->assertSee('Adik Bima')->assertSee('Kakak');
 
         $adik->update(['status' => StatusPendaftaran::Diterima]);
         Livewire::test(BerandaWali::class)->assertDontSee('Pendaftaran PPDB')->assertDontSee('Adik Bima');

@@ -2,6 +2,7 @@
 
 namespace App\Livewire\Ppdb;
 
+use App\Actions\Kesiswaan\AturanIsianMurid;
 use App\Actions\Ppdb\AturanFormulirPpdb;
 use App\Actions\Ppdb\BetulkanIsianPendaftaran;
 use App\Actions\Ppdb\HapusDrafPendaftaran;
@@ -269,6 +270,8 @@ class FormulirPendaftaran extends Component
             return;
         }
 
+        $this->dispatch('formulir-tersimpan');
+
         if ($this->pendaftaranId === null) {
             session()->flash('toast', ['pesan' => 'Draf tersimpan. Sekarang unggah dokumennya.', 'jenis' => 'sukses']);
             $this->redirectRoute('ppdb.formulir.ubah', ['pendaftaran' => $pendaftaran->id]);
@@ -277,6 +280,43 @@ class FormulirPendaftaran extends Component
         }
 
         $this->dispatch('toast', pesan: 'Draf tersimpan.', jenis: 'sukses');
+    }
+
+    /**
+     * Menyimpan draf lalu pindah ke halaman yang tadi dituju (pilihan "Simpan Draf dan Lanjutkan" pada dialog
+     * meninggalkan formulir). Bila isian belum dapat disimpan, wali tetap di formulir dan galatnya tampil. Tujuan
+     * hanya diterima bila berada di situs ini.
+     */
+    public function simpanDrafLalu(string $tujuan): void
+    {
+        $pendaftaran = $this->simpan();
+
+        if ($pendaftaran === null) {
+            return;
+        }
+
+        $this->dispatch('formulir-tersimpan');
+        session()->flash('toast', ['pesan' => 'Draf tersimpan.', 'jenis' => 'sukses']);
+        $this->redirect($this->alamatDalamSitus($tujuan) ?? route('portal.pendaftaran'));
+    }
+
+    /**
+     * Alamat tujuan bila berada di situs ini (diawali satu garis miring, atau memakai host aplikasi), selain itu null.
+     */
+    private function alamatDalamSitus(string $alamat): ?string
+    {
+        if (str_starts_with($alamat, '//') || preg_match('/[\\\\\r\n]/', $alamat) === 1) {
+            return null;
+        }
+
+        if (str_starts_with($alamat, '/')) {
+            return $alamat;
+        }
+
+        $host = parse_url($alamat, PHP_URL_HOST);
+
+        return is_string($host) && in_array(parse_url($alamat, PHP_URL_SCHEME), ['http', 'https'], true)
+            && strcasecmp($host, (string) parse_url((string) config('app.url'), PHP_URL_HOST)) === 0 ? $alamat : null;
     }
 
     /**
@@ -302,6 +342,7 @@ class FormulirPendaftaran extends Component
             return;
         }
 
+        $this->dispatch('formulir-tersimpan');
         $pesan = $pendaftaran->status === StatusPendaftaran::DaftarTunggu
             ? "Formulir terkirim dengan nomor {$pendaftaran->nomor}. Kuota sudah penuh, jadi pendaftaran masuk daftar tunggu."
             : "Formulir terkirim dengan nomor {$pendaftaran->nomor}. Sekolah akan memeriksanya.";
@@ -322,6 +363,7 @@ class FormulirPendaftaran extends Component
 
         $hapus->handle($this->akun(), $pendaftaran);
 
+        $this->dispatch('formulir-tersimpan');
         session()->flash('toast', ['pesan' => 'Draf dihapus.', 'jenis' => 'sukses']);
         $this->redirectRoute('portal.pendaftaran');
     }
@@ -344,7 +386,13 @@ class FormulirPendaftaran extends Component
         $pendaftaran?->load(['periode.tahunAjaran', 'periode.dokumenWajib', 'tingkat', 'dokumen']);
         $periode = $pendaftaran->periode ?? PeriodePpdb::dibuka()?->load(['tahunAjaran', 'dokumenWajib']);
 
+        $atasNama = $pendaftaran !== null && $pendaftaran->akun_id !== $this->akun()->id ? $pendaftaran->akun : null;
+        // Wali pemilik formulir memakai kerangka portal; staf yang mengisi atas nama wali atau membetulkan tetap di tampilan publik.
+        $pakaiPortal = ! $this->betulkan && $atasNama === null;
+
         return view('livewire.ppdb.formulir-pendaftaran', [
+            'pakaiPortal' => $pakaiPortal,
+            'bagianFormulir' => $this->bagianFormulir(),
             'pendaftaran' => $pendaftaran,
             'periode' => $periode,
             'dapatDiubah' => $this->betulkan || $pendaftaran === null || Gate::allows('update', $pendaftaran),
@@ -359,8 +407,11 @@ class FormulirPendaftaran extends Component
             'pilihanKecamatan' => Wilayah::pilihan(TingkatWilayah::Kecamatan, $this->kabupaten ?: null),
             'pilihanDesa' => Wilayah::pilihan(TingkatWilayah::Desa, $this->kecamatan ?: null),
             'halamanKembali' => $this->halamanKembali($pendaftaran),
-            'atasNama' => $pendaftaran !== null && $pendaftaran->akun_id !== $this->akun()->id ? $pendaftaran->akun : null,
-        ])->layout('components.layouts.publik', ['judul' => 'Formulir PPDB']);
+            'atasNama' => $atasNama,
+        ])->layout(
+            $pakaiPortal ? 'components.layouts.portal' : 'components.layouts.publik',
+            $pakaiPortal ? ['judul' => 'Formulir Pendaftaran', 'lebar' => 'penuh', 'judulTampil' => false] : ['judul' => 'Formulir PPDB'],
+        );
     }
 
     /**
@@ -547,6 +598,23 @@ class FormulirPendaftaran extends Component
         }
 
         $this->redirect($tujuan);
+    }
+
+    /**
+     * Bagian formulir untuk pil lompat: kunci jangkar dan namanya, sesuai judul kartu. Kartu Wali hanya ada bila ayah
+     * dan ibu sama-sama tiada.
+     *
+     * @return array<string, string>
+     */
+    private function bagianFormulir(): array
+    {
+        $bagian = ['identitas' => 'A. Identitas Anak', 'alamat' => 'Alamat Anak', 'ayah' => 'B. Ayah', 'ibu' => 'C. Ibu'];
+
+        if (AturanIsianMurid::perluWali($this->isian)) {
+            $bagian['wali'] = 'Wali';
+        }
+
+        return $bagian + ['keterangan' => 'D. Keterangan Lain', 'dokumen' => 'E. Dokumen'];
     }
 
     /**

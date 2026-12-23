@@ -17,11 +17,53 @@
     $hariIni = today()->toDateString();
 @endphp
 
-<div class="mx-auto max-w-3xl space-y-5">
-    <a href="{{ $halamanKembali }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
-        <x-heroicon-o-chevron-left class="size-4" aria-hidden="true" />
-        {{ $atasNama ? 'Kembali ke Periksa Pendaftaran' : 'Kembali ke Daftar Pendaftaran' }}
-    </a>
+{{--
+    Wali pemilik formulir memakai kerangka portal (Task 14.28): bilah atas yang sama dengan halaman portal lain, pil lompat
+    bagian, bilah Simpan Draf dan Kirim yang menempel, serta dialog tiga pilihan saat meninggalkan isian yang belum
+    disimpan. Staf yang mengisi atas nama wali atau membetulkan tetap melihat tampilan lama.
+--}}
+<div
+    @class(['mx-auto space-y-5', 'max-w-3xl' => ! $pakaiPortal, 'max-w-4xl' => $pakaiPortal])
+    @if ($pakaiPortal && $dapatDiubah && ! $betulkan)
+        x-data="{
+            kotor: false,
+            tujuan: null,
+            init() {
+                // Respons yang memindahkan halaman (kirim, hapus draf, simpan lalu lanjut) tidak boleh memicu peringatan peramban.
+                $wire.$interceptMessage(({ onSuccess }) => {
+                    onSuccess(({ payload }) => { if (payload.effects.redirect) this.kotor = false });
+                });
+            },
+            tandai(e) { if (e.target.type !== 'file') this.kotor = true },
+            cegat(e) {
+                if (! this.kotor || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+                const a = e.target.closest('a[href]');
+                if (! a || a.target === '_blank' || a.hasAttribute('download') || a.getAttribute('href').startsWith('#')) return;
+                const url = new URL(a.href, location.href);
+                if (url.origin !== location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                this.tujuan = url.pathname + url.search + url.hash;
+                $dispatch('buka-dialog', 'tinggalkan-formulir');
+            },
+            tinggalkan() { this.kotor = false; window.location.href = this.tujuan },
+        }"
+        x-on:input="tandai($event)"
+        x-on:change="tandai($event)"
+        x-on:click.window.capture="cegat($event)"
+        x-on:beforeunload.window="if (kotor) { $event.preventDefault(); $event.returnValue = '' }"
+        x-on:formulir-tersimpan.window="kotor = false"
+    @endif
+>
+    <div class="flex flex-wrap items-center justify-between gap-2">
+        <a href="{{ $halamanKembali }}" class="transisi-warna inline-flex min-h-11 items-center gap-1 rounded-kontrol pr-3 text-sm font-semibold text-utama-teks hover:bg-utama-muda">
+            <x-heroicon-o-chevron-left class="size-4" aria-hidden="true" />
+            {{ $atasNama ? 'Kembali ke Periksa Pendaftaran' : 'Kembali ke Daftar Pendaftaran' }}
+        </a>
+        @if ($pakaiPortal && $dapatDiubah && ! $betulkan)
+            <span x-show="kotor" x-cloak class="rounded-label bg-peringatan-muda px-2.5 py-1 text-xs font-bold text-peringatan-teks" role="status" data-belum-disimpan>Perubahan belum disimpan</span>
+        @endif
+    </div>
 
     @if ($betulkan)
         <p class="rounded-kontrol bg-utama-muda px-3 py-2 text-sm font-medium text-utama-teks" role="status">
@@ -35,7 +77,11 @@
 
     <div class="flex flex-wrap items-start justify-between gap-3">
         <div>
-            <h1 class="text-2xl font-bold text-tinta">Formulir Pendaftaran</h1>
+            @if ($pakaiPortal)
+                <h2 class="text-2xl font-bold text-tinta">Formulir Pendaftaran</h2>
+            @else
+                <h1 class="text-2xl font-bold text-tinta">Formulir Pendaftaran</h1>
+            @endif
             <p class="mt-1 text-sm text-redup">
                 {{ $periode?->nama() }}
                 @if ($pendaftaran?->nomor)
@@ -78,13 +124,22 @@
         </p>
     @endif
 
+    @if ($pakaiPortal)
+        {{-- Pil lompat bagian: tautan jangkar biasa, tidak memuat ulang halaman. --}}
+        <nav aria-label="Lompat ke bagian formulir" class="-mx-4 flex gap-2 overflow-x-auto px-4 py-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0" data-pil-bagian>
+            @foreach ($bagianFormulir as $kunci => $nama)
+                <a href="#bagian-{{ $kunci }}" class="telaga-tekan inline-flex min-h-11 shrink-0 items-center rounded-full border border-garis bg-permukaan px-4 text-sm font-semibold text-redup hover:bg-permukaan-2 hover:text-tinta">{{ $nama }}</a>
+            @endforeach
+        </nav>
+    @endif
+
     @error('formulir')
         <p class="rounded-kontrol bg-bahaya-muda px-3 py-2 text-sm font-medium text-bahaya" role="alert">{{ $message }}</p>
     @enderror
 
     <form wire:submit="{{ $betulkan ? 'simpanPembetulan' : 'kirim' }}" class="space-y-5">
         <fieldset @disabled(! $dapatDiubah) class="space-y-5">
-            <x-kartu judul="A. Identitas Anak">
+            <x-kartu id="bagian-identitas" class="scroll-mt-24" judul="A. Identitas Anak">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian nama="isian.nama_lengkap" label="Nama Lengkap" wire:model="isian.nama_lengkap" :panjang-max="100" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.nama_panggilan" label="Nama Panggilan" wire:model="isian.nama_panggilan" :panjang-max="50" wajib />
@@ -151,7 +206,7 @@
                 </div>
             </x-kartu>
 
-            <x-kartu judul="Alamat Anak">
+            <x-kartu id="bagian-alamat" class="scroll-mt-24" judul="Alamat Anak">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian nama="isian.alamat_jalan" label="Jalan, Perumahan, Blok, atau Nomor Rumah" wire:model="isian.alamat_jalan" autocomplete="address-line1" :panjang-max="255" wajib class="sm:col-span-2" />
                     <x-isian nama="isian.alamat_rt" label="RT" wire:model="isian.alamat_rt" wajib angka :panjang-max="3" />
@@ -191,7 +246,7 @@
                     $hidup = $status === StatusOrangTua::Hidup->value;
                     $alamatSama = $orangTua === 'ayah' ? $ayahAlamatSama : $ibuAlamatSama;
                 @endphp
-                <x-kartu :judul="$huruf.'. Identitas '.$sebutan" wire:key="kartu-{{ $orangTua }}">
+                <x-kartu id="bagian-{{ $orangTua }}" class="scroll-mt-24" :judul="$huruf.'. Identitas '.$sebutan" wire:key="kartu-{{ $orangTua }}">
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-isian.pilihan nama="isian.{{ $orangTua }}_status" label="Keadaan {{ $sebutan }}" wire:model.live="isian.{{ $orangTua }}_status" kosong="Pilih keadaan" wajib>
                             @foreach (StatusOrangTua::cases() as $pilihan)
@@ -252,7 +307,7 @@
             @endforeach
 
             @if (\App\Actions\Kesiswaan\AturanIsianMurid::perluWali($isian))
-                <x-kartu judul="Wali" wire:key="kartu-wali">
+                <x-kartu id="bagian-wali" class="scroll-mt-24" judul="Wali" wire:key="kartu-wali">
                     <p class="mb-4 text-sm text-redup">Diisi karena ayah dan ibu tidak ada. Data wali lengkap diisi setelah pendaftaran diterima.</p>
                     <div class="grid gap-4 sm:grid-cols-2">
                         <x-isian nama="isian.wali_nama" label="Nama Wali" wire:model="isian.wali_nama" :panjang-max="100" wajib />
@@ -261,7 +316,7 @@
                 </x-kartu>
             @endif
 
-            <x-kartu judul="D. Keterangan Lain">
+            <x-kartu id="bagian-keterangan" class="scroll-mt-24" judul="D. Keterangan Lain">
                 <div class="grid gap-4 sm:grid-cols-2">
                     <x-isian.pilihan nama="isian.sudah_mengaji" label="Sudah Mengaji" wire:model.live="isian.sudah_mengaji" kosong="Pilih jawaban" wajib>
                         <option value="1">Sudah</option>
@@ -320,7 +375,7 @@
         </fieldset>
 
         @unless ($betulkan)
-        <x-kartu judul="E. Dokumen">
+        <x-kartu id="bagian-dokumen" class="scroll-mt-24" judul="E. Dokumen">
             @if ($pendaftaran === null)
                 <p class="text-sm text-redup">Isi nama anak, lalu tekan Simpan Draf untuk mulai mengunggah dokumen.</p>
             @else
@@ -386,7 +441,11 @@
                 <x-tombol type="submit" target="simpanPembetulan" teks-memuat="Menyimpan...">Simpan Pembetulan</x-tombol>
             </div>
         @elseif ($dapatDiubah)
-            <div class="flex flex-wrap items-center justify-end gap-2">
+            {{-- Portal: bilah menempel di atas menu bawah (ponsel) atau di dasar kartu isi (PC), jadi tidak tertutup. --}}
+            <div @class([
+                'flex flex-wrap items-center justify-end gap-2',
+                'sticky bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 -mx-4 border-t border-garis bg-permukaan/95 px-4 py-3 backdrop-blur lg:bottom-2.5 lg:mx-0 lg:rounded-kartu lg:border' => $pakaiPortal,
+            ]) @if ($pakaiPortal) data-bilah-aksi @endif>
                 @if ($dapatDihapus)
                     <x-tombol jenis="teks" x-on:click="$dispatch('buka-dialog', 'hapus-draf')" class="mr-auto">Hapus Draf</x-tombol>
                 @endif
@@ -395,6 +454,17 @@
             </div>
         @endif
     </form>
+
+    @if ($pakaiPortal && $dapatDiubah && ! $betulkan)
+        <x-dialog id="tinggalkan-formulir" judul="Isian belum disimpan">
+            Perubahan di formulir ini belum disimpan. Simpan sebagai draf dulu agar isian tidak hilang.
+            <x-slot:aksi>
+                <x-tombol jenis="kedua" x-on:click="$dispatch('tutup-dialog', 'tinggalkan-formulir')">Tetap di Sini</x-tombol>
+                <x-tombol jenis="bahaya" x-on:click="tinggalkan()">Tinggalkan Tanpa Menyimpan</x-tombol>
+                <x-tombol x-on:click="await $wire.simpanDrafLalu(tujuan); $dispatch('tutup-dialog', 'tinggalkan-formulir')" target="simpanDrafLalu" teks-memuat="Menyimpan...">Simpan Draf dan Lanjutkan</x-tombol>
+            </x-slot:aksi>
+        </x-dialog>
+    @endif
 
     @if ($dapatDihapus)
         <x-dialog id="hapus-draf" judul="Hapus draf ini?">
