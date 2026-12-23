@@ -1,6 +1,6 @@
 # Tugas Pengerjaan TELAGA
 
-**Progress: 97%** (366 dari 377 poin selesai)
+**Progress: 97%** (368 dari 377 poin selesai)
 **Terakhir diperbarui:** 2026-12-23
 
 ## Titik lanjut
@@ -1090,9 +1090,10 @@ Berasal dari temuan uji pemilik projek sampai D17 `docs/skenario-uji.md` (`docs/
   - Catatan 151. Keputusan: kelompok 14. Spec: `docs/spec/14.25-beranda-tagihan-absensi-portal.md`.
   - Selesai bila: ketiga halaman mengikuti keputusan di ponsel dan PC, judul menyebut nama anak aktif, kalender Absensi memakai komponen Task 14.19, dan kueri sesuai batas di keputusan.
   - File: `docs/spec/14.25-beranda-tagihan-absensi-portal.md`, `AnakWali::namaDepan()`, layout portal (prop `remahJudul`), `BerandaWali` dan `beranda-wali.blade.php`, `beranda/pengumuman-terbaru.blade.php`, `TagihanWali`, `components/portal/tabel-tagihan.blade.php`, `AbsensiWali`, `absensi/ket-anak.blade.php`, `PortalSusunanHalamanTest`
-- [ ] Task 14.26 - Profil Anak dan halaman Akun portal `[Sedang]` · Model: Sonnet high
-  - Catatan 135, 168. Keputusan: kelompok 14.
+- [✓] ✅ Task 14.26 - Profil Anak dan halaman Akun portal `[Sedang]` · Model: Sonnet high (Selesai 2026-12-23)
+  - Catatan 135, 168. Keputusan: kelompok 14. Spec: `docs/spec/14.26-profil-anak-dan-akun-portal.md`.
   - Selesai bila: Profil Anak baca saja dengan lima tab dan dokumen lewat rute berkas privat, serta halaman Akun berisi Data Akun, Anak Tertaut, dan Keamanan.
+  - File: `docs/spec/14.26-profil-anak-dan-akun-portal.md`, `ProfilAnak`, `ProfilAnakWali`, `livewire/portal/profil-anak.blade.php`, `components/portal/pratinjau-dokumen.blade.php`, prop `induk` layout portal, `AkunPortal` dan `akun-portal.blade.php`, rute `portal.profil-anak`, `ProfilAnakPortalTest`, `PortalAkunTest`
 - [ ] Task 14.27 - Pengumuman `[Sedang]` · Model: Sonnet high
   - Catatan 148, 150. Keputusan: kelompok 14.
   - Selesai bila: pengumuman terbit membuat notifikasi lewat antrean, membuka pengumuman atau notifikasinya menandai keduanya terbaca, halaman Pengumuman portal mengikuti keputusan dan selalu ada di menu, dan daftar pembaca di panel staf menampilkan anak penerima. Alur 12 diganti.

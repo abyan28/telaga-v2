@@ -1,4 +1,4 @@
-<x-layouts.portal judul="Akun">
+<x-layouts.portal judul="Akun" lebar="penuh">
     <livewire:sistem.akun-portal />
 
     {{-- Di PC, Panel Staf dan Keluar ada di dasar sidebar (Task 14.24). --}}

@@ -7,6 +7,7 @@ use App\Livewire\Absensi\AbsensiWali;
 use App\Livewire\Absensi\AjukanIzinWali;
 use App\Livewire\Pengumuman\DaftarPengumumanWali;
 use App\Livewire\Pengumuman\IsiPengumumanWali;
+use App\Livewire\Portal\ProfilAnak;
 use App\Livewire\Rapor\RaporWali;
 use App\Livewire\Wali\DataTambahanMurid;
 use Illuminate\Support\Facades\Route;
@@ -34,6 +35,7 @@ Route::middleware(['auth', 'auth.session', 'akun.aktif'])->prefix('portal')->nam
     Route::livewire('/pengumuman', DaftarPengumumanWali::class)->name('pengumuman');
     Route::livewire('/pengumuman/{pengumuman}', IsiPengumumanWali::class)->whereNumber('pengumuman')->name('pengumuman.detail');
     Route::view('/akun', 'portal.akun')->name('akun');
+    Route::livewire('/anak/{murid}', ProfilAnak::class)->whereNumber('murid')->name('profil-anak');
     Route::view('/notifikasi', 'portal.notifikasi')->name('notifikasi');
     Route::livewire('/data-tambahan/{murid}', DataTambahanMurid::class)->whereNumber('murid')->name('data-tambahan');
 });

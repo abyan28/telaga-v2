@@ -17,8 +17,8 @@ use Illuminate\Validation\ValidationException;
 use Livewire\Component;
 
 /**
- * Halaman Akun di portal wali (spec 2.7): data akun, anak yang tertaut, ganti username, ganti kata sandi,
- * ganti email, dan keluar dari semua perangkat. Semua perubahan lewat action Task 1.3, sama seperti Profil staf.
+ * Halaman Akun di portal wali (spec 2.7, Task 14.26): Data Akun (termasuk nomor HP dan status), Anak Tertaut yang menaut ke
+ * Profil Anak, dan Keamanan: ganti username, ubah kata sandi, ganti email, dan keluar dari semua perangkat. Semua perubahan lewat action Task 1.3, sama seperti Profil staf.
  * Nama dan nomor HP diubah sekolah lewat Akun Wali.
  */
 class AkunPortal extends Component
@@ -126,6 +126,12 @@ class AkunPortal extends Component
         return view('livewire.sistem.akun-portal', [
             'akun' => $this->akun()->loadMissing('peran'),
             'daftarAnak' => $anakWali->daftar($this->akun()),
+            'nomorHp' => $this->akun()->nomorHp(),
+            'statusAkun' => match ($this->akun()->status) {
+                Akun::STATUS_AKTIF => 'Aktif',
+                Akun::STATUS_BELUM_AKTIF => 'Belum aktif',
+                default => 'Nonaktif',
+            },
         ]);
     }
 

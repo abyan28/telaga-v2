@@ -1,53 +1,74 @@
 <div class="space-y-4">
-    <x-kartu judul="Data Akun">
-        <dl class="grid gap-3 text-sm">
-            <div>
-                <dt class="text-redup">Nama</dt>
-                <dd class="font-semibold text-tinta">{{ $akun->nama }}</dd>
-            </div>
-            <div>
-                <dt class="text-redup">Email</dt>
-                <dd class="break-all font-medium text-tinta">{{ $akun->email }}</dd>
-            </div>
-            <div>
-                <dt class="text-redup">Username</dt>
-                <dd class="font-medium text-tinta">{{ $akun->username ?? 'Belum dibuat' }}</dd>
-            </div>
-        </dl>
-        <p class="mt-4 text-xs text-redup">Nama diubah oleh sekolah. Hubungi sekolah jika ada yang keliru.</p>
-    </x-kartu>
+    {{-- Dua kolom di PC (Task 14.26): Data Akun dan Anak Tertaut di kiri, Keamanan di kanan. --}}
+    <div class="space-y-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-5 lg:space-y-0">
+        <div class="space-y-4">
+            <x-kartu judul="Data Akun" data-kartu="data-akun">
+                <dl class="grid gap-3 text-sm sm:grid-cols-2">
+                    <div>
+                        <dt class="text-redup">Nama</dt>
+                        <dd class="font-semibold text-tinta">{{ $akun->nama }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-redup">Nomor HP</dt>
+                        <dd class="font-medium text-tinta">{{ $nomorHp ?? '-' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-redup">Email</dt>
+                        <dd class="break-all font-medium text-tinta">{{ $akun->email }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-redup">Username</dt>
+                        <dd class="font-medium text-tinta">{{ $akun->username ?? 'Belum dibuat' }}</dd>
+                    </div>
+                    <div>
+                        <dt class="text-redup">Status</dt>
+                        <dd>
+                            <x-label-status :warna="$akun->status === \App\Models\Sistem\Akun::STATUS_AKTIF ? 'sukses' : 'peringatan'">{{ $statusAkun }}</x-label-status>
+                        </dd>
+                    </div>
+                </dl>
+                <p class="mt-4 text-xs text-redup">Nama dan nomor HP diubah oleh sekolah. Hubungi sekolah jika ada yang keliru.</p>
+            </x-kartu>
 
-    <x-kartu judul="Anak">
-        @if ($daftarAnak === [])
-            <p class="text-sm text-redup">Belum ada anak yang tertaut ke akun ini.</p>
-        @else
-            <ul class="divide-y divide-garis">
-                @foreach ($daftarAnak as $anak)
-                    <li class="flex items-center justify-between gap-3 py-2 text-sm first:pt-0 last:pb-0" wire:key="anak-{{ $anak['id'] }}">
-                        <span class="truncate font-medium text-tinta">{{ $anak['nama'] }}</span>
-                        <span class="shrink-0 text-redup">{{ $anak['kelas'] }}</span>
-                    </li>
-                @endforeach
-            </ul>
-        @endif
-    </x-kartu>
-
-    <x-kartu judul="Keamanan">
-        <div class="grid gap-2">
-            <x-tombol jenis="kedua" wire:click="buka('ganti-username')" class="w-full justify-start">
-                <x-heroicon-o-at-symbol class="size-5" /> Ganti Username
-            </x-tombol>
-            <x-tombol jenis="kedua" wire:click="buka('ganti-kata-sandi')" class="w-full justify-start">
-                <x-heroicon-o-key class="size-5" /> Ganti Kata Sandi
-            </x-tombol>
-            <x-tombol jenis="kedua" wire:click="buka('ganti-email')" class="w-full justify-start">
-                <x-heroicon-o-envelope class="size-5" /> Ganti Email
-            </x-tombol>
-            <x-tombol jenis="kedua" wire:click="buka('keluar-perangkat')" class="w-full justify-start">
-                <x-heroicon-o-device-phone-mobile class="size-5" /> Keluar dari Semua Perangkat
-            </x-tombol>
+            <x-kartu judul="Anak Tertaut" data-kartu="anak-tertaut">
+                @if ($daftarAnak === [])
+                    <p class="text-sm text-redup">Belum ada anak yang tertaut ke akun ini.</p>
+                @else
+                    <ul class="-mx-2 divide-y divide-garis">
+                        @foreach ($daftarAnak as $anak)
+                            <li wire:key="anak-{{ $anak['id'] }}">
+                                <a href="{{ route('portal.profil-anak', $anak['id']) }}" class="telaga-tekan flex min-h-14 items-center gap-3 rounded-kontrol px-2 py-2 hover:bg-permukaan-2">
+                                    <span class="flex size-10 shrink-0 items-center justify-center rounded-full bg-permukaan-2 text-[0.8125rem] font-extrabold text-redup" aria-hidden="true">{{ \App\Livewire\Portal\PemilihAnak::inisial($anak['nama']) }}</span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate font-medium text-tinta">{{ $anak['nama'] }}</span>
+                                        <span class="block truncate text-sm text-redup">{{ $anak['kelas'] }}</span>
+                                    </span>
+                                    <x-heroicon-o-chevron-right class="size-5 shrink-0 text-redup" aria-hidden="true" />
+                                </a>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </x-kartu>
         </div>
-    </x-kartu>
+
+        <x-kartu judul="Keamanan" data-kartu="keamanan">
+            <div class="grid gap-2">
+                <x-tombol jenis="kedua" wire:click="buka('ganti-username')" class="w-full justify-start">
+                    <x-heroicon-o-at-symbol class="size-5" /> Ganti Username
+                </x-tombol>
+                <x-tombol jenis="kedua" wire:click="buka('ganti-kata-sandi')" class="w-full justify-start">
+                    <x-heroicon-o-key class="size-5" /> Ganti Kata Sandi
+                </x-tombol>
+                <x-tombol jenis="kedua" wire:click="buka('ganti-email')" class="w-full justify-start">
+                    <x-heroicon-o-envelope class="size-5" /> Ganti Email
+                </x-tombol>
+                <x-tombol jenis="kedua" wire:click="buka('keluar-perangkat')" class="w-full justify-start">
+                    <x-heroicon-o-device-phone-mobile class="size-5" /> Keluar dari Semua Perangkat
+                </x-tombol>
+            </div>
+        </x-kartu>
+    </div>
 
     <x-dialog id="ganti-username" judul="Ganti Username">
         <form wire:submit="gantiUsername" class="space-y-4">

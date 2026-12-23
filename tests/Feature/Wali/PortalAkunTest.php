@@ -54,8 +54,9 @@ class PortalAkunTest extends TestCase
         $this->get('/portal/akun')->assertOk()
             ->assertSee('Ibu Siti')
             ->assertSee('siti@contoh.test')
-            // Kartu akun tidak menampilkan nomor HP: nomornya ada di tab Orang Tua/Wali (Task 14.14).
-            ->assertDontSee('Nomor HP')
+            // Nomor HP dibaca dari data orang tua anak (Task 14.14), dan kartu Anak Tertaut menaut ke Profil Anak (Task 14.26).
+            ->assertSee('Nomor HP')
+            ->assertSee('Anak Tertaut')
             ->assertSee('Aisyah Putri')
             ->assertDontSee('Bukan Anak Saya')
             ->assertSee('diubah oleh sekolah');
