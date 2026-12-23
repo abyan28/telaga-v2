@@ -14,10 +14,9 @@ use App\Filament\Resources\Surat\JenisSurat\Pages\UbahJenisSurat;
 use App\Models\Sistem\Akun;
 use App\Models\Sistem\Pengaturan as BarisPengaturan;
 use App\Models\Surat\JenisSurat;
+use App\Support\Beranda\HtmlBerita;
 use App\Support\Pengaturan;
 use App\Support\Surat\GambarSurat;
-use App\Support\Surat\HtmlSurat;
-use App\Support\Surat\KopSurat;
 use App\Support\Surat\PenandaTangan;
 use Illuminate\Auth\Access\AuthorizationException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -25,16 +24,16 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\ValidationException;
 use Livewire\Livewire;
+use Tests\Support\BerkasWordUji;
 use Tests\TestCase;
 
 /**
- * Jenis surat, template, kop, dan gambar tanda tangan serta stempel (spec 8.4, alur 11).
+ * Jenis surat dengan template Word, penanda tangan, serta gambar tanda tangan dan stempel (alur 11, Task 14.31).
  */
 class TemplateSuratTest extends TestCase
 {
+    use BerkasWordUji;
     use RefreshDatabase;
-
-    private const NOMOR = '<span data-type="mergeTag" data-id="nomor_surat"></span>';
 
     private Akun $admin;
 
@@ -60,108 +59,147 @@ class TemplateSuratTest extends TestCase
     }
 
     /**
+     * Template Word surat murid yang sah.
+     */
+    private function template(string $nama = 'template.docx'): UploadedFile
+    {
+        return $this->unggahWord($this->docx(['Nomor: ${nomor}', 'Nama: ${nama_murid}', '${ttd}']), $nama);
+    }
+
+    /**
      * @param  array<string, mixed>  $ubahan
      * @return array<string, mixed>
      */
     private function isian(array $ubahan = []): array
     {
-        return $ubahan + [
-            'nama' => 'Surat Keterangan Aktif', 'kode' => 'ska', 'sumber_data' => 'murid', 'ukuran_kertas' => 'a4',
-            'template' => '<p style="text-align: center">Nomor: '.self::NOMOR.'</p><p><span data-type="mergeTag" data-id="nama_murid"></span></p>',
-        ];
+        return $ubahan + ['nama' => 'Surat Keterangan Aktif', 'kode' => 'ska', 'sumber_data' => 'murid', 'berkas_template' => $this->template()];
     }
 
     /**
      * @param  array<string, mixed>  $ubahan
      */
-    private function simpan(array $ubahan = []): JenisSurat
+    private function simpan(array $ubahan = [], ?JenisSurat $jenis = null): JenisSurat
     {
-        return app(SimpanJenisSurat::class)->handle($this->admin, $this->isian($ubahan));
+        return app(SimpanJenisSurat::class)->handle($this->admin, $this->isian($ubahan), $jenis);
     }
 
-    private function ditolak(callable $aksi): void
+    /**
+     * Menjalankan aksi yang harus ditolak dan mengembalikan pesannya.
+     */
+    private function ditolak(callable $aksi): string
     {
         try {
             $aksi();
-            $this->fail('Seharusnya ditolak.');
-        } catch (ValidationException|AuthorizationException) {
-            $this->addToAssertionCount(1);
+        } catch (ValidationException $e) {
+            return (string) collect($e->errors())->flatten()->first();
+        } catch (AuthorizationException) {
+            return 'izin';
         }
+        $this->fail('Seharusnya ditolak.');
     }
 
-    public function test_html_dibersihkan_dengan_daftar_putih(): void
+    public function test_html_berita_dibersihkan_dengan_daftar_putih(): void
     {
-        $bersih = HtmlSurat::bersihkan('<p style="text-align: end; background: url(x)" onclick="a()">Halo <a href="javascript:x">tautan</a><img src="file:///etc/passwd"><script>alert(1)</script><span style="color:red">teks</span></p>');
+        $bersih = HtmlBerita::bersihkan('<p style="text-align: end; background: url(x)" onclick="a()">Halo <a href="javascript:x">tautan</a><img src="file:///etc/passwd"><script>alert(1)</script><span style="color:red">teks</span></p>');
 
         $this->assertSame('<p style="text-align: end">Halo tautanteks</p>', $bersih);
-        $this->assertSame('<p>a<br/>b</p><p></p>', HtmlSurat::bersihkan('<p>a<br>b</p><p></p>'));
-        $this->assertSame('<p style="text-align: right">Halo tautanteks</p>', HtmlSurat::untukCetak($bersih));
-        $this->assertStringContainsString('class="bergaris"', HtmlSurat::untukCetak('<table><tbody><tr><th>No</th></tr></tbody></table>'));
-        $this->assertStringNotContainsString('class=', HtmlSurat::untukCetak('<table><tbody><tr><td>No</td></tr></tbody></table>'));
+        $this->assertSame('<p>a<br/>b</p><p></p>', HtmlBerita::bersihkan('<p>a<br>b</p><p></p>'));
     }
 
-    public function test_tanda_isian_dibaca_dan_diisi(): void
+    public function test_template_wajib_bernomor_dan_penanda_sesuai_sumber_data(): void
     {
-        $html = '<p>'.self::NOMOR.' <span data-type="mergeTag" data-id="nama_murid"></span> <span data-type="mergeTag" data-id="nis"></span></p>';
-
-        $this->assertSame(['nomor_surat', 'nama_murid', 'nis'], HtmlSurat::tanda($html));
-        $this->assertSame('<p>'.self::NOMOR.' &lt;Ani&gt; -</p>', HtmlSurat::isi($html, ['nama_murid' => '<Ani>', 'nis' => null]));
-    }
-
-    public function test_template_wajib_bernomor_dan_isian_sesuai_sumber_data(): void
-    {
-        $this->ditolak(fn () => $this->simpan(['template' => '<p>Tanpa nomor</p>']));
-        $this->ditolak(fn () => $this->simpan(['sumber_data' => 'pegawai']));
+        $tanpaNomor = $this->unggahWord($this->docx(['Nama: ${nama_murid}']));
+        $this->assertStringContainsString('${nomor}', $this->ditolak(fn () => $this->simpan(['berkas_template' => $tanpaNomor])));
+        $asing = $this->unggahWord($this->docx(['${nomor} ${nama_siswa}']));
+        $this->assertStringContainsString('${nama_siswa}', $this->ditolak(fn () => $this->simpan(['berkas_template' => $asing])));
+        $this->assertStringContainsString('${nama_murid} tidak dapat dipakai pada surat pegawai', $this->ditolak(fn () => $this->simpan(['sumber_data' => 'pegawai'])));
+        $this->assertStringContainsString('.docx', $this->ditolak(fn () => $this->simpan(['berkas_template' => $this->template('template.docm')])));
         $this->ditolak(fn () => $this->simpan(['kode' => 'S K']));
         $this->assertSame(0, JenisSurat::query()->count());
+        $this->assertSame([], Storage::disk('local')->allFiles(), 'Template yang ditolak tidak tertinggal di disk.');
 
         $jenis = $this->simpan();
         $this->assertSame('SKA', $jenis->kode);
+        $this->assertSame(['nomor', 'nama_murid', 'ttd'], $jenis->penanda);
+        $this->assertSame('Nomor: ${nomor}', explode("\n", $this->teksWord($this->wordTersimpan($jenis->template)))[0]);
         $this->ditolak(fn () => $this->simpan(['nama' => 'Lain']));
-        $this->ditolak(fn () => app(SimpanJenisSurat::class)->handle($this->operator, $this->isian(['nama' => 'X', 'kode' => 'X'])));
-        $this->ditolak(fn () => app(HapusJenisSurat::class)->handle($this->operator, $jenis));
+        $this->assertSame('izin', $this->ditolak(fn () => app(SimpanJenisSurat::class)->handle($this->operator, $this->isian(['nama' => 'X', 'kode' => 'X']))));
+        $this->assertSame('izin', $this->ditolak(fn () => app(HapusJenisSurat::class)->handle($this->operator, $jenis)));
+
+        $this->assertStringContainsString('surat tanpa data', $this->ditolak(fn () => $this->simpan(['sumber_data' => 'tanpa', 'berkas_template' => null], $jenis)), 'Template lama diperiksa ulang saat sumber data diganti.');
 
         app(HapusJenisSurat::class)->handle($this->admin, $jenis);
         $this->assertModelMissing($jenis);
+        $this->assertSame([], Storage::disk('local')->allFiles(), 'Template ikut terhapus.');
     }
 
-    public function test_halaman_jenis_surat_hanya_untuk_pengatur(): void
+    public function test_template_tidak_wajib_dapat_diganti_dan_dihapus(): void
+    {
+        $tanpa = $this->simpan(['nama' => 'Undangan', 'kode' => 'UND', 'sumber_data' => 'tanpa', 'berkas_template' => null]);
+        $this->assertNull($tanpa->template);
+        $this->assertNull($tanpa->penanda);
+
+        $jenis = $this->simpan();
+        $lama = (string) $jenis->template;
+        $jenis = $this->simpan(['berkas_template' => $this->unggahWord($this->docx(['${nomor}', '${kelas}']))], $jenis);
+        $this->assertSame(['nomor', 'kelas'], $jenis->penanda);
+        Storage::disk('local')->assertMissing($lama);
+        Storage::disk('local')->assertExists((string) $jenis->template);
+
+        $tetap = $this->simpan(['nama' => 'Keterangan Aktif', 'berkas_template' => null], $jenis);
+        $this->assertSame($jenis->template, $tetap->template, 'Tanpa unggahan, template lama tetap dipakai.');
+
+        $baru = (string) $tetap->template;
+        $kosong = $this->simpan(['berkas_template' => null, 'hapus_template' => true], $tetap);
+        $this->assertNull($kosong->template);
+        Storage::disk('local')->assertMissing($baru);
+    }
+
+    public function test_halaman_jenis_surat_dan_unduhan_template(): void
     {
         $this->actingAs($this->admin);
-        Livewire::test(BuatJenisSurat::class)->fillForm($this->isian())->call('create')->assertHasNoFormErrors();
+        Livewire::test(BuatJenisSurat::class)
+            ->fillForm(['nama' => 'Surat Keterangan Aktif', 'kode' => 'SKA', 'sumber_data' => 'murid', 'berkas_template' => $this->template()])
+            ->assertSee('${nama_murid}')
+            ->assertSee('Unduh Contoh Template')
+            ->call('create')->assertHasNoFormErrors();
         $jenis = JenisSurat::query()->firstOrFail();
-        $this->assertStringContainsString('data-id="nama_murid"', $jenis->template, 'Tanda isian bertahan setelah lewat editor.');
+        $this->assertSame(['nomor', 'nama_murid', 'ttd'], $jenis->penanda);
 
         Livewire::test(UbahJenisSurat::class, ['record' => $jenis->id])
             ->assertFormSet(['sumber_data' => 'murid', 'kode' => 'SKA'])
+            ->assertActionVisible('unduhTemplate')
             ->fillForm(['nama' => 'Keterangan Aktif'])->call('save')->assertHasNoFormErrors();
         $this->assertSame('Keterangan Aktif', $jenis->fresh()->nama);
-        $this->assertSame(['nomor_surat', 'nama_murid'], HtmlSurat::tanda($jenis->fresh()->template));
+        $this->assertNotNull($jenis->fresh()->template);
         Livewire::test(DaftarJenisSurat::class)->assertCanSeeTableRecords([$jenis]);
+
+        $this->get(route('jenis-surat.template', $jenis))->assertOk()
+            ->assertHeader('content-disposition', 'attachment; filename="template-ska.docx"');
+        $contoh = $this->get(route('jenis-surat.contoh', 'pegawai'))->assertOk();
+        $this->assertStringContainsString('${nama_pegawai}', $this->teksWord((string) $contoh->getContent()));
+        $this->get(route('jenis-surat.contoh', 'lain'))->assertNotFound();
+
+        Livewire::test(UbahJenisSurat::class, ['record' => $jenis->id])->callAction('hapusTemplate');
+        $this->assertNull($jenis->fresh()->template);
+        $this->get(route('jenis-surat.template', $jenis))->assertNotFound();
 
         $this->actingAs($this->operator);
         Livewire::test(DaftarJenisSurat::class)->assertForbidden();
-        $this->get(route('jenis-surat.pratinjau', $jenis))->assertForbidden();
+        $this->get(route('jenis-surat.contoh', 'murid'))->assertOk();
+
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru)->create());
+        $this->get(route('jenis-surat.contoh', 'murid'))->assertForbidden();
+        $this->get(route('jenis-surat.template', $jenis))->assertForbidden();
     }
 
-    public function test_pratinjau_memuat_kop_tanpa_gambar_tanda_tangan(): void
+    public function test_penanda_tangan_dari_pengaturan(): void
     {
-        $jenis = $this->simpan(['ukuran_kertas' => 'f4']);
-        $this->atur(KunciPengaturan::NamaSekolah, 'RA Contoh');
-        $this->atur(KunciPengaturan::Npsn, '12345678');
         $this->atur(KunciPengaturan::AkunPenandaTanganId, $this->kepala->id);
-
-        $kop = app(KopSurat::class)->data();
-        $this->assertSame('RA Contoh', $kop['sekolah']);
-        $this->assertSame('NPSN : 12345678', $kop['identitas']);
         $this->assertSame(['id' => $this->kepala->id, 'nama' => 'Ibu Kepala', 'jabatan' => 'Kepala RA', 'nuptk' => '-'], app(PenandaTangan::class)->sekarang());
 
         $this->atur(KunciPengaturan::JabatanPenandaSurat, 'Kepala RA Al Kautsar Klari');
         $this->assertSame('Kepala RA Al Kautsar Klari', app(PenandaTangan::class)->sekarang()['jabatan'], 'Jabatan dibaca dari pengaturan, bukan profil pegawai.');
-
-        $respons = $this->actingAs($this->admin)->get(route('jenis-surat.pratinjau', $jenis));
-        $respons->assertOk()->assertHeader('content-type', 'application/pdf');
-        $this->assertStringContainsString('/MediaBox [0.000 0.000 609.450 935.430]', (string) $respons->getContent());
     }
 
     public function test_gambar_tanda_tangan_dan_stempel(): void
@@ -175,11 +213,21 @@ class TemplateSuratTest extends TestCase
         $this->ditolak(fn () => $aksi->handle($this->operator, 'stempel', UploadedFile::fake()->image('s.jpg')));
 
         $aksi->handle($this->kepala, 'tanda_tangan', $png());
-        $aksi->handle($this->operator, 'stempel', $png());
+        $gambar = app(GambarSurat::class);
+        $sendiri = (string) $gambar->gabungan($this->kepala->id);
+        $this->assertSame([600, 300], array_slice((array) getimagesize($sendiri), 0, 2), 'Tanpa stempel, gambar hanya tanda tangan setinggi 300 px.');
+        @unlink($sendiri);
+
+        $aksi->handle($this->operator, 'stempel', UploadedFile::fake()->image('stempel.png', 300, 300));
         $gambar = app(GambarSurat::class);
 
         $this->assertStringStartsWith('data:image/png;base64,', (string) $gambar->tandaTangan($this->kepala->id));
         $this->assertNull($gambar->tandaTangan($this->operator->id), 'Hanya untuk pemiliknya.');
+        $this->assertNull($gambar->gabungan($this->operator->id), 'Gambar gabungan hanya untuk pemiliknya.');
+        $gabungan = (string) $gambar->gabungan($this->kepala->id);
+        // Stempel 300 px setinggi tanda tangan, lalu tanda tangan 600 px mulai dari tengah stempel.
+        $this->assertSame([750, 300], array_slice((array) getimagesize($gabungan), 0, 2));
+        @unlink($gabungan);
         $this->assertNotNull($gambar->stempel());
         $this->assertCount(1, Storage::disk('local')->allFiles('stempel'));
         $this->assertSame([], Storage::disk('public')->allFiles());

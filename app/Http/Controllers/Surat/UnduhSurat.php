@@ -5,43 +5,33 @@ namespace App\Http\Controllers\Surat;
 use App\Enums\Surat\StatusSurat;
 use App\Http\Controllers\Controller;
 use App\Models\Surat\Surat;
-use App\Support\Surat\DokumenSurat;
-use App\Support\Surat\PdfSurat;
-use App\Support\Surat\WordSurat;
+use App\Support\Surat\BerkasWord;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Unduhan satu surat sebagai PDF atau Word (alur 11, Unduhan dan arsip). Word hanya untuk surat yang Terbit.
+ * Unduhan berkas Word satu surat (alur 11, Unduhan dan arsip): Draf dari berkas Draf, surat Terbit dan Dibatalkan dari
+ * berkas terbitnya.
  */
 class UnduhSurat extends Controller
 {
     /**
-     * Mengirim PDF. Draf dan surat Dibatalkan bercap, tanpa gambar tanda tangan.
+     * Mengirim berkas Word surat.
      */
-    public function pdf(Surat $surat, DokumenSurat $dokumen, PdfSurat $pdf): Response
+    public function word(Surat $surat, BerkasWord $word): Response
     {
         Gate::authorize('view', $surat);
 
-        [$isi, $ukuran] = $dokumen->susun($surat);
+        $lokasi = $surat->status === StatusSurat::Draf ? $surat->berkas : ($surat->berkas_terbit ?? $surat->berkas);
+        abort_unless(Storage::disk('local')->exists($lokasi), 404);
 
-        return $pdf->buat($isi, $ukuran)->stream($this->namaBerkas($surat).'.pdf');
-    }
-
-    /**
-     * Mengirim berkas Word, lalu menghapus berkas sementaranya.
-     */
-    public function word(Surat $surat, DokumenSurat $dokumen, WordSurat $word): Response
-    {
-        Gate::authorize('view', $surat);
-        abort_unless($surat->status === StatusSurat::Terbit, 404);
-
-        [$isi, $ukuran] = $dokumen->susun($surat);
-
-        return response()->download($word->buat($isi, $ukuran), $this->namaBerkas($surat).'.docx', [
+        return response($word->baca($lokasi), 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
-        ])->deleteFileAfterSend();
+            'Content-Disposition' => 'attachment; filename="'.$this->namaBerkas($surat).'.docx"',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
     }
 
     /**
@@ -49,6 +39,6 @@ class UnduhSurat extends Controller
      */
     private function namaBerkas(Surat $surat): string
     {
-        return $surat->nomor === null ? 'draf-surat-'.$surat->id : 'surat-'.Str::of($surat->nomor)->replace(['/', '\\'], '-')->value();
+        return $surat->nomor === null ? 'draf-surat-'.$surat->id : 'surat-'.Str::of($surat->nomor)->replace(['/', '\\', '"'], '-')->value();
     }
 }

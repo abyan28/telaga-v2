@@ -36,7 +36,7 @@ class SuratPolicy
     }
 
     /**
-     * Mengubah isi Draf.
+     * Mengganti berkas Word Draf.
      */
     public function update(Akun $akun, Surat $surat): bool
     {

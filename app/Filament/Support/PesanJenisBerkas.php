@@ -12,6 +12,9 @@ class PesanJenisBerkas
         'image/png' => 'PNG',
         'image/webp' => 'WebP',
         'application/pdf' => 'PDF',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document' => 'Word (.docx)',
+        // Sebagian pembaca jenis isi mengenali .docx sebagai zip biasa (surat, Task 14.31).
+        'application/zip' => 'Word (.docx)',
     ];
 
     /**
@@ -21,7 +24,7 @@ class PesanJenisBerkas
      */
     public static function untuk(array $jenis): ?string
     {
-        $nama = array_map(fn (string $satu): ?string => self::NAMA[$satu] ?? null, array_values($jenis));
+        $nama = array_values(array_unique(array_map(fn (string $satu): ?string => self::NAMA[$satu] ?? null, array_values($jenis)), SORT_REGULAR));
 
         if ($nama === [] || in_array(null, $nama, true)) {
             return null;

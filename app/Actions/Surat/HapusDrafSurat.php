@@ -7,16 +7,17 @@ use App\Enums\Sistem\AksiLog;
 use App\Enums\Surat\StatusSurat;
 use App\Models\Sistem\Akun;
 use App\Models\Surat\Surat;
+use App\Support\Surat\BerkasWord;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Menghapus surat Draf. Surat yang pernah terbit hanya dapat dibatalkan. Izin `surat.kelola`.
+ * Menghapus surat Draf beserta berkas Word-nya. Surat yang pernah terbit hanya dapat dibatalkan. Izin `surat.kelola`.
  */
 class HapusDrafSurat
 {
-    public function __construct(private CatatLog $catat) {}
+    public function __construct(private CatatLog $catat, private BerkasWord $word) {}
 
     /**
      * Menghapus satu Draf.
@@ -34,6 +35,8 @@ class HapusDrafSurat
 
             $this->catat->handle(AksiLog::SuratHapus, 'menghapus '.mb_lcfirst($surat->sebutan()), $surat, pelaku: $pelaku);
             $surat->delete();
+            $berkas = $surat->berkas;
+            DB::afterCommit(fn () => $this->word->hapus($berkas));
         });
     }
 }

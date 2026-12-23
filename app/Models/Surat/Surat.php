@@ -3,7 +3,6 @@
 namespace App\Models\Surat;
 
 use App\Enums\Surat\StatusSurat;
-use App\Enums\Surat\UkuranKertas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Sistem\Pegawai;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -13,24 +12,26 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Support\Carbon;
 
 /**
- * Satu surat keluar (alur 11). Isi surat yang sudah terbit dibaca dari `isi_terbit`, bukan dari `isi` atau data sumber.
+ * Satu surat keluar (alur 11, Task 14.31). Draf memakai berkas Word `berkas`; surat yang sudah terbit dibaca dari
+ * `berkas_terbit`, yang tidak pernah ditimpa.
  *
  * @property int $id
  * @property int $jenis_surat_id
  * @property int|null $murid_id
  * @property int|null $pegawai_id
- * @property string $isi
- * @property UkuranKertas $ukuran_kertas
+ * @property string $berkas lokasi berkas Word Draf di disk privat
+ * @property list<string>|null $penanda
  * @property StatusSurat $status
  * @property string|null $nomor
  * @property Carbon|null $tanggal_surat
  * @property int|null $penanda_tangan_id
- * @property array{isi: string, kop: array<string, string|null>, ukuran_kertas: string, penanda: array{nama: string, jabatan: string, nuptk?: string}}|null $isi_terbit
+ * @property string|null $berkas_terbit
+ * @property array{penanda: array{nama: string, jabatan: string, nuptk: string}, gambar_ttd: bool}|null $data_terbit
  * @property string|null $pindaian
  * @property string|null $alasan_batal
  */
 #[Table('surat')]
-#[Fillable(['jenis_surat_id', 'murid_id', 'pegawai_id', 'isi', 'ukuran_kertas', 'status', 'nomor', 'tanggal_surat', 'penanda_tangan_id', 'isi_terbit', 'pindaian', 'dibuat_oleh_id', 'diterbitkan_oleh_id', 'terbit_pada', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
+#[Fillable(['jenis_surat_id', 'murid_id', 'pegawai_id', 'berkas', 'penanda', 'status', 'nomor', 'tanggal_surat', 'penanda_tangan_id', 'berkas_terbit', 'data_terbit', 'pindaian', 'dibuat_oleh_id', 'diterbitkan_oleh_id', 'terbit_pada', 'alasan_batal', 'dibatalkan_oleh_id', 'dibatalkan_pada'])]
 class Surat extends Model
 {
     /** @var array<string, mixed> */
@@ -44,10 +45,10 @@ class Surat extends Model
     protected function casts(): array
     {
         return [
-            'ukuran_kertas' => UkuranKertas::class,
             'status' => StatusSurat::class,
             'tanggal_surat' => 'date',
-            'isi_terbit' => 'array',
+            'penanda' => 'array',
+            'data_terbit' => 'array',
             'terbit_pada' => 'datetime',
             'dibatalkan_pada' => 'datetime',
         ];

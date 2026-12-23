@@ -3,25 +3,24 @@
 namespace App\Models\Surat;
 
 use App\Enums\Surat\SumberDataSurat;
-use App\Enums\Surat\UkuranKertas;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Table;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Jenis surat beserta templatenya (alur 11, db jenis_surat).
+ * Jenis surat beserta template Word-nya yang tidak wajib (alur 11, db jenis_surat).
  *
  * @property int $id
  * @property string $nama
  * @property string $kode
  * @property SumberDataSurat $sumber_data
- * @property string $template
- * @property UkuranKertas $ukuran_kertas
+ * @property string|null $template lokasi berkas Word template di disk privat
+ * @property list<string>|null $penanda
  * @property bool $aktif
  */
 #[Table('jenis_surat')]
-#[Fillable(['nama', 'kode', 'sumber_data', 'template', 'ukuran_kertas', 'aktif'])]
+#[Fillable(['nama', 'kode', 'sumber_data', 'template', 'penanda', 'aktif'])]
 class JenisSurat extends Model
 {
     /**
@@ -31,7 +30,7 @@ class JenisSurat extends Model
      */
     protected function casts(): array
     {
-        return ['sumber_data' => SumberDataSurat::class, 'ukuran_kertas' => UkuranKertas::class, 'aktif' => 'boolean'];
+        return ['sumber_data' => SumberDataSurat::class, 'penanda' => 'array', 'aktif' => 'boolean'];
     }
 
     /** @return HasMany<Surat, $this> */

@@ -1061,23 +1061,24 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Wali tidak dapat meminta surat lewat aplikasi dan tidak melihat surat di aplikasi. Wali meminta lewat WhatsApp atau datang ke sekolah, lalu Operator membuatkannya.
 
 ### Jenis surat dan template
-- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, template, sumber data (murid, pegawai, atau tanpa data), dan ukuran kertas bawaan (A4 atau F4).
+- Jenis surat tidak ditetapkan di depan. Admin menambahkan jenis surat dari dalam sistem kapan saja dibutuhkan. Isinya nama, kode jenis untuk nomor surat, sumber data (murid, pegawai, atau tanpa data), dan template berupa berkas Word yang tidak wajib.
 - Jumlah surat per bulan tidak menentu, sehingga tidak ada batas jumlah.
 - Semua surat ditandatangani Kepala RA. Akun Kepala RA yang menandatangani dipilih di pengaturan, lalu nama dari akun itu dan NUPTK dari data pegawainya. Jabatan yang dicetak di atas tanda tangan diambil dari pengaturan Jabatan Penanda Tangan (bawaan "Kepala RA", dapat diisi misalnya "Kepala RA Al Kautsar Klari"), bukan dari data pegawai. Pengaturan yang sama dipakai untuk nama Kepala RA di rapor (lihat bagian 9).
-- Template berisi isian otomatis, misalnya nama murid, NIS, kelas, tempat dan tanggal lahir, nama pegawai, NUPTK, dan jabatan. Daftar isian ditulis di kode.
-- Kop surat diambil dari identitas sekolah di pengaturan, ditulis seperti surat asli sekolah: "NSM : …" dan "Alamat : …". Tabel tanpa garis berisi dua kolom di isi surat (label dan isian, misalnya Nama dan Jabatan) dicetak dengan kolom label selebar tetap, sehingga titik dua sejajar antartabel di PDF dan Word.
-- Template diketik Admin di editor di dalam sistem. Isian otomatis disisipkan lewat tombol, sedangkan kop dan blok tanda tangan dibuat sistem (lihat bagian 6 `docs/arsitektur.md`). Nomor surat diletakkan Admin di template lewat isian Nomor Surat, dan template tanpa isian itu ditolak. Contoh surat sekolah (Surat Keterangan satu anak atau banyak anak, surat permohonan, dan undangan) sudah diterima dan dipakai sebagai acuan tata letak. Tanggal surat yang ditulis di kanan atas sejajar Nomor dibuat Admin di templatenya.
+- Surat dibuat dan disunting di Word (Task 14.31, keputusan pemilik projek 2026-12-21). Template dan berkas surat memuat penanda `${…}` yang diisi sistem, misalnya `${nama_murid}`, `${nis}`, `${kelas}`, `${nama_pegawai}`, dan `${nuptk}`. Daftar penanda ditulis di kode dan tampil di sistem dengan tombol salin, beserta contoh template Word (lihat bagian 6 `docs/arsitektur.md`).
+- Berkas wajib memuat `${nomor}`. Penanda lain yang diisi saat terbit tidak wajib: `${tanggal}` (tanggal terbit), `${ttd}` (gambar tanda tangan dan stempel), `${nama_penanda}`, `${nuptk_penanda}`, dan `${jabatan_penanda}`. Penanda yang tidak dikenal, atau penanda data yang tidak sesuai sumber data jenisnya, ditolak dengan menyebut penandanya.
+- Kop surat, blok tanda tangan, dan ukuran kertas ditulis Admin di template Word, mengikuti surat asli sekolah.
 - Jenis surat yang sudah dipakai tidak dapat dihapus dan sumber datanya tidak dapat diganti. Jenis yang tidak dipakai lagi dinonaktifkan.
 
 ### Pembuatan
 1. Operator memilih jenis surat, lalu memilih murid atau pegawai jika jenis itu memakai data. Pegawai yang dipilih boleh pegawai tanpa akun.
-2. Sistem mengisi template dengan data tersebut. Isi dan ukuran kertasnya (A4 atau F4) masih dapat diubah selama berstatus Draf.
-3. Operator menerbitkan surat. Nomor surat dibuat saat itu.
+2. Jika jenisnya bertemplate, sistem membuat berkas Word Draf dari template dan mengisi penanda datanya. Jika tidak, Operator mengunggah berkas Word sendiri, yang diperiksa dan diisi dengan cara yang sama.
+3. Selama Draf, berkas dapat diunduh, disunting di Word, lalu diunggah ulang. Halaman surat menampilkan penanda yang ditemukan di berkas.
+4. Operator menerbitkan surat. Nomor surat dibuat saat itu.
 
 | Status | Arti |
 |---|---|
-| Draf | Belum bernomor. Isinya dapat diubah. |
-| Terbit | Sudah bernomor. Isinya tidak dapat diubah. |
+| Draf | Belum bernomor. Berkasnya dapat diganti. |
+| Terbit | Sudah bernomor. Berkas terbitnya tidak dapat diubah. |
 | Dibatalkan | Wajib diisi alasannya |
 
 ### Nomor surat
@@ -1091,15 +1092,15 @@ Izin bawaan untuk bagian ini ada di bagian 1.
 - Format nomor disimpan di pengaturan. Bagian tetap `RA.10.15.027` dan susunan bagiannya dapat diubah Admin. Perubahan format tidak mengubah nomor surat yang sudah terbit. Format wajib memuat nomor urut, bulan, dan tahun, agar nomor tidak berulang setelah nomor urut mulai lagi.
 
 ### Terbit dan pembatalan
-- Saat terbit, sistem menyimpan salinan isi surat beserta nama dan NUPTK penanda tangan. Perubahan template atau data sumber sesudahnya tidak mengubah surat yang sudah terbit.
+- Saat terbit, sistem mengisi nomor, tanggal, data penanda tangan, dan `${ttd}` di berkas Draf, lalu menyimpannya sebagai berkas terbit yang tidak pernah ditimpa, beserta nama, jabatan, dan NUPTK penanda tangan. Perubahan template, data sumber, atau pengaturan sesudahnya tidak mengubah surat yang sudah terbit.
 - Surat yang salah dibatalkan dengan alasan, lalu dibuat surat baru dengan nomor baru.
 - Penerbitan dan pembatalan dicatat di log.
 
 ### Unduhan dan arsip
-- Surat yang terbit dapat diunduh sebagai PDF dan Word. Blok tanda tangan memuat kota dan tanggal, jabatan, ruang tanda tangan, dan nama penanda tangan (biasa, tanpa garis bawah) tanpa baris nomor induk pegawai, mengikuti surat asli sekolah (foto contoh surat, keputusan pemilik projek 2026-12-09). NUPTK tetap dapat dipakai di isi surat lewat isian NUPTK. Surat itu ditambah gambar tanda tangan Kepala RA dan gambar stempel sekolah yang tercetak otomatis (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai untuk membuat PDF surat. Hanya tanda tangan Kepala RA yang berupa gambar.
-- Gambar tanda tangan dicatat sebagai milik penanda tangan saat diunggah, dan hanya dicetak pada surat yang penanda tangannya sama. Setelah Kepala RA berganti, gambar baru harus diunggah. Tanpa gambar yang cocok, PDF menyisakan ruang untuk tanda tangan basah.
-- Surat Draf dan surat yang dibatalkan hanya dapat diunduh sebagai PDF bercap DRAF atau DIBATALKAN, tanpa gambar tanda tangan dan stempel. Berkas Word tidak memuat kedua gambar itu.
-- Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah pindaian surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
+- Surat diunduh sebagai berkas Word: Draf dari berkas Draf, surat Terbit dan Dibatalkan dari berkas terbitnya. Sistem tidak membuat PDF surat; PDF dibuat Operator dari Word bila perlu.
+- `${ttd}` diganti gambar tanda tangan Kepala RA yang ditimpa gambar stempel sekolah (keputusan Kepala RA, 2026-12-07). Kedua gambar PNG diunggah Operator atau Kepala RA di Pengaturan, disimpan privat, dan hanya dipakai saat surat terbit. Hanya tanda tangan Kepala RA yang berupa gambar.
+- Gambar tanda tangan dicatat sebagai milik penanda tangan saat diunggah, dan hanya ditempel pada surat yang penanda tangannya sama. Setelah Kepala RA berganti, gambar baru harus diunggah. Tanpa gambar yang cocok, `${ttd}` diganti ruang kosong untuk tanda tangan basah.
+- Berkas Word dapat diedit di luar sistem, sehingga surat yang dikirim bisa berbeda dari salinan di sistem. Operator boleh mengunggah scan atau PDF surat yang sudah ditandatangani ke arsip surat itu. Unggahan ini tidak wajib.
 - Arsip surat keluar dapat dicari menurut tanggal, jenis, nomor, murid, atau pegawai. Surat tentang seorang murid juga tampil di halaman data murid tersebut.
 
 ## 12. Notifikasi

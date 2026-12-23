@@ -69,7 +69,7 @@ Kata sandi semuanya `password`.
 
 Pegawai tanpa akun: **Penjaga Contoh**, **Suharto**, **Ratmini**, **Anwar Sanusi**, **Mulyani**, dan **Dwi Astuti**.
 
-**Berkas untuk uji unggah** ada di `pengujian/uji-total/`: `foto.jpg` (sah), `palsu.jpg` (bukan gambar), `besar.jpg` (terlalu besar), `dokumen.pdf`, `ttd.png`, `stempel.png`.
+**Berkas untuk uji unggah** ada di `pengujian/uji-total/`: `foto.jpg` (sah), `palsu.jpg` (bukan gambar), `besar.jpg` (terlalu besar), `dokumen.pdf`, `ttd.png`, `stempel.png`, dan berkas Word surat: `surat-murid.docx` (template surat murid yang sah), `surat-pegawai.docx` (template surat pegawai yang sah), `surat-tanpa-nomor.docx` (tanpa `${nomor}`), `surat-penanda-salah.docx` (memuat `${nama_siswa}` dan `${nama_pegawai}`), dan `surat-makro.docm`.
 
 **Berpindah akun:** keluar dulu lewat menu avatar, atau pakai jendela penyamaran.
 
@@ -342,8 +342,8 @@ Kata sandi semua akun di bagian ini `password`.
 ### C12. Pegawai tanpa akun: tampil di mana 💻 [done]
 
 1. ✅ `operator`, Pegawai, unduh Excel Daftar GTK dan Excel Papan Data. → Pegawai tanpa akun ikut.
-2. `admin`, Surat, Jenis Surat, Tambah: Nama `Surat Keterangan Pegawai`, Kode di Nomor Surat `SKP`, Sumber Data `Data pegawai`, Ukuran Kertas biarkan `A4`, Aktif menyala. Template: ketik `Nomor: `, sisipkan isian **Nomor Surat**; baris baru, ketik `Dengan ini menerangkan bahwa `, sisipkan **Nama Pegawai**, ketik `, jabatan `, sisipkan **Jabatan**, ketik `, adalah pegawai `, sisipkan **Nama Sekolah**, ketik `.`. Isian disisipkan lewat tombol **Sisipkan isian** di bilah editor, bukan diketik. Simpan.
-3. ✅ `operator`, Surat, buat surat jenis itu untuk **Suharto**. → Pratinjau bercap DRAF berisi nama dan jabatannya.
+2. `admin`, Surat, Jenis Surat, Tambah: Nama `Surat Keterangan Pegawai`, Kode di Nomor Surat `SKP`, Sumber Data `Data pegawai`, Aktif menyala, Template Word `surat-pegawai.docx`. Simpan.
+3. ✅ `operator`, Surat, buat surat jenis itu untuk **Suharto**, lalu Unduh Word. → Berkas Draf berisi nama dan jabatan Suharto; `${nomor}` masih tertulis apa adanya.
 4. ❌ Absensi Pegawai, cari `Suharto` di Kehadiran Harian; lalu sebagai `kepala` di Rekap Bulanan. → Tidak ada.
 
 ### C13. Membuat akun dari baris pegawai 💻 [done]
@@ -518,19 +518,23 @@ Kerjakan sesudah C24 sampai C27, karena periodenya ditutup di sini.
 6. ✅ Tarik. → Hilang dari portal, tetap tersimpan.
 7. ✅ Buat Pengumuman lagi: Judul `Bekal Kelas A1`, Isi `Besok anak membawa bekal.`, Penerima `Per kelas`, Kelas `A1`, terbitkan. ❌ Masuk `wali07` (anak di B1) → tidak tampil.
 
-### C32. Surat 💻 [done]
+### C32. Surat dari Word 💻
 
 Kerjakan sesudah B6 langkah 4 dan B7.
 
-1. ❌ `admin`, Jenis Surat, Tambah: Nama `Surat Uji`, Kode `SU`, Sumber Data `Tanpa data`, Ukuran Kertas `A4`, template ketik `Surat tanpa nomor.` (tanpa menyisipkan Nomor Surat), simpan. → Ditolak.
-2. ✅ Jenis Surat, Tambah: Nama `Surat Keterangan Aktif`, Kode di Nomor Surat `SKA`, Sumber Data `Data murid`, Ukuran Kertas `A4`, Aktif menyala. Template: ketik `Nomor: `, sisipkan isian **Nomor Surat**; baris baru, ketik `Yang bertanda tangan di bawah ini, `, sisipkan **Nama Kepala RA**, ketik ` menerangkan bahwa `, sisipkan **Nama Murid**, ketik `, NIS `, sisipkan **NIS**, ketik `, kelas `, sisipkan **Kelas**, ketik `, adalah murid aktif `, sisipkan **Nama Sekolah**, ketik ` tahun ajaran `, sisipkan **Tahun Ajaran**, ketik `.`. Isian disisipkan lewat tombol **Sisipkan isian** di bilah editor. Simpan, lalu Pratinjau. → Sama dengan hasil jadinya.
-3. ✅ `operator`, Buat Surat untuk `Aisyah Putri Contoh`. → Pratinjau dan draf tanpa nomor. Ubah Isi.
-4. ✅ Terbitkan. → Bernomor `001/RA.10.15.027/SKA/…`; Unduh PDF memuat tanda tangan dan stempel; Unduh Word tanpa keduanya.
-5. ❌ Coba ubah atau hapus surat Terbit. → Tidak tersedia.
-6. ❌ Batalkan Surat tanpa alasan. → Ditolak. ✅ Dengan alasan → PDF bercap DIBATALKAN.
-7. ✅ Terbitkan surat baru. → Nomor berikutnya, nomor lama tidak dipakai ulang.
-8. ✅ Unggah Scan Surat (`dokumen.pdf`), Lihat. → Surat juga tampil di profil Aisyah.
-9. ❌ Jenis Surat: hapus jenis yang sudah dipakai. → Ditolak.
+1. ❌ `admin`, Surat, Jenis Surat, Tambah: Nama `Surat Uji`, Kode `SU`, Sumber Data `Tanpa data`, Template Word `surat-tanpa-nomor.docx`, simpan. → Ditolak: "Berkas Word wajib memuat penanda ${nomor}…".
+2. ❌ Ganti Template Word dengan `surat-makro.docm`. → Ditolak: hanya .docx.
+3. ❌ Nama `Surat Keterangan Aktif`, Kode `SKA`, Sumber Data `Data murid`, Template Word `surat-penanda-salah.docx`, simpan. → Ditolak dan pesannya menyebut `${nama_siswa}`.
+4. ✅ Template Word `surat-murid.docx`, Aktif menyala, simpan. → Tersimpan. Di kanan isian ada kartu Penanda; klik ikon salin di `${nama_murid}` → ikon berubah menjadi centang sesaat dan teksnya tersalin. Unduh Contoh Template → berkas `contoh-template-surat-murid.docx` terunduh.
+5. ✅ `operator`, Surat Keluar, Buat Surat: jenis `Surat Keterangan Aktif`, murid `Aisyah Putri Contoh`. → Langsung ke halaman surat berstatus Draf; kartu Penanda di Berkas menyebut `${nomor}` dan `${ttd}` "Diisi saat terbit". Unduh Word → nama Aisyah dan kelasnya sudah terisi, `${nomor}` belum.
+6. ✅ Buka berkas Draf itu di Word, tambah kalimat `Surat ini berlaku tiga bulan.`, simpan, lalu Ganti Berkas dengan berkas itu. → Tersimpan; Unduh Word memuat kalimat baru.
+7. ✅ Terbitkan. → Bernomor `001/RA.10.15.027/SKA/…`; Unduh Word memuat nomor, tanggal hari ini, nama Kepala RA, serta gambar tanda tangan yang ditimpa stempel di tempat `${ttd}`.
+8. ❌ Coba ganti berkas atau hapus surat Terbit. → Tidak tersedia.
+9. ❌ Batalkan Surat tanpa alasan. → Ditolak. ✅ Dengan alasan `Salah tulis` → status Dibatalkan, Unduh Word tetap memberi berkas yang terbit.
+10. ✅ Buat surat baru untuk Aisyah dan terbitkan. → Nomor berikutnya, nomor lama tidak dipakai ulang.
+11. ✅ Unggah Scan Surat (`dokumen.pdf`), Lihat. → Surat juga tampil di profil Aisyah.
+12. ✅ Jenis Surat, Tambah: Nama `Undangan Rapat`, Kode `UND`, Sumber Data `Tanpa data`, tanpa Template Word, simpan. Sebagai `operator`, Buat Surat jenis itu. ❌ Tanpa berkas → ditolak "Unggah berkas Word…". ❌ Dengan `surat-murid.docx` → ditolak karena memuat penanda murid. ✅ Klik Unduh Contoh Template di kartu Penanda, lalu unggah berkas itu → Draf dibuat.
+13. ❌ Jenis Surat: hapus `Surat Keterangan Aktif` yang sudah dipakai. → Ditolak.
 
 ### C33. Berita 💻 [done]
 

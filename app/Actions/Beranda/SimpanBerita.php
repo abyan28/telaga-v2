@@ -10,8 +10,8 @@ use App\Enums\Sistem\AksiLog;
 use App\Enums\Sistem\JenisBerkas;
 use App\Models\Beranda\Berita;
 use App\Models\Sistem\Akun;
+use App\Support\Beranda\HtmlBerita;
 use App\Support\Berkas\BerkasTersimpan;
-use App\Support\Surat\HtmlSurat;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -49,7 +49,7 @@ class SimpanBerita
             'isi.max' => 'Isi berita terlalu panjang.',
         ], ['judul' => 'Judul'])->validate();
 
-        $isi = HtmlSurat::bersihkan($isian['isi']);
+        $isi = HtmlBerita::bersihkan($isian['isi']);
 
         if (trim(str_replace("\u{00A0}", ' ', html_entity_decode(strip_tags($isi), ENT_QUOTES | ENT_HTML5))) === '') {
             throw ValidationException::withMessages(['isi' => 'Isi berita wajib diisi.']);

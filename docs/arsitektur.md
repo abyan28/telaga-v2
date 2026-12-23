@@ -222,7 +222,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 - Pengecualian: logo sekolah dan berkas situs web (foto pembuka, karya anak, foto berita, foto galeri, dan foto kartu) disimpan di folder publik, karena tampil di landing page untuk siapa saja.
 - Kode memakai `Storage` Laravel, sehingga pindah ke penyimpanan awan (misalnya Cloudflare R2) cukup dengan mengubah pengaturan.
 - Nama berkas di disk dibuat acak. Nama asli dari pengguna hanya disimpan di database untuk ditampilkan.
-- PDF rapor, PDF surat, dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas dan buku induk disimpan sementara 24 jam (bagian 6).
+- Berkas Word surat (template, Draf, dan terbit) disimpan privat (bagian 6, Template surat). PDF rapor dan Excel ekspor tidak disimpan. Semuanya dibuat saat diunduh dari data yang tersimpan. Pengecualian: PDF rapor satu kelas dan buku induk disimpan sementara 24 jam (bagian 6).
 
 ### Format dan batas ukuran unggah
 
@@ -231,6 +231,7 @@ Hak `UPDATE` dan `DELETE` akun database pada tabel `log_aktivitas` tidak dicabut
 | Foto kegiatan untuk lampiran rapor | JPG, PNG, WebP | 10 MB |
 | Dokumen PPDB, KK dan akta murid, bukti transfer, lampiran pengajuan izin murid dan pegawai, nota kas, pindaian surat | JPG, PNG, WebP, PDF | 5 MB |
 | Foto anak (dokumen PPDB), foto pegawai | JPG, PNG, WebP | 5 MB |
+| Template surat dan berkas Word surat | DOCX tanpa makro | 5 MB |
 | Lampiran pengumuman | JPG, PNG, WebP, PDF | 5 MB, paling banyak 5 berkas per pengumuman |
 | Logo sekolah | PNG, JPG | 1 MB |
 | Foto pembuka, foto berita, foto galeri, foto kartu Pembiasaan Islami dan Fasilitas | JPG, PNG, WebP | 10 MB |
@@ -279,7 +280,7 @@ Berkas di disk dan baris di database tidak boleh berselisih, misalnya berkas ter
 | Bukti transfer, sekitar 150 per bulan | 550 MB |
 | Foto kegiatan, 6 kelas × 2 semester × sekitar 60 foto | 150 MB |
 | Dokumen PPDB, sekitar 60 pendaftar | 100 MB |
-| Lampiran pengajuan, nota, lampiran pengumuman, pindaian surat | 200 MB |
+| Lampiran pengajuan, nota, lampiran pengumuman, pindaian surat, berkas Word surat | 200 MB |
 | Foto berita dan galeri, sekitar 100 | 30 MB |
 | Total | sekitar 1 GB |
 
@@ -294,7 +295,7 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 |---|---|---|
 | PDF | `barryvdh/laravel-dompdf` 3.1.2 ke atas | Versi pertama yang mendukung Laravel 13. Halaman disusun dengan HTML dan CSS sederhana. |
 | Gabung PDF | `setasign/fpdi` dengan `setasign/fpdf` | Menyatukan PDF per murid menjadi PDF satu kelas |
-| Word | PhpWord 1.4 ke atas | Mengubah HTML menjadi `.docx` |
+| Word | PhpWord 1.4 ke atas | `TemplateProcessor` membaca dan mengisi penanda `${…}` di berkas Word surat; contoh template dibuat dengan penulis Word2007 |
 | Excel | PhpSpreadsheet, tanpa paket pembungkus | Data TELAGA kecil, sekitar 200 baris |
 | Unduh Data di kartu datatable panel staf | OpenSpout (sudah terpasang sebagai dependensi Filament) | Berkas `.xlsx` sederhana: satu baris judul tebal lalu isi tabel, paling banyak 5.000 baris. Ekspor berformat khusus (EMIS, laporan) tetap memakai PhpSpreadsheet |
 
@@ -302,12 +303,14 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 - Template di `referensi/` tidak memuat tulisan Arab. Jika kelak dibutuhkan, alat PDF diganti ke mPDF, karena dompdf tidak dapat menyusun huruf Arab dengan benar.
 
 ### Template surat
-- Template diketik Admin di editor di dalam sistem, bukan diunggah sebagai berkas Word. Berkas Word tidak dapat diubah menjadi PDF yang rapi tanpa LibreOffice, dan isi surat Draf harus dapat diubah di sistem.
-- Editor memakai TipTap, dengan tombol tebal, miring, garis bawah, perataan, daftar, dan tabel. Tampilannya diatur di `docs/ui-ux.md`.
-- Isian otomatis disisipkan lewat tombol "Sisipkan isian" dan tampil sebagai label di editor, sehingga tidak dapat salah ketik. Daftar isian ditulis di kode.
-- Template disimpan sebagai HTML. Kop surat dan blok tanda tangan tidak ditulis di template, tetapi dibuat sistem dari pengaturan, agar semua surat seragam. Blok tanda tangan memuat gambar tanda tangan Kepala RA dan gambar stempel dari Pengaturan (PNG privat, hanya dipakai di PDF surat).
-- Satu isi surat menghasilkan PDF dan Word. Word memakai format yang lebih sederhana dan dimaksudkan untuk diedit di luar sistem.
-- Ukuran kertas (A4 atau F4) dipilih Operator per surat. Jenis surat hanya menentukan pilihan bawaannya.
+- Surat dibuat dan disunting di Word, bukan di editor sistem (Task 14.31). Template jenis surat berupa berkas `.docx` yang diunggah Admin dan tidak wajib; jenis tanpa template mengharuskan Operator mengunggah berkas Word setiap membuat surat.
+- Isian otomatis ditulis sebagai penanda `${kunci}`, misalnya `${nama_murid}`. Daftar penanda ditulis di `App\Support\Surat\PenandaSurat` dan tampil di halaman Jenis Surat dan Buat Surat dengan tombol salin, beserta contoh template Word buatan sistem. Penanda yang dipecah Word menjadi beberapa bagian tetap terbaca karena `TemplateProcessor` menyatukannya.
+- Berkas wajib memuat `${nomor}`. Penanda yang tidak dikenal, atau penanda data yang tidak sesuai sumber data jenisnya, ditolak dengan menyebut penandanya.
+- Penanda data (sekolah, murid, pegawai) diisi saat Draf dibuat atau berkasnya diganti. `${nomor}`, `${tanggal}`, `${nama_penanda}`, `${jabatan_penanda}`, `${nuptk_penanda}`, dan `${ttd}` diisi saat terbit. `${ttd}` diganti gambar tanda tangan Kepala RA yang ditimpa stempel (digabung dengan GD, tinggi 2,2 cm bila penandanya tidak menyebut ukuran seperti `${ttd:5cm:2cm}`) hanya bila pemilik gambar sama dengan penanda tangan; selain itu diganti ruang kosong untuk tanda tangan basah.
+- Kop surat dan blok tanda tangan ditulis Admin di template. Ukuran kertas mengikuti berkas Word. Sistem tidak membuat PDF surat, karena Word tidak dapat diubah menjadi PDF yang rapi tanpa LibreOffice. PDF dibuat Operator dari Word bila perlu, dan scan atau PDF final dapat diunggah sebagai Scan Surat.
+- Keamanan berkas: hanya `.docx` sampai 5 MB. Berkas `.doc`, `.docm`, berkas dengan tipe isi bermakro atau `vbaProject.bin`, berkas bukan zip, dan zip tanpa `word/document.xml` ditolak. Zip dibatasi 500 entri, 40 MB setelah dibuka, dan rasio 100 untuk entri di atas 1 MB. Semua berkas disimpan privat di `surat/template`, `surat/draf`, dan `surat/terbit`, dan hanya diunduh lewat aplikasi dengan izin.
+- Berkas terbit disimpan terpisah dan tidak pernah ditimpa, sehingga perubahan template, data murid, atau pengaturan tidak mengubah surat yang sudah terbit.
+- Editor TipTap tetap dipakai untuk isi berita (`App\Filament\Support\EditorTeks`), dan HTML-nya dibersihkan `App\Support\Beranda\HtmlBerita`.
 
 ### PDF rapor
 - Kertas A4 tegak. Margin mengikuti template rapor: atas 2 cm, kanan 2 cm, bawah 2,7 cm, kiri 2,54 cm. Huruf Arimo 12 pt untuk isi, judul rapor Tinos (Times New Roman) tebal 14 pt, mengikuti template Word. Latar halaman rapor (ikon sekolah yang dipudarkan) dan gambar anak-anak di tengah kaki halaman dipasang di setiap halaman; halaman Dokumentasi Kegiatan memakai latar sendiri (confetti, judulnya sudah menyatu di gambar). Latar dapat diganti Operator di halaman Tampilan Rapor (disimpan privat, bawaannya di `resources/img/rapor/`).
@@ -326,7 +329,6 @@ Shared hosting tidak dapat menjalankan Chromium atau LibreOffice, sehingga semua
 
 | PDF | Kertas |
 |---|---|
-| Surat | A4 atau F4, dipilih per surat |
 | Kuitansi | A5 mendatar. Sekolah tidak punya bentuk kuitansi sendiri, sehingga dipakai bentuk standar: kop sekolah, nomor kuitansi, tanggal, nama murid, rincian tagihan yang dibayar, jumlah dalam angka dan huruf, cara bayar, dan kotak Pengesahan berisi nama Bendahara beserta tanggal dan jam sah. Kuitansi elektronik: tanpa tanda tangan dan stempel, logo dari Pengaturan. |
 | Tanda terima pembagian tabungan | A4 tegak: kop sekolah di setiap halaman, judul, tahun ajaran, kelas dan wali kelasnya, tabel anak (saldo, potongan beserta tagihannya, diterima, nama penerima, tanda tangan), baris Jumlah, tanda tangan Kepala RA dari pengaturan penanda tangan, dan nomor halaman. |
 | Laporan dan rekap | A4, mendatar untuk tabel yang lebar |

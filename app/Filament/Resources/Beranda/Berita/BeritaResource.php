@@ -10,7 +10,7 @@ use App\Filament\Resources\Beranda\Berita\Pages\DaftarBerita;
 use App\Filament\Resources\Beranda\Berita\Pages\UbahBerita;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\Datatable;
-use App\Filament\Support\EditorSurat;
+use App\Filament\Support\EditorTeks;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Beranda\Berita;
@@ -72,7 +72,7 @@ class BeritaResource extends Resource
                             ->disk('public')
                             ->visibility('public')
                             ->storeFiles(false),
-                        EditorSurat::make('isi')->label('Isi'),
+                        EditorTeks::make('isi')->label('Isi'),
                     ]),
                 View::make('filament.situs.lembar-pratinjau'),
             ]),

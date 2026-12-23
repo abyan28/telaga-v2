@@ -3,12 +3,12 @@
 namespace App\Filament\Resources\Surat\Surat\Pages;
 
 use App\Actions\Surat\BatalkanSurat;
+use App\Actions\Surat\GantiBerkasDraf;
 use App\Actions\Surat\HapusDrafSurat;
 use App\Actions\Surat\SimpanPindaianSurat;
 use App\Actions\Surat\TerbitkanSurat;
 use App\Enums\Sistem\JenisBerkas;
 use App\Enums\Surat\StatusSurat;
-use App\Enums\Surat\UkuranKertas;
 use App\Filament\Pages\Beranda\Beranda;
 use App\Filament\Resources\Surat\Surat\SuratResource;
 use App\Filament\Support\AksiKartu;
@@ -17,11 +17,9 @@ use App\Filament\Support\DenganTabAsal;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Surat\Surat;
-use App\Support\Surat\DokumenSurat;
-use App\Support\Surat\HtmlSurat;
+use App\Support\Surat\PenandaSurat;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
-use Filament\Actions\EditAction;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Textarea;
 use Filament\Infolists\Components\TextEntry;
@@ -33,10 +31,10 @@ use Filament\Schemas\Schema;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\HtmlString;
 
 /**
- * Halaman satu surat: rincian, isi, penerbitan, pembatalan, unduhan, dan pindaian.
+ * Halaman satu surat: rincian, penanda di berkas Word, penggantian berkas Draf, penerbitan, pembatalan, unduhan, dan
+ * pindaian (Task 14.31).
  */
 class LihatSurat extends ViewRecord
 {
@@ -107,16 +105,34 @@ class LihatSurat extends ViewRecord
                 TextEntry::make('tanggal_surat')->label('Tanggal Surat')->date('d/m/Y')->placeholder('-'),
                 TextEntry::make('jenis.nama')->label('Jenis'),
                 TextEntry::make('perihal')->label('Murid atau Pegawai')->state(fn (): ?string => $this->surat()->perihalNama())->placeholder('-'),
-                TextEntry::make('ukuran_kertas')->label('Kertas')->formatStateUsing(fn (UkuranKertas $state): string => $state->label()),
                 TextEntry::make('alasan_batal')->label('Alasan Batal')->columnSpanFull()->visible(fn (): bool => $this->surat()->status === StatusSurat::Dibatalkan),
             ]),
-            Section::make('Isi Surat')->icon('lucide-file-text')
-                ->description('Tampilan ringkas. Bentuk cetaknya dilihat lewat Unduh PDF.')
+            Section::make('Penanda di Berkas')->icon('lucide-braces')->columns(2)
+                ->description(fn (): string => $this->surat()->status === StatusSurat::Draf
+                    ? 'Penanda yang ditemukan di berkas Word. Penanda data sudah diisi di berkas Draf; penanda terbit diisi saat surat diterbitkan.'
+                    : 'Penanda yang ditemukan di berkas Word. Semuanya sudah diisi di berkas terbit.')
                 ->schema([
-                    TextEntry::make('isi_tampil')->hiddenLabel()->prose()
-                        ->state(fn (): HtmlString => new HtmlString(HtmlSurat::untukCetak(HtmlSurat::bersihkan(app(DokumenSurat::class)->susun($this->surat())[0]['isi'])))),
+                    TextEntry::make('penanda_terbit')
+                        ->label(fn (): string => $this->surat()->status === StatusSurat::Draf ? 'Diisi saat terbit' : 'Sudah diisi saat terbit')
+                        ->badge()->color('info')->placeholder('Tidak ada.')
+                        ->state(fn (): array => $this->penandaDiBerkas(terbit: true)),
+                    TextEntry::make('penanda_data')->label('Diisi dari data')
+                        ->badge()->color('gray')->placeholder('Tidak ada.')
+                        ->state(fn (): array => $this->penandaDiBerkas(terbit: false)),
                 ]),
         ]);
+    }
+
+    /**
+     * Penanda di berkas surat, `${kunci}` beserta labelnya, dipilah menurut waktu pengisiannya.
+     *
+     * @return list<string>
+     */
+    private function penandaDiBerkas(bool $terbit): array
+    {
+        $daftar = array_filter($this->surat()->penanda ?? [], fn (string $penanda): bool => PenandaSurat::saatTerbit($penanda) === $terbit);
+
+        return array_values(array_map(fn (string $penanda): string => '${'.$penanda.'} '.PenandaSurat::label($penanda), $daftar));
     }
 
     /**
@@ -128,6 +144,7 @@ class LihatSurat extends ViewRecord
     {
         return [
             Action::make('terbitkan')->label('Terbitkan')->icon('lucide-send')
+                ->extraAttributes([AksiKartu::UTAMA => true])
                 ->visible(fn (): bool => Gate::allows('terbitkan', $this->surat()))
                 ->requiresConfirmation()
                 ->modalHeading('Terbitkan surat ini?')
@@ -138,13 +155,9 @@ class LihatSurat extends ViewRecord
                     Notification::make()->success()->title("Surat terbit dengan nomor {$surat->nomor}.")->send();
                     $this->redirect(SuratResource::getUrl('view', ['record' => $surat]), navigate: true);
                 }),
-            Action::make('pdf')->label('Unduh PDF')->icon('lucide-download')->color('gray')
-                ->url(fn (): string => route('surat.pdf', $this->surat()), shouldOpenInNewTab: true),
             Action::make('word')->label('Unduh Word')->icon('lucide-file-down')->color('gray')
-                ->visible(fn (): bool => $this->surat()->status === StatusSurat::Terbit)
-                ->url(fn (): string => route('surat.word', $this->surat()), shouldOpenInNewTab: true),
-            EditAction::make()->label('Ubah Isi')->icon('lucide-pen')
-                ->visible(fn (): bool => Gate::allows('update', $this->surat())),
+                ->url(fn (): string => route('surat.word', $this->surat())),
+            $this->aksiGantiBerkas(),
             Action::make('lihatPindaian')->label('Lihat Scan Surat')->icon('lucide-paperclip')->color('gray')
                 ->visible(fn (): bool => filled($this->surat()->pindaian))
                 ->url(fn (): string => route('berkas', ['jenis' => 'pindaian-surat', 'id' => $this->surat()->id, 'v' => md5((string) $this->surat()->pindaian)]), shouldOpenInNewTab: true),
@@ -161,6 +174,30 @@ class LihatSurat extends ViewRecord
                 })
                 ->successRedirectUrl(SuratResource::getUrl()),
         ];
+    }
+
+    /**
+     * Jendela ganti berkas Word Draf dengan hasil suntingan di Word.
+     */
+    private function aksiGantiBerkas(): Action
+    {
+        return Action::make('gantiBerkas')->label('Ganti Berkas')->icon('lucide-file-up')->color('gray')
+            ->visible(fn (): bool => Gate::allows('update', $this->surat()))
+            ->modalHeading('Ganti Berkas Word')
+            ->modalDescription('Unduh berkas Draf, sunting di Word, lalu unggah di sini. Penanda datanya diisi lagi, dan ${nomor} tetap wajib ada.')
+            ->modalSubmitActionLabel('Ganti Berkas')
+            ->schema([
+                SuratResource::unggahWord('berkas')->label('Berkas Word')->required()->helperText('Berkas .docx, paling besar 5 MB.'),
+            ])
+            ->action(function (array $data): void {
+                $berkas = SuratResource::unggahan($data['berkas'] ?? null);
+                if ($berkas === null) {
+                    return;
+                }
+                JalankanAksi::coba(fn () => app(GantiBerkasDraf::class)->handle(JalankanAksi::pelaku(), $this->surat(), $berkas));
+                $this->surat()->refresh();
+                Notification::make()->success()->title('Berkas Draf diganti.')->send();
+            });
     }
 
     /**

@@ -11,7 +11,7 @@ use Filament\Resources\Pages\CreateRecord;
 use Illuminate\Database\Eloquent\Model;
 
 /**
- * Halaman Buat Surat: membuat Draf, lalu membuka isinya untuk diperiksa.
+ * Halaman Buat Surat: membuat Draf dari template atau berkas Word unggahan, lalu membuka halaman suratnya.
  */
 class BuatSurat extends CreateRecord
 {
@@ -30,6 +30,8 @@ class BuatSurat extends CreateRecord
      */
     protected function handleRecordCreation(array $data): Model
     {
+        $data['berkas'] = SuratResource::unggahan($data['berkas'] ?? null);
+
         return JalankanAksi::coba(fn () => app(BuatDrafSurat::class)->handle(JalankanAksi::pelaku(), $data));
     }
 
@@ -42,11 +44,11 @@ class BuatSurat extends CreateRecord
     }
 
     /**
-     * Langsung ke isi Draf.
+     * Langsung ke halaman surat: penanda di berkas, unduh, ganti berkas, dan terbitkan.
      */
     protected function getRedirectUrl(): string
     {
-        return SuratResource::getUrl('edit', ['record' => $this->getRecord()]);
+        return SuratResource::getUrl('view', ['record' => $this->getRecord()]);
     }
 
     /**

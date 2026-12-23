@@ -4,21 +4,18 @@ namespace App\Filament\Resources\Surat\JenisSurat;
 
 use App\Actions\Surat\HapusJenisSurat;
 use App\Enums\Surat\SumberDataSurat;
-use App\Enums\Surat\UkuranKertas;
 use App\Filament\Clusters\MenuSurat;
 use App\Filament\Forms\Select;
 use App\Filament\Resources\Surat\JenisSurat\Pages\BuatJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\Pages\DaftarJenisSurat;
 use App\Filament\Resources\Surat\JenisSurat\Pages\UbahJenisSurat;
+use App\Filament\Resources\Surat\Surat\SuratResource;
 use App\Filament\Support\AksiBaris;
 use App\Filament\Support\AksiKartu;
 use App\Filament\Support\Datatable;
-use App\Filament\Support\EditorSurat;
 use App\Filament\Support\JalankanAksi;
 use App\Filament\Support\ValidasiPeramban;
 use App\Models\Surat\JenisSurat;
-use App\Support\Surat\IsianSurat;
-use App\Support\Surat\PratinjauSurat;
 use BackedEnum;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
@@ -26,11 +23,9 @@ use Filament\Actions\EditAction;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
-use Filament\Schemas\Components\Grid;
 use Filament\Schemas\Components\Group;
 use Filament\Schemas\Components\Section;
 use Filament\Schemas\Components\Utilities\Get;
-use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
 use Filament\Tables\Columns\IconColumn;
 use Filament\Tables\Columns\TextColumn;
@@ -38,7 +33,8 @@ use Filament\Tables\Table;
 use Illuminate\Support\Facades\Gate;
 
 /**
- * Tab Jenis Surat (alur 11): template diketik di editor. Aturannya ada di SimpanJenisSurat dan HapusJenisSurat.
+ * Tab Jenis Surat (alur 11, Task 14.31): nama, kode, sumber data, dan template Word yang tidak wajib. Aturannya ada di
+ * SimpanJenisSurat dan HapusJenisSurat.
  */
 class JenisSuratResource extends Resource
 {
@@ -59,34 +55,29 @@ class JenisSuratResource extends Resource
     protected static ?int $navigationSort = 2;
 
     /**
-     * Formulir tambah dan ubah jenis surat.
+     * Formulir tambah dan ubah jenis surat: isian di kiri, kartu Penanda di kanan.
      */
     public static function form(Schema $schema): Schema
     {
-        // Isian di kiri, panel Pratinjau di kanan (ui 2).
-        return $schema->columns(1)->components([
-            Grid::make(1)->extraAttributes(['class' => 'telaga-berpratinjau'])->schema([
-                Group::make([
-                    Section::make('Jenis Surat')->icon('lucide-file-cog')->columns(2)->schema([
-                        TextInput::make('nama')->label('Nama')->placeholder('Surat Keterangan Aktif')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
-                        TextInput::make('kode')->label('Kode di Nomor Surat')->placeholder('SKA')->required()->maxLength(10)
-                            ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[A-Za-z0-9.\-]+', 'title' => 'Huruf, angka, titik, dan tanda hubung.', 'autocapitalize' => 'characters'])),
-                        Select::make('sumber_data')->label('Sumber Data')->options(SumberDataSurat::pilihan())->default(SumberDataSurat::Murid->value)->required()->selectablePlaceholder(false)->live()
-                            ->helperText('Menentukan isian yang dapat disisipkan, dan apakah murid atau pegawai dipilih saat surat dibuat.'),
-                        Select::make('ukuran_kertas')->label('Ukuran Kertas Bawaan')->options(UkuranKertas::pilihan())->default(UkuranKertas::A4->value)->required()->selectablePlaceholder(false)->live(),
-                        Toggle::make('aktif')->label('Aktif')->default(true)->helperText('Jenis yang tidak aktif tidak dapat dipilih untuk surat baru.'),
+        return $schema->columns(['default' => 1, 'lg' => 3])->components([
+            Group::make([
+                Section::make('Jenis Surat')->icon('lucide-file-cog')->columns(2)->schema([
+                    TextInput::make('nama')->label('Nama')->placeholder('Surat Keterangan Aktif')->required()->maxLength(100)->extraInputAttributes(ValidasiPeramban::atribut()),
+                    TextInput::make('kode')->label('Kode di Nomor Surat')->placeholder('SKA')->required()->maxLength(10)
+                        ->extraInputAttributes(ValidasiPeramban::atribut(tambahan: ['pattern' => '[A-Za-z0-9.\-]+', 'title' => 'Huruf, angka, titik, dan tanda hubung.', 'autocapitalize' => 'characters'])),
+                    Select::make('sumber_data')->label('Sumber Data')->options(SumberDataSurat::pilihan())->default(SumberDataSurat::Murid->value)->required()->selectablePlaceholder(false)->live()
+                        ->helperText('Menentukan penanda data yang dapat dipakai, dan apakah murid atau pegawai dipilih saat surat dibuat.'),
+                    Toggle::make('aktif')->label('Aktif')->default(true)->helperText('Jenis yang tidak aktif tidak dapat dipilih untuk surat baru.'),
+                ]),
+                Section::make('Template Word')->icon('lucide-file-text')->afterHeader([AksiKartu::bilah()])
+                    ->description('Tidak wajib. Tanpa template, Operator mengunggah berkas Word setiap membuat surat. Kop, isi, dan blok tanda tangan ditulis di Word dengan penanda dari kartu Penanda.')
+                    ->schema([
+                        SuratResource::unggahWord('berkas_template')
+                            ->label(fn (?JenisSurat $record): string => $record?->template === null ? 'Template Word' : 'Ganti Template Word')
+                            ->helperText(fn (?JenisSurat $record): string => ($record?->template === null ? '' : 'Template sekarang: '.self::ringkasPenanda($record).'. ').'Berkas .docx, paling besar 5 MB, wajib memuat ${nomor}.'),
                     ]),
-                    Section::make('Template')->icon('lucide-file-text')->afterHeader([AksiKartu::bilah()])
-                        ->description('Kop surat dan blok tanda tangan dibuat sistem, jadi tidak perlu diketik. Tabel dengan baris judul dicetak bergaris, tanpa baris judul dicetak tanpa garis.')
-                        ->schema([
-                            EditorSurat::make('template', fn (Get $get): array => IsianSurat::daftar(SumberDataSurat::tryFrom((string) $get('sumber_data')) ?? SumberDataSurat::Tanpa))
-                                ->hiddenLabel()->live(debounce: 1000),
-                        ]),
-                ]),
-                View::make('filament.surat.lembar-pratinjau')->viewData(fn (Get $get, ?JenisSurat $record): array => [
-                    'lembar' => app(PratinjauSurat::class)->template($record, $get('sumber_data'), $get('template'), $get('ukuran_kertas')),
-                ]),
-            ]),
+            ])->columnSpan(['default' => 1, 'lg' => 2]),
+            SuratResource::kartuPenanda(fn (Get $get): ?SumberDataSurat => SumberDataSurat::tryFrom((string) $get('sumber_data'))),
         ]);
     }
 
@@ -102,22 +93,24 @@ class JenisSuratResource extends Resource
                     TextColumn::make('nama')->label('Nama')->weight('bold')->searchable()->sortable(),
                     TextColumn::make('kode')->label('Kode')->badge()->color('gray')->searchable()->sortable(),
                     TextColumn::make('sumber_data')->label('Sumber Data')->formatStateUsing(fn (SumberDataSurat $state): string => $state->label())->sortable(),
-                    TextColumn::make('ukuran_kertas')->label('Kertas')->formatStateUsing(fn (UkuranKertas $state): string => $state->label())->sortable(),
+                    IconColumn::make('template')->label('Template')->boolean()
+                        ->state(fn (JenisSurat $record): bool => $record->template !== null)
+                        ->sortable(),
                     IconColumn::make('aktif')->label('Aktif')->boolean()->sortable(),
                 ]),
             [
-                Action::make('pratinjau')
-                    ->label('Pratinjau')
-                    ->icon('lucide-eye')
-                    ->visible(fn (JenisSurat $record): bool => Gate::allows('update', $record))
-                    ->url(fn (JenisSurat $record): string => route('jenis-surat.pratinjau', $record), shouldOpenInNewTab: true),
+                Action::make('unduhTemplate')
+                    ->label('Unduh Template')
+                    ->icon('lucide-file-down')
+                    ->visible(fn (JenisSurat $record): bool => $record->template !== null && Gate::any(['surat.atur', 'surat.kelola']))
+                    ->url(fn (JenisSurat $record): string => route('jenis-surat.template', $record)),
                 EditAction::make()
                     ->visible(fn (JenisSurat $record): bool => Gate::allows('update', $record))
                     ->url(fn (JenisSurat $record): string => self::getUrl('edit', ['record' => $record])),
                 DeleteAction::make()
                     ->visible(fn (JenisSurat $record): bool => Gate::allows('delete', $record))
                     ->modalHeading(fn (JenisSurat $record): string => "Hapus {$record->nama}?")
-                    ->modalDescription('Templatenya ikut terhapus.')
+                    ->modalDescription('Template Word-nya ikut terhapus.')
                     ->using(function (JenisSurat $record): bool {
                         JalankanAksi::coba(fn () => app(HapusJenisSurat::class)->handle(JalankanAksi::pelaku(), $record));
 
@@ -126,7 +119,7 @@ class JenisSuratResource extends Resource
             ],
         ), Datatable::MODE_CARI_TAMBAH)
             ->emptyStateHeading('Belum ada jenis surat')
-            ->emptyStateDescription('Tambahkan jenis surat beserta templatenya sebelum membuat surat.');
+            ->emptyStateDescription('Tambahkan jenis surat sebelum membuat surat.');
     }
 
     /**
@@ -141,5 +134,13 @@ class JenisSuratResource extends Resource
             'create' => BuatJenisSurat::route('/tambah'),
             'edit' => UbahJenisSurat::route('/{record}/ubah'),
         ];
+    }
+
+    /**
+     * Ringkasan template tersimpan: jumlah penandanya.
+     */
+    private static function ringkasPenanda(JenisSurat $jenis): string
+    {
+        return count($jenis->penanda ?? []).' penanda';
     }
 }

@@ -2,31 +2,33 @@
 
 namespace App\Support\Surat;
 
+use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
 use App\Models\Sistem\Pegawai;
+use App\Support\Pengaturan;
 use Carbon\CarbonInterface;
 
 /**
- * Nilai isian otomatis dari data yang tersimpan (alur 11). Kuncinya sama dengan IsianSurat.
+ * Nilai penanda data dari data yang tersimpan (alur 11). Kuncinya sama dengan PenandaSurat.
  */
 class DataIsianSurat
 {
-    public function __construct(private KopSurat $kop) {}
+    public function __construct(private Pengaturan $pengaturan) {}
 
     /**
-     * Isian yang diisikan saat Draf dibuat: identitas sekolah, tahun ajaran, dan data murid atau pegawai.
+     * Penanda yang diisi saat Draf dibuat: identitas sekolah, tahun ajaran, dan data murid atau pegawai.
      *
      * @return array<string, string|null>
      */
     public function saatDraf(?Murid $murid, ?Pegawai $pegawai): array
     {
-        $kop = $this->kop->data();
+        $teks = fn (KunciPengaturan $kunci): string => trim((string) $this->pengaturan->ambil($kunci));
 
         return [
-            'nama_sekolah' => $kop['sekolah'],
-            'alamat_sekolah' => $kop['alamat'],
-            'kota' => $kop['kota'],
+            'nama_sekolah' => $teks(KunciPengaturan::NamaSekolah),
+            'alamat_sekolah' => $teks(KunciPengaturan::Alamat),
+            'kota' => $teks(KunciPengaturan::Kota),
             'tahun_ajaran' => TahunAjaran::aktif()?->nama,
         ] + ($murid === null ? [] : $this->murid($murid)) + ($pegawai === null ? [] : $this->pegawai($pegawai));
     }

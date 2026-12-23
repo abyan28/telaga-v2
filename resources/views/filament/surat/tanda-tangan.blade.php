@@ -13,11 +13,11 @@
             <img src="{{ $tandaTangan }}" alt="Gambar tanda tangan" style="max-height: 10rem; max-width: 100%; margin: 0 auto; background: #fff; border-radius: 0.5rem; padding: 0.5rem;">
             @if ($pemilikBeda)
                 <p class="text-sm text-warning-700 dark:text-warning-400" style="margin-top: 0.75rem;" data-pemilik-beda>
-                    Gambar ini milik {{ $pemilik ?? 'akun lain' }}, sehingga tidak dicetak. Unggah tanda tangan penanda tangan sekarang.
+                    Gambar ini milik {{ $pemilik ?? 'akun lain' }}, sehingga tidak ditempel di surat. Unggah tanda tangan penanda tangan sekarang.
                 </p>
             @endif
         @else
-            <p class="text-sm text-gray-500 dark:text-gray-400" data-kosong="tanda-tangan">Belum diunggah. PDF surat menyisakan ruang untuk tanda tangan basah.</p>
+            <p class="text-sm text-gray-500 dark:text-gray-400" data-kosong="tanda-tangan">Belum diunggah. Surat yang terbit menyisakan ruang untuk tanda tangan basah di tempat ${ttd}.</p>
             <div class="mt-4 flex justify-center">
                 <x-filament::actions :actions="array_filter([$this->aksiTerdaftar('unggahTandaTangan')])" />
             </div>
@@ -26,7 +26,7 @@
 
     <x-filament::section icon="lucide-stamp">
         <x-slot name="heading">Stempel Sekolah</x-slot>
-        <x-slot name="description">Dicetak di PDF surat, menimpa sebagian tanda tangan.</x-slot>
+        <x-slot name="description">Ditempel di tempat ${ttd} saat surat terbit, menimpa sisi kiri tanda tangan.</x-slot>
         @if ($stempel)
             <x-slot name="afterHeader">
                 <x-filament::actions :actions="array_filter([$this->aksiTerdaftar('unggahStempel'), $this->aksiTerdaftar('hapusStempel')])" />

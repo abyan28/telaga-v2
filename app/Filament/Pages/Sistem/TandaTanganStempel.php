@@ -21,7 +21,8 @@ use Illuminate\Support\Facades\Auth;
 use UnitEnum;
 
 /**
- * Halaman Tanda Tangan & Stempel (alur 11): Operator atau Kepala RA mengunggah gambar PNG yang dicetak di PDF surat.
+ * Halaman Tanda Tangan & Stempel (alur 11): Operator atau Kepala RA mengunggah gambar PNG yang ditempel di penanda
+ * `${ttd}` saat surat terbit.
  */
 class TandaTanganStempel extends Page
 {

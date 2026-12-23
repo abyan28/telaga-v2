@@ -257,9 +257,9 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `nama_aplikasi` | Teks | TELAGA | `docs/prd.md` |
 | `kepanjangan_aplikasi` | Teks | kosong | `docs/prd.md` |
 | `nama_sekolah` | Teks | kosong | `docs/prd.md` |
-| `nsm` | 12 digit angka | kosong | 5 (NIS), kop surat |
-| `logo` | Lokasi berkas | kosong | 9, 11 |
-| `alamat` | Teks | kosong | 11 (kop surat) |
+| `nsm` | 12 digit angka | kosong | 5 (NIS) |
+| `logo` | Lokasi berkas | kosong | 9 |
+| `alamat` | Teks | kosong | 11 (penanda `${alamat_sekolah}`) |
 | `kota` | Teks | kosong | 9 (tempat di pengesahan rapor) |
 | `kode_wilayah_sekolah` | Kode `wilayah` tingkat kabupaten/kota | kosong | Pilihan awal alamat di formulir (bagian 8 `docs/arsitektur.md`) |
 | `hari_sekolah` | Daftar hari | Senin–Jumat | 8 |
@@ -289,7 +289,7 @@ Satu baris untuk setiap pengaturan. Daftar kunci, tipe, dan nilai bawaannya ditu
 | `nama_yayasan` | Teks | kosong | 4 (papan data sekolah) |
 | `akta_notaris` | Nomor dan tanggal akta | kosong | 4 (papan data sekolah) |
 | `akreditasi` | Peringkat, nomor SK, dan tanggal berlaku sampai | kosong | 13 (profil) |
-| `sk_izin_operasional` | Nomor dan tanggal SK | kosong | 11 (kop surat bila diperlukan) |
+| `sk_izin_operasional` | Nomor dan tanggal SK | kosong | Belum dipakai. Kop surat diketik di template Word (bagian 11). |
 | `tahun_berdiri` | Tahun | kosong | 13 (fakta di landing page) |
 | `situs_judul` | Teks, dengan penanda `{kata}` untuk kata yang berganti | Tempat anak `{kata}` dengan gembira | 13 |
 | `situs_kata_berganti` | Daftar kata | belajar, bermain, mengaji, bertumbuh | 13 |
@@ -1640,12 +1640,12 @@ erDiagram
 | `nama` | VARCHAR(100) | ya | Unik. Misalnya "Surat Keterangan Aktif". |
 | `kode` | VARCHAR(10) | ya | Unik. Kode jenis di nomor surat, misalnya `SKA`. |
 | `sumber_data` | VARCHAR(10) | ya | `murid`, `pegawai`, atau `tanpa` |
-| `template` | MEDIUMTEXT | ya | HTML dari editor beserta tanda isian otomatis, tanpa kop dan blok tanda tangan (lihat bagian 6 `docs/arsitektur.md`) |
-| `ukuran_kertas` | VARCHAR(5) | ya | Ukuran bawaan untuk surat baru: `a4` (bawaan) atau `f4` |
+| `template` | VARCHAR(255) | tidak | Lokasi berkas Word `.docx` template di disk privat. Kosong berarti Operator mengunggah berkas Word setiap membuat surat. |
+| `penanda` | JSON | tidak | Daftar penanda `${…}` yang ditemukan di template |
 | `aktif` | BOOLEAN | ya | Bawaan `true` |
 | `created_at`, `updated_at` | | | |
 
-- Perubahan template tidak mengubah surat yang sudah terbit.
+- Perubahan template tidak mengubah surat yang sudah dibuat atau terbit. Berkas template ikut dihapus saat jenisnya dihapus atau templatenya diganti.
 
 ### surat
 
@@ -1655,13 +1655,14 @@ erDiagram
 | `jenis_surat_id` | BIGINT UNSIGNED | ya | Rujukan ke `jenis_surat` |
 | `murid_id` | BIGINT UNSIGNED | tidak | Rujukan ke `murid`. Wajib untuk jenis bersumber data `murid`. |
 | `pegawai_id` | BIGINT UNSIGNED | tidak | Rujukan ke `pegawai` (boleh pegawai tanpa akun). Wajib untuk jenis bersumber data `pegawai`. |
-| `isi` | MEDIUMTEXT | ya | Isi surat hasil template. Dapat diubah selama `draf`. |
-| `ukuran_kertas` | VARCHAR(5) | ya | `a4` atau `f4`. Diisi dari jenis surat, dan dapat diubah selama `draf`. |
+| `berkas` | VARCHAR(255) | ya | Lokasi berkas Word Draf di disk privat: salinan template atau unggahan Operator yang penanda datanya sudah diisi. Dapat diganti selama `draf`. |
+| `penanda` | JSON | tidak | Daftar penanda `${…}` yang ditemukan di berkas sebelum diisi |
 | `status` | VARCHAR(10) | ya | `draf` (bawaan), `terbit`, atau `dibatalkan` |
 | `nomor` | VARCHAR(60) | tidak | Unik. Dibuat saat terbit dari pengaturan `format_nomor_surat` dan penghitung `nomor_urut` per tahun ajaran. |
 | `tanggal_surat` | DATE | tidak | Tanggal terbit. Dasar bulan dan tahun pada nomor. |
 | `penanda_tangan_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` dari pengaturan `akun_penanda_tangan_id` saat terbit |
-| `isi_terbit` | JSON | tidak | Salinan saat terbit: isi surat, kop, ukuran kertas, serta nama, jabatan, dan NUPTK penanda tangan |
+| `berkas_terbit` | VARCHAR(255) | tidak | Lokasi berkas Word yang terbit: nomor, tanggal, data penanda tangan, dan gambar tanda tangan sudah diisi. Tidak pernah ditimpa. |
+| `data_terbit` | JSON | tidak | Salinan saat terbit: nama, jabatan, dan NUPTK penanda tangan, serta apakah gambar tanda tangan tertempel |
 | `pindaian` | VARCHAR(255) | tidak | Lokasi berkas pindaian surat yang sudah ditandatangani. Tidak wajib. |
 | `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |
 | `diterbitkan_oleh_id` | BIGINT UNSIGNED | tidak | Rujukan ke `akun` |
@@ -1672,7 +1673,7 @@ erDiagram
 - Indeks: (`status`, `tanggal_surat`), `jenis_surat_id`, `murid_id`, dan `pegawai_id`.
 - Nomor urut diambil dari `nomor_urut` dengan kunci tahun ajaran, misalnya `surat:2026/2027`, sehingga dimulai dari 1 lagi setiap 1 Juli dan dipakai bersama semua jenis surat. Nomor surat yang dibatalkan tidak dipakai lagi.
 - Draf boleh dihapus. Surat yang pernah terbit hanya dapat dibatalkan.
-- PDF dan Word dibuat dari `isi_terbit`.
+- Surat terbit dan surat dibatalkan diunduh dari `berkas_terbit`, Draf dari `berkas`. Berkas Draf ikut dihapus saat Draf dihapus.
 
 ## Situs web
 Terkait `docs/alur-dan-aturan.md` bagian 13. Isi landing page selain berita dan galeri disimpan di `pengaturan`. Kedua tabel di bawah hanya merujuk akun pelaku, sehingga tidak punya ERD.
@@ -1685,7 +1686,7 @@ Terkait `docs/alur-dan-aturan.md` bagian 13. Isi landing page selain berita dan 
 | `judul` | VARCHAR(150) | ya | |
 | `slug` | VARCHAR(170) | ya | Unik. Bagian alamat halaman berita, dibuat dari judul. Tidak berubah saat judul diubah setelah terbit. |
 | `foto_sampul` | VARCHAR(255) | tidak | Lokasi berkas |
-| `isi` | TEXT | ya | HTML dari editor teks yang sama dengan template surat. Dibersihkan saat disimpan. |
+| `isi` | TEXT | ya | HTML dari editor teks berita. Dibersihkan saat disimpan. |
 | `status` | VARCHAR(10) | ya | `draf` (bawaan) atau `terbit` |
 | `terbit_pada` | DATETIME | tidak | Diisi saat pertama kali terbit |
 | `dibuat_oleh_id` | BIGINT UNSIGNED | ya | Rujukan ke `akun` |

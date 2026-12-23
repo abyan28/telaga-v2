@@ -261,10 +261,10 @@ class UkurPerformaContohSeeder extends Seeder
     private function surat(): void
     {
         $operator = (int) Akun::query()->where('username', 'operator')->value('id');
-        $jenis = DB::table('jenis_surat')->insertGetId(['nama' => 'Keterangan Ukur', 'kode' => 'UKR', 'sumber_data' => 'murid', 'template' => '<p>Surat ukur.</p>', 'created_at' => now()]);
+        $jenis = DB::table('jenis_surat')->insertGetId(['nama' => 'Keterangan Ukur', 'kode' => 'UKR', 'sumber_data' => 'murid', 'created_at' => now()]);
 
         foreach (range(1, 300) as $i) {
-            DB::table('surat')->insert(['jenis_surat_id' => $jenis, 'murid_id' => $this->murid[$i], 'isi' => '<p>Surat ukur.</p>', 'ukuran_kertas' => 'a4', 'status' => $i % 5 ? 'terbit' : 'draf', 'nomor' => $i % 5 ? "UKR/{$i}" : null, 'tanggal_surat' => $this->hariIni->subDays($i)->toDateString(), 'dibuat_oleh_id' => $operator, 'created_at' => $this->hariIni->subDays($i)]);
+            DB::table('surat')->insert(['jenis_surat_id' => $jenis, 'murid_id' => $this->murid[$i], 'berkas' => 'surat/draf/ukur.docx', 'status' => $i % 5 ? 'terbit' : 'draf', 'nomor' => $i % 5 ? "UKR/{$i}" : null, 'tanggal_surat' => $this->hariIni->subDays($i)->toDateString(), 'dibuat_oleh_id' => $operator, 'created_at' => $this->hariIni->subDays($i)]);
         }
     }
 

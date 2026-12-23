@@ -9,7 +9,6 @@ use App\Enums\Beranda\IkonKegiatan;
 use App\Enums\Sistem\KunciPengaturan;
 use App\Models\Beranda\Berita;
 use App\Support\Pengaturan;
-use App\Support\Surat\HtmlSurat;
 use Filament\Forms\Components\RichEditor\RichContentRenderer;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Storage;
@@ -49,7 +48,7 @@ class PratinjauSitus
         $html = is_array($isi) ? RichContentRenderer::make($isi)->toUnsafeHtml() : (string) $isi;
         $draf = new Berita([
             'judul' => trim((string) $judul) !== '' ? trim((string) $judul) : 'Judul berita',
-            'isi' => HtmlSurat::bersihkan($html),
+            'isi' => HtmlBerita::bersihkan($html),
             'terbit_pada' => $berita->terbit_pada ?? now(),
         ]);
 
