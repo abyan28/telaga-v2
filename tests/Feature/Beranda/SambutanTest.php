@@ -61,7 +61,7 @@ class SambutanTest extends TestCase
             ->get('/staf')
             ->assertOk()
             ->assertSee('telaga-sambutan', false)
-            ->assertSee('Selamat Pagi')
+            ->assertSee('Selamat pagi')
             ->assertSee('Siti')
             ->assertDontSee('Aminah,', false)
             ->assertSee('Kamis, 3 Desember 2026')
@@ -74,7 +74,7 @@ class SambutanTest extends TestCase
     {
         // Ilustrasi ditambatkan ke kanan bawah, sehingga pada kartu satu baris pesan bagian atas gambar (y < 50) terpotong.
         // Cahaya matahari dan bulan berjari-jari 40. Masjid menempati x 248–334 mulai y 142.
-        $css = (string) file_get_contents(resource_path('css/filament/staf/theme.css'));
+        $css = (string) file_get_contents(resource_path('css/telaga/sambutan.css'));
 
         foreach (['' => 'pagi', "[data-waktu='siang']" => 'siang', "[data-waktu='sore']" => 'sore', "[data-waktu='malam']" => 'malam'] as $pemilih => $waktu) {
             preg_match('/\n\.telaga-sambutan'.preg_quote($pemilih, '/').' \{[^}]*--ill-benda-x: (\d+)px;\s*--ill-benda-y: (\d+)px;/', $css, $posisi);
@@ -103,7 +103,7 @@ class SambutanTest extends TestCase
         $this->actingAs(Akun::factory()->berperan(PeranBawaan::Admin)->create())
             ->get('/staf')
             ->assertSee('data-waktu="malam"', false)
-            ->assertSee('Selamat Malam');
+            ->assertSee('Selamat malam');
 
         Carbon::setTestNow();
     }

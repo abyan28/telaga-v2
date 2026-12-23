@@ -1,0 +1,50 @@
+/* ---- Kerangka portal wali (Task 14.24): tombol tekan, lembar dan jendela konfirmasi ---- */
+
+/* Tombol dan tautan portal: warna berganti halus dan sedikit mengecil saat ditekan, seperti panel staf. */
+.telaga-tekan {
+    transition: color 150ms, background-color 150ms, border-color 150ms, box-shadow 150ms, transform 150ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.telaga-tekan:active {
+    transform: scale(0.97);
+}
+
+/* Ikon butir sidebar bergeser sedikit saat disorot. */
+.telaga-tekan .telaga-ikon-butir {
+    transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.telaga-tekan:hover .telaga-ikon-butir {
+    transform: translateX(2px);
+}
+
+/* Konfirmasi Keluar: lembar naik dari bawah di ponsel, jendela membesar dari tengah mulai 1024 px. */
+.telaga-lembar-masuk {
+    animation: telaga-lembar-naik 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.telaga-lembar-keluar {
+    animation: telaga-lembar-naik 180ms cubic-bezier(0.4, 0, 1, 1) reverse;
+}
+
+@keyframes telaga-lembar-naik {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+}
+
+@keyframes telaga-jendela-muncul {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+@media (min-width: 1024px) {
+    .telaga-lembar-masuk {
+        animation-name: telaga-jendela-muncul;
+        animation-duration: 180ms;
+    }
+
+    .telaga-lembar-keluar {
+        animation-name: telaga-jendela-muncul;
+        animation-duration: 120ms;
+    }
+}

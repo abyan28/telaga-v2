@@ -10,8 +10,6 @@
     @if ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else
-        <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />
-
         <section class="transisi-warna space-y-3" aria-labelledby="judul-rekap" wire:loading.class="opacity-60 pointer-events-none" wire:target="bulanSebelumnya,bulanBerikutnya">
             <div class="flex items-center justify-between gap-2">
                 <button type="button" wire:click="bulanSebelumnya" @disabled(! $adaSebelumnya) aria-label="Bulan sebelumnya"

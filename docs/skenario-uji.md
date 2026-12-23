@@ -972,8 +972,8 @@ Kata sandi semua akun di bagian ini `password`.
 
 ### G1. Beranda dan perpindahan anak 📱
 
-1. ✅ Masuk `wali`, telusuri menu bawah, pindah anak. → Data ikut anak yang dipilih; angka pada menu Tagihan merah.
-2. ✅ `wali01` (dua anak) dan `wali09` (satu anak, tanpa pilihan anak). → Tidak ada tulisan terpotong.
+1. ✅ Masuk `wali`, telusuri menu bawah, pindah anak lewat chip anak di pojok kanan atas. → Data ikut anak yang dipilih; angka pada menu Tagihan merah.
+2. ✅ `wali01` (dua anak) dan `wali09` (satu anak, chip tetap ada dengan satu anak di daftarnya). → Tidak ada tulisan terpotong.
 3. ✅ `wali02` (satu anak sudah Pindah). → Riwayat tetap terlihat.
 
 ### G2. Mengunggah bukti transfer 📱
@@ -1033,6 +1033,18 @@ Kerjakan sesudah E1.
 4. ❌ Email baru `guru@contoh.test`. → Ditolak.
 5. ✅ Email baru `yuni.baru@mail.test`. → Email lama tetap dipakai sampai tautan konfirmasi dibuka.
 6. ✅ Ganti username menjadi `yuni.wali`, lalu kata sandi dari `password` menjadi `WaliYuni#2026` (sejak ini itu kata sandinya). ✅ Keluar dari Perangkat Lain.
+
+### G10. Kerangka portal, pemilih anak, dan Keluar 📱💻
+
+1. ✅ Masuk `wali` di ponsel (lebar di bawah 1024 px). → Bilah atas: logo, lalu di kanan mode gelap, lonceng, dan chip `AP Aisyah ▾`. Menu bawah enam butir. Beranda dibuka kartu sambutan pendek "Selamat pagi, Wali" (atau siang, sore, malam) dengan tanggal tanpa jam, dan kartu tagihan terlihat tanpa menggulir. Footer pendek (tahun dan nama sekolah) di atas menu bawah.
+2. ✅ Ketuk chip anak. → Lembar dari bawah "Pilih Anak": Aisyah Putri Contoh bertanda "sedang dilihat", Bima Saputra Contoh di bawahnya. Lembar tertutup dengan ✕, Esc, atau mengetuk latar.
+3. ✅ Buka Tagihan, ketuk chip, pilih **Bima Saputra Contoh**. → Tetap di Tagihan, isinya berganti ke Bima, chip menjadi `BS Bima`. Buka Absensi. → Masih Bima.
+4. ✅ Buka PC (lebar 1024 px ke atas). → Sidebar kiri: Beranda, Tagihan (angka merah), Absensi, Rapor, Tabungan, Pengumuman, garis, PPDB, Akun, dan Keluar merah di paling bawah. Isi di dalam kartu putih membulat, bilah atas kartu berisi remah roti (misalnya "Tagihan › Unggah Bukti Transfer" di halaman unggah), chip `BS Bima · A1`, dan footer panjang. Kartu sambutan penuh dengan jam berdetak. Menu bawah tidak tampil.
+5. ✅ PC: klik chip. → Menu kecil di bawah chip, "Anak Anda", dua anak. Klik di luar menutupnya.
+6. ✅ PC: Keluar di sidebar. → Jendela di tengah "Keluar dari TELAGA?" dengan Batal dan Keluar. Batal menutupnya. Bilah atas tidak punya tombol Keluar.
+7. ✅ Ponsel: Akun, gulir ke paling bawah, Keluar. → Lembar dari bawah dengan pertanyaan yang sama. Keluar. → Kembali ke halaman masuk.
+8. ✅ Masuk `calonwali3` (calon wali tanpa anak terdaftar). → Menu bawah tiga butir (Beranda, PPDB, Akun), sidebar PC juga tiga butir, chip anak tidak tampil.
+9. ✅ Masuk `guru` lalu buka alamat `/portal`. → Tautan Panel Staf ada di dasar sidebar PC dan di halaman Akun ponsel, di atas Keluar.
 
 ---
 

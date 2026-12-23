@@ -2,8 +2,6 @@
     @if ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else
-        <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />
-
         <section class="space-y-3" aria-labelledby="judul-rapor">
             <h2 id="judul-rapor" class="font-semibold text-tinta">Rapor</h2>
 

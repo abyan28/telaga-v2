@@ -382,22 +382,6 @@ class KomponenTest extends TestCase
             ->assertDontSee('belum dibaca');
     }
 
-    public function test_pemilih_anak_satu_anak_tanpa_pilihan_dan_beberapa_anak_dengan_pilihan(): void
-    {
-        $satu = [['id' => 1, 'nama' => 'Aisyah', 'kelas' => 'B1']];
-        $dua = [...$satu, ['id' => 2, 'nama' => 'Bilal', 'kelas' => 'A2']];
-
-        $this->blade('<x-pemilih-anak :anak="$anak" :terpilih="1" />', ['anak' => $satu])
-            ->assertSee('Aisyah')
-            ->assertDontSee('role="listbox"', false);
-
-        $this->blade('<x-pemilih-anak :anak="$anak" :terpilih="2" />', ['anak' => $dua])
-            ->assertSee('role="listbox"', false)
-            ->assertSee('wire:click="pilihAnak(1)"', false)
-            ->assertSee('wire:click="pilihAnak(2)"', false)
-            ->assertSee('Bilal');
-    }
-
     public function test_tanya_jawab_memakai_tombol_dengan_status_terbuka(): void
     {
         $this->blade('<x-tanya-jawab pertanyaan="Kapan dibuka?">Oktober.</x-tanya-jawab>')

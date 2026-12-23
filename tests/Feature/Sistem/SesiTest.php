@@ -49,8 +49,8 @@ class SesiTest extends TestCase
 
     public function test_portal_menampilkan_tautan_panel_staf_untuk_akun_staf(): void
     {
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create())->get('/portal')->assertDontSee('Panel staf');
-        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create())->get('/portal')->assertSee('Panel staf');
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Wali)->create())->get('/portal')->assertDontSee('Panel Staf');
+        $this->actingAs(Akun::factory()->berperan(PeranBawaan::Guru, PeranBawaan::Wali)->create())->get('/portal')->assertSee('Panel Staf');
     }
 
     public function test_hanya_tautan_kedaluwarsa_yang_dihapus(): void

@@ -7,6 +7,7 @@ use App\Http\Responses\KeluarFilament;
 use App\Models\Sistem\Akun;
 use App\Support\PaginatorBertetangga;
 use App\Support\Pengaturan;
+use App\Support\Portal\AnakWali;
 use App\Support\Wali\SyaratKeuanganWali;
 use App\Support\Wali\SyaratKeuanganWaliKeuangan;
 use Filament\Auth\Http\Responses\Contracts\LogoutResponse;
@@ -36,6 +37,7 @@ class AppServiceProvider extends ServiceProvider
 
         // Satu pembaca pengaturan per permintaan, agar cache tidak dibaca berulang kali.
         $this->app->singleton(Pengaturan::class);
+        $this->app->scoped(AnakWali::class);
 
         // Syarat keuangan penonaktifan otomatis wali: tagihan dan saldo tabungan (Task 3.1 dan 3.7).
         $this->app->bind(SyaratKeuanganWali::class, SyaratKeuanganWaliKeuangan::class);

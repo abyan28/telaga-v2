@@ -21,14 +21,6 @@ class TagihanWali extends Component
     use PilihTahunGrafik;
 
     /**
-     * Memilih anak yang ditampilkan. Id yang bukan anak akun ini ditolak oleh AnakWali.
-     */
-    public function pilihAnak(int $id, AnakWali $anakWali): void
-    {
-        $anakWali->pilih($this->akun(), $id);
-    }
-
-    /**
      * Menampilkan halaman.
      */
     public function render(AnakWali $anakWali, KeuanganWali $keuangan, GrafikWali $grafik): View
@@ -39,7 +31,6 @@ class TagihanWali extends Component
         [$saringanTahun, $tahun] = $this->tahunGrafik();
 
         return view('livewire.keuangan.tagihan-wali', [
-            'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $terpilih,
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),
             'tagihan' => $tagihan,

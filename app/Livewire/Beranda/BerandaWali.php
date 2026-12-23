@@ -28,14 +28,6 @@ use Livewire\Component;
 class BerandaWali extends Component
 {
     /**
-     * Memilih anak yang ditampilkan. Id yang bukan anak akun ini ditolak oleh AnakWali.
-     */
-    public function pilihAnak(int $id, AnakWali $anakWali): void
-    {
-        $anakWali->pilih($this->akun(), $id);
-    }
-
-    /**
      * Menampilkan halaman.
      */
     public function render(AnakWali $anakWali, KeuanganWali $keuangan, BukuTabungan $tabungan, PengumumanWali $pengumuman, RekapAbsensi $rekap): View
@@ -54,7 +46,7 @@ class BerandaWali extends Component
             'pendaftaran' => $this->pendaftaran($akun, $calon),
             'perluDataTambahan' => $this->perluDataTambahan($akun),
             'periodeDibuka' => $periode !== null,
-            'daftarAnak' => $anakWali->daftar($akun),
+            'sapaan' => $anakWali->sapaan($akun),
             'terpilih' => $terpilih,
             'murid' => $murid instanceof Murid ? $murid : null,
             'ringkasan' => $terpilih === null ? null : $keuangan->ringkasan($akun, $terpilih['id']),

@@ -2,8 +2,6 @@
     @if ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else
-        <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />
-
         <section class="rounded-kartu border border-garis bg-permukaan p-5" aria-labelledby="judul-saldo">
             <h2 id="judul-saldo" class="text-sm font-semibold text-redup">Saldo Tabungan</h2>
             <p class="angka mt-1 text-3xl font-bold text-tinta">{{ \App\Support\Rupiah::format($saldo) }}</p>

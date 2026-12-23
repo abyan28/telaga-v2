@@ -82,8 +82,10 @@ class KerangkaTampilanTest extends TestCase
     {
         $this->actingAs($this->waliAnakAktif());
 
-        $this->get('portal/tagihan')->assertSee('aria-current="page"', false);
-        $this->assertSame(1, substr_count($this->get('portal/tagihan')->getContent(), 'aria-current="page"'));
+        // Satu di sidebar PC, satu di menu bawah ponsel, dan satu di remah roti (Task 14.24).
+        $isi = (string) $this->get('portal/tagihan')->getContent();
+        $this->assertSame(3, substr_count($isi, 'aria-current="page"'));
+        $this->assertMatchesRegularExpression('/href="[^"]*portal\/tagihan"\s+aria-current="page"/', $isi);
     }
 
     public function test_portal_memakai_warna_telaga_bukan_warna_sekolah(): void

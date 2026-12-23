@@ -162,7 +162,8 @@ class PendaftaranPortalTest extends TestCase
         $this->get(route('portal.beranda'))->assertSee('Budi Santoso')->assertSee(route('portal.pendaftaran.rincian', $pendaftaran), false);
 
         $halaman = $this->get(route('portal.pendaftaran.rincian', $pendaftaran))->getContent();
-        $this->assertSame(1, substr_count((string) $halaman, 'aria-current="page"'), 'Menu Pendaftaran menyala di rincian.');
+        // Sidebar PC, menu bawah ponsel, dan remah roti (Task 14.24).
+        $this->assertSame(3, substr_count((string) $halaman, 'aria-current="page"'), 'Menu Pendaftaran menyala di rincian.');
     }
 
     public function test_wali_tanpa_anak_aktif_tetap_melihat_tiga_menu_calon_wali(): void

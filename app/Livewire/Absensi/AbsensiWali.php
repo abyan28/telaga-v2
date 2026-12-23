@@ -36,14 +36,6 @@ class AbsensiWali extends Component
     public string $bulan = '';
 
     /**
-     * Memilih anak yang ditampilkan.
-     */
-    public function pilihAnak(int $id, AnakWali $anakWali): void
-    {
-        $anakWali->pilih($this->akun(), $id);
-    }
-
-    /**
      * Pindah ke bulan sebelumnya, selama belum melewati semester paling awal.
      */
     public function bulanSebelumnya(RekapAbsensi $rekap): void
@@ -104,7 +96,6 @@ class AbsensiWali extends Component
         return view('livewire.absensi.absensi-wali', [
             'saringanTahun' => $saringanTahun,
             'grafikKehadiran' => $murid === null || $tahun === null ? null : $grafik->kehadiran($murid, $tahun),
-            'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $anakWali->terpilih($akun),
             'bulanTampil' => $bulan,
             'adaSebelumnya' => $bulan->copy()->subMonthNoOverflow()->gte($this->bulanPertama()),

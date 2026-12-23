@@ -1,0 +1,429 @@
+/*
+ * Kartu sambutan beranda (components/sambutan.blade.php), dipakai panel staf dan portal wali (Task 14.24).
+ * Warna garis dan kurva gerak memakai token panel staf bila ada, dan token portal bila tidak.
+ */
+/* ---- Kartu sambutan beranda: warna, ikon, dan salam berganti menurut jam ---- */
+.telaga-sambutan {
+    --sm-awal: #fff3d6;
+    --sm-akhir: #ffe0a8;
+    --sm-teks: #3b2a0b;
+    --sm-redup: #6b5223;
+    --sm-bola: #f59e0b;
+    --sm-cincin: rgb(245 158 11 / 0.28);
+    --sm-ikon: #ffffff;
+    position: relative;
+    overflow: hidden;
+    border: 1px solid var(--telaga-garis, var(--c-garis));
+    border-radius: 0.875rem;
+    background: linear-gradient(120deg, var(--sm-awal), var(--sm-akhir));
+    color: var(--sm-teks);
+    transition: background 600ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1)), color 600ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.telaga-sambutan[data-waktu='siang'] {
+    --sm-awal: #e6f6f3;
+    --sm-akhir: #bfe6df;
+    --sm-teks: #0b3b36;
+    --sm-redup: #25625a;
+    --sm-bola: #0e9f8e;
+    --sm-cincin: rgb(14 159 142 / 0.25);
+}
+
+.telaga-sambutan[data-waktu='sore'] {
+    --sm-awal: #ffe9de;
+    --sm-akhir: #ffc2b0;
+    --sm-teks: #4a1f12;
+    --sm-redup: #7d3b27;
+    --sm-bola: #ea580c;
+    --sm-cincin: rgb(234 88 12 / 0.25);
+}
+
+.telaga-sambutan[data-waktu='malam'] {
+    --sm-awal: #1b2744;
+    --sm-akhir: #0e1a33;
+    --sm-teks: #eef3ff;
+    --sm-redup: #aebbdb;
+    --sm-bola: #6366f1;
+    --sm-cincin: rgb(129 140 248 / 0.3);
+}
+
+.dark .telaga-sambutan[data-waktu='pagi'] {
+    --sm-awal: #3b2f17;
+    --sm-akhir: #2a2113;
+    --sm-teks: #fdf0d2;
+    --sm-redup: #d5be8c;
+}
+
+.dark .telaga-sambutan[data-waktu='siang'] {
+    --sm-awal: #123a35;
+    --sm-akhir: #0c2a27;
+    --sm-teks: #dff6f2;
+    --sm-redup: #92cfc6;
+}
+
+.dark .telaga-sambutan[data-waktu='sore'] {
+    --sm-awal: #43251c;
+    --sm-akhir: #2e1913;
+    --sm-teks: #ffe9df;
+    --sm-redup: #e2ae9b;
+}
+
+/* Cahaya lembut di sisi kanan, mengikuti warna waktu. */
+.telaga-sambutan::before {
+    content: '';
+    position: absolute;
+    inset-block: -40%;
+    inset-inline-end: -8%;
+    width: 55%;
+    background: radial-gradient(closest-side, color-mix(in srgb, var(--sm-bola) 32%, transparent), transparent);
+    pointer-events: none;
+    transition: background 600ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.telaga-sambutan-isi {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.75rem 2rem;
+    min-height: 12rem;
+}
+
+.telaga-sambutan-teks {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+    min-width: 0;
+}
+
+.telaga-sambutan-salam {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin: 0;
+    font-size: 1.625rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+}
+
+.telaga-sambutan-ikon-kecil {
+    display: inline-grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    color: var(--sm-bola);
+}
+
+.telaga-sambutan-ikon-kecil svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    animation: telaga-melayang 4s ease-in-out infinite;
+}
+
+.telaga-sambutan-pesan {
+    margin: 0;
+    max-width: 32rem;
+    font-size: 0.9375rem;
+    color: var(--sm-redup);
+}
+
+.telaga-sambutan-waktu {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.telaga-sambutan-jam,
+.telaga-sambutan-tanggal {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.75rem;
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--sm-teks) 8%, transparent);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.telaga-sambutan-jam svg,
+.telaga-sambutan-tanggal svg {
+    width: 1rem;
+    height: 1rem;
+    color: var(--sm-bola);
+}
+
+.telaga-sambutan-angka {
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+}
+
+.telaga-sambutan-zona {
+    font-size: 0.75rem;
+    color: var(--sm-redup);
+}
+
+.telaga-sambutan-peran {
+    margin: 0;
+    font-size: 0.75rem;
+    color: var(--sm-redup);
+}
+
+/* Ilustrasi sambutan (sambutan-ilustrasi.blade.php): langit, benda langit, awan, burung, bintang, bukit, dan masjid. */
+.telaga-sambutan {
+    --ill-bukit-1: #f2b45a;
+    --ill-bukit-2: #f7cf8a;
+    --ill-masjid: #8a5a1c;
+    --ill-awan: rgb(255 255 255 / 0.85);
+    --ill-burung: #6b4a14;
+    --ill-benda-x: 70px;
+    --ill-benda-y: 128px;
+}
+
+.telaga-sambutan[data-waktu='siang'] {
+    --ill-bukit-1: #2f9488;
+    --ill-bukit-2: #6cc3b6;
+    --ill-masjid: #0b4a44;
+    --ill-burung: #0b4a44;
+    --ill-benda-x: 230px;
+    --ill-benda-y: 94px;
+}
+
+.telaga-sambutan[data-waktu='sore'] {
+    --ill-bukit-1: #c2410c;
+    --ill-bukit-2: #f08a5d;
+    --ill-masjid: #5a1f0b;
+    --ill-awan: rgb(255 236 224 / 0.8);
+    --ill-benda-x: 196px;
+    --ill-benda-y: 150px;
+}
+
+.telaga-sambutan[data-waktu='malam'] {
+    --ill-bukit-1: #121c3a;
+    --ill-bukit-2: #1c2a52;
+    --ill-masjid: #0a1226;
+    --ill-awan: rgb(120 136 190 / 0.35);
+    --ill-benda-x: 228px;
+    --ill-benda-y: 92px;
+}
+
+.dark .telaga-sambutan[data-waktu='pagi'] {
+    --ill-bukit-1: #8a5a1c;
+    --ill-bukit-2: #a8742a;
+    --ill-masjid: #2a1a06;
+    --ill-awan: rgb(255 235 200 / 0.25);
+}
+
+.dark .telaga-sambutan[data-waktu='siang'] {
+    --ill-bukit-1: #0e6b63;
+    --ill-bukit-2: #1a8a80;
+    --ill-masjid: #04201e;
+    --ill-awan: rgb(220 250 245 / 0.22);
+}
+
+.dark .telaga-sambutan[data-waktu='sore'] {
+    --ill-bukit-1: #7c2d12;
+    --ill-bukit-2: #a8431c;
+    --ill-masjid: #260d04;
+    --ill-awan: rgb(255 220 200 / 0.2);
+}
+
+.telaga-sambutan-adegan {
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: min(26rem, 52%);
+    pointer-events: none;
+}
+
+.telaga-ilustrasi {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.telaga-ilustrasi .ill-benda {
+    transform: translate(var(--ill-benda-x), var(--ill-benda-y));
+    transition: transform 1400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ill-matahari,
+.ill-bulan {
+    transition: opacity 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.ill-matahari {
+    fill: var(--sm-bola);
+    opacity: 1;
+}
+
+.ill-bulan {
+    fill: #eef3ff;
+    opacity: 0;
+}
+
+.telaga-sambutan[data-waktu='malam'] .ill-matahari { opacity: 0; }
+.telaga-sambutan[data-waktu='malam'] .ill-bulan { opacity: 1; }
+
+.ill-cahaya {
+    fill: var(--sm-bola);
+    opacity: 0.22;
+    animation: telaga-denyut 4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-bulan .ill-cahaya {
+    fill: #a5b4fc;
+}
+
+.ill-sinar {
+    stroke: var(--sm-bola);
+    stroke-width: 3;
+    stroke-linecap: round;
+    fill: none;
+    animation: telaga-putar-pelan 24s linear infinite;
+}
+
+.ill-awan {
+    fill: var(--ill-awan);
+    animation: telaga-awan 18s ease-in-out infinite alternate;
+    transition: fill 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.ill-awan-2 { animation-duration: 24s; animation-delay: -6s; }
+.ill-awan-3 { animation-duration: 21s; animation-delay: -11s; }
+
+.ill-bintang {
+    fill: #dbe4ff;
+    opacity: 0;
+    transition: opacity 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.telaga-sambutan[data-waktu='malam'] .ill-bintang {
+    opacity: 1;
+}
+
+.ill-bintang circle {
+    animation: telaga-kelip 2.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-bintang circle:nth-child(2n) { animation-delay: 0.8s; }
+.ill-bintang circle:nth-child(3n) { animation-delay: 1.5s; }
+
+.ill-burung {
+    fill: none;
+    stroke: var(--ill-burung);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
+    transition: opacity 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+    animation: telaga-terbang 14s ease-in-out infinite alternate;
+}
+
+.telaga-sambutan[data-waktu='pagi'] .ill-burung,
+.telaga-sambutan[data-waktu='siang'] .ill-burung {
+    opacity: 0.8;
+}
+
+.ill-sayap {
+    animation: telaga-kepak 1.4s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.ill-sayap-2 { animation-delay: -0.5s; }
+
+.ill-bukit-1 { fill: var(--ill-bukit-1); transition: fill 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1)); }
+.ill-bukit-2 { fill: var(--ill-bukit-2); transition: fill 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1)); }
+.ill-masjid { fill: var(--ill-masjid); transition: fill 700ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1)); }
+
+.ill-jendela {
+    fill: #fcd34d;
+    opacity: 0;
+    transition: opacity 900ms var(--telaga-ease, cubic-bezier(0.4, 0, 0.2, 1));
+}
+
+.telaga-sambutan[data-waktu='malam'] .ill-jendela,
+.telaga-sambutan[data-waktu='sore'] .ill-jendela {
+    opacity: 1;
+}
+
+@keyframes telaga-putar-pelan {
+    to { transform: rotate(360deg); }
+}
+
+@keyframes telaga-awan {
+    from { transform: translateX(-14px); }
+    to { transform: translateX(14px); }
+}
+
+@keyframes telaga-terbang {
+    from { transform: translate(-10px, 4px); }
+    to { transform: translate(24px, -8px); }
+}
+
+@keyframes telaga-kepak {
+    50% { transform: scaleY(0.55); }
+}
+
+@keyframes telaga-melayang {
+    50% { transform: translateY(-6px); }
+}
+
+@keyframes telaga-denyut {
+    0%, 100% { transform: scale(0.94); opacity: 0.9; }
+    50% { transform: scale(1.04); opacity: 0.35; }
+}
+
+@keyframes telaga-kelip {
+    0%, 100% { opacity: 0.2; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1.3); }
+}
+
+@media (max-width: 640px) {
+    .telaga-sambutan-isi {
+        padding: 1.25rem;
+    }
+
+    /* Tepi kiri ilustrasi memudar agar tidak tampak sebagai garis tegak di belakang teks (temuan tahap 0–2 L9). */
+    .telaga-sambutan-adegan {
+        position: absolute;
+        right: -1.5rem;
+        top: -0.5rem;
+        opacity: 0.35;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 45%);
+        mask-image: linear-gradient(to right, transparent, #000 45%);
+    }
+}
+
+/* Versi pendek portal wali di bawah 1024 px (Task 14.24): salam dan tanggal saja, sekitar 124 px, agar kartu tagihan
+   tetap terlihat tanpa menggulir. */
+@media (max-width: 1023.98px) {
+    .telaga-sambutan-ringkas .telaga-sambutan-isi {
+        min-height: 0;
+        padding: 1.125rem 1.25rem;
+    }
+
+    .telaga-sambutan-ringkas .telaga-sambutan-teks {
+        gap: 0.625rem;
+    }
+
+    .telaga-sambutan-ringkas .telaga-sambutan-salam {
+        font-size: 1.375rem;
+    }
+
+    .telaga-sambutan-ringkas .telaga-sambutan-pesan,
+    .telaga-sambutan-ringkas .telaga-sambutan-jam,
+    .telaga-sambutan-ringkas .telaga-sambutan-peran {
+        display: none;
+    }
+}

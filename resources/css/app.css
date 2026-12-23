@@ -3,6 +3,8 @@
 @import './telaga/tailwind.css';
 @import './telaga/gerak.css';
 @import './telaga/grafik.css';
+@import './telaga/sambutan.css';
+@import './telaga/portal.css';
 @import './telaga/landing.css';
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';

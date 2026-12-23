@@ -15,6 +15,7 @@ use App\Livewire\Beranda\BerandaWali;
 use App\Livewire\Keuangan\TabunganWali;
 use App\Livewire\Keuangan\TagihanWali;
 use App\Livewire\Keuangan\UnggahBuktiWali;
+use App\Livewire\Portal\PemilihAnak;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Keuangan\AkunKas;
 use App\Models\Keuangan\Pembayaran;
@@ -115,8 +116,10 @@ class PortalKeuanganTest extends TestCase
         $halaman->assertSeeInOrder(['Rp235.000', '2 tagihan belum lunas.', 'Tunggakan Rp160.000']);
         $halaman->assertSeeInOrder(['SPP Bulan Lalu', 'Menunggu verifikasi', 'Outbound', 'Bayar Tagihan Ini', 'Buku Paket', 'Lunas']);
         $halaman->assertDontSee('Tagihan Bima')
-            ->assertDontSee('Tagihan Orang Lain')
-            ->call('pilihAnak', $this->bima->id)
+            ->assertDontSee('Tagihan Orang Lain');
+
+        Livewire::actingAs($this->wali)->test(PemilihAnak::class)->call('pilih', $this->bima->id);
+        Livewire::actingAs($this->wali)->test(TagihanWali::class)
             ->assertSee('Tagihan Bima')
             ->assertDontSee('Outbound');
     }
@@ -293,8 +296,11 @@ class PortalKeuanganTest extends TestCase
             ->call('muatLagi')
             ->assertSee('Saldo per tanggal mulai pembukuan')
             ->assertDontSee('Muat Lebih Banyak')
-            ->assertDontSee('Rp9.999')
-            ->call('pilihAnak', $this->bima->id)
+            ->assertDontSee('Rp9.999');
+
+        // Berganti anak memuat ulang halaman, jadi daftar kembali ke tahap pertama.
+        Livewire::actingAs($this->wali)->test(PemilihAnak::class)->call('pilih', $this->bima->id);
+        Livewire::actingAs($this->wali)->test(TabunganWali::class)
             ->assertSee('Belum ada riwayat')
             ->assertSet('batas', TabunganWali::PER_TAHAP);
     }

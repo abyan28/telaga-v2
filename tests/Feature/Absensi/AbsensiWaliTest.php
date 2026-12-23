@@ -13,6 +13,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Livewire\Absensi\AbsensiWali;
 use App\Livewire\Absensi\AjukanIzinWali;
 use App\Livewire\Beranda\BerandaWali;
+use App\Livewire\Portal\PemilihAnak;
 use App\Models\Absensi\PengajuanIzin;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
@@ -144,10 +145,12 @@ class AbsensiWaliTest extends TestCase
         $this->tempatkan($asing, $this->kelas, '2027-07-12');
         $this->wali->anak()->attach($bima->id);
 
-        Livewire::test(AbsensiWali::class)->assertSee('Aisyah')->assertDontSee('Anak Asing')
-            ->call('pilihAnak', $bima->id)->assertSee('Bima');
+        Livewire::test(AbsensiWali::class)->assertSee('Aisyah')->assertDontSee('Anak Asing');
 
-        Livewire::test(AbsensiWali::class)->call('pilihAnak', $asing->id)->assertForbidden();
+        Livewire::test(PemilihAnak::class)->call('pilih', $bima->id)->assertRedirect();
+        Livewire::test(AbsensiWali::class)->assertSee('Bima');
+
+        Livewire::test(PemilihAnak::class)->call('pilih', $asing->id)->assertForbidden();
     }
 
     public function test_pengajuan_dikirim_dari_formulir_dengan_lampiran(): void

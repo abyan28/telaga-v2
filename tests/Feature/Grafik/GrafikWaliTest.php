@@ -13,6 +13,7 @@ use App\Enums\Sistem\PeranBawaan;
 use App\Livewire\Absensi\AbsensiWali;
 use App\Livewire\Keuangan\TabunganWali;
 use App\Livewire\Keuangan\TagihanWali;
+use App\Livewire\Portal\PemilihAnak;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -137,10 +138,8 @@ class GrafikWaliTest extends TestCase
 
     public function test_anak_orang_lain_tidak_dapat_dipilih(): void
     {
-        foreach ([AbsensiWali::class, TabunganWali::class, TagihanWali::class] as $halaman) {
-            Livewire::actingAs($this->wali)->test($halaman)->call('pilihAnak', $this->anakLain->id);
-            $this->assertSame($this->anak->id, app(AnakWali::class)->terpilih($this->wali)['id'] ?? null);
-        }
+        Livewire::actingAs($this->wali)->test(PemilihAnak::class)->call('pilih', $this->anakLain->id)->assertForbidden();
+        $this->assertSame($this->anak->id, app(AnakWali::class)->terpilih($this->wali)['id'] ?? null);
     }
 
     public function test_pilihan_tahun_hanya_tahun_yang_sudah_dimulai_dan_nilai_palsu_diabaikan(): void

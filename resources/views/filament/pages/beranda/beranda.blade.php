@@ -1,6 +1,6 @@
 <x-filament-panels::page>
     @if ($akun instanceof \App\Models\Sistem\Akun)
-        @include('filament.pages.beranda.sambutan')
+        <x-sambutan :nama="\Illuminate\Support\Str::of($akun->nama)->before(' ')->toString()" :peran="$akun->peran->pluck('nama')->join(' · ')" />
     @endif
 
     @forelse ($bagianBeranda as $bagian)

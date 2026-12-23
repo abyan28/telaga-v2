@@ -1,4 +1,6 @@
 <div class="space-y-4">
+    <x-sambutan :nama="$sapaan" :pesan="false" ringkas />
+
     @foreach ($perluDataTambahan as $anak)
         <x-kartu class="border-peringatan-teks" wire:key="data-tambahan-{{ $anak->id }}" role="status">
             <p class="font-semibold text-tinta">Lengkapi data tambahan {{ $anak->nama_lengkap }}</p>
@@ -74,8 +76,6 @@
     @elseif ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else
-        <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />
-
         @if ($ringkasan['jumlah'] > 0)
             <x-kartu-lengkung aria-labelledby="judul-tagihan-beranda">
                 <h2 id="judul-tagihan-beranda" class="text-sm font-semibold text-redup">Tagihan Belum Dibayar</h2>

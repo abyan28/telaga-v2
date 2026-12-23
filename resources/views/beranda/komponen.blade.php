@@ -1,8 +1,4 @@
 @php
-    $anak = [
-        ['id' => 1, 'nama' => 'Aisyah Putri', 'kelas' => 'Kelompok B1'],
-        ['id' => 2, 'nama' => 'Bilal Ramadhan', 'kelas' => 'Kelompok A2'],
-    ];
     $notifikasi = [
         ['judul' => 'Tagihan baru', 'pesan' => 'SPP Januari 2027 sudah terbit.', 'url' => '#', 'waktu' => '2 jam lalu', 'dibaca' => false],
         ['judul' => 'Pembayaran Sah', 'pesan' => 'Pembayaran SPP Desember diterima.', 'url' => '#', 'waktu' => 'Kemarin', 'dibaca' => true],
@@ -97,11 +93,10 @@
         </section>
 
         <section class="space-y-4" aria-labelledby="k-interaksi">
-            <h2 id="k-interaksi" class="text-xl font-bold">Dialog, Lonceng, Pemilih Anak, Tanya Jawab</h2>
+            <h2 id="k-interaksi" class="text-xl font-bold">Dialog, Lonceng, Tanya Jawab</h2>
             <div class="flex flex-wrap items-start gap-4">
                 <x-tombol jenis="kedua" x-data x-on:click="$dispatch('buka-dialog', 'contoh')">Buka Dialog</x-tombol>
                 <x-lonceng-notifikasi :jumlah="1" :daftar="$notifikasi" url-semua="#" />
-                <x-pemilih-anak :anak="$anak" :terpilih="1" class="w-full max-w-xs" />
             </div>
             <x-dialog id="contoh" judul="Batalkan pembayaran?">
                 Pembayaran yang dibatalkan tidak dapat dikembalikan.

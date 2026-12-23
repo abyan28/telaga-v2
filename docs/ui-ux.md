@@ -251,20 +251,22 @@ Menu yang tampil dengan izin bawaan:
 - Lonceng notifikasi ada di bilah atas.
 
 ### Portal wali
-Navigasi bawah dengan enam menu: Beranda, Tagihan, Absensi, Rapor, PPDB, Akun. Muat di ponsel 320 px.
+Satu kerangka untuk ponsel dan PC (`components/layouts/portal.blade.php`, Task 14.24, keputusan kelompok 14).
 
-- Pengumuman dan tabungan dibuka dari Beranda.
+- **Ponsel (di bawah 1024 px):** bilah atas dan navigasi bawah enam menu: Beranda, Tagihan, Absensi, Rapor, PPDB, Akun. Muat di ponsel 320 px. Pengumuman dan tabungan dibuka dari Beranda. Footer pendek (tahun dan nama sekolah) di atas navigasi bawah.
+- **PC (mulai 1024 px):** navigasi bawah berganti sidebar kiri di atas latar krem: Beranda, Tagihan, Absensi, Rapor, Tabungan, Pengumuman, garis, PPDB, Akun, lalu Keluar merah di paling bawah. Isi halaman di dalam kartu membulat seperti panel staf; bilah atas kartu berisi remah roti (menu aktif, lalu judul halaman bila berbeda). Footer panjang di dasar kartu. Halaman yang belum dirancang ulang untuk PC tetap selebar 768 px; halaman yang sudah dirancang memakai `lebar="penuh"`.
+- **Kanan bilah atas**, di ponsel dan PC, dari kiri: mode gelap, lonceng notifikasi, chip anak aktif. Tanpa lencana tahun ajaran dan tanpa avatar wali.
+- **Chip anak aktif** (`App\Livewire\Portal\PemilihAnak`): inisial dan nama depan di ponsel, ditambah kelas di PC. Membuka daftar anak (inisial, nama lengkap, kelas, tanda "sedang dilihat", dan tombol Profil bila halaman Profil Anak sudah ada): lembar dari bawah di ponsel, menu kecil di bawah chip di PC. Memilih anak memuat ulang halaman yang sama dengan anak baru. Wali satu anak tetap melihat chip; akun tanpa anak tertaut tidak. Daftar anak dibaca sekali per permintaan (`AnakWali`), dipakai bersama bilah atas dan isi halaman.
+- **Keluar** ada di dasar sidebar PC dan di dasar halaman Akun ponsel (bukan di bilah atas), dengan konfirmasi "Keluar dari TELAGA?": lembar dari bawah di ponsel, jendela di tengah di PC. Akun yang juga punya peran staf melihat tautan Panel Staf di atas Keluar.
 - Pengajuan izin dan sakit ada di menu Absensi.
-- Lonceng notifikasi dan tombol mode gelap ada di bilah atas.
-- Wali yang punya beberapa anak memilih anak di bagian atas Beranda.
-- Calon wali (akun tanpa anak berstatus Aktif, termasuk wali yang anaknya masih Calon) melihat tiga menu: Beranda, PPDB, dan Akun (keputusan pemilik projek, 2026-12-04). PPDB menggantikan Tagihan, Absensi, dan Rapor. Akun tanpa peran masuk langsung ke menu PPDB.
-- Penanda angka di menu bawah hanya untuk hal yang perlu ditindak wali, berwarna kuning atau merah jika ada tagihan lewat jatuh tempo, dan lebih dari 9 ditulis "9+":
+- Calon wali (akun tanpa anak berstatus Aktif, termasuk wali yang anaknya masih Calon) melihat tiga menu: Beranda, PPDB, dan Akun (keputusan pemilik projek, 2026-12-04), juga di sidebar PC. PPDB menggantikan Tagihan, Absensi, dan Rapor. Akun tanpa peran masuk langsung ke menu PPDB.
+- Penanda angka di menu bawah dan sidebar hanya untuk hal yang perlu ditindak wali, berwarna kuning atau merah jika ada tagihan lewat jatuh tempo, dan lebih dari 9 ditulis "9+" (sidebar: lebih dari 99 ditulis "99+"):
   - Tagihan: tagihan belum lunas anak, kecuali yang buktinya menunggu verifikasi.
   - PPDB: pendaftaran Perlu perbaikan, ditambah tagihan yang tidak tampil di menu Tagihan (semua tagihan bagi calon wali, dan biaya pendaftaran anak yang belum menjadi murid bagi wali).
 - Wali yang mendaftarkan adik melihat kartu Pendaftaran PPDB di Beranda selama pendaftarannya berstatus Draf, Dikirim, Perlu perbaikan, atau Daftar tunggu (keputusan pemilik projek, 2026-12-04).
 
 ## 7. Beranda per peran
-Beranda dibuka dengan kartu sambutan: salam menurut jam (pagi 04.00, siang 11.00, sore 15.00, malam 18.00, zona waktu aplikasi), nama depan, ikon dan warna kartu yang ikut berganti, serta hari, tanggal, dan jam yang berdetak. Di kanan kartu ada ilustrasi SVG buatan sendiri (`sambutan-ilustrasi.blade.php`): matahari atau bulan berpindah posisi menurut waktu, awan melayang, burung (pagi dan siang), bintang (malam), serta siluet masjid di atas bukit yang jendelanya menyala sore dan malam. Semua animasi CSS dan mengikuti pengurangan gerak. Kepala setiap kartu bagian (Section) di panel staf berikon Lucide di samping judul, dengan garis pemisah di bawahnya, seperti kartu di demo. Aturan jamnya ada di `App\Support\Beranda\Sambutan`. Di bawahnya, beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
+Beranda panel staf dan portal wali dibuka dengan kartu sambutan yang sama (`components/sambutan.blade.php`, gaya `resources/css/telaga/sambutan.css`): salam menurut jam (pagi 04.00, siang 11.00, sore 15.00, malam 18.00, zona waktu aplikasi) yang ditulis seperti kalimat biasa ("Selamat pagi"), nama depan, ikon dan warna kartu yang ikut berganti, serta hari, tanggal, dan jam yang berdetak. Portal wali menyapa "Bu" atau "Pak" bila nama akun sama dengan nama ibu atau ayah salah satu anaknya (misalnya "Selamat pagi, Bu Rina"), tanpa pesan pendamping dan tanpa baris peran; di bawah 1024 px kartunya versi pendek (salam dan tanggal, tanpa jam). Di kanan kartu ada ilustrasi SVG buatan sendiri (`sambutan-ilustrasi.blade.php`): matahari atau bulan berpindah posisi menurut waktu, awan melayang, burung (pagi dan siang), bintang (malam), serta siluet masjid di atas bukit yang jendelanya menyala sore dan malam. Semua animasi CSS dan mengikuti pengurangan gerak. Kepala setiap kartu bagian (Section) di panel staf berikon Lucide di samping judul, dengan garis pemisah di bawahnya, seperti kartu di demo. Aturan jamnya ada di `App\Support\Beranda\Sambutan`. Di bawahnya, beranda menampilkan pekerjaan yang menunggu peran itu, bukan deretan kartu angka. Akun yang memegang beberapa peran melihat bagian dari setiap perannya.
 
 | Peran | Isi beranda |
 |---|---|
@@ -321,7 +323,7 @@ Keputusan pemilik projek, 2026-12-08: data yang berupa tren dibuat grafik garis;
 | Pengumuman | Daftar dan isi pengumuman |
 | Notifikasi | Daftar notifikasi |
 | Data tambahan | Formulir data tambahan untuk EMIS (alur 5), dibuka dari banner pengingat di Beranda atau tombol Data Tambahan Anak di kartu Data Anak. Tombol Gunakan Lokasi Saya dan pin di peta OpenStreetMap untuk koordinat. Bagian wali muncul hanya jika ayah dan ibu sama-sama meninggal atau tidak diketahui. Dapat disimpan sebagian, dan banner hilang setelah semua isian wajib terisi Kartu Dokumen di bagian atas untuk mengunggah KK dan akta selama masih kosong. |
-| Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat |
+| Akun | Profil, ganti kata sandi, ganti email, keluar dari semua perangkat; di ponsel ditutup tautan Panel Staf (akun staf) dan tombol Keluar |
 | Pendaftaran | Daftar pendaftaran PPDB milik akun (`/portal/pendaftaran`) dengan tombol Daftarkan Anak saat periode Dibuka. Rinciannya (`/portal/pendaftaran/{id}`, hanya pemilik): ringkasan dengan tombol Lanjutkan Mengisi atau Lihat Formulir, catatan perbaikan, status setiap berkas beserta alasan tolak, tagihan pendaftaran dengan tombol Bayar Tagihan Ini, riwayat bayar dengan kuitansi, dan riwayat status. Unggah bukti biaya pendaftaran memakai halaman unggah bukti Tagihan, lalu kembali ke rincian |
 
 ### Panel staf
@@ -389,7 +391,7 @@ Dipakai di portal wali dan halaman publik, ditulis sebagai komponen Blade dengan
 | Pesan sementara (toast) | |
 | Lonceng notifikasi | Jumlah belum dibaca, daftar, tandai semua dibaca |
 | Navigasi bawah | Portal wali |
-| Pemilih anak | Portal wali |
+| Pemilih anak (chip di bilah atas) | Portal wali |
 | Tampilan kosong dan galat | |
 | Sakelar mode gelap | |
 | Tanya jawab (accordion) | |

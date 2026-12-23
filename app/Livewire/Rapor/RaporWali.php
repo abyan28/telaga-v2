@@ -34,14 +34,6 @@ class RaporWali extends Component
     }
 
     /**
-     * Memilih anak yang ditampilkan.
-     */
-    public function pilihAnak(int $id, AnakWali $anakWali): void
-    {
-        $anakWali->pilih($this->akun(), $id);
-    }
-
-    /**
      * Rapor seorang anak yang boleh dilihat wali, dari semester terbaru.
      *
      * @return Collection<int, Rapor>
@@ -63,7 +55,6 @@ class RaporWali extends Component
         $murid = $anakWali->murid($akun);
 
         return view('livewire.rapor.rapor-wali', [
-            'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $anakWali->terpilih($akun),
             'rapor' => $murid === null ? new Collection : self::daftarRapor($murid),
             'pengukuran' => $murid === null ? new Collection : Pengukuran::query()->riwayat($murid)->get(),

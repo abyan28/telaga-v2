@@ -26,15 +26,6 @@ class TabunganWali extends Component
     public int $batas = self::PER_TAHAP;
 
     /**
-     * Memilih anak yang ditampilkan dan mengembalikan daftar ke tahap pertama.
-     */
-    public function pilihAnak(int $id, AnakWali $anakWali): void
-    {
-        $anakWali->pilih($this->akun(), $id);
-        $this->batas = self::PER_TAHAP;
-    }
-
-    /**
      * Menampilkan mutasi tahap berikutnya.
      */
     public function muatLagi(): void
@@ -55,7 +46,6 @@ class TabunganWali extends Component
         return view('livewire.keuangan.tabungan-wali', [
             'saringanTahun' => $saringanTahun,
             'grafikTabungan' => $riwayat === [] || $tahun === null ? null : $grafik->tabungan($riwayat, $tahun),
-            'daftarAnak' => $anakWali->daftar($akun),
             'terpilih' => $anakWali->terpilih($akun),
             'saldo' => $murid === null ? 0 : $buku->saldo($murid),
             'mutasi' => array_slice($riwayat, 0, $this->batas),

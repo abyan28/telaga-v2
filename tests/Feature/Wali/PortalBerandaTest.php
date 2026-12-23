@@ -6,6 +6,7 @@ use App\Enums\Kesiswaan\StatusMurid;
 use App\Enums\Kesiswaan\StatusTahunAjaran;
 use App\Enums\Sistem\PeranBawaan;
 use App\Livewire\Beranda\BerandaWali;
+use App\Livewire\Portal\PemilihAnak;
 use App\Models\Kesiswaan\Kelas;
 use App\Models\Kesiswaan\Murid;
 use App\Models\Kesiswaan\TahunAjaran;
@@ -123,11 +124,15 @@ class PortalBerandaTest extends TestCase
         $this->actingAs($this->wali);
         $zahra = $this->wali->anak()->where('nama_lengkap', 'Zahra Santoso')->value('murid.id');
 
-        $halaman = Livewire::test(BerandaWali::class);
-        $halaman->assertSee('aria-haspopup="listbox"', false);
-        $halaman->assertSeeInOrder(['Data Anak', 'Bima Santoso']);
-        $halaman->call('pilihAnak', $zahra);
-        $halaman->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
+        Livewire::test(BerandaWali::class)->assertSeeInOrder(['Data Anak', 'Bima Santoso']);
+
+        // Chip anak di bilah atas memilih anak lalu memuat ulang halaman yang sama (Task 14.24).
+        Livewire::test(PemilihAnak::class)
+            ->assertSee('Bima Santoso')
+            ->assertSee('Zahra Santoso')
+            ->call('pilih', $zahra)
+            ->assertRedirect();
+        Livewire::test(BerandaWali::class)->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
 
         // Muat ulang halaman memakai anak yang sama.
         $this->get('/portal')->assertOk()->assertSeeInOrder(['Data Anak', 'Zahra Santoso']);
@@ -139,10 +144,10 @@ class PortalBerandaTest extends TestCase
         $orangLain = $this->buatMurid(['nama_lengkap' => 'Rahasia Orang Lain']);
         $this->actingAs($this->wali);
 
-        Livewire::test(BerandaWali::class)
-            ->call('pilihAnak', $orangLain->id)
-            ->assertForbidden()
-            ->assertDontSee('Rahasia Orang Lain');
+        Livewire::test(PemilihAnak::class)
+            ->call('pilih', $orangLain->id)
+            ->assertForbidden();
+        Livewire::test(BerandaWali::class)->assertDontSee('Rahasia Orang Lain');
 
         $this->assertNull(session(AnakWali::KUNCI_SESI));
         $this->assertSame($bima->id, app(AnakWali::class)->terpilih($this->wali)['id']);

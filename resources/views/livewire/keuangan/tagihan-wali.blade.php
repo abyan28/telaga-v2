@@ -6,8 +6,6 @@
     @elseif ($terpilih === null)
         <x-keadaan.kosong judul="Belum ada anak yang tertaut" keterangan="Akun Anda belum ditautkan ke data anak. Hubungi sekolah agar anak Anda ditautkan." />
     @else
-        <x-pemilih-anak :anak="$daftarAnak" :terpilih="$terpilih['id']" />
-
         <section class="rounded-kartu border border-garis bg-permukaan p-5" aria-labelledby="judul-ringkasan">
             <h2 id="judul-ringkasan" class="text-sm font-semibold text-redup">Sisa Tagihan</h2>
             @if ($ringkasan['jumlah'] === 0)
